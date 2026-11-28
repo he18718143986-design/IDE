@@ -215,9 +215,13 @@ import {
 import {
   loadEvidenceSnapshot,
   loadLatestEvidenceSnapshot,
+  recoverAndCompensateMergeArchives,
   squashMerge,
   TargetBranchAdvancedError,
+  type RecoverAndCompensateMergeArchivesResult,
 } from "./pipeline/merger";
+import { pruneArchiveRetryQueue } from "./pipeline/records-archive";
+import { getDefaultWitnessNonceStore } from "./pipeline/sandbox-witness-nonce";
 import {
   isContractLockResource,
   setContractLockLeaseObserver,
@@ -377,12 +381,44 @@ import {
   type BaselineArchive,
 } from "./baseline";
 
+/**
+ * TASK-P1.10（GAP-P19-02）：启动持久化自愈与 GC 的留痕报告。
+ * 独立于 RecoveryReport（不改其结构）；任一步失败只记入 errors，不阻止 Daemon 启动。
+ */
+export interface PersistenceRecoveryReport {
+  phase: "startup" | "interval";
+  ran_at: string;
+  /** 归档补偿 Outbox 自愈（仅启动阶段执行；定时阶段为 null） */
+  archiveSelfHealing: RecoverAndCompensateMergeArchivesResult | null;
+  archiveRetryGc: {
+    prunedCount: number;
+    remainingCount: number;
+    prunedContractIds: string[];
+  } | null;
+  nonceGc: {
+    prunedCount: number;
+    remainingCount: number;
+    prunedNonces: string[];
+  } | null;
+  /** 实际被 GC 的 Nonce 目录（默认单例按 STAGENT_NONCE_DIR 或 process.cwd() 解析，不随 repoRoot） */
+  nonceStorageDir: string | null;
+  errors: string[];
+}
+
+/** TASK-P1.10：定时 GC 默认间隔（6 小时）；0 关闭定时 GC，仅保留启动清理 */
+export const DEFAULT_PERSISTENCE_GC_INTERVAL_MS = 6 * 60 * 60 * 1000;
+
 export interface DaemonServerOptions extends PortFinderOptions {
   repoRoot: string;
   version?: string;
   autoShutdownSignals?: boolean;
   /** 启动取得 PID 锁后自动执行崩溃自愈扫描（TASK-A.6），默认开启 */
   enableCrashRecovery?: boolean;
+  /**
+   * TASK-P1.10：持久化定时 GC 间隔毫秒（Nonce 与归档 Outbox）。默认 6h；0 关闭定时 GC。
+   * 仅在 enableCrashRecovery 为真时生效（与启动自愈同一开关）。
+   */
+  persistenceGcIntervalMs?: number;
   /** WebSocket 客户端首帧 AUTH 的超时毫秒数，超时未鉴权以 4401 断开（默认 5000） */
   authTimeoutMs?: number;
   /** 连接速率限制（TASK-D.1 G-12 防 DoS）：单 IP 在窗口内允许的新建连接数（默认 30） */
@@ -547,6 +583,11 @@ export class StagentDaemon {
   private readonly consolePublicDir: string | null;
 
   private heartbeatTimer: NodeJS.Timeout | null = null;
+  /** TASK-P1.10：持久化定时 GC（unref；stop() 清理） */
+  private persistenceGcTimer: NodeJS.Timeout | null = null;
+  private readonly persistenceGcIntervalMs: number;
+  private lastPersistenceRecoveryReport: PersistenceRecoveryReport | null =
+    null;
   /** 单 IP 新建连接的时间戳滑窗（速率限制） */
   private connectionWindows: Map<string, number[]> = new Map();
   private currentPort: number | null = null;
@@ -626,6 +667,8 @@ export class StagentDaemon {
     this.endPort = options.endPort ?? 3010;
     this.autoShutdownSignals = options.autoShutdownSignals ?? false;
     this.enableCrashRecovery = options.enableCrashRecovery ?? true;
+    this.persistenceGcIntervalMs =
+      options.persistenceGcIntervalMs ?? DEFAULT_PERSISTENCE_GC_INTERVAL_MS;
     this.authTimeoutMs = options.authTimeoutMs ?? 5_000;
     this.maxConnectionsPerWindow = options.maxConnectionsPerWindow ?? 30;
     this.connectionWindowMs = options.connectionWindowMs ?? 10_000;
@@ -769,6 +812,69 @@ export class StagentDaemon {
     return this.lastRecoveryReport;
   }
 
+  /** TASK-P1.10：最近一次持久化自愈/GC 报告（启动或定时），只读观测 */
+  getPersistenceRecoveryReport(): PersistenceRecoveryReport | null {
+    return this.lastPersistenceRecoveryReport;
+  }
+
+  /**
+   * TASK-P1.10（GAP-P19-02）：持久化自愈与 GC 的生产接入点。
+   * 启动阶段：归档补偿 Outbox 自愈 → Outbox GC → Nonce GC；定时阶段只做两项 GC。
+   * 每步独立 try/catch：失败不阻止 Daemon 启动、不影响后续步骤，错误写入报告并尽力写 daemon 日志。
+   */
+  private runPersistenceSelfHealing(
+    phase: "startup" | "interval",
+  ): PersistenceRecoveryReport {
+    const report: PersistenceRecoveryReport = {
+      phase,
+      ran_at: new Date().toISOString(),
+      archiveSelfHealing: null,
+      archiveRetryGc: null,
+      nonceGc: null,
+      nonceStorageDir: null,
+      errors: [],
+    };
+    const fail = (step: string, err: unknown): void => {
+      report.errors.push(
+        `${step}: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    };
+    if (phase === "startup") {
+      try {
+        report.archiveSelfHealing = recoverAndCompensateMergeArchives(
+          this.repoRoot,
+        );
+      } catch (err) {
+        fail("archive_self_healing", err);
+      }
+    }
+    try {
+      report.archiveRetryGc = pruneArchiveRetryQueue(this.repoRoot);
+    } catch (err) {
+      fail("archive_retry_gc", err);
+    }
+    try {
+      const nonceStore = getDefaultWitnessNonceStore();
+      report.nonceStorageDir = nonceStore.getStorageDir();
+      report.nonceGc = nonceStore.pruneExpiredNonces();
+    } catch (err) {
+      fail("nonce_gc", err);
+    }
+    this.lastPersistenceRecoveryReport = report;
+    if (report.errors.length > 0) {
+      try {
+        appendDaemonLog(this.repoRoot, {
+          level: "warn",
+          kind: "persistence_self_healing_failed",
+          detail: { phase, errors: report.errors },
+        });
+      } catch {
+        /* ignore */
+      }
+    }
+    return report;
+  }
+
   get isRunning(): boolean {
     return this.running;
   }
@@ -821,6 +927,21 @@ export class StagentDaemon {
           errors: [(err as Error).message],
           cleanedLocks: [],
           retainedLocks: [],
+        };
+      }
+      // TASK-P1.10（GAP-P19-02）：同一启动恢复点接入归档 Outbox 自愈与 Nonce/Outbox GC；
+      // 内部逐步隔离，此处再兜一层，确保任何异常都不阻止启动
+      try {
+        this.runPersistenceSelfHealing("startup");
+      } catch (err) {
+        this.lastPersistenceRecoveryReport = {
+          phase: "startup",
+          ran_at: new Date().toISOString(),
+          archiveSelfHealing: null,
+          archiveRetryGc: null,
+          nonceGc: null,
+          nonceStorageDir: null,
+          errors: [`persistence_self_healing: ${(err as Error).message}`],
         };
       }
     }
@@ -907,6 +1028,18 @@ export class StagentDaemon {
     }, 15_000);
     this.heartbeatTimer.unref?.();
 
+    // TASK-P1.10：持久化定时 GC（unref，不阻止进程退出；stop() 清理）
+    if (this.enableCrashRecovery && this.persistenceGcIntervalMs > 0) {
+      this.persistenceGcTimer = setInterval(() => {
+        try {
+          this.runPersistenceSelfHealing("interval");
+        } catch {
+          /* 定时 GC 尽力而为 */
+        }
+      }, this.persistenceGcIntervalMs);
+      this.persistenceGcTimer.unref?.();
+    }
+
     if (this.autoShutdownSignals) {
       this.installSignalHandlers();
     }
@@ -958,6 +1091,10 @@ export class StagentDaemon {
     if (this.heartbeatTimer) {
       clearInterval(this.heartbeatTimer);
       this.heartbeatTimer = null;
+    }
+    if (this.persistenceGcTimer) {
+      clearInterval(this.persistenceGcTimer);
+      this.persistenceGcTimer = null;
     }
 
     await this.stopAllEvidenceWatchers();

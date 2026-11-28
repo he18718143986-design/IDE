@@ -12,6 +12,8 @@
 
 > **勘误注记（P-370 · 2026-11-29）**：合入后直读 main `d31e8075` 核查，本报告以下表述与代码不符或超出实际交付，原文保留、就地加注：①§2.3「落盘失败回滚内存并抛异常」未实现（`GAP-P19-01`）；②§3.3 自愈扫描与 §4 TTL/GC 仅为库入口、无生产调用方，不会自动执行（`GAP-P19-02`，功能性缺口，优先级高）；③§3.2 MERGED 后入队异常未隔离（`GAP-P19-03`，源码推断）。§6 结论「已全部落地」须按此三条理解。DoD 表中行号区间为施工分支时的描述，以 completed §3.4cy 所列 main 实际行号为准。
 
+> **P1.10 处置注记（TASK-P1.10 · P-371 立卡后施工）**：三条挂账已由 `TASK-P1.10` 施工处置，详见 [`p1-10-persistence-production-wiring.md`](./p1-10-persistence-production-wiring.md)：①`GAP-P19-01` 选**路径乙**（维持现状），§2.3 失实句已改写为正式描述（原「源码推断」的落盘失败行为已实跑确认）；②`GAP-P19-02` 自愈与 GC 已接入 `daemon/server.ts` `start()` 启动恢复点并加 unref 定时 GC；③`GAP-P19-03` 已实证成立并在 `mergeInternal` 加隔离捕获。核销以 P1.10 完工回写为准。
+
 ---
 
 ## 1. 任务背景与 DoD 兑现总览
@@ -70,8 +72,8 @@
 
 - **原子提交规范**：写入同一目标目录下的临时文件（`.tmp-[nonce]-[random].json`），调用 `fs.writeFileSync` 刷盘后，通过 `fs.renameSync` 原子重命名至目标路径，杜绝半写入与崩溃损坏；
 - **消费标记同步持久化（核心安全红线）**：
-  在 `verifyAndConsume` 门禁执行消费时，若内存核验通过，不仅将内存态 `binding.consumed = true`，**立即调用原子落盘函数将包含 `consumed: true` 与 `consumed_at` 的完整记录重写刷盘**。若落盘失败，立即回滚内存状态并抛出异常，坚决杜绝「只存未消费项导致重启后放行重放」的安全漏洞。
-  > **勘误（P-370 · 2026-11-29 · 按 main `d31e8075` 直读）**：上句「若落盘失败，立即回滚内存状态并抛出异常」**与代码不符**。`daemon/pipeline/sandbox-witness-nonce.ts:292-300` 实际为先置内存 `binding.consumed = true` 与 `consumed_at`，再调用 `writeAtomic`，无 try/catch、无回滚；全仓库无 `E_NONCE_PERSIST_FAILED`。落盘失败时异常向上抛出，`merger.ts:552-571` 统一转 `E_CANNOT_MERGE` 拒绝合并（源码推断，未实跑），不放行重放，但内存与磁盘状态会分叉。挂账 `GAP-P19-01`。
+  在 `verifyAndConsume` 门禁执行消费时，若内存核验通过，先置内存态 `binding.consumed = true` 与 `consumed_at`，**再调用原子落盘函数将包含 `consumed: true` 与 `consumed_at` 的完整记录重写刷盘**（`daemon/pipeline/sandbox-witness-nonce.ts:292-300`）。落盘失败时**不回滚内存、不使用专用错误码**（仓库无 `E_NONCE_PERSIST_FAILED`），原生 fs 异常向上抛出；merge 门禁 `merger.ts:552-571` 将其统一转为 `MergeGateError("E_CANNOT_MERGE")`，**拒绝合并**。此时内存（已消费）与磁盘（未消费或记录损坏）状态分叉：进程内再用同一 Nonce 即 `E_NONCE_ALREADY_CONSUMED`；冷启动后若记录不可解析则不装载，再用即 `E_NONCE_NOT_FOUND`。上述行为已由 `TASK-P1.10` 实跑确认（`tests/daemon/p1-10-persistence-production-wiring.test.ts` P110-P3 两条），不放行重放。
+  > **修订记录**：P-370 曾就本句原描述「若落盘失败，立即回滚内存状态并抛出异常」加勘误（与代码不符，挂账 `GAP-P19-01`）；`TASK-P1.10` 选路径乙（维持现状），勘误转正为上述正式描述。
 - **冷启动扫描恢复**：
   `recoverFromDisk()` 遍历存储目录下所有 `*.json`（跳过 `.tmp-*`），反序列化装载至内存 `Map`；若发现格式损坏文件则安全跳过并记录告警。
 
@@ -116,6 +118,8 @@
 - **状态收敛**：`merger.ts` 提供 `recoverAndCompensateMergeArchives` 导出函数，自愈成功时返回官方契约终端状态 `deliveryTerminal`（`delivery_complete: true`，标签为「已交付归档」），驱动外部看板与上层状态机无缝收敛。
 
 > **勘误（P-370）**：上述自愈入口 `recoverAndCompensatePendingArchives` / `recoverAndCompensateMergeArchives` 以及 §4 的 `pruneExpiredNonces` / `pruneArchiveRetryQueue` 在 main `d31e8075` 上**仅导出、无生产调用方**（Daemon 启动与定时任务均未接入），自愈与 GC **不会自动发生**，Daemon 重启后 Outbox 自愈实际不生效（功能性缺口，挂账 `GAP-P19-02`，优先级高）。§3.2 所述 MERGED 后 `enqueueArchiveRetry` 调用无隔离捕获，写 Outbox 本身失败时异常会在 Git 提交已落地后从 `mergeInternal` 抛出（源码推断，未实跑，挂账 `GAP-P19-03`）。
+>
+> **P1.10 处置**：`GAP-P19-02` 由 `TASK-P1.10` 接入 `daemon/server.ts` `start()`（`recoverDaemonState` 之后，失败不阻止启动并留痕于 `getPersistenceRecoveryReport()`）与 unref 定时 GC；`GAP-P19-03` 由 `TASK-P1.10` 先实跑证实（异常确在提交落地、合同 `MERGED` 后抛出），再在 `mergeInternal` 加隔离捕获（留痕 `recordsArchive.retry_enqueue_error`，交付保持未完成）。
 
 ---
 
