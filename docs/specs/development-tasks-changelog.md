@@ -1,3 +1,16 @@
+- **P-368（立卡 TASK-P1.9 · 跨进程持久化修证：Nonce 文件持久化 + 归档补偿 Outbox 队列 + TTL/GC · 2026-11-29）**：授权来源为 Tina 本轮指令「点名立卡，执行 TASK-P1.9（跨进程持久化修证：Nonce 文件持久化 + 归档补偿 Outbox 队列 + TTL/GC，估算 M，P1）——出立卡 docs PR」。操作者由我执行。纯 docs 变更，不改产品代码，**施工型卡，立卡 ≠ 开工**。基线 main `466d92ffcc0b95b072c95e23e24ce1a572f00c8f`。顺延为 **P-368**（版本头第 352 条）；**P-285 未占用、不改号**。
+  - **立卡内容**：承接 `TASK-P1.8` 跨进程持久化评估结论与台账三项建议修证项（`REC-P18-01` Nonce 文件持久化、`REC-P18-02` 归档补偿 Outbox 队列、`REC-P18-03` TTL/GC 清理，P-367 登记），新增 `[NEW_TASK]` 任务卡 **`TASK-P1.9`**（跨进程持久化修证，估算 M，优先级 P1）。
+  - **DoD 要点**：
+    - `P19-P1`：`WitnessNonceStore` 增加本地文件原子落盘（`.stagent/security/nonces/`）与冷启动加载，未消费 Nonce 与已消费记录双向持久化，消除重启误拒并彻底杜绝历史重放；
+    - `P19-P2`：`records-archive.ts` 与 `merger.ts` 建立 Outbox 待重试队列（`.stagent/recovery/archive-retry/`）与调度扫描自愈器，基于 `contract_id` 幂等防重，收敛已交付归档状态；
+    - `P19-P3`：持久化资产 TTL/GC 自动清理机制，严格防误删未消费未过期合法项；
+    - `P19-P4`：负向单测与集成测试覆盖冷启动恢复、重放防御拦截、Outbox 自愈与 GC 边界；
+    - `P19-P5`：专项实施报告落盘 `docs/ledger/p1-9-cross-process-persistence-implementation.md`。
+  - **卡面原则 / 明确排除（逐字写入）**：不改动 Nonce 产生与校验的核心安全语义；不动受控合并 merge gate 门禁断言逻辑；不引入外部重型依赖服务（DB/消息队列）；不做分布式多 Worker 协同见证（`DES-P18-01` 维持挂账）；不做 Git 提交与审计资产原子两阶段提交改造（`DES-P18-02` 维持挂账）；不宣称 P0 风险解除。
+  - **审批边界声明（逐字保留）**：非代码施工授权、非代码合并批准、非 P0 风险解除声明；立卡 ≠ 开工，实际代码施工须等待 Tina 单卡点名授权。
+  - **诚实口径**：**跨进程持久化修证立卡已就绪；不改任何产品代码；硬件级 Attestation 缺失、Merger 不重跑全量测试等五项事实边界保留，P0 风险未宣称解除**。
+  - 同步：版本头第 352 条、§1.1 矩阵新增、索引登记、active §3.4cy、ledger 开放项更新（三项修证转立卡施工）、本 changelog。第 351 条 / P-367 及更早条目原文逐字未改。合同 `MERGED`、端到端闭环走通一次口径不变。P0/P1 收敛口径维持。CI.2 继续 Hold（P-245）。活发送、§3.3、D.1e、S.3 维持 Hold / DEFERRED。R23 暂缓。Console 拆分与第二批未立卡。`multi-worktree-cross-talk` 挂账未动。J.53–J.62 保持关闭。J.22 未开工。#344 遗留分支不动。本条仅文档立卡，不改产品代码。
+
 - **P-367（TASK-P1.8 完工回写 · 跨进程持久化评估 · 2026-11-29）**：授权来源为 Tina 本轮指令「授权合并 #483，执行 TASK-P1.8 完工回写 docs PR」。操作者由我执行。施工 PR [#483](https://github.com/he18718143986-design/IDE/pull/483)（head `64d054736ca779e45c0e2a4bd3ebc0c874d33a75`）squash **`c5598fbbcd8df0cfb4eba80b65b3f289b90f58e7`** 于 2026-11-29 合入 main。纯 docs 完工回写，不改产品代码。基线 main `c5598fbbcd8df0cfb4eba80b65b3f289b90f58e7`。顺延为 **P-367**（版本头第 351 条）；**P-285 未占用、不改号**。
   - **验收落地（P18-P1～P18-P5）**：
     - **P18-P1（Nonce 产生/校验/存储全路径枚举与失效面剖析）**：全量梳理 `orchestrator.ts:1898/2059`（`generateNonce` 绑定）、`container-host.ts:345`（`verifySandboxWitness` 契约校验）、`merger.ts:547`（`checkSandboxWitnessGates` 门禁与 `verifyAndConsume`）及 `sandbox-witness-nonce.ts:43`（`WitnessNonceStore` 内存单例 Map）；深入剖析 Daemon 重启影响面：未消费 Nonce 丢失触发 `E_NONCE_NOT_FOUND`，Merger 抛 `E_CANNOT_MERGE` 拒绝，符合 fail-closed 准则但阻断合法合流；已消费记录丢失在重启后因纯拒绝模式避免了重放，但在未来引入非幂等恢复时存在潜在重放窗口；
