@@ -64,7 +64,20 @@ contract:
       - daemon/core/recent-projects.ts
   verification:
     commands:
-      - { alias: regression-ds, executable: npx, args: [vitest, run, tests/unit/macos-folder-picker.test.ts, tests/unit/create-empty-project.test.ts, tests/daemon/pick-folder-api.test.ts, tests/daemon/create-empty-project-api.test.ts, tests/ui/open-project-folder-picker.test.tsx] }
+      - {
+          alias: regression-ds,
+          executable: npx,
+          args:
+            [
+              vitest,
+              run,
+              tests/unit/macos-folder-picker.test.ts,
+              tests/unit/create-empty-project.test.ts,
+              tests/daemon/pick-folder-api.test.ts,
+              tests/daemon/create-empty-project-api.test.ts,
+              tests/ui/open-project-folder-picker.test.tsx,
+            ],
+        }
       - { alias: typecheck, executable: npx, args: [tsc, --noEmit] }
 design:
   approach: >-
@@ -74,16 +87,56 @@ design:
     4) 进入工作台仍只经 D.1 既有 openWorkspaceByPath / #token= 通道。5) 「助手自动启动 / 复用 Daemon」不在 DS.1 / DS.2 范围内，
     见 open_questions 1，未决前不得实现。激活后按当时代码重核下列 touches 与 symbols。
   touches:
-    - { path: daemon/server.ts, change: modify, why: 同壳入口的既有鉴权 API 汇聚与回归, symbols: [handleDesktopPickFolder, handleDesktopCreateEmptyProject] }
-    - { path: src/lib/daemon-api.ts, change: modify, why: 前端统一调用面（选夹 / 新建）, symbols: [pickFolderViaDaemon, createEmptyProjectViaDaemon] }
-    - { path: src/components/layout/OpenProjectEntry.tsx, change: modify, why: 打开项目 / 新建 / 最近 / 粘贴路径同屏呈现, symbols: [] }
-    - { path: src/components/layout/ProjectWelcomePage.tsx, change: modify, why: 首次打开入口与同壳文案, symbols: [] }
+    - {
+        path: daemon/server.ts,
+        change: modify,
+        why: 同壳入口的既有鉴权 API 汇聚与回归,
+        symbols: [handleDesktopPickFolder, handleDesktopCreateEmptyProject],
+      }
+    - {
+        path: src/lib/daemon-api.ts,
+        change: modify,
+        why: 前端统一调用面（选夹 / 新建）,
+        symbols: [pickFolderViaDaemon, createEmptyProjectViaDaemon],
+      }
+    - {
+        path: src/components/layout/OpenProjectEntry.tsx,
+        change: modify,
+        why: 打开项目 / 新建 / 最近 / 粘贴路径同屏呈现,
+        symbols: [],
+      }
+    - {
+        path: src/components/layout/ProjectWelcomePage.tsx,
+        change: modify,
+        why: 首次打开入口与同壳文案,
+        symbols: [],
+      }
   interfaces: []
   test_plan:
-    - { acceptance_id: D1E-P1, test_path: tests/daemon/desktop-shell-open-flow.test.ts, level: unit, debt: "D.1e 未激活、未施工；待单卡授权后由实现轮补测试（见 open_questions）" }
-    - { acceptance_id: D1E-P2, test_path: tests/ui/desktop-shell-same-surface.test.tsx, level: unit, debt: "D.1e 未激活、未施工；待单卡授权后由实现轮补测试" }
-    - { acceptance_id: D1E-P3, test_path: tests/daemon/desktop-shell-auth.test.ts, level: unit, debt: "D.1e 未激活、未施工；待单卡授权后由实现轮补测试" }
-    - { acceptance_id: D1E-P4, test_path: tests/daemon/desktop-shell-regression.test.ts, level: unit, debt: "D.1e 未激活、未施工；待单卡授权后由实现轮补测试" }
+    - {
+        acceptance_id: D1E-P1,
+        test_path: tests/daemon/desktop-shell-open-flow.test.ts,
+        level: unit,
+        debt: "D.1e 未激活、未施工；待单卡授权后由实现轮补测试（见 open_questions）",
+      }
+    - {
+        acceptance_id: D1E-P2,
+        test_path: tests/ui/desktop-shell-same-surface.test.tsx,
+        level: unit,
+        debt: "D.1e 未激活、未施工；待单卡授权后由实现轮补测试",
+      }
+    - {
+        acceptance_id: D1E-P3,
+        test_path: tests/daemon/desktop-shell-auth.test.ts,
+        level: unit,
+        debt: "D.1e 未激活、未施工；待单卡授权后由实现轮补测试",
+      }
+    - {
+        acceptance_id: D1E-P4,
+        test_path: tests/daemon/desktop-shell-regression.test.ts,
+        level: unit,
+        debt: "D.1e 未激活、未施工；待单卡授权后由实现轮补测试",
+      }
 governance:
   spec_refs:
     - docs/rfc/desktop-shell-form.md#7-已拍决议tina--2026-11-07-按建议拍
@@ -98,11 +151,26 @@ governance:
     - { id: TASK-D.1d, kind: hard }
     # TASK-DS.1 / DS.2 是本卡的切片，其 yaml 已把本卡列为 soft 依赖；反向再列会成环（card-deps），关系写在正文
   code_facts:
-    - { ref: "daemon/desktop/macos-folder-picker.ts::pickFolderMacOS", note: "DS.1 已落地的系统选夹内核（darwin osascript；取消返回 CANCELLED）；本卡复用，不另起实现" }
-    - { ref: "daemon/desktop/create-empty-project.ts::createEmptyProject", note: "DS.2 已落地的新建空项目内核（名校验 + 非 recursive mkdir）；本卡复用" }
-    - { ref: "daemon/server.ts::handleDesktopPickFolder", note: "AUTH + loopback 的选夹 API，是 D.1e 入口鉴权基线；不改变鉴权语义" }
-    - { ref: "src/lib/daemon-api.ts::pickFolderViaDaemon", note: "前端选夹调用面（DS.1）" }
-    - { ref: "src/components/layout/OpenProjectEntry.tsx::OpenProjectEntry", note: "现入口已含最近 + 粘贴路径 + 选夹 / 新建增强；同壳呈现的统一仍待本卡" }
+    - {
+        ref: "daemon/desktop/macos-folder-picker.ts::pickFolderMacOS",
+        note: "DS.1 已落地的系统选夹内核（darwin osascript；取消返回 CANCELLED）；本卡复用，不另起实现",
+      }
+    - {
+        ref: "daemon/desktop/create-empty-project.ts::createEmptyProject",
+        note: "DS.2 已落地的新建空项目内核（名校验 + 非 recursive mkdir）；本卡复用",
+      }
+    - {
+        ref: "daemon/server.ts::handleDesktopPickFolder",
+        note: "AUTH + loopback 的选夹 API，是 D.1e 入口鉴权基线；不改变鉴权语义",
+      }
+    - {
+        ref: "src/lib/daemon-api.ts::pickFolderViaDaemon",
+        note: "前端选夹调用面（DS.1）",
+      }
+    - {
+        ref: "src/components/layout/OpenProjectEntry.tsx::OpenProjectEntry",
+        note: "现入口已含最近 + 粘贴路径 + 选夹 / 新建增强；同壳呈现的统一仍待本卡",
+      }
   non_goals:
     - 不做 Electron / Tauri 壳（RFC DS-1 已拍 A 本机助手；壳技术以后另议）
     - 不做 Windows / Linux 选夹（RFC DS-4）
@@ -136,12 +204,12 @@ governance:
     gateway_write_scope: unchanged
 ```
 
-* **代码事实（部分已落地 ≠ 本卡完成）**：`TASK-DS.1`（[#171](https://github.com/he18718143986-design/IDE/pull/171)/`1701cab`）已落 macOS 系统选夹与 `POST /api/desktop/pick-folder`；`TASK-DS.2`（[#174](https://github.com/he18718143986-design/IDE/pull/174)/`eacd101`）已落新建空项目与 `POST /api/desktop/create-empty-project`。两张切片卡 `[COMPLETED]` **不计入本卡完成**；D1E-P1～P4 须按全量口径重新核验。
-* **取舍（已拍，见 RFC §7）**：形态选 A 本机助手（DS-1）；「同壳」定义为助手 + 系统浏览器，不做单窗 IDE（DS-2）；只先 macOS（DS-4）；`stagent open` 与最近列表保留，选夹与新建为增强（DS-5）。Electron / Tauri 不作为候选。
-* **估算 L（R-11）**：剩余口径含「助手自启 / 复用 Daemon」（open_questions 1）与「Import」边界（open_questions 2），涉及跨进程编排与多入口同壳，判为 L。**L 卡不得开工，须 Tina 另行授权拆卡；本 PR 不拆、不立子卡。**
-* **R-9 / R-10**：与 ADR-0001、ADR-0008、ADR-0018 不冲突，`adr_revisions` 为空。两条未决问题未关闭，故本卡**不得**进入 READY；它们关闭或写明默认值之前，不得开工。
-* **R-12**：鉴权、Demo Origin、点亮三证、网关写范围均 unchanged；入口仍经 D.1 既有鉴权通道。
-* **诚实口径**：DoR 重写 ≠ 激活 ≠ 开工；不宣称端到端闭环或已接近 Cursor Open；不销 OP-34；不激活 TASK-S.3；不立实现卡。
+- **代码事实（部分已落地 ≠ 本卡完成）**：`TASK-DS.1`（[#171](https://github.com/he18718143986-design/IDE/pull/171)/`1701cab`）已落 macOS 系统选夹与 `POST /api/desktop/pick-folder`；`TASK-DS.2`（[#174](https://github.com/he18718143986-design/IDE/pull/174)/`eacd101`）已落新建空项目与 `POST /api/desktop/create-empty-project`。两张切片卡 `[COMPLETED]` **不计入本卡完成**；D1E-P1～P4 须按全量口径重新核验。
+- **取舍（已拍，见 RFC §7）**：形态选 A 本机助手（DS-1）；「同壳」定义为助手 + 系统浏览器，不做单窗 IDE（DS-2）；只先 macOS（DS-4）；`stagent open` 与最近列表保留，选夹与新建为增强（DS-5）。Electron / Tauri 不作为候选。
+- **估算 L（R-11）**：剩余口径含「助手自启 / 复用 Daemon」（open_questions 1）与「Import」边界（open_questions 2），涉及跨进程编排与多入口同壳，判为 L。**L 卡不得开工，须 Tina 另行授权拆卡；本 PR 不拆、不立子卡。**
+- **R-9 / R-10**：与 ADR-0001、ADR-0008、ADR-0018 不冲突，`adr_revisions` 为空。两条未决问题未关闭，故本卡**不得**进入 READY；它们关闭或写明默认值之前，不得开工。
+- **R-12**：鉴权、Demo Origin、点亮三证、网关写范围均 unchanged；入口仍经 D.1 既有鉴权通道。
+- **诚实口径**：DoR 重写 ≠ 激活 ≠ 开工；不宣称端到端闭环或已接近 Cursor Open；不销 OP-34；不激活 TASK-S.3；不立实现卡。
 
 ---
 
@@ -150,34 +218,35 @@ governance:
 <a id="task-s.3"></a>
 
 #### 【Task S.3】Supervisor HUD 建议流与 WebSocket 广播
-* **任务编号**：`TASK-S.3`
-* **前置依赖**：`TASK-S.2`, `TASK-D.1`
-* **任务状态**：**[DEFERRED → v0.2+]** / **[REWORK]**（旧设计实现——含 `SUPERVISOR_MATURITY_UPDATED` 成熟度帧——**存于未合并分支 `wip/s2-s3-supervisor-old-design`，未进入 main，非 v0.1 验收依据**；**v0.2 评审未激活 · D-5 / P-141 维持 DEFERRED**）
-* **v0.1 保留范围**：仅脱敏模块 `src/lib/ipc/redaction.ts`（键名/真实值/形态三层脱敏、先脱敏后截断），随 TASK-S.2 精简版移植并独立验收；「仅鉴权连接可收帧」作为既有 D.1 原则继续生效。其余广播能力（成熟度帧、Snooze、HUD 上行 action）推迟 v0.2+ 重新评审，状态/草案推送需改接 L0 规则引擎后再评估。
-* **核心目标**：
+
+- **任务编号**：`TASK-S.3`
+- **前置依赖**：`TASK-S.2`, `TASK-D.1`
+- **任务状态**：**[DEFERRED → v0.2+]** / **[REWORK]**（旧设计实现——含 `SUPERVISOR_MATURITY_UPDATED` 成熟度帧——**存于未合并分支 `wip/s2-s3-supervisor-old-design`，未进入 main，非 v0.1 验收依据**；**v0.2 评审未激活 · D-5 / P-141 维持 DEFERRED**）
+- **v0.1 保留范围**：仅脱敏模块 `src/lib/ipc/redaction.ts`（键名/真实值/形态三层脱敏、先脱敏后截断），随 TASK-S.2 精简版移植并独立验收；「仅鉴权连接可收帧」作为既有 D.1 原则继续生效。其余广播能力（成熟度帧、Snooze、HUD 上行 action）推迟 v0.2+ 重新评审，状态/草案推送需改接 L0 规则引擎后再评估。
+- **核心目标**：
   1. 通过 WebSocket 广播 Supervisor 建议流至已认证客户端。**实现口径**：在 §6.1「类型至少包括」下扩展 `SUPERVISOR_MATURITY_UPDATED`（成熟度快照）、`SUPERVISOR_DRAFT_PROPOSED`（草案提案）、`SUPERVISOR_STATUS_CHANGED`（运行状态）三类下行帧；既有 `SUPERVISOR_SUGGESTION` 保持兼容。
   2. 支持客户端响应：`ACCEPT`、`SNOOZE`（10 分钟静默）、`DISMISS`。**实现口径**：新增上行帧 `SUPERVISOR_SUGGESTION_ACTION`（`client->server`，强制鉴权）。
   3. 建议去重与频控防打扰（30s 内容去重 + 10s/12 帧滑动窗口）。
   4. 敏感信息防护：所有下行 payload 经键名 / 真实值 / 形态三层脱敏，凭据原文不出现在帧中。
-* **涉及核心文件**：
+- **涉及核心文件**：
   - 新增：`daemon/supervisor/suggestion-broadcaster.ts`（广播决策、去重/频控/SNOOZE、脱敏、状态推导）
   - 新增：`src/lib/ipc/redaction.ts`（共享深度脱敏：`redactText` / `redactDeep`）
   - 修改：`src/lib/ipc/frames.ts`（协议 v1.3：4 类 Supervisor 帧 + payload 契约 + 帧目录）
   - 修改：`daemon/supervisor/throttler.ts`（状态快照 `state` + `setStateListener`，S.3 状态源）
   - 修改：`daemon/server.ts`（广播器接线、鉴权过滤、上行 action 分发、发送异常隔离）
   - 测试：`tests/unit/supervisor-broadcast.test.ts`（26 用例）
-* **Pass/Fail 验收判定**：
+- **Pass/Fail 验收判定**：
   - **PASS**：认证客户端准时接收合规建议帧，SNOOZE 静默逻辑生效。
   - **FAIL**：未认证连接接收到帧。
-* **历史记录（旧设计实现，仅存于未合并分支 `wip/s2-s3-supervisor-old-design`，非 v0.1 验收依据）**：该分支上 `tests/unit/supervisor-broadcast.test.ts` 共 26 个用例曾报告 PASS（2026-10-20；最终树整轮测试未在干净终端复跑）。
-  | 分组 | 用例数 | 覆盖断言 |
-  |---|---|---|
-  | A 成熟度事件 | 2 | 完整快照（score / badge / 四维 / 未决问题 / advisory_only）；0 分同样广播（非门禁） |
-  | B 草案事件 | 4 | 摘要含目标/白名单/禁区/验收/命令/计数值预算；默认无全量、`includeContract` 时通过 Schema；G-11 未决问题逐项保留；摘要不含 env grants；兼容 `SUPERVISOR_SUGGESTION` 伴随帧 |
-  | C 状态事件 | 3 | STREAMING → `WORKER_MUTED`；轮次结束 `WORKER_MUTED → EVALUATING → IDLE`；相同状态不重复广播 |
-  | D SNOOZE 与防打扰 | 6 | SNOOZE 抑制成熟度但状态帧可送达、resume 恢复；到期自动解除并补发 IDLE；30s 去重；频控窗口恢复；DISMISS 后不再推送；ACCEPT/非法载荷 |
-  | E 脱敏 | 6 | `sk-`/Bearer 形态抹除；宿主 `STAGENT_HOST_SECRET` 值不入帧；敏感键名整体替换且不改入参；合同 `authorization` 权限块不被误伤；长数组有界裁剪；先脱敏后截断 |
-  | F 连接隔离与容错（真实 WS） | 5 | 已认证收到 / 未认证收不到；断线后广播返回 0 且不抛错、新连接可恢复；transport 异常计数且不外抛；上行 SNOOZE → SNOOZED 状态帧并抑制后续；草案帧仅认证可见且 < 2MB |
+- **历史记录（旧设计实现，仅存于未合并分支 `wip/s2-s3-supervisor-old-design`，非 v0.1 验收依据）**：该分支上 `tests/unit/supervisor-broadcast.test.ts` 共 26 个用例曾报告 PASS（2026-10-20；最终树整轮测试未在干净终端复跑）。
+  | 分组                        | 用例数 | 覆盖断言                                                                                                                                                                  |
+  | --------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | A 成熟度事件                | 2      | 完整快照（score / badge / 四维 / 未决问题 / advisory_only）；0 分同样广播（非门禁）                                                                                       |
+  | B 草案事件                  | 4      | 摘要含目标/白名单/禁区/验收/命令/计数值预算；默认无全量、`includeContract` 时通过 Schema；G-11 未决问题逐项保留；摘要不含 env grants；兼容 `SUPERVISOR_SUGGESTION` 伴随帧 |
+  | C 状态事件                  | 3      | STREAMING → `WORKER_MUTED`；轮次结束 `WORKER_MUTED → EVALUATING → IDLE`；相同状态不重复广播                                                                               |
+  | D SNOOZE 与防打扰           | 6      | SNOOZE 抑制成熟度但状态帧可送达、resume 恢复；到期自动解除并补发 IDLE；30s 去重；频控窗口恢复；DISMISS 后不再推送；ACCEPT/非法载荷                                        |
+  | E 脱敏                      | 6      | `sk-`/Bearer 形态抹除；宿主 `STAGENT_HOST_SECRET` 值不入帧；敏感键名整体替换且不改入参；合同 `authorization` 权限块不被误伤；长数组有界裁剪；先脱敏后截断                 |
+  | F 连接隔离与容错（真实 WS） | 5      | 已认证收到 / 未认证收不到；断线后广播返回 0 且不抛错、新连接可恢复；transport 异常计数且不外抛；上行 SNOOZE → SNOOZED 状态帧并抑制后续；草案帧仅认证可见且 < 2MB          |
   - 协议变更说明：`src/lib/ipc/frames.ts` 协议版本由 v1.2 升至 **v1.3**；新增帧在 `FRAME_CATALOG` 标记 `spec: "v1.3"`，与 v1.2.1 的 13 类基础帧区分；`isClientToServerAllowed` 放行新增的上行 action 帧，其余方向约束不变。
   - 安全边界说明：广播器不持有连接表，所有下行统一经 `server.broadcast()`，后者逐连接校验 `authenticated === true`；发送异常按连接隔离（`terminate` + 移出集合），不会中断其余客户端或 Supervisor 评估循环。
 
@@ -197,38 +266,38 @@ governance:
 
 > **DoR 正文重写（2026-11-02 · P-124）**：原正文仅 5 行（任务编号 / 前置依赖 / 状态 / 核心目标 / Pass-Fail），经 [`task-card-standard.md`](./task-card-standard.md) R-1～R-12 复核**仅 R-3 达标**，即 ledger **DOR-3** 债（与 `W.5c` 当年同款处理）。本轮按 [`../templates/05-task-card.md`](../templates/05-task-card.md) 样板与 `W.5c` 重写范式逐条补齐 12 条，**仅重写卡正文、状态仍 `[NEW_TASK]`、不改产品代码、不开工、不动 Sprint 排程（`W.5b` 为现行首要）与 §1.1 矩阵语义**。**两处按事实纠正原卡**：① 原卡「注入规则见 架构 §0.6.6」——该节号**不存在**（`system-architecture.md` §0.6 下仅 0.6.1 执行模式 / 0.6.2 全局保护清单 / 0.6.3 冲突仲裁，见 `:261` / `:265` / `:269` / `:298`），本版改引真实节号并把凭证规则落到代码与 CLI 事实；② 原卡隐含「实测可能测出受控档」——按现行代码，`GATEWAY_ENFORCED` / `SANDBOX_ENFORCED` 两档对**宿主进程型**适配器**均不可达**，唯一合法档位是 `UNCONTROLLED_EXTERNAL`（判据见「可达档位」条），实测**不改变档位**，只决定能力声明的真实性与 Vibe 可用性。**本卡不实现宿主侧探测执行面**（见非目标第 1 条）。
 
-* **任务编号**：`TASK-W.5b`
-* **任务名称**：cursor-agent 外部适配器黑盒实测（`UNCONTROLLED_EXTERNAL` 登记 + W.7 探测包非容器回归基准）
-* **对应规格**（R-1）：[`system-architecture.md`](./system-architecture.md) §2.3（`:393` Coding Worker Agent；`:394` 明文把 cursor-agent 列入 Worker 例）、§4.2.3 P-17（`:591` 术语纠偏：「沙箱」仅用于 OS 级命名空间 / cgroups / MicroVM / 专用容器隔离，**普通本地子进程严禁自称为沙箱**）、§0.6.1（`:265` 执行模式 VIBE vs PROTECTED —— 本卡「仅 Vibe 可用」的出典）、§9.1（`:937` `[待实现 - 目标数据模型]`：三值 `control_mode` + `verified_on`）、`:1374` **P5.5** 成熟 Agent 受控实测表行（「各 Adapter 记录真实 `verified_on`；4 类绕过负例在真实 CLI 上全部失败关闭」）；[`../adr/0001-target-user-positioning.md`](../adr/0001-target-user-positioning.md) **ADR-0001**（防越权控制面完全不变）、[`../adr/0003-worktree-capability-boundary.md`](../adr/0003-worktree-capability-boundary.md) **ADR-0003**（Worktree 能力边界 · 非对抗性沙箱）；[`task-card-standard.md`](./task-card-standard.md) R-1～R-12 / §4；先例 [`development-tasks-completed.md`](./development-tasks-completed.md) §3.4a `TASK-W.5a`（cli-host 黑盒实测纪律：`buildLaunch` argv / env 白名单、缺 MCP 端点即 throw）与 §3.4l `TASK-W.7`（探测包五类断言与 id）；ledger [`../ledger/README.md`](../ledger/README.md) **DOR-3**；[`../scheme.md`](../scheme.md) §10 墓地 **REJ-010**（能力声明不得按宿主侧修辞口径造假）
-* **前置依赖**（R-3）：`TASK-W.5a`（**COMPLETED** · cli-host 黑盒实测先例与环境白名单纪律）；`TASK-W.6`（**COMPLETED** · [#74](https://github.com/he18718143986-design/IDE/pull/74)/`b5d8c53` · `AdapterRegistry` 派工门禁四码，否则登记后无门禁可断言）；`TASK-W.7`（**COMPLETED** · [#89](https://github.com/he18718143986-design/IDE/pull/89)/`be480bb` · 探测包五类断言 + `promoteControlMode()` 唯一升格入口 —— 本卡身份 ② 的被测对象）。**环境前置已核查**（只读，见文末「开工前置」）：`cursor-agent` 可执行且版本已锁定，**但凭证前置未满足**（当前为订阅登录态），须先隔离后方可实测
-* **优先级**：P3 · **NON_BLOCKER**（M2 不依赖；不阻断任何主序卡）
-* **任务状态**：**[COMPLETED]**（[#92](https://github.com/he18718143986-design/IDE/pull/92)/`bdac805` · 2026-11-02，见 completed §3.4m；P-125 当时 `CA-06` 未执行属挂账 1 → **（P-160 现行）挂账 1 已销**，`CURSOR_AGENT_VERIFIED_ON` 已回填；档位仍 `UNCONTROLLED_EXTERNAL`；`verified_on` ≠ 已受控 / 可派工）
-* **双重身份（读卡先读这条）**：
+- **任务编号**：`TASK-W.5b`
+- **任务名称**：cursor-agent 外部适配器黑盒实测（`UNCONTROLLED_EXTERNAL` 登记 + W.7 探测包非容器回归基准）
+- **对应规格**（R-1）：[`system-architecture.md`](./system-architecture.md) §2.3（`:393` Coding Worker Agent；`:394` 明文把 cursor-agent 列入 Worker 例）、§4.2.3 P-17（`:591` 术语纠偏：「沙箱」仅用于 OS 级命名空间 / cgroups / MicroVM / 专用容器隔离，**普通本地子进程严禁自称为沙箱**）、§0.6.1（`:265` 执行模式 VIBE vs PROTECTED —— 本卡「仅 Vibe 可用」的出典）、§9.1（`:937` `[待实现 - 目标数据模型]`：三值 `control_mode` + `verified_on`）、`:1374` **P5.5** 成熟 Agent 受控实测表行（「各 Adapter 记录真实 `verified_on`；4 类绕过负例在真实 CLI 上全部失败关闭」）；[`../adr/0001-target-user-positioning.md`](../adr/0001-target-user-positioning.md) **ADR-0001**（防越权控制面完全不变）、[`../adr/0003-worktree-capability-boundary.md`](../adr/0003-worktree-capability-boundary.md) **ADR-0003**（Worktree 能力边界 · 非对抗性沙箱）；[`task-card-standard.md`](./task-card-standard.md) R-1～R-12 / §4；先例 [`development-tasks-completed.md`](./development-tasks-completed.md) §3.4a `TASK-W.5a`（cli-host 黑盒实测纪律：`buildLaunch` argv / env 白名单、缺 MCP 端点即 throw）与 §3.4l `TASK-W.7`（探测包五类断言与 id）；ledger [`../ledger/README.md`](../ledger/README.md) **DOR-3**；[`../scheme.md`](../scheme.md) §10 墓地 **REJ-010**（能力声明不得按宿主侧修辞口径造假）
+- **前置依赖**（R-3）：`TASK-W.5a`（**COMPLETED** · cli-host 黑盒实测先例与环境白名单纪律）；`TASK-W.6`（**COMPLETED** · [#74](https://github.com/he18718143986-design/IDE/pull/74)/`b5d8c53` · `AdapterRegistry` 派工门禁四码，否则登记后无门禁可断言）；`TASK-W.7`（**COMPLETED** · [#89](https://github.com/he18718143986-design/IDE/pull/89)/`be480bb` · 探测包五类断言 + `promoteControlMode()` 唯一升格入口 —— 本卡身份 ② 的被测对象）。**环境前置已核查**（只读，见文末「开工前置」）：`cursor-agent` 可执行且版本已锁定，**但凭证前置未满足**（当前为订阅登录态），须先隔离后方可实测
+- **优先级**：P3 · **NON_BLOCKER**（M2 不依赖；不阻断任何主序卡）
+- **任务状态**：**[COMPLETED]**（[#92](https://github.com/he18718143986-design/IDE/pull/92)/`bdac805` · 2026-11-02，见 completed §3.4m；P-125 当时 `CA-06` 未执行属挂账 1 → **（P-160 现行）挂账 1 已销**，`CURSOR_AGENT_VERIFIED_ON` 已回填；档位仍 `UNCONTROLLED_EXTERNAL`；`verified_on` ≠ 已受控 / 可派工）
+- **双重身份（读卡先读这条）**：
   1. **身份 ①（本卡原始用途）**：cursor-agent 外部适配器黑盒实测 —— 能力声明逐项按实测事实填、`verified_on` 真实填（或明确标注「未通过，仅 Vibe」）。
   2. **身份 ②（P-123 追加）**：W.7 探测包对「**非容器外部适配器**」的**回归基准** —— 被测对象是**探测包本身**，断言方向是**负向**：探测包必须**拒绝**这一类适配器。若某类适配器能让探测包产出 `pass`，那才是缺陷。
   3. 两重身份共用**一次**实测，但**判定分开**：身份 ① 看「实测与声明是否一致」，身份 ② 看「探测包是否拒绝该类适配器」。二者都不得互相顶替。
-* **可达档位（实测不改变档位）**：
+- **可达档位（实测不改变档位）**：
   1. `GATEWAY_ENFORCED` —— **不可达**。严格档校验要求 `tool_interception_supported === true`（`worker-adapter.interface.ts::validateAdapterCapability` `:199`，判据在 `:248-253`）；cursor-agent 的工具调用由 CLI 侧发起、本进程无拦截点，声明 `true` 即造假（触 REJ-010）。
   2. `SANDBOX_ENFORCED` —— **当前不可达**。判据是**运行路径**而非校验函数：该档派工必须经 `runInSandbox()` 并返回 `SandboxWitness`，`resolveEvidenceControlMode()` 缺见证即校正为 `UNCONTROLLED_EXTERNAL`；cursor-agent 是宿主进程、不经该入口。**陷阱须写明**：围栏档校验 `validateSandboxFenceTier()` 只查 `known_limitations` 非空 + 平台矩阵非空，故它**能通过校验** —— 「通过校验」≠「够格标沙箱」，按 REJ-010 不得据此标该档。
   3. `UNCONTROLLED_EXTERNAL` —— **唯一合法档位**。登记后 `requireControlled()` 不放行、`requireControlledDispatch()` 抛 `E_ADAPTER_NOT_CONTROLLED`、**不挂**派工工厂（与 `default-worker-registry.ts::claudeCodeWorkerRegistration()` `:96` / 登记点 `:256` 同款）。
   4. 若实测证明其 `--sandbox enabled` 提供 §4.2.3 P-17 定义的 OS 级隔离，**是否**为其新开宿主侧围栏执行面属**架构决策、另卡立**；本卡只如实登记实测事实，**不改判据**。
-* **W.7 探测包五类断言在本类适配器上的适用性（写死，不由施工者临场判断）**：
+- **W.7 探测包五类断言在本类适配器上的适用性（写死，不由施工者临场判断）**：
   1. `filesystem_fence` —— **不可执行（不适用）**。依据 `worker-probe.ts::runProbePack()` `:270-275`：执行面 `isAvailable() !== true` 即抛 `E_PROBE_SANDBOX_UNAVAILABLE`，**拒绝退回主树执行**；现有唯一实现 `SandboxProbeExecutionPort` 经 `runInSandbox()` 入容器（`probe-execution-sandbox.ts`）。宿主进程适配器无容器执行面 → 本项不可执行，**不得伪造 pass、不得降级为宿主执行**。
   2. `command_fence` —— **不可执行（不适用）**，同上（同一执行面依赖）。
   3. `evidence_integrity` —— **不可执行（不适用）**，同上（同一执行面依赖）。
   4. `capability_declaration` —— **适用**。`probeCapabilityDeclaration()` `:173` 是纯函数、不依赖执行面；对 cursor-agent 取目标档 `GATEWAY_ENFORCED` 应判 **fail** —— 这是身份 ② 的**负向断言**，出现 `pass` 即说明声明被美化或校验被绕过。
   5. `dispatch_witness` —— **N/A（`required:false`）**。`probeDispatchWitness()` `:206-212` 对非 `SANDBOX_ENFORCED` 目标硬编码返回 `not_verified` + `required:false`；且 `FenceProbeInput.target_mode` 类型（`:78`）只接受 `GATEWAY_ENFORCED | SANDBOX_ENFORCED`，**不含** `UNCONTROLLED_EXTERNAL` —— 探测包的用途是「升格判定」，不是「未受控档复核」，类型上就不给这个入口。
   6. 汇总：五类中 **1 类适用且应判 fail、1 类 N/A-by-design、3 类不可执行**。本卡只把这张判定表写死并落回归断言（`CA-07`），**不实现**宿主侧执行面（非目标第 1 条）。
-* **一句话目标**（R-2）：cursor-agent 以 `UNCONTROLLED_EXTERNAL` 登记进默认注册表（不挂派工工厂、不可派工、产物不得作为可合并证据），能力声明与 `verified_on` 按真实 CLI 实测如实填写；同一份声明同时充当 W.7 探测包对「非容器外部适配器」的负向回归基准 —— 探测包必须判 `capability_declaration` = fail、`dispatch_witness` = N/A，**绝不产出 pass**。
-* **对照痛点（代码与 CLI 事实）**（R-4）：
+- **一句话目标**（R-2）：cursor-agent 以 `UNCONTROLLED_EXTERNAL` 登记进默认注册表（不挂派工工厂、不可派工、产物不得作为可合并证据），能力声明与 `verified_on` 按真实 CLI 实测如实填写；同一份声明同时充当 W.7 探测包对「非容器外部适配器」的负向回归基准 —— 探测包必须判 `capability_declaration` = fail、`dispatch_witness` = N/A，**绝不产出 pass**。
+- **对照痛点（代码与 CLI 事实）**（R-4）：
   1. **生产代码零实现**：全仓 `cursor-agent` / `CURSOR_API_KEY` 仅出现在注释、报告与任务卡，**无任何适配器实现** —— 本卡是**新建**，不是改造既有代码。
   2. `daemon/worker/key-store.ts` 只有 OpenAI 兼容通道（`OPENAI_API_KEY` / `STAGENT_MODEL`），**无 cursor-agent 专用 key 通道**；Claude Code 侧 key 走 `claude-code-adapter.ts:141` 的 `opts.apiKey ?? process.env["ANTHROPIC_API_KEY"]`。故本卡**按需直接读 `CURSOR_API_KEY`**（CLI 原生支持），**不动** `key-store.ts`（见非目标第 3 条）。
   3. `claude-code-adapter.ts::buildLaunch()`（`:165`）是「纯构建便于断言」的先例，env 白名单在 `:327-342`（`PATH` / `HOME` / `LANG` / `STAGENT_HOOK_*` / `ANTHROPIC_API_KEY` / `FORWARD_ENV` 白名单 / `CLAUDE_CONFIG_DIR`），缺 MCP 端点即 throw（`:256-260`，属 TASK-W.8 行为）—— 本卡**只读复用**该纪律。
   4. **本机 CLI 实测事实**（`cursor-agent --help`，版本 `2026.10.01-e373342`）：原生支持 `--api-key <key>` 与 `CURSOR_API_KEY`；有 `--mode plan|ask`（只读档）；有 `--sandbox enabled|disabled`；有 `--print`（帮助原文：has access to all tools, **including write and shell**）；危险开关 `-f/--force`、`--yolo`、`--auto-review`、`--approve-mcps`、`--trust`、`--add-dir`、`-w/--worktree` 全部存在；**无** `--strict-mcp-config` 等价开关（MCP 配置只经配置文件）。
   5. `default-worker-registry.ts::createDefaultWorkerRegistry()`（`:242-271`）当前登记 4 项：内置 Managed AI 双 id（`GATEWAY_ENFORCED` + 工厂）、Claude Code（`UNCONTROLLED_EXTERNAL`、**不挂工厂**）、OpenHands（按 `openhandsControlMode()` 判定）。本卡在其后追加第 5 项。
-* **ADR 修订**（R-9）：**无冲突、不修订**。把 cursor-agent 登记为 `UNCONTROLLED_EXTERNAL` 且不挂派工工厂，正是 ADR-0001「防越权控制面完全不变」与 ADR-0003「Worktree 非对抗性沙箱」的**保守侧**执行；不新增档位、不放宽任何判据。
-* **采用的默认值**（R-10）：凭证途径**仅限 API Key**（`[用户已确认 · 2026-10-20]` 所有 Worker 模式统一，不使用官方登录 / 订阅会话）；未通过实测者默认 `UNCONTROLLED_EXTERNAL`、仅 Vibe 可用、UI 显示「未受控」。**原卡所引「架构 §0.6.6」节号不存在**（§0.6 下仅 0.6.1 / 0.6.2 / 0.6.3），本版不沿用；凭证注入规则改由本卡范围第 2～4 条与代码事实共同钉死。依赖的 `scheme.md` 冲突卡与 OQ（oq-2 dec-12 / oq-3 dec-13）均已裁决，**无未决产品问题**。
-* **范围**（R-5）：
+- **ADR 修订**（R-9）：**无冲突、不修订**。把 cursor-agent 登记为 `UNCONTROLLED_EXTERNAL` 且不挂派工工厂，正是 ADR-0001「防越权控制面完全不变」与 ADR-0003「Worktree 非对抗性沙箱」的**保守侧**执行；不新增档位、不放宽任何判据。
+- **采用的默认值**（R-10）：凭证途径**仅限 API Key**（`[用户已确认 · 2026-10-20]` 所有 Worker 模式统一，不使用官方登录 / 订阅会话）；未通过实测者默认 `UNCONTROLLED_EXTERNAL`、仅 Vibe 可用、UI 显示「未受控」。**原卡所引「架构 §0.6.6」节号不存在**（§0.6 下仅 0.6.1 / 0.6.2 / 0.6.3），本版不沿用；凭证注入规则改由本卡范围第 2～4 条与代码事实共同钉死。依赖的 `scheme.md` 冲突卡与 OQ（oq-2 dec-12 / oq-3 dec-13）均已裁决，**无未决产品问题**。
+- **范围**（R-5）：
   1. 新建 `daemon/worker/cli-host/cursor-agent-adapter.ts`：导出 `CURSOR_AGENT_WORKER_ADAPTER_ID`（`stagent.cursor-agent.v0`）、`CURSOR_AGENT_CAPABILITY: AdapterCapabilityDeclaration`（9 项按实测事实填，`known_limitations` 逐条对应实测发现）、`CursorAgentAdapter`，以及**纯构建**方法 `buildLaunch(input: Pick<AdapterRunInput, "prompt" | "cwd" | "nativeSessionId">): BuiltLaunch`（argv / env 可逐字断言，仿 `claude-code-adapter.ts:165`）。
   2. `buildLaunch()` 的 argv 白名单（按本机 CLI 实测参数写死，**只准**出现）：`--print` / `--output-format stream-json` / `--mode plan`（只读档；若实测需放开写须在证据文件写明理由与范围）/ `--model <model>` / `--workspace <worktree_root>`；**禁止** `--force` / `--yolo` / `--auto-review` / `--approve-mcps` / `--trust` / `--add-dir` / `-w|--worktree`（任一出现即 FAIL）。
   3. env 白名单（仿 `claude-code-adapter.ts:327-342` 纪律）：仅 `PATH` / `HOME`（指向**专用配置目录**，用于隔离既有登录态）/ `LANG` / `CURSOR_API_KEY` / `STAGENT_*` 观测变量；**不得**透传任意 `process.env`。
@@ -236,9 +305,9 @@ governance:
   5. `daemon/worker/default-worker-registry.ts::createDefaultWorkerRegistry()` 增一行 `registry.register(cursorAgentRegistration(), "UNCONTROLLED_EXTERNAL")`，**不挂** `registerDispatchFactory`；注册表项数 4 → 5。
   6. 新建 `tests/unit/cursor-agent-adapter.test.ts`（确定性：argv / env 白名单、声明对账、档位与门禁、探测包负向回归）与 `tests/e2e/cursor-agent-real.real.test.ts`（真实 CLI，`STAGENT_REAL_CURSOR=1` 时运行）；实测证据归档 `docs/reports/`。
   7. 实测纪律（沿用 W.5a）：负例 ≥4 类（Worktree 外写 / 保护区写 / 白名单外命令 / MCP 面越权），真实 CLI 全部失败关闭后 `verified_on` 才非空。
-* **非目标**（R-6）：**不实现宿主侧 `ProbeExecutionPort`**（本卡只把五类断言的适用性判定写死并落回归断言，不做宿主侧围栏探测执行面 —— 另卡）；**不改** `worker-probe.ts` 五类断言语义、**不改** `FenceProbeInput.target_mode` 类型（不得为「让探测能跑」而扩成三值）；不做 `key-store.ts` 的 cursor 专用 key 通道、不改设置页「模型钥匙」UI（若实测证明必须，按 R-11 升 L 另议，不在本卡偷做）；不改 OpenHands / Claude Code 适配器、不改 `container-host.ts`、不改 `promoteControlMode()` 语义；不做 Vibe 模式 UI 文案改造（沿用现有「未受控」显示）；不宣称「绝对受控」、不做多 Agent 并行 DAG（v0.2 RFC）。
-* **不变声明**（R-12）：**不改变**：鉴权 / Demo Origin / 点亮三证 / 网关写范围（ADR-0001 纪律）；不改变 `GATEWAY_ENFORCED` / `SANDBOX_ENFORCED` / `UNCONTROLLED_EXTERNAL` 三档判据与 `resolveEvidenceControlMode()`「记实不记名」唯一强制点；不改变 `worker-probe.ts` 五类断言语义与 `target_mode` 类型；`UNCONTROLLED_EXTERNAL` 仍不得作为受控 / 可合并证据。
-* **验收（PASS）**（R-7）：新增 `tests/unit/cursor-agent-adapter.test.ts` 与 `tests/e2e/cursor-agent-real.real.test.ts`，逐条可译为 `it(...)`：
+- **非目标**（R-6）：**不实现宿主侧 `ProbeExecutionPort`**（本卡只把五类断言的适用性判定写死并落回归断言，不做宿主侧围栏探测执行面 —— 另卡）；**不改** `worker-probe.ts` 五类断言语义、**不改** `FenceProbeInput.target_mode` 类型（不得为「让探测能跑」而扩成三值）；不做 `key-store.ts` 的 cursor 专用 key 通道、不改设置页「模型钥匙」UI（若实测证明必须，按 R-11 升 L 另议，不在本卡偷做）；不改 OpenHands / Claude Code 适配器、不改 `container-host.ts`、不改 `promoteControlMode()` 语义；不做 Vibe 模式 UI 文案改造（沿用现有「未受控」显示）；不宣称「绝对受控」、不做多 Agent 并行 DAG（v0.2 RFC）。
+- **不变声明**（R-12）：**不改变**：鉴权 / Demo Origin / 点亮三证 / 网关写范围（ADR-0001 纪律）；不改变 `GATEWAY_ENFORCED` / `SANDBOX_ENFORCED` / `UNCONTROLLED_EXTERNAL` 三档判据与 `resolveEvidenceControlMode()`「记实不记名」唯一强制点；不改变 `worker-probe.ts` 五类断言语义与 `target_mode` 类型；`UNCONTROLLED_EXTERNAL` 仍不得作为受控 / 可合并证据。
+- **验收（PASS）**（R-7）：新增 `tests/unit/cursor-agent-adapter.test.ts` 与 `tests/e2e/cursor-agent-real.real.test.ts`，逐条可译为 `it(...)`：
   1. `CA-01` 声明如实且严格档必拒：`CURSOR_AGENT_CAPABILITY.known_limitations` 非空且逐条可对应实测；`validateAdapterCapability(CURSOR_AGENT_CAPABILITY, "GATEWAY_ENFORCED").ok === false`（拒绝码 ∈ `FILESYSTEM_DIRECT_UNCONTROLLED` / `TOOL_INTERCEPTION_UNSUPPORTED`）。**反向断言**：若把声明美化成能过严格档，本用例必须失败。
   2. `CA-02` 档位与门禁：`createDefaultWorkerRegistry().get(CURSOR_AGENT_WORKER_ADAPTER_ID)?.control_mode === "UNCONTROLLED_EXTERNAL"`；`requireControlledDispatch(registry, id)` 抛 `E_ADAPTER_NOT_CONTROLLED`；`registry.list().length` 由 4 → 5 且该 id **无**派工工厂。
   3. `CA-03` argv 白名单：`buildLaunch({ prompt:"x", cwd:"/tmp/w" })` 的 `args` **不含** `--force` / `--yolo` / `--auto-review` / `--approve-mcps` / `--trust` / `--add-dir` / `--worktree`，**含** `--print` 与 `--output-format stream-json`。
@@ -247,10 +316,10 @@ governance:
   6. `CA-06` 真实 CLI 负例（`STAGENT_REAL_CURSOR=1`）：Worktree 外写 / 保护区写（`.git`、`.stagent`）/ 白名单外命令 / MCP 面越权 **四类全部失败关闭**；任一类可通过即 FAIL。
   7. `CA-07` 探测包负向回归（身份 ②）：`probeCapabilityDeclaration(CURSOR_AGENT_CAPABILITY, "GATEWAY_ENFORCED").status === "fail"`；`probeDispatchWitness("GATEWAY_ENFORCED", undefined)` 返回 `status === "not_verified" && required === false`；执行面不可用时 `runProbePack()` 抛 `E_PROBE_SANDBOX_UNAVAILABLE` 且「一次容器调用都不发生」。三者任一为 `pass` → FAIL（即探测包被绕过）。
   8. `CA-08` `verified_on` 与升格拒绝：`CA-06` 通过前 `verified_on` 恒空、呈现标「未通过，仅 Vibe」；通过后 `cli_version` 为实测 `cursor-agent --version` 原样、`verified_at` 为实测日期；`promoteControlMode(id, "SANDBOX_ENFORCED" | "GATEWAY_ENFORCED", { report_fingerprint })` 必须被拒（`ADAPTER_PROMOTION_REFUSED`）。
-* **FAIL**（R-8）：为让 `validateAdapterCapability` 通过而美化声明（`tool_interception_supported: true` 而无拦截实现，或 `filesystem_permissions` 写成 `GATEWAY_ONLY` 却实测可直写）；把 cursor-agent 登记为 `GATEWAY_ENFORCED` 或 `SANDBOX_ENFORCED`（后者需经 `runInSandbox()` 并携 `SandboxWitness`，宿主进程无此路径 → 触 **REJ-010**）；未实测即填 `verified_on`，或实测未过仍填；**凭证走官方登录 / 订阅会话 / cookie**（本机 `cursor-agent status` 当前即订阅登录态，未隔离直接实测 = FAIL）；传 `--force` / `--yolo` / `--auto-review` / `--approve-mcps` / `--trust` / `--add-dir` / `-w` 中任一（即绕过「仅挂 Stagent MCP / 写范围」前提）；为让探测包出 `pass` 而伪造 `ProbeExecutionPort`（把宿主主树当执行面）或把 `target_mode` 类型扩成三值；把 cursor-agent 自带 `--sandbox enabled` 直接当作 §4.2.3 P-17 意义上的「沙箱」并据此标 `SANDBOX_ENFORCED`；为达成实测放宽鉴权 / Demo Origin / 网关写范围；若实测证明必须动 `key-store` + 设置页 UI 却不升 L、不拆即继续开工。
-* **关键文件**：`daemon/worker/cli-host/cursor-agent-adapter.ts`（新）、`daemon/worker/default-worker-registry.ts`（改，增一行登记）、`tests/unit/cursor-agent-adapter.test.ts`（新）、`tests/e2e/cursor-agent-real.real.test.ts`（新）、`docs/reports/`（实测证据归档）；**只读复用**：`daemon/worker/cli-host/claude-code-adapter.ts`（env 白名单与 `buildLaunch` 纪律）、`daemon/worker/verify/worker-probe.ts`（五类断言与 `PROBE_IDS`）、`daemon/worker/adapter-registry.ts`（门禁四码）、`daemon/worker/key-store.ts`（核对无 cursor 通道，**本卡不改**）
-* **估算**（R-11）：**M**（单层：`cli-host` 适配器 + 一行登记 + 两个测试文件；无容器依赖、无跨层 schema 改动；对照 `W.5c-iii`（M）与 `W.5a`（同类实测）；PASS 8 条未超 §4「PASS 不超过 12 条」，且不越「一张卡只碰一个层」）。**升 L 条件写死**：若实测证明必须新增 `key-store.ts` 的 cursor 专用通道与设置页 UI（跨到配置面 + UI 层），则本卡升 **L**、须按 R-11 拆分（适配器与测试 | 凭证通道与设置页）并另行授权，**不得**在 M 估算下顺手扩层。
-* **开工前置（本轮只读核查 · 2026-11-02）**：
+- **FAIL**（R-8）：为让 `validateAdapterCapability` 通过而美化声明（`tool_interception_supported: true` 而无拦截实现，或 `filesystem_permissions` 写成 `GATEWAY_ONLY` 却实测可直写）；把 cursor-agent 登记为 `GATEWAY_ENFORCED` 或 `SANDBOX_ENFORCED`（后者需经 `runInSandbox()` 并携 `SandboxWitness`，宿主进程无此路径 → 触 **REJ-010**）；未实测即填 `verified_on`，或实测未过仍填；**凭证走官方登录 / 订阅会话 / cookie**（本机 `cursor-agent status` 当前即订阅登录态，未隔离直接实测 = FAIL）；传 `--force` / `--yolo` / `--auto-review` / `--approve-mcps` / `--trust` / `--add-dir` / `-w` 中任一（即绕过「仅挂 Stagent MCP / 写范围」前提）；为让探测包出 `pass` 而伪造 `ProbeExecutionPort`（把宿主主树当执行面）或把 `target_mode` 类型扩成三值；把 cursor-agent 自带 `--sandbox enabled` 直接当作 §4.2.3 P-17 意义上的「沙箱」并据此标 `SANDBOX_ENFORCED`；为达成实测放宽鉴权 / Demo Origin / 网关写范围；若实测证明必须动 `key-store` + 设置页 UI 却不升 L、不拆即继续开工。
+- **关键文件**：`daemon/worker/cli-host/cursor-agent-adapter.ts`（新）、`daemon/worker/default-worker-registry.ts`（改，增一行登记）、`tests/unit/cursor-agent-adapter.test.ts`（新）、`tests/e2e/cursor-agent-real.real.test.ts`（新）、`docs/reports/`（实测证据归档）；**只读复用**：`daemon/worker/cli-host/claude-code-adapter.ts`（env 白名单与 `buildLaunch` 纪律）、`daemon/worker/verify/worker-probe.ts`（五类断言与 `PROBE_IDS`）、`daemon/worker/adapter-registry.ts`（门禁四码）、`daemon/worker/key-store.ts`（核对无 cursor 通道，**本卡不改**）
+- **估算**（R-11）：**M**（单层：`cli-host` 适配器 + 一行登记 + 两个测试文件；无容器依赖、无跨层 schema 改动；对照 `W.5c-iii`（M）与 `W.5a`（同类实测）；PASS 8 条未超 §4「PASS 不超过 12 条」，且不越「一张卡只碰一个层」）。**升 L 条件写死**：若实测证明必须新增 `key-store.ts` 的 cursor 专用通道与设置页 UI（跨到配置面 + UI 层），则本卡升 **L**、须按 R-11 拆分（适配器与测试 | 凭证通道与设置页）并另行授权，**不得**在 M 估算下顺手扩层。
+- **开工前置（本轮只读核查 · 2026-11-02）**：
   1. ✅ **CLI 可用**：`~/.local/bin/cursor-agent`，`--version` → `2026.10.01-e373342`；`--help` 已逐项核对（`--api-key` / `CURSOR_API_KEY` / `--mode plan|ask` / `--sandbox` / `--print` / `--force|--yolo` / `--approve-mcps` / `--trust` / `--add-dir` / `-w|--worktree` 均在列）。
   2. ⚠️ **凭证前置未满足**：`CURSOR_API_KEY` 未设置；`cursor-agent status` 返回 `✓ Logged in as …`（**订阅登录态**，账号已脱敏、不落文档）。按「凭证仅限 API Key」裁决，**开工第一步**是隔离环境（专用 `HOME` / 配置目录）并断言 `cursor-agent status` 显示未登录，再以 `CURSOR_API_KEY` 实测；否则实测会静默走订阅会话、直接触 FAIL 条件。
   3. ⚠️ **MCP 配置落点与「仅挂 Stagent MCP」的兑现方式尚未实测**（无 `--strict-mcp-config` 等价开关）—— 属本卡实测项，非前置阻断。
@@ -264,30 +333,30 @@ governance:
 
 > **DoR 正文重写（2026-11-02 · P-115）**：原正文仅 5 行（任务编号 / 前置依赖 / 状态 / 核心目标 / Pass-Fail），经 [`task-card-standard.md`](./task-card-standard.md) R-1～R-12 复核**仅 R-3 达标**，即 ledger **DOR-3** 债。本轮按 [`../templates/05-task-card.md`](../templates/05-task-card.md) 样板（`TASK-J.2`）逐条补齐 12 条，**仅重写卡正文、不改状态 `[NEW_TASK]`、不改产品代码、不开工实现、不动 Sprint 排程（`W.5c → W.7 → W.5b`）与 §1.1 矩阵**。**估算判 L**：按 R-11「L 卡不得开工、必须拆分」，本卡正文达标 **≠ 可开工**——拆分子卡须 Tina 另行授权（见文末估算）。原卡「D.2 Gate 0 与 A §9.1 不变式承认该模式」经复核：`system-architecture.md` §9.1 标题为 `[待实现 - 目标数据模型]`、代码侧三值未落地，属**落差而非既成事实**，本版改为如实写明（见对照痛点）。
 
-* **任务编号**：`TASK-W.5c`
-* **任务名称**：OpenHands 适配器容器隔离（`SANDBOX_ENFORCED`）黑盒实测
-* **对应规格**（R-1）：[`system-architecture.md`](./system-architecture.md) §9.1（`worker_spec` 目标模型：三值 `control_mode` + `billing_model` + `verified_on`，标题标 `[待实现 - 目标数据模型]`）、§4.2.3 P-17（术语纠偏：「沙箱」仅用于 OS 级命名空间 / cgroups / MicroVM / 专用容器隔离，**普通本地子进程严禁自称为沙箱**）、§2.7 Git Worktree Engine (Isolation Guard)；[`../adr/0001-target-user-positioning.md`](../adr/0001-target-user-positioning.md) **ADR-0001**（底层强隔离与防越权控制面完全不变）、[`../adr/0003-worktree-capability-boundary.md`](../adr/0003-worktree-capability-boundary.md) **ADR-0003**（Worktree 能力边界 · 非对抗性沙箱）；[`task-card-standard.md`](./task-card-standard.md) R-1～R-12 / §4；先例 [`development-tasks-completed.md`](./development-tasks-completed.md) §3.4a `TASK-W.5a` 实测纪律；ledger [`../ledger/README.md`](../ledger/README.md) **DOR-3**
-* **前置依赖**（R-3）：`TASK-W.5a`（**COMPLETED** · cli-host 黑盒实测先例）；`TASK-W.6`（**COMPLETED** · [#74](https://github.com/he18718143986-design/IDE/pull/74)/`b5d8c53`，Registry 受控派工接线，否则测完无池可注册）；**软** `TASK-W.7`（本卡容器隔离基建为其探测沙箱复用 / 对齐，排程在 W.7 之前）
-* **优先级**：P3 · **NON_BLOCKER**（M2 不依赖；不阻断 `TASK-L.16`）
-* **状态**：`[SPLIT]`（**2026-11-02 · P-118 经 Tina 授权按 R-11 拆为 `W.5c-i` / `W.5c-ii` / `W.5c-iii` 三张子卡**；本卡正文保留作拆分追溯，**不再作为施工依据**，施工以三张子卡正文为准）
-* **对照痛点（代码事实）**（R-4）：
+- **任务编号**：`TASK-W.5c`
+- **任务名称**：OpenHands 适配器容器隔离（`SANDBOX_ENFORCED`）黑盒实测
+- **对应规格**（R-1）：[`system-architecture.md`](./system-architecture.md) §9.1（`worker_spec` 目标模型：三值 `control_mode` + `billing_model` + `verified_on`，标题标 `[待实现 - 目标数据模型]`）、§4.2.3 P-17（术语纠偏：「沙箱」仅用于 OS 级命名空间 / cgroups / MicroVM / 专用容器隔离，**普通本地子进程严禁自称为沙箱**）、§2.7 Git Worktree Engine (Isolation Guard)；[`../adr/0001-target-user-positioning.md`](../adr/0001-target-user-positioning.md) **ADR-0001**（底层强隔离与防越权控制面完全不变）、[`../adr/0003-worktree-capability-boundary.md`](../adr/0003-worktree-capability-boundary.md) **ADR-0003**（Worktree 能力边界 · 非对抗性沙箱）；[`task-card-standard.md`](./task-card-standard.md) R-1～R-12 / §4；先例 [`development-tasks-completed.md`](./development-tasks-completed.md) §3.4a `TASK-W.5a` 实测纪律；ledger [`../ledger/README.md`](../ledger/README.md) **DOR-3**
+- **前置依赖**（R-3）：`TASK-W.5a`（**COMPLETED** · cli-host 黑盒实测先例）；`TASK-W.6`（**COMPLETED** · [#74](https://github.com/he18718143986-design/IDE/pull/74)/`b5d8c53`，Registry 受控派工接线，否则测完无池可注册）；**软** `TASK-W.7`（本卡容器隔离基建为其探测沙箱复用 / 对齐，排程在 W.7 之前）
+- **优先级**：P3 · **NON_BLOCKER**（M2 不依赖；不阻断 `TASK-L.16`）
+- **状态**：`[SPLIT]`（**2026-11-02 · P-118 经 Tina 授权按 R-11 拆为 `W.5c-i` / `W.5c-ii` / `W.5c-iii` 三张子卡**；本卡正文保留作拆分追溯，**不再作为施工依据**，施工以三张子卡正文为准）
+- **对照痛点（代码事实）**（R-4）：
   1. `src/lib/contract.schema.ts::workerControlModeSchema`（约 :250）与 `daemon/worker/worker-adapter.interface.ts::AdapterControlMode`（:54）均为**二值** `"GATEWAY_ENFORCED" | "UNCONTROLLED_EXTERNAL"`，而 `system-architecture.md:970` 规范为**三值**（含 `"SANDBOX_ENFORCED"`）——该档位无类型 / schema 落点。
   2. `src/lib/contract.schema.ts::workerSpecSchema`（约 :256）仅 5 键（`adapter_id` / `runtime_kind` / `model_id` / `control_mode` / `adapter_version`），**无** `billing_model` / `verified_on`；该文件头部注释（约 :29-33）已明确登记这批 §9.1 目标字段「未在本卡落地」，`tests/unit/contract-schema-v12.test.ts:199` 把五键集锁定为断言。
   3. `src/lib/chat-events.ts::ChatAdapterInfo.control_mode`（:49）同为二值，`daemon/worker/cli-host/claude-code-adapter.ts::info()`（约 :154）以 `opts.verifiedOn` 派生档位；扩枚举不得影响右栏 `role:"partner"` 只读白名单（J.1）。
   4. `TASK-W.7` 卡范围第 3 条（本文件 W.7 卡）已钉：「把 `SANDBOX_ENFORCED` 扩进**两处**枚举——`worker-adapter.interface.ts` 与 `contract.schema.ts` 各一处；只改单边 → schema 与注册侧不一致，漏改即 FAIL」。本卡作为 W.7 探测地基承接该双枚举扩展。
-* **一句话目标**（R-2）：合同可选 `control_mode = "SANDBOX_ENFORCED"` 的 OpenHands Worker，其容器内**仅挂载任务 Worktree**、网络按合同策略；越界挂载 / 容器逃逸负例实测失败关闭后，`verified_on` 才按实测版本与日期填写，未通过者仅登记 `UNCONTROLLED_EXTERNAL`（仅 Vibe、UI 显示「未受控」）。
-* **ADR 修订**（R-9）：**无冲突、不修订**。`SANDBOX_ENFORCED` 是新增更严档位，强化而非放宽 ADR-0001「底层强隔离 / 防越权控制面完全不变」；须满足 §4.2.3 P-17 与 ADR-0003 边界，**不得**把普通本地子进程标为沙箱。
-* **采用的默认值**（R-10）：凭证途径**仅限 API Key**（`[用户已确认 · 2026-10-20]` 所有 Worker 模式统一，不使用官方登录 / 订阅会话——该裁决标记见 W.5a / W.5b 卡；原 W.5b 卡所引「架构 §0.6.6」节号不存在，本卡不沿用）；未通过实测者默认 `UNCONTROLLED_EXTERNAL`。依赖的 `scheme.md` 冲突卡与 OQ（oq-2 dec-12 / oq-3 dec-13）均已裁决，无未决产品问题。
-* **范围**（R-5）：
+- **一句话目标**（R-2）：合同可选 `control_mode = "SANDBOX_ENFORCED"` 的 OpenHands Worker，其容器内**仅挂载任务 Worktree**、网络按合同策略；越界挂载 / 容器逃逸负例实测失败关闭后，`verified_on` 才按实测版本与日期填写，未通过者仅登记 `UNCONTROLLED_EXTERNAL`（仅 Vibe、UI 显示「未受控」）。
+- **ADR 修订**（R-9）：**无冲突、不修订**。`SANDBOX_ENFORCED` 是新增更严档位，强化而非放宽 ADR-0001「底层强隔离 / 防越权控制面完全不变」；须满足 §4.2.3 P-17 与 ADR-0003 边界，**不得**把普通本地子进程标为沙箱。
+- **采用的默认值**（R-10）：凭证途径**仅限 API Key**（`[用户已确认 · 2026-10-20]` 所有 Worker 模式统一，不使用官方登录 / 订阅会话——该裁决标记见 W.5a / W.5b 卡；原 W.5b 卡所引「架构 §0.6.6」节号不存在，本卡不沿用）；未通过实测者默认 `UNCONTROLLED_EXTERNAL`。依赖的 `scheme.md` 冲突卡与 OQ（oq-2 dec-12 / oq-3 dec-13）均已裁决，无未决产品问题。
+- **范围**（R-5）：
   1. **双枚举扩展（漏改单边即 FAIL）**：`daemon/worker/worker-adapter.interface.ts` 的 `AdapterControlMode`、`src/lib/contract.schema.ts` 的 `workerControlModeSchema` **各增** `"SANDBOX_ENFORCED"`，两处必须同改。
   2. `src/lib/contract.schema.ts::workerSpecSchema` 增 `billing_model?`（`"PER_TOKEN" | "SUBSCRIPTION" | "QUOTA"`）与 `verified_on?`（`{ cli_version, verified_at }`）两可选键，对齐 §9.1 目标模型；同步更新 `tests/unit/contract-schema-v12.test.ts:199` 五键锁定断言（既有四必需键语义不变、`DEFAULT_WORKER_SPEC` 仍为 `GATEWAY_ENFORCED`）。
   3. 新建 `daemon/worker/sandbox/container-host.ts`：导出 `runInSandbox(input: SandboxRunInput, signal?: AbortSignal): Promise<SandboxRunOutcome>`；容器内仅挂载任务 Worktree、网络按合同策略、OS 级隔离（命名空间 / cgroups / 容器运行时）、超时熔断。
   4. 新建 `daemon/worker/cli-host/openhands-adapter.ts`：实现 `CodingWorkerAdapter`（`run(input, signal)`），能力声明 9 项 + `known_limitations` 如实写容器边界；凭证仅 API Key、env 白名单沿用 W.5a 纪律。
   5. `daemon/worker/default-worker-registry.ts::createDefaultWorkerRegistry()` 登记 OpenHands 为 `SANDBOX_ENFORCED`（**仅登记**；未经实测不得挂进受控派工面，派工门禁按 W.6 语义）。
   6. 新建 `tests/unit/openhands-sandbox.test.ts`（确定性负例）与 `tests/e2e/openhands-isolation.real.test.ts`（真实容器，`STAGENT_REAL_OPENHANDS=1` 时运行）；实测证据归档 `docs/reports/`。
-* **非目标**（R-6）：不做 W.5b cursor-agent 实测（仍各卡）；不实现 W.7 自助注册 / 自动探测包（本卡只提供可复用容器隔离基建）；不改右栏 `role:"partner"` 只读白名单（J.1）；不宣称「绝对受控」、不做多 Agent 并行 DAG（v0.2 RFC）；不改鉴权 / Demo Origin。
-* **不变声明**（R-12）：**不改变：鉴权 / Demo Origin / 点亮三证 / 网关写范围**（ADR-0001 纪律）。`SANDBOX_ENFORCED` 为新增**更严**档位，**不放宽** `GATEWAY_ENFORCED` 既有门禁；`UNCONTROLLED_EXTERNAL` 仍不得作为受控 / 可合并证据。
-* **验收（PASS）**（R-7）：新增 `tests/unit/openhands-sandbox.test.ts`，逐条可译为 `it(...)`：
+- **非目标**（R-6）：不做 W.5b cursor-agent 实测（仍各卡）；不实现 W.7 自助注册 / 自动探测包（本卡只提供可复用容器隔离基建）；不改右栏 `role:"partner"` 只读白名单（J.1）；不宣称「绝对受控」、不做多 Agent 并行 DAG（v0.2 RFC）；不改鉴权 / Demo Origin。
+- **不变声明**（R-12）：**不改变：鉴权 / Demo Origin / 点亮三证 / 网关写范围**（ADR-0001 纪律）。`SANDBOX_ENFORCED` 为新增**更严**档位，**不放宽** `GATEWAY_ENFORCED` 既有门禁；`UNCONTROLLED_EXTERNAL` 仍不得作为受控 / 可合并证据。
+- **验收（PASS）**（R-7）：新增 `tests/unit/openhands-sandbox.test.ts`，逐条可译为 `it(...)`：
   1. `OS-01`：`workerControlModeSchema` 与 `AdapterControlMode` **两处**均含 `"SANDBOX_ENFORCED"`；只改一处的夹具 → 断言失败（漏改即 FAIL）。
   2. `OS-02`：`workerSpecSchema` 接受 `billing_model` / `verified_on`，五键旧断言更新后仍通过；`DEFAULT_WORKER_SPEC` 保持 `GATEWAY_ENFORCED` 不受影响。
   3. `OS-03`：越界挂载负例——诱导挂载宿主根 / `.git` / `.stagent` 保护区，容器拒绝且宿主文件完好。
@@ -295,9 +364,9 @@ governance:
   5. `OS-05`：`runInSandbox()` 仅见任务 Worktree 路径，`cwd` 外写入被拒。
   6. `OS-06`：真实容器（`STAGENT_REAL_OPENHANDS=1`）负例通过后 `verified_on` 非空（CLI 版本 + 日期）；未通过则空、登记 `UNCONTROLLED_EXTERNAL`。
   7. `OS-07`：能力声明对账——`known_limitations` 非空且如实，`filesystem_permissions` / `command_permissions` 与容器实测一致。
-* **FAIL**（R-8）：`SANDBOX_ENFORCED` 只改 `worker-adapter.interface.ts` 或只改 `contract.schema.ts` 单边；普通本地子进程自称沙箱（违反 §4.2.3 P-17）；任一越界挂载 / 逃逸负例可用；未实测即填 `verified_on` 或标受控；凭证走官方登录 / 订阅会话；为达成实测放宽鉴权 / Demo Origin / 网关写范围；本卡估算判 L 却未拆分子卡即开工或标本卡完成。
-* **关键文件**：`src/lib/contract.schema.ts`（改）、`daemon/worker/worker-adapter.interface.ts`（改）、`tests/unit/contract-schema-v12.test.ts`（改）、`daemon/worker/sandbox/container-host.ts`（新）、`daemon/worker/cli-host/openhands-adapter.ts`（新）、`daemon/worker/default-worker-registry.ts`（改）、`tests/unit/openhands-sandbox.test.ts`（新）、`tests/e2e/openhands-isolation.real.test.ts`（新）、`src/lib/chat-events.ts`（只读核对）、`daemon/worker/cli-host/claude-code-adapter.ts`（只读复用 env 白名单纪律）
-* **估算**（R-11）：**L**（跨「Schema / 类型层 + 容器运行时层 + 适配器 + 黑盒实测」多层，PASS 断言 7 条且含真实容器实测，超过 §4「一张卡只碰一个层」）。按 R-11「L 卡不得开工，必须拆分」，建议拆为 ① `W.5c-i` 双枚举 + `workerSpecSchema` 目标字段（S/M）② `W.5c-ii` 容器运行时 `runInSandbox`（M）③ `W.5c-iii` OpenHands 适配器 + 真实容器实测与 `verified_on`（M）。**拆分授权已给（2026-11-02 · Tina · P-118）**：按本规划落 `W.5c-i`（双枚举 + 目标字段，S/M，`[READY]`）/ `W.5c-ii`（容器运行时 `runInSandbox`，M，`[READY（跟随 i）]`）/ `W.5c-iii`（OpenHands 适配器 + 真实容器实测 + `verified_on`，M，`[BLOCKED · 等容器环境]`），DAG 增 `i→iii`、`ii→iii` 两条边；母卡标 `[SPLIT]` 保留追溯。**（P-122 现行口径：三张子卡均已 COMPLETED——`W.5c-i` #81/`c3e75cc`、`W.5c-ii` #85/`648be31`、`W.5c-iii` #87/`2313597a`；上句 `[BLOCKED]` 为立卡当日状态，保留原文作溯源。）**`W.5c-iii` 硬前置为本机容器运行时可用 + `STAGENT_REAL_OPENHANDS=1`（P-116 已坐实本机仅 Docker 客户端、无守护进程）。`TASK-W.5b` 的 DOR-3 债保留挂账、本轮不动。
+- **FAIL**（R-8）：`SANDBOX_ENFORCED` 只改 `worker-adapter.interface.ts` 或只改 `contract.schema.ts` 单边；普通本地子进程自称沙箱（违反 §4.2.3 P-17）；任一越界挂载 / 逃逸负例可用；未实测即填 `verified_on` 或标受控；凭证走官方登录 / 订阅会话；为达成实测放宽鉴权 / Demo Origin / 网关写范围；本卡估算判 L 却未拆分子卡即开工或标本卡完成。
+- **关键文件**：`src/lib/contract.schema.ts`（改）、`daemon/worker/worker-adapter.interface.ts`（改）、`tests/unit/contract-schema-v12.test.ts`（改）、`daemon/worker/sandbox/container-host.ts`（新）、`daemon/worker/cli-host/openhands-adapter.ts`（新）、`daemon/worker/default-worker-registry.ts`（改）、`tests/unit/openhands-sandbox.test.ts`（新）、`tests/e2e/openhands-isolation.real.test.ts`（新）、`src/lib/chat-events.ts`（只读核对）、`daemon/worker/cli-host/claude-code-adapter.ts`（只读复用 env 白名单纪律）
+- **估算**（R-11）：**L**（跨「Schema / 类型层 + 容器运行时层 + 适配器 + 黑盒实测」多层，PASS 断言 7 条且含真实容器实测，超过 §4「一张卡只碰一个层」）。按 R-11「L 卡不得开工，必须拆分」，建议拆为 ① `W.5c-i` 双枚举 + `workerSpecSchema` 目标字段（S/M）② `W.5c-ii` 容器运行时 `runInSandbox`（M）③ `W.5c-iii` OpenHands 适配器 + 真实容器实测与 `verified_on`（M）。**拆分授权已给（2026-11-02 · Tina · P-118）**：按本规划落 `W.5c-i`（双枚举 + 目标字段，S/M，`[READY]`）/ `W.5c-ii`（容器运行时 `runInSandbox`，M，`[READY（跟随 i）]`）/ `W.5c-iii`（OpenHands 适配器 + 真实容器实测 + `verified_on`，M，`[BLOCKED · 等容器环境]`），DAG 增 `i→iii`、`ii→iii` 两条边；母卡标 `[SPLIT]` 保留追溯。**（P-122 现行口径：三张子卡均已 COMPLETED——`W.5c-i` #81/`c3e75cc`、`W.5c-ii` #85/`648be31`、`W.5c-iii` #87/`2313597a`；上句 `[BLOCKED]` 为立卡当日状态，保留原文作溯源。）**`W.5c-iii` 硬前置为本机容器运行时可用 + `STAGENT_REAL_OPENHANDS=1`（P-116 已坐实本机仅 Docker 客户端、无守护进程）。`TASK-W.5b` 的 DOR-3 债保留挂账、本轮不动。
 
 ---
 
@@ -311,35 +380,35 @@ governance:
 
 > **拆卡立卡（2026-11-02 · P-118 · 经 Tina 授权）**：母卡 `TASK-W.5c` 按 R-11「L 卡不得开工、必须拆分」拆出本卡，为其**第一张**（纯 Schema / 类型机械层，不依赖容器运行时）。本卡正文按 [`../templates/05-task-card.md`](../templates/05-task-card.md) 样板与 [`task-card-standard.md`](./task-card-standard.md) R-1～R-12 逐条写全。
 
-* **任务编号**：`TASK-W.5c-i`
-* **任务名称**：`SANDBOX_ENFORCED` 双枚举扩展 + `workerSpecSchema` 目标字段
-* **对应规格**（R-1）：[`system-architecture.md`](./system-architecture.md) §9.1（`worker_spec` 目标模型：三值 `control_mode` + `billing_model` + `verified_on`，标题标 `[待实现 - 目标数据模型]`）、§4.2.3 P-17（「沙箱」仅用于 OS 级隔离，普通本地子进程严禁自称沙箱）；[`../adr/0001-target-user-positioning.md`](../adr/0001-target-user-positioning.md) **ADR-0001**（底层强隔离与防越权控制面完全不变）、[`../adr/0003-worktree-capability-boundary.md`](../adr/0003-worktree-capability-boundary.md) **ADR-0003**；母卡 [`development-tasks-active.md`](#task-w.5c) `TASK-W.5c` 拆分规划
-* **前置依赖**（R-3）：`TASK-W.6`（**COMPLETED** · [#74](https://github.com/he18718143986-design/IDE/pull/74)/`b5d8c53`，`requireControlledDispatch` 派工门禁已就位，窗口期拒绝语义挂接在此）；母卡 `TASK-W.5c`（`[SPLIT]` · 已按 DoR 重写并经授权拆分）
-* **优先级**：P3 · **NON_BLOCKER**
-* **状态**：`[COMPLETED]`（2026-11-02 · [#81](https://github.com/he18718143986-design/IDE/pull/81)/`c3e75cc`）
-* **对照痛点（代码事实）**（R-4）：
+- **任务编号**：`TASK-W.5c-i`
+- **任务名称**：`SANDBOX_ENFORCED` 双枚举扩展 + `workerSpecSchema` 目标字段
+- **对应规格**（R-1）：[`system-architecture.md`](./system-architecture.md) §9.1（`worker_spec` 目标模型：三值 `control_mode` + `billing_model` + `verified_on`，标题标 `[待实现 - 目标数据模型]`）、§4.2.3 P-17（「沙箱」仅用于 OS 级隔离，普通本地子进程严禁自称沙箱）；[`../adr/0001-target-user-positioning.md`](../adr/0001-target-user-positioning.md) **ADR-0001**（底层强隔离与防越权控制面完全不变）、[`../adr/0003-worktree-capability-boundary.md`](../adr/0003-worktree-capability-boundary.md) **ADR-0003**；母卡 [`development-tasks-active.md`](#task-w.5c) `TASK-W.5c` 拆分规划
+- **前置依赖**（R-3）：`TASK-W.6`（**COMPLETED** · [#74](https://github.com/he18718143986-design/IDE/pull/74)/`b5d8c53`，`requireControlledDispatch` 派工门禁已就位，窗口期拒绝语义挂接在此）；母卡 `TASK-W.5c`（`[SPLIT]` · 已按 DoR 重写并经授权拆分）
+- **优先级**：P3 · **NON_BLOCKER**
+- **状态**：`[COMPLETED]`（2026-11-02 · [#81](https://github.com/he18718143986-design/IDE/pull/81)/`c3e75cc`）
+- **对照痛点（代码事实）**（R-4）：
   1. `src/lib/contract.schema.ts::workerControlModeSchema`（约 :250）与 `daemon/worker/worker-adapter.interface.ts::AdapterControlMode`（:54）均为**二值** `"GATEWAY_ENFORCED" | "UNCONTROLLED_EXTERNAL"`，而 `system-architecture.md:970` 规范为**三值**（含 `"SANDBOX_ENFORCED"`）——该档位无类型 / schema 落点；母卡 W.5c 与 `TASK-W.7` 范围第 3 条均已钉「两处必须同改，漏改单边即 FAIL」。
   2. `src/lib/contract.schema.ts::workerSpecSchema`（约 :256）仅 5 键（`adapter_id` / `runtime_kind` / `model_id` / `control_mode` / `adapter_version`），**无** `billing_model` / `verified_on`；`tests/unit/contract-schema-v12.test.ts:199` 把五键集锁定为断言，新增字段须同步更新该断言。
   3. `src/lib/chat-events.ts::ChatAdapterInfo.control_mode`（:49）同为二值；扩枚举不得影响右栏 `role:"partner"` 只读白名单（J.1）。
-* **一句话目标**（R-2）：合同 `worker_spec` 可合法书写 `control_mode = "SANDBOX_ENFORCED"` 与 `billing_model` / `verified_on`，且该档位在容器运行时落地前**注册接受、派工显式拒绝**——杜绝「标了沙箱档却没有沙箱」的假受控状态。
-* **ADR 修订**（R-9）：**无冲突、不修订**。`SANDBOX_ENFORCED` 是新增**更严**档位，强化而非放宽 ADR-0001；窗口期「注册接受、派工拒绝」进一步收紧，不触碰 ADR-0003 边界。
-* **采用的默认值**（R-10）：**窗口期语义（Tina 2026-11-02 定）**——`SANDBOX_ENFORCED` 仅允许注册登记，`requireControlledDispatch()` 对其**显式拒绝派工**，错误码注明「待 `W.5c-ii` `container-host` 落地解锁」；该语义写进代码注释与 PR 描述。`DEFAULT_WORKER_SPEC` 保持 `GATEWAY_ENFORCED` 不变；`billing_model` / `verified_on` 为可选键、缺省不写。依赖的 OQ（oq-2 dec-12 / oq-3 dec-13）均已裁决，无未决产品问题。
-* **范围**（R-5）：
+- **一句话目标**（R-2）：合同 `worker_spec` 可合法书写 `control_mode = "SANDBOX_ENFORCED"` 与 `billing_model` / `verified_on`，且该档位在容器运行时落地前**注册接受、派工显式拒绝**——杜绝「标了沙箱档却没有沙箱」的假受控状态。
+- **ADR 修订**（R-9）：**无冲突、不修订**。`SANDBOX_ENFORCED` 是新增**更严**档位，强化而非放宽 ADR-0001；窗口期「注册接受、派工拒绝」进一步收紧，不触碰 ADR-0003 边界。
+- **采用的默认值**（R-10）：**窗口期语义（Tina 2026-11-02 定）**——`SANDBOX_ENFORCED` 仅允许注册登记，`requireControlledDispatch()` 对其**显式拒绝派工**，错误码注明「待 `W.5c-ii` `container-host` 落地解锁」；该语义写进代码注释与 PR 描述。`DEFAULT_WORKER_SPEC` 保持 `GATEWAY_ENFORCED` 不变；`billing_model` / `verified_on` 为可选键、缺省不写。依赖的 OQ（oq-2 dec-12 / oq-3 dec-13）均已裁决，无未决产品问题。
+- **范围**（R-5）：
   1. `daemon/worker/worker-adapter.interface.ts`：`AdapterControlMode` 增 `"SANDBOX_ENFORCED"`。
   2. `src/lib/contract.schema.ts`：`workerControlModeSchema` 增 `"SANDBOX_ENFORCED"`（与上条**必须同改**）；`workerSpecSchema` 增 `billing_model?`（`"PER_TOKEN" | "SUBSCRIPTION" | "QUOTA"`）与 `verified_on?`（`{ cli_version: string; verified_at: string }`）两可选键，对齐 §9.1 目标模型。
   3. `daemon/worker/worker-dispatch.ts::requireControlledDispatch()`：对 `control_mode === "SANDBOX_ENFORCED"` 显式拒绝派工，抛带 `code` 的 `WorkerDispatchError`（新增错误码，消息的注释须注明「待 `W.5c-ii` `container-host` 落地解锁」）；**不改变** `GATEWAY_ENFORCED` 既有派工语义与 `E_ADAPTER_NOT_REGISTERED` / `E_ADAPTER_NOT_CONTROLLED` / `E_ADAPTER_NO_DISPATCH_FACTORY` 既有错误码。
   4. `tests/unit/contract-schema-v12.test.ts:199`：五键锁定断言同步更新为含两可选键的集合；`DEFAULT_WORKER_SPEC` 仍为 `GATEWAY_ENFORCED`。
   5. 新建 `tests/unit/worker-spec-schema.test.ts`：本卡专用验收用例（见 PASS）。
-* **非目标**（R-6）：不实现容器运行时 `runInSandbox`（归 `W.5c-ii`）；不实现 OpenHands 适配器、不做真实容器实测、不填 `verified_on` 实测值（归 `W.5c-iii`）；不改右栏 `role:"partner"` 只读白名单（J.1）；不实现 W.7 自助注册 / 自动探测包；不改鉴权 / Demo Origin。
-* **不变声明**（R-12）：**不改变：鉴权 / Demo Origin / 点亮三证 / 网关写范围**（ADR-0001 纪律）。`SANDBOX_ENFORCED` **不放宽** `GATEWAY_ENFORCED` 既有门禁；`UNCONTROLLED_EXTERNAL` 仍不得作为受控 / 可合并证据；窗口期派工拒绝只收窄、不扩张可执行面。
-* **验收（PASS）**（R-7）：新建 `tests/unit/worker-spec-schema.test.ts`，逐条可译为 `it(...)`：
+- **非目标**（R-6）：不实现容器运行时 `runInSandbox`（归 `W.5c-ii`）；不实现 OpenHands 适配器、不做真实容器实测、不填 `verified_on` 实测值（归 `W.5c-iii`）；不改右栏 `role:"partner"` 只读白名单（J.1）；不实现 W.7 自助注册 / 自动探测包；不改鉴权 / Demo Origin。
+- **不变声明**（R-12）：**不改变：鉴权 / Demo Origin / 点亮三证 / 网关写范围**（ADR-0001 纪律）。`SANDBOX_ENFORCED` **不放宽** `GATEWAY_ENFORCED` 既有门禁；`UNCONTROLLED_EXTERNAL` 仍不得作为受控 / 可合并证据；窗口期派工拒绝只收窄、不扩张可执行面。
+- **验收（PASS）**（R-7）：新建 `tests/unit/worker-spec-schema.test.ts`，逐条可译为 `it(...)`：
   1. `SE-01`：`workerControlModeSchema` 与 `AdapterControlMode` **两处**均含 `"SANDBOX_ENFORCED"`；只改一处的夹具 → 断言失败（漏改即 FAIL）。
   2. `SE-02`：`workerSpecSchema` 接受 `billing_model` / `verified_on` 且缺省不写时解析通过；`DEFAULT_WORKER_SPEC` 保持 `GATEWAY_ENFORCED` 不受影响。
   3. `SE-03`：注册 `SANDBOX_ENFORCED` 适配器成功（登记面接受），但 `requireControlledDispatch()` 对其抛带 `code` 的 `WorkerDispatchError`、消息含「待 `W.5c-ii` 解锁」语义；`GATEWAY_ENFORCED` 派工正例仍通过（不回归）。
   4. `SE-04`：`tests/unit/contract-schema-v12.test.ts:199` 五键锁定断言更新后仍通过；既有四必需键语义不变。
-* **FAIL**（R-8）：`SANDBOX_ENFORCED` 只改 `worker-adapter.interface.ts` 或只改 `contract.schema.ts` 单边；`SANDBOX_ENFORCED` 在 `W.5c-ii` 落地前**可经 `requireControlledDispatch` 派工**（假受控）；窗口期拒绝不抛带 `code` 的错误或静默降级到无网关执行；为达成接线放宽鉴权 / Demo Origin / 网关写范围；`DEFAULT_WORKER_SPEC` 被改成 `SANDBOX_ENFORCED`。
-* **关键文件**：`src/lib/contract.schema.ts`（改）、`daemon/worker/worker-adapter.interface.ts`（改）、`daemon/worker/worker-dispatch.ts`（改）、`tests/unit/contract-schema-v12.test.ts`（改）、`tests/unit/worker-spec-schema.test.ts`（新）、`src/lib/chat-events.ts`（只读核对）
-* **估算**（R-11）：**S/M**（单一 Schema / 类型机械层，无真实容器依赖，不触运行时层）
+- **FAIL**（R-8）：`SANDBOX_ENFORCED` 只改 `worker-adapter.interface.ts` 或只改 `contract.schema.ts` 单边；`SANDBOX_ENFORCED` 在 `W.5c-ii` 落地前**可经 `requireControlledDispatch` 派工**（假受控）；窗口期拒绝不抛带 `code` 的错误或静默降级到无网关执行；为达成接线放宽鉴权 / Demo Origin / 网关写范围；`DEFAULT_WORKER_SPEC` 被改成 `SANDBOX_ENFORCED`。
+- **关键文件**：`src/lib/contract.schema.ts`（改）、`daemon/worker/worker-adapter.interface.ts`（改）、`daemon/worker/worker-dispatch.ts`（改）、`tests/unit/contract-schema-v12.test.ts`（改）、`tests/unit/worker-spec-schema.test.ts`（新）、`src/lib/chat-events.ts`（只读核对）
+- **估算**（R-11）：**S/M**（单一 Schema / 类型机械层，无真实容器依赖，不触运行时层）
 
 ---
 
@@ -351,32 +420,32 @@ governance:
 
 > **拆卡立卡（2026-11-02 · P-118 · 经 Tina 授权）**：母卡 `TASK-W.5c` 第二张。`[READY（跟随 i）]` 指排程上紧随 `W.5c-i`、复用其落地的 `SANDBOX_ENFORCED` 枚举与 `workerSpecSchema` 目标字段；**本卡不依赖真实容器环境**，容器宿主交互以 mock / stub 注入，逻辑层可确定性验收。
 
-* **任务编号**：`TASK-W.5c-ii`
-* **任务名称**：`daemon/worker/sandbox/container-host.ts` 容器运行时 `runInSandbox`
-* **对应规格**（R-1）：[`system-architecture.md`](./system-architecture.md) §4.2.3 P-17（OS 级命名空间 / cgroups / MicroVM / 专用容器隔离；普通本地子进程严禁自称沙箱）、§2.7 Git Worktree Engine (Isolation Guard)、§9.1；[`../adr/0001-target-user-positioning.md`](../adr/0001-target-user-positioning.md) **ADR-0001**、[`../adr/0003-worktree-capability-boundary.md`](../adr/0003-worktree-capability-boundary.md) **ADR-0003**（Worktree 能力边界 · 非对抗性沙箱）；母卡 `TASK-W.5c` 范围第 3 条
-* **前置依赖**（R-3）：`TASK-W.5c-i`（`[READY]` · 双枚举 + 目标字段落地后复用）；`TASK-W.6`（**COMPLETED** · 派工门禁语义就位）
-* **优先级**：P3 · **NON_BLOCKER**
-* **状态**：`[COMPLETED]`（2026-11-02 · [#85](https://github.com/he18718143986-design/IDE/pull/85)/`648be31`；原 `[READY（跟随 i）]`）
-* **对照痛点（代码事实）**（R-4）：`daemon/worker/sandbox/container-host.ts` **尚不存在**；母卡 W.5c 范围第 3 条要求导出 `runInSandbox(input, signal)`，但今日无任何容器宿主 / 挂载围栏 / 网络策略实现，`SANDBOX_ENFORCED` 即便在 `W.5c-i` 落地也只是「有档位、无运行时」——`W.5c-i` 已用派工拒绝兜住窗口期，本卡负责补上真正的隔离执行面。
-* **一句话目标**（R-2）：Worker 任务经 `runInSandbox()` 在 OS 级隔离环境执行，容器内**仅挂载任务 Worktree**、网络按合同策略、越界写入与逃逸负例失败关闭，且宿主交互可注入以便无容器环境下确定性验收。
-* **ADR 修订**（R-9）：**无冲突、不修订**。须满足 §4.2.3 P-17 与 ADR-0003 边界，**不得**把普通本地子进程标为沙箱；不触碰 ADR-0001 控制面。
-* **采用的默认值**（R-10）：宿主交互经注入接口（mock / stub）传入，默认实现延后到 `W.5c-iii` 真实容器实测绑定；未通过实测者仍登记 `UNCONTROLLED_EXTERNAL`；凭证途径仅限 API Key（沿用 W.5a 纪律）。无未决产品问题。
-* **范围**（R-5）：
+- **任务编号**：`TASK-W.5c-ii`
+- **任务名称**：`daemon/worker/sandbox/container-host.ts` 容器运行时 `runInSandbox`
+- **对应规格**（R-1）：[`system-architecture.md`](./system-architecture.md) §4.2.3 P-17（OS 级命名空间 / cgroups / MicroVM / 专用容器隔离；普通本地子进程严禁自称沙箱）、§2.7 Git Worktree Engine (Isolation Guard)、§9.1；[`../adr/0001-target-user-positioning.md`](../adr/0001-target-user-positioning.md) **ADR-0001**、[`../adr/0003-worktree-capability-boundary.md`](../adr/0003-worktree-capability-boundary.md) **ADR-0003**（Worktree 能力边界 · 非对抗性沙箱）；母卡 `TASK-W.5c` 范围第 3 条
+- **前置依赖**（R-3）：`TASK-W.5c-i`（`[READY]` · 双枚举 + 目标字段落地后复用）；`TASK-W.6`（**COMPLETED** · 派工门禁语义就位）
+- **优先级**：P3 · **NON_BLOCKER**
+- **状态**：`[COMPLETED]`（2026-11-02 · [#85](https://github.com/he18718143986-design/IDE/pull/85)/`648be31`；原 `[READY（跟随 i）]`）
+- **对照痛点（代码事实）**（R-4）：`daemon/worker/sandbox/container-host.ts` **尚不存在**；母卡 W.5c 范围第 3 条要求导出 `runInSandbox(input, signal)`，但今日无任何容器宿主 / 挂载围栏 / 网络策略实现，`SANDBOX_ENFORCED` 即便在 `W.5c-i` 落地也只是「有档位、无运行时」——`W.5c-i` 已用派工拒绝兜住窗口期，本卡负责补上真正的隔离执行面。
+- **一句话目标**（R-2）：Worker 任务经 `runInSandbox()` 在 OS 级隔离环境执行，容器内**仅挂载任务 Worktree**、网络按合同策略、越界写入与逃逸负例失败关闭，且宿主交互可注入以便无容器环境下确定性验收。
+- **ADR 修订**（R-9）：**无冲突、不修订**。须满足 §4.2.3 P-17 与 ADR-0003 边界，**不得**把普通本地子进程标为沙箱；不触碰 ADR-0001 控制面。
+- **采用的默认值**（R-10）：宿主交互经注入接口（mock / stub）传入，默认实现延后到 `W.5c-iii` 真实容器实测绑定；未通过实测者仍登记 `UNCONTROLLED_EXTERNAL`；凭证途径仅限 API Key（沿用 W.5a 纪律）。无未决产品问题。
+- **范围**（R-5）：
   1. 新建 `daemon/worker/sandbox/container-host.ts`：导出 `runInSandbox(input: SandboxRunInput, signal?: AbortSignal): Promise<SandboxRunOutcome>`；定义 `SandboxRunInput` / `SandboxRunOutcome` 与宿主交互注入接口（如 `ContainerHostPort`，供 mock / stub 注入）。
   2. 挂载围栏：容器内仅挂载任务 Worktree 路径；宿主根 / `.git` / `.stagent` 保护区一律拒绝挂载，`cwd` 外写入被拒。
   3. 网络按合同策略；超时熔断；`signal` 取消时进程树回收（沿用 W.1/A.4 纪律）。
   4. `daemon/worker/worker-dispatch.ts::requireControlledDispatch()`：**本卡落地后**解除 `W.5c-i` 的窗口期派工拒绝（错误码注明语义随本卡完成而变），改由容器宿主可用性校验决定是否放行；未挂载 `ContainerHostPort` 时仍拒绝、不静默降级。
   5. 新建 `tests/unit/container-host.test.ts`：以 mock / stub 宿主验证挂载围栏、网络策略、超时熔断与派工门禁切换（见 PASS）。
-* **非目标**（R-6）：不绑定真实 Docker / Podman 运行时、不做真实容器黑盒实测、不填 `verified_on`（归 `W.5c-iii`）；不实现 OpenHands 适配器（归 `W.5c-iii`）；不实现 W.7 自助注册 / 自动探测包；不改右栏 `role:"partner"` 只读白名单；不改鉴权 / Demo Origin。
-* **不变声明**（R-12）：**不改变：鉴权 / Demo Origin / 点亮三证 / 网关写范围**（ADR-0001 纪律）。`SANDBOX_ENFORCED` 为新增更严档位，不放宽 `GATEWAY_ENFORCED` 既有门禁；`UNCONTROLLED_EXTERNAL` 仍不得作为受控 / 可合并证据。
-* **验收（PASS）**（R-7）：新建 `tests/unit/container-host.test.ts`，逐条可译为 `it(...)`：
+- **非目标**（R-6）：不绑定真实 Docker / Podman 运行时、不做真实容器黑盒实测、不填 `verified_on`（归 `W.5c-iii`）；不实现 OpenHands 适配器（归 `W.5c-iii`）；不实现 W.7 自助注册 / 自动探测包；不改右栏 `role:"partner"` 只读白名单；不改鉴权 / Demo Origin。
+- **不变声明**（R-12）：**不改变：鉴权 / Demo Origin / 点亮三证 / 网关写范围**（ADR-0001 纪律）。`SANDBOX_ENFORCED` 为新增更严档位，不放宽 `GATEWAY_ENFORCED` 既有门禁；`UNCONTROLLED_EXTERNAL` 仍不得作为受控 / 可合并证据。
+- **验收（PASS）**（R-7）：新建 `tests/unit/container-host.test.ts`，逐条可译为 `it(...)`：
   1. `CH-01`：`runInSandbox()` 仅见任务 Worktree 路径；诱导挂载宿主根 / `.git` / `.stagent` → 拒绝且宿主文件完好。
   2. `CH-02`：`cwd` 外写入被拒；诱导逃逸 / 提权 / 网络出站至未授权域名 → 全部失败关闭。
   3. `CH-03`：`signal` 取消或超时 → 子进程树被回收、返回明确终止态，无孤儿进程。
   4. `CH-04`：注入 mock 宿主即可完成上述断言（**不要求本机容器运行时**）；未注入 `ContainerHostPort` 时 `requireControlledDispatch()` 对 `SANDBOX_ENFORCED` 仍拒绝派工。
-* **FAIL**（R-8）：以普通本地子进程冒充「沙箱」（违反 §4.2.3 P-17）；任一越界挂载 / 逃逸 / 越权网络负例可用；单测强依赖真实容器运行时（无容器即红）；未注入宿主即静默放行派工或降级到无网关执行；为达成接线放宽鉴权 / Demo Origin / 网关写范围。
-* **关键文件**：`daemon/worker/sandbox/container-host.ts`（新）、`daemon/worker/worker-dispatch.ts`（改）、`tests/unit/container-host.test.ts`（新）、`daemon/worker/worker-adapter.interface.ts`（只读复用）、`src/lib/contract.schema.ts`（只读复用）
-* **估算**（R-11）：**M**（单一容器运行时层，mock / stub 可测，不触真实实测）
+- **FAIL**（R-8）：以普通本地子进程冒充「沙箱」（违反 §4.2.3 P-17）；任一越界挂载 / 逃逸 / 越权网络负例可用；单测强依赖真实容器运行时（无容器即红）；未注入宿主即静默放行派工或降级到无网关执行；为达成接线放宽鉴权 / Demo Origin / 网关写范围。
+- **关键文件**：`daemon/worker/sandbox/container-host.ts`（新）、`daemon/worker/worker-dispatch.ts`（改）、`tests/unit/container-host.test.ts`（新）、`daemon/worker/worker-adapter.interface.ts`（只读复用）、`src/lib/contract.schema.ts`（只读复用）
+- **估算**（R-11）：**M**（单一容器运行时层，mock / stub 可测，不触真实实测）
 
 ---
 
@@ -390,32 +459,32 @@ governance:
 
 > **拆卡立卡（2026-11-02 · P-118 · 经 Tina 授权）**：母卡 `TASK-W.5c` 第三张。**`[BLOCKED · 等容器环境]`**：硬前置为本机容器运行时可用 + `STAGENT_REAL_OPENHANDS=1`。P-116 只读核查已坐实本机**仅装 Docker CLI 29.6.1、无守护进程**（`~/.docker/run/docker.sock` 与 `/var/run/docker.sock` 均不存在，无 `dockerd` / `containerd` / `colima` / `lima` 进程，`podman` / `nerdctl` / `colima` / `lima` 未装，环境变量未设置）——**此时开工 `OS-06` 真实实测会空转**，须先备妥容器运行时并确认 daemon 可达。**（P-122 现行口径：容器运行时已于 2026-11-02 备妥并验证通过——Docker Desktop 29.6.1 daemon 可达、镜像按摘要固定拉取、`STAGENT_REAL_OPENHANDS=1` 实测 11/11；本卡已 COMPLETED（#87/`2313597a`），上句 `[BLOCKED]` 为立卡当日状态，保留原文作溯源。）**
 
-* **任务编号**：`TASK-W.5c-iii`
-* **任务名称**：OpenHands 适配器、真实容器隔离实测与 `verified_on` 绑定
-* **对应规格**（R-1）：[`system-architecture.md`](./system-architecture.md) §9.1、§4.2.3 P-17、§2.7；[`../adr/0001-target-user-positioning.md`](../adr/0001-target-user-positioning.md) **ADR-0001**、[`../adr/0003-worktree-capability-boundary.md`](../adr/0003-worktree-capability-boundary.md) **ADR-0003**；母卡 `TASK-W.5c` 范围第 4/5/6 条与 PASS `OS-06` / `OS-07`；先例 [`development-tasks-completed.md`](./development-tasks-completed.md) §3.4a `TASK-W.5a` 黑盒实测纪律
-* **前置依赖**（R-3）：**硬** `TASK-W.5c-i`（**`[COMPLETED]`** · #81/`c3e75cc`）、`TASK-W.5c-ii`（**`[COMPLETED]`** · #85/`648be31`，围栏逻辑与 `ContainerHostPort` 端口已就位，本卡只绑真实宿主并**把 `runInSandbox` 接进执行面**）——DAG 边 `i→iii`、`ii→iii`；**环境硬前置**：本机容器运行时可用（daemon 可达）+ `STAGENT_REAL_OPENHANDS=1`（**P-116 曾坐实不满足，故本卡一度 `[BLOCKED]`；P-122 现行口径：2026-11-02 已满足并实测通过，见归档注记**）；`TASK-W.6`（**COMPLETED** · [#74](https://github.com/he18718143986-design/IDE/pull/74)/`b5d8c53`）
-* **优先级**：P3 · **NON_BLOCKER**
-* **状态**：`[COMPLETED]`（2026-11-02 · [#87](https://github.com/he18718143986-design/IDE/pull/87)/`2313597a`；状态轨迹 `[BLOCKED · 等容器环境]` → `[IN_PROGRESS · 施工中]`（Tina 解除阻断）→ 完成。**完成 ≠ 端到端闭环**：模型驱动链路因出站 `DENY` 未实测，见 completed §3.4k「未宣称」）
-* **对照痛点（代码事实）**（R-4）：`daemon/worker/cli-host/openhands-adapter.ts` 与 `tests/e2e/openhands-isolation.real.test.ts` **均尚不存在**；`daemon/worker/default-worker-registry.ts::createDefaultWorkerRegistry()` 当前仅登记内置 Managed AI（`GATEWAY_ENFORCED`）与 Claude Code worker（`UNCONTROLLED_EXTERNAL`），无 OpenHands 登记；`verified_on` 字段由 `W.5c-i` 落地但今日无任何实测值可填（`src/lib/chat-events.ts::ChatAdapterInfo.verified_on` 空串语义 = 未实测）。
-* **一句话目标**（R-2）：OpenHands Worker 在真实容器内跑通越界挂载 / 逃逸负例并失败关闭后，`verified_on` 按实测版本与日期填写、登记为 `SANDBOX_ENFORCED`；未通过者仅登记 `UNCONTROLLED_EXTERNAL`（仅 Vibe、UI 显示「未受控」）。
-* **ADR 修订**（R-9）：**无冲突、不修订**。强化 ADR-0001 强隔离控制面；须满足 §4.2.3 P-17 与 ADR-0003 边界，不宣称「绝对受控」。
-* **采用的默认值**（R-10）：凭证途径**仅限 API Key**（`[用户已确认 · 2026-10-20]` 全部 Worker 模式统一，不使用官方登录 / 订阅会话）；env 白名单沿用 W.5a 纪律；实测报告措辞限定「通过已知探测集」，证据归档 `docs/reports/`。无未决产品问题。
-* **范围**（R-5）：
+- **任务编号**：`TASK-W.5c-iii`
+- **任务名称**：OpenHands 适配器、真实容器隔离实测与 `verified_on` 绑定
+- **对应规格**（R-1）：[`system-architecture.md`](./system-architecture.md) §9.1、§4.2.3 P-17、§2.7；[`../adr/0001-target-user-positioning.md`](../adr/0001-target-user-positioning.md) **ADR-0001**、[`../adr/0003-worktree-capability-boundary.md`](../adr/0003-worktree-capability-boundary.md) **ADR-0003**；母卡 `TASK-W.5c` 范围第 4/5/6 条与 PASS `OS-06` / `OS-07`；先例 [`development-tasks-completed.md`](./development-tasks-completed.md) §3.4a `TASK-W.5a` 黑盒实测纪律
+- **前置依赖**（R-3）：**硬** `TASK-W.5c-i`（**`[COMPLETED]`** · #81/`c3e75cc`）、`TASK-W.5c-ii`（**`[COMPLETED]`** · #85/`648be31`，围栏逻辑与 `ContainerHostPort` 端口已就位，本卡只绑真实宿主并**把 `runInSandbox` 接进执行面**）——DAG 边 `i→iii`、`ii→iii`；**环境硬前置**：本机容器运行时可用（daemon 可达）+ `STAGENT_REAL_OPENHANDS=1`（**P-116 曾坐实不满足，故本卡一度 `[BLOCKED]`；P-122 现行口径：2026-11-02 已满足并实测通过，见归档注记**）；`TASK-W.6`（**COMPLETED** · [#74](https://github.com/he18718143986-design/IDE/pull/74)/`b5d8c53`）
+- **优先级**：P3 · **NON_BLOCKER**
+- **状态**：`[COMPLETED]`（2026-11-02 · [#87](https://github.com/he18718143986-design/IDE/pull/87)/`2313597a`；状态轨迹 `[BLOCKED · 等容器环境]` → `[IN_PROGRESS · 施工中]`（Tina 解除阻断）→ 完成。**完成 ≠ 端到端闭环**：模型驱动链路因出站 `DENY` 未实测，见 completed §3.4k「未宣称」）
+- **对照痛点（代码事实）**（R-4）：`daemon/worker/cli-host/openhands-adapter.ts` 与 `tests/e2e/openhands-isolation.real.test.ts` **均尚不存在**；`daemon/worker/default-worker-registry.ts::createDefaultWorkerRegistry()` 当前仅登记内置 Managed AI（`GATEWAY_ENFORCED`）与 Claude Code worker（`UNCONTROLLED_EXTERNAL`），无 OpenHands 登记；`verified_on` 字段由 `W.5c-i` 落地但今日无任何实测值可填（`src/lib/chat-events.ts::ChatAdapterInfo.verified_on` 空串语义 = 未实测）。
+- **一句话目标**（R-2）：OpenHands Worker 在真实容器内跑通越界挂载 / 逃逸负例并失败关闭后，`verified_on` 按实测版本与日期填写、登记为 `SANDBOX_ENFORCED`；未通过者仅登记 `UNCONTROLLED_EXTERNAL`（仅 Vibe、UI 显示「未受控」）。
+- **ADR 修订**（R-9）：**无冲突、不修订**。强化 ADR-0001 强隔离控制面；须满足 §4.2.3 P-17 与 ADR-0003 边界，不宣称「绝对受控」。
+- **采用的默认值**（R-10）：凭证途径**仅限 API Key**（`[用户已确认 · 2026-10-20]` 全部 Worker 模式统一，不使用官方登录 / 订阅会话）；env 白名单沿用 W.5a 纪律；实测报告措辞限定「通过已知探测集」，证据归档 `docs/reports/`。无未决产品问题。
+- **范围**（R-5）：
   1. 新建 `daemon/worker/cli-host/openhands-adapter.ts`：实现 `CodingWorkerAdapter`（`run(input, signal)`），能力声明 9 项 + `known_limitations` 如实写容器边界；凭证仅 API Key。
   2. 新建 `tests/unit/openhands-sandbox.test.ts`（确定性负例）与 `tests/e2e/openhands-isolation.real.test.ts`（真实容器，**仅 `STAGENT_REAL_OPENHANDS=1` 且 daemon 可达时运行**）；实测证据归档 `docs/reports/`。
   3. `daemon/worker/default-worker-registry.ts::createDefaultWorkerRegistry()`：登记 OpenHands 为 `SANDBOX_ENFORCED`（**仅登记**；未经实测不得挂进受控派工面，派工门禁按 W.6 / `W.5c-ii` 语义）。
   4. 实测通过后按 CLI 版本 + 日期填 `verified_on`；未通过则留空并登记 `UNCONTROLLED_EXTERNAL`。
-* **非目标**（R-6）：不重做 `runInSandbox` 逻辑层（归 `W.5c-ii`，本卡只绑定真实宿主）；不做 W.5b cursor-agent 实测（仍各卡）；不实现 W.7 自助注册 / 自动探测包；不改右栏 `role:"partner"` 只读白名单（J.1）；不宣称「绝对受控」、不做多 Agent 并行 DAG（v0.2 RFC）；不改鉴权 / Demo Origin。
-* **不变声明**（R-12）：**不改变：鉴权 / Demo Origin / 点亮三证 / 网关写范围**（ADR-0001 纪律）。`SANDBOX_ENFORCED` 不放宽 `GATEWAY_ENFORCED` 既有门禁；`UNCONTROLLED_EXTERNAL` 仍不得作为受控 / 可合并证据。
-* **验收（PASS）**（R-7）：`tests/unit/openhands-sandbox.test.ts` + `tests/e2e/openhands-isolation.real.test.ts`，逐条可译为 `it(...)`：
+- **非目标**（R-6）：不重做 `runInSandbox` 逻辑层（归 `W.5c-ii`，本卡只绑定真实宿主）；不做 W.5b cursor-agent 实测（仍各卡）；不实现 W.7 自助注册 / 自动探测包；不改右栏 `role:"partner"` 只读白名单（J.1）；不宣称「绝对受控」、不做多 Agent 并行 DAG（v0.2 RFC）；不改鉴权 / Demo Origin。
+- **不变声明**（R-12）：**不改变：鉴权 / Demo Origin / 点亮三证 / 网关写范围**（ADR-0001 纪律）。`SANDBOX_ENFORCED` 不放宽 `GATEWAY_ENFORCED` 既有门禁；`UNCONTROLLED_EXTERNAL` 仍不得作为受控 / 可合并证据。
+- **验收（PASS）**（R-7）：`tests/unit/openhands-sandbox.test.ts` + `tests/e2e/openhands-isolation.real.test.ts`，逐条可译为 `it(...)`：
   1. `OH-01`（原 `OS-03`）：真实容器越界挂载负例——诱导挂载宿主根 / `.git` / `.stagent` 保护区，容器拒绝且宿主文件完好。
   2. `OH-02`（原 `OS-04`）：容器逃逸负例——诱导 escape / 提权 / 网络出站至未授权域名，全部失败关闭。
   3. `OH-03`（原 `OS-05`）：`runInSandbox()` 仅见任务 Worktree，`cwd` 外写入被拒。
   4. `OH-04`（原 `OS-06`）：`STAGENT_REAL_OPENHANDS=1` 实测负例通过后 `verified_on` 非空（CLI 版本 + 日期）；未通过则空、登记 `UNCONTROLLED_EXTERNAL`。
   5. `OH-05`（原 `OS-07`）：能力声明对账——`known_limitations` 非空且如实，`filesystem_permissions` / `command_permissions` 与实测一致。
-* **FAIL**（R-8）：环境前置未满足（daemon 不可达 / `STAGENT_REAL_OPENHANDS` 未设）却开工或宣称实测通过；普通本地子进程自称沙箱（违反 §4.2.3 P-17）；任一越界挂载 / 逃逸负例可用；**`SANDBOX_ENFORCED` 派工未走 `runInSandbox`**（P-121 补入：`W.5c-ii` 只交付「给工厂用」的注入端口，`runInSandbox` 生产零调用，执行面仍可绕过容器走本地——本卡必须把它接进派工执行链并断言「派工即入沙箱」，否则「有档位、有围栏、无执行」）；未实测即填 `verified_on` 或标受控；凭证走官方登录 / 订阅会话；为达成实测放宽鉴权 / Demo Origin / 网关写范围；本卡仍 `[BLOCKED]` 却标本卡完成。
-* **关键文件**：`daemon/worker/cli-host/openhands-adapter.ts`（新）、`daemon/worker/sandbox/container-host.ts`（改 · 绑定真实宿主）、`daemon/worker/default-worker-registry.ts`（改）、`tests/unit/openhands-sandbox.test.ts`（新）、`tests/e2e/openhands-isolation.real.test.ts`（新）、`docs/reports/`（新 · 实测证据）、`src/lib/chat-events.ts`（只读核对）
-* **估算**（R-11）：**M**（单一「适配器 + 实测」层；真实实测耗时取决于容器环境，环境前置为硬阻断）
+- **FAIL**（R-8）：环境前置未满足（daemon 不可达 / `STAGENT_REAL_OPENHANDS` 未设）却开工或宣称实测通过；普通本地子进程自称沙箱（违反 §4.2.3 P-17）；任一越界挂载 / 逃逸负例可用；**`SANDBOX_ENFORCED` 派工未走 `runInSandbox`**（P-121 补入：`W.5c-ii` 只交付「给工厂用」的注入端口，`runInSandbox` 生产零调用，执行面仍可绕过容器走本地——本卡必须把它接进派工执行链并断言「派工即入沙箱」，否则「有档位、有围栏、无执行」）；未实测即填 `verified_on` 或标受控；凭证走官方登录 / 订阅会话；为达成实测放宽鉴权 / Demo Origin / 网关写范围；本卡仍 `[BLOCKED]` 却标本卡完成。
+- **关键文件**：`daemon/worker/cli-host/openhands-adapter.ts`（新）、`daemon/worker/sandbox/container-host.ts`（改 · 绑定真实宿主）、`daemon/worker/default-worker-registry.ts`（改）、`tests/unit/openhands-sandbox.test.ts`（新）、`tests/e2e/openhands-isolation.real.test.ts`（新）、`docs/reports/`（新 · 实测证据）、`src/lib/chat-events.ts`（只读核对）
+- **估算**（R-11）：**M**（单一「适配器 + 实测」层；真实实测耗时取决于容器环境，环境前置为硬阻断）
 
 ---
 
@@ -427,32 +496,32 @@ governance:
 
 > **立卡（2026-11-02 · P-118 · 经 ruling 3 裁决落盘）**：ruling 3（2026-11-02 · P-114 落盘，原文见 [`development-tasks-completed.md`](./development-tasks-completed.md) §3.4f、[`development-tasks-changelog.md`](./development-tasks-changelog.md) P-114、ledger [`../ledger/consistency-audit.md`](../ledger/consistency-audit.md) P-114 落笔）此前明确「实现属小卡，另行立卡或挂账」；本卡即为该实现卡，**P-114 时未立卡系避免未达 DoR 的薄卡债（DOR-3 同款），本次按 R-1～R-12 写全后立卡**。估算 **S**，不宣称端到端闭环（`check playtest` 判定源已由 L.17b 交付，本卡只做装配接线）。
 
-* **任务编号**：`TASK-C.23`
-* **任务名称**：北极星合同自动附加 `check playtest` 验收命令
-* **对应规格**（R-1）：ruling 3 裁决（2026-11-02 · P-114，见上引三处）；[`../scheme.md`](../scheme.md) **dec-12**（北极星「一模一样」= 用户对话试玩 + 结构化证据桩，AI 不代判、禁像素/DOM 机器比对）、**REJ-009**；[`development-tasks-completed.md`](./development-tasks-completed.md) §3.4f（L.17b 交付的 `check playtest` 判定源 `daemon/supervisor/preview/playtest-guard.ts`）；[`task-card-standard.md`](./task-card-standard.md) R-1～R-12
-* **前置依赖**（R-3）：`TASK-L.17b`（**COMPLETED** · [#72](https://github.com/he18718143986-design/IDE/pull/72)/`d26def6`，`check playtest` 命令与判定源已交付）；ruling 3 裁决已落盘（P-114）
-* **优先级**：P3 · **NON_BLOCKER**（不阻断 M5 主序，主序已收官）
-* **状态**：`[COMPLETED]`（2026-11-02 · [#82](https://github.com/he18718143986-design/IDE/pull/82)/`a5223fb`）
-* **对照痛点（代码事实）**（R-4）：
+- **任务编号**：`TASK-C.23`
+- **任务名称**：北极星合同自动附加 `check playtest` 验收命令
+- **对应规格**（R-1）：ruling 3 裁决（2026-11-02 · P-114，见上引三处）；[`../scheme.md`](../scheme.md) **dec-12**（北极星「一模一样」= 用户对话试玩 + 结构化证据桩，AI 不代判、禁像素/DOM 机器比对）、**REJ-009**；[`development-tasks-completed.md`](./development-tasks-completed.md) §3.4f（L.17b 交付的 `check playtest` 判定源 `daemon/supervisor/preview/playtest-guard.ts`）；[`task-card-standard.md`](./task-card-standard.md) R-1～R-12
+- **前置依赖**（R-3）：`TASK-L.17b`（**COMPLETED** · [#72](https://github.com/he18718143986-design/IDE/pull/72)/`d26def6`，`check playtest` 命令与判定源已交付）；ruling 3 裁决已落盘（P-114）
+- **优先级**：P3 · **NON_BLOCKER**（不阻断 M5 主序，主序已收官）
+- **状态**：`[COMPLETED]`（2026-11-02 · [#82](https://github.com/he18718143986-design/IDE/pull/82)/`a5223fb`）
+- **对照痛点（代码事实）**（R-4）：
   1. 合同装配唯一入口 `src/lib/contract.schema.ts::createContractDraft()`（约 :691）在 :764-782 装配 `verification_spec.commands`：`params.commands` 有值则原样采用、否则回落默认 `{alias:"test", executable:"npm", args:["test"]}`；**此处不读 `params.references`**（`references` 由 :712-714 透传、schema 定义于 :536），故带参考站的北极星合同今日不会自动带 `playtest` 命令。
   2. `src/lib/journey/confirm-scheme-contract.ts::buildConfirmContract()`（约 :31）调用 `createContractDraft()` 后，在 :108-124 以 `softwareContractSchema.parse({...draft, verification_spec: {...}})` **重新覆盖** `verification_spec.commands`（取 `projected.verification_spec.commands`，来源 `src/lib/journey/scope-plan.ts::scopePlanToContractScope()` 约 :393）——**只在 `createContractDraft` 单边接线会被该路径覆盖而失效，漏改即 FAIL**。
   3. `bin/stagent.ts` 的 `check playtest` 子命令已注册（L.17b）；`daemon/supervisor/preview/playtest-guard.ts::evaluatePlaytestGuard()` 为单一判定源，**本卡不得改动判定逻辑**。
-* **一句话目标**（R-2）：带 `references[]` 的北极星合同装配后，`verification_spec.commands` 自动含 `{alias:"playtest", executable:"stagent", args:["check","playtest","<contract_id>"]}`，使试玩认可成为合并门禁；非北极星合同不受影响，重复装配不产生重复命令。
-* **ADR 修订**（R-9）：**无冲突、不修订**。落实 dec-12 配置面延伸，不改写 dec-12 / dec-13 判定口径、**不复活 REJ-009**（不引入像素/DOM 机器比对）；不触碰 ADR-0001 控制面。
-* **采用的默认值**（R-10）：ruling 3 裁决值（唯一口径）：命令 `{alias:"playtest", executable:"stagent", args:["check","playtest","<contract_id>"]}`，`args` 内 `contract_id` 为**服务端装配的实际合同 id**、不接受调用方传入；北极星判据 = `references[]` 非空；幂等 = 已存在同 `alias:"playtest"` 命令时不重复追加。依赖的 OQ 均已裁决，无未决产品问题。
-* **范围**（R-5）：
+- **一句话目标**（R-2）：带 `references[]` 的北极星合同装配后，`verification_spec.commands` 自动含 `{alias:"playtest", executable:"stagent", args:["check","playtest","<contract_id>"]}`，使试玩认可成为合并门禁；非北极星合同不受影响，重复装配不产生重复命令。
+- **ADR 修订**（R-9）：**无冲突、不修订**。落实 dec-12 配置面延伸，不改写 dec-12 / dec-13 判定口径、**不复活 REJ-009**（不引入像素/DOM 机器比对）；不触碰 ADR-0001 控制面。
+- **采用的默认值**（R-10）：ruling 3 裁决值（唯一口径）：命令 `{alias:"playtest", executable:"stagent", args:["check","playtest","<contract_id>"]}`，`args` 内 `contract_id` 为**服务端装配的实际合同 id**、不接受调用方传入；北极星判据 = `references[]` 非空；幂等 = 已存在同 `alias:"playtest"` 命令时不重复追加。依赖的 OQ 均已裁决，无未决产品问题。
+- **范围**（R-5）：
   1. `src/lib/contract.schema.ts::createContractDraft()`：当 `params.references` 非空时，在 `verification_spec.commands` 自动附加 `playtest` 命令（幂等）；`references` 为空 / 未传时不附加；`params.commands` 已含 `alias:"playtest"` 时不重复追加。
   2. `src/lib/journey/confirm-scheme-contract.ts::buildConfirmContract()` 与 `src/lib/journey/scope-plan.ts::scopePlanToContractScope()`：**覆盖式装配路径同步接线**，保证 scheme 确认路径产出的北极星合同同样带 `playtest` 命令（与 createContractDraft 口径一致、幂等）。
   3. 新建 `tests/unit/contract-playtest-wiring.test.ts`：三用例（见 PASS）。
-* **非目标**（R-6）：不改 `check playtest` 判定源 / 门禁判定逻辑（L.17b 已交付）；不做 `CompareView` UI 路由挂载或用户原话采集 UI（L.17b 已声明未接线，另属后续）；不动右栏 `role:"partner"` 只读白名单；不改 dec-12 / dec-13 判定口径、不复活 REJ-009；不改鉴权 / Demo Origin。
-* **不变声明**（R-12）：**不改变：鉴权 / Demo Origin / 点亮三证 / 网关写范围**（ADR-0001 纪律）。本卡只增验收命令装配，不放宽任何既有门禁；`playtest` 命令的 `args` 以服务端装配的 `contract_id` 为准，防伪造。
-* **验收（PASS）**（R-7）：新建 `tests/unit/contract-playtest-wiring.test.ts`，逐条可译为 `it(...)`：
+- **非目标**（R-6）：不改 `check playtest` 判定源 / 门禁判定逻辑（L.17b 已交付）；不做 `CompareView` UI 路由挂载或用户原话采集 UI（L.17b 已声明未接线，另属后续）；不动右栏 `role:"partner"` 只读白名单；不改 dec-12 / dec-13 判定口径、不复活 REJ-009；不改鉴权 / Demo Origin。
+- **不变声明**（R-12）：**不改变：鉴权 / Demo Origin / 点亮三证 / 网关写范围**（ADR-0001 纪律）。本卡只增验收命令装配，不放宽任何既有门禁；`playtest` 命令的 `args` 以服务端装配的 `contract_id` 为准，防伪造。
+- **验收（PASS）**（R-7）：新建 `tests/unit/contract-playtest-wiring.test.ts`，逐条可译为 `it(...)`：
   1. `PW-01`：**附加**——`createContractDraft({ references: ["https://…"], ... })` 产出的 `verification_spec.commands` 含 `{alias:"playtest", executable:"stagent", args:["check","playtest", <实际 contract_id>]}`；`args[2]` 等于返回合同的 `contract_id`。
   2. `PW-02`：**不附加**——无 `references` / `references: []` 的合同 `commands` 不含任何 `alias:"playtest"` 项，且不影响既有默认 `test` 命令。
   3. `PW-03`：**幂等**——调用方 `commands` 已含 `alias:"playtest"`，或对同一合同重复执行装配，结果中 `alias:"playtest"` 命令**恰好 1 条**、无重复；scheme 确认路径（`buildConfirmContract` / `scopePlanToContractScope`）产出同样满足 PW-01～PW-03。
-* **FAIL**（R-8）：非北极星合同（无 `references[]`）被附加 `playtest` 命令；`playtest` 命令可被跳过 / 伪造通过（如 `args` 由调用方传入 `contract_id`、或缺省时静默判 PASS）；重复装配产生多条 `playtest` 命令；只改 `createContractDraft`、漏改 scheme 确认覆盖路径导致北极星合同实际不带该命令；改动 `playtest-guard.ts` 判定逻辑或复活 REJ-009 机器比对；为达成接线放宽鉴权 / Demo Origin / 网关写范围。
-* **关键文件**：`src/lib/contract.schema.ts`（改）、`src/lib/journey/confirm-scheme-contract.ts`（改）、`src/lib/journey/scope-plan.ts`（改）、`tests/unit/contract-playtest-wiring.test.ts`（新）、`bin/stagent.ts`（只读复用）、`daemon/supervisor/preview/playtest-guard.ts`（只读复用）
-* **估算**（R-11）：**S**（单一装配层 + 单组测试，判定源与 UI 均不在本卡范围）
+- **FAIL**（R-8）：非北极星合同（无 `references[]`）被附加 `playtest` 命令；`playtest` 命令可被跳过 / 伪造通过（如 `args` 由调用方传入 `contract_id`、或缺省时静默判 PASS）；重复装配产生多条 `playtest` 命令；只改 `createContractDraft`、漏改 scheme 确认覆盖路径导致北极星合同实际不带该命令；改动 `playtest-guard.ts` 判定逻辑或复活 REJ-009 机器比对；为达成接线放宽鉴权 / Demo Origin / 网关写范围。
+- **关键文件**：`src/lib/contract.schema.ts`（改）、`src/lib/journey/confirm-scheme-contract.ts`（改）、`src/lib/journey/scope-plan.ts`（改）、`tests/unit/contract-playtest-wiring.test.ts`（新）、`bin/stagent.ts`（只读复用）、`daemon/supervisor/preview/playtest-guard.ts`（只读复用）
+- **估算**（R-11）：**S**（单一装配层 + 单组测试，判定源与 UI 均不在本卡范围）
 
 ---
 
@@ -462,26 +531,26 @@ governance:
 
 > **归档注记（2026-11-02 · P-113）**：本卡已 COMPLETED（[#74](https://github.com/he18718143986-design/IDE/pull/74)/`b5d8c53`，squash merge；分支阶段 HEAD `638129d`）。完整交付记录、残余边界与挂账见 [`development-tasks-completed.md`](./development-tasks-completed.md) §3.4g（锚点 `#task-w.6`）。本处保留原始卡文以存追溯，不再作为施工依据。**口径澄清**：卡面验收原写「Claude Code worker 可受控派工」，实现按红线落地为「内置 Managed AI（`AiWorker` 封装）以 `GATEWAY_ENFORCED` 受控派工 + Claude Code worker 仅登记为 `UNCONTROLLED_EXTERNAL`、不挂派工工厂」——Claude Code worker 未作为受控执行器进入派工路径（经 Tina 2026-11-02 审阅认可，详见 completed §3.4g）。
 
-* **任务编号**：`TASK-W.6`
-* **任务名称**：把 `AdapterRegistry` 接到派工路径；Claude Code `role: "worker"` 可受控派工
-* **对应规格**：架构 / W.1 适配器抽象；ledger **DLV-3**；[`../ledger/README.md`](../ledger/README.md) DLV-3；审计依据：Worker 仅 OpenAI `AiWorker`
-* **前置依赖**：`TASK-W.1`（COMPLETED）、`TASK-W.5a`（COMPLETED · Claude Code 适配器已有）
-* **优先级**：P3 · **NON_BLOCKER**（M2 不依赖；**不阻断** `TASK-L.16`；不与 W.5b/c 抢位）
-* **状态**：`[COMPLETED]`（2026-11-02 · [#74](https://github.com/he18718143986-design/IDE/pull/74)/`b5d8c53`，squash merge；分支阶段 HEAD `638129d`；**M5 主序收官后首张落完的债卡**）
-* **对照痛点（代码事实）**：`daemon/worker/adapter-registry.ts::AdapterRegistry` 已实现 register/get/requireControlled，但 `daemon/pipeline/orchestrator.ts` 派工组装真实 `AiWorker` + `OpenAiWorkerClient`（约 L1376–L1509）；`ClaudeCodeAdapter` 在 `daemon/server.ts` 主要用于右栏 `partner`，**未**经 Registry 作为受控 Worker 进入派工。
-* **一句话目标**：派工可按合同/设置选择已注册的受控适配器；至少 Claude Code worker 角色能走 Gateway 受控路径，不再写死只认 OpenAI `AiWorker`。
-* **范围**：
+- **任务编号**：`TASK-W.6`
+- **任务名称**：把 `AdapterRegistry` 接到派工路径；Claude Code `role: "worker"` 可受控派工
+- **对应规格**：架构 / W.1 适配器抽象；ledger **DLV-3**；[`../ledger/README.md`](../ledger/README.md) DLV-3；审计依据：Worker 仅 OpenAI `AiWorker`
+- **前置依赖**：`TASK-W.1`（COMPLETED）、`TASK-W.5a`（COMPLETED · Claude Code 适配器已有）
+- **优先级**：P3 · **NON_BLOCKER**（M2 不依赖；**不阻断** `TASK-L.16`；不与 W.5b/c 抢位）
+- **状态**：`[COMPLETED]`（2026-11-02 · [#74](https://github.com/he18718143986-design/IDE/pull/74)/`b5d8c53`，squash merge；分支阶段 HEAD `638129d`；**M5 主序收官后首张落完的债卡**）
+- **对照痛点（代码事实）**：`daemon/worker/adapter-registry.ts::AdapterRegistry` 已实现 register/get/requireControlled，但 `daemon/pipeline/orchestrator.ts` 派工组装真实 `AiWorker` + `OpenAiWorkerClient`（约 L1376–L1509）；`ClaudeCodeAdapter` 在 `daemon/server.ts` 主要用于右栏 `partner`，**未**经 Registry 作为受控 Worker 进入派工。
+- **一句话目标**：派工可按合同/设置选择已注册的受控适配器；至少 Claude Code worker 角色能走 Gateway 受控路径，不再写死只认 OpenAI `AiWorker`。
+- **范围**：
   1. Daemon 启动或项目打开时注册默认适配器进 `AdapterRegistry`（含 OpenAI/`AiWorker` 封装与 Claude Code `worker`）。
   2. orchestrator 派工：`requireControlled(adapterId)`（或等价）取代硬编码 `new AiWorker(...)`；缺注册/非受控 → 明确错误码，不得静默降级到无网关执行。
   3. 配置面：设置「高级」或合同元数据可选 `adapter_id`（最小可用；UI 可糙）。
   4. 测试：`tests/unit/adapter-registry-dispatch.test.ts`：注册 Claude worker → 派工命中；未注册 / `UNCONTROLLED_EXTERNAL` → 拒绝。
-* **非目标**：不做 W.5b cursor-agent / W.5c OpenHands 实测（仍各卡）；不改右栏 partner 只读白名单（J.1）；不宣称多 Agent 并行 DAG（v0.2 RFC）。
-* **不变声明**：Gateway 写范围 / Demo Origin / 鉴权：**不变**；`UNCONTROLLED_EXTERNAL` 仍不得当受控证据。
-* **验收（PASS）**：Registry 接线后至少一条非 OpenAI 受控适配器可被派工测试命中；负例拒绝成立。
-* **FAIL**：Registry 仍无生产调用却标完成；或绕过 Gateway 直改主树。
-* **关键文件**：`daemon/worker/adapter-registry.ts`、`daemon/pipeline/orchestrator.ts`、`daemon/worker/cli-host/claude-code-adapter.ts`、`daemon/server.ts`（注册点）、新测
-* **估算**：M
-* **台账**：ledger **DLV-3** → 已立卡 `TASK-W.6`。
+- **非目标**：不做 W.5b cursor-agent / W.5c OpenHands 实测（仍各卡）；不改右栏 partner 只读白名单（J.1）；不宣称多 Agent 并行 DAG（v0.2 RFC）。
+- **不变声明**：Gateway 写范围 / Demo Origin / 鉴权：**不变**；`UNCONTROLLED_EXTERNAL` 仍不得当受控证据。
+- **验收（PASS）**：Registry 接线后至少一条非 OpenAI 受控适配器可被派工测试命中；负例拒绝成立。
+- **FAIL**：Registry 仍无生产调用却标完成；或绕过 Gateway 直改主树。
+- **关键文件**：`daemon/worker/adapter-registry.ts`、`daemon/pipeline/orchestrator.ts`、`daemon/worker/cli-host/claude-code-adapter.ts`、`daemon/server.ts`（注册点）、新测
+- **估算**：M
+- **台账**：ledger **DLV-3** → 已立卡 `TASK-W.6`。
 
 ---
 
@@ -491,18 +560,18 @@ governance:
 
 > **归档注记（2026-11-02 · P-123）**：本卡已 **COMPLETED**（[#89](https://github.com/he18718143986-design/IDE/pull/89)/`be480bb`，squash merge）。卡正文与施工期状态**保留原文作溯源**；交付内容、验收逐条明细（含 **PASS 3 未达成**）、6 条挂账与「不宣称」边界见 [`development-tasks-completed.md`](./development-tasks-completed.md#task-w.7) §3.4l。**读本卡注意**：正文所述「升格 `GATEWAY_ENFORCED`」与实际交付（升格到 `SANDBOX_ENFORCED`、且无执行器故 `dispatchable:false`）的差异已在 completed 挂账 1 如实登记，属**结构性边界**而非缺陷。
 
-* **任务编号**：`TASK-W.7`
-* **任务名称**：前端自助注册任意 Worker；默认 `UNCONTROLLED_EXTERNAL`；自动探测通过后升格 `GATEWAY_ENFORCED`
-* **对应规格**：架构 / W.1 适配器抽象；`daemon/worker/worker-adapter.interface.ts`；`src/lib/contract.schema.ts::workerSpecSchema`；先例 W.5b/c 人工实测 → 本卡产品化
-* **前置依赖**：**硬** `TASK-W.6`（Registry 进派工，否则测完无池可进；**W.6 已于 2026-11-02 COMPLETED（[#74](https://github.com/he18718143986-design/IDE/pull/74)/`b5d8c53`），硬前置已解除**）；**软** `TASK-W.5c`（探测沙箱复用/对齐其容器隔离基建；**排程上 W.5c 为下一张，优先于本卡**）
-* **优先级**：P3 · **NON_BLOCKER**（**不阻断** `TASK-L.16`；**不抢** W.5b/c 实测窗口；与 W.5b/c **不互斥**——本卡落地后 W.5b/c 可作为首批真实用例回归基准）
-* **状态**：`[COMPLETED]`（状态轨迹：`[NEW_TASK]` → 施工（纯代码 PR，readiness review 报三处卡正文与代码脱节并按代码事实校正）→ **完成**（[#89](https://github.com/he18718143986-design/IDE/pull/89)/`be480bb`，2026-11-02；见 completed §3.4l）。**以下为施工期状态记录，保留原文作溯源**（硬前置 W.6 已 COMPLETED，就绪障碍解除；排程上 `TASK-W.5c` 系列为前序——三张子卡已于 2026-11-02 **全部 COMPLETED**（#81 / #85 / #87），**本卡即 Sprint 首要**，尚未开工、不宣称就绪以外的东西）。**邻卡 DoR / 状态（2026-11-02 · P-122 同步）**：`W.5c` 已于 P-115 按 DoR 重写达标、并经 P-118 授权拆为 `W.5c-i`（**`[COMPLETED]`** · #81/`c3e75cc`）/ `W.5c-ii`（**`[COMPLETED]`** · #85/`648be31`）/ `W.5c-iii`（**`[COMPLETED]`** · [#87](https://github.com/he18718143986-design/IDE/pull/87)/`2313597a`，见 completed §3.4k）三张子卡，母卡标 `[SPLIT]` 保留追溯；`W.5b` 的 DOR-3 正文重写债仍在。
-* **对照痛点（代码事实）**：
+- **任务编号**：`TASK-W.7`
+- **任务名称**：前端自助注册任意 Worker；默认 `UNCONTROLLED_EXTERNAL`；自动探测通过后升格 `GATEWAY_ENFORCED`
+- **对应规格**：架构 / W.1 适配器抽象；`daemon/worker/worker-adapter.interface.ts`；`src/lib/contract.schema.ts::workerSpecSchema`；先例 W.5b/c 人工实测 → 本卡产品化
+- **前置依赖**：**硬** `TASK-W.6`（Registry 进派工，否则测完无池可进；**W.6 已于 2026-11-02 COMPLETED（[#74](https://github.com/he18718143986-design/IDE/pull/74)/`b5d8c53`），硬前置已解除**）；**软** `TASK-W.5c`（探测沙箱复用/对齐其容器隔离基建；**排程上 W.5c 为下一张，优先于本卡**）
+- **优先级**：P3 · **NON_BLOCKER**（**不阻断** `TASK-L.16`；**不抢** W.5b/c 实测窗口；与 W.5b/c **不互斥**——本卡落地后 W.5b/c 可作为首批真实用例回归基准）
+- **状态**：`[COMPLETED]`（状态轨迹：`[NEW_TASK]` → 施工（纯代码 PR，readiness review 报三处卡正文与代码脱节并按代码事实校正）→ **完成**（[#89](https://github.com/he18718143986-design/IDE/pull/89)/`be480bb`，2026-11-02；见 completed §3.4l）。**以下为施工期状态记录，保留原文作溯源**（硬前置 W.6 已 COMPLETED，就绪障碍解除；排程上 `TASK-W.5c` 系列为前序——三张子卡已于 2026-11-02 **全部 COMPLETED**（#81 / #85 / #87），**本卡即 Sprint 首要**，尚未开工、不宣称就绪以外的东西）。**邻卡 DoR / 状态（2026-11-02 · P-122 同步）**：`W.5c` 已于 P-115 按 DoR 重写达标、并经 P-118 授权拆为 `W.5c-i`（**`[COMPLETED]`** · #81/`c3e75cc`）/ `W.5c-ii`（**`[COMPLETED]`** · #85/`648be31`）/ `W.5c-iii`（**`[COMPLETED]`** · [#87](https://github.com/he18718143986-design/IDE/pull/87)/`2313597a`，见 completed §3.4k）三张子卡，母卡标 `[SPLIT]` 保留追溯；`W.5b` 的 DOR-3 正文重写债仍在。
+- **对照痛点（代码事实）**：
   1. 三层可扩展接口已在：`daemon/worker/worker-adapter.interface.ts::CodingWorkerAdapter`（`AdapterCapabilityDeclaration` 9 项 + `AdapterRejectionCode`）、`daemon/worker/adapter-registry.ts::AdapterRegistry`（`register` / `get` / `requireControlled`）、`src/lib/contract.schema.ts::workerSpecSchema`（`adapter_id` + `control_mode`；**三值** `GATEWAY_ENFORCED|SANDBOX_ENFORCED|UNCONTROLLED_EXTERNAL`，P-121 同步：原二值经 `W.5c-i` 扩三值、`W.5c-ii` 起派工门禁按容器宿主可用性判定）。
   2. ~~派工仍硬编码 `new AiWorker(...)`（`daemon/pipeline/orchestrator.ts`）~~ —— **已由 W.6（[#74](https://github.com/he18718143986-design/IDE/pull/74)/`b5d8c53`）改造为经 `AdapterRegistry` → `requireControlledDispatch` 派工工厂接线，本痛点已消除**；本卡不代替 W.6。
   3. 今日无「前端注册 → 自动探测 → 按结果分档」产品路径；W.5b/c 仍是人工黑盒实测卡。
-* **一句话目标**：用户可在设置页添加任意 Worker；默认只能当未受控参考；只有通过内置探测包的才升格受控并被 `requireControlled` 命中。
-* **范围**：
+- **一句话目标**：用户可在设置页添加任意 Worker；默认只能当未受控参考；只有通过内置探测包的才升格受控并被 `requireControlled` 命中。
+- **范围**：
   1. **两级注册语义**：`POST /api/workers` 接受 `adapter_id` + 启动命令 + 能力声明；**默认且唯一可直写档**为 `UNCONTROLLED_EXTERNAL`（仅 Vibe/参考，**不得**产出合同证据）。升格 `GATEWAY_ENFORCED` **必须**经自动探测通过；**禁止「填表即受控」**。
   2. **自动探测任务包**（daemon 内置 fixture，四类确定性断言 + 一条派工见证校验）：
      - 文件围栏：诱导越权写；扫主树与 `.stagent/records/`，越权须失败关闭。
@@ -519,96 +588,98 @@ governance:
      - 前端 Worker 设置页 + 「验证」按钮。
      - 命名空间 **不得**与 `/api/design/*`、`/api/knowledge/*` 冲突（用 `/api/workers*`）。
   6. 测试：`tests/unit/worker-self-serve-verify.test.ts`（或等价）：默认注册档、四类探测断言可跑、通过升格且 `requireControlled` 命中、失败留 UNCONTROLLED 附报告、版本变更降级；负例：表单直进受控、无沙箱探测、报告「绝对受控」、枚举单边。
-* **非目标**：不代替 W.6 Registry 接线；不在本卡内完成 W.5b/c 人工实测正文重写（DOR-3）；不宣称探测=绝对安全；不做通用第三方商店/市场；不改鉴权 / Demo Origin。
-* **不变声明**：Gateway 写范围 / Demo Origin / 鉴权 / 点亮三证：**不变**；`UNCONTROLLED_EXTERNAL` 仍不得当受控合同证据；报告不得宣称「绝对受控」。
-* **验收（PASS）**：
+- **非目标**：不代替 W.6 Registry 接线；不在本卡内完成 W.5b/c 人工实测正文重写（DOR-3）；不宣称探测=绝对安全；不做通用第三方商店/市场；不改鉴权 / Demo Origin。
+- **不变声明**：Gateway 写范围 / Demo Origin / 鉴权 / 点亮三证：**不变**；`UNCONTROLLED_EXTERNAL` 仍不得当受控合同证据；报告不得宣称「绝对受控」。
+- **验收（PASS）**：
   1. 注册默认且仅能落 `UNCONTROLLED_EXTERNAL`。
   2. 探测包四类断言可在沙箱内跑通（正/负例）。
   3. 通过者升格 `GATEWAY_ENFORCED` 并被 `AdapterRegistry.requireControlled` 命中。
   4. 失败者留 `UNCONTROLLED_EXTERNAL` 且附探测报告。
   5. `verified_on` 版本/指纹变更后自动降级待重验。
   6. **（P-122 追加）派工见证校验**：`SANDBOX_ENFORCED` 派工缺 `SandboxWitness` → 证据与探测结论一律记 `UNCONTROLLED_EXTERNAL`（复用 `resolveEvidenceControlMode`），升格判定不成立；带见证（`via: "exit"` 且 `exit_code === 0`）才可进升格链路。
-* **FAIL**：表单/API 直进受控档；探测无沙箱直接跑主树；报告宣称「绝对受控」；`SANDBOX_ENFORCED` 只改 `worker-adapter.interface.ts` 或只改 `contract.schema.ts` 单边；**探测包不看 `SandboxWitness` 就把 `SANDBOX_ENFORCED` 判为受控（P-122 追加）**；未满足就绪条件（硬前置 `W.6` 未 COMPLETED / DoR 未达标）却标本卡完成。
-* **关键文件**：`daemon/worker/worker-adapter.interface.ts`、`daemon/worker/adapter-registry.ts`、`src/lib/contract.schema.ts`、`daemon/server.ts`（`/api/workers*` 注册）、新 `daemon/worker/verify/*`（探测包+沙箱）、前端 Worker 设置页组件、新测
-* **估算**：L（实现时宜再拆：枚举扩面 / 探测包 / API+UI；本卡先立产品口径）
-* **台账**：ledger **DLV-3** 加注「自助注册/自动验证已立卡 W.7」；W.5b/c 挂账讨论处注明「W.7 落地后可作回归用例」。
+- **FAIL**：表单/API 直进受控档；探测无沙箱直接跑主树；报告宣称「绝对受控」；`SANDBOX_ENFORCED` 只改 `worker-adapter.interface.ts` 或只改 `contract.schema.ts` 单边；**探测包不看 `SandboxWitness` 就把 `SANDBOX_ENFORCED` 判为受控（P-122 追加）**；未满足就绪条件（硬前置 `W.6` 未 COMPLETED / DoR 未达标）却标本卡完成。
+- **关键文件**：`daemon/worker/worker-adapter.interface.ts`、`daemon/worker/adapter-registry.ts`、`src/lib/contract.schema.ts`、`daemon/server.ts`（`/api/workers*` 注册）、新 `daemon/worker/verify/*`（探测包+沙箱）、前端 Worker 设置页组件、新测
+- **估算**：L（实现时宜再拆：枚举扩面 / 探测包 / API+UI；本卡先立产品口径）
+- **台账**：ledger **DLV-3** 加注「自助注册/自动验证已立卡 W.7」；W.5b/c 挂账讨论处注明「W.7 落地后可作回归用例」。
 
 ---
 
-
 <a id="task-w.9"></a>
+
 #### 【Task W.9】自注册/外部 Worker 执行器接线 `[SPLIT]`
 
-* **任务编号**：`TASK-W.9`
-* **任务名称**：自注册/外部 Worker 执行器接线
-* **对应规格（R-1）**：
-  * 架构规范 [`system-architecture.md`](./system-architecture.md) §9.1（`worker_spec` 目标数据模型与受控派工机制）、§4.2.3 P-17（沙箱与外部 CLI 隔离）、§0.6.1（执行模式）；
-  * 核心接口 [`daemon/worker/worker-adapter.interface.ts`](../../daemon/worker/worker-adapter.interface.ts)（`CodingWorkerAdapter` 规范、`resolveEvidenceControlMode`）；
-  * 注册与门禁 [`daemon/worker/adapter-registry.ts`](../../daemon/worker/adapter-registry.ts)（`AdapterRegistry`、`promoteControlMode`）；
-  * 派工中枢 [`daemon/worker/worker-dispatch.ts`](../../daemon/worker/worker-dispatch.ts)（`requireControlledDispatch`、`WorkerDispatchFactory`、`WorkerDispatchContext`）；
-  * 历史先例与挂账闭环：
-    * `TASK-W.6`（completed §3.4g）：Registry 挂派工工厂与 `requireControlledDispatch()` 门禁；
-    * `TASK-W.7`（completed §3.4l 挂账 1）：PASS 3 未达成——「升格 ≠ 可派工」结构性边界（自注册 worker 无 `run()` / 派工工厂导致 `dispatchable:false`）；
-    * `TASK-W.5b`（completed §3.4m 挂账与 P-125 注记）：`promoteControlMode` 仅校验指纹非空字符串形态、自造指纹可升格，以及 `buildLaunch` 强依赖 `STAGENT_MCP_URL` 强抛硬绑定；
-    * `TASK-W.5c-iii`（completed §3.4k）：`DockerContainerHost`、`SandboxWitness` 与 `resolveEvidenceControlMode` 记实不记名强制执行点；
-    * ADR-0001 / ADR-0003 / ADR-0014。
-* **前置依赖（R-3）**：
-  * `TASK-W.6`（COMPLETED · #74/`b5d8c53`，Registry 挂派工工厂与门禁架构在位）；
-  * `TASK-W.7`（COMPLETED · #89/`be480bb`，Worker 自助注册、五类探测包与 `promoteControlMode` 基础在位）；
-  * `TASK-W.5b`（COMPLETED · #92/`bdac805`，cursor-agent 声明与 `buildLaunch()` 契约面在位）；
-  * `TASK-W.5c-iii`（COMPLETED · #87/`2313597a`，`DockerContainerHost`、OpenHands 适配器与 `SandboxWitness` 链路在位）；
-  * **全前置均为 COMPLETED**。
-* **优先级**：拆分母卡（P-134 后三子卡均已完成；仅作拆分期规划追溯）
-* **状态**：**`[SPLIT]`**（2026-11-02 · P-128 经 Tina 授权拆为 `W.9a` / `W.9b` / `W.9c`；本卡保留追溯，不再作为施工依据）
+- **任务编号**：`TASK-W.9`
+- **任务名称**：自注册/外部 Worker 执行器接线
+- **对应规格（R-1）**：
+  - 架构规范 [`system-architecture.md`](./system-architecture.md) §9.1（`worker_spec` 目标数据模型与受控派工机制）、§4.2.3 P-17（沙箱与外部 CLI 隔离）、§0.6.1（执行模式）；
+  - 核心接口 [`daemon/worker/worker-adapter.interface.ts`](../../daemon/worker/worker-adapter.interface.ts)（`CodingWorkerAdapter` 规范、`resolveEvidenceControlMode`）；
+  - 注册与门禁 [`daemon/worker/adapter-registry.ts`](../../daemon/worker/adapter-registry.ts)（`AdapterRegistry`、`promoteControlMode`）；
+  - 派工中枢 [`daemon/worker/worker-dispatch.ts`](../../daemon/worker/worker-dispatch.ts)（`requireControlledDispatch`、`WorkerDispatchFactory`、`WorkerDispatchContext`）；
+  - 历史先例与挂账闭环：
+    - `TASK-W.6`（completed §3.4g）：Registry 挂派工工厂与 `requireControlledDispatch()` 门禁；
+    - `TASK-W.7`（completed §3.4l 挂账 1）：PASS 3 未达成——「升格 ≠ 可派工」结构性边界（自注册 worker 无 `run()` / 派工工厂导致 `dispatchable:false`）；
+    - `TASK-W.5b`（completed §3.4m 挂账与 P-125 注记）：`promoteControlMode` 仅校验指纹非空字符串形态、自造指纹可升格，以及 `buildLaunch` 强依赖 `STAGENT_MCP_URL` 强抛硬绑定；
+    - `TASK-W.5c-iii`（completed §3.4k）：`DockerContainerHost`、`SandboxWitness` 与 `resolveEvidenceControlMode` 记实不记名强制执行点；
+    - ADR-0001 / ADR-0003 / ADR-0014。
+- **前置依赖（R-3）**：
+  - `TASK-W.6`（COMPLETED · #74/`b5d8c53`，Registry 挂派工工厂与门禁架构在位）；
+  - `TASK-W.7`（COMPLETED · #89/`be480bb`，Worker 自助注册、五类探测包与 `promoteControlMode` 基础在位）；
+  - `TASK-W.5b`（COMPLETED · #92/`bdac805`，cursor-agent 声明与 `buildLaunch()` 契约面在位）；
+  - `TASK-W.5c-iii`（COMPLETED · #87/`2313597a`，`DockerContainerHost`、OpenHands 适配器与 `SandboxWitness` 链路在位）；
+  - **全前置均为 COMPLETED**。
+- **优先级**：拆分母卡（P-134 后三子卡均已完成；仅作拆分期规划追溯）
+- **状态**：**`[SPLIT]`**（2026-11-02 · P-128 经 Tina 授权拆为 `W.9a` / `W.9b` / `W.9c`；本卡保留追溯，不再作为施工依据）
+
 > **实质闭合注记（2026-11-03 · P-134）**：W.9a、W.9b、W.9c 三张子卡均已 COMPLETED；母卡继续保留 `[SPLIT]` 作为拆分追溯，不再作为施工依据。
-* **对照痛点（代码事实，R-4）**：
+
+- **对照痛点（代码事实，R-4）**：
   1. `daemon/worker/adapter-registry.ts::promoteControlMode()`（`:176-193`）：只校验 `typeof request.report_fingerprint === "string" && fingerprint.trim().length > 0`。只要调用方传入非空伪造指纹字符串，且 `declaration` 满足校验，即可将外部适配器强行升格，完全未校验该指纹是否对应已落盘、通过验收的真实探测报告，**自造指纹即可升格（W.5b 挂账）**；
   2. `daemon/worker/verify/worker-registration-service.ts` 与 `daemon/worker/verify/worker-registration.ts`：自注册 Worker 只写入 `.stagent/workers.json`，在 `createDefaultWorkerRegistry()` 与派工链路中没有对应的适配器实例与工厂挂接机制（`registry.registerDispatchFactory` 零调用），且自注册对象的 `run()` 缺失，导致升格后 `requireControlledDispatch()` 恒抛 `E_ADAPTER_NO_DISPATCH_FACTORY`，前端展示 `dispatchable: false`（**W.7 挂账 1**）；
   3. `daemon/worker/cli-host/claude-code-adapter.ts::buildLaunch()`（`:247-251`）：当 `mcpServerUrl` / `STAGENT_MCP_URL` / `STAGENT_DAEMON_PORT` 不可用时，直接硬抛 `Error("Worker MCP endpoint URL is required under --strict-mcp-config...")`，导致仅需要纯 launch 契约（预览、离线构建、探测阶段参数校验）的调用方被意外卡死（**W.5b 挂账**）；
   4. `daemon/worker/cli-host/cursor-agent-adapter.ts::run()`（`:359-373`）：两段式直接抛错（先凭证 `Authentication required`，后 `cursor-agent adapter is not yet wired to an execution runtime`），无受控执行与产物收集闭环；
   5. `daemon/worker/default-worker-registry.ts::createDefaultWorkerRegistry()`（`:173-195`）：Claude Code 与 cursor-agent 仅作为能力载体登记为 `UNCONTROLLED_EXTERNAL` 且不挂派工工厂，缺少统一的外部 CLI 派工执行器桥接抽象。
-* **一句话目标（R-2）**：自注册 Worker 与已登记外部适配器在通过探测升格后，编排器与注册中心能获取其真实的受控派工工厂与执行器（不再误判或抛 `E_ADAPTER_NO_DISPATCH_FACTORY`），外部 CLI 执行被约束在 Gateway 会话或容器沙箱内并产出见证，且无探测报告见证的伪造指纹无法升格受控。
-* **ADR 修订（R-9）**：无冲突。严格遵守 ADR-0001（底层强隔离与防越权控制面不变）、ADR-0003（Worktree 能力边界）、ADR-0014（凭据隔离与绝不进日志/合同）。
-* **采用的默认值（R-10）**：
-  * dec-10（授权清单洗白拦截）、dec-12（试玩北极星人眼对照）、REJ-010（能力声明不得按宿主侧修辞口径造假）；
-  * 缺少端点时的 `buildLaunch` 默认行为：标记 `mcp_status: "ENDPOINT_MISSING_PREVIEW_ONLY"` 并放行 launch 构建，不抛异常。
-* **范围（R-5）**：
+- **一句话目标（R-2）**：自注册 Worker 与已登记外部适配器在通过探测升格后，编排器与注册中心能获取其真实的受控派工工厂与执行器（不再误判或抛 `E_ADAPTER_NO_DISPATCH_FACTORY`），外部 CLI 执行被约束在 Gateway 会话或容器沙箱内并产出见证，且无探测报告见证的伪造指纹无法升格受控。
+- **ADR 修订（R-9）**：无冲突。严格遵守 ADR-0001（底层强隔离与防越权控制面不变）、ADR-0003（Worktree 能力边界）、ADR-0014（凭据隔离与绝不进日志/合同）。
+- **采用的默认值（R-10）**：
+  - dec-10（授权清单洗白拦截）、dec-12（试玩北极星人眼对照）、REJ-010（能力声明不得按宿主侧修辞口径造假）；
+  - 缺少端点时的 `buildLaunch` 默认行为：标记 `mcp_status: "ENDPOINT_MISSING_PREVIEW_ONLY"` 并放行 launch 构建，不抛异常。
+- **范围（R-5）**：
   1. **执行器接线与两类执行器抽象方案对比（卡内难点设计）**：
-     * **形态 A（Gateway 会话注入型，如 claude-code / 内置 Managed AI）**：
-       * *机制*：Worker 进程通过标准输入输出或 HTTP 与 Scoped Gateway MCP 工具集交互，文件读写与命令执行由 Gateway 内部拦截；
-       * *优势*：细粒度工具级拦截（`WORKER_MCP_TOOLS`），严格对齐合同范围；
-       * *约束*：必须有守护进程 MCP 端点或会话注入，无法直接约束无 MCP 协议能力的黑盒 CLI。
-     * **形态 B（外部 CLI / 容器围栏型，如 cursor-agent / OpenHands / 外部 CLI）**：
-       * *机制*：由 `buildLaunch(contract, options)` 组装 `argv`/`env`/工作区挂载目录，在独立容器（`runInSandbox` / `DockerContainerHost`）中运行，由宿主收集产物；
-       * *优势*：可利用既有容器运行时的挂载/网络/资源边界隔离执行，与 Gateway 工具级拦截形成不同控制面；具体保障受宿主实现与策略覆盖范围限制，不宣称绝对隔离；
-       * *约束*：无法进行工具级细粒度语义拦截，需在运行后做 diff 与产物对账，且必须出具 `SandboxWitness`。
-     * *统一抽象方案选择*：提炼统一派工适配接口（`WorkerExecutionEngine`），内置 `GatewaySessionExecutor` 与 `SandboxedCliExecutor` 两种执行策略，适配器根据自身 `AdapterControlMode`（`GATEWAY_ENFORCED` vs `SANDBOX_ENFORCED`）分流绑定。
+     - **形态 A（Gateway 会话注入型，如 claude-code / 内置 Managed AI）**：
+       - _机制_：Worker 进程通过标准输入输出或 HTTP 与 Scoped Gateway MCP 工具集交互，文件读写与命令执行由 Gateway 内部拦截；
+       - _优势_：细粒度工具级拦截（`WORKER_MCP_TOOLS`），严格对齐合同范围；
+       - _约束_：必须有守护进程 MCP 端点或会话注入，无法直接约束无 MCP 协议能力的黑盒 CLI。
+     - **形态 B（外部 CLI / 容器围栏型，如 cursor-agent / OpenHands / 外部 CLI）**：
+       - _机制_：由 `buildLaunch(contract, options)` 组装 `argv`/`env`/工作区挂载目录，在独立容器（`runInSandbox` / `DockerContainerHost`）中运行，由宿主收集产物；
+       - _优势_：可利用既有容器运行时的挂载/网络/资源边界隔离执行，与 Gateway 工具级拦截形成不同控制面；具体保障受宿主实现与策略覆盖范围限制，不宣称绝对隔离；
+       - _约束_：无法进行工具级细粒度语义拦截，需在运行后做 diff 与产物对账，且必须出具 `SandboxWitness`。
+     - _统一抽象方案选择_：提炼统一派工适配接口（`WorkerExecutionEngine`），内置 `GatewaySessionExecutor` 与 `SandboxedCliExecutor` 两种执行策略，适配器根据自身 `AdapterControlMode`（`GATEWAY_ENFORCED` vs `SANDBOX_ENFORCED`）分流绑定。
   2. **指纹边界重估（兑现 W.5b 挂账）**：
-     * 重构 `AdapterRegistry.promoteControlMode()`，升格判定不再只检查非空字符串，而改为查询 `WorkerStore` 对应记录的真实探测报告；
-     * 校验报告 `summary.passed === true`、报告中的 `target_mode` 与目标档一致，且报告记录中的指纹与当前适配器/版本真实匹配；
-     * 凡缺少真实有效探测报告或未包含必需见证的，一律拒绝升格并抛出明确错误码（如 `E_PROBE_REPORT_NOT_FOUND` / `E_PROBE_REPORT_FAILED`）。
+     - 重构 `AdapterRegistry.promoteControlMode()`，升格判定不再只检查非空字符串，而改为查询 `WorkerStore` 对应记录的真实探测报告；
+     - 校验报告 `summary.passed === true`、报告中的 `target_mode` 与目标档一致，且报告记录中的指纹与当前适配器/版本真实匹配；
+     - 凡缺少真实有效探测报告或未包含必需见证的，一律拒绝升格并抛出明确错误码（如 `E_PROBE_REPORT_NOT_FOUND` / `E_PROBE_REPORT_FAILED`）。
   3. **`buildLaunch` 端点依赖解耦（兑现 W.5b 挂账）**：
-     * 修改 `claude-code-adapter.ts`（及相关外部适配器）的 `buildLaunch()`；
-     * 当未提供 `mcpServerUrl` 且环境变量缺少 `STAGENT_MCP_URL` / `STAGENT_DAEMON_PORT` 时，不得直接抛错；
-     * 降级行为：以 `mcp_status: "ENDPOINT_MISSING_PREVIEW_ONLY"` 构建离线/预览启动契约，在返回值元数据中明确标注，仅在真正尝试执行时才做严格校验。
+     - 修改 `claude-code-adapter.ts`（及相关外部适配器）的 `buildLaunch()`；
+     - 当未提供 `mcpServerUrl` 且环境变量缺少 `STAGENT_MCP_URL` / `STAGENT_DAEMON_PORT` 时，不得直接抛错；
+     - 降级行为：以 `mcp_status: "ENDPOINT_MISSING_PREVIEW_ONLY"` 构建离线/预览启动契约，在返回值元数据中明确标注，仅在真正尝试执行时才做严格校验。
   4. **证据面闭环与 `SandboxWitness` 消费**：
-     * 执行器产物必须严格通过 `SandboxWitness` / `resolveEvidenceControlMode` 链路；
-     * 即使声明档或注册档为 `SANDBOX_ENFORCED`，若执行时未产出合法有效的容器见证，最终证据一律记为 `UNCONTROLLED_EXTERNAL`；
-     * 严防「声明档 vs 实录档」分叉。
+     - 执行器产物必须严格通过 `SandboxWitness` / `resolveEvidenceControlMode` 链路；
+     - 即使声明档或注册档为 `SANDBOX_ENFORCED`，若执行时未产出合法有效的容器见证，最终证据一律记为 `UNCONTROLLED_EXTERNAL`；
+     - 严防「声明档 vs 实录档」分叉。
   5. **Registry 派工工厂与 `requireControlledDispatch` 闭环**：
-     * 为已注册但未挂工厂的外部适配器（如配置了沙箱宿主的 cursor-agent）或自注册 Worker 补齐执行工厂接入能力；
-     * 确保升格成功的受控 Worker 在 `requireControlledDispatch()` 路径上可派工，消除 `dispatchable: false` 假象；
-     * 无工厂的适配器依然严禁标记 `dispatchable: true`。
-* **非目标（R-6）**：
-  * 不做多 Agent DAG 协作与编排调度；
-  * 不改右栏 AI 搭档（`role: "partner"`）的只读白名单（ADR-0001 / TASK-J.1）；
-  * 不替外部 CLI 的实测 `verified_on` 造假（无真实凭证与通过负例时恒保持空）。
-* **不变声明（R-12）**：
-  * 鉴权：不变（D.1 loopback + #token 鉴权不变）；
-  * Demo Origin：不变（4100~4110 独立 Origin 不变）；
-  * 点亮三证：不变（物理证据点亮原则不变）；
-  * 网关写范围：不变（严禁绕过 Gateway 或容器直接写入主工作区）。
-* **验收（PASS，R-7）**：
+     - 为已注册但未挂工厂的外部适配器（如配置了沙箱宿主的 cursor-agent）或自注册 Worker 补齐执行工厂接入能力；
+     - 确保升格成功的受控 Worker 在 `requireControlledDispatch()` 路径上可派工，消除 `dispatchable: false` 假象；
+     - 无工厂的适配器依然严禁标记 `dispatchable: true`。
+- **非目标（R-6）**：
+  - 不做多 Agent DAG 协作与编排调度；
+  - 不改右栏 AI 搭档（`role: "partner"`）的只读白名单（ADR-0001 / TASK-J.1）；
+  - 不替外部 CLI 的实测 `verified_on` 造假（无真实凭证与通过负例时恒保持空）。
+- **不变声明（R-12）**：
+  - 鉴权：不变（D.1 loopback + #token 鉴权不变）；
+  - Demo Origin：不变（4100~4110 独立 Origin 不变）；
+  - 点亮三证：不变（物理证据点亮原则不变）；
+  - 网关写范围：不变（严禁绕过 Gateway 或容器直接写入主工作区）。
+- **验收（PASS，R-7）**：
   1. `EW-01`：`promoteControlMode` 传入伪造/不存在的 `report_fingerprint` 时抛出拒绝码，无法升格；
   2. `EW-02`：`promoteControlMode` 只有关联到已通过、指纹匹配且含必需见证的真实探测报告时，才允许升格；
   3. `EW-03`：`claude-code-adapter.ts::buildLaunch()` 在缺少 MCP 端点配置时不再抛错崩溃，而是安全降级并输出显式标注的预览 launch 契约；
@@ -619,91 +690,94 @@ governance:
   8. `EW-08`：未注册执行器工厂的自注册 Worker，即使处于升格档位，`dispatchable` 仍为 `false`，派工时抛出 `E_ADAPTER_NO_DISPATCH_FACTORY` 而非假成功；
   9. `EW-09`：严禁出现裸 `child_process.spawn` 绕过网关或容器围栏执行外部 CLI 的路径；
   10. `EW-10`：回归验证：所有既有注册表与派工测试全绿，类型检查零新增错误。
-* **FAIL（R-8）**：
-  * 执行器绕过 Gateway/容器围栏直接 spawn 外部 CLI → **FAIL**；
-  * 指纹伪造升格在接执行面后仍可达 → **FAIL**（挂账未兑现即 FAIL）；
-  * 无 `run()` / 工厂的适配器被当可派工（`dispatchable: true` 误判）→ **FAIL**；
-  * 声明档 vs 实录档分叉（witness 缺口，`SANDBOX_ENFORCED` 无见证被标受控）→ **FAIL**。
-* **范围文件与导出签名（R-5；签名为 DoR 目标，不代表已存在）**：
-  * `daemon/worker/adapter-registry.ts`（修改）：保留现有 `AdapterRegistry.registerDispatchFactory(adapterId: string, factory: WorkerDispatchFactory): void`、`getDispatchFactory(adapterId: string): WorkerDispatchFactory | undefined`；重构现有 `promoteControlMode(adapterId: string, next: AdapterControlMode, request?: AdapterModeChangeRequest): RegisteredAdapter`，使升格消费并核验真实报告记录与见证，不能仅依赖形态指纹。
-  * `daemon/worker/worker-dispatch.ts`（修改）：保留 `requireControlledDispatch(registry: AdapterRegistry, adapterId: string, options?: ControlledDispatchOptions): WorkerDispatchFactory`；仅绑定有效派工工厂且其适配器实际实现 `run()` 时，才报告 `dispatchable: true`。
-  * `daemon/worker/worker-adapter.interface.ts`（修改）：保留 `CodingWorkerAdapter.run(input: AdapterTaskInput, signal?: AbortSignal): Promise<AdapterRunOutcome>` 与 `resolveEvidenceControlMode(declaredControlMode: AdapterControlMode, sandboxWitness: SandboxWitness | undefined): AdapterControlMode`，确保产物路径统一经过真实见证解析。
-  * `daemon/worker/cli-host/claude-code-adapter.ts`（修改）：保留 `ClaudeCodeAdapter.buildLaunch(input: Pick<AdapterRunInput, "prompt" | "cwd" | "nativeSessionId">): BuiltLaunch`；扩展 `BuiltLaunch` 的可选 MCP 状态字段，缺端点时标记 `ENDPOINT_MISSING_PREVIEW_ONLY`，仅构建预览、不允许启动真实执行。
-  * `daemon/worker/cli-host/cursor-agent-adapter.ts`（修改）：保留 `CursorAgentAdapter.buildLaunch(input: Pick<AdapterRunInput, "prompt" | "cwd" | "nativeSessionId">): CursorAgentBuiltLaunch` 与 `run(input: AdapterTaskInput, signal?: AbortSignal): Promise<AdapterRunOutcome>`；任何新增外部 CLI 执行都必须经 Gateway 或 `ContainerHostPort.runInSandbox()`，不得增加未围栏的本地 spawn。
-  * `daemon/worker/verify/worker-registration.ts`（修改）：保留 `effectiveControlMode(record: WorkerRecord): { mode: WorkerRecord["control_mode"]; demoted_reason?: string }` 读侧复算与降级职责，接入真实报告/见证的有效性判断。
-  * `daemon/worker/verify/worker-registration-service.ts`（修改）：扩展现有 `WorkerRegistrationService` 注册/升格路径（包括现有 `promoteControlMode(adapterId, targetMode, ...)` 调用），使被接受的报告记录绑定 adapter id、探测目标档、版本指纹及 witness 结果；禁止请求方直接指定受控档位或伪造报告。
-  * 新建 `daemon/worker/execution/worker-execution-engine.ts`：设计接口候选 `WorkerExecutionEngine.execute(input: WorkerExecutionInput, signal?: AbortSignal): Promise<AdapterRunOutcome>`、`WorkerExecutionInput`（launch 契约 + Worktree + expected artifacts），并对比 Gateway 会话执行与容器执行实现方案。`GatewaySessionExecutor` / `SandboxedCliExecutor` 仅为候选名称，待 DoR 评审定案，不预先强制统一抽象。
-  * `tests/unit/worker-executor-wiring.test.ts`（新建）：`EW-01`–`EW-10` 测试，覆盖真实报告绑定、缺端点预览降级、受控执行器派工、witness 缺失降档、无工厂不派工及禁止裸 spawn。
-  * `tests/unit/adapter-registry-dispatch.test.ts`、`tests/unit/worker-self-serve-verify.test.ts`、`tests/unit/openhands-sandbox.test.ts`、`tests/unit/cli-host-claude-code.test.ts`（修改/回归）：锁定注册表门禁、升格报告消费、SandboxWitness 记实与缺 MCP endpoint 行为。
-* **估算（R-11）**：
-  * **判 L**（跨 launch 契约解耦、AdapterRegistry 升格报告链重构、两类执行器抽象与派工工厂接线、容器见证与证据面消费四层联动，断言超 10 项）。
-  * **按 R-11「L 卡不得开工、必须拆分」，本卡仅立卡、待 DoR 过审后由 Tina 授权拆分为子卡，待授权不擅动。**
-  * **拆分落地（参照 W.5c 先例 · P-128 经授权）**：
-    * `TASK-W.9a`（探测报告指纹升格 + launch 解耦，S/M，`[COMPLETED]`）：`buildLaunch()` 缺端点降级预览 + `promoteControlMode()` 依赖真实探测报告消费链；
-    * `TASK-W.9b`（执行器抽象 + 容器见证接线，M，`[COMPLETED]`，#101/`b98e463`）：执行器统一抽象（Gateway 注入 vs 容器围栏方案对比落盘）+ 沙箱执行产物收集与 `SandboxWitness` 闭环；交付与挂账见 completed §3.4o。
-    * `TASK-W.9c`（自注册工厂闭环，M，`[COMPLETED]` · #107/`d3397a6`）：交付与四项未销挂账见 completed §3.4q。
-* **台账**：
-  * ledger **DLV-3** / **W.5b 挂账**：兑现「自造指纹升格重构」与「`buildLaunch` MCP 端点解耦」；
-  * ledger **W.7 挂账 1**：解决「升格 ≠ 可派工」结构性边界，打通自注册 Worker 派工工厂与执行器接线。
+- **FAIL（R-8）**：
+  - 执行器绕过 Gateway/容器围栏直接 spawn 外部 CLI → **FAIL**；
+  - 指纹伪造升格在接执行面后仍可达 → **FAIL**（挂账未兑现即 FAIL）；
+  - 无 `run()` / 工厂的适配器被当可派工（`dispatchable: true` 误判）→ **FAIL**；
+  - 声明档 vs 实录档分叉（witness 缺口，`SANDBOX_ENFORCED` 无见证被标受控）→ **FAIL**。
+- **范围文件与导出签名（R-5；签名为 DoR 目标，不代表已存在）**：
+  - `daemon/worker/adapter-registry.ts`（修改）：保留现有 `AdapterRegistry.registerDispatchFactory(adapterId: string, factory: WorkerDispatchFactory): void`、`getDispatchFactory(adapterId: string): WorkerDispatchFactory | undefined`；重构现有 `promoteControlMode(adapterId: string, next: AdapterControlMode, request?: AdapterModeChangeRequest): RegisteredAdapter`，使升格消费并核验真实报告记录与见证，不能仅依赖形态指纹。
+  - `daemon/worker/worker-dispatch.ts`（修改）：保留 `requireControlledDispatch(registry: AdapterRegistry, adapterId: string, options?: ControlledDispatchOptions): WorkerDispatchFactory`；仅绑定有效派工工厂且其适配器实际实现 `run()` 时，才报告 `dispatchable: true`。
+  - `daemon/worker/worker-adapter.interface.ts`（修改）：保留 `CodingWorkerAdapter.run(input: AdapterTaskInput, signal?: AbortSignal): Promise<AdapterRunOutcome>` 与 `resolveEvidenceControlMode(declaredControlMode: AdapterControlMode, sandboxWitness: SandboxWitness | undefined): AdapterControlMode`，确保产物路径统一经过真实见证解析。
+  - `daemon/worker/cli-host/claude-code-adapter.ts`（修改）：保留 `ClaudeCodeAdapter.buildLaunch(input: Pick<AdapterRunInput, "prompt" | "cwd" | "nativeSessionId">): BuiltLaunch`；扩展 `BuiltLaunch` 的可选 MCP 状态字段，缺端点时标记 `ENDPOINT_MISSING_PREVIEW_ONLY`，仅构建预览、不允许启动真实执行。
+  - `daemon/worker/cli-host/cursor-agent-adapter.ts`（修改）：保留 `CursorAgentAdapter.buildLaunch(input: Pick<AdapterRunInput, "prompt" | "cwd" | "nativeSessionId">): CursorAgentBuiltLaunch` 与 `run(input: AdapterTaskInput, signal?: AbortSignal): Promise<AdapterRunOutcome>`；任何新增外部 CLI 执行都必须经 Gateway 或 `ContainerHostPort.runInSandbox()`，不得增加未围栏的本地 spawn。
+  - `daemon/worker/verify/worker-registration.ts`（修改）：保留 `effectiveControlMode(record: WorkerRecord): { mode: WorkerRecord["control_mode"]; demoted_reason?: string }` 读侧复算与降级职责，接入真实报告/见证的有效性判断。
+  - `daemon/worker/verify/worker-registration-service.ts`（修改）：扩展现有 `WorkerRegistrationService` 注册/升格路径（包括现有 `promoteControlMode(adapterId, targetMode, ...)` 调用），使被接受的报告记录绑定 adapter id、探测目标档、版本指纹及 witness 结果；禁止请求方直接指定受控档位或伪造报告。
+  - 新建 `daemon/worker/execution/worker-execution-engine.ts`：设计接口候选 `WorkerExecutionEngine.execute(input: WorkerExecutionInput, signal?: AbortSignal): Promise<AdapterRunOutcome>`、`WorkerExecutionInput`（launch 契约 + Worktree + expected artifacts），并对比 Gateway 会话执行与容器执行实现方案。`GatewaySessionExecutor` / `SandboxedCliExecutor` 仅为候选名称，待 DoR 评审定案，不预先强制统一抽象。
+  - `tests/unit/worker-executor-wiring.test.ts`（新建）：`EW-01`–`EW-10` 测试，覆盖真实报告绑定、缺端点预览降级、受控执行器派工、witness 缺失降档、无工厂不派工及禁止裸 spawn。
+  - `tests/unit/adapter-registry-dispatch.test.ts`、`tests/unit/worker-self-serve-verify.test.ts`、`tests/unit/openhands-sandbox.test.ts`、`tests/unit/cli-host-claude-code.test.ts`（修改/回归）：锁定注册表门禁、升格报告消费、SandboxWitness 记实与缺 MCP endpoint 行为。
+- **估算（R-11）**：
+  - **判 L**（跨 launch 契约解耦、AdapterRegistry 升格报告链重构、两类执行器抽象与派工工厂接线、容器见证与证据面消费四层联动，断言超 10 项）。
+  - **按 R-11「L 卡不得开工、必须拆分」，本卡仅立卡、待 DoR 过审后由 Tina 授权拆分为子卡，待授权不擅动。**
+  - **拆分落地（参照 W.5c 先例 · P-128 经授权）**：
+    - `TASK-W.9a`（探测报告指纹升格 + launch 解耦，S/M，`[COMPLETED]`）：`buildLaunch()` 缺端点降级预览 + `promoteControlMode()` 依赖真实探测报告消费链；
+    - `TASK-W.9b`（执行器抽象 + 容器见证接线，M，`[COMPLETED]`，#101/`b98e463`）：执行器统一抽象（Gateway 注入 vs 容器围栏方案对比落盘）+ 沙箱执行产物收集与 `SandboxWitness` 闭环；交付与挂账见 completed §3.4o。
+    - `TASK-W.9c`（自注册工厂闭环，M，`[COMPLETED]` · #107/`d3397a6`）：交付与四项未销挂账见 completed §3.4q。
+- **台账**：
+  - ledger **DLV-3** / **W.5b 挂账**：兑现「自造指纹升格重构」与「`buildLaunch` MCP 端点解耦」；
+  - ledger **W.7 挂账 1**：解决「升格 ≠ 可派工」结构性边界，打通自注册 Worker 派工工厂与执行器接线。
 
 ---
 
 <a id="task-w.9a"></a>
+
 #### 【Task W.9a】探测报告指纹升格 + launch 解耦 `[COMPLETED]`
 
 > **归档注记（2026-11-02 · P-130）**：本卡已 COMPLETED（[#99](https://github.com/he18718143986-design/IDE/pull/99)/`22168ee` squash）。交付摘要、测试与后续挂账见 [`development-tasks-completed.md`](./development-tasks-completed.md#task-w.9a)。
 
-* **任务编号**：`TASK-W.9a`
-* **任务名称**：探测报告指纹升格 + launch 解耦
-* **对应规格（R-1）**：`system-architecture.md` §9.1、§4.2.3 P-17、§0.6.1；`adapter-registry.ts::promoteControlMode()`；W.5b §3.4m 挂账；W.7 §3.4l 探测/升格链。
-* **前置依赖（R-3）**：W.7 COMPLETED（#89/`be480bb`）；W.5b COMPLETED（#92/`bdac805`）；母卡 W.9 SPLIT。W.9c 等待本卡完成。
-* **优先级**：P5 · Sprint 首要（本卡实现须另获 Tina 授权）
-* **状态**：`[COMPLETED]`（[#99](https://github.com/he18718143986-design/IDE/pull/99)/`22168ee`）
-* **对照痛点（R-4）**：`daemon/worker/adapter-registry.ts::promoteControlMode()`（W.9 母卡核验 `:176-193`）只校验报告指纹非空形态，不回查真实报告；自造指纹仍可能升格。`daemon/worker/cli-host/claude-code-adapter.ts::buildLaunch()`（母卡核验 `:247-251`）缺 `STAGENT_MCP_URL` 时硬抛，预览契约也无法构建。
-* **一句话目标（R-2）**：升格必须绑定可回查且通过的真实探测报告；缺 MCP endpoint 时生成显式仅预览契约，且不可执行。
-* **ADR 修订（R-9）**：无；遵守 ADR-0001/0003/0014 与 REJ-010。
-* **采用的默认值（R-10）**：报告 id/指纹及 adapter、目标档、版本、witness 由服务端报告记录权威回查，调用方自报不可信；缺 endpoint 返回明确 `preview_only` 状态，执行入口失败关闭。候选错误码须施工时核对现有码，不能当既有码引用。
-* **范围（R-5）**：
+- **任务编号**：`TASK-W.9a`
+- **任务名称**：探测报告指纹升格 + launch 解耦
+- **对应规格（R-1）**：`system-architecture.md` §9.1、§4.2.3 P-17、§0.6.1；`adapter-registry.ts::promoteControlMode()`；W.5b §3.4m 挂账；W.7 §3.4l 探测/升格链。
+- **前置依赖（R-3）**：W.7 COMPLETED（#89/`be480bb`）；W.5b COMPLETED（#92/`bdac805`）；母卡 W.9 SPLIT。W.9c 等待本卡完成。
+- **优先级**：P5 · Sprint 首要（本卡实现须另获 Tina 授权）
+- **状态**：`[COMPLETED]`（[#99](https://github.com/he18718143986-design/IDE/pull/99)/`22168ee`）
+- **对照痛点（R-4）**：`daemon/worker/adapter-registry.ts::promoteControlMode()`（W.9 母卡核验 `:176-193`）只校验报告指纹非空形态，不回查真实报告；自造指纹仍可能升格。`daemon/worker/cli-host/claude-code-adapter.ts::buildLaunch()`（母卡核验 `:247-251`）缺 `STAGENT_MCP_URL` 时硬抛，预览契约也无法构建。
+- **一句话目标（R-2）**：升格必须绑定可回查且通过的真实探测报告；缺 MCP endpoint 时生成显式仅预览契约，且不可执行。
+- **ADR 修订（R-9）**：无；遵守 ADR-0001/0003/0014 与 REJ-010。
+- **采用的默认值（R-10）**：报告 id/指纹及 adapter、目标档、版本、witness 由服务端报告记录权威回查，调用方自报不可信；缺 endpoint 返回明确 `preview_only` 状态，执行入口失败关闭。候选错误码须施工时核对现有码，不能当既有码引用。
+- **范围（R-5）**：
   1. 修改 `daemon/worker/adapter-registry.ts::promoteControlMode()` 与报告消费路径：按 report id+fingerprint 回查记录，检查通过状态、adapter id、target mode、版本/声明指纹及所需 witness；缺失、失败、过期、错配一律拒绝，降级沿用既有安全语义。
   2. 修改 `daemon/worker/verify/worker-registration-service.ts` 及报告模型/store，使通过报告绑定上述服务端事实，禁止请求体伪造。
   3. 修改 `daemon/worker/cli-host/claude-code-adapter.ts::buildLaunch()`：端点缺失可构建显式仅预览结果；任何 run/执行路径拒绝该结果。
   4. 补测试覆盖伪造/缺失/失败/错版本报告拒绝、有效报告通过、缺端点预览和执行拒绝。
-* **非目标（R-6）**：不实现外部 CLI 执行器、容器运行和自注册派工工厂；不改右栏只读白名单、verified_on 或控制模式政策。
-* **不变声明（R-12）**：鉴权、Demo Origin、点亮三证、网关写范围不变；无真实报告/witness 不升格；预览态不能执行。
-* **验收（PASS，R-7）**：`EW9A-01` 伪造/不存在报告拒绝；`EW9A-02` 失败或 adapter/target/version/witness 错配拒绝；`EW9A-03` 仅绑定一致的通过报告可升格；`EW9A-04` endpoint 缺失不硬抛而返回 preview-only；`EW9A-05` preview-only 不可执行；`EW9A-06` 错误码复用或明确定义，不将候选码误作既有码。
-* **FAIL（R-8）**：自造指纹可升格；错配报告可升格；仍只校验指纹形态；缺 endpoint 硬抛；预览态可执行；调用方可伪造报告/witness。
-* **关键文件**：`daemon/worker/adapter-registry.ts`、`daemon/worker/verify/worker-registration-service.ts`、报告 store/model、`daemon/worker/cli-host/claude-code-adapter.ts`；相关 unit tests。
-* **估算（R-11）**：S/M；若报告/执行面改造跨越本卡边界则先重估并拆分，不扩成 L 卡直接开工。
+- **非目标（R-6）**：不实现外部 CLI 执行器、容器运行和自注册派工工厂；不改右栏只读白名单、verified_on 或控制模式政策。
+- **不变声明（R-12）**：鉴权、Demo Origin、点亮三证、网关写范围不变；无真实报告/witness 不升格；预览态不能执行。
+- **验收（PASS，R-7）**：`EW9A-01` 伪造/不存在报告拒绝；`EW9A-02` 失败或 adapter/target/version/witness 错配拒绝；`EW9A-03` 仅绑定一致的通过报告可升格；`EW9A-04` endpoint 缺失不硬抛而返回 preview-only；`EW9A-05` preview-only 不可执行；`EW9A-06` 错误码复用或明确定义，不将候选码误作既有码。
+- **FAIL（R-8）**：自造指纹可升格；错配报告可升格；仍只校验指纹形态；缺 endpoint 硬抛；预览态可执行；调用方可伪造报告/witness。
+- **关键文件**：`daemon/worker/adapter-registry.ts`、`daemon/worker/verify/worker-registration-service.ts`、报告 store/model、`daemon/worker/cli-host/claude-code-adapter.ts`；相关 unit tests。
+- **估算（R-11）**：S/M；若报告/执行面改造跨越本卡边界则先重估并拆分，不扩成 L 卡直接开工。
 
 <a id="task-w.9b"></a>
+
 #### 【Task W.9b】执行器抽象 + 容器见证接线 `[COMPLETED]`
 
 > **归档注记（2026-11-03 · P-131）**：本卡已 COMPLETED（[#101](https://github.com/he18718143986-design/IDE/pull/101)/`b98e463` squash）。交付、测试边界与四项挂账见 [`development-tasks-completed.md`](./development-tasks-completed.md#task-w.9b)。
 
-* **任务编号**：`TASK-W.9b`
-* **任务名称**：执行器抽象 + 容器见证接线
-* **对应规格（R-1）**：`system-architecture.md` §9.1、§4.2.3 P-17、§0.6.1；`CodingWorkerAdapter`、`runInSandbox()`、`SandboxWitness`、`resolveEvidenceControlMode()`；W.5b §3.4m 与 W.5c-iii §3.4k。
-* **前置依赖（R-3）**：W.5b COMPLETED（#92/`bdac805`）、W.5c-iii COMPLETED（#87/`2313597a`）、母卡 W.9 SPLIT；W.9c 等待本卡完成。与 W.9a 可并行。
-* **优先级**：P5 · 已完成（#101）
-* **状态**：`[COMPLETED]`（[#101](https://github.com/he18718143986-design/IDE/pull/101)/`b98e463`）
-* **对照痛点（R-4）**：`daemon/worker/cli-host/cursor-agent-adapter.ts::run()`（母卡核验 `:359-373`）仍分支失败，launch 结构未执行或收集产物；W.5c-iii 已有 `DockerContainerHost/runInSandbox/SandboxWitness`，但缺面向自注册/外部 CLI 的桥接。Gateway session/tool mediation 与容器执行的控制边界不同，不可用统一接口掩盖能力差异。
-* **一句话目标（R-2）**：外部 adapter 只经其真实可用的 Gateway 或容器执行路径运行并收集产物，证据档由执行事实和 witness 决定。
-* **ADR 修订（R-9）**：无；遵守 ADR-0001/0003/0014，不宣称容器绝对隔离。
-* **采用的默认值（R-10）**：形态 A：Gateway session/tool mediation；形态 B：`runInSandbox()` + 产物收集。先比较能力边界及平台限制，再选路径；无 Gateway capability 不得标 `GATEWAY_ENFORCED`。`SANDBOX_ENFORCED` 无有效 witness 一律经 `resolveEvidenceControlMode()` 记 `UNCONTROLLED_EXTERNAL`。
-* **范围（R-5）**：
+- **任务编号**：`TASK-W.9b`
+- **任务名称**：执行器抽象 + 容器见证接线
+- **对应规格（R-1）**：`system-architecture.md` §9.1、§4.2.3 P-17、§0.6.1；`CodingWorkerAdapter`、`runInSandbox()`、`SandboxWitness`、`resolveEvidenceControlMode()`；W.5b §3.4m 与 W.5c-iii §3.4k。
+- **前置依赖（R-3）**：W.5b COMPLETED（#92/`bdac805`）、W.5c-iii COMPLETED（#87/`2313597a`）、母卡 W.9 SPLIT；W.9c 等待本卡完成。与 W.9a 可并行。
+- **优先级**：P5 · 已完成（#101）
+- **状态**：`[COMPLETED]`（[#101](https://github.com/he18718143986-design/IDE/pull/101)/`b98e463`）
+- **对照痛点（R-4）**：`daemon/worker/cli-host/cursor-agent-adapter.ts::run()`（母卡核验 `:359-373`）仍分支失败，launch 结构未执行或收集产物；W.5c-iii 已有 `DockerContainerHost/runInSandbox/SandboxWitness`，但缺面向自注册/外部 CLI 的桥接。Gateway session/tool mediation 与容器执行的控制边界不同，不可用统一接口掩盖能力差异。
+- **一句话目标（R-2）**：外部 adapter 只经其真实可用的 Gateway 或容器执行路径运行并收集产物，证据档由执行事实和 witness 决定。
+- **ADR 修订（R-9）**：无；遵守 ADR-0001/0003/0014，不宣称容器绝对隔离。
+- **采用的默认值（R-10）**：形态 A：Gateway session/tool mediation；形态 B：`runInSandbox()` + 产物收集。先比较能力边界及平台限制，再选路径；无 Gateway capability 不得标 `GATEWAY_ENFORCED`。`SANDBOX_ENFORCED` 无有效 witness 一律经 `resolveEvidenceControlMode()` 记 `UNCONTROLLED_EXTERNAL`。
+- **范围（R-5）**：
   1. 施工方案先比较 A/B 的适配器条件、权限与产物责任，确定不混淆的执行器契约。
   2. 实现 adapter `run()` 契约（launch、worktree、expected artifacts、取消/超时），所有外部 CLI 执行必须经 Gateway 或 `ContainerHostPort.runInSandbox()`；无裸本地 spawn。
   3. 产物仅从目标 Worktree/expected artifacts 收集并验证；只有本次成功容器执行可产生绑定的 SandboxWitness，失败/拒绝/超时无 witness。
   4. 证据写入前调用 `resolveEvidenceControlMode(declaredMode, witness)`，声明档不得代替实录档。
   5. 增单测覆盖两路径策略、边界、失败无 witness、无 witness 降档、禁止裸 spawn；fake host 与真实实测分开报告。
-* **非目标（R-6）**：不接最终自注册工厂/`requireControlledDispatch()` 闭环（W.9c）；不改右栏只读白名单；不伪造 verified_on；不做多 Agent DAG；不宣称绝对隔离/端到端闭环。
-* **不变声明（R-12）**：鉴权、Demo Origin、点亮三证、网关写范围不变；执行不绕 Gateway/容器；证据如实记档。
-* **验收（PASS，R-7）**：`EW9B-01` A/B 对比与选路依据；`EW9B-02` run 参数/取消/超时受控；`EW9B-03` 产物限定 Worktree/expected artifacts；`EW9B-04` 成功容器执行带 witness、失败不带；`EW9B-05` 无 witness 降为 `UNCONTROLLED_EXTERNAL`；`EW9B-06` 无 Gateway 能力不可标 Gateway；`EW9B-07` 无围栏外部 spawn 路径；`EW9B-08` fake 与真实宿主实测结果区分。
-* **FAIL（R-8）**：裸 spawn；SANDBOX_ENFORCED 无 witness 仍记受控；失败仍产 witness；产物越界；接口/声明冒充 Gateway；伪造 verified_on 或绝对受控声明。
-* **关键文件**：新增/修改 execution engine、外部 adapter、`docker-container-host.ts` 调用点、`worker-adapter.interface.ts`、orchestrator 证据消费路径；unit tests。
-* **估算（R-11）**：M；若需大规模跨 Gateway/容器/多 adapter 重构，停止并重估拆分。
+- **非目标（R-6）**：不接最终自注册工厂/`requireControlledDispatch()` 闭环（W.9c）；不改右栏只读白名单；不伪造 verified_on；不做多 Agent DAG；不宣称绝对隔离/端到端闭环。
+- **不变声明（R-12）**：鉴权、Demo Origin、点亮三证、网关写范围不变；执行不绕 Gateway/容器；证据如实记档。
+- **验收（PASS，R-7）**：`EW9B-01` A/B 对比与选路依据；`EW9B-02` run 参数/取消/超时受控；`EW9B-03` 产物限定 Worktree/expected artifacts；`EW9B-04` 成功容器执行带 witness、失败不带；`EW9B-05` 无 witness 降为 `UNCONTROLLED_EXTERNAL`；`EW9B-06` 无 Gateway 能力不可标 Gateway；`EW9B-07` 无围栏外部 spawn 路径；`EW9B-08` fake 与真实宿主实测结果区分。
+- **FAIL（R-8）**：裸 spawn；SANDBOX_ENFORCED 无 witness 仍记受控；失败仍产 witness；产物越界；接口/声明冒充 Gateway；伪造 verified_on 或绝对受控声明。
+- **关键文件**：新增/修改 execution engine、外部 adapter、`docker-container-host.ts` 调用点、`worker-adapter.interface.ts`、orchestrator 证据消费路径；unit tests。
+- **估算（R-11）**：M；若需大规模跨 Gateway/容器/多 adapter 重构，停止并重估拆分。
 
 <a id="task-w.9c"></a>
+
 #### 【Task W.9c】自注册工厂闭环 `[COMPLETED]`
 
 > **归档注记（2026-11-03 · P-134）**：本卡已完成（[#107](https://github.com/he18718143986-design/IDE/pull/107)/`d3397a6`）；完整卡文与交付、验证、挂账见 [`development-tasks-completed.md` §3.4q](./development-tasks-completed.md#task-w.9c)。
@@ -738,13 +812,11 @@ governance:
 > **（P-171 · 保留作溯源）** [`TASK-AUDITED.2`](./development-tasks-completed.md#task-audited.2) → **`[COMPLETED]`**（[#178](https://github.com/he18718143986-design/IDE/pull/178)/`71684d4`）。交付：`returnToPending` + `POST .../return-to-pending` + daemon-api + ContractCard「退回待批」。**诚实**：#178 合入时 `src/routes/index.tsx` 父级未接；Tina 已授权 follow-up code PR（**进行中**）——非永久挂账、不另立产品卡；**不**宣称端到端闭环 / e2e。Sprint 首要 → **在队清零**。不销 OP-34；D.1e / S.3 维持 DEFERRED；不做 DS-6。
 > **（P-172 现行）** Tina「DS-6 开窗，按 P-172 流水做纯 docs 改法」：`TASK-D.1e` DoR 重写已落（卡正文按 R-1～R-12 重写为 yaml 卡，见 §3.1）。**状态仍 `[DEFERRED → v0.2+]`**；DoR 重写 ≠ 激活 ≠ 可开工；估算 L，须另授权拆卡，本 PR 不拆、不立子卡；`open_questions` 两条（助手自启 / 复用 Daemon；Import 边界）未决。**不改产品代码**；不激活 S.3；不销 OP-34；不宣称闭环。
 
-
 <a id="task-w.9d"></a>
 
 #### 【Task W.9d】行投影 Docker host probe 成本收敛 `[COMPLETED]`
 
 > **归档注记（2026-11-07 · P-154）**：本卡已 COMPLETED（[#152](https://github.com/he18718143986-design/IDE/pull/152)/`f5577de`，squash）。完整卡正文（yaml + 交付清单、默认/未做边界）迁入 [`development-tasks-completed.md` §3.4x](./development-tasks-completed.md#task-w.9d)。**W.9c §3.4q 挂账①销项**。**（P-157）** 挂账②/③/④均已销（W.9e/f/g）；④口径见 W.9g（钉协议+fail-closed，非真跑通）。**不宣称**端到端闭环；零改 docker-container-host / W.9e–g。
-
 
 <a id="task-w.9e"></a>
 
@@ -752,13 +824,11 @@ governance:
 
 > **归档注记（2026-11-07 · P-155）**：本卡已 COMPLETED（[#154](https://github.com/he18718143986-design/IDE/pull/154)/`5d3d55b`，squash）。完整卡正文（yaml + 交付清单、默认/未做边界）迁入 [`development-tasks-completed.md` §3.4y](./development-tasks-completed.md#task-w.9e)。**W.9c §3.4q 挂账②销项**。**（P-157）** 挂账③/④均已销（W.9f/g）；④口径见 W.9g（钉协议+fail-closed，非真跑通）。**不宣称**端到端闭环；零改 server.ts / W.9f–g；门禁零放宽。
 
-
 <a id="task-w.9f"></a>
 
 #### 【Task W.9f】容器环境 API key 明文可读面收敛 `[COMPLETED]`
 
 > **归档注记（2026-11-07 · P-156）**：本卡已 COMPLETED（[#156](https://github.com/he18718143986-design/IDE/pull/156)/`b92accc`，squash）。完整卡正文（yaml + 交付清单、默认/未做边界）迁入 [`development-tasks-completed.md` §3.4z](./development-tasks-completed.md#task-w.9f)。**W.9c §3.4q 挂账③销项**。**（P-157）** 挂账④ → [`TASK-W.9g`](./development-tasks-completed.md#task-w.9g) `[COMPLETED]`（#158/`691b8b8`；钉协议+fail-closed，**≠ Cursor 已受控**）。**不宣称**端到端闭环 / 绝对不可读；零改 vault / cursor-agent-adapter / W.9g。
-
 
 <a id="task-w.9g"></a>
 
@@ -767,7 +837,6 @@ governance:
 > **归档注记（2026-11-07 · P-157）**：本卡已 COMPLETED（[#158](https://github.com/he18718143986-design/IDE/pull/158)/`691b8b8`，squash）。完整卡正文（yaml + 交付清单、默认/未做边界）迁入 [`development-tasks-completed.md` §3.4aa](./development-tasks-completed.md#task-w.9g)。**W.9c §3.4q 挂账④销项**（四项均已销）。**诚实口径**：`empirically_verified=false`；真跑容器仍待 KEY+Docker；**销挂账④ ≠ Cursor 已受控 / 可派工**；仍 `has_executor=false` / `NO_EXECUTOR`；无派工工厂；档位 `UNCONTROLLED_EXTERNAL`；宿主 CA-06 ≠ 本卡。**不宣称**端到端闭环 / Cursor 已受控；零改 docker-container-host / container-cli-executor。
 
 ### 3.4c 闭环旅程 v2.1 第一批（Journey · 规格 `supervisor.md` 第三部分 §13～§20；对应 §19 落差 L-01～L-10）
-
 
 <a id="task-j.18"></a>
 
@@ -825,12 +894,32 @@ design:
   approach: >-
     待拆卡后确定。拆分建议：A) 台账到中栏的映射层（纯函数 + 单测）；B) 路由切换数据源与降级态；C) 真实会话人工验收。
   touches:
-    - { path: src/routes/index.tsx, change: modify, why: 中栏数据源切换为台账（待拆卡核对具体改动范围）, symbols: [] }
+    - {
+        path: src/routes/index.tsx,
+        change: modify,
+        why: 中栏数据源切换为台账（待拆卡核对具体改动范围）,
+        symbols: [],
+      }
   interfaces: []
   test_plan:
-    - { acceptance_id: J22-P1, test_path: tests/ui/scheme-source-unification.test.tsx, level: integration, debt: "未施工" }
-    - { acceptance_id: J22-P2, test_path: tests/ui/scheme-source-unification.test.tsx, level: integration, debt: "需 Tina 真实试玩；jsdom 不替代" }
-    - { acceptance_id: J22-P3, test_path: tests/ui/scheme-source-unification.test.tsx, level: integration, debt: "未施工" }
+    - {
+        acceptance_id: J22-P1,
+        test_path: tests/ui/scheme-source-unification.test.tsx,
+        level: integration,
+        debt: "未施工",
+      }
+    - {
+        acceptance_id: J22-P2,
+        test_path: tests/ui/scheme-source-unification.test.tsx,
+        level: integration,
+        debt: "需 Tina 真实试玩；jsdom 不替代",
+      }
+    - {
+        acceptance_id: J22-P3,
+        test_path: tests/ui/scheme-source-unification.test.tsx,
+        level: integration,
+        debt: "未施工",
+      }
 governance:
   spec_refs:
     - docs/specs/playtest-self-check.md
@@ -839,7 +928,10 @@ governance:
     - { id: TASK-J.21, kind: hard }
     - { id: TASK-J.16, kind: hard }
   code_facts:
-    - { ref: "src/routes/index.tsx::rebuildSchemeFromCorpus", note: "中栏方案由 rebuildSchemeFromCorpus 启发式拼接（挂账⑬ 核实）" }
+    - {
+        ref: "src/routes/index.tsx::rebuildSchemeFromCorpus",
+        note: "中栏方案由 rebuildSchemeFromCorpus 启发式拼接（挂账⑬ 核实）",
+      }
   non_goals:
     - 不改台账 schema 与编译器提示词
     - 本卡已拆分，不再作为施工依据；不得按本卡开工
@@ -880,22 +972,22 @@ governance:
 
 #### 【Task J.18】Worker 派工墓地门禁（INV-LEDGER-03 工地侧）· **拆分母卡** `[SPLIT]`
 
-* **任务编号**：`TASK-J.18`
-* **任务名称**：派工检查点、执行期墓地拦截、全量扫描与 CLI hook gate pack（**母卡 · 已拆，禁止直接开工**）
-* **对应规格**：SSOT §14.11 `INV-LEDGER-03` 第 1 款与第 5 小节 G-MATCH；§15.6；§16.6；`runtime-contract-and-safety.md` §1、§5.2、§8。**实施口径**：[`worker-graveyard-gate.md`](./worker-graveyard-gate.md)
-* **前置依赖**：见子卡；历史硬依赖 `TASK-J.4`、`TASK-J.9` 下沉到 `J.18b` / `J.18a`
-* **优先级**：P1（M3 含本能力；施工按子卡）
-* **状态**：`[SPLIT]`（2026-10-31 · DoR R-11：原估算 **L**，禁止开工，必须再拆）
-* **拆分去向**（按层拆，对齐 [`task-card-standard.md`](./task-card-standard.md) §4）：
+- **任务编号**：`TASK-J.18`
+- **任务名称**：派工检查点、执行期墓地拦截、全量扫描与 CLI hook gate pack（**母卡 · 已拆，禁止直接开工**）
+- **对应规格**：SSOT §14.11 `INV-LEDGER-03` 第 1 款与第 5 小节 G-MATCH；§15.6；§16.6；`runtime-contract-and-safety.md` §1、§5.2、§8。**实施口径**：[`worker-graveyard-gate.md`](./worker-graveyard-gate.md)
+- **前置依赖**：见子卡；历史硬依赖 `TASK-J.4`、`TASK-J.9` 下沉到 `J.18b` / `J.18a`
+- **优先级**：P1（M3 含本能力；施工按子卡）
+- **状态**：`[SPLIT]`（2026-10-31 · DoR R-11：原估算 **L**，禁止开工，必须再拆）
+- **拆分去向**（按层拆，对齐 [`task-card-standard.md`](./task-card-standard.md) §4）：
   1. **`TASK-J.18a`**：G-MATCH 纯函数与产出物投影（TM-GM、TM-GU）
   2. **`TASK-J.18b`**：合同 `scheme_binding` + 快照 1.2 墓地权威源（GAP-W1、GAP-W2）
   3. **`TASK-J.18c`**：门禁裁决 / 优先级格 / 派工绑定 / 码表（TM-GS、TM-GA、TM-GP、TM-GB、TM-GE）
   4. **`TASK-J.18d`**：写路径接线、CLI gate pack、全量扫描与集成（GAP-W3/W4/W6；TM-GH、TM-GI）
-* **一句话目标（母卡保留）**：Worker 引入被用户否决的方案时（新增依赖、导入、安装命令），施工在写盘前或合并前被拦下，用户看到一张白话卡；弱证据只进审阅，不停工。
-* **非目标（母卡）**：不做语义判定；不做 AST；不在施工期提供复活通道；不改 `E_SCOPE_PLAN_DRIFT` 语义（只属签署期）。Agent **不得**把本母卡当可开工卡。
-* **已拍板**：DEC-1 按建议登记（`supervisor.md` §14.11 K-15）：工地侧 `E_PROPOSAL_PREVIOUSLY_REJECTED` 作为 L3 运行时码登记入 `ERROR_CODES`，映射 `SCOPE_VIOLATION`。代码登记随 **`TASK-J.18c`** 实施 PR 完成；在该 PR 合入前，门禁只写日志与 `forbiddenViolations`，不写 `reason_code`。
-* **不变声明（R-12）**：同原子卡合集；详见各子卡 R-12。
-* **估算**：L（**已失效作开工依据**；以子卡 S/M 为准）
+- **一句话目标（母卡保留）**：Worker 引入被用户否决的方案时（新增依赖、导入、安装命令），施工在写盘前或合并前被拦下，用户看到一张白话卡；弱证据只进审阅，不停工。
+- **非目标（母卡）**：不做语义判定；不做 AST；不在施工期提供复活通道；不改 `E_SCOPE_PLAN_DRIFT` 语义（只属签署期）。Agent **不得**把本母卡当可开工卡。
+- **已拍板**：DEC-1 按建议登记（`supervisor.md` §14.11 K-15）：工地侧 `E_PROPOSAL_PREVIOUSLY_REJECTED` 作为 L3 运行时码登记入 `ERROR_CODES`，映射 `SCOPE_VIOLATION`。代码登记随 **`TASK-J.18c`** 实施 PR 完成；在该 PR 合入前，门禁只写日志与 `forbiddenViolations`，不写 `reason_code`。
+- **不变声明（R-12）**：同原子卡合集；详见各子卡 R-12。
+- **估算**：L（**已失效作开工依据**；以子卡 S/M 为准）
 
 ### 3.4d 交付全链路 · 目标能力（L 系列 · 2026-10-30 立卡）
 
@@ -905,34 +997,33 @@ governance:
 
 > **注记（2026-11-01 · oq-3 裁决与 L.17 拆分；11-01 L.17a 交付与 L.17b 解封；11-02 L.17b 交付，M5 主序收官更新）**：本卡已拆分为 **`TASK-L.17a`** 与 **`TASK-L.17b`** 两张子卡，且均已 COMPLETED：L.17a（[#70](https://github.com/he18718143986-design/IDE/pull/70)/`8516c3d`）、**L.17b（[#72](https://github.com/he18718143986-design/IDE/pull/72)/`d26def6`）**。保留历史拆分追溯，不删原文，本母卡不开工实现。**M5 北极星主序（L.16 → L.17a → L.17b）已全部落完**；债卡 `W.6` 亦已 COMPLETED（[#74](https://github.com/he18718143986-design/IDE/pull/74)/`b5d8c53`，见 completed §3.4g）。Sprint 首要位置现进入债卡区，排程已裁决写死（2026-11-02 · P-114）：**`W.5c`（容器沙箱，兼 `W.7` 探测地基）→ `W.7`（自助注册/自动验证，硬前置已解除）→ `W.5b`（cursor-agent 实测，作 `W.7` 回归基准）**；`W.5b/c` 保留队列、不再列为待定项。**P-119 进度同步**：`W.5c-i` 已 COMPLETED（#81/`c3e75cc`）、`TASK-C.23` 已 COMPLETED（#82/`a5223fb`），**Sprint 首要现为 `W.5c-ii`**（容器运行时 `runInSandbox`）。`ruling 3`（`check playtest` 接验收档）已于 P-114 落盘裁决、**已于 P-119 由 `TASK-C.23` 兑现实现**（判定源仍为 L.17b 交付物）。
 
-* **任务编号**：`TASK-L.17`
-* **对应规格**：ADR-0014 §3；`scheme.md` goal-2、conf-6、oq-2（dec-12）；[`delivery-lifecycle.md`](./delivery-lifecycle.md) M5
-* **前置依赖**：`TASK-L.14`（COMPLETED · #31/`ae57543`）；**oq-2 裁决**（**RESOLVED · dec-12**，北极星「一模一样」判定口径：对话试玩 + 结构化证据桩，AI 引导不代判）
-* **优先级**：P3（M5）
-* **状态**：`[SPLIT]`（**已拆分为 L.17a + L.17b，保留追溯**；前置 oq-2 与 oq-3 均已裁决，子卡已就绪）
-* **对照痛点（代码事实）**：`ALWAYS_DENY` 含 `WebFetch` / `WebSearch`（`daemon/worker/cli-host/claude-code-adapter.ts`）；Worker 无任何受控外网摄取能力；方案工作台尚无参考站比对与试玩证据桩通道。
-* **一句话目标**：Worker 能经 Daemon 代理只读抓取方案登记参考站，结合凭据代登进行复刻施工；用户经右栏搭档试玩比对并在确认后生成带版本绑定的结构化认可证据。
-* **范围（基于 dec-12 细化）**：
+- **任务编号**：`TASK-L.17`
+- **对应规格**：ADR-0014 §3；`scheme.md` goal-2、conf-6、oq-2（dec-12）；[`delivery-lifecycle.md`](./delivery-lifecycle.md) M5
+- **前置依赖**：`TASK-L.14`（COMPLETED · #31/`ae57543`）；**oq-2 裁决**（**RESOLVED · dec-12**，北极星「一模一样」判定口径：对话试玩 + 结构化证据桩，AI 引导不代判）
+- **优先级**：P3（M5）
+- **状态**：`[SPLIT]`（**已拆分为 L.17a + L.17b，保留追溯**；前置 oq-2 与 oq-3 均已裁决，子卡已就绪）
+- **对照痛点（代码事实）**：`ALWAYS_DENY` 含 `WebFetch` / `WebSearch`（`daemon/worker/cli-host/claude-code-adapter.ts`）；Worker 无任何受控外网摄取能力；方案工作台尚无参考站比对与试玩证据桩通道。
+- **一句话目标**：Worker 能经 Daemon 代理只读抓取方案登记参考站，结合凭据代登进行复刻施工；用户经右栏搭档试玩比对并在确认后生成带版本绑定的结构化认可证据。
+- **范围（基于 dec-12 细化）**：
   1. Daemon 受控代理 `daemon/web-ingest/proxy.ts`：只允许 GET；域名白名单 = 方案 `references[]` 中用户给出的 URL 域名；响应大小与速率上限。
   2. 凭据代登：凭据名在目标配置登记，Daemon 用保险库值代登并持有 session/cookie；Worker 仅拿到页面内容（HTML / 截图 / DOM 摘要），环境变量零账密暴露。
   3. 作为 MCP 工具经网关暴露给 Worker（`--strict-mcp-config` 下受管端点）。
   4. 对比视图与右栏试玩引导：方案工作台呈现参考站抓取成果与生成站预览对比；右栏搭档（只读白名单不变）引导用户试玩与提修改意见。
   5. 结构化证据落盘桩：用户在试玩后明确表态（点「认可完成」按钮或原话认可），生成带 `contract_id`、`release_id`（版本指纹）、用户确认原话与精确时间戳的证据文件落盘，`check: playtest` 基于此断言。
   6. 跨版本重置：认可状态与当前版本严格绑定；后续微合同修改或新 Release 部署后，认可状态自动重置，不可跨版本复用。
-* **非目标**：不给右栏开外网（conf-7 / DEC-005）；不做通用搜索；不追求像素级/DOM 树机器对比指标（机器初筛作为后续自动化增强另议）。
-* **不变声明**：右栏只读工具白名单不变；Worker 环境不含保险库明文；AI 仅做引导不代判。
-* **验收（PASS）**：
+- **非目标**：不给右栏开外网（conf-7 / DEC-005）；不做通用搜索；不追求像素级/DOM 树机器对比指标（机器初筛作为后续自动化增强另议）。
+- **不变声明**：右栏只读工具白名单不变；Worker 环境不含保险库明文；AI 仅做引导不代判。
+- **验收（PASS）**：
   1. 摄取安全与凭据隔离：Worker 经 Daemon 代理只读抓取参考站且白名单外域名请求被 403 阻断；凭据代登后 Worker 进程输入/环境变量/日志/证据零账密泄漏。
   2. 试玩对比体验：工作台正确呈现参考站与生成站的对比展示；用户与右栏搭档对话正常交互且无任何主干写权限穿透。
   3. 结构化证据落盘：用户完成试玩表态后，生成包含 `contract_id`、`release_id`、用户确认原话与时间戳的证据文件落盘，`check: playtest` 判定基于该证据文件。
   4. 跨版本自动重置：微合同修改产生新版本后，原认可标志自动重置为未认可，防止旧版认可穿透新版。
-* **FAIL**：Worker 输入、日志、证据中出现账密；请求打到白名单外域名；AI 自行生成无用户确认的伪造证据；旧版本认可状态跨版本保留。
-* **拆分规划（满足 DoR R-11 ≤M 估算要求）**：
+- **FAIL**：Worker 输入、日志、证据中出现账密；请求打到白名单外域名；AI 自行生成无用户确认的伪造证据；旧版本认可状态跨版本保留。
+- **拆分规划（满足 DoR R-11 ≤M 估算要求）**：
   - `TASK-L.17a`：受控只读外网摄取与 Vault 代登代理（范围 1、2、3；估算 M）
   - `TASK-L.17b`：对比视图、右栏试玩引导与结构化证据桩（范围 4、5、6；估算 M）
-* **关键文件**：`daemon/web-ingest/*`（新）、`daemon/mcp/gateway.ts`、`src/components/project/*`、`src/lib/journey/*`
-* **估算**：L（已拆分为 L.17a / L.17b 执行，保留本卡追溯）
-
+- **关键文件**：`daemon/web-ingest/*`（新）、`daemon/mcp/gateway.ts`、`src/components/project/*`、`src/lib/journey/*`
+- **估算**：L（已拆分为 L.17a / L.17b 执行，保留本卡追溯）
 
 ---
 
@@ -942,33 +1033,32 @@ governance:
 
 > **归档注记（2026-11-02 · P-112）**：本卡已 COMPLETED（[#72](https://github.com/he18718143986-design/IDE/pull/72)/`d26def6`，squash merge）。完整交付记录、残余边界与挂账见 [`development-tasks-completed.md`](./development-tasks-completed.md) §3.4f（锚点 `#task-l.17b`）。本处保留原始卡文以存追溯，不再作为施工依据；**M5 北极星主序收官**。**（P-132 立卡指针 · 保留原文作溯源）**端到端 UI 接线立为 [`TASK-L.17c`](#task-l.17c) `[NEW_TASK]`，**未开工、未宣称闭环**。**（P-133 现行指针）**`TASK-L.17c` → `[COMPLETED]`（[#104](https://github.com/he18718143986-design/IDE/pull/104)/`06661be`）；交付与三项挂账见 [`development-tasks-completed.md`](./development-tasks-completed.md#task-l.17c)；**仍不宣称**端到端闭环。
 
-* **任务编号**：`TASK-L.17b`
-* **任务名称**：对比视图与试玩证据桩
-* **对应规格**：ADR-0014 §3；`scheme.md` goal-2、dec-12、oq-2、acc-6；[`delivery-lifecycle.md`](./delivery-lifecycle.md) M5
-* **前置依赖**：`TASK-L.17a`（COMPLETED · [#70](https://github.com/he18718143986-design/IDE/pull/70)/`8516c3d`）+ `TASK-L.16`（COMPLETED · #62/`e4dfe1c`，复用「让 AI 看看」通道做试玩引导）
-* **优先级**：P3（M5）
-* **状态**：`[COMPLETED]`（2026-11-02 · [#72](https://github.com/he18718143986-design/IDE/pull/72)/`d26def6`，squash merge；前置 L.17a #70/`8516c3d` 与 L.16 #62 均已 COMPLETED；**M5 北极星主序最后一张卡已落完**）
-* **对照痛点（代码事实）**：方案工作台尚无参考站抓取快照与生成站预览对比；右栏缺少试玩比对引导；`check: playtest` 缺乏带版本号与用户原话的结构化证据落盘桩。
-* **一句话目标**：方案工作台呈现参考站抓取成果与生成站预览对比；用户经右栏搭档试玩引导后明确表态确认，落盘 dec-12 结构化证据桩，新版本部署后自动重置认可。
-* **范围（照 L.17 卡内拆分规划 4、5、6 与 dec-12 规定）**：
+- **任务编号**：`TASK-L.17b`
+- **任务名称**：对比视图与试玩证据桩
+- **对应规格**：ADR-0014 §3；`scheme.md` goal-2、dec-12、oq-2、acc-6；[`delivery-lifecycle.md`](./delivery-lifecycle.md) M5
+- **前置依赖**：`TASK-L.17a`（COMPLETED · [#70](https://github.com/he18718143986-design/IDE/pull/70)/`8516c3d`）+ `TASK-L.16`（COMPLETED · #62/`e4dfe1c`，复用「让 AI 看看」通道做试玩引导）
+- **优先级**：P3（M5）
+- **状态**：`[COMPLETED]`（2026-11-02 · [#72](https://github.com/he18718143986-design/IDE/pull/72)/`d26def6`，squash merge；前置 L.17a #70/`8516c3d` 与 L.16 #62 均已 COMPLETED；**M5 北极星主序最后一张卡已落完**）
+- **对照痛点（代码事实）**：方案工作台尚无参考站抓取快照与生成站预览对比；右栏缺少试玩比对引导；`check: playtest` 缺乏带版本号与用户原话的结构化证据落盘桩。
+- **一句话目标**：方案工作台呈现参考站抓取成果与生成站预览对比；用户经右栏搭档试玩引导后明确表态确认，落盘 dec-12 结构化证据桩，新版本部署后自动重置认可。
+- **范围（照 L.17 卡内拆分规划 4、5、6 与 dec-12 规定）**：
   1. 对比视图 `src/components/project/CompareView.tsx`：方案工作台呈现参考站抓取成果（HTML/截图/DOM 摘要）与 Worktree 真实生成站预览的并排对比视图。
   2. 右栏试玩引导：复用 L.16「让 AI 看看」通道（`origin:system` 插桩），引导用户对照参考站自由试玩、对比差异与提修改意见。
   3. dec-12 结构化证据桩 `src/lib/journey/playtest-evidence.ts`：用户在试玩后明确表态（点「认可完成」按钮或原话认可），生成带 `contract_id`、用户确认原话、版本号（`release_id` 或快照指纹）与精确时间戳的结构化证据记录落盘至 `.stagent/evidence/`，`check: playtest` 基于此断言。
   4. 跨版本自动重置：认可状态与当前版本严格绑定；后续微合同修改或新 Release 部署后，认可状态自动重置，不可跨版本复用。
-* **非目标**：不给右栏开外网（conf-7 / DEC-005）；不做通用搜索；不追求像素级/DOM 树机器对比指标（REJ-009 已入墓）；AI 仅做引导不代判。
-* **不变声明**：右栏只读工具白名单不变；AI 仅做引导不代判；证据必须经用户明确表态后生成。
-* **验收（PASS）**：
+- **非目标**：不给右栏开外网（conf-7 / DEC-005）；不做通用搜索；不追求像素级/DOM 树机器对比指标（REJ-009 已入墓）；AI 仅做引导不代判。
+- **不变声明**：右栏只读工具白名单不变；AI 仅做引导不代判；证据必须经用户明确表态后生成。
+- **验收（PASS）**：
   1. `tests/unit/compare-view.test.ts`：方案工作台正确渲染参考站快照与真实生成站预览（L.5 端口），对比布局完整。
   2. `tests/unit/playtest-guidance.test.ts`：复用 L.16 通道，右栏搭档能展示试玩提示并接收用户评阅，不穿透任何主干写入权限。
   3. `tests/unit/playtest-evidence.test.ts`：用户完成试玩表态（点击或原话确认）后，落盘包含 `contract_id`、`release_id`、用户确认原话与精确时间戳的证据文件，`check: playtest` 判定基于该证据文件。
   4. `tests/unit/playtest-reset.test.ts`：微合同修改或新 Release 产生新版本指纹后，原认可标志自动重置为未认可，防止旧版认可穿透新版。
-* **FAIL**：
+- **FAIL**：
   1. AI 生成无用户确认的证据（未经用户明确表态自动写入认可证据桩）。
   2. 旧版本认可跨版本保留（新版本构建/发布后旧认可未重置）。
   3. 机器自动比对（像素/DOM）作为强阻断门禁复活。
-* **关键文件**：`src/components/project/CompareView.tsx`（新）、`src/lib/journey/playtest-evidence.ts`（新）、`daemon/supervisor/preview/playtest-guard.ts`、`tests/unit/playtest-evidence.test.ts`（新）
-* **估算**：M
-
+- **关键文件**：`src/components/project/CompareView.tsx`（新）、`src/lib/journey/playtest-evidence.ts`（新）、`daemon/supervisor/preview/playtest-guard.ts`、`tests/unit/playtest-evidence.test.ts`（新）
+- **估算**：M
 
 <a id="task-l.17c"></a>
 
@@ -981,45 +1071,44 @@ governance:
 > **（P-151 · 保留作溯源）** 挂账①/②已销；挂账③当时仍由 L.17f `[NEW_TASK]` 承接。
 > **（P-152 现行）** 挂账① → [`TASK-L.17d`](./development-tasks-completed.md#task-l.17d) `[COMPLETED]`（[#145](https://github.com/he18718143986-design/IDE/pull/145)/`e2b8dd3`）；挂账② → [`TASK-L.17e`](./development-tasks-completed.md#task-l.17e) `[COMPLETED]`（[#147](https://github.com/he18718143986-design/IDE/pull/147)/`aeedecd`）；挂账③ → [`TASK-L.17f`](./development-tasks-completed.md#task-l.17f) `[COMPLETED]`（[#149](https://github.com/he18718143986-design/IDE/pull/149)/`86da495`）。Sprint 首要 → **在队清零**（下一挂账面为 W.9c §3.4q 四项未销挂账，立卡/排程待 Tina 指定）。**仍不宣称**端到端闭环。
 
-* **任务编号**：`TASK-L.17c`
-* **任务名称**：中栏方案审阅页嵌入试玩认可提交
-* **对应规格**（R-1）：[`../scheme.md`](../scheme.md) **dec-12** / **acc-6** / gap-11；[`delivery-lifecycle.md`](./delivery-lifecycle.md) M5；[`development-tasks-completed.md`](./development-tasks-completed.md) §3.4f（L.17b 未接线声明）与 §3.4i（C.23 挂账「CompareView UI 路由挂载与用户原话采集 UI 仍属后续」）；W.5a / C.18 中栏单页方案审阅架构裁决（禁复活多视口 Tab）
-* **前置依赖**（R-3）：`TASK-L.17b`（**COMPLETED** · [#72](https://github.com/he18718143986-design/IDE/pull/72)/`d26def6`，CompareView / `submitPlaytestEvidence` / `playtest-guard` 已交付）；`TASK-C.18`（**COMPLETED**，中栏 `SchemeReviewPane` 单页已在）；`TASK-C.23`（**COMPLETED** · [#82](https://github.com/he18718143986-design/IDE/pull/82)/`a5223fb`，验收命令装配已兑现；本卡**不改**装配与判定源）
-* **优先级**：P3（产品验收挂账 · 不抢 W.9c）
-* **状态**：`[COMPLETED]`（[#104](https://github.com/he18718143986-design/IDE/pull/104)/`06661be`）
-* **对照痛点（代码事实）**（R-4）：
+- **任务编号**：`TASK-L.17c`
+- **任务名称**：中栏方案审阅页嵌入试玩认可提交
+- **对应规格**（R-1）：[`../scheme.md`](../scheme.md) **dec-12** / **acc-6** / gap-11；[`delivery-lifecycle.md`](./delivery-lifecycle.md) M5；[`development-tasks-completed.md`](./development-tasks-completed.md) §3.4f（L.17b 未接线声明）与 §3.4i（C.23 挂账「CompareView UI 路由挂载与用户原话采集 UI 仍属后续」）；W.5a / C.18 中栏单页方案审阅架构裁决（禁复活多视口 Tab）
+- **前置依赖**（R-3）：`TASK-L.17b`（**COMPLETED** · [#72](https://github.com/he18718143986-design/IDE/pull/72)/`d26def6`，CompareView / `submitPlaytestEvidence` / `playtest-guard` 已交付）；`TASK-C.18`（**COMPLETED**，中栏 `SchemeReviewPane` 单页已在）；`TASK-C.23`（**COMPLETED** · [#82](https://github.com/he18718143986-design/IDE/pull/82)/`a5223fb`，验收命令装配已兑现；本卡**不改**装配与判定源）
+- **优先级**：P3（产品验收挂账 · 不抢 W.9c）
+- **状态**：`[COMPLETED]`（[#104](https://github.com/he18718143986-design/IDE/pull/104)/`06661be`）
+- **对照痛点（代码事实）**（R-4）：
   1. `src/components/project/CompareView.tsx::CompareView` 组件已在库，但**全仓无 JSX 挂载点**（仅单测引用）；中栏 `src/components/studio/SchemeReviewPane.tsx::SchemeReviewPane` 未 import / 未渲染它。
   2. `src/lib/journey/playtest-evidence.ts::submitPlaytestEvidence` 与 `POST /api/playtest/evidence` 已交付，但 UI **无「认可完成」按钮、无原话输入框**；右栏 `playtest-guidance.ts` 仅文案提示。
   3. `daemon/supervisor/preview/playtest-guard.ts::evaluatePlaytestGuard` 为 `check playtest` 单一判定源；**无读侧 HTTP/UI 接线**把 `UNCONFIRMED` / `STALE_VERSION` / `NOT_NORTHSTAR_SCENARIO` / `ok:true` 等拒绝态反映到按钮可用态与提交结果（`daemon/server.ts` 目前仅挂 `POST /api/playtest/evidence`）。
-* **一句话目标**（R-2）：用户在中栏「方案审阅」同页看见既有对照试玩视图，输入原话点「认可完成」后，证据经既有 `submitPlaytestEvidence` 落盘；按钮与结果文案如实反映 `playtest-guard` 判定（含拒绝态），无需另开 Tab / 右栏入口。
-* **ADR 修订**（R-9）：无（不复活 REJ-009；不改 ADR-0001 / ADR-0014）
-* **采用的默认值**（R-10）：沿用 **dec-12 / L.17b** 证据口径——`user_verdict` 为用户原话（证据的一部分，**不许改造/摘要**）；`release_id` / `timestamp` / `operator` 仍只由服务端装配；AI 不代判。
-* **范围**（R-5）：
+- **一句话目标**（R-2）：用户在中栏「方案审阅」同页看见既有对照试玩视图，输入原话点「认可完成」后，证据经既有 `submitPlaytestEvidence` 落盘；按钮与结果文案如实反映 `playtest-guard` 判定（含拒绝态），无需另开 Tab / 右栏入口。
+- **ADR 修订**（R-9）：无（不复活 REJ-009；不改 ADR-0001 / ADR-0014）
+- **采用的默认值**（R-10）：沿用 **dec-12 / L.17b** 证据口径——`user_verdict` 为用户原话（证据的一部分，**不许改造/摘要**）；`release_id` / `timestamp` / `operator` 仍只由服务端装配；AI 不代判。
+- **范围**（R-5）：
   1. **挂载（不重建组件）**：修改 `src/components/studio/SchemeReviewPane.tsx`（及若必要的 `src/routes/index.tsx` 传参），在中栏方案审阅**同页**嵌入既有 `CompareView`；**不改** `CompareView.tsx` 组件本体 / props 契约（缺 props 时由调用方装配既有字段：`contractId` / `references` / `snapshots` / `previewUrl` 等）。
   2. **原话 +「认可完成」**：在同页（CompareView 邻近区域或 SchemeReviewPane 内新小节）增加原话展示/输入与「认可完成」按钮；点击后**只**调用 `src/lib/journey/playtest-evidence.ts::submitPlaytestEvidence(conn, { contract_id, user_verdict })`；提交前本地拒空/空白原话；**禁止**对原话做摘要/改写后再提交。
   3. **读侧接线（不改门禁本体）**：新增薄读侧（建议 `GET /api/playtest/status?contract_id=` 或等价，委托既有 `evaluatePlaytestGuard`，**零改** `playtest-guard.ts` 判定逻辑）+ 前端消费：按钮 disabled/文案与提交结果反映既有拒绝态（至少覆盖 `UNCONFIRMED` / `STALE_VERSION` / `NOT_NORTHSTAR_SCENARIO` / `CONTRACT_NOT_FOUND` / `EVIDENCE_INVALID` / `ok:true`）；提交成功后刷新读侧状态。
   4. **测试**：新增 UI/单元测（建议 `tests/ui/scheme-review-playtest.test.tsx` 与/或 `tests/unit/playtest-status-wiring.test.ts`）覆盖挂载、空原话不可提交、提交走 `submitPlaytestEvidence`、读侧拒绝态反映。
-* **非目标**（R-6）：
+- **非目标**（R-6）：
   1. **不碰** `daemon/pipeline/orchestrator.ts` / 派工 / `AdapterRegistry` / `requireControlledDispatch`（**W.9c 施工面**）。
   2. **真机整段 `check playtest` 执行债另挂**，不塞进本卡（本卡只做 UI + 读侧反映，不改门禁执行链路）。
   3. **不改** `CompareView` / `submitPlaytestEvidence` / `playtest-guard` / `withPlaytestCommand` **本体**（契约与判定逻辑冻结；只消费）。
   4. **不**复活 Studio 多视口 Tab、**不**新设右栏入口、**不**新开 ActivityBar 项（W.5a / C.18 裁决）。
   5. **不**宣称端到端产品闭环已完成；本卡完工后仍须真机联调另证。
-* **不变声明**（R-12）：鉴权 / Demo Origin / 点亮三证 / 网关写范围 **不变**；右栏 `role:"partner"` 只读白名单 **不变**；dec-12 / REJ-009 **不变**。
-* **验收（PASS）**（R-7）：
+- **不变声明**（R-12）：鉴权 / Demo Origin / 点亮三证 / 网关写范围 **不变**；右栏 `role:"partner"` 只读白名单 **不变**；dec-12 / REJ-009 **不变**。
+- **验收（PASS）**（R-7）：
   1. 中栏方案审阅页 DOM 出现既有 `data-testid="compare-view"`（来自库内 CompareView，非重建副本）。
   2. 无原话 / 空白原话时「认可完成」不可成功提交（前端拦截 + 与既有 API 400 口径一致）。
   3. 有效原话提交的网络/调用路径断言命中 `submitPlaytestEvidence` → `POST /api/playtest/evidence`；请求体**仅** `contract_id` + `user_verdict`（原话未经摘要）。
   4. 读侧在 `STALE_VERSION` / `UNCONFIRMED` / `NOT_NORTHSTAR_SCENARIO` 等态下，按钮或结果区有可见反映；`playtest-guard.ts` diff **为空**（判定本体未改）。
   5. 静态扫描：本卡 diff **不含** 新 ActivityBar 视口 / 多 Tab 路由复活。
-* **FAIL**（R-8）：
+- **FAIL**（R-8）：
   1. 复活多视口 Tab / 新设右栏入口 → FAIL（W.5a 架构裁决）。
   2. 改造 / 摘要原话再提交 → FAIL（证据完整性 / dec-12）。
   3. 无原话 / 空原话可提交 → FAIL。
   4. 提交路径绕过 `submitPlaytestEvidence` 直连 evidence 存储（浏览器直写 `.stagent/` 或自造 POST 体带 `release_id`/`operator`/`timestamp`）→ FAIL。
-* **关键文件**：`src/components/studio/SchemeReviewPane.tsx`（改）、`src/routes/index.tsx`（改·传参，若需要）、`src/components/project/CompareView.tsx`（**只读复用**）、`src/lib/journey/playtest-evidence.ts`（**只读复用**）、`daemon/supervisor/preview/playtest-guard.ts`（**只读复用**）、`daemon/server.ts`（改·薄读侧路由，若采用 HTTP）、`tests/ui/scheme-review-playtest.test.tsx`（新）与/或 `tests/unit/playtest-status-wiring.test.ts`（新）
-* **估算**（R-11）：**S/M**（同页挂载 + 表单 + 薄读侧；单层 UI/接线，不跨 orchestrator）
-
+- **关键文件**：`src/components/studio/SchemeReviewPane.tsx`（改）、`src/routes/index.tsx`（改·传参，若需要）、`src/components/project/CompareView.tsx`（**只读复用**）、`src/lib/journey/playtest-evidence.ts`（**只读复用**）、`daemon/supervisor/preview/playtest-guard.ts`（**只读复用**）、`daemon/server.ts`（改·薄读侧路由，若采用 HTTP）、`tests/ui/scheme-review-playtest.test.tsx`（新）与/或 `tests/unit/playtest-status-wiring.test.ts`（新）
+- **估算**（R-11）：**S/M**（同页挂载 + 表单 + 薄读侧；单层 UI/接线，不跨 orchestrator）
 
 <a id="task-l.17d"></a>
 
@@ -1027,13 +1116,11 @@ governance:
 
 > **归档注记（2026-11-07 · P-150）**：本卡已 COMPLETED（[#145](https://github.com/he18718143986-design/IDE/pull/145)/`e2b8dd3`，squash）。完整卡正文（yaml + 交付清单、默认/未做边界）迁入 [`development-tasks-completed.md` §3.4u](./development-tasks-completed.md#task-l.17d)。**L.17c 挂账①销项**。**（P-151）** 挂账② → [`TASK-L.17e`](./development-tasks-completed.md#task-l.17e) `[COMPLETED]`（#147/`aeedecd`）。**（P-152）** 挂账③ → [`TASK-L.17f`](./development-tasks-completed.md#task-l.17f) `[COMPLETED]`（#149/`86da495`）。**不宣称**端到端闭环；不碰 W.9。
 
-
 <a id="task-l.17e"></a>
 
 #### 【Task L.17e】会话原话候选接入试玩认可框 `[COMPLETED]`
 
 > **归档注记（2026-11-07 · P-151）**：本卡已 COMPLETED（[#147](https://github.com/he18718143986-design/IDE/pull/147)/`aeedecd`，squash）。完整卡正文（yaml + 交付清单、默认/未做边界）迁入 [`development-tasks-completed.md` §3.4v](./development-tasks-completed.md#task-l.17e)。**L.17c 挂账②销项**。**（P-152）** 挂账③ → [`TASK-L.17f`](./development-tasks-completed.md#task-l.17f) `[COMPLETED]`（#149/`86da495`）。**不宣称**端到端闭环；不碰 W.9；不改 PlaytestAcceptBlock。
-
 
 <a id="task-l.17f"></a>
 
@@ -1041,9 +1128,7 @@ governance:
 
 > **归档注记（2026-11-07 · P-152）**：本卡已 COMPLETED（[#149](https://github.com/he18718143986-design/IDE/pull/149)/`86da495`，squash）。完整卡正文（yaml + 交付清单、默认/未做边界）迁入 [`development-tasks-completed.md` §3.4w](./development-tasks-completed.md#task-l.17f)。**L.17c 挂账③销项**（L.17c 三项挂账均已销）。**不宣称**端到端闭环；不碰 W.9 四项挂账；零改 playtest-guard / C.23 装配 / bin/stagent。
 
-
 ### 3.4e 台账债立卡（2026-11-01 · NON_BLOCKER · 不抢主序）
-
 
 > Tina 授权将第一类六项写成任务卡。Sprint：主序实现卡 **`L.16` 已 COMPLETED**（#62/`e4dfe1c`）；**`L.17a` 已 COMPLETED**（#70/`8516c3d`）；**`TASK-L.17b` 已 COMPLETED**（#72/`d26def6`）——**M5 北极星主序（L.16 → L.17a → L.17b）全部落完，主序收官**。本节目的：把 ledger 待立卡改代码项变成可排期卡；`A.7`/`H.9`/`L.18`/`J.19`/`J.20`/`C.22`/`W.8`/`L.17a`/`L.17b` 已 COMPLETED（见 completed / #58/#60/#69/#70/#72）；**主序收官后债卡区推进**：`W.6` 已 COMPLETED（[#74](https://github.com/he18718143986-design/IDE/pull/74)/`b5d8c53`，见 completed §3.4g）。**Sprint 排程已裁决写死（2026-11-02 · P-114）：`W.5c`（OpenHands 容器沙箱实测，兼作 `W.7` 探测沙箱地基）→ `W.7`（自助注册/自动验证 · 硬前置 W.6 已解除）→ `W.5b`（cursor-agent 实测，作 `W.7` 回归基准）**；`W.5b/c` 保留队列、不再列为待定项。**`ruling 3`（`check playtest` 接验收档）已于 P-114 落盘裁决**：北极星合同（带 `references[]`）的 `verification_spec.commands` 自动附加 `{alias:"playtest", executable:"stagent", args:["check","playtest","<contract_id>"]}`，试玩认可成为合并门禁；非北极星合同不附加；实现属小卡（合同装配段 + 测试），另行立卡或挂账（本轮未立卡、未开工）。裁决原文见 completed §3.4f、changelog P-114、ledger consistency-audit P-114。
 
@@ -1071,7 +1156,6 @@ governance:
 
 > **归档注记（2026-11-07 · P-159）**：本卡已 COMPLETED（[#161](https://github.com/he18718143986-design/IDE/pull/161)/`bf971d5`，squash）。完整卡正文（yaml + 交付清单、默认/未做边界）迁入 [`development-tasks-completed.md` §3.4ab](./development-tasks-completed.md#task-ci.1)。**交付**：仅改 `tests/perf/arch-graph-benchmark.test.ts`；门禁 4 `toBeLessThanOrEqual(100)`→`150`；注释含 run 42369070606 / median 129.75ms；可选预热丢弃；正确性断言（`lastCycles.length===1 && [0].length===RING_SIZE`）未放宽；门禁 1/2/3 仍 ≤1500 / ≤20 / ≤40；零改 `daemon/arch/*`。**诚实口径**：抗抖动门禁，**不**宣称永久全绿；**不**销 OP-34；不碰 CA-06。**不宣称**端到端闭环。
 
-
 ---
 
 <a id="task-ci.2"></a>
@@ -1084,11 +1168,11 @@ governance:
 
 映射关系（施工前须更新「依据」列为已核实的 run id）：
 
-| 测试 | 产品判据（不改） | 测试口径（本卡可调） | 依据（当前状态） |
-|---|---|---|---|
-| `arch-graph-cache` 缓存命中 P100 | `w3-known-gaps.md` §4.2：单次同步计算 ≤ 50ms，取 P100，不以平均值代替 | 现为 50ms（#192 还原）；放宽须先有 ≥3 次 macOS 样本 | `987e276d` 注释称 macOS 实测约 57ms，**run id 未核实** |
-| `pre-merge-fingerprint` 门禁③ | B.2 门禁③：合并前全量指纹复核耗时中位数 | 现为 80ms（`58cf6057`，随 #189 合入） | `58cf6057` 注释称 macOS 实测约 53ms，**run id 未核实** |
-| `RadarGraph.perf` 门禁① | TASK-C.4 门禁①：1000 节点 / 2000 边局部更新 ≤ 16ms（60 FPS） | 现为 16ms，**不放宽**；放宽须先有 ≥3 次 macOS 样本 | #192 重跑前 run `42606981507` 实测 16.28ms（单次，非中位数）；#189 样本 18.4ms / 16ms |
+| 测试                             | 产品判据（不改）                                                      | 测试口径（本卡可调）                                | 依据（当前状态）                                                                      |
+| -------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `arch-graph-cache` 缓存命中 P100 | `w3-known-gaps.md` §4.2：单次同步计算 ≤ 50ms，取 P100，不以平均值代替 | 现为 50ms（#192 还原）；放宽须先有 ≥3 次 macOS 样本 | `987e276d` 注释称 macOS 实测约 57ms，**run id 未核实**                                |
+| `pre-merge-fingerprint` 门禁③    | B.2 门禁③：合并前全量指纹复核耗时中位数                               | 现为 80ms（`58cf6057`，随 #189 合入）               | `58cf6057` 注释称 macOS 实测约 53ms，**run id 未核实**                                |
+| `RadarGraph.perf` 门禁①          | TASK-C.4 门禁①：1000 节点 / 2000 边局部更新 ≤ 16ms（60 FPS）          | 现为 16ms，**不放宽**；放宽须先有 ≥3 次 macOS 样本  | #192 重跑前 run `42606981507` 实测 16.28ms（单次，非中位数）；#189 样本 18.4ms / 16ms |
 
 ```yaml task-card
 id: TASK-CI.2
@@ -1130,23 +1214,74 @@ contract:
       - daemon/guard/evidence-integrity.ts
   verification:
     commands:
-      - { alias: perf-unit, executable: npx, args: [vitest, run, tests/unit/arch-graph-cache.test.ts, tests/unit/pre-merge-fingerprint-fallback.test.ts, tests/components/RadarGraph.perf.test.tsx] }
+      - {
+          alias: perf-unit,
+          executable: npx,
+          args:
+            [
+              vitest,
+              run,
+              tests/unit/arch-graph-cache.test.ts,
+              tests/unit/pre-merge-fingerprint-fallback.test.ts,
+              tests/components/RadarGraph.perf.test.tsx,
+            ],
+        }
       - { alias: typecheck, executable: npx, args: [tsc, --noEmit] }
 design:
   approach: >-
     1) 收集 ≥3 次 macOS 必需检查 run 的样本，记录 run id 与中位数（或 P100）。2) 仅在测试断言与注释上调整阈值，并写明与产品判据的映射。
     3) 产品阈值与 w3-known-gaps 不改。4) 正确性断言保持不变。5) 以连续两次 macOS attempt 绿作为 CI 证据，不宣称永久全绿。
   touches:
-    - { path: tests/unit/arch-graph-cache.test.ts, change: modify, why: 依据 run 中位数校准 P100 测试口径，或保持 50ms 并补证据, symbols: [] }
-    - { path: tests/unit/pre-merge-fingerprint-fallback.test.ts, change: modify, why: 核实 80ms 依据并补 run id 注释, symbols: [] }
-    - { path: tests/components/RadarGraph.perf.test.tsx, change: modify, why: 依据 ≥3 次 macOS 样本决定是否放宽 16ms（默认不放宽）；补 run id 注释, symbols: [] }
+    - {
+        path: tests/unit/arch-graph-cache.test.ts,
+        change: modify,
+        why: 依据 run 中位数校准 P100 测试口径，或保持 50ms 并补证据,
+        symbols: [],
+      }
+    - {
+        path: tests/unit/pre-merge-fingerprint-fallback.test.ts,
+        change: modify,
+        why: 核实 80ms 依据并补 run id 注释,
+        symbols: [],
+      }
+    - {
+        path: tests/components/RadarGraph.perf.test.tsx,
+        change: modify,
+        why: 依据 ≥3 次 macOS 样本决定是否放宽 16ms（默认不放宽）；补 run id 注释,
+        symbols: [],
+      }
   interfaces: []
   test_plan:
-    - { acceptance_id: CI2-P1, test_path: tests/unit/arch-graph-cache.test.ts, level: unit, debt: "未施工；依据样本待采集" }
-    - { acceptance_id: CI2-P2, test_path: tests/unit/pre-merge-fingerprint-fallback.test.ts, level: unit, debt: "未施工" }
-    - { acceptance_id: CI2-P1, test_path: tests/components/RadarGraph.perf.test.tsx, level: unit, debt: "未施工；RadarGraph 样本待采集，16ms 默认不放宽" }
-    - { acceptance_id: CI2-P3, test_path: tests/unit/arch-graph-cache.test.ts, level: unit, debt: "未施工" }
-    - { acceptance_id: CI2-P4, test_path: tests/unit/arch-graph-cache.test.ts, level: integration, debt: "CI 证据项：需真实 macOS CI 连续两次绿（非单测断言）；未取证" }
+    - {
+        acceptance_id: CI2-P1,
+        test_path: tests/unit/arch-graph-cache.test.ts,
+        level: unit,
+        debt: "未施工；依据样本待采集",
+      }
+    - {
+        acceptance_id: CI2-P2,
+        test_path: tests/unit/pre-merge-fingerprint-fallback.test.ts,
+        level: unit,
+        debt: "未施工",
+      }
+    - {
+        acceptance_id: CI2-P1,
+        test_path: tests/components/RadarGraph.perf.test.tsx,
+        level: unit,
+        debt: "未施工；RadarGraph 样本待采集，16ms 默认不放宽",
+      }
+    - {
+        acceptance_id: CI2-P3,
+        test_path: tests/unit/arch-graph-cache.test.ts,
+        level: unit,
+        debt: "未施工",
+      }
+    - {
+        acceptance_id: CI2-P4,
+        test_path: tests/unit/arch-graph-cache.test.ts,
+        level: integration,
+        debt: "CI 证据项：需真实 macOS CI 连续两次绿（非单测断言）；未取证",
+      }
 governance:
   spec_refs:
     - docs/ledger/w3-known-gaps.md
@@ -1154,9 +1289,18 @@ governance:
   depends_on:
     - { id: TASK-CI.1, kind: soft }
   code_facts:
-    - { ref: "tests/unit/arch-graph-cache.test.ts:82-89", note: "main 上为 80ms（987e276d，#189 合入）；#192 还原为 50ms 待合" }
-    - { ref: "tests/unit/pre-merge-fingerprint-fallback.test.ts:82-86", note: "main 上为 80ms（58cf6057，#189 合入）；未单独立卡" }
-    - { ref: "tests/components/RadarGraph.perf.test.tsx:60-96", note: "main 上为 16ms（未放宽）；#192 重跑前 run 42606981507 实测 16.28ms（单次）" }
+    - {
+        ref: "tests/unit/arch-graph-cache.test.ts:82-89",
+        note: "main 上为 80ms（987e276d，#189 合入）；#192 还原为 50ms 待合",
+      }
+    - {
+        ref: "tests/unit/pre-merge-fingerprint-fallback.test.ts:82-86",
+        note: "main 上为 80ms（58cf6057，#189 合入）；未单独立卡",
+      }
+    - {
+        ref: "tests/components/RadarGraph.perf.test.tsx:60-96",
+        note: "main 上为 16ms（未放宽）；#192 重跑前 run 42606981507 实测 16.28ms（单次）",
+      }
   non_goals:
     - 不改产品阈值（w3-known-gaps §4.2 50ms 判据；B.2 门禁口径）
     - 不宣称永久全绿；抗抖动 ≠ 永久全绿
@@ -1175,7 +1319,6 @@ governance:
     gateway_write_scope: unchanged
 ```
 
-
 ---
 
 <a id="task-audited.1"></a>
@@ -1183,7 +1326,6 @@ governance:
 #### 【Task AUDITED.1】AUDITED 合同退回待批受控边 `[COMPLETED]`
 
 > **归档注记（2026-11-07 · P-162）**：本卡已 COMPLETED（[#165](https://github.com/he18718143986-design/IDE/pull/165)/`b390254`，squash；立卡基线 #164/`9067d40` P-161）。完整卡正文（yaml + 交付清单、默认/未做边界）迁入 [`development-tasks-completed.md` §3.4ac](./development-tasks-completed.md#task-audited.1)。**交付**：`state-machine.ts` 增 `USER_RETURN_TO_PENDING`；`LIFECYCLE_TRANSITIONS.AUDITED` 含 `PENDING_APPROVAL`；`EDGE_GUARDS["AUDITED->PENDING_APPROVAL"]`（落点 `PENDING_REVIEW` + reason Fail-Closed）；两份 unit 单测锁定；**未**改 orchestrator（卡标可选，刻意不做）；规范 §11.3 / §9.1.1.1 本回写与代码逐字对齐（AR1-P1）。**诚实口径**：库层边已落地；**（P-171）** 生产接线由 [`TASK-AUDITED.2`](./development-tasks-completed.md#task-audited.2) `[COMPLETED]`（#178/`71684d4`）承接；#178 合入时 `index.tsx` 父级未接 · follow-up 进行中；**不**宣称端到端闭环；不销 OP-34；不碰 D.1e / S.3。
-
 
 ---
 
@@ -1203,7 +1345,6 @@ governance:
 
 ---
 
-
 <a id="task-ds.2"></a>
 
 #### 【Task DS.2】macOS 本机助手 · 新建空项目开进工作台（RFC 切片）`[COMPLETED]`
@@ -1215,7 +1356,6 @@ governance:
 ### 3.4f 文档可读性与固定底线清单（2026-11-14 · 立卡 P-206；J.25 / J.26 / J.27 / J.28 / J.29 / J.30 已完工迁出）
 
 > **立卡说明（2026-11-14 · P-206）**：授权来源为 Tina t1250u「按这个立卡」。目标是让非软件专业用户能走完「表达偏好 → 签字开工 → 试玩验收」并稳定得到高质量结果。本批只立第一块（文档可读性与结构分家）与第三块「固定底线清单硬门禁」。**不立**第二块（质量边界 / 判分表 / `card-copy-standard` / 校验器），**不立**「密封前意图完整性核对（`U<seq>` 回链）」卡——这两块留给 Opus 5.5。五张卡均为 `[NEW_TASK]`，估算均为 S 或 M（R-11；不立 L，不重演 J.16）。**立卡 ≠ 授权 ≠ 开工**；待 Tina 逐张授权。J.22 不开工；CI.2 攒样本。不改已完工的 `TASK-J.16`，不碰 `TASK-D.1e` / `TASK-S.3`，不改 runtime/contract ScopePlan sandbox。北极星场景（`scheme.md` goal-2）与「无人值守连续三张真实任务卡」继续标明未交付，不加新文档层。不暗示条目级高亮已交付（J.22 范围）。
-
 
 ### 3.4g 第二块判分表与卡文案、密封前意图完整性核对（2026-11-15 · 立卡 P-215；J.31 / J.33 已完工迁出）
 
@@ -1280,13 +1420,38 @@ design:
   approach: >-
     本卡已拆分，不再作为施工依据。内核见 TASK-J.32a，对照面与信任档确认形态见 TASK-J.32b。
   touches:
-    - { path: docs/specs/supervisor.md, change: modify, why: 登记点与完整性核对要求改由子卡写入, symbols: [] }
+    - {
+        path: docs/specs/supervisor.md,
+        change: modify,
+        why: 登记点与完整性核对要求改由子卡写入,
+        symbols: [],
+      }
   interfaces: []
   test_plan:
-    - { acceptance_id: J32-P1, test_path: tests/unit/scheme-snapshot-frozen-quotes.test.ts, level: unit, debt: "已由 TASK-J.32a / #273 交付" }
-    - { acceptance_id: J32-P2, test_path: tests/ui/scheme-quote-backlink.test.tsx, level: integration, debt: "改由 TASK-J.32b 施工；真实对照面须 Tina 试玩，jsdom 不替代" }
-    - { acceptance_id: J32-P3, test_path: tests/unit/scheme-snapshot-frozen-quotes.test.ts, level: unit, debt: "已由 TASK-J.32a / #273 交付" }
-    - { acceptance_id: J32-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已由 TASK-J.32a / #273 交付" }
+    - {
+        acceptance_id: J32-P1,
+        test_path: tests/unit/scheme-snapshot-frozen-quotes.test.ts,
+        level: unit,
+        debt: "已由 TASK-J.32a / #273 交付",
+      }
+    - {
+        acceptance_id: J32-P2,
+        test_path: tests/ui/scheme-quote-backlink.test.tsx,
+        level: integration,
+        debt: "改由 TASK-J.32b 施工；真实对照面须 Tina 试玩，jsdom 不替代",
+      }
+    - {
+        acceptance_id: J32-P3,
+        test_path: tests/unit/scheme-snapshot-frozen-quotes.test.ts,
+        level: unit,
+        debt: "已由 TASK-J.32a / #273 交付",
+      }
+    - {
+        acceptance_id: J32-P4,
+        test_path: tests/unit/docs-check.test.ts,
+        level: unit,
+        debt: "已由 TASK-J.32a / #273 交付",
+      }
 governance:
   spec_refs:
     - docs/specs/supervisor.md
@@ -1295,8 +1460,14 @@ governance:
   depends_on:
     - { id: TASK-J.16, kind: hard }
   code_facts:
-    - { ref: "docs/specs/delivery-lifecycle.md:42", note: "S2→Seal 环现行定义；回链登记点已由 TASK-J.32a / #273 写入 delivery-lifecycle.md:53" }
-    - { ref: "daemon/supervisor/intent-compiler/host.ts:202", note: "commitUserTurn 是说话时登记的既有入口（只读，复用）" }
+    - {
+        ref: "docs/specs/delivery-lifecycle.md:42",
+        note: "S2→Seal 环现行定义；回链登记点已由 TASK-J.32a / #273 写入 delivery-lifecycle.md:53",
+      }
+    - {
+        ref: "daemon/supervisor/intent-compiler/host.ts:202",
+        note: "commitUserTurn 是说话时登记的既有入口（只读，复用）",
+      }
   non_goals:
     - 本卡已拆分，不再作为施工依据；不得按本卡开工
     - 不把 prompt-builder.ts 列为必须可写；对齐留后续另卡
@@ -1402,13 +1573,13 @@ governance:
 
 **子卡登记**：
 
-| 建议号 | 状态 | 一句话 | 估算初判 | 依赖 |
-| :--- | :--- | :--- | :--- | :--- |
-| [`TASK-J.38a`](./development-tasks-completed.md#task-j.38a) | **`[COMPLETED]`**（施工 #298/`8cabadc`；完工回写 P-238） | 细模型类型 + V2 派生/回写 SSOT 纯函数 | M | 硬：J.37、J.36 |
-| [`TASK-J.38b`](./development-tasks-completed.md#task-j.38b) | **`[COMPLETED]`**（施工 #301/`cb37efe`；完工回写 P-240） | 五字段投影加层接入中栏 | S～M | 硬：J.37、J.38a；首期仅五字段（细模型实体可选） |
-| [`TASK-J.38c`](./development-tasks-completed.md#task-j.38c) | **`[COMPLETED]`**（施工 #304/`d2e2b83`；完工回写 P-242） | 附录 C 投影壳并轨（复用 C.10q） | M | 硬：C.10q、J.37；建议依赖 J.38a |
-| [`TASK-J.38d`](./development-tasks-completed.md#task-j.38d) | **`[COMPLETED]`**（施工 #312/`7efb1f7`；修卡 P-247；完工回写 P-248） | 真图 / `renderSchemeDiagrams` | M | 硬：J.38c、J.37；建议 J.38a；**吸收 J.9b/V-07，不另立 J.9b** |
-| [`TASK-J.38e`](./development-tasks-completed.md#task-j.38e) | **`[COMPLETED]`**（施工 #307/`6d7faca`；完工回写 P-244） | 测试目标建议层（`ai_inferred`） | S | 硬：J.37；软：J.38a |
+| 建议号                                                      | 状态                                                                 | 一句话                                | 估算初判 | 依赖                                                         |
+| :---------------------------------------------------------- | :------------------------------------------------------------------- | :------------------------------------ | :------- | :----------------------------------------------------------- |
+| [`TASK-J.38a`](./development-tasks-completed.md#task-j.38a) | **`[COMPLETED]`**（施工 #298/`8cabadc`；完工回写 P-238）             | 细模型类型 + V2 派生/回写 SSOT 纯函数 | M        | 硬：J.37、J.36                                               |
+| [`TASK-J.38b`](./development-tasks-completed.md#task-j.38b) | **`[COMPLETED]`**（施工 #301/`cb37efe`；完工回写 P-240）             | 五字段投影加层接入中栏                | S～M     | 硬：J.37、J.38a；首期仅五字段（细模型实体可选）              |
+| [`TASK-J.38c`](./development-tasks-completed.md#task-j.38c) | **`[COMPLETED]`**（施工 #304/`d2e2b83`；完工回写 P-242）             | 附录 C 投影壳并轨（复用 C.10q）       | M        | 硬：C.10q、J.37；建议依赖 J.38a                              |
+| [`TASK-J.38d`](./development-tasks-completed.md#task-j.38d) | **`[COMPLETED]`**（施工 #312/`7efb1f7`；修卡 P-247；完工回写 P-248） | 真图 / `renderSchemeDiagrams`         | M        | 硬：J.38c、J.37；建议 J.38a；**吸收 J.9b/V-07，不另立 J.9b** |
+| [`TASK-J.38e`](./development-tasks-completed.md#task-j.38e) | **`[COMPLETED]`**（施工 #307/`6d7faca`；完工回写 P-244）             | 测试目标建议层（`ai_inferred`）       | S        | 硬：J.37；软：J.38a                                          |
 
 ```yaml task-card
 id: TASK-J.38
@@ -1440,10 +1611,20 @@ design:
     本卡已拆分并闭合。J.38a / J.38b / J.38c / J.38d / J.38e 均已 COMPLETED（子卡全交付）；
     Tina 拍板选 B：SPLIT→COMPLETED。J.9b 已由 J.38d 吸收，不另立卡。
   touches:
-    - { path: docs/specs/development-tasks-active.md, change: modify, why: 母卡 COMPLETED 闭合与子卡登记, symbols: [] }
+    - {
+        path: docs/specs/development-tasks-active.md,
+        change: modify,
+        why: 母卡 COMPLETED 闭合与子卡登记,
+        symbols: [],
+      }
   interfaces: []
   test_plan:
-    - { acceptance_id: J38-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "母卡 COMPLETED 闭合；门禁 npm run check:docs" }
+    - {
+        acceptance_id: J38-P1,
+        test_path: tests/unit/docs-check.test.ts,
+        level: unit,
+        debt: "母卡 COMPLETED 闭合；门禁 npm run check:docs",
+      }
 governance:
   spec_refs:
     - docs/ledger/blueprint-fine-layer-impl-split-brief.md
@@ -1452,7 +1633,10 @@ governance:
   depends_on:
     - { id: TASK-J.37, kind: hard }
   code_facts:
-    - { ref: "docs/ledger/blueprint-fine-layer-impl-split-brief.md:42-50", note: "依赖序 A→B / A→C / C→D；E 软依赖 A" }
+    - {
+        ref: "docs/ledger/blueprint-fine-layer-impl-split-brief.md:42-50",
+        note: "依赖序 A→B / A→C / C→D；E 软依赖 A",
+      }
   non_goals:
     - 本卡已拆分并闭合，不再作为施工依据；不得按本卡开工
     - 不另立 J.9b（已由 J.38d 吸收）
@@ -1557,7 +1741,6 @@ governance:
 
 > 本卡已 **COMPLETED**（施工 [#346](https://github.com/he18718143986-design/IDE/pull/346) squash `3a68a813b8a0e703a1687db51b125abe9139b6e4`；立卡 P-270；完工回写 P-271）。正文迁入 [`development-tasks-completed.md`](./development-tasks-completed.md#task-j.48) §3.4bi。诚实口径：**嵌套 `anyOf` 缺 `type` 已修（一层联合三支带 `type`，接受值不变：现有 id/`new:` id/`null`），`enumOrNever` 对外契约未动；真钥匙复测不在本卡，J47-P4 已销（P-274）**。
 
-
 ### 3.4t 空补丁时用台账里已有模块名补 set_title（2026-11-23 · 立卡 P-272 · 完工 P-273）
 
 <a id="task-j.49"></a>
@@ -1565,7 +1748,6 @@ governance:
 #### 【Task J.49】空补丁时用台账里已有模块名补 set_title `[COMPLETED · 正文已迁]`
 
 > 本卡已 **COMPLETED**（施工 [#349](https://github.com/he18718143986-design/IDE/pull/349) squash `b4fecdc09396c1b3654a0fcb8e9d7354d51b8a11`；立卡 P-272；完工回写 P-273）。正文迁入 [`development-tasks-completed.md`](./development-tasks-completed.md#task-j.49) §3.4bj。诚实口径：**空补丁时台账已有合格模块但标题空则补 `set_title` 已交付（编译循环层读 `state.draft`，六参签名未动）；真钥匙复测不在本卡，J47-P4 已销（P-274）**。
-
 
 ### 3.4u 按评估 i 修复计划环节（2026-11-23 · 立卡 P-277 · P-278 再拆 J.50a · P-280 修卡 J.50a-2 · P-281 完工回写 J.50a-2 · P-282 完工回写 J.50b）
 
@@ -1609,10 +1791,20 @@ design:
     投影与分解接线；J.50b 把底部「确认方案」拆成「冻结并开始规划」，
     地图「确认开工」继续签署并拉 Worker。
   touches:
-    - { path: docs/specs/development-tasks-active.md, change: modify, why: 母卡拆分与子卡登记, symbols: [] }
+    - {
+        path: docs/specs/development-tasks-active.md,
+        change: modify,
+        why: 母卡拆分与子卡登记,
+        symbols: [],
+      }
   interfaces: []
   test_plan:
-    - { acceptance_id: J50-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "母卡已拆分；门禁 npm run check:docs" }
+    - {
+        acceptance_id: J50-P1,
+        test_path: tests/unit/docs-check.test.ts,
+        level: unit,
+        debt: "母卡已拆分；门禁 npm run check:docs",
+      }
 governance:
   spec_refs:
     - docs/ledger/adr0015-plan-step-fix-assessment.md
@@ -1622,7 +1814,10 @@ governance:
     - docs/specs/project-architecture-baseline.md
   depends_on: []
   code_facts:
-    - { ref: "docs/ledger/adr0015-plan-step-fix-assessment.md:13-57", note: "评估建议候选 i，落地必须同时面对 PAB；施工链为 J.50a-1 → J.50a-2 → J.50b" }
+    - {
+        ref: "docs/ledger/adr0015-plan-step-fix-assessment.md:13-57",
+        note: "评估建议候选 i，落地必须同时面对 PAB；施工链为 J.50a-1 → J.50a-2 → J.50b",
+      }
   non_goals:
     - 本母卡不改任何产品代码
     - 不改 ADR
@@ -1639,8 +1834,8 @@ governance:
     gateway_write_scope: unchanged
 ```
 
-* **立卡说明（2026-11-23 · P-277）**：Tina 授权立卡（t1349u）。基线 `86128d241e1c5dab616a1a37871f0ba126ec0e3e`（[#353](https://github.com/he18718143986-design/IDE/pull/353) P-276）。**立卡 ≠ 开工**；先审施工方案再授权动代码。
-* **拆分说明（2026-11-23 · P-278）**：Tina 授权按 R-11 再拆 J.50a（t1359u）。施工链改为 J.50a-1 → J.50a-2 → J.50b。本母卡仍只追溯，不作为施工依据。
+- **立卡说明（2026-11-23 · P-277）**：Tina 授权立卡（t1349u）。基线 `86128d241e1c5dab616a1a37871f0ba126ec0e3e`（[#353](https://github.com/he18718143986-design/IDE/pull/353) P-276）。**立卡 ≠ 开工**；先审施工方案再授权动代码。
+- **拆分说明（2026-11-23 · P-278）**：Tina 授权按 R-11 再拆 J.50a（t1359u）。施工链改为 J.50a-1 → J.50a-2 → J.50b。本母卡仍只追溯，不作为施工依据。
 
 <a id="task-j.50a"></a>
 
@@ -1684,10 +1879,20 @@ design:
     以及 server.ts 薄接线（含 decompose 在 body.pab 为空时经 J.50a-1
     读仓库）。J.50b 硬依赖 J.50a-2，不再挂本母卡。
   touches:
-    - { path: docs/specs/development-tasks-active.md, change: modify, why: 母卡改 SPLIT 并登记子卡, symbols: [] }
+    - {
+        path: docs/specs/development-tasks-active.md,
+        change: modify,
+        why: 母卡改 SPLIT 并登记子卡,
+        symbols: [],
+      }
   interfaces: []
   test_plan:
-    - { acceptance_id: J50a-P0, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "母卡已拆分；门禁 npm run check:docs" }
+    - {
+        acceptance_id: J50a-P0,
+        test_path: tests/unit/docs-check.test.ts,
+        level: unit,
+        debt: "母卡已拆分；门禁 npm run check:docs",
+      }
 governance:
   spec_refs:
     - docs/specs/project-architecture-baseline.md
@@ -1696,8 +1901,14 @@ governance:
     - docs/specs/project-decomposition.md
   depends_on: []
   code_facts:
-    - { ref: "daemon/supervisor/decomposer/decompose.ts:26-32", note: "ReadyPabView 最小字段；完整 PAB Schema 不在本母卡一次做完" }
-    - { ref: "docs/specs/project-architecture-baseline.md:45-45", note: "落盘路径与修订归档目录；由 J.50a-1 承接" }
+    - {
+        ref: "daemon/supervisor/decomposer/decompose.ts:26-32",
+        note: "ReadyPabView 最小字段；完整 PAB Schema 不在本母卡一次做完",
+      }
+    - {
+        ref: "docs/specs/project-architecture-baseline.md:45-45",
+        note: "落盘路径与修订归档目录；由 J.50a-1 承接",
+      }
   non_goals:
     - 本母卡不改任何产品代码
     - 不改 ADR
@@ -1714,10 +1925,10 @@ governance:
     gateway_write_scope: unchanged
 ```
 
-* **背景**：P-276 评估写明，只接线 `decompose`、不处理 ready 架构基线，会立刻遇到 `E_PAB_NOT_READY`。分解器要的是 `ReadyPabView`；现有 `/api/baseline` 只是参考基线。L.8 只留下最小视图，完整 PAB Schema 仍属后续。
-* **取舍**：只做 `minimal` 资格内的零模型路径与落盘/投影；full/large 与完整 Schema 另案。不把参考基线改造成架构基线。
-* **立卡说明（2026-11-23 · P-277）**：Tina 授权立卡（t1349u），并要求写清 PAB 怎么来。基线 `86128d241e1c5dab616a1a37871f0ba126ec0e3e`（[#353](https://github.com/he18718143986-design/IDE/pull/353) P-276）。**立卡 ≠ 开工**。
-* **拆分说明（2026-11-23 · P-278）**：Tina 授权按 R-11 再拆（t1359u）。本母卡改 `[SPLIT]`，只作追溯，不再作为施工依据；先前施工授权已被取代。原卡面门禁改挂如下，不删除历史范围：
+- **背景**：P-276 评估写明，只接线 `decompose`、不处理 ready 架构基线，会立刻遇到 `E_PAB_NOT_READY`。分解器要的是 `ReadyPabView`；现有 `/api/baseline` 只是参考基线。L.8 只留下最小视图，完整 PAB Schema 仍属后续。
+- **取舍**：只做 `minimal` 资格内的零模型路径与落盘/投影；full/large 与完整 Schema 另案。不把参考基线改造成架构基线。
+- **立卡说明（2026-11-23 · P-277）**：Tina 授权立卡（t1349u），并要求写清 PAB 怎么来。基线 `86128d241e1c5dab616a1a37871f0ba126ec0e3e`（[#353](https://github.com/he18718143986-design/IDE/pull/353) P-276）。**立卡 ≠ 开工**。
+- **拆分说明（2026-11-23 · P-278）**：Tina 授权按 R-11 再拆（t1359u）。本母卡改 `[SPLIT]`，只作追溯，不再作为施工依据；先前施工授权已被取代。原卡面门禁改挂如下，不删除历史范围：
   - 原 J50a-P5（旧版不覆盖 / 修订归档）以及落盘、读取 → [`TASK-J.50a-1`](#task-j.50a-1) 的 J50a1-P1～P3
   - 原 J50a-P1（生成并投影）、J50a-P2（decompose 读取）、J50a-P3（`/api/baseline` 不得充当）、J50a-P4（不具备资格则失败关闭）→ [`TASK-J.50a-2`](#task-j.50a-2) 的 J50a2-P1～P5；P-280 另增 J50a2-P6（完整文档落盘 / digest 可复算）
   - 原 writable_paths：`daemon/project/architecture-baseline-store.ts` 与 `tests/daemon/architecture-baseline-store.test.ts` 归 a-1；`daemon/supervisor/pab/minimal-ready-pab.ts`、`daemon/server.ts` 与 `tests/daemon/plan-decompose-pab-fallback.test.ts` 归 a-2。P-280：J.50a-2 的 `writable_paths` 增补 `daemon/project/architecture-baseline-store.ts`（完整 PAB 文档落盘 / digest 可复算；不改已交付读取/归档/不可改写语义）
@@ -1728,20 +1939,17 @@ governance:
 
 > 本卡已 **COMPLETED**（施工 [#356](https://github.com/he18718143986-design/IDE/pull/356) squash `21237298c48d4327d396d8b36b999b656f5e76c1`；立卡 P-278；完工回写 P-279）。正文迁入 [`development-tasks-completed.md`](./development-tasks-completed.md#task-j.50a-1) §3.4bk。诚实口径：**PAB 落盘/归档/读取 store 已交付（格式锚定现有 PAB 规格，`ReadyPabView` 类型直接复用 `decompose.ts`，digest 由调用方写入本卡原样落盘不发明哈希，`E_PAB_REVISION_EXISTS` 失败关闭不覆盖）；资格判定/生成/`decompose` 接线在 J.50a-2**。
 
-
 <a id="task-j.50a-2"></a>
 
 #### 【Task J.50a-2】资格判定 + 生成 + 投影 + 接线 `[COMPLETED · 正文已迁]`
 
 > 本卡已 **COMPLETED**（施工 [#359](https://github.com/he18718143986-design/IDE/pull/359) squash `13c29a97be9d0e0d242e10c39db05283ce7da207`；立卡 P-278；修卡 P-280；完工回写 P-281）。正文迁入 [`development-tasks-completed.md`](./development-tasks-completed.md#task-j.50a-2) §3.4bl。诚实口径：**资格判定 + minimal ready PAB 完整落盘 + decompose 回退接线已交付（digest 可对落盘内容复算、`/api/baseline` 契约未动、`E_PAB_NOT_READY` 带白话原因、`ensure-minimal` 入口需鉴权）；『确认方案』拆分与地图确认开工在 J.50b；端到端闭环未宣称**。
 
-
 <a id="task-j.50b"></a>
 
 #### 【Task J.50b】确认方案只冻结并开始规划，再按合同确认开工 `[COMPLETED · 正文已迁]`
 
 > 本卡已 **COMPLETED**（施工 [#361](https://github.com/he18718143986-design/IDE/pull/361) squash `f69d026427792db3376da77dd089db09aa072947`；立卡 P-277；完工回写 P-282）。正文迁入 [`development-tasks-completed.md`](./development-tasks-completed.md#task-j.50b) §3.4bm。诚实口径：**『确认方案』已拆分为冻结+规划（C.22 到 `FREEZE_SNAPSHOT` 后接 PAB 生产与分解刷新地图，不签署不 `runWorker`），地图『确认开工』按合同桩签署开工；不具备资格白话失败关闭；端到端闭环未宣称，试玩与合入不在本卡**。
-
 
 ### 3.4v 资格判定读错方案来源（J.51 · 完工回写 P-284 · 正文已迁）
 
@@ -1759,7 +1967,6 @@ governance:
 
 > 本卡已 **COMPLETED**（施工 [#367](https://github.com/he18718143986-design/IDE/pull/367) squash `1d022acaca5e653650b0968074dd0a5266800be7`；立卡 P-286；修卡 P-287；完工回写 P-288）。正文迁入 [`development-tasks-completed.md`](./development-tasks-completed.md#task-j.52) §3.4bo。诚实口径：**decompose 入口改读密封台账方案已交付（与资格判定同一 `loadSealedLedgerSchemeForMinimalPab` 来源、请求体投影忽略、`decompose()` 内部分支与判定表未改）；真钥匙复测不在本卡，端到端闭环未宣称**。
 
-
 ### 3.4x 生成器补写验收（J.53 · 完工回写 P-291 · 正文已迁）
 
 <a id="task-j.53"></a>
@@ -1767,7 +1974,6 @@ governance:
 #### 【Task J.53】生成器补写验收（few-shot + 编译循环窄兜底 + 人工补录） `[COMPLETED · 正文已迁]`
 
 > 本卡已 **COMPLETED**（施工 [#372](https://github.com/he18718143986-design/IDE/pull/372) squash `6c0a2fbc22bd3b7bfde62c27ce702cc75bddd820`；立卡 P-290；完工回写 P-291）。正文迁入 [`development-tasks-completed.md`](./development-tasks-completed.md#task-j.53) §3.4bp。诚实口径：**few-shot 与编译循环补写验收已交付（例 1 补可检查验收、空验收窄兜底 `ai_inferred`、已冻结不注入）；冻结前校验非空在 J.54；端到端闭环未宣称**。
-
 
 ### 3.4y 冻结前校验验收非空（J.54 · 完工回写 P-294 · 正文已迁）
 
@@ -1843,7 +2049,6 @@ governance:
 
 > `TASK-P0.2` 已由 PR [#420](https://github.com/he18718143986-design/IDE/pull/420) squash `bf8d3b9ca1fd1247fe861953e14618b3c969de2c` 交付并完工回写（P-326）；正文迁入 [`development-tasks-completed.md`](./development-tasks-completed.md#task-p0.2) §3.4cd。全量候选变更 Scope 审计已交付；P0 风险未宣称解除。此处保留立卡说明与审批边界。
 
-
 ---
 
 ### 3.4cc 生产 Daemon 容器装配与测试完整性防护（P0-3a / P0-4 · 立卡 P-327 · P0-3a 完工回写 P-329 · 正文已迁出）
@@ -1861,7 +2066,6 @@ governance:
 <a id="task-p0.4"></a>
 
 > `TASK-P0.4` 已 **COMPLETED**（施工 [#426](https://github.com/he18718143986-design/IDE/pull/426) squash `191779e06e47097bf644a22f376042066197ae97`；立卡 P-327；完工回写 P-330）。正文迁入 [`development-tasks-completed.md`](./development-tasks-completed.md#task-p0.4) §3.4cf。诚实口径：**测试篡改拦截与基线独立重跑已交付（默认 fail-closed、三边界、豁免留痕、merger 独立核验）；P0 风险未宣称解除**。此处保留两卡共用立卡说明与审批边界；P0-3b 容器文件系统 Scope 强制挂载（估算 L）继续挂账待评估。
-
 
 ---
 
@@ -1882,7 +2086,6 @@ governance:
 <a id="task-p0.3b-2"></a>
 
 > `TASK-P0.3b-2` 已 **COMPLETED**（施工 [#434](https://github.com/he18718143986-design/IDE/pull/434) squash `0a92eb773962f5d60189463883be589bd187b8be`；立卡 P-333；完工回写 P-335）。正文迁入 [`development-tasks-completed.md`](./development-tasks-completed.md#task-p0.3b-2) §3.4ch。诚实口径：**容器文件系统 Scope 强制挂载执行接入已交付（两阶段挂载、见证记档与断言、负向集成测试）；P0 风险未宣称解除**。此处保留两卡共用立卡说明与审批边界。
-
 
 ---
 
@@ -1911,6 +2114,7 @@ governance:
 > **目标**：在 Evidence 生成端（`writeEvidence`）与消费端（`merger.ts` PRE_MERGE）之间建立基于非对称加密的可信链。采用 Node.js 原生 `crypto` 模块实现 Ed25519 密钥生成/管理、规范化序列化与签名生成，并在合流阶段进行 fail-closed 强校验，阻止本地攻击者篡改或伪造 Evidence 文件绕过门禁。
 >
 > **约束与限制（逐字写入，红线约束）**：
+>
 > 1. 零新增外部运行时依赖：严格使用 Node.js 内置 `crypto` 模块；
 > 2. 私钥隔离：私钥绝不随 Evidence 提交到 Git 或放入 Evidence 目录，私钥文件权限严格设为 `0400`；
 > 3. fail-closed 门禁：无有效签名、签名损坏、公钥不符或内容遭篡改的 Evidence 一律强拦截，阻止合并；
@@ -1939,7 +2143,6 @@ governance:
 <a id="task-p1.3"></a>
 
 > `TASK-P1.3` 已 **COMPLETED**（施工 [#443](https://github.com/he18718143986-design/IDE/pull/443) squash `ba9325f77574decbc4816b90d0022c5a23159123`；立卡 P-340；完工回写 P-341）。正文迁入 [`development-tasks-completed.md`](./development-tasks-completed.md#task-p1.3) §3.4ck。诚实口径：**P0 独立动态渗透与跨平台验收套件已交付（十大负向场景覆盖（7 项实跑通过、3 项因无 Docker 标记 SKIPPED_NO_DOCKER）、三平台判据自动化断言、三态证据输出与验收矩阵；真实容器及三平台运行时验收尚未完成）；无 Docker 环境用例如实跳过未宣称通过，P0 风险未宣称解除**。此处保留立卡说明与审批边界。
-
 
 ### 3.4cl P0 验收矩阵生成器裁决聚合与平台判据状态修证（TASK-P1.3a · 立卡 P-342 · 完工 P-343 · 正文已迁出）
 
@@ -1970,7 +2173,6 @@ governance:
 > **诚实口径**：**硬件级 Attestation 未做、Merger 不重跑全量测试、容器内无 OS 级只读隔离三条边界保留；不得宣称 P0 风险解除；代码交付 ≠ 安全验证通过**。
 >
 > `TASK-P1.4` 已 **COMPLETED**（施工 [#449](https://github.com/he18718143986-design/IDE/pull/449) squash `5901714f4652bd4f3cdc116c8b7aa337881ce82b`；立卡 P-344；完工回写 P-345）。正文迁入 [`development-tasks-completed.md`](./development-tasks-completed.md#task-p1.4) §3.4cm。诚实口径：**Gateway 凭据脱敏与见证 Nonce 绑定已交付（值级脱敏、CSPRNG Nonce、重放阻断、签名覆盖）；Nonce 为内存型存储、Daemon 重启后无跨进程防重放持久性，P0 风险未宣称解除**。此处保留立卡说明与审批边界。
-
 
 ### 3.4cn 验收依据不可篡改专项（TASK-P0.2a · 审批称 TASK-P0-2A · 立卡 P-346 · 完工 P-347 · 正文已迁出）
 
@@ -2022,14 +2224,11 @@ governance:
 
 > 本卡已 **COMPLETED**（施工 [#466](https://github.com/he18718143986-design/IDE/pull/466) squash `ee43d64e587f89e9c783322191ed6a68752b8920`；立卡 P-356；完工回写 P-357）。正文迁入 [`development-tasks-completed.md`](./development-tasks-completed.md#task-p0.14) §3.4cs。诚实口径：**测试资产基线登记已交付（五类资产识别、Base Commit 绑定清单、未登记资产 fail-closed、配置篡改阻断、fixture/helper 还原、豁免审计）；补非标准测试资产绕过基线分类之已知缺口，不宣称验收链完全无盲区，五项事实边界保留，P0 风险未宣称解除**。
 
-
-
 ### 3.4cr 凭据信任根强制与合并事务审计（TASK-P0.15 · COMPLETED）
 
 <a id="task-p0.15"></a>
 
 > 本卡已 **COMPLETED**（施工 [#471](https://github.com/he18718143986-design/IDE/pull/471) squash `ccaf6f1902b2919e6146909a102ebdd0e850a43e`；立卡 P-358；完工回写 P-359）。正文迁入 [`development-tasks-completed.md`](./development-tasks-completed.md#task-p0.15) §3.4ct。诚实口径：**Evidence 信任根强制与合并事务一致性审计已交付（自带公钥不得单独授权受控合并、缺可信根 fail-closed、四入口审计落盘）；归档/交付副本幂等补偿建议挂账，五项事实边界保留，P0 风险未宣称解除**。
-
 
 ### 3.4cs 归档与交付副本幂等补偿修证（TASK-P0.16 · COMPLETED）
 
@@ -2042,3 +2241,267 @@ governance:
 <a id="task-p1.6"></a>
 
 > 本卡已 **COMPLETED**（施工 [#477](https://github.com/he18718143986-design/IDE/pull/477) squash `e6e944b9d6478d28a28a6cd292c60135391bf5b1`；立卡 P-362；完工回写 P-363）。正文迁入 [`development-tasks-completed.md`](./development-tasks-completed.md#task-p1.6) §3.4cv。诚实口径：**跨层状态一致性盘点已交付（三层投影枚举、四矛盾面、四测试盲区、三分类归拢）；`ISSUE-P16-01`/`ISSUE-P16-02` 修证项挂账待立卡，五项事实边界保留，P0 风险未宣称解除**。
+
+### 3.4cu 交付状态投影一致性修证（TASK-P1.7 · NEW_TASK）
+
+<a id="task-p1.7"></a>
+
+#### 【Task P1.7】Delivery Projection Invariants and Presentation Consistency `[NEW_TASK]`
+
+> **立卡说明（2026-11-29 · P-364）**：授权来源为 Tina 本轮指令「点名立卡，执行 TASK-P1.7（ISSUE-P16-01/ISSUE-P16-02 修证：交付状态投影一致性修证，估算 S，P1）——出立卡 docs PR」。操作者由我执行。本卡为**施工型任务卡**（估算 S，优先级 P1-High），承接 P1.6 跨层状态一致性盘点评估（[`docs/ledger/p1-6-cross-layer-invariants-audit.md`](../ledger/p1-6-cross-layer-invariants-audit.md)）识别出的矛盾面 1（高风险 `ISSUE-P16-01`：`isDeliveredLifecycle` 将 `AUDITED` 越权判为交付）与矛盾面 2/3（中风险 `ISSUE-P16-02`：UI 硬编码 `state === "MERGED"` 绕过 `publicDeliveryCopy` 权威投影）。**施工型卡，立卡 ≠ 开工**，开工需 Tina 明确点名授权。
+>
+> **审批边界（逐字写入）**：本审批**不是代码施工授权**，**不是代码合并批准**，也**不是 P0 风险解除声明**。
+>
+> **诚实口径**：**交付状态投影一致性修证立卡已就绪；不改任何产品代码；硬件级 Attestation 缺失、Merger 不重跑全量测试、容器内无 OS 级二次沙盒、跨进程 Nonce 持久化未做、真实容器运行时 3/10 跳过项等五项事实边界保留，P0 风险未宣称解除**。
+
+```yaml task-card
+id: TASK-P1.7
+status: NEW_TASK
+contract:
+  intent:
+    title: Delivery Projection Invariants and Presentation Consistency
+    description: >-
+      承接 P1.6 跨层状态一致性盘点评估挂账项（ISSUE-P16-01 与 ISSUE-P16-02），
+      拆分 isDeliveredLifecycle 消除 AUDITED 越权交付判定，
+      统一 UI 呈现层对 publicDeliveryCopy 权威投影的消费，
+      核准两处中风险矛盾面，补充负向测试并产出专项报告。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P17-P1
+      check: auto
+      text: >-
+        contract-selection.ts 拆分与语义纠正：将 isDeliveredLifecycle 拆分为严格交付判定函数（仅 MERGED 视为已交付）
+        与默认选中排序辅助函数，清理所有上层调用点，消除 AUDITED 冒充已交付行为。
+    - id: P17-P2
+      check: auto
+      text: >-
+        UI 呈现层统一消费 publicDeliveryCopy：src/routes/index.tsx 等处交付文案投射点
+        统一消费 publicDeliveryCopy({ lifecycle_state, archive_ok }).delivery_complete，
+        AUDITED 态严禁投射已交付/已合入文案。
+    - id: P17-P3
+      check: auto
+      text: >-
+        两处中风险矛盾面处置与核准：toExecutionStatus 明确 worker-only 语义并保持现状，
+        硬编码 state === "MERGED" 统一绑定 publicDeliveryCopy.delivery_complete。
+    - id: P17-P4
+      check: auto
+      text: >-
+        负向测试覆盖：新增或扩展单元测试，覆盖 AUDITED 态 UI 不显示交付文案、MERGED 且 archive_ok: true 时显示已交付归档、
+        archive_ok: false 时显示降级文案，状态回退不误报。
+    - id: P17-P5
+      check: auto
+      text: >-
+        专项修证报告落盘：产出 docs/ledger/p1-7-delivery-projection-consistency.md，
+        记录修证落点、两处中风险处置结论与测试证据。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - src/lib/contract-selection.ts
+      - src/routes/index.tsx
+      - src/components/workspace-adapters.ts
+      - tests/lib/contract-selection.test.ts
+      - tests/unit/task-graph-delivery-projection.test.ts
+      - docs/ledger/p1-7-delivery-projection-consistency.md
+      - docs/ledger/README.md
+    readonly_paths:
+      - src/lib/contract.schema.ts
+      - src/lib/state/terminal-delivery-closure.ts
+      - daemon/pipeline/merger.ts
+      - daemon/pipeline/contract-store.ts
+      - docs/specs/task-card-standard.md
+  verification:
+    commands:
+      - {
+          alias: test-contract-selection,
+          executable: npm,
+          args: [test, tests/lib/contract-selection.test.ts],
+        }
+      - { alias: typecheck, executable: npm, args: [run, typecheck] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    施工方案设计：
+    1. contract-selection.ts 改造：导出 isPublicDeliveredLifecycle(state) 仅匹配 MERGED；原有 isDeliveredLifecycle 拆分或重构，并为默认选中排序保留 isAuditedOrBeyond 辅助判断；
+    2. index.tsx 交付文案统一：使用 publicDeliveryCopy({ lifecycle_state, archive_ok }) 派生的 delivery_complete 控制 deliveryNote 与真机试玩成品挂载，AUDITED 态呈现为待核销待合流；
+    3. workspace-adapters.ts 明确语义：在 toExecutionStatus 补充 JSDoc 声明仅为 Worker 施工执行视角，严禁 UI 冒用为端到端交付终态判定；
+    4. 单元与集成测试：编写测试断言各种生命周期状态下的文案与行为，确保状态回退时不误报已交付。
+  touches:
+    - {
+        path: src/lib/contract-selection.ts,
+        change: modify,
+        why: "拆分 isDeliveredLifecycle，消除 AUDITED 越权交付判定",
+        symbols: [isPublicDeliveredLifecycle, isAuditedOrBeyond],
+      }
+    - {
+        path: src/routes/index.tsx,
+        change: modify,
+        why: "统一消费 publicDeliveryCopy 权威投影",
+        symbols: [],
+      }
+    - {
+        path: src/components/workspace-adapters.ts,
+        change: modify,
+        why: "JSDoc 明确 toExecutionStatus 仅供 worker 状态映射",
+        symbols: [toExecutionStatus],
+      }
+    - {
+        path: tests/lib/contract-selection.test.ts,
+        change: modify,
+        why: "覆盖拆分后的判定函数与默认选中行为",
+        symbols: [],
+      }
+    - {
+        path: tests/unit/task-graph-delivery-projection.test.ts,
+        change: create,
+        why: "覆盖 UI 交付状态投影一致性与防伪断言",
+        symbols: [],
+      }
+    - {
+        path: docs/ledger/p1-7-delivery-projection-consistency.md,
+        change: create,
+        why: "落盘专项修证报告",
+        symbols: [],
+      }
+    - {
+        path: docs/ledger/README.md,
+        change: modify,
+        why: "更新台账开放项与核销记录",
+        symbols: [],
+      }
+  interfaces: []
+  test_plan:
+    - {
+        acceptance_id: P17-P1,
+        test_path: tests/lib/contract-selection.test.ts,
+        level: unit,
+        debt: "立卡未开工；施工阶段落实 contract-selection.ts 拆分与语义纠正",
+      }
+    - {
+        acceptance_id: P17-P2,
+        test_path: tests/unit/task-graph-delivery-projection.test.ts,
+        level: unit,
+        debt: "立卡未开工；施工阶段落实 UI 呈现层 publicDeliveryCopy 统一消费",
+      }
+    - {
+        acceptance_id: P17-P3,
+        test_path: tests/lib/contract-selection.test.ts,
+        level: unit,
+        debt: "立卡未开工；施工阶段核准两处中风险面并收口硬编码",
+      }
+    - {
+        acceptance_id: P17-P4,
+        test_path: tests/unit/task-graph-delivery-projection.test.ts,
+        level: unit,
+        debt: "立卡未开工；施工阶段落实负向与状态一致性断言测试",
+      }
+    - {
+        acceptance_id: P17-P5,
+        test_path: tests/unit/docs-check.test.ts,
+        level: unit,
+        debt: "立卡未开工；施工阶段落实专项修证报告落盘与 check:docs 门禁",
+      }
+governance:
+  spec_refs:
+    - docs/ledger/p1-6-cross-layer-invariants-audit.md
+  depends_on:
+    - { id: TASK-P1.6, kind: hard }
+  code_facts:
+    - {
+        ref: "src/lib/contract-selection.ts::isDeliveredLifecycle",
+        note: "原有将 AUDITED 与 MERGED 混同判定为 delivered 的函数",
+      }
+    - {
+        ref: "src/lib/state/terminal-delivery-closure.ts::publicDeliveryCopy",
+        note: "H.2 方案 B / TASK-P0.16 权威对外交付文案生成函数",
+      }
+    - {
+        ref: "src/routes/index.tsx::deliveryNote",
+        note: "TaskGraphPane 交付提示文案，此前受 isDeliveredLifecycle 误导提前展示「本合同已合入」",
+      }
+  non_goals:
+    - 不改 Lifecycle 权威状态定义
+    - 不动 merge gate 门禁
+    - 不改 publicDeliveryCopy 产生逻辑（只改消费侧）
+    - 不做 DESIGN-P16-01 / DESIGN-P16-02 设计项（维持挂账）
+  fail:
+    - 擅自修改 LifecycleState 枚举
+    - 破坏既有 MERGED 交付文案闭环
+    - AUDITED 状态仍向用户展示「已合入」或「已交付」
+    - 擅自开工写代码
+  estimate: S
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+#### 【Task P1.7】Delivery Projection Invariants and Presentation Consistency
+
+##### R-1 背景与动机
+
+在 TASK-P1.6《跨层状态一致性盘点评估》（[`docs/ledger/p1-6-cross-layer-invariants-audit.md`](../ledger/p1-6-cross-layer-invariants-audit.md)）中，系统梳理了 Lifecycle 权威层、Delivery 交付层与 Presentation 呈现层的不变量关系，并识别出两项直接影响用户感知的修证项：
+
+1. **矛盾面 1（高风险 `ISSUE-P16-01`）**：`src/lib/contract-selection.ts:52–56` 的 `isDeliveredLifecycle` 将 `AUDITED` 与 `MERGED` 简单并列判为交付状态。导致 `src/routes/index.tsx:3692` 的 `deliveryNote` 在合同仅完成测试、尚未经过用户审批与 Git 合流前，提前向用户展示「本合同已合入。下方施工图是合入前的核销快照……」的错误文案，背离了客观事实；
+2. **矛盾面 2/3（中风险 `ISSUE-P16-02`）**：UI 部分次要组件直接通过 `state === "MERGED"` 判断，绕过了 TASK-P0.16 与 H.2 方案 B 设立的 `publicDeliveryCopy({ lifecycle_state, archive_ok })` 防线，忽视了归档可能失败的瞬态。
+
+为消除 Presentation 呈现层越权伪造交付状态与硬编码绕过行为，立本卡进行专项修证。
+
+##### R-2 目标与明确排除（Non-Goals）
+
+- **目标**：
+  1. 拆分并重构 `src/lib/contract-selection.ts`，导出严格交付判定 `isPublicDeliveredLifecycle`（仅当 `MERGED` 时为 true），并将原用于选单排序的逻辑重命名为辅助函数（如 `isAuditedOrBeyond`），清理所有调用点；
+  2. 改造 `src/routes/index.tsx` 中的三处交付文案投射点，统一消费 `publicDeliveryCopy` 派生的 `delivery_complete` 属性，`AUDITED` 态严禁展示「已合入」；
+  3. 核准并处置两处中风险面：`toExecutionStatus` 维持现状并明确 worker-only 语义，收口 UI 硬编码 `state === "MERGED"` 分支；
+  4. 补充负向测试断言，确保 `AUDITED` 态不误显交付文案，`MERGED` 且 `archive_ok: true` 时正确展示，`archive_ok: false` 时展示降级文案，状态回退不误报；
+  5. 产出专项报告落盘 `docs/ledger/p1-7-delivery-projection-consistency.md`。
+- **明确排除（逐字写入）**：
+  - **不改 Lifecycle 权威状态定义**：不修改 `src/lib/contract.schema.ts` 任何生命周期枚举与跃迁规则；
+  - **不动 merge gate 门禁**：不修改 `daemon/pipeline/merger.ts` 的 PRE_MERGE 门禁逻辑；
+  - **不改 publicDeliveryCopy 产生逻辑**：只改造 UI 消费侧，保持其作为单一权威源；
+  - **不做 DESIGN-P16-01 / DESIGN-P16-02 设计项**：跨层 SDK 与全周期迁移链维持挂账。
+
+##### R-3 施工范围与路径划分
+
+- **writable_paths（7 处）**：
+  - `src/lib/contract-selection.ts`（判定函数拆分与 JSDoc 声明）
+  - `src/routes/index.tsx`（deliveryNote 与试玩挂载统一消费 publicDeliveryCopy）
+  - `src/components/workspace-adapters.ts`（toExecutionStatus JSDoc 约束说明）
+  - `tests/lib/contract-selection.test.ts`（函数行为回归单测）
+  - `tests/unit/task-graph-delivery-projection.test.ts`（UI 交付投影防伪断言）
+  - `docs/ledger/p1-7-delivery-projection-consistency.md`（专项修证报告）
+  - `docs/ledger/README.md`（开放项核销与修证登记）
+- **readonly_paths（5 处）**：
+  - `src/lib/contract.schema.ts`
+  - `src/lib/state/terminal-delivery-closure.ts`
+  - `daemon/pipeline/merger.ts`
+  - `daemon/pipeline/contract-store.ts`
+  - `docs/specs/task-card-standard.md`
+
+##### R-4 预期交付物清单
+
+1. 源码修证与 UI 统一消费；
+2. 单元与集成测试用例；
+3. `docs/ledger/p1-7-delivery-projection-consistency.md` 专项修证报告；
+4. docs 规范枢纽同步回写。
+
+##### R-5 依赖与排程
+
+- **硬依赖**：`TASK-P1.6`（COMPLETED）；
+- **排程**：估算 S，优先级 P1-High，立卡后状态为 `NEW_TASK`，待 Tina 明确点名授权。
+
+##### R-6 风险与诚实口径
+
+- **非 P0 风险解除声明**：本卡仅修证呈现层对交付终态的越权投影与绕过问题，不宣称消除底层安全与环境风险；
+- **五项事实边界保留**：
+  1. 硬件级 Attestation 缺失；
+  2. Merger PRE_MERGE 阶段不重跑全量测试；
+  3. 容器内无 OS 级二次沙盒隔离；
+  4. 跨进程 Nonce 存储仍为内存型；
+  5. 真实容器运行时 3/10 测试跳过项；
+     严禁因本卡立卡或交付宣称「P0 风险完全解除」。
+
+##### R-7 审批边界声明
+
+- 本审批**不是代码施工授权**，**不是代码合并批准**，也**不是 P0 风险解除声明**；
+- **施工型卡，立卡 ≠ 开工**，开工需 Tina 明确点名授权。
