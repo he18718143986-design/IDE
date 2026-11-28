@@ -1,4 +1,7 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import {
   WitnessNonceStore,
   WitnessNonceError,
@@ -337,6 +340,201 @@ describe("TASK-P1.4: 沙箱见证 Nonce 与会话级绑定", () => {
         worktreeRoot: "/repo/wt",
       });
       expect(canMerge).toBe(true);
+    });
+  });
+
+  describe("TASK-P1.9: Nonce 本地文件持久化与冷启动恢复 (REC-P18-01 / REC-P18-03)", () => {
+    let tmpDir: string;
+
+    beforeEach(() => {
+      tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "stagent-nonce-test-"));
+    });
+
+    afterEach(() => {
+      try {
+        if (fs.existsSync(tmpDir)) {
+          fs.rmSync(tmpDir, { recursive: true, force: true });
+        }
+      } catch {
+        // ignore
+      }
+    });
+
+    it("生成 Nonce 时原子落盘到指定目录 [nonce].json", () => {
+      const pStore = new WitnessNonceStore({ storageDir: tmpDir });
+      const binding = pStore.generateNonce({
+        contract_id: "c-persist-1",
+        contract_revision: 1,
+        session_id: "sess-p1",
+        worktree_root: "/repo/worktree",
+      });
+
+      const nonceFile = path.join(tmpDir, `${binding.nonce}.json`);
+      expect(fs.existsSync(nonceFile)).toBe(true);
+
+      const raw = fs.readFileSync(nonceFile, "utf8");
+      const diskData = JSON.parse(raw);
+      expect(diskData.nonce).toBe(binding.nonce);
+      expect(diskData.contract_id).toBe("c-persist-1");
+      expect(diskData.consumed).toBe(false);
+      expect(diskData.created_at).toBe(binding.created_at);
+    });
+
+    it("冷启动恢复未消费 Nonce，Daemon 重启后正常核验消费成功", () => {
+      // 阶段 1：首个进程生命周期，生成 Nonce
+      const store1 = new WitnessNonceStore({ storageDir: tmpDir });
+      const binding = store1.generateNonce({
+        contract_id: "c-restart-1",
+        contract_revision: 1,
+        session_id: "sess-rst-1",
+        worktree_root: "/repo/wt",
+      });
+      expect(store1.size()).toBe(1);
+
+      // 阶段 2：模拟 Daemon 重启（新建 Store 实例指向同一 storageDir，自动冷启动恢复）
+      const store2 = new WitnessNonceStore({
+        storageDir: tmpDir,
+        autoRecover: true,
+      });
+      expect(store2.size()).toBe(1);
+
+      const peeked = store2.peek(binding.nonce);
+      expect(peeked).toBeDefined();
+      expect(peeked?.consumed).toBe(false);
+
+      // 核验并原子消费
+      const consumed = store2.verifyAndConsume({
+        nonce: binding.nonce,
+        contract_id: "c-restart-1",
+        contract_revision: 1,
+        session_id: "sess-rst-1",
+        worktree_root: "/repo/wt",
+      });
+      expect(consumed.consumed).toBe(true);
+      expect(consumed.consumed_at).toBeDefined();
+
+      // 验证磁盘上的状态也同步原子更新为 consumed: true
+      const raw = fs.readFileSync(
+        path.join(tmpDir, `${binding.nonce}.json`),
+        "utf8",
+      );
+      const updated = JSON.parse(raw);
+      expect(updated.consumed).toBe(true);
+      expect(updated.consumed_at).toBe(consumed.consumed_at);
+    });
+
+    it("已消费 Nonce 同步持久化，冷启动恢复后再次使用坚决拦截 E_NONCE_ALREADY_CONSUMED", () => {
+      // 阶段 1：首个进程生命周期中消费 Nonce
+      const store1 = new WitnessNonceStore({ storageDir: tmpDir });
+      const binding = store1.generateNonce({
+        contract_id: "c-replay-1",
+        contract_revision: 2,
+        session_id: "sess-rep-1",
+        worktree_root: "/repo/wt",
+      });
+
+      store1.verifyAndConsume({
+        nonce: binding.nonce,
+        contract_id: "c-replay-1",
+        contract_revision: 2,
+        session_id: "sess-rep-1",
+        worktree_root: "/repo/wt",
+      });
+
+      // 阶段 2：模拟 Daemon 重启后，攻击者企图重放已消费 Nonce
+      const store2 = new WitnessNonceStore({
+        storageDir: tmpDir,
+        autoRecover: true,
+      });
+      expect(store2.size()).toBe(1);
+
+      const peeked = store2.peek(binding.nonce);
+      expect(peeked?.consumed).toBe(true);
+
+      // 再次消费抛出 E_NONCE_ALREADY_CONSUMED 坚决阻断
+      expect(() =>
+        store2.verifyAndConsume({
+          nonce: binding.nonce,
+          contract_id: "c-replay-1",
+          contract_revision: 2,
+          session_id: "sess-rep-1",
+          worktree_root: "/repo/wt",
+        }),
+      ).toThrowError(/E_NONCE_ALREADY_CONSUMED/);
+    });
+
+    it("TTL/GC 清理策略：已消费过期 Nonce 被清理，未过期未消费合法 Nonce 严格保留", () => {
+      const pStore = new WitnessNonceStore({ storageDir: tmpDir });
+
+      // Nonce 1: 未消费合法项
+      const unconsumed = pStore.generateNonce({
+        contract_id: "c-valid",
+        contract_revision: 1,
+        session_id: "s-val",
+        worktree_root: "/repo/wt",
+      });
+
+      // Nonce 2: 已消费项
+      const consumed = pStore.generateNonce({
+        contract_id: "c-done",
+        contract_revision: 1,
+        session_id: "s-done",
+        worktree_root: "/repo/wt",
+      });
+      pStore.verifyAndConsume({
+        nonce: consumed.nonce,
+        contract_id: "c-done",
+        contract_revision: 1,
+        session_id: "s-done",
+        worktree_root: "/repo/wt",
+      });
+
+      // 模拟当前时间：已消费项超过 24h（过期），但未消费项仅 2h（未过期）
+      const baseTime = Date.now();
+      const futureTime = baseTime + 25 * 60 * 60 * 1000; // +25 小时
+
+      const pruneRes = pStore.pruneExpiredNonces({
+        now: futureTime,
+        consumedTtlMs: 24 * 60 * 60 * 1000,
+        unconsumedTtlMs: 7 * 24 * 60 * 60 * 1000,
+      });
+
+      expect(pruneRes.prunedCount).toBe(1);
+      expect(pruneRes.prunedNonces).toContain(consumed.nonce);
+      expect(pStore.peek(consumed.nonce)).toBeUndefined();
+      expect(fs.existsSync(path.join(tmpDir, `${consumed.nonce}.json`))).toBe(
+        false,
+      );
+
+      // 关键红线断言：未消费合法项绝对不被误删！
+      expect(pStore.peek(unconsumed.nonce)).toBeDefined();
+      expect(fs.existsSync(path.join(tmpDir, `${unconsumed.nonce}.json`))).toBe(
+        true,
+      );
+    });
+
+    it("TTL/GC 清理策略：未消费 Nonce 超出 7 天 TTL 最终被清理", () => {
+      const pStore = new WitnessNonceStore({ storageDir: tmpDir });
+      const stale = pStore.generateNonce({
+        contract_id: "c-stale",
+        contract_revision: 1,
+        session_id: "s-stale",
+        worktree_root: "/repo/wt",
+      });
+
+      // 模拟超过 7 天
+      const futureTime = Date.now() + 8 * 24 * 60 * 60 * 1000;
+      const pruneRes = pStore.pruneExpiredNonces({
+        now: futureTime,
+        unconsumedTtlMs: 7 * 24 * 60 * 60 * 1000,
+      });
+
+      expect(pruneRes.prunedCount).toBe(1);
+      expect(pruneRes.prunedNonces).toContain(stale.nonce);
+      expect(pStore.peek(stale.nonce)).toBeUndefined();
+      expect(fs.existsSync(path.join(tmpDir, `${stale.nonce}.json`))).toBe(
+        false,
+      );
     });
   });
 });

@@ -11,8 +11,18 @@ import {
   archiveContractRecords,
   compensateContractRecordsArchive,
   assertRecordsReadyForDelivered,
+  enqueueArchiveRetry,
+  getArchiveRetryTask,
+  listArchiveRetryTasks,
+  removeArchiveRetryTask,
+  recoverAndCompensatePendingArchives,
+  pruneArchiveRetryQueue,
+  archiveRetryTaskPath,
 } from "../../daemon/pipeline/records-archive";
-import { compensateMergeRecordsArchive } from "../../daemon/pipeline/merger";
+import {
+  compensateMergeRecordsArchive,
+  recoverAndCompensateMergeArchives,
+} from "../../daemon/pipeline/merger";
 import {
   publicDeliveryCopy,
   H2_TERMINAL_SCHEME,
@@ -265,6 +275,183 @@ describe("TASK-P0.16 Records Archive Idempotent Compensation", () => {
       expect(content).toContain("硬件级 Attestation 缺失");
       expect(content).toContain("Merger 不重跑全量测试");
       expect(content).toContain("容器内无 OS 级二次沙盒");
+    });
+  });
+
+  describe("TASK-P1.9 P19-P2: 归档补偿 Outbox 待重试队列与跨进程自愈扫描", () => {
+    it("待补偿任务原子落盘入队 .stagent/recovery/archive-retry/[contract_id].json", () => {
+      const contractId = "contract-p19-outbox-1";
+      enqueueArchiveRetry(repo, {
+        contract_id: contractId,
+        commit_sha: "sha-outbox-1",
+        failed_at: new Date().toISOString(),
+        last_error: "Simulated archive network glitch",
+      });
+
+      const taskPath = archiveRetryTaskPath(repo, contractId);
+      expect(fs.existsSync(taskPath)).toBe(true);
+
+      const task = getArchiveRetryTask(repo, contractId);
+      expect(task).not.toBeNull();
+      expect(task?.contract_id).toBe(contractId);
+      expect(task?.commit_sha).toBe("sha-outbox-1");
+      expect(task?.retry_count).toBe(0);
+      expect(task?.last_error).toBe("Simulated archive network glitch");
+
+      const allTasks = listArchiveRetryTasks(repo);
+      expect(allTasks.some((t) => t.contract_id === contractId)).toBe(true);
+    });
+
+    it("跨进程自愈扫描 recoverAndCompensatePendingArchives 自动重试并消除 Outbox 任务", () => {
+      const contractId = "contract-p19-heal-1";
+      const demo = buildMinimalPrototypeDemo("自愈重试测试");
+      const written = writePrototype(repo, "proto-p19-heal", demo);
+      confirmDemoPrototype(repo, written.prototype_id, {
+        demo_mode: "INTERACTIVE_DEMO",
+      });
+
+      // 入队待重试任务
+      enqueueArchiveRetry(repo, {
+        contract_id: contractId,
+        prototype_id: written.prototype_id,
+        commit_sha: "sha-heal-1",
+        failed_at: new Date().toISOString(),
+      });
+
+      expect(fs.existsSync(archiveRetryTaskPath(repo, contractId))).toBe(true);
+
+      // 执行跨进程扫描自愈
+      const healRes = recoverAndCompensatePendingArchives(repo);
+
+      expect(healRes.total_scanned).toBe(1);
+      expect(healRes.succeeded).toContain(contractId);
+      expect(healRes.failed).toHaveLength(0);
+
+      // 验证自愈成功后已清理 Outbox 任务文件
+      expect(fs.existsSync(archiveRetryTaskPath(repo, contractId))).toBe(false);
+
+      // 验证 records 与 audit-manifest 已补偿补全
+      const manifest = readAuditManifest(repo, contractId);
+      expect(manifest).not.toBeNull();
+      expect(manifest?.contract_id).toBe(contractId);
+      expect(manifest?.commit_sha).toBe("sha-heal-1");
+    });
+
+    it("recoverAndCompensateMergeArchives 驱动交付状态无缝收敛为已交付归档 (delivery_complete: true)", () => {
+      const contractId = "contract-p19-merge-converge";
+      const commitSha = "sha-merge-conv-9";
+
+      // 入队待重试任务
+      enqueueArchiveRetry(repo, {
+        contract_id: contractId,
+        commit_sha: commitSha,
+        failed_at: new Date().toISOString(),
+      });
+
+      const convergeRes = recoverAndCompensateMergeArchives(repo);
+
+      expect(convergeRes.total_scanned).toBe(1);
+      expect(convergeRes.succeeded).toHaveLength(1);
+      expect(convergeRes.succeeded[0]!.contract_id).toBe(contractId);
+
+      // 验证 deliveryTerminal 终态权威收敛
+      const terminal = convergeRes.succeeded[0]!.deliveryTerminal;
+      expect(terminal.scheme).toBe(H2_TERMINAL_SCHEME);
+      expect(terminal.lifecycle_state).toBe("MERGED");
+      expect(terminal.delivery_complete).toBe(true);
+      expect(terminal.label).toBe("已交付归档");
+      expect(terminal.compensated).toBe(true);
+    });
+
+    it("幂等防重：重复执行自愈扫描不产生脏数据，已完成任务自动清理并跳过", () => {
+      const contractId = "contract-p19-idem-1";
+      const commitSha = "sha-idem-888";
+
+      // 首次归档成功
+      const first = compensateContractRecordsArchive({
+        repoRoot: repo,
+        contract_id: contractId,
+        commit_sha: commitSha,
+      });
+      expect(first.ok).toBe(true);
+
+      // 手动构造一个已经完整归档的 Outbox 任务文件（模拟重试残留）
+      enqueueArchiveRetry(repo, {
+        contract_id: contractId,
+        commit_sha: commitSha,
+        failed_at: new Date().toISOString(),
+      });
+      expect(fs.existsSync(archiveRetryTaskPath(repo, contractId))).toBe(true);
+
+      // 执行自愈扫描：检测到已归档，幂等清理并标记 skipped
+      const healRes = recoverAndCompensatePendingArchives(repo);
+      expect(healRes.skipped).toContain(contractId);
+      expect(fs.existsSync(archiveRetryTaskPath(repo, contractId))).toBe(false);
+    });
+  });
+
+  describe("TASK-P1.9 P19-P3: Outbox 队列 TTL/GC 自动清理机制", () => {
+    it("已完成归档的 Outbox 任务被 GC 自动清理，未完成且未超期的待重试任务严格保留", () => {
+      // 任务 1：已完成归档
+      const completedContract = "contract-gc-done";
+      compensateContractRecordsArchive({
+        repoRoot: repo,
+        contract_id: completedContract,
+        commit_sha: "sha-gc-1",
+      });
+      enqueueArchiveRetry(repo, {
+        contract_id: completedContract,
+        commit_sha: "sha-gc-1",
+        failed_at: new Date().toISOString(),
+      });
+
+      // 任务 2：未完成合法重试任务（新近发生）
+      const pendingContract = "contract-gc-pending";
+      enqueueArchiveRetry(repo, {
+        contract_id: pendingContract,
+        commit_sha: "sha-gc-2",
+        failed_at: new Date().toISOString(),
+        retry_count: 1,
+      });
+
+      const gcRes = pruneArchiveRetryQueue(repo);
+
+      // 已完成项被清理
+      expect(gcRes.prunedContractIds).toContain(completedContract);
+      expect(fs.existsSync(archiveRetryTaskPath(repo, completedContract))).toBe(
+        false,
+      );
+
+      // 关键红线断言：未完成未超期的合法待重试项绝对不被误删！
+      expect(gcRes.prunedContractIds).not.toContain(pendingContract);
+      expect(fs.existsSync(archiveRetryTaskPath(repo, pendingContract))).toBe(
+        true,
+      );
+      expect(gcRes.remainingCount).toBe(1);
+    });
+
+    it("超期且达到最大重试次数的耗尽任务被 GC 清理", () => {
+      const exhaustedContract = "contract-gc-exhausted";
+      const oldTime = new Date(
+        Date.now() - 20 * 24 * 60 * 60 * 1000,
+      ).toISOString(); // 20 天前
+
+      enqueueArchiveRetry(repo, {
+        contract_id: exhaustedContract,
+        failed_at: oldTime,
+        retry_count: 10,
+      });
+
+      const gcRes = pruneArchiveRetryQueue(repo, {
+        now: Date.now(),
+        ttlMs: 14 * 24 * 60 * 60 * 1000,
+        maxRetries: 10,
+      });
+
+      expect(gcRes.prunedContractIds).toContain(exhaustedContract);
+      expect(fs.existsSync(archiveRetryTaskPath(repo, exhaustedContract))).toBe(
+        false,
+      );
     });
   });
 });
