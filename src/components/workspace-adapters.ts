@@ -10,6 +10,15 @@ export const APPROVED_STATES: ReadonlySet<LifecycleState> = new Set([
   "AUDITED",
 ]);
 
+/**
+ * 将合同 LifecycleState 降维映射为工作区执行状态（Worker 执行视角）。
+ *
+ * ⚠️ 语义核准与架构约束（TASK-P1.7 · ACCEPT-P16-01）：
+ * - 本函数专属于底层 Worker 编码/测试执行视角（worker-only）；
+ * - AUDITED 态映射为 DONE，仅表明 Worker 施工产物已就绪且门禁通过；
+ * - 严禁 UI 呈现层将本函数的 DONE 误用为端到端交付终态（delivery terminal）；
+ * - 端到端交付状态请统一通过 publicDeliveryCopy({ lifecycle_state, archive_ok }).delivery_complete 判定。
+ */
 export function toExecutionStatus(state: LifecycleState): ExecutionStatus {
   switch (state) {
     case "PREPARING":

@@ -193,8 +193,11 @@ import {
 import { RealPlaytestPane } from "@/components/studio/RealPlaytestPane";
 import {
   isDeliveredLifecycle,
+  isPublicDeliveredLifecycle,
   MERGED_PRODUCT_PREVIEW_URLS,
   pickDefaultContractId,
+  resolveDeliveryNote,
+  resolveDeliveryProjection,
 } from "@/lib/contract-selection";
 import { TaskGraphPane } from "@/components/studio/TaskGraphPane";
 import {
@@ -2011,7 +2014,13 @@ function Console() {
     setRealPlaytestBusy(true);
     setRealPlaytestError(null);
     try {
-      const delivered = isDeliveredLifecycle(selected?.lifecycle_state);
+      const delivery = resolveDeliveryProjection({
+        lifecycle_state: selected?.lifecycle_state,
+        archive_ok:
+          (selected as unknown as { archive_ok?: boolean })?.archive_ok ??
+          (selected?.lifecycle_state === "MERGED" ? true : undefined),
+      });
+      const delivered = delivery.delivery_complete;
       const preview = await startRealPlaytest(conn, {
         contract_id: playtestContractId,
         title: selected?.intent.title ?? "真机试玩",
@@ -2570,7 +2579,13 @@ function Console() {
     if (!connected || !conn || !selectedId || !selectedLifecycle) return;
     let cancelled = false;
     void (async () => {
-      const delivered = isDeliveredLifecycle(selectedLifecycle);
+      const delivery = resolveDeliveryProjection({
+        lifecycle_state: selectedLifecycle,
+        archive_ok:
+          (selected as unknown as { archive_ok?: boolean })?.archive_ok ??
+          (selectedLifecycle === "MERGED" ? true : undefined),
+      });
+      const delivered = delivery.delivery_complete;
       if (delivered) {
         try {
           const preview = await startRealPlaytest(conn, {
@@ -3688,11 +3703,13 @@ function Console() {
               graph={taskGraph}
               loading={taskGraphLoading}
               error={confirmPrototypeError ?? taskGraphError}
-              deliveryNote={
-                isDeliveredLifecycle(selected?.lifecycle_state)
-                  ? "本合同已合入。下方施工图是合入前的核销快照（可能仍显示失败）；成品请看「真机试玩」，或打开仓库 / 本机 Vite（如 http://127.0.0.1:5180/）。归档在 .stagent/records/。"
-                  : null
-              }
+              deliveryNote={resolveDeliveryNote({
+                lifecycle_state: selected?.lifecycle_state,
+                archive_ok:
+                  (selected as unknown as { archive_ok?: boolean })
+                    ?.archive_ok ??
+                  (selected?.lifecycle_state === "MERGED" ? true : undefined),
+              })}
               onRefresh={() => void loadTaskGraph(selectedId ?? undefined)}
               onConfirmPrototype={() => {
                 void handleConfirmPrototype();
