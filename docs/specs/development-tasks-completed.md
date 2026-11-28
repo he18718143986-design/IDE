@@ -15732,3 +15732,209 @@ governance:
 ##### R-7 审批边界声明
 - 本审批**不是代码合并批准**，也**不是 P0 风险解除声明**；
 - **纯审计设计型卡，立卡 ≠ 开工**，开工需 Tina 明确点名授权；源码路径审计非运行时验证。
+
+### 3.4cy 跨进程持久化修证：Nonce 文件持久化 + 归档补偿 Outbox 队列 + TTL/GC（TASK-P1.9 · COMPLETED）
+
+<a id="task-p1.9"></a>
+
+#### 【Task P1.9】Cross-Process Persistence Implementation: Nonce File Storage, Compensation Outbox, and TTL/GC `[COMPLETED]`
+
+> **完工回写说明（2026-11-29 · P-369）**：授权来源为 Tina 本轮指令「按先例授权合并 #486，执行 TASK-P1.9 完工回写 docs PR」。操作者由我执行。施工 PR [#486](https://github.com/he18718143986-design/IDE/pull/486)（head `23fd35f3c107ad206c7727343fb0ea2c5fd6ca08`）squash **`d31e8075ac3532d87b3f9a5cfe6198ea4ad098fd`** 于 2026-11-29 合入 main。纯 docs 完工回写，不改产品代码。基线 main `d31e8075ac3532d87b3f9a5cfe6198ea4ad098fd`。顺延为 **P-369**（版本头第 353 条）；**P-285 未占用、不改号**。
+>
+> **归档注记（逐条记录 P19-P1～P19-P5，行号按 main `d31e8075` 直读）**：
+> - **P19-P1（Nonce 原子落盘与冷启动恢复）**：`daemon/pipeline/sandbox-witness-nonce.ts:65-83` `writeAtomic`（同目录 `.tmp-*` 写入后 `renameSync` 原子提交，失败清理临时文件）；`:85-104` `WitnessNonceStore` 默认落盘 `.stagent/security/nonces/`（`STAGENT_NONCE_DIR` 可覆盖，`storageDir: null` 为纯内存）并在构造时自动恢复；`:113-162` `initFromDisk` 跳过 `.tmp-*`、逐字段校验后恢复未消费与已消费记录，损坏文件容错跳过；`:292-300` 消费时置 `consumed`/`consumed_at` 并同步原子重写落盘；
+> - **P19-P2（归档补偿 Outbox 队列与自愈）**：`daemon/pipeline/records-archive.ts:464-477` Outbox 根 `.stagent/recovery/archive-retry/[contract_id].json`；`:503-548` `enqueueArchiveRetry` 原子入队并沿用既有 `retry_count`；`:628-704` `recoverAndCompensatePendingArchives` 以 `contract_id`（及 `commit_sha`）比对 audit-manifest 幂等跳过、复用 `compensateContractRecordsArchive` 重试、成功移除任务、失败递增重试、达上限不再重试；`daemon/pipeline/merger.ts:1339-1355` MERGED 后归档成功清队/失败入队，`:1513-1515` 显式补偿成功清队，`:1562-1593` `recoverAndCompensateMergeArchives` 收敛 `deliveryTerminal`（`delivery_complete` 取自 `publicDeliveryCopy({archive_ok: true, compensated: true})`）；
+> - **P19-P3（TTL/GC）**：`sandbox-witness-nonce.ts:342-417` `pruneExpiredNonces`（已消费 24h、未消费 7d 才清理，孤儿 `.tmp-*` 超 1h 清理）；`records-archive.ts:713-786` `pruneArchiveRetryQueue`（manifest 已存在即清理；否则须同时超 14d 且达重试上限 10 次才清理）；
+> - **P19-P4（负向测试）**：新增 11 例——`tests/unit/sandbox-witness-nonce.test.ts` 5 例（原子落盘、冷启动恢复后消费成功、已消费冷启动后重放拦截 `E_NONCE_ALREADY_CONSUMED`、已消费过期清理且未过期未消费保留、未消费超 7d 清理）；`tests/daemon/p0-16-records-archive-compensation.test.ts` 6 例（入队落盘、自愈扫描消除任务、`delivery_complete: true` 收敛、重复自愈幂等、已完成任务 GC 且未超期保留、超期耗尽任务 GC）。CI：ubuntu/macOS Unit success；Windows Unit 两文件分别 19/19、13/13 通过；
+> - **P19-P5（专项报告）**：[`docs/ledger/p1-9-cross-process-persistence-implementation.md`](../ledger/p1-9-cross-process-persistence-implementation.md) 落盘并在 ledger 清单登记；报告 L71「落盘失败回滚」表述与代码不符，见下条；
+> - *
+>   - *
+>   - 合
+>   - 入
+> - **诚实口径**：**跨进程持久化修证已交付（Nonce 原子落盘与冷启动恢复、消费标记同步持久化防重放、归档补偿 Outbox 自愈队列、TTL/GC 清理）；持久化仅覆盖本地单机单进程文件系统范畴，`DES-P18-01/02` 维持挂账，五项事实边界保留，P0 风险未宣称解除**。
+
+> **立卡说明（2026-11-29 · P-368）**：授权来源为 Tina 明确指令「点名立卡，执行 TASK-P1.9（跨进程持久化修证：Nonce 文件持久化 + 归档补偿 Outbox 队列 + TTL/GC，估算 M，P1）——出立卡 docs PR」。操作者由我执行。基线 main `466d92ffcc0b95b072c95e23e24ce1a572f00c8f`。纯 docs 变更，不改产品代码，**施工型卡，立卡 ≠ 开工**。顺延为 **P-368**（版本头第 352 条）；**P-285 未占用、不改号**。
+>
+> **立卡内容**：依据 `TASK-P1.8` 跨进程持久化评估结论（`docs/ledger/p1-8-cross-process-persistence-audit.md`）与台账登记的三项建议修证项（`REC-P18-01`、`REC-P18-02`、`REC-P18-03`），系统实施本地文件原子落盘与跨进程自愈机制。落地 `WitnessNonceStore` 本地文件落盘与启动加载（未消费与已消费标记双向恢复，防止合法合流误阻断并杜绝重放）、落地 `merger.ts`/`records-archive.ts` 归档补偿 Outbox 待重试队列与扫描自愈调度器、落地持久化资产 TTL/GC 自动清理机制（防目录膨胀且严格防误删合法有效项）。
+>
+> **卡面原则 / 明确排除（逐字写入）**：
+> 1. **不改动 Nonce 产生与校验的核心安全语义**（CSPRNG 256 位熵空间、合同/版本/会话/工作树四元组强绑定保持不变）；
+> 2. **不动受控合并 merge gate 门禁断言逻辑与校验拓扑**；
+> 3. **不引入外部重型依赖服务**（严禁引入 Redis、外部 SQL 数据库或第三方消息队列，坚持自包含与本地优先）；
+> 4. **不做分布式多 Worker 协同见证**（`DES-P18-01` 维持挂账）；
+> 5. **不做 Git 提交与审计资产原子两阶段提交改造**（`DES-P18-02` 维持挂账）；
+> 6. **非 P0 风险解除声明，立卡 ≠ 开工**。
+>
+> **审批边界声明（逐字保留）**：**非代码施工授权、非代码合并批准、非 P0 风险解除声明；立卡 ≠ 开工；实际代码施工须等待 Tina 单卡点名授权；硬件级 Attestation 缺失、Merger 不重跑全量测试等五项事实边界保留，不得表述为「P0 风险完全解除」或「具备完整合同级权限强制和独立验收能力」**。
+
+```yaml task-card
+id: TASK-P1.9
+status: COMPLETED
+contract:
+  intent:
+    title: "Cross-Process Persistence Implementation: Nonce File Storage, Compensation Outbox, and TTL/GC"
+    description: >-
+      依据 TASK-P1.8 跨进程持久化评估结论与 REC-P18-01/02/03 三项建议修证项，
+      落地轻量本地文件 Nonce 持久化、跨进程归档补偿 Outbox 重试队列以及持久化资产 TTL/GC 自动清理机制。
+      解决 Daemon 重启后未消费 Nonce 误拦截、已消费标记丢失重放风险，以及归档失败后缺乏跨进程自愈队列的可靠性缺口。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P19-P1
+      check: auto
+      text: >-
+        Nonce 轻量文件持久化（REC-P18-01）：在 WitnessNonceStore 中增加基于本地目录（.stagent/security/nonces/）
+        的原子文件持久化层；登记 Nonce 时原子落盘，消费 Nonce 时原子标记（更新状态或原子重命名为 .consumed）；
+        Daemon 重启后可从磁盘恢复未消费 Nonce 与已消费记录，防止重启后合法合流被 fail-closed 误拒，且杜绝历史 Nonce 重放。
+    - id: P19-P2
+      check: auto
+      text: >-
+        归档补偿 Outbox 重试队列（REC-P18-02）：在 records-archive.ts 与 merger.ts 受控合并后辅助归档异常时，
+        原子落盘待补偿任务（.stagent/recovery/archive-retry/[contract_id].json）；
+        实现跨进程重试扫描与自愈函数，基于 contract_id 幂等键防重复执行，重试成功后收敛 deliveryTerminal 为已交付归档状态。
+    - id: P19-P3
+      check: auto
+      text: >-
+        持久化资产 TTL/GC 自动清理机制（REC-P18-03）：实现 Nonce 与 Outbox 队列的过期清理策略，
+        定义 TTL 窗口（已消费 Nonce 过期自动清理、已完成补偿 Outbox 任务清理），提供扫描清理入口且严格保证不误删未过期、未消费的合法项。
+    - id: P19-P4
+      check: auto
+      text: >-
+        负向测试与一致性断言覆盖：编写自动化测试覆盖 Daemon 重启后未消费 Nonce 成功恢复与合流、已消费 Nonce 重启后重放仍坚决拦截（E_NONCE_ALREADY_CONSUMED）、
+        Outbox 任务重试恢复与重复执行幂等防重、TTL/GC 边界测试（已过期清理 vs 未过期保留）。
+    - id: P19-P5
+      check: auto
+      text: >-
+        专项实施报告落盘与诚实口径：产出专项实施报告落盘 docs/ledger/p1-9-cross-process-persistence-implementation.md，
+        记录代码拓扑、落盘格式、原子性保障与测试验证结果；五项事实边界保留，P0 风险未宣称解除。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - daemon/pipeline/sandbox-witness-nonce.ts
+      - daemon/pipeline/records-archive.ts
+      - daemon/pipeline/merger.ts
+      - tests/unit/sandbox-witness-nonce.test.ts
+      - tests/daemon/p0-16-records-archive-compensation.test.ts
+      - docs/ledger/p1-9-cross-process-persistence-implementation.md
+      - docs/ledger/README.md
+    readonly_paths:
+      - daemon/pipeline/orchestrator.ts
+      - daemon/worker/sandbox/container-host.ts
+      - src/lib/contract-selection.ts
+      - src/routes/index.tsx
+      - docs/specs/development-tasks.md
+  verification:
+    commands:
+      - { alias: focused-p19, executable: npx, args: [vitest, run, tests/unit/sandbox-witness-nonce.test.ts, tests/daemon/p0-16-records-archive-compensation.test.ts] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    跨进程持久化落地设计：
+    1. WitnessNonceStore 持久化扩展：增加本地原子写入（.stagent/security/nonces/），登记写入 [nonce].json，消费原子更新/重命名；启动时扫描目录恢复内存索引；
+    2. 归档补偿 Outbox：merger 辅助归档失败时落盘补偿意图，暴露 recoverAndCompensatePendingArchives 调度函数，复用 compensateContractRecordsArchive 幂等逻辑；
+    3. TTL/GC 机制：定义已消费 Nonce 保留期（如 24h）与未消费超时清理，提供 prunePersistedAssets 纯函数调度；
+    4. 单元与集成测试验证：覆盖冷启动恢复、重放防护、Outbox 自愈与 GC 边界。
+  touches:
+    - { path: daemon/pipeline/sandbox-witness-nonce.ts, change: modify, why: "为 WitnessNonceStore 增加本地文件原子落盘、启动加载与已消费持久化防重放", symbols: [WitnessNonceStore] }
+    - { path: daemon/pipeline/records-archive.ts, change: modify, why: "增加 Outbox 待补偿任务落盘与批量扫描重试自愈支持", symbols: [compensateContractRecordsArchive] }
+    - { path: daemon/pipeline/merger.ts, change: modify, why: "在受控合并辅助归档失败时写入 Outbox 队列并暴露跨进程自愈触发点", symbols: [compensateMergeRecordsArchive] }
+    - { path: tests/unit/sandbox-witness-nonce.test.ts, change: modify, why: "新增 Nonce 文件持久化、重启恢复、防重放与 TTL 清理测试", symbols: [] }
+    - { path: tests/daemon/p0-16-records-archive-compensation.test.ts, change: modify, why: "新增 Outbox 队列落盘、跨进程重启自愈重试与强幂等测试", symbols: [] }
+    - { path: docs/ledger/p1-9-cross-process-persistence-implementation.md, change: modify, why: "落盘跨进程持久化修证专项实施报告", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "更新台账开放项与修证状态", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P19-P1, test_path: tests/unit/sandbox-witness-nonce.test.ts, level: unit, case: "生成 Nonce 时原子落盘到指定目录 [nonce].json" }
+    - { acceptance_id: P19-P1, test_path: tests/unit/sandbox-witness-nonce.test.ts, level: unit, case: "冷启动恢复未消费 Nonce，Daemon 重启后正常核验消费成功" }
+    - { acceptance_id: P19-P1, test_path: tests/unit/sandbox-witness-nonce.test.ts, level: unit, case: "已消费 Nonce 同步持久化，冷启动恢复后再次使用坚决拦截 E_NONCE_ALREADY_CONSUMED" }
+    - { acceptance_id: P19-P2, test_path: tests/daemon/p0-16-records-archive-compensation.test.ts, level: integration, case: "待补偿任务原子落盘入队 .stagent/recovery/archive-retry/[contract_id].json" }
+    - { acceptance_id: P19-P2, test_path: tests/daemon/p0-16-records-archive-compensation.test.ts, level: integration, case: "跨进程自愈扫描 recoverAndCompensatePendingArchives 自动重试并消除 Outbox 任务" }
+    - { acceptance_id: P19-P2, test_path: tests/daemon/p0-16-records-archive-compensation.test.ts, level: integration, case: "recoverAndCompensateMergeArchives 驱动交付状态无缝收敛为已交付归档 (delivery_complete: true)" }
+    - { acceptance_id: P19-P3, test_path: tests/unit/sandbox-witness-nonce.test.ts, level: unit, case: "TTL/GC 清理策略：已消费过期 Nonce 被清理，未过期未消费合法 Nonce 严格保留" }
+    - { acceptance_id: P19-P3, test_path: tests/unit/sandbox-witness-nonce.test.ts, level: unit, case: "TTL/GC 清理策略：未消费 Nonce 超出 7 天 TTL 最终被清理" }
+    - { acceptance_id: P19-P3, test_path: tests/daemon/p0-16-records-archive-compensation.test.ts, level: integration, case: "已完成归档的 Outbox 任务被 GC 自动清理，未完成且未超期的待重试任务严格保留" }
+    - { acceptance_id: P19-P3, test_path: tests/daemon/p0-16-records-archive-compensation.test.ts, level: integration, case: "超期且达到最大重试次数的耗尽任务被 GC 清理" }
+    - { acceptance_id: P19-P4, test_path: tests/daemon/p0-16-records-archive-compensation.test.ts, level: integration, case: "幂等防重：重复执行自愈扫描不产生脏数据，已完成任务自动清理并跳过" }
+    - { acceptance_id: P19-P4, test_path: tests/unit/sandbox-witness-nonce.test.ts, level: unit, case: "已消费 Nonce 同步持久化，冷启动恢复后再次使用坚决拦截 E_NONCE_ALREADY_CONSUMED" }
+    - { acceptance_id: P19-P5, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已由 #486 交付；报告落盘 docs/ledger/p1-9-cross-process-persistence-implementation.md，门禁为 npm run check:docs；报告 L71 回滚表述与代码不符，见 GAP-P19-01" }
+governance:
+  spec_refs:
+    - docs/ledger/p1-8-cross-process-persistence-audit.md
+    - docs/ledger/p0-16-records-archive-idempotent-compensation.md
+  depends_on:
+    - { id: TASK-P1.8, kind: hard }
+  code_facts:
+    - { ref: "daemon/pipeline/sandbox-witness-nonce.ts::WitnessNonceStore", note: "目前为纯内存 Map，需增加 .stagent/security/nonces/ 原子文件落盘与启动恢复" }
+    - { ref: "daemon/pipeline/records-archive.ts::compensateContractRecordsArchive", note: "具备基于 contract_id 的幂等补偿能力，需增加 Outbox 待重试队列落盘与调度" }
+    - { ref: "daemon/pipeline/merger.ts::compensateMergeRecordsArchive", note: "受控合并后辅助归档失败入口，需与 Outbox 队列联动" }
+  non_goals:
+    - 不改动 Nonce 产生与校验的核心安全语义（256 位 CSPRNG、会话与工作树四元组绑定）
+    - 不动受控合并 merge gate 门禁断言逻辑
+    - 不引入 Redis、外部 SQL 数据库或第三方消息队列
+    - 不做分布式多 Worker 协同见证（DES-P18-01 维持挂账）
+    - 不做 Git 提交与审计资产原子两阶段提交改造（DES-P18-02 维持挂账）
+    - 不宣称 P0 风险解除
+  fail:
+    - 擅自篡改 merge gate 判定逻辑或放宽见证校验
+    - 引入外部重型网络依赖导致本地优先与自包含破坏
+    - 重启后出现已消费 Nonce 重放放行，或未消费 Nonce 误拦截
+    - TTL 清理逻辑误删有效生命周期内的未消费 Nonce
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+  delivered: { pr: 486, commit: d31e8075ac3532d87b3f9a5cfe6198ea4ad098fd }
+```
+
+#### 【Task P1.9】Cross-Process Persistence Implementation: Nonce File Storage, Compensation Outbox, and TTL/GC
+
+##### R-1 背景与动机
+在 `TASK-P1.8`（跨进程持久化评估：Nonce 与归档补偿队列）专项审计中，系统性盘点了当前系统的两处跨进程状态持久化缺口：
+1. **Nonce 内存单例重启失效**：`WitnessNonceStore` 纯内存态管理，Daemon 重启导致未消费 Nonce 丢失并触发 `E_NONCE_NOT_FOUND`（fail-closed 阻断合法合流，可用性受损）；同时已消费记录丢失在未来若引入非幂等恢复时存在潜在重放窗口；
+2. **归档补偿缺乏持久化重试队列**：受控合并后辅助归档失败时，缺少后台持久化 Outbox 队列与自愈调度器，若发生崩溃重启则补偿意图丢失，导致合同永久停留在降级状态（`archive_ok: false`）。
+
+审计报告形成了三项明确修证建议（`REC-P18-01`、`REC-P18-02`、`REC-P18-03`），并完成了选型对比（推荐本地目录原子文件落盘）。本卡作为上述建议的正式落地施工卡，彻底修复上述两类可靠性隐患。
+
+##### R-2 目标与明确排除（Non-Goals）
+- **目标**：
+  1. 为 `WitnessNonceStore` 增加基于本地目录（`.stagent/security/nonces/`）的轻量原子文件持久化层，实现未消费 Nonce 与已消费记录的双向落盘与冷启动恢复；
+  2. 在 `records-archive.ts` 与 `merger.ts` 中建立 Outbox 待重试队列（`.stagent/recovery/archive-retry/`）与调度扫描自愈器，保证异常崩溃后的幂等补偿与交付收敛；
+  3. 建立持久化资产的生命周期 TTL 与 GC 清理策略，防止目录膨胀且严格杜绝误删有效合法项；
+  4. 完善单元与集成测试覆盖冷启动恢复、重放防御、补偿幂等与 GC 边界，产出专项实施报告。
+- **明确排除（逐字写入）**：
+  - **不改动 Nonce 产生与校验的核心安全语义**：256 位 CSPRNG 熵空间、合同/版本/会话/规范化工作树四元组强绑定逻辑完全保持现状；
+  - **不动受控合并 merge gate 门禁断言逻辑与校验拓扑**；
+  - **不引入外部重型依赖服务**：严禁引入 Redis、外部 SQL 数据库或第三方消息队列，坚持自包含与本地优先；
+  - **不做分布式多 Worker 协同见证**（`DES-P18-01` 维持挂账）；
+  - **不做 Git 提交与审计资产原子两阶段提交改造**（`DES-P18-02` 维持挂账）；
+  - **不宣称 P0 风险解除**。
+
+##### R-3 架构映射与审计对象
+- **Nonce 存储层**：`daemon/pipeline/sandbox-witness-nonce.ts`（`WitnessNonceStore`、`WitnessNonceBinding`、落盘目录初始化与扫描恢复）；
+- **归档补偿与 Outbox**：`daemon/pipeline/records-archive.ts`（`compensateContractRecordsArchive`、Outbox 读写与重试自愈）、`daemon/pipeline/merger.ts`（`compensateMergeRecordsArchive`、辅助归档失败落盘）；
+- **测试矩阵**：`tests/unit/sandbox-witness-nonce.test.ts`、`tests/daemon/p0-16-records-archive-compensation.test.ts`。
+
+##### R-4 预期交付物清单
+1. 生产代码：`daemon/pipeline/sandbox-witness-nonce.ts`、`daemon/pipeline/records-archive.ts`、`daemon/pipeline/merger.ts` 跨进程持久化与自愈重试逻辑；
+2. 测试套件：Nonce 重启恢复、防重放、Outbox 重试与 TTL 清理测试；
+3. `docs/ledger/p1-9-cross-process-persistence-implementation.md`：专项实施报告；
+4. `docs/ledger/README.md` 与 docs 规范枢纽文件按阶段同步。
+
+##### R-5 依赖与排程
+- **硬依赖**：`TASK-P1.8`（COMPLETED）；
+- **排程**：估算 M，优先级 P1-High；已由 #486 施工交付（squash `d31e8075`），完工回写 P-369。
+
+##### R-6 风险与诚实口径
+- **非 P0 风险解除声明**：本卡消除跨进程重启后的状态丢失与悬挂隐患，不改变底座信任模型；
+- **五项事实边界保留**：
+  1. 硬件级 Attestation 缺失；
+  2. Merger PRE_MERGE 阶段不重跑全量测试；
+  3. 容器内无 OS 级二次沙盒隔离；
+  4. 跨进程 Nonce 存储仍为单机本地文件持久化（非分布式 KMS/硬件 TPM）；
+  5. 真实容器运行时 3/10 测试跳过项；
+  严禁因本卡立卡或交付宣称「P0 风险完全解除」。
+
+##### R-7 审批边界声明
+- 本审批**不是代码合并批准**，也**不是 P0 风险解除声明**；
+- **施工型卡，立卡 ≠ 开工**，开工需 Tina 明确点名授权。
