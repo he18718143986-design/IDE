@@ -1,16 +1,24 @@
 /**
- * TASK-P1.4: 沙箱见证 Nonce 与会话级绑定模块。
+ * TASK-P1.4 / TASK-P1.9: 沙箱见证 Nonce 与会话级绑定及跨进程文件持久化模块。
  *
  * 核心安全边界与规范约束（红线）：
  * 1. CSPRNG 随机 Nonce：必须基于 node:crypto (如 randomBytes 或 randomUUID)，禁用 Math.random；
  * 2. 上下文绑定：将 Nonce 强绑定至 contract_id、contract_revision、session_id、规范化 worktree_root；
  * 3. 单次原子消费与防重放：已消费 Nonce 再次使用直接拒绝（fail-closed）；
- * 4. 诚实边界记录（Honest Boundary）：当前 NonceStore 为进程内内存态管理；daemon 重启后的跨进程防重放
- *    属于当前架构挂账项，本卡不宣称覆盖跨进程重启防重放。
+ * 4. 原子文件持久化（REC-P18-01）：支持基于本地目录（默认 .stagent/security/nonces/）的文件原子写入与冷启动恢复；
+ *    已消费标记必须与 Nonce 记录同步持久化，严禁只存未消费项导致重启后放行重放；
+ * 5. TTL/GC 清理策略（REC-P18-03）：实现 Nonce 过期清理策略，严格保证不误删未过期、未消费的合法项；
+ * 6. 诚实边界记录（Honest Boundary）：跨进程持久化可保证 Daemon 重启后防重放与合流恢复；
+ *    但不宣称硬件级 Attestation 或是分布式多节点高可用。
  */
 
 import crypto from "node:crypto";
+import fs from "node:fs";
 import path from "node:path";
+
+export const DEFAULT_NONCE_STORAGE_DIR = ".stagent/security/nonces";
+export const DEFAULT_CONSUMED_NONCE_TTL_MS = 24 * 60 * 60 * 1000; // 24小时
+export const DEFAULT_UNCONSUMED_NONCE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7天
 
 export interface WitnessNonceBinding {
   readonly nonce: string;
@@ -21,6 +29,18 @@ export interface WitnessNonceBinding {
   readonly created_at: string;
   consumed: boolean;
   consumed_at?: string;
+}
+
+export interface WitnessNonceStoreOptions {
+  /**
+   * 落盘目录路径。若显式传 null 则为纯内存模式；
+   * 若不传或为 undefined，则使用环境变量 STAGENT_NONCE_DIR 或默认相对路径 .stagent/security/nonces
+   */
+  storageDir?: string | null | undefined;
+  /**
+   * 是否在初始化时自动从磁盘扫描恢复已持久化的 Nonce（默认 true，若 storageDir 为 null 则不恢复）
+   */
+  autoRecover?: boolean | undefined;
 }
 
 export class WitnessNonceError extends Error {
@@ -35,16 +55,116 @@ export class WitnessNonceError extends Error {
 export function normalizeWorktreePath(p: string): string {
   const resolved = path
     .resolve(p)
-    .replace(/[\\/]+/g, "/")
+    .split(/[\\/]+/)
+    .join("/")
     .replace(/\/$/, "");
   return process.platform === "win32" ? resolved.toLowerCase() : resolved;
 }
 
+/** 原子写入字符串/Buffer：写入同目录临时文件后重命名，防止半写 */
+function writeAtomic(dest: string, content: string | Buffer): void {
+  const dir = path.dirname(dest);
+  fs.mkdirSync(dir, { recursive: true });
+  const tmpPath = path.join(
+    dir,
+    `.tmp-${path.basename(dest)}-${Date.now()}-${crypto.randomBytes(4).toString("hex")}`,
+  );
+  try {
+    fs.writeFileSync(tmpPath, content, "utf8");
+    fs.renameSync(tmpPath, dest);
+  } catch (err) {
+    try {
+      if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
+    } catch {
+      // ignore
+    }
+    throw err;
+  }
+}
+
 export class WitnessNonceStore {
   private readonly nonces = new Map<string, WitnessNonceBinding>();
+  private readonly storageDir: string | null;
+
+  constructor(options?: WitnessNonceStoreOptions) {
+    if (options?.storageDir === null) {
+      this.storageDir = null;
+    } else if (typeof options?.storageDir === "string") {
+      this.storageDir = path.resolve(options.storageDir);
+    } else if (process.env["STAGENT_NONCE_DIR"]) {
+      this.storageDir = path.resolve(process.env["STAGENT_NONCE_DIR"]);
+    } else {
+      this.storageDir = path.resolve(process.cwd(), DEFAULT_NONCE_STORAGE_DIR);
+    }
+
+    const autoRecover = options?.autoRecover ?? this.storageDir !== null;
+    if (autoRecover && this.storageDir) {
+      this.initFromDisk();
+    }
+  }
+
+  public getStorageDir(): string | null {
+    return this.storageDir;
+  }
 
   /**
-   * 生成并登记一个新的可信 CSPRNG 随机 Nonce
+   * 从本地磁盘存储目录扫描恢复未消费 Nonce 与已消费记录
+   */
+  public initFromDisk(dir?: string): number {
+    const targetDir = dir ? path.resolve(dir) : this.storageDir;
+    if (!targetDir || !fs.existsSync(targetDir)) {
+      return 0;
+    }
+
+    let recovered = 0;
+    try {
+      const files = fs.readdirSync(targetDir);
+      for (const file of files) {
+        // 排除临时文件，仅扫描 .json
+        if (file.startsWith(".tmp-") || !file.endsWith(".json")) {
+          continue;
+        }
+
+        const fullPath = path.join(targetDir, file);
+        try {
+          const raw = fs.readFileSync(fullPath, "utf8");
+          const data = JSON.parse(raw);
+          if (
+            data &&
+            typeof data.nonce === "string" &&
+            typeof data.contract_id === "string" &&
+            typeof data.contract_revision === "number" &&
+            typeof data.session_id === "string" &&
+            typeof data.worktree_root === "string" &&
+            typeof data.created_at === "string" &&
+            typeof data.consumed === "boolean"
+          ) {
+            const binding: WitnessNonceBinding = {
+              nonce: data.nonce,
+              contract_id: data.contract_id,
+              contract_revision: data.contract_revision,
+              session_id: data.session_id,
+              worktree_root: data.worktree_root,
+              created_at: data.created_at,
+              consumed: data.consumed,
+              ...(data.consumed_at ? { consumed_at: data.consumed_at } : {}),
+            };
+            this.nonces.set(binding.nonce, binding);
+            recovered++;
+          }
+        } catch {
+          // 容错忽略单个损坏文件，避免阻断整体启动
+        }
+      }
+    } catch {
+      // 容错返回已恢复计数
+    }
+
+    return recovered;
+  }
+
+  /**
+   * 生成并登记一个新的可信 CSPRNG 随机 Nonce，并原子落盘持久化
    */
   public generateNonce(params: {
     contract_id: string;
@@ -94,11 +214,18 @@ export class WitnessNonceStore {
     };
 
     this.nonces.set(nonce, binding);
+
+    // 原子文件持久化（.stagent/security/nonces/[nonce].json）
+    if (this.storageDir) {
+      const filePath = path.join(this.storageDir, `${nonce}.json`);
+      writeAtomic(filePath, JSON.stringify(binding, null, 2));
+    }
+
     return binding;
   }
 
   /**
-   * 核验并原子消费 Nonce（单次使用，重放即拒）
+   * 核验并原子消费 Nonce（单次使用，重放即拒），并同步原子落盘持久化消费标记
    */
   public verifyAndConsume(params: {
     nonce: string | undefined | null;
@@ -165,6 +292,13 @@ export class WitnessNonceStore {
     // 原子标记已消费
     binding.consumed = true;
     binding.consumed_at = new Date().toISOString();
+
+    // 磁盘强一致同步落盘已消费标记，严禁只存未消费项导致重启后放行重放
+    if (this.storageDir) {
+      const filePath = path.join(this.storageDir, `${binding.nonce}.json`);
+      writeAtomic(filePath, JSON.stringify(binding, null, 2));
+    }
+
     return binding;
   }
 
@@ -172,20 +306,134 @@ export class WitnessNonceStore {
     return this.nonces.get(nonce);
   }
 
+  public size(): number {
+    return this.nonces.size;
+  }
+
+  /**
+   * 清空内存与关联磁盘文件
+   */
   public clear(): void {
     this.nonces.clear();
+    if (this.storageDir && fs.existsSync(this.storageDir)) {
+      try {
+        const files = fs.readdirSync(this.storageDir);
+        for (const file of files) {
+          if (file.endsWith(".json") || file.startsWith(".tmp-")) {
+            try {
+              fs.unlinkSync(path.join(this.storageDir, file));
+            } catch {
+              // ignore
+            }
+          }
+        }
+      } catch {
+        // ignore
+      }
+    }
+  }
+
+  /**
+   * TASK-P1.9: TTL/GC 清理策略（REC-P18-03）
+   * 1. 已消费 Nonce：超过 consumedTtlMs（默认 24h）自动清理磁盘文件并移出内存；
+   * 2. 未消费 Nonce：严格保证在未过期前绝不误删！仅在超过 unconsumedTtlMs（默认 7d）时清理；
+   * 3. 磁盘残留临时文件（.tmp-*）：清理超过 1 小时的孤儿临时文件。
+   */
+  public pruneExpiredNonces(options?: {
+    now?: number;
+    consumedTtlMs?: number;
+    unconsumedTtlMs?: number;
+  }): {
+    prunedCount: number;
+    remainingCount: number;
+    prunedNonces: string[];
+  } {
+    const now = options?.now ?? Date.now();
+    const consumedTtlMs =
+      options?.consumedTtlMs ?? DEFAULT_CONSUMED_NONCE_TTL_MS;
+    const unconsumedTtlMs =
+      options?.unconsumedTtlMs ?? DEFAULT_UNCONSUMED_NONCE_TTL_MS;
+
+    const prunedNonces: string[] = [];
+
+    for (const [nonce, binding] of this.nonces.entries()) {
+      let shouldPrune = false;
+      if (binding.consumed) {
+        const consumedTime = binding.consumed_at
+          ? new Date(binding.consumed_at).getTime()
+          : new Date(binding.created_at).getTime();
+        if (now - consumedTime >= consumedTtlMs) {
+          shouldPrune = true;
+        }
+      } else {
+        const createdTime = new Date(binding.created_at).getTime();
+        if (now - createdTime >= unconsumedTtlMs) {
+          shouldPrune = true;
+        }
+      }
+
+      if (shouldPrune) {
+        this.nonces.delete(nonce);
+        prunedNonces.push(nonce);
+        if (this.storageDir) {
+          const filePath = path.join(this.storageDir, `${nonce}.json`);
+          try {
+            if (fs.existsSync(filePath)) {
+              fs.unlinkSync(filePath);
+            }
+          } catch {
+            // ignore
+          }
+        }
+      }
+    }
+
+    // 清理孤儿 .tmp-* 临时文件
+    if (this.storageDir && fs.existsSync(this.storageDir)) {
+      try {
+        const files = fs.readdirSync(this.storageDir);
+        for (const f of files) {
+          if (f.startsWith(".tmp-")) {
+            const fullPath = path.join(this.storageDir, f);
+            try {
+              const stat = fs.statSync(fullPath);
+              if (now - stat.mtimeMs > 3600_000) {
+                fs.unlinkSync(fullPath);
+              }
+            } catch {
+              // ignore
+            }
+          }
+        }
+      } catch {
+        // ignore
+      }
+    }
+
+    return {
+      prunedCount: prunedNonces.length,
+      remainingCount: this.nonces.size,
+      prunedNonces,
+    };
   }
 }
 
 let defaultStore: WitnessNonceStore | null = null;
 
-export function getDefaultWitnessNonceStore(): WitnessNonceStore {
+export function getDefaultWitnessNonceStore(
+  options?: WitnessNonceStoreOptions,
+): WitnessNonceStore {
   if (!defaultStore) {
-    defaultStore = new WitnessNonceStore();
+    defaultStore = new WitnessNonceStore(options);
   }
   return defaultStore;
 }
 
-export function resetDefaultWitnessNonceStore(): void {
-  defaultStore = new WitnessNonceStore();
+export function resetDefaultWitnessNonceStore(
+  options?: WitnessNonceStoreOptions,
+): void {
+  if (defaultStore) {
+    defaultStore.clear();
+  }
+  defaultStore = new WitnessNonceStore(options);
 }

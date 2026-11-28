@@ -11,7 +11,12 @@ import { ContractStore } from "./contract-store";
 import {
   archiveContractRecords,
   compensateContractRecordsArchive,
+  enqueueArchiveRetry,
+  removeArchiveRetryTask,
+  recoverAndCompensatePendingArchives,
   type RecordsArchiveCompensationResult,
+  type ArchiveRetryTask,
+  type ArchiveSelfHealingResult,
 } from "./records-archive";
 import {
   publicDeliveryCopy,
@@ -1318,7 +1323,7 @@ async function mergeInternal(
     lifecycleState: "MERGED",
   });
 
-  // 8. TASK-C.12d/e / TASK-P0.16：MERGED 后轻量 records 归档 + audit-manifest（失败不标 DELIVERED）
+  // 8. TASK-C.12d/e / TASK-P0.16 / TASK-P1.9：MERGED 后轻量 records 归档 + audit-manifest（失败不标 DELIVERED）
   const archive = archiveContractRecords({
     repoRoot,
     contract_id: contract.contract_id,
@@ -1330,6 +1335,25 @@ async function mergeInternal(
     commit_sha: commitSha,
     events: [{ type: "MERGED", commit_sha: commitSha }],
   });
+
+  // TASK-P1.9: 若归档成功则移除可能存在的重试任务；若异常则原子落盘入队 Outbox 队列
+  if (archive.ok) {
+    removeArchiveRetryTask(repoRoot, contract.contract_id);
+  } else {
+    enqueueArchiveRetry(repoRoot, {
+      contract_id: contract.contract_id,
+      commit_sha: commitSha,
+      snapshot: {
+        contract_id: contract.contract_id,
+        commit_sha: commitSha,
+        lifecycle_state: "MERGED",
+      },
+      events: [{ type: "MERGED", commit_sha: commitSha }],
+      failed_at: new Date().toISOString(),
+      last_error: archive.error ?? "Archive failed during executeMergeCommit",
+    });
+  }
+
   const delivery = publicDeliveryCopy({
     lifecycle_state: "MERGED",
     archive_ok: archive.ok,
@@ -1486,6 +1510,10 @@ export function compensateMergeRecordsArchive(
     ],
   });
 
+  if (archiveResult.ok) {
+    removeArchiveRetryTask(input.repoRoot, input.contract_id);
+  }
+
   const delivery = publicDeliveryCopy({
     lifecycle_state: "MERGED",
     archive_ok: archiveResult.ok,
@@ -1505,5 +1533,61 @@ export function compensateMergeRecordsArchive(
         ? { compensated: delivery.compensated }
         : {}),
     },
+  };
+}
+
+// ============================================================================
+// TASK-P1.9: 归档补偿 Outbox 重试扫描与自愈调度器（REC-P18-02）
+// ============================================================================
+
+export interface RecoverAndCompensateMergeArchivesResult {
+  total_scanned: number;
+  succeeded: Array<{
+    contract_id: string;
+    deliveryTerminal: {
+      scheme: typeof H2_TERMINAL_SCHEME;
+      lifecycle_state: "MERGED";
+      label: string;
+      delivery_complete: boolean;
+      compensated?: boolean;
+    };
+  }>;
+  failed: Array<{ contract_id: string; error: string; retry_count: number }>;
+  skipped: string[];
+}
+
+/**
+ * 跨进程扫描 Outbox 重试队列，执行补偿自愈并收敛 deliveryTerminal
+ */
+export function recoverAndCompensateMergeArchives(
+  repoRoot: string,
+  options?: { maxRetries?: number },
+): RecoverAndCompensateMergeArchivesResult {
+  const selfHealing = recoverAndCompensatePendingArchives(repoRoot, options);
+  const succeeded = selfHealing.succeeded.map((contract_id) => {
+    const delivery = publicDeliveryCopy({
+      lifecycle_state: "MERGED",
+      archive_ok: true,
+      compensated: true,
+    });
+    return {
+      contract_id,
+      deliveryTerminal: {
+        scheme: H2_TERMINAL_SCHEME,
+        lifecycle_state: "MERGED" as const,
+        label: delivery.label,
+        delivery_complete: delivery.delivery_complete,
+        ...(delivery.compensated !== undefined
+          ? { compensated: delivery.compensated }
+          : {}),
+      },
+    };
+  });
+
+  return {
+    total_scanned: selfHealing.total_scanned,
+    succeeded,
+    failed: selfHealing.failed,
+    skipped: selfHealing.skipped,
   };
 }
