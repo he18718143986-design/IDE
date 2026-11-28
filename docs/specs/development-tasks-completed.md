@@ -15369,3 +15369,204 @@ governance:
 ##### R-7 审批边界声明
 - 本审批**不是代码合并批准**，也**不是 P0 风险解除声明**；
 - **纯审计型卡，立卡 ≠ 开工**，开工需 Tina 明确点名授权。
+
+
+### 3.4cw 交付状态投影一致性修证（TASK-P1.7 · COMPLETED）
+
+<a id="task-p1.7"></a>
+
+#### 【Task P1.7】Delivery Projection Invariants and Presentation Consistency `[COMPLETED]`
+
+> **完工回写说明（2026-11-29 · P-365）**：授权来源为 Tina 本轮指令「按先例授权合并 #480，执行 TASK-P1.7 完工回写 docs PR」。操作者由我执行。施工 PR [#480](https://github.com/he18718143986-design/IDE/pull/480)（head `ab5ee991d3e267afe3aa45eabbd8ded721a8cca8`）squash **`f1d82733732ad5767fb83ad302000acd7ddfb57c`** 于 2026-11-29 合入 main。纯 docs 完工回写，不改产品代码。基线 main `f1d82733732ad5767fb83ad302000acd7ddfb57c`。顺延为 **P-365**（版本头第 349 条）；**P-285 未占用、不改号**。
+>
+> **归档注记（逐条记录 P17-P1～P17-P5）**：
+> - **P17-P1（严格交付判定与排序辅助函数拆分）**：`src/lib/contract-selection.ts` 将 `isDeliveredLifecycle` 拆分为严格交付判定 `isPublicDeliveredLifecycle`（仅 `MERGED` 视为已交付）与排序辅助函数 `isAuditedOrBeyond`（rank 0，仅供控制台默认选中排序）；`isDeliveredLifecycle` 标记为 `@deprecated` 且内部直接重定向至严格判定，杜绝 `AUDITED` 冒充已交付行为；新增 `resolveDeliveryProjection` / `resolveDeliveryNote` 统一包装消费 `publicDeliveryCopy`；
+> - **P17-P2（UI 呈现层统一消费 publicDeliveryCopy）**：`src/routes/index.tsx` 三处交付态投射（`handlePlaytestWithContract` L2017、自动试玩加载 L2582、TaskGraphPane `deliveryNote` L3706）统一改用 `resolveDeliveryProjection` 与 `resolveDeliveryNote` 解析消费 `publicDeliveryCopy` 权威投影；移除根据 `MERGED` 猜测 `archive_ok: true` 的代码，`AUDITED` 态严禁渲染「本合同已合入」等任何交付横条；
+> - **P17-P3（两处中风险矛盾面处置与核准）**：`src/components/workspace-adapters.ts` 中的 `toExecutionStatus` 补充 JSDoc 严格声明其专属 Worker 编码/测试执行视角（worker-only），AUDITED 映射为 DONE 仅表明工作物就绪，严禁 UI 呈现层冒用为端到端交付终态；收口 UI 硬编码 `state === "MERGED"` 分支；
+> - **P17-P4（负向测试覆盖）**：扩展 `tests/lib/contract-selection.test.ts`（12 用例全绿），新建 `tests/unit/task-graph-delivery-projection.test.ts`（11 用例全绿），严密断言 `AUDITED` 态绝不投射交付文案、`MERGED` 且 `archive_ok: true` 显示已交付归档、`archive_ok: false` 显示降级文案；
+> - **P17-P5（专项修证报告落盘）**：专项修证报告落盘 [`docs/ledger/p1-7-delivery-projection-consistency.md`](../ledger/p1-7-delivery-projection-consistency.md)；
+> - **CI 结论**：必需 CI 检查 13/13 全绿，Windows Unit 存量环境失败（24 项既有环境差异，非必需阻断项，本卡新增测试在 Windows 上 100% 通过）按先例 `UNSTABLE`，Cursor Bugbot neutral；
+> - **诚实口径**：**交付状态投影一致性修证已交付（`AUDITED` 不再冒充交付、UI 统一消费 `publicDeliveryCopy` 权威投影、两处中风险面处置）；`DESIGN-P16-01/02` 维持挂账，五项事实边界保留，P0 风险未宣称解除**。
+
+```yaml task-card
+id: TASK-P1.7
+status: COMPLETED
+contract:
+  intent:
+    title: Delivery Projection Invariants and Presentation Consistency
+    description: >-
+      承接 P1.6 跨层状态一致性盘点评估挂账项（ISSUE-P16-01 与 ISSUE-P16-02），
+      拆分 isDeliveredLifecycle 消除 AUDITED 越权交付判定，
+      统一 UI 呈现层对 publicDeliveryCopy 权威投影的消费，
+      核准两处中风险矛盾面，补充负向测试并产出专项报告。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P17-P1
+      check: auto
+      text: >-
+        contract-selection.ts 拆分与语义纠正：将 isDeliveredLifecycle 拆分为严格交付判定函数（仅 MERGED 视为已交付）
+        与默认选中排序辅助函数，清理所有上层调用点，消除 AUDITED 冒充已交付行为。
+    - id: P17-P2
+      check: auto
+      text: >-
+        UI 呈现层统一消费 publicDeliveryCopy：src/routes/index.tsx 等处交付文案投射点
+        统一消费 publicDeliveryCopy({ lifecycle_state, archive_ok }).delivery_complete，
+        AUDITED 态严禁投射已交付/已合入文案。
+    - id: P17-P3
+      check: auto
+      text: >-
+        两处中风险矛盾面处置与核准：toExecutionStatus 明确 worker-only 语义并保持现状，
+        硬编码 state === "MERGED" 统一绑定 publicDeliveryCopy.delivery_complete。
+    - id: P17-P4
+      check: auto
+      text: >-
+        负向测试覆盖：新增或扩展单元测试，覆盖 AUDITED 态 UI 不显示交付文案、MERGED 且 archive_ok: true 时显示已交付归档、
+        archive_ok: false 时显示降级文案，状态回退不误报。
+    - id: P17-P5
+      check: auto
+      text: >-
+        专项修证报告落盘：产出 docs/ledger/p1-7-delivery-projection-consistency.md，
+        记录修证落点、两处中风险处置结论与测试证据。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - src/lib/contract-selection.ts
+      - src/routes/index.tsx
+      - src/components/workspace-adapters.ts
+      - tests/lib/contract-selection.test.ts
+      - tests/unit/task-graph-delivery-projection.test.ts
+      - docs/ledger/p1-7-delivery-projection-consistency.md
+      - docs/ledger/README.md
+    readonly_paths:
+      - src/lib/contract.schema.ts
+      - src/lib/state/terminal-delivery-closure.ts
+      - daemon/pipeline/merger.ts
+      - daemon/pipeline/contract-store.ts
+      - docs/specs/task-card-standard.md
+  verification:
+    commands:
+      - {
+          alias: test-contract-selection,
+          executable: npm,
+          args: [test, tests/lib/contract-selection.test.ts],
+        }
+      - { alias: typecheck, executable: npm, args: [run, typecheck] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    施工方案设计：
+    1. contract-selection.ts 改造：导出 isPublicDeliveredLifecycle(state) 仅匹配 MERGED；原有 isDeliveredLifecycle 拆分或重构，并为默认选中排序保留 isAuditedOrBeyond 辅助判断；
+    2. index.tsx 交付文案统一：使用 publicDeliveryCopy({ lifecycle_state, archive_ok }) 派生的 delivery_complete 控制 deliveryNote 与真机试玩成品挂载，AUDITED 态呈现为待核销待合流；
+    3. workspace-adapters.ts 明确语义：在 toExecutionStatus 补充 JSDoc 声明仅为 Worker 施工执行视角，严禁 UI 冒用为端到端交付终态判定；
+    4. 单元与集成测试：编写测试断言各种生命周期状态下的文案与行为，确保状态回退时不误报已交付。
+  touches:
+    - {
+        path: src/lib/contract-selection.ts,
+        change: modify,
+        why: "拆分 isDeliveredLifecycle，消除 AUDITED 越权交付判定",
+        symbols: [isPublicDeliveredLifecycle, isAuditedOrBeyond],
+      }
+    - {
+        path: src/routes/index.tsx,
+        change: modify,
+        why: "统一消费 publicDeliveryCopy 权威投影",
+        symbols: [],
+      }
+    - {
+        path: src/components/workspace-adapters.ts,
+        change: modify,
+        why: "JSDoc 明确 toExecutionStatus 仅供 worker 状态映射",
+        symbols: [toExecutionStatus],
+      }
+    - {
+        path: tests/lib/contract-selection.test.ts,
+        change: modify,
+        why: "覆盖拆分后的判定函数与默认选中行为",
+        symbols: [],
+      }
+    - {
+        path: tests/unit/task-graph-delivery-projection.test.ts,
+        change: modify,
+        why: "覆盖 UI 交付状态投影一致性与防伪断言",
+        symbols: [],
+      }
+    - {
+        path: docs/ledger/p1-7-delivery-projection-consistency.md,
+        change: modify,
+        why: "落盘专项修证报告",
+        symbols: [],
+      }
+    - {
+        path: docs/ledger/README.md,
+        change: modify,
+        why: "更新台账开放项与核销记录",
+        symbols: [],
+      }
+  interfaces: []
+  test_plan:
+    - {
+        acceptance_id: P17-P1,
+        test_path: tests/lib/contract-selection.test.ts,
+        level: unit,
+        debt: "已由 #480 交付；contract-selection.ts 拆分严格判定与排序辅助函数",
+      }
+    - {
+        acceptance_id: P17-P2,
+        test_path: tests/unit/task-graph-delivery-projection.test.ts,
+        level: unit,
+        debt: "已由 #480 交付；UI 呈现层统一消费 publicDeliveryCopy 权威投影",
+      }
+    - {
+        acceptance_id: P17-P3,
+        test_path: tests/lib/contract-selection.test.ts,
+        level: unit,
+        debt: "已由 #480 交付；toExecutionStatus 补充 worker-only JSDoc 声明并收口硬编码",
+      }
+    - {
+        acceptance_id: P17-P4,
+        test_path: tests/unit/task-graph-delivery-projection.test.ts,
+        level: unit,
+        debt: "已由 #480 交付；23 项单元与负向测试全绿覆盖交付状态投影一致性",
+      }
+    - {
+        acceptance_id: P17-P5,
+        test_path: tests/unit/docs-check.test.ts,
+        level: unit,
+        debt: "已由 #480 交付；专项修证报告落盘 docs/ledger/p1-7-delivery-projection-consistency.md，门禁仍为 npm run check:docs",
+      }
+governance:
+  spec_refs:
+    - docs/ledger/p1-6-cross-layer-invariants-audit.md
+  depends_on:
+    - { id: TASK-P1.6, kind: hard }
+  code_facts:
+    - {
+        ref: "src/lib/contract-selection.ts::isDeliveredLifecycle",
+        note: "原有将 AUDITED 与 MERGED 混同判定为 delivered 的函数",
+      }
+    - {
+        ref: "src/lib/state/terminal-delivery-closure.ts::publicDeliveryCopy",
+        note: "H.2 方案 B / TASK-P0.16 权威对外交付文案生成函数",
+      }
+    - {
+        ref: "src/routes/index.tsx::deliveryNote",
+        note: "TaskGraphPane 交付提示文案，此前受 isDeliveredLifecycle 误导提前展示「本合同已合入」",
+      }
+  non_goals:
+    - 不改 Lifecycle 权威状态定义
+    - 不动 merge gate 门禁
+    - 不改 publicDeliveryCopy 产生逻辑（只改消费侧）
+    - 不做 DESIGN-P16-01 / DESIGN-P16-02 设计项（维持挂账）
+  fail:
+    - 擅自修改 LifecycleState 枚举
+    - 破坏既有 MERGED 交付文案闭环
+    - AUDITED 状态仍向用户展示「已合入」或「已交付」
+    - 擅自开工写代码
+  estimate: S
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+  delivered: { pr: 480, commit: f1d82733732ad5767fb83ad302000acd7ddfb57c }
+```
