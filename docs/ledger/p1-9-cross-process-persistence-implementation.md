@@ -10,6 +10,8 @@
 > - **诚实口径与审计边界声明（逐字保留）**：
 >   **本报告记录 TASK-P1.9 跨进程持久化修证（Nonce 文件持久化 + 归档补偿 Outbox 队列 + TTL/GC）的代码拓扑、落盘格式、原子性保障与测试验证结果；五项架构事实边界继续保留（硬件级 Attestation 缺失、Merger 不重跑全量测试、容器内无 OS 级二次沙盒、跨进程持久化仅覆盖本地单机单进程文件系统范畴、真实容器运行时 3/10 跳过项已在 Linux 在场但在 Windows/macOS 仍为规格断言）；立卡与施工 ≠ P0 风险解除声明，严禁表述为「P0 风险完全解除」或「具备完整合同级权限强制和独立验收能力」；`DES-P18-01`（分布式见证协同）与 `DES-P18-02`（Git 原生原子事务）维持挂账**。
 
+> **勘误注记（P-370 · 2026-11-29）**：合入后直读 main `d31e8075` 核查，本报告以下表述与代码不符或超出实际交付，原文保留、就地加注：①§2.3「落盘失败回滚内存并抛异常」未实现（`GAP-P19-01`）；②§3.3 自愈扫描与 §4 TTL/GC 仅为库入口、无生产调用方，不会自动执行（`GAP-P19-02`，功能性缺口，优先级高）；③§3.2 MERGED 后入队异常未隔离（`GAP-P19-03`，源码推断）。§6 结论「已全部落地」须按此三条理解。DoD 表中行号区间为施工分支时的描述，以 completed §3.4cy 所列 main 实际行号为准。
+
 ---
 
 ## 1. 任务背景与 DoD 兑现总览
@@ -69,6 +71,7 @@
 - **原子提交规范**：写入同一目标目录下的临时文件（`.tmp-[nonce]-[random].json`），调用 `fs.writeFileSync` 刷盘后，通过 `fs.renameSync` 原子重命名至目标路径，杜绝半写入与崩溃损坏；
 - **消费标记同步持久化（核心安全红线）**：
   在 `verifyAndConsume` 门禁执行消费时，若内存核验通过，不仅将内存态 `binding.consumed = true`，**立即调用原子落盘函数将包含 `consumed: true` 与 `consumed_at` 的完整记录重写刷盘**。若落盘失败，立即回滚内存状态并抛出异常，坚决杜绝「只存未消费项导致重启后放行重放」的安全漏洞。
+  > **勘误（P-370 · 2026-11-29 · 按 main `d31e8075` 直读）**：上句「若落盘失败，立即回滚内存状态并抛出异常」**与代码不符**。`daemon/pipeline/sandbox-witness-nonce.ts:292-300` 实际为先置内存 `binding.consumed = true` 与 `consumed_at`，再调用 `writeAtomic`，无 try/catch、无回滚；全仓库无 `E_NONCE_PERSIST_FAILED`。落盘失败时异常向上抛出，`merger.ts:552-571` 统一转 `E_CANNOT_MERGE` 拒绝合并（源码推断，未实跑），不放行重放，但内存与磁盘状态会分叉。挂账 `GAP-P19-01`。
 - **冷启动扫描恢复**：
   `recoverFromDisk()` 遍历存储目录下所有 `*.json`（跳过 `.tmp-*`），反序列化装载至内存 `Map`；若发现格式损坏文件则安全跳过并记录告警。
 
@@ -111,6 +114,8 @@
 
 - **自愈入口**：`recoverAndCompensatePendingArchives(repoRoot, options)` 扫描 `.stagent/recovery/archive-retry/` 目录下的所有挂起任务，逐一调用强幂等补偿函数；
 - **状态收敛**：`merger.ts` 提供 `recoverAndCompensateMergeArchives` 导出函数，自愈成功时返回官方契约终端状态 `deliveryTerminal`（`delivery_complete: true`，标签为「已交付归档」），驱动外部看板与上层状态机无缝收敛。
+
+> **勘误（P-370）**：上述自愈入口 `recoverAndCompensatePendingArchives` / `recoverAndCompensateMergeArchives` 以及 §4 的 `pruneExpiredNonces` / `pruneArchiveRetryQueue` 在 main `d31e8075` 上**仅导出、无生产调用方**（Daemon 启动与定时任务均未接入），自愈与 GC **不会自动发生**，Daemon 重启后 Outbox 自愈实际不生效（功能性缺口，挂账 `GAP-P19-02`，优先级高）。§3.2 所述 MERGED 后 `enqueueArchiveRetry` 调用无隔离捕获，写 Outbox 本身失败时异常会在 Git 提交已落地后从 `mergeInternal` 抛出（源码推断，未实跑，挂账 `GAP-P19-03`）。
 
 ---
 
