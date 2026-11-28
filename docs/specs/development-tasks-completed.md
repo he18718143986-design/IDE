@@ -15570,3 +15570,165 @@ governance:
     gateway_write_scope: unchanged
   delivered: { pr: 480, commit: f1d82733732ad5767fb83ad302000acd7ddfb57c }
 ```
+
+
+### 3.4cx 跨进程持久化评估：Nonce 与归档补偿队列（TASK-P1.8 · COMPLETED）
+
+<a id="task-p1.8"></a>
+
+#### 【Task P1.8】Cross-Process Persistence Audit & Design: Nonce and Compensation Queue `[COMPLETED]`
+
+> **完工回写说明（2026-11-29 · P-367）**：授权来源为 Tina 本轮指令「授权合并 #483，执行 TASK-P1.8 完工回写 docs PR」。操作者由我执行。施工 PR [#483](https://github.com/he18718143986-design/IDE/pull/483)（head `64d054736ca779e45c0e2a4bd3ebc0c874d33a75`）squash **`c5598fbbcd8df0cfb4eba80b65b3f289b90f58e7`** 于 2026-11-29 合入 main。纯 docs 完工回写，不改产品代码。基线 main `c5598fbbcd8df0cfb4eba80b65b3f289b90f58e7`。顺延为 **P-367**（版本头第 351 条）；**P-285 未占用、不改号**。
+>
+> **归档注记（逐条记录 P18-P1～P18-P5）**：
+> - **P18-P1（Nonce 产生/校验/存储全路径枚举与失效面剖析）**：全量梳理 `daemon/pipeline/orchestrator.ts:1898/2059`（`generateNonce` 绑定）、`daemon/worker/sandbox/container-host.ts:345`（`verifySandboxWitness` 契约校验）、`daemon/pipeline/merger.ts:547`（`checkSandboxWitnessGates` 门禁与 `verifyAndConsume`）及 `daemon/pipeline/sandbox-witness-nonce.ts:43`（`WitnessNonceStore` 内存单例 Map）；深入剖析 Daemon 重启影响面：未消费 Nonce 丢失触发 `E_NONCE_NOT_FOUND`，Merger 抛 `E_CANNOT_MERGE` 拒绝，符合 fail-closed 准则但阻断合法合流；已消费记录丢失在重启后因纯拒绝模式避免了重放，但在未来引入非幂等恢复时存在潜在重放窗口；
+> - **P18-P2（归档补偿现状与丢失面枚举）**：枚举 `daemon/pipeline/records-archive.ts:229`（`compensateContractRecordsArchive`）与 `daemon/pipeline/merger.ts:1464`（`compensateMergeRecordsArchive`）显式入口；识别缺乏后台持久化重试队列（Outbox Pattern）时的悬挂丢失面：合并成功后辅助归档因瞬时 I/O 异常返回降级态，若无外部显式调用或进程崩溃，将永久悬停在降级态，缺乏自愈能力与指数退避机制；
+> - **P18-P3（持久化方案选型对比与威胁模型分析）**：方案对比：对比「本地目录原子文件落盘（`.stagent/security/nonces/` 与 `.stagent/recovery/archive-retry/`）」、「轻量嵌入式数据库（SQLite）」与「HMAC 确定性派生凭证」；确认本地原子文件落盘为最优推荐（零外部依赖、跨平台兼容性高、与既有架构统一）；威胁模型：对 Daemon 重启窗口内的离线伪造（LOW）、重启后旧 Nonce 重放（MEDIUM）、归档补偿意图丢失（MEDIUM）、并发文件锁脏写（LOW）进行严密分级并提出防护策略；
+> - **P18-P4（专项报告落盘与三分类归拢）**：专项评估报告落盘 [`docs/ledger/p1-8-cross-process-persistence-audit.md`](../ledger/p1-8-cross-process-persistence-audit.md)；三分类归拢：建议修证项 3 项（`REC-P18-01` 本地文件 Nonce 持久化、`REC-P18-02` 跨进程归档补偿 Outbox 重试队列、`REC-P18-03` 持久化资产 TTL/GC 清理，登记挂账待另立卡施工）、可接受项 3 项（`ACC-P18-01` 单进程内存 Nonce 安全有效、`ACC-P18-02` 重启后丢失符合 fail-closed 边界、`ACC-P18-03` 单次显式归档补偿强幂等）、待设计项 2 项（`DES-P18-01` 分布式见证协同、`DES-P18-02` Git 原生原子事务）；
+> - **P18-P5（纯审计设计不改产品代码）**：纯文档评估与架构设计，生产代码与只读路径保持零 diff；
+> - **诚实口径**：**跨进程持久化评估已交付（Nonce 与归档补偿全路径枚举、失效面分析、方案选型与威胁模型、三分类归拢）；`REC-P18-01/02/03` 修证项挂账待立卡，五项事实边界保留，P0 风险未宣称解除**。
+
+```yaml task-card
+id: TASK-P1.8
+status: COMPLETED
+contract:
+  intent:
+    title: "Cross-Process Persistence Audit & Design: Nonce and Compensation Queue"
+    description: >-
+      承接 P1.4 遗留残余（内存单例 Nonce、Daemon 重启即失效）与 P0.16 挂账项（跨进程归档补偿持久化重试队列），
+      系统评估 Daemon 重启后 Nonce 状态与辅助归档补偿任务的持久化需求与威胁模型，
+      完成代码路径全量枚举、方案选型对比与三分类归拢，产出专项评估与设计报告。本卡纯审计设计不施工，不改动任何产品代码。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P18-P1
+      check: auto
+      text: >-
+        Nonce 产生/校验/存储全路径枚举：枚举 orchestrator.ts（L1900/L2062 generateNonce）、
+        container-host.ts（L194 nonce 字段/L346 verifySandboxWitness）、merger.ts（L503-569 verifyAndConsume）、
+        sandbox-witness-nonce.ts（L43-195 WitnessNonceStore 内存单例 Map）及测试断言；
+        明确分析 Daemon 重启后未消费 Nonce 丢失（fail-closed 阻断合流）与已消费记录丢失（理论重放窗口）的影响面。
+    - id: P18-P2
+      check: auto
+      text: >-
+        归档补偿现状与丢失面枚举：枚举 records-archive.ts（L229 compensateContractRecordsArchive）
+        与 merger.ts（L1464 compensateMergeRecordsArchive）显式入口；
+        梳理缺乏持久化重试队列（Outbox/Retry Queue）时，合并后辅助归档失败且未显式重试即发生 Daemon 重启的悬挂丢失面。
+    - id: P18-P3
+      check: auto
+      text: >-
+        持久化方案选型对比与威胁模型分析：对比本地原子文件落盘（如 .stagent/security/nonces/ 与 .stagent/recovery/archive-retry/）、
+        SQLite/轻量存储、确定性派生式校验等方案，评估 I/O 开销、并发文件锁与目录清理（TTL/GC）策略；
+        建立 Daemon 重启窗口威胁模型，对重放/伪造/丢失风险明确分级。
+    - id: P18-P4
+      check: auto
+      text: >-
+        专项评估报告落盘与三分类归拢：产出专项评估与设计报告落盘 docs/ledger/p1-8-cross-process-persistence-audit.md，
+        对发现项明确标注「建议修证项 / 可接受项 / 待设计项」三分类与推荐方案；发现缺口如实挂账，施工另行立卡。
+    - id: P18-P5
+      check: auto
+      text: >-
+        纯审计设计不改产品代码：纯文档评估与架构设计，生产代码与只读路径保持零 diff。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - docs/ledger/p1-8-cross-process-persistence-audit.md
+      - docs/ledger/README.md
+    readonly_paths:
+      - daemon/pipeline/sandbox-witness-nonce.ts
+      - daemon/pipeline/merger.ts
+      - daemon/pipeline/records-archive.ts
+      - daemon/pipeline/orchestrator.ts
+      - daemon/worker/sandbox/container-host.ts
+      - docs/specs/development-tasks.md
+  verification:
+    commands:
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    纯审计与架构设计型任务卡设计：
+    1. 静态代码走查与失效面梳理：走查 WitnessNonceStore 内存 Map 与 compensateMergeRecordsArchive 调用拓扑，确认进程生命周期边界；
+    2. 威胁建模与分级：评估 Daemon 异常崩溃、平滑重启等场景下 Nonce 防重放保证与归档一致性；
+    3. 方案选型与渐进落地设计：对比文件落盘、Outbox 队列与派生凭证，权衡实现复杂度与无依赖原则；
+    4. 产出报告与三分类归拢：形成专项报告并登记开放项。
+  touches:
+    - { path: docs/ledger/p1-8-cross-process-persistence-audit.md, change: create, why: "落盘跨进程持久化评估专项报告（Nonce 与归档补偿队列）", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "更新台账开放项与评估结论登记", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P18-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已由 #483 交付；纯审计设计型卡，门禁仍为 npm run check:docs，不新增 vitest 文件" }
+    - { acceptance_id: P18-P2, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已由 #483 交付；纯审计设计型卡，门禁仍为 npm run check:docs" }
+    - { acceptance_id: P18-P3, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已由 #483 交付；纯审计设计型卡，门禁仍为 npm run check:docs" }
+    - { acceptance_id: P18-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已由 #483 交付；报告落盘 docs/ledger/p1-8-cross-process-persistence-audit.md，门禁仍为 npm run check:docs" }
+    - { acceptance_id: P18-P5, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已由 #483 交付；纯审计设计型卡，零产品代码改动" }
+governance:
+  spec_refs:
+    - docs/ledger/p1-line-comprehensive-review.md
+    - docs/ledger/p0-16-records-archive-idempotent-compensation.md
+  depends_on:
+    - { id: TASK-P1.7, kind: hard }
+  code_facts:
+    - { ref: "daemon/pipeline/sandbox-witness-nonce.ts::WitnessNonceStore", note: "内存单例 Map<string, WitnessNonceBinding>，重启后丢失" }
+    - { ref: "daemon/pipeline/orchestrator.ts::generateNonce", note: "派工前生成 CSPRNG Nonce 并与 contract_id/revision/session/worktree 绑定" }
+    - { ref: "daemon/pipeline/merger.ts::verifyAndConsume", note: "受控合并前核验并原子消费 Nonce" }
+    - { ref: "daemon/pipeline/merger.ts::compensateMergeRecordsArchive", note: "TASK-P0.16 显式归档补偿重试入口，缺后台持久化队列" }
+  non_goals:
+    - 本卡只评估不施工，严禁修改任何产品代码
+    - 不实现持久化机制，发现的缺口如实记录挂账，施工另行立卡
+    - 不引入外部重型数据库或消息队列依赖
+    - 不宣称 P0 风险解除
+  fail:
+    - 擅自修改生产代码或测试代码
+    - 未能全面识别 Nonce 产生/校验/存储路径与补偿入口
+    - 将缺口遗漏或未进行明确三分类标注
+  estimate: S
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+  delivered: { pr: 483, commit: c5598fbbcd8df0cfb4eba80b65b3f289b90f58e7 }
+```
+
+#### 【Task P1.8】Cross-Process Persistence Audit & Design: Nonce and Compensation Queue
+
+##### R-1 背景与动机
+在 `TASK-P1.4`（沙箱见证 Nonce 与会话级绑定）交付后，代码中建立了基于 CSPRNG 的 256 位安全 Nonce 与会话绑定的单次消费机制，但其存储层 `WitnessNonceStore` 为纯进程内内存态 `Map`，Daemon 重启后的跨进程防重放属于架构既有挂账项；同时，在 `TASK-P0.16`（归档与交付副本幂等补偿修证）交付后，建立了同步显式的补偿入口 `compensateMergeRecordsArchive`，但进程崩溃或 Daemon 重启后的后台跨进程自动重试持久化队列作为后续可靠性增强项挂账。
+两项挂账同属 Daemon 重启生命周期下的「跨进程状态持久化与系统可靠性」主题。因此本卡将两项合并立卡，开展深入架构审计与持久化方案设计。
+
+##### R-2 目标与明确排除（Non-Goals）
+- **目标**：
+  1. 全量枚举 Nonce 产生、校验、消费与内存存储的代码路径，分析 Daemon 重启后的失效面与安全边界；
+  2. 枚举归档补偿现状，识别缺乏持久化重试队列时，合并后辅助归档失败且未显式重试即发生 Daemon 重启的悬挂丢失面；
+  3. 对比文件落盘、轻量嵌入存储与派生式方案，分析并发文件锁、原子写入与清理策略，建立威胁模型；
+  4. 产出专项评估与设计报告落盘 `docs/ledger/p1-8-cross-process-persistence-audit.md`，给出「建议修证项 / 可接受项 / 待设计项」三分类结论与后续立卡建议。
+- **明确排除（逐字写入）**：
+  - **本卡只评估不施工**：不改任何产品代码、不实现持久化机制；发现的缺口如实记录挂账，施工另立卡；
+  - **严禁修改任何产品代码**：纯审计与设计型任务卡，生产代码与只读路径零 diff；
+  - **不引入重型外部服务**：遵循本地优先与自包含原则，不引入 Redis、外部 SQL 服务或第三方消息队列。
+
+##### R-3 架构映射与审计对象
+- **Nonce 链路**：`daemon/pipeline/sandbox-witness-nonce.ts`（`WitnessNonceStore`）、`daemon/pipeline/orchestrator.ts`（`generateNonce` 与见证绑定）、`daemon/worker/sandbox/container-host.ts`（`verifySandboxWitness`）、`daemon/pipeline/merger.ts`（`verifyAndConsume`）；
+- **归档补偿链路**：`daemon/pipeline/records-archive.ts`（`compensateContractRecordsArchive`）、`daemon/pipeline/merger.ts`（`compensateMergeRecordsArchive`）。
+
+##### R-4 预期交付物清单
+1. `docs/ledger/p1-8-cross-process-persistence-audit.md`：跨进程持久化评估专项报告（含三分类与推荐方案）；
+2. `docs/ledger/README.md`：台账开放项转立卡评估登记；
+3. docs 规范枢纽文件（index、active、changelog、development-tasks.md）按阶段回写。
+
+##### R-5 依赖与排程
+- **硬依赖**：`TASK-P1.7`（COMPLETED）；
+- **排程**：估算 S，优先级 P1-High，立卡后状态为 `NEW_TASK`，待 Tina 明确点名授权。
+
+##### R-6 风险与诚实口径
+- **非 P0 风险解除声明**：本卡仅为跨进程持久化的架构评估与方案设计，不宣称消除底层安全风险；
+- **五项事实边界保留**：
+  1. 硬件级 Attestation 缺失；
+  2. Merger PRE_MERGE 阶段不重跑全量测试；
+  3. 容器内无 OS 级二次沙盒隔离；
+  4. 跨进程 Nonce 存储仍为内存型（本卡进行评估，尚未施工）；
+  5. 真实容器运行时 3/10 测试跳过项；
+  严禁因本卡立卡或交付宣称「P0 风险完全解除」。
+
+##### R-7 审批边界声明
+- 本审批**不是代码合并批准**，也**不是 P0 风险解除声明**；
+- **纯审计设计型卡，立卡 ≠ 开工**，开工需 Tina 明确点名授权；源码路径审计非运行时验证。
