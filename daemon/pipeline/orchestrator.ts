@@ -1336,6 +1336,7 @@ export class ContractOrchestrator {
           verificationCommands: current.verification_spec.commands,
           gitRunner,
           allowTestConfigMutation,
+          useShadowWorktree: true,
           runCommand: async (cmd) => {
             try {
               const res = await runCommand(cmd.executable, {

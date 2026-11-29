@@ -147,58 +147,80 @@ export function ensureMinimalReadyPab(input: {
   if (!loaded.ok) return loaded;
   const eligibility = assessMinimalReadyPabEligibility(loaded.scheme);
   if (!eligibility.ok) return eligibility;
-
-  const existing = readCurrentArchitectureBaselineDocument(input.projectRoot);
-  if (existing) {
-    const view = readCurrentArchitectureBaseline(input.projectRoot);
-    if (view && view.status === "ready") {
-      return { ok: true, pab: view, created: false };
-    }
-    return fail("已经有一份架构基线，不能直接改写。");
-  }
-
-  const baseSha = readRepoHeadSha(input.projectRoot);
-  if (!baseSha) {
-    return fail("读不到仓库当前提交，还不能生成架构基线。");
-  }
-
-  const knowledgeDigest = readKnowledgeDigest(input.projectRoot);
-  const drafted = buildMinimalReadyDocument({
-    scheme: loaded.scheme,
-    baseSha,
-    knowledgeDigest,
-  });
-  const canonical = normalizeArchitectureBaselineRecord(drafted, "generate", {
-    requireDigest: false,
-  });
-  const digest = computeArchitectureBaselineDigest(canonical);
-  const toWrite = {
-    ...canonical,
-    baseline_digest: digest,
-  } as ProjectArchitectureBaseline;
-
-  try {
-    writeCurrentArchitectureBaseline(input.projectRoot, toWrite);
-  } catch (err) {
-    if (err instanceof ArchitectureBaselineStoreError) {
-      if (err.code === "E_PAB_REVISION_EXISTS") {
-        return fail("已经有一份同样修订的架构基线，不能直接改写。");
-      }
-      return fail("架构基线写入失败，还不能继续拆需求。");
-    }
-    throw err;
-  }
-
-  const stored = readCurrentArchitectureBaseline(input.projectRoot);
-  if (!stored || stored.status !== "ready") {
-    return fail("架构基线写入后读不回可用结果，还不能继续拆需求。");
-  }
-  return { ok: true, pab: stored, created: true };
+  return persistGeneratedReadyPab(
+    input.projectRoot,
+    (baseSha, knowledgeDigest) =>
+      buildMinimalReadyDocument({
+        scheme: loaded.scheme,
+        baseSha,
+        knowledgeDigest,
+      }),
+  );
 }
 
 /**
- * decompose 未传入 pab 时的回退：先读 store；仍为空且具备资格则生产落盘再读。
- * 不具备资格或仍无 ready PAB 时返回本卡白话原因。
+ * TASK-P1.14：已密封、标准档、但不满足精简资格的方案，可走完整基线路径。
+ * 不放宽 assessMinimalReadyPabEligibility；不覆盖 large / tiny
+ *（large 仍需独立的「完整架构设计」产品，本卡不交付）。
+ * 已具备精简资格的方案应走 ensureMinimalReadyPab，本路径拒绝以免写成 mode=full。
+ */
+export function assessFullReadyPabEligibility(
+  scheme: SchemeDraftV2,
+): MinimalPabEligibility {
+  if (scheme.frozen !== true) {
+    return fail("方案还没密封，还不能生成架构基线。");
+  }
+  if (scheme.size_hint === "large") {
+    return fail("这个需求规模较大，不能用精简架构基线，需要完整架构设计。");
+  }
+  if (scheme.size_hint === "tiny") {
+    return fail(
+      "当前需求不能按精简档跳过架构基线；登录页这类需求按标准档处理。",
+    );
+  }
+  if (scheme.size_hint !== "standard") {
+    return fail("这个需求的规模档不适合用这条完整基线路径。");
+  }
+  if (scheme.modules.length < 1) {
+    return fail("这个需求还没有模块，不能生成架构基线。");
+  }
+  const minimal = assessMinimalReadyPabEligibility(scheme);
+  if (minimal.ok) {
+    return fail("这个需求可以用精简架构基线，请走精简路径。");
+  }
+  return { ok: true };
+}
+
+/**
+ * 密封后完整基线生产入口：标准档已密封但不满足精简资格时，零模型生成
+ * mode=full、status=ready 的完整 PAB 文档并落盘，再从落盘结果投影 ReadyPabView。
+ * 已有 ready 当前文件时不改写，直接返回其投影。不具备资格或无法读取仓库 HEAD
+ * 时失败关闭、不写盘。资格判定只读台账内容与密封证明，忽略传入的 scheme 参数。
+ * 本路径不是 size_hint=large 的独立完整架构设计产品。
+ */
+export function ensureFullReadyPab(input: {
+  projectRoot: string;
+  scheme?: SchemeDraftV2;
+}): EnsureMinimalReadyPabResult {
+  const loaded = loadSealedLedgerSchemeForMinimalPab(input.projectRoot);
+  if (!loaded.ok) return loaded;
+  const eligibility = assessFullReadyPabEligibility(loaded.scheme);
+  if (!eligibility.ok) return eligibility;
+  return persistGeneratedReadyPab(
+    input.projectRoot,
+    (baseSha, knowledgeDigest) =>
+      buildFullReadyDocument({
+        scheme: loaded.scheme,
+        baseSha,
+        knowledgeDigest,
+      }),
+  );
+}
+
+/**
+ * decompose 未传入 pab 时的回退：先读 store；仍为空则先尝试精简路径，
+ * 不具备精简资格时再走完整基线路径（标准档多模块等）。两条路径都不通或
+ * 仍无 ready PAB 时返回白话原因。精简资格表本身不放宽。
  */
 export function resolvePabForDecompose(input: {
   projectRoot: string;
@@ -212,13 +234,19 @@ export function resolvePabForDecompose(input: {
   if (existing) {
     return { pab: existing };
   }
-  const ensured = ensureMinimalReadyPab({
+  const ensuredMinimal = ensureMinimalReadyPab({
     projectRoot: input.projectRoot,
   });
-  if (!ensured.ok) {
-    return { pab: null, failure: ensured };
+  if (ensuredMinimal.ok) {
+    return { pab: ensuredMinimal.pab };
   }
-  return { pab: ensured.pab };
+  const ensuredFull = ensureFullReadyPab({
+    projectRoot: input.projectRoot,
+  });
+  if (ensuredFull.ok) {
+    return { pab: ensuredFull.pab };
+  }
+  return { pab: null, failure: ensuredFull };
 }
 
 /**
@@ -298,6 +326,175 @@ function mapPabSource(
     return source;
   }
   return "user_confirmed";
+}
+
+function persistGeneratedReadyPab(
+  projectRoot: string,
+  buildDocument: (
+    baseSha: string,
+    knowledgeDigest: string | null,
+  ) => Omit<ProjectArchitectureBaseline, "baseline_digest">,
+): EnsureMinimalReadyPabResult {
+  const existing = readCurrentArchitectureBaselineDocument(projectRoot);
+  if (existing) {
+    const view = readCurrentArchitectureBaseline(projectRoot);
+    if (view && view.status === "ready") {
+      return { ok: true, pab: view, created: false };
+    }
+    return fail("已经有一份架构基线，不能直接改写。");
+  }
+
+  const baseSha = readRepoHeadSha(projectRoot);
+  if (!baseSha) {
+    return fail("读不到仓库当前提交，还不能生成架构基线。");
+  }
+
+  const knowledgeDigest = readKnowledgeDigest(projectRoot);
+  const drafted = buildDocument(baseSha, knowledgeDigest);
+  const canonical = normalizeArchitectureBaselineRecord(drafted, "generate", {
+    requireDigest: false,
+  });
+  const digest = computeArchitectureBaselineDigest(canonical);
+  const toWrite = {
+    ...canonical,
+    baseline_digest: digest,
+  } as ProjectArchitectureBaseline;
+
+  try {
+    writeCurrentArchitectureBaseline(projectRoot, toWrite);
+  } catch (err) {
+    if (err instanceof ArchitectureBaselineStoreError) {
+      if (err.code === "E_PAB_REVISION_EXISTS") {
+        return fail("已经有一份同样修订的架构基线，不能直接改写。");
+      }
+      return fail("架构基线写入失败，还不能继续拆需求。");
+    }
+    throw err;
+  }
+
+  const stored = readCurrentArchitectureBaseline(projectRoot);
+  if (!stored || stored.status !== "ready") {
+    return fail("架构基线写入后读不回可用结果，还不能继续拆需求。");
+  }
+  return { ok: true, pab: stored, created: true };
+}
+
+/**
+ * 按已密封方案的全部模块做确定性展开（mode=full）。
+ * 不发明跨模块接口，也不把本路径当作 large 档完整架构设计产品。
+ * 未标注归属的实体暂归第一个用户可见模块（若无则归第一个模块），并以非阻断假设说明。
+ */
+function buildFullReadyDocument(input: {
+  scheme: SchemeDraftV2;
+  baseSha: string;
+  knowledgeDigest: string | null;
+}): Omit<ProjectArchitectureBaseline, "baseline_digest"> {
+  const scheme = input.scheme;
+  const acceptanceIds = scheme.acceptance.map((item) => item.id);
+  const ownerModule =
+    scheme.modules.find((module) => module.user_visible) ?? scheme.modules[0]!;
+  const ownerComponentId = `comp-${ownerModule.id}`;
+  const ownsData = scheme.entities.map((entity) => entity.name);
+  const components = scheme.modules.map((module) => {
+    const componentId = `comp-${module.id}`;
+    return {
+      component_id: componentId,
+      name: module.name,
+      purpose: module.purpose,
+      path_hints: [] as string[],
+      owns_data: componentId === ownerComponentId ? [...ownsData] : [],
+      depends_on: [] as string[],
+      must_not_depend_on: [] as string[],
+      source: mapPabSource(module.source),
+      evidence_refs: [] as string[],
+    };
+  });
+  const allComponentIds = components.map((component) => component.component_id);
+  const goalsMap = [
+    ...scheme.goals.map((goal) => ({
+      scheme_item_id: goal.id,
+      component_ids: [...allComponentIds],
+      acceptance_ids: [...acceptanceIds],
+    })),
+    ...scheme.modules
+      .filter((module) => module.user_visible)
+      .map((module) => ({
+        scheme_item_id: module.id,
+        component_ids: [`comp-${module.id}`],
+        acceptance_ids: [...acceptanceIds],
+      })),
+  ];
+  const verificationCatalog = scheme.acceptance.map((item) => ({
+    verification_id: `ver-${item.id}`,
+    command_or_method: "manual",
+    covers: [item.id],
+  }));
+  const dataContracts = scheme.entities.map((entity) => ({
+    data_id: `data-${entity.id}`,
+    owner_component_id: ownerComponentId,
+    schema_or_invariant:
+      entity.fields_hint.length > 0
+        ? `${entity.name}: ${entity.fields_hint.join(", ")}`
+        : entity.name,
+    migration_policy:
+      ownerModule.kind === "change_existing"
+        ? "本模块会改到已有数据边界；本基线未做独立完整架构设计，迁移策略待后续补齐。"
+        : "新建实体，归属指定模块，无已有数据迁移。",
+    rollback_policy:
+      ownerModule.kind === "change_existing"
+        ? "本基线未做独立完整架构设计，回滚策略待后续补齐。"
+        : "随归属模块回滚，不保留独立数据迁移。",
+  }));
+  const assumptions: ProjectArchitectureBaseline["assumptions"] = [];
+  if (input.knowledgeDigest === null) {
+    assumptions.push({
+      assumption_id: "asm-no-knowledge-base",
+      statement: "尚无系统知识库；本基线依据已密封方案与仓库当前提交建立。",
+      impact: "后续补齐知识库后，架构基线可能需要修订。",
+      blocking: false,
+    });
+  }
+  assumptions.push({
+    assumption_id: "asm-full-baseline-deterministic-expansion",
+    statement:
+      "本基线按已密封方案的模块边界做确定性展开，使分解可以继续；不是 size_hint=large 的独立完整架构设计产品，也未设计跨模块接口与深层数据归属。",
+    impact: "后续若需要独立的完整架构设计产品，架构基线可能需要修订。",
+    blocking: false,
+  });
+  if (scheme.entities.length > 0) {
+    assumptions.push({
+      assumption_id: "asm-entity-owner-default",
+      statement: `方案实体未标注归属模块，暂归「${ownerModule.name}」（${ownerComponentId}）。`,
+      impact: "若实体实际归属其他模块，数据所有权需要修订。",
+      blocking: false,
+    });
+  }
+
+  return {
+    schema_version: PAB_SCHEMA_VERSION,
+    baseline_id: `pab-${scheme.scheme_id}`,
+    baseline_revision: 1,
+    status: "ready",
+    scheme_ref: {
+      scheme_id: scheme.scheme_id,
+      scheme_revision: scheme.scheme_revision,
+    },
+    repository_ref: {
+      base_sha: input.baseSha,
+      knowledge_digest: input.knowledgeDigest,
+    },
+    mode: "full",
+    goals_map: goalsMap,
+    components,
+    interfaces: [],
+    data_contracts: dataContracts,
+    decisions: [],
+    invariants: [],
+    non_functional: [],
+    assumptions,
+    open_decisions: [],
+    verification_catalog: verificationCatalog,
+  };
 }
 
 function buildMinimalReadyDocument(input: {
