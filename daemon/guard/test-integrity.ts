@@ -909,15 +909,16 @@ export async function executeBaselineRerun(options: {
       }
 
       try {
-        await gitRunner(["worktree", "prune"], worktreePath);
+        if (fs.existsSync(shadowWorktreePath)) {
+          fs.rmSync(shadowWorktreePath, { recursive: true, force: true });
+        }
       } catch (err: unknown) {
         cleanupErrors.push(err instanceof Error ? err.message : String(err));
       }
 
       try {
-        if (fs.existsSync(shadowWorktreePath)) {
-          fs.rmSync(shadowWorktreePath, { recursive: true, force: true });
-        }
+        // TASK-P1.12: 在物理目录清理完成后执行 prune，确保 Git 引用无残留且不留孤儿状态
+        await gitRunner(["worktree", "prune"], worktreePath);
       } catch (err: unknown) {
         cleanupErrors.push(err instanceof Error ? err.message : String(err));
       }

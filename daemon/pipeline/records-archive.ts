@@ -458,7 +458,9 @@ export function assertRecordsReadyForDelivered(
 }
 
 // ============================================================================
-// TASK-P1.9: 归档补偿 Outbox 重试队列与自愈扫描（REC-P18-02 / REC-P18-03）
+// TASK-P1.9 / TASK-P1.12: 归档补偿 Outbox 重试队列与自愈扫描（REC-P18-02 / REC-P18-03）
+// TASK-P1.12 路径隔离：Outbox 严格锚定权威 repoRoot 下 .stagent/recovery/archive-retry/，
+// 任务文件按 contract_id 隔离（[contract_id].json），多任务并发无跨 worktree 串扰。
 // ============================================================================
 
 export const ARCHIVE_RETRY_ROOT = ".stagent/recovery/archive-retry";

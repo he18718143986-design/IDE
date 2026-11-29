@@ -7,6 +7,47 @@ import { WorktreeWatcher } from "../../daemon/watcher/fs-watcher";
 import { EvidenceInvalidationEngine } from "../../daemon/watcher/invalidation-engine";
 import { evidenceBundleSchema } from "../../src/lib/evidence.schema";
 
+interface EvidenceVerificationResult {
+  verdict: {
+    status: string;
+    can_merge: boolean;
+    reason_code?: string;
+  };
+  [key: string]: unknown;
+}
+
+/**
+ * TASK-P1.12: 基于状态轮询的稳定等待断言函数。
+ * 替代脆弱硬编码 setTimeout(150)，支持高负载/慢机器及 macOS armSettle 延迟。
+ */
+async function waitForEvidenceStatus(
+  evidencePath: string,
+  expectedStatus: string,
+  timeoutMs = 3000,
+): Promise<EvidenceVerificationResult> {
+  const start = Date.now();
+  let lastContent: EvidenceVerificationResult | null = null;
+  while (Date.now() - start < timeoutMs) {
+    if (fs.existsSync(evidencePath)) {
+      try {
+        const raw = fs.readFileSync(evidencePath, "utf-8");
+        const parsed = JSON.parse(raw) as EvidenceVerificationResult;
+        lastContent = parsed;
+        if (parsed?.verdict?.status === expectedStatus) {
+          return parsed;
+        }
+      } catch {
+        // 忽略写入中半写 JSON parse 异常
+      }
+    }
+    await new Promise((r) => setTimeout(r, 20));
+  }
+  if (!lastContent) {
+    throw new Error(`Timed out waiting for evidence at ${evidencePath}`);
+  }
+  return lastContent;
+}
+
 function createPassedEvidence(contractId: string, evidenceId: string) {
   return evidenceBundleSchema.parse({
     evidence_id: evidenceId,
@@ -116,10 +157,9 @@ describe("TASK-B.2 跨任务 Worktree 串扰负例与独立生命周期测试", 
       "export const a = 2; // modified\n",
     );
 
-    await new Promise((r) => setTimeout(r, 150));
-
-    // 校验 task-A 变为 STALE，can_merge=false
-    const contentA = JSON.parse(fs.readFileSync(evA, "utf-8"));
+    // TASK-P1.12: 采用确定性状态轮询替代粗暴 setTimeout(150)
+    const contentA = await waitForEvidenceStatus(evA, "STALE");
+    expect(contentA).not.toBeNull();
     expect(contentA.verdict.status).toBe("STALE");
     expect(contentA.verdict.can_merge).toBe(false);
     expect(contentA.verdict.reason_code).toBe("EVIDENCE_STALE");
@@ -184,9 +224,9 @@ describe("TASK-B.2 跨任务 Worktree 串扰负例与独立生命周期测试", 
     // 修改 A，验证 A 的 watcher 依然坚守岗位
     fs.writeFileSync(path.join(wtA, "src", "a.ts"), "export const a = 99;\n");
 
-    await new Promise((r) => setTimeout(r, 150));
-
-    const contentA = JSON.parse(fs.readFileSync(evA, "utf-8"));
+    // TASK-P1.12: 采用确定性状态轮询
+    const contentA = await waitForEvidenceStatus(evA, "STALE");
+    expect(contentA).not.toBeNull();
     expect(contentA.verdict.status).toBe("STALE");
     expect(contentA.verdict.can_merge).toBe(false);
   });
@@ -242,9 +282,9 @@ describe("TASK-B.2 跨任务 Worktree 串扰负例与独立生命周期测试", 
     // 修改 B，验证 B 依然生效
     fs.writeFileSync(path.join(wtB, "src", "b.ts"), "export const b = 88;\n");
 
-    await new Promise((r) => setTimeout(r, 150));
-
-    const contentB = JSON.parse(fs.readFileSync(evB, "utf-8"));
+    // TASK-P1.12: 采用确定性状态轮询
+    const contentB = await waitForEvidenceStatus(evB, "STALE");
+    expect(contentB).not.toBeNull();
     expect(contentB.verdict.status).toBe("STALE");
     expect(contentB.verdict.can_merge).toBe(false);
   });
@@ -319,9 +359,9 @@ describe("TASK-B.2 跨任务 Worktree 串扰负例与独立生命周期测试", 
 
     // 修改文件触发 STALE
     fs.writeFileSync(path.join(wt, "src", "x.ts"), "export const x = 2;\n");
-    await new Promise((r) => setTimeout(r, 150));
-
-    const content2 = JSON.parse(fs.readFileSync(ev2, "utf-8"));
+    // TASK-P1.12: 采用确定性状态轮询
+    const content2 = await waitForEvidenceStatus(ev2, "STALE");
+    expect(content2).not.toBeNull();
     expect(content2.verdict.status).toBe("STALE");
     expect(content2.verdict.can_merge).toBe(false);
   });
