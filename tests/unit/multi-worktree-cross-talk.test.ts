@@ -24,7 +24,7 @@ async function waitForEvidenceStatus(
   evidencePath: string,
   expectedStatus: string,
   timeoutMs = 3000,
-): Promise<EvidenceVerificationResult | null> {
+): Promise<EvidenceVerificationResult> {
   const start = Date.now();
   let lastContent: EvidenceVerificationResult | null = null;
   while (Date.now() - start < timeoutMs) {
@@ -41,6 +41,9 @@ async function waitForEvidenceStatus(
       }
     }
     await new Promise((r) => setTimeout(r, 20));
+  }
+  if (!lastContent) {
+    throw new Error(`Timed out waiting for evidence at ${evidencePath}`);
   }
   return lastContent;
 }
