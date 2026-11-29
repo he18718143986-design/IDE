@@ -16393,3 +16393,195 @@ governance:
     illumination: unchanged
     gateway_write_scope: unchanged
 ```
+
+### 3.4dc P-379 试玩五条新缺口评估（TASK-P1.13 · COMPLETED）
+
+<a id="task-p1.13"></a>
+
+#### 【Task P1.13】Official Playtest Five-Gap Assessment (P-379) `[COMPLETED]`
+
+> **完工回写说明（2026-11-30 · P-382）**：授权来源为 Tina 本轮指令「授权合并 #502，执行 TASK-P1.13 完工回写 docs PR」。操作者由我执行。评估报告 PR [#502](https://github.com/he18718143986-design/IDE/pull/502)（head `12b1636695273f4e3f1bf0fe20ffc2928e2b2fa3`）squash **`e35b7196ce2d9a7b7a8de38e167f01da0f4194d8`** 于 2026-11-30 05:12:03（香港时间）合入 main。纯 docs 完工回写，不改产品代码。基线 main `e35b7196ce2d9a7b7a8de38e167f01da0f4194d8`。顺延为 **P-382**（版本头第 365 条）；**P-285 未占用、不改号**。**P-381 仍预留给 B 线简报落盘，本条不占用。**
+>
+> **归档注记（逐条记录 P113-P1～P113-P5；关停与 B 线 404 折合一条，不重复计）**：
+> - **P113-P1（多模块冻结后走不通）**：可用性真缺陷——精简基线拒多模块是设计如此，但冻结之后没有完整基线、也没有官方解冻；项目 A 冻结成功后再分解、再保底都是 422，官方链停在不能分解。证据分级：源码审计 + 现场复现（留存试玩现场未改、未清理）。
+> - **P113-P2（关停接口 404）**：设计如此。官方关停口是 `POST /api/shutdown`；试玩与 B 线的 404 是误发了不存在的 `/api/daemon/shutdown`，官方调用方路径是对的。与 B 线 shutdown 路径缺口折合为一条。
+> - **P113-P3（批准 409 与规划编号 vs 开工编号）**：确认开工自动批准后再点批准会 409——状态机本身是设计如此，真缺陷在官方确认开工界面无条件再批一次，项目 B 试玩已打到（建议修证）。合同绑定存规划编号、不是开工编号，这是 J.55 已锁定的（设计如此）。
+> - **P113-P4（冻结后界面仍显示未冻结）**：与 P1.7 同类的界面误报；快照已写成冻结，台账 `draft.frozen` 没跟上（建议修证）。
+> - **P113-P5（评估报告与 B 线并入项）**：专项报告已落盘 [`docs/ledger/p1-13-playtest-five-gaps-assessment.md`](../ledger/p1-13-playtest-five-gaps-assessment.md)。B 线三条并入同一份三分类：影子基线开关没接到生产执行路径，是「只导出未接线」类真缺陷（建议修证）；绿场不签发 Nonce，因为只在沙箱强制档才签发，B 线手动调用生产模块的落盘恢复已通过（设计如此）；若需要 Nonce 的 HTTP 验收探口，属待设计。另两条待设计：多模块完整基线或解冻的产品形态；项目 A 后续改方案失败（`E_PATCH_POST_INVARIANT`）的具体原因（冻结闸门因台账仍显示未冻结并未触发，日志没有补丁细节）。
+> - **诚实口径**：**P-379 试玩五条新缺口评估已交付（四条建议修证、三条设计如此、三条待设计）；修证项挂账待立卡，五项事实边界保留，P0 风险未宣称解除**。
+```yaml task-card
+id: TASK-P1.13
+status: COMPLETED
+contract:
+  intent:
+    title: "Official Playtest Five-Gap Assessment (P-379): Classify Availability, Approval, Binding, Freeze Projection, and Shutdown Routes"
+    description: >-
+      依据 P-379 官方真实试玩台账 L110–L116 点名的五条新缺口，做纯评估、不施工。
+      逐条按当前 main 代码路径核实并定性为「真缺陷 / 设计如此 / UI 误报 / 待查证」，每条给出代码路径证据；
+      「多模块冻结后走不通」与「关停接口 404」优先排查，评估阶段可以使用留存试玩现场复现取证（不得污染该现场）；
+      「批准 409」与「规划编号 vs 开工编号」先查是否设计如此再定性；
+      评估报告落盘 docs/ledger/p1-13-playtest-five-gaps-assessment.md，结论按「建议修证项 / 设计如此项 / 待设计项」三分类；
+      源码审计与现场复现证据分级标注。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P113-P1
+      check: auto
+      text: >-
+        优先评估「多模块方案冻结后精简基线走不通且无出路」：核对 assessMinimalReadyPabEligibility
+        在多模块时返回 E_PAB_NOT_READY（白话句「这个需求涉及多个模块，不能用精简架构基线。」）、
+        官方仅有 POST /api/project/architecture-baseline/ensure-minimal 与 POST /api/project/plan/decompose、
+        未见完整 PAB 官方 API、未见官方 unfreeze、冻结后 follow-up 与 E_PATCH_POST_INVARIANT / E_PATCH_FROZEN 的关系；
+        给出代码路径证据并定性（真缺陷 / 设计如此 / UI 误报 / 待查证）。
+        评估阶段可以使用留存试玩现场（/Users/tina/Downloads/stagent-p112-playtest-20261130 与 Daemon 3002/3003）复现取证，
+        不得改动或清理该现场；证据须标注「源码审计」或「现场复现」。
+    - id: P113-P2
+      check: auto
+      text: >-
+        优先评估「正常关停接口 404」：核对路由表仅有 POST /api/shutdown（200 {"status":"shutting_down"}），
+        不存在 POST /api/daemon/shutdown（未命中则统一 404），以及官方 SIGTERM/SIGINT 停进程路径；
+        若仍准确，可附记 GET /api/health 404 与既有 GET /health、GET /api/status（返回 status/pid/port/repoRoot）的关系，
+        但不把健康检查路径升格为五条缺口之一。给出代码路径证据并定性；证据须分级标注。
+    - id: P113-P3
+      check: auto
+      text: >-
+        「自动开工后再点批准 409」与「合同绑定存规划编号而非开工编号」须先查是否设计如此再定性。
+        批准路径：admit 无交集时 AUTO_APPROVED 已调用 approve，合同可进入 EXECUTING；
+        再 POST /api/contracts/:id/approve 时 orchestrator.approve 要求 PENDING_APPROVAL，否则
+        E_INVALID_STATE_TRANSITION 经 sendActionError 映射 409；对照官方 UI handleProjectMapConfirmStart
+        在 createContractWithAdmission 之后仍调用 approveContract。
+        绑定路径：newSchemePlanConfirmationId / newSchemeStartConfirmationId、
+        resolveSchemeSnapshotForConfirmation 回退、schemeBindingFromSnapshot 写入 snapshot.confirmation_id，
+        以及 TASK-J.55 / ADR-0015 / ledger L111「合同绑定写规划编号」是否已锁定该语义。
+        每条给出代码路径证据并定性；不得在查证前直接写成缺陷。
+    - id: P113-P4
+      check: auto
+      text: >-
+        评估「冻结成功后 midpane / ledger 仍 frozen: false」：核对 POST /api/supervisor/scheme/freeze
+        （handleSchemeSnapshot → writeSchemeSnapshot）是否回写 ledger.state.draft.frozen，
+        以及 GET /api/supervisor/scheme-midpane 的 projectSchemeMidpane 是否只投影 draft.frozen === true。
+        对照 P1.7 同类投影问题，给出代码路径证据并定性（真缺陷 / 设计如此 / UI 误报 / 待查证）；证据须分级标注。
+    - id: P113-P5
+      check: auto
+      text: >-
+        评估报告落盘 docs/ledger/p1-13-playtest-five-gaps-assessment.md，五条缺口均完成定性与代码路径证据，
+        结论按「建议修证项 / 设计如此项 / 待设计项」三分类归拢；源码审计与现场复现证据分级标注；
+        本卡只评估不施工，生产代码与只读路径保持零 diff，发现的缺口如实记录，修证另立卡。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - docs/ledger/p1-13-playtest-five-gaps-assessment.md
+      - docs/ledger/README.md
+    readonly_paths:
+      - daemon/supervisor/pab/minimal-ready-pab.ts
+      - daemon/supervisor/decomposer/decompose.ts
+      - daemon/server.ts
+      - daemon/http/contract-routes.ts
+      - daemon/pipeline/orchestrator.ts
+      - daemon/pipeline/scheme-snapshot-store.ts
+      - daemon/supervisor/intent-compiler/scheme-midpane-projection.ts
+      - src/lib/journey/scheme-patch-engine.ts
+      - src/lib/journey/confirm-scheme-atomic.ts
+      - src/routes/index.tsx
+      - docs/ledger/p112-official-playtest-20261130.md
+      - docs/specs/development-tasks.md
+  verification:
+    commands:
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    纯评估型任务卡，不改产品代码：
+    1. 按优先级先走查多模块冻结后精简 PAB / 分解出路，以及关停与健康检查路由；必要时使用留存试玩现场复现，不污染现场。
+    2. 对批准 409 与规划/开工编号，先对照 ADR-0015、TASK-J.55 与状态机/绑定写入点，确认是否设计如此再定性。
+    3. 核验冻结快照写入与 midpane / ledger 投影是否同步，对照 P1.7 投影问题。
+    4. 产出专项评估报告，三分类归拢，证据分级标注；修证另立卡。
+  touches:
+    - { path: docs/ledger/p1-13-playtest-five-gaps-assessment.md, change: modify, why: "评估报告已由 #502 落盘；本回写仅同步台账登记，不再声明新建", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "更新台账开放项与评估结论登记", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P113-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已由 #502 交付；纯评估型卡，门禁仍为 npm run check:docs，不新增 vitest 文件" }
+    - { acceptance_id: P113-P2, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已由 #502 交付；纯评估型卡，门禁仍为 npm run check:docs" }
+    - { acceptance_id: P113-P3, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已由 #502 交付；纯评估型卡，门禁仍为 npm run check:docs" }
+    - { acceptance_id: P113-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已由 #502 交付；纯评估型卡，门禁仍为 npm run check:docs" }
+    - { acceptance_id: P113-P5, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已由 #502 交付；报告落盘 docs/ledger/p1-13-playtest-five-gaps-assessment.md，门禁仍为 npm run check:docs；零产品代码改动" }
+governance:
+  spec_refs:
+    - docs/ledger/p112-official-playtest-20261130.md
+    - docs/specs/development-tasks.md
+  depends_on:
+    - { id: TASK-P1.12, kind: hard }
+  delivered: { pr: 502, commit: e35b7196ce2d9a7b7a8de38e167f01da0f4194d8 }
+  code_facts:
+    - { ref: "daemon/supervisor/pab/minimal-ready-pab.ts::assessMinimalReadyPabEligibility", note: "多模块时返回 E_PAB_NOT_READY，白话句「这个需求涉及多个模块，不能用精简架构基线。」" }
+    - { ref: "daemon/pipeline/orchestrator.ts::approve", note: "仅允许 PENDING_APPROVAL；AUTO_APPROVED 之后再批准抛 E_INVALID_STATE_TRANSITION" }
+    - { ref: "daemon/http/contract-routes.ts::resolveSchemeSnapshotForConfirmation", note: "按 confirmation_id 读不到快照时回退到规划阶段已冻结快照" }
+    - { ref: "daemon/pipeline/scheme-snapshot-store.ts::schemeBindingFromSnapshot", note: "scheme_binding.confirmation_id 写入快照上的 confirmation_id（规划编号）" }
+    - { ref: "daemon/supervisor/intent-compiler/scheme-midpane-projection.ts::projectSchemeMidpane", note: "midpane 的 frozen 投影自 ledger.state.draft.frozen，不读冻结快照" }
+    - { ref: "daemon/server.ts::handleHttpRequest", note: "关停口为 POST /api/shutdown；不存在 /api/daemon/shutdown。健康口为 GET /health 与 GET /api/status，不存在 /api/health" }
+  non_goals:
+    - 本卡只评估不施工——不改任何产品代码
+    - 发现的缺口如实记录，修证另立卡
+    - 不引用、不等待并行线 B（Nonce 恢复 / 影子基线专门场景实证）的结果
+    - 不改动或清理第一份试玩目录与 Daemon 3002/3003
+    - 不宣称产品验收通过，不宣称端到端闭环，不宣称 P0 风险解除
+  fail:
+    - 擅自修改任何产品代码或测试代码
+    - 在查证「是否设计如此」之前把批准 409 或规划编号绑定直接写成缺陷
+    - 将源码审计与现场复现混为一谈、不予分级标注
+    - 污染或清理留存试玩现场
+    - 因本卡立卡或评估宣称 P0 风险已解除或产品验收通过
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+#### 【Task P1.13】Official Playtest Five-Gap Assessment (P-379)
+
+##### R-1 背景与动机
+
+P-379 官方真实试玩（项目 B 合同 `contract_1795982782771_ugxyf` 已走通执行→重启恢复→合入 `MERGED`，九条门禁 exit 0）在台账 L110–L116 记录了五条新缺口，供拍板是否立卡。Tina 点名将五条打包为纯评估卡，先定性再决定是否修证。本轮试玩是新一轮独立证据，不宣称产品验收通过或端到端闭环。
+
+##### R-2 目标与明确排除（Non-Goals）
+
+- **目标**：
+  1. 逐条核实定性——真缺陷 / 设计如此 / UI 误报 / 待查证，每条给出代码路径证据；
+  2. 优先级：「多模块冻结后走不通」与「关停接口 404」疑似影响主流程可用性，优先排查；评估阶段可以使用留存试玩现场复现取证，不得污染现场；
+  3. 「批准 409」「规划编号 vs 开工编号」先查是否设计如此再定性；
+  4. 评估报告落盘 `docs/ledger/p1-13-playtest-five-gaps-assessment.md`，结论三分类（建议修证项 / 设计如此项 / 待设计项）；源码审计与现场复现证据分级标注。
+- **明确排除（逐字写入）**：
+  - **本卡只评估不施工——不改任何产品代码**；
+  - **发现的缺口如实记录，修证另立卡**。
+
+##### R-3 架构映射与审计对象
+
+- **精简 PAB / 分解 / 冻结**：`minimal-ready-pab.ts`（`assessMinimalReadyPabEligibility` / `ensureMinimalReadyPab`）、`decompose.ts`、`POST /api/project/architecture-baseline/ensure-minimal`、`POST /api/project/plan/decompose`、`POST /api/supervisor/scheme/freeze`、`scheme-patch-engine.ts`（`E_PATCH_POST_INVARIANT` / `E_PATCH_FROZEN`）；
+- **批准状态机**：`orchestrator.ts`（`admit` / `approve`）、`POST /api/contracts/:id/approve`、`sendActionError`、`src/routes/index.tsx`（`handleProjectMapConfirmStart`）；
+- **确认编号绑定**：`confirm-scheme-atomic.ts`（`newSchemePlanConfirmationId` / `newSchemeStartConfirmationId`）、`contract-routes.ts`（`resolveSchemeSnapshotForConfirmation`）、`schemeBindingFromSnapshot`；
+- **冻结投影**：`writeSchemeSnapshot`、`projectSchemeMidpane`、`GET /api/supervisor/scheme-midpane`；
+- **关停与健康检查**：`POST /api/shutdown`、缺省 404 出口、`GET /health`、`GET /api/status`。
+
+##### R-4 预期交付物清单
+
+1. `docs/ledger/p1-13-playtest-five-gaps-assessment.md`：五条缺口评估报告（含定性、代码路径证据、三分类与证据分级）；
+2. `docs/ledger/README.md`：台账开放项转立卡评估登记；
+3. docs 规范枢纽文件（index、active、changelog、development-tasks.md）按阶段回写。
+
+##### R-5 依赖与排程
+
+- **硬依赖**：`TASK-P1.12`（COMPLETED）；
+- **排程**：估算 M（立卡引文 S~M），优先级 P1，立卡后状态为 `NEW_TASK`，待 Tina 明确点名授权开工评估。本立卡不等于开始评估。
+
+##### R-6 风险与诚实口径
+
+- **非 P0 风险解除声明**：本卡仅为试玩缺口的评估与定性，不宣称消除底层安全风险，不宣称产品验收通过或端到端闭环；
+- **五项事实边界保留**；`DES-P18-01/02`、P1.11 残余维持挂账；
+- 严禁因本卡立卡或交付宣称「P0 风险完全解除」。
+
+##### R-7 审批边界声明
+
+- 本审批**不是代码合并批准**，也**不是 P0 风险解除声明**；
+- **纯评估型卡，立卡 ≠ 开工**，开工需 Tina 明确点名授权；
+- **源码审计与现场复现证据必须分级标注**。
