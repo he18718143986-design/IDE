@@ -34,9 +34,16 @@ export interface WitnessNonceBinding {
 export interface WitnessNonceStoreOptions {
   /**
    * 落盘目录路径。若显式传 null 则为纯内存模式；
-   * 若不传或为 undefined，则使用环境变量 STAGENT_NONCE_DIR 或默认相对路径 .stagent/security/nonces
+   * 若传 string，则按该绝对或相对路径解析；
+   * 若不传或为 undefined，且 STAGENT_NONCE_DIR 环境变量存在，则使用该环境变量；
+   * 若提供了 repoRoot，则解析为 path.resolve(repoRoot, DEFAULT_NONCE_STORAGE_DIR)；
+   * 兜底回退：path.resolve(process.cwd(), DEFAULT_NONCE_STORAGE_DIR)（带 isDefaultCwdStorage 标记）。
    */
   storageDir?: string | null | undefined;
+  /**
+   * TASK-P1.12：仓库根目录。注入权威 repoRoot 消除隐式 process.cwd() 漂移缺陷。
+   */
+  repoRoot?: string | undefined;
   /**
    * 是否在初始化时自动从磁盘扫描恢复已持久化的 Nonce（默认 true，若 storageDir 为 null 则不恢复）
    */
@@ -85,16 +92,28 @@ function writeAtomic(dest: string, content: string | Buffer): void {
 export class WitnessNonceStore {
   private readonly nonces = new Map<string, WitnessNonceBinding>();
   private readonly storageDir: string | null;
+  /** TASK-P1.12: 标识该 Store 是否使用了隐式 process.cwd() 兜底解析（用于跨工作区单例重绑定与安全诊断） */
+  readonly isDefaultCwdStorage: boolean;
+  /** TASK-P1.12: 绑定的权威仓库根路径（若有） */
+  readonly boundRepoRoot: string | null;
 
   constructor(options?: WitnessNonceStoreOptions) {
+    this.boundRepoRoot = options?.repoRoot ? path.resolve(options.repoRoot) : null;
     if (options?.storageDir === null) {
       this.storageDir = null;
+      this.isDefaultCwdStorage = false;
     } else if (typeof options?.storageDir === "string") {
       this.storageDir = path.resolve(options.storageDir);
+      this.isDefaultCwdStorage = false;
     } else if (process.env["STAGENT_NONCE_DIR"]) {
       this.storageDir = path.resolve(process.env["STAGENT_NONCE_DIR"]);
+      this.isDefaultCwdStorage = false;
+    } else if (options?.repoRoot) {
+      this.storageDir = path.resolve(options.repoRoot, DEFAULT_NONCE_STORAGE_DIR);
+      this.isDefaultCwdStorage = false;
     } else {
       this.storageDir = path.resolve(process.cwd(), DEFAULT_NONCE_STORAGE_DIR);
+      this.isDefaultCwdStorage = true;
     }
 
     const autoRecover = options?.autoRecover ?? this.storageDir !== null;
@@ -424,6 +443,15 @@ export function getDefaultWitnessNonceStore(
   options?: WitnessNonceStoreOptions,
 ): WitnessNonceStore {
   if (!defaultStore) {
+    defaultStore = new WitnessNonceStore(options);
+  } else if (
+    options?.repoRoot &&
+    !options?.storageDir &&
+    !process.env["STAGENT_NONCE_DIR"] &&
+    defaultStore.isDefaultCwdStorage
+  ) {
+    // TASK-P1.12: 若既有 defaultStore 处于默认 process.cwd() 兜底态，且现在传入了明确的 repoRoot，
+    // 自动平滑重绑定至 repoRoot 对应的 .stagent/security/nonces/ 目录并迁移/恢复
     defaultStore = new WitnessNonceStore(options);
   }
   return defaultStore;

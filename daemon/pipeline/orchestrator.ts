@@ -1894,10 +1894,12 @@ export class ContractOrchestrator {
           ...(containerHost === undefined ? {} : { containerHost }),
           ...(activeDesignNote ? { designNote: activeDesignNote } : {}),
         };
-        // TASK-P1.4：SANDBOX_ENFORCED 派工前生成安全 CSPRNG Nonce
+        // TASK-P1.4 / TASK-P1.12：SANDBOX_ENFORCED 派工前生成安全 CSPRNG Nonce（注入权威 repoRoot 杜绝 cwd 漂移）
         let activeNonceBinding: WitnessNonceBinding | undefined;
         if (current.worker_spec.control_mode === "SANDBOX_ENFORCED") {
-          activeNonceBinding = getDefaultWitnessNonceStore().generateNonce({
+          activeNonceBinding = getDefaultWitnessNonceStore({
+            repoRoot: this.repoRoot,
+          }).generateNonce({
             contract_id: contractId,
             contract_revision: current.contract_revision,
             session_id: randomUUID(),
@@ -2056,10 +2058,12 @@ export class ContractOrchestrator {
           ...(containerHost === undefined ? {} : { containerHost }),
           ...(activeDesignNote ? { designNote: activeDesignNote } : {}),
         };
-        // TASK-P1.4：两段式派工前生成安全 CSPRNG Nonce
+        // TASK-P1.4 / TASK-P1.12：两段式派工前生成安全 CSPRNG Nonce（注入权威 repoRoot 杜绝 cwd 漂移）
         let phaseNonceBinding: WitnessNonceBinding | undefined;
         if (current.worker_spec.control_mode === "SANDBOX_ENFORCED") {
-          phaseNonceBinding = getDefaultWitnessNonceStore().generateNonce({
+          phaseNonceBinding = getDefaultWitnessNonceStore({
+            repoRoot: this.repoRoot,
+          }).generateNonce({
             contract_id: contractId,
             contract_revision: current.contract_revision,
             session_id: randomUUID(),

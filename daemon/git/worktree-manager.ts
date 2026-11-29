@@ -228,6 +228,8 @@ export function assertSafeContractId(contractId: string): void {
 /**
  * Get standardized physical path for task worktree.
  * Guarantees that the resulting path is strictly confined within `<repoRoot>/.stagent/worktrees/`.
+ * TASK-P1.12: 各任务 worktree 严格位于 <repoRoot>/.stagent/worktrees/task-{contractId}，
+ * 具有契约维度的严格路径隔离，互不重叠。
  */
 export function getWorktreePath(repoRoot: string, contractId: string): string {
   assertSafeContractId(contractId);

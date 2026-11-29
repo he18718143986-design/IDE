@@ -400,7 +400,7 @@ export interface PersistenceRecoveryReport {
     remainingCount: number;
     prunedNonces: string[];
   } | null;
-  /** 实际被 GC 的 Nonce 目录（默认单例按 STAGENT_NONCE_DIR 或 process.cwd() 解析，不随 repoRoot） */
+  /** 实际被 GC 的 Nonce 目录（TASK-P1.12：优先绑定 Daemon 权威 repoRoot，消除 process.cwd() 漂移） */
   nonceStorageDir: string | null;
   errors: string[];
 }
@@ -707,6 +707,9 @@ export class StagentDaemon {
       containerHost = new DockerContainerHost();
     }
 
+    // TASK-P1.12: 启动时将沙箱见证 Nonce 单例强制绑定至 Daemon 权威 repoRoot，消除 process.cwd() 漂移
+    getDefaultWitnessNonceStore({ repoRoot: this.repoRoot });
+
     this.orchestrator = new ContractOrchestrator({
       repoRoot: this.repoRoot,
       // TASK-W.6：注入默认受控 Worker 注册表（可被 options.workerRegistry 覆盖）
@@ -854,7 +857,7 @@ export class StagentDaemon {
       fail("archive_retry_gc", err);
     }
     try {
-      const nonceStore = getDefaultWitnessNonceStore();
+      const nonceStore = getDefaultWitnessNonceStore({ repoRoot: this.repoRoot });
       report.nonceStorageDir = nonceStore.getStorageDir();
       report.nonceGc = nonceStore.pruneExpiredNonces();
     } catch (err) {
