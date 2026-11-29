@@ -97,6 +97,8 @@ export interface MergeResult {
     skipped?: string[];
     repaired?: string[];
     error?: string;
+    /** TASK-P1.10：归档失败后 Outbox 入队也失败时的留痕（不抛出；交付保持未完成） */
+    retry_enqueue_error?: string;
   };
   /**
    * TASK-H.2 方案 B：对外终态 = MERGED；
@@ -1337,21 +1339,34 @@ async function mergeInternal(
   });
 
   // TASK-P1.9: 若归档成功则移除可能存在的重试任务；若异常则原子落盘入队 Outbox 队列
+  // TASK-P1.10 P110-P2（GAP-P19-03 已实证成立）：此处 Git 提交已落地、合同已 MERGED，
+  // Outbox 读写失败不得再从 mergeInternal 抛出；与 archiveContractRecords「失败返回、不抛出」一致，
+  // 错误留痕于 recordsArchive.retry_enqueue_error，交付投影保持 archive_ok=false。
+  // removeArchiveRetryTask 内部已 try/catch 返回 false，外层捕获仅作防御。
+  let retryEnqueueError: string | undefined;
   if (archive.ok) {
-    removeArchiveRetryTask(repoRoot, contract.contract_id);
+    try {
+      removeArchiveRetryTask(repoRoot, contract.contract_id);
+    } catch {
+      // 归档已成功；残留任务由启动自愈的 manifest 幂等检查清理
+    }
   } else {
-    enqueueArchiveRetry(repoRoot, {
-      contract_id: contract.contract_id,
-      commit_sha: commitSha,
-      snapshot: {
+    try {
+      enqueueArchiveRetry(repoRoot, {
         contract_id: contract.contract_id,
         commit_sha: commitSha,
-        lifecycle_state: "MERGED",
-      },
-      events: [{ type: "MERGED", commit_sha: commitSha }],
-      failed_at: new Date().toISOString(),
-      last_error: archive.error ?? "Archive failed during executeMergeCommit",
-    });
+        snapshot: {
+          contract_id: contract.contract_id,
+          commit_sha: commitSha,
+          lifecycle_state: "MERGED",
+        },
+        events: [{ type: "MERGED", commit_sha: commitSha }],
+        failed_at: new Date().toISOString(),
+        last_error: archive.error ?? "Archive failed during executeMergeCommit",
+      });
+    } catch (err) {
+      retryEnqueueError = err instanceof Error ? err.message : String(err);
+    }
   }
 
   const delivery = publicDeliveryCopy({
@@ -1372,6 +1387,9 @@ async function mergeInternal(
       ...(archive.skipped ? { skipped: archive.skipped } : {}),
       ...(archive.repaired ? { repaired: archive.repaired } : {}),
       ...(archive.error ? { error: archive.error } : {}),
+      ...(retryEnqueueError !== undefined
+        ? { retry_enqueue_error: retryEnqueueError }
+        : {}),
     },
     deliveryTerminal: {
       scheme: H2_TERMINAL_SCHEME,
