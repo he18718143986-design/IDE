@@ -16114,3 +16114,161 @@ governance:
     illumination: unchanged
     gateway_write_scope: unchanged
 ```
+
+
+### 3.4da 执行器独立性修证：影子基线环境 + spawnManaged 环境契约收紧 + MCP 双轨授权矩阵（TASK-P1.11 · COMPLETED）
+
+<a id="task-p1.11"></a>
+
+> **完工回写说明（2026-11-30 · P-376）**：Tina 授权合并 #495 与完工回写（本轮授权）。操作者由我执行。施工 PR [#495](https://github.com/he18718143986-design/IDE/pull/495)（head `01be8d45ee9bb4a78728725000eab1129c885c0e`）squash **`82a5c6473bb56a43f884a9c4f9256884a4ddbbcb`** 于 2026-11-30 合入 main。纯 docs 完工回写，不改产品代码。基线 main `82a5c6473bb56a43f884a9c4f9256884a4ddbbcb`。顺延为 **P-376**（版本头第 360 条）；**P-285 未占用、不改号**。`TASK-P1.11` 由 `[NEW_TASK]` → **`[COMPLETED]`**，卡正文迁入 `development-tasks-completed.md` §3.4da。P111-P1～P111-P5 全量交付：
+> - P111-P1：`daemon/guard/test-integrity.ts` 引入独立影子工作树隔离重跑（`git worktree add --detach` 检出 clean baseline，`finally` 确定性 `git worktree remove --force` + 路径清理，创建/清理异常 fail-closed 返回 `E_TEST_BASELINE_UNAVAILABLE`）；
+> - P111-P2：`daemon/worker/cli-host/process-host.ts` `spawnManaged` 强制 `options.env` 必填、杜绝隐式 `process.env` 展开，联动 `orchestrator.ts`/`server.ts`/`http-server.ts` 及 4 处适配器/运行器调用点统一显式白名单；
+> - P111-P3：MCP 双轨授权收敛（`isMcpAuthorized` Worker/主 Token 权限面核实、`/api/mcp` Header 通道与 401 拒绝、allowlist 边界确认）；
+> - P111-P4：349 行专项测试覆盖影子隔离与异常清理/非法 env 拦截/越权 Token 拒绝；
+> - P111-P5：专项报告落盘 [`docs/ledger/p1-11-executor-independence-hardening.md`](../ledger/p1-11-executor-independence-hardening.md)。
+>
+> **诚实口径**：**执行器独立性修证已交付（影子基线环境隔离重跑与确定性销毁、`spawnManaged` env 白名单契约、MCP 双轨授权收敛）；三条待设计项维持挂账，硬件级 Attestation 缺失、Merger PRE_MERGE 阶段不重跑全量测试、容器内无 OS 级二次沙盒、跨进程 Nonce 存储仍为内存型、真实容器运行时 3/10 测试跳过项等五项事实边界保留，P0 风险未宣称解除**。
+>
+> **立卡说明（2026-11-30 · P-375）**：授权来源为 Tina 明确指令「点名立卡，执行 TASK-P1.11（执行器独立性修证：影子基线环境 + `spawnManaged` env 契约收紧 + MCP 双轨授权矩阵，估算 M，P1）——出立卡 docs PR」。操作者由我执行。基线 main `3dd844fe4f3a38edc32426e9ba78413bc68e85b4`（#493 squash 后）。纯 docs 变更，不改产品代码，**施工型卡，立卡 ≠ 开工**。顺延为 **P-375**（版本头第 359 条）；**P-285 未占用、不改号**。
+>
+> **来源**：承接 `TASK-P374`（#493 / `3dd844fe`）评估报告 [`docs/ledger/executor-independence-host-boundary-assessment.md`](../ledger/executor-independence-host-boundary-assessment.md) §4.A / §5.A 建议修证项 3 条（ledger L140 登记）：
+> 1. **基线验收执行环境影子化与独立化**：保留 Scope C 原建议，基线验收测试不在候选可变工作树原位还原执行，改为影子独立 Worktree / 依赖与最小 env 执行，消除测试代码在候选工作树原位被探查或篡改环境逃逸风险；
+> 2. **固化子进程环境的最小权限契约**：收紧 `spawnManaged()` 允许未传 env 时继承完整 `process.env` 的后备行为，全面盘点调用点，禁止隐式回退，强制显式白名单 env 传递；
+> 3. **MCP 双轨授权矩阵核实与收敛**：`/api/mcp` Worker Token 与主 Session Token 双轨可达面盘点，默认 HTTP allowlist 仅 `stagent_web_ingest` 的现状核实，外部 CLI 写工具接入前明确鉴权主体与权限边界。
+>
+> **工作量与拆合评估**：经代码直读盘点，(a) 影子基线环境重构涉及 `daemon/guard/test-integrity.ts` 的 `executeBaselineRerun` 与 `daemon/pipeline/orchestrator.ts` 调度点，复用既有 `worktree-manager.ts` 纯函数；(b) `spawnManaged()` 调用点全仓仅 4 处生产模块（`process-host.ts`、`local-process.ts`、`app-runner.ts`、`docker-container-host.ts`、`claude-code-adapter.ts`），改动聚焦；(c) MCP 双轨授权矩阵集中在 `daemon/server.ts` 与 `daemon/mcp/http-server.ts`。三者均为执行器与宿主隔离防御纵深，改动面清晰，预估总代码增量在 350~500 行以内，**维持合一张 M 卡实施**，无需拆卡增加流水开销。
+>
+> **卡面原则 / 明确排除（逐字写入）**：
+> 1. **不改 Worker 派工主流程语义**；
+> 2. **不动 merge gate 门禁断言**；
+> 3. **不引入外部依赖服务**；
+> 4. **三条待设计项（真正独立执行器协议 / 容器引擎宿主与二次沙盒信任模型 / 统一凭证模型）维持挂账不动**；
+> 5. **非 P0 风险解除声明；立卡 ≠ 开工**。
+>
+> **审批边界声明（逐字保留）**：**非代码施工授权、非代码合并批准、非 P0 风险解除声明；立卡 ≠ 开工；实际代码施工须等待 Tina 单卡点名授权；硬件级 Attestation 缺失、Merger 不重跑全量测试等五项事实边界保留，不得表述为 P0 风险已解除。**
+
+```yaml task-card
+id: TASK-P1.11
+status: COMPLETED
+contract:
+  intent:
+    title: "Executor Independence Hardening: Shadow Baseline Environment, spawnManaged Env Contract, and MCP Dual-track Authorization Matrix"
+    description: >-
+      依据 P-374 执行器独立性深化评估建议修证项，将基线验收执行迁移至影子独立 Worktree 与受控最小环境，
+      杜绝在候选可变工作树原位还原测试的嗅探逃逸；收紧 spawnManaged 环境变量契约，强制显式白名单 env 传递，
+      禁止隐式继承 process.env；核实 /api/mcp 双轨 Token 授权面与工具白名单边界；产出负向测试与专项实施报告。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P111-P1
+      check: auto
+      text: >-
+        影子基线验收环境：executeBaselineRerun 不再在候选任务 worktreePath 原位执行 restoreBaselineTestFiles，
+        改为通过 git worktree 或只读独立隔离工作树（shadow worktree）检出基准 baseRef 测试资产与受控最小环境变量运行；
+        执行后确定性销毁影子工作树，杜绝候选工作树残留代码对基线测试的嗅探逃逸与环境污染；不可用时 fail-closed 拦截。
+    - id: P111-P2
+      check: auto
+      text: >-
+        spawnManaged 环境契约收紧：重构 daemon/worker/cli-host/process-host.ts 的 ManagedProcessOptions 契约，
+        将 env 设为必填（禁止 opts.env ?? process.env 隐式回退）；全仓盘点现有调用方（local-process.ts、app-runner.ts、
+        docker-container-host.ts、claude-code-adapter.ts 及相关测试），统一注入经过校验的白名单最小环境变量。
+    - id: P111-P3
+      check: auto
+      text: >-
+        MCP 双轨授权矩阵核实与收敛：盘点 daemon/server.ts 中 isMcpAuthorized 的 Worker Token 与主 Session Token 访问权限，
+        确认 /api/mcp 路由与 McpHttpServer 默认 allowlist（仅限 stagent_web_ingest）的权限收敛模型；为后续 CLI 工具写入
+        定义清晰的鉴权隔离策略，防止 Worker 借助 MCP 渠道越权触达非授权控制面。
+    - id: P111-P4
+      check: auto
+      text: >-
+        负向测试覆盖：新增针对影子基线环境隔离性与异常清理（含恢复失败 fail-closed）、spawnManaged 未传/非法 env
+        编译与运行期拦截、/api/mcp 无效 Token 及越权请求拒绝的负向测试用例；全量既有测试零回归。
+    - id: P111-P5
+      check: auto
+      text: >-
+        专项报告落盘 docs/ledger/p1-11-executor-independence-hardening.md：详细记录影子工作树机制、环境契约收紧清单、
+        MCP 授权矩阵核验结论与测试证据；三条待设计项维持挂账，五项事实边界保留，P0 风险未宣称解除。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - daemon/guard/test-integrity.ts
+      - daemon/pipeline/orchestrator.ts
+      - daemon/worker/cli-host/process-host.ts
+      - daemon/release/targets/local-process.ts
+      - daemon/supervisor/preview/app-runner.ts
+      - daemon/worker/cli-host/docker-container-host.ts
+      - daemon/worker/cli-host/claude-code-adapter.ts
+      - daemon/server.ts
+      - daemon/mcp/http-server.ts
+      - tests/daemon/p1-11-executor-independence.test.ts
+      - tests/unit/cli-host-claude-code.test.ts
+      - tests/unit/test-integrity-guard.test.ts
+      - docs/ledger/p1-11-executor-independence-hardening.md
+      - docs/ledger/README.md
+    readonly_paths:
+      - daemon/pipeline/merger.ts
+      - daemon/pipeline/sandbox-witness-nonce.ts
+      - src/lib/contract-selection.ts
+      - src/routes/index.tsx
+      - docs/specs/development-tasks.md
+  verification:
+    commands:
+      - { alias: focused-p111, executable: npx, args: [vitest, run, tests/daemon/p1-11-executor-independence.test.ts, tests/unit/test-integrity-guard.test.ts, tests/unit/cli-host-claude-code.test.ts] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    1. 影子基线环境：在 test-integrity.ts 中引入隔离式 executeBaselineRerun 流程，利用现有 worktree-manager 接口
+    为 baseline rerun 创建临时影子 worktree，挂载 baseRef 的基线测试文件与配置，在隔离子进程中以白名单 env 运行 verificationCommands，
+    运行结束后确保影子目录安全 prune/remove；若创建或运行异常则严格抛出 E_TEST_BASELINE_UNAVAILABLE fail-closed 阻断。
+    2. spawnManaged 契约：将 process-host.ts 中的 env 声明为必选，移除 ?? process.env 回退逻辑；各个适配器显式提供 envFilter 结果。
+    3. MCP 授权矩阵：固化 isMcpAuthorized 的校验语义，确保受限 mcpToken 与 sessionToken 的权限面在文档与代码中严格对齐。
+  touches:
+    - { path: daemon/guard/test-integrity.ts, change: modify, why: "引入影子独立 Worktree 执行基线验收，替代候选工作树原位还原", symbols: [executeBaselineRerun] }
+    - { path: daemon/pipeline/orchestrator.ts, change: modify, why: "调度影子基线验收环境并执行环境与路径清理", symbols: [ContractOrchestrator] }
+    - { path: daemon/worker/cli-host/process-host.ts, change: modify, why: "收紧 spawnManaged 契约，强制显式白名单 env 并移除隐式继承", symbols: [spawnManaged] }
+    - { path: daemon/release/targets/local-process.ts, change: modify, why: "适配 spawnManaged 显式 env 契约", symbols: [LocalProcessAdapter] }
+    - { path: daemon/supervisor/preview/app-runner.ts, change: modify, why: "适配 spawnManaged 显式 env 契约", symbols: [startAppPreview] }
+    - { path: daemon/worker/cli-host/docker-container-host.ts, change: modify, why: "适配 spawnManaged 显式 env 契约", symbols: [DockerContainerHost] }
+    - { path: daemon/worker/cli-host/claude-code-adapter.ts, change: modify, why: "适配 spawnManaged 显式 env 契约", symbols: [ClaudeCodeAdapter] }
+    - { path: daemon/server.ts, change: modify, why: "核实并收敛 isMcpAuthorized 的 Worker Token 与 Session Token 双轨权限边界", symbols: [isMcpAuthorized] }
+    - { path: daemon/mcp/http-server.ts, change: modify, why: "核实 /api/mcp 默认 allowlist 与工具分发控制", symbols: [handleHttpRequest] }
+    - { path: tests/daemon/p1-11-executor-independence.test.ts, change: create, why: "新增影子基线隔离、env 强制校验与 MCP 授权负向测试", symbols: [] }
+    - { path: tests/unit/cli-host-claude-code.test.ts, change: modify, why: "适配与验证 spawnManaged 显式 env 契约", symbols: [] }
+    - { path: tests/unit/test-integrity-guard.test.ts, change: modify, why: "验证影子基线重跑隔离性与异常销毁", symbols: [] }
+    - { path: docs/ledger/p1-11-executor-independence-hardening.md, change: create, why: "落盘执行器独立性修证专项实施报告", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "更新台账开放项与修证状态", symbols: [] }
+  test_plan:
+    - { acceptance_id: P111-P1, test_path: tests/daemon/p1-11-executor-independence.test.ts, level: integration, case: "影子工作树检出基准 baseRef 测试资产并在执行后确定性销毁" }
+    - { acceptance_id: P111-P1, test_path: tests/unit/test-integrity-guard.test.ts, level: unit, case: "executeBaselineRerun fail-closed when cleanup revert fails" }
+    - { acceptance_id: P111-P2, test_path: tests/daemon/p1-11-executor-independence.test.ts, level: integration, case: "spawnManaged 缺失 env 或非对象时直接抛出 E_PROCESS_HOST_ENV_REQUIRED" }
+    - { acceptance_id: P111-P2, test_path: tests/unit/cli-host-claude-code.test.ts, level: unit, case: "P111-U1: spawnManaged 缺省 env 时拒绝执行抛出 E_PROCESS_HOST_ENV_REQUIRED" }
+    - { acceptance_id: P111-P3, test_path: tests/daemon/p1-11-executor-independence.test.ts, level: integration, case: "双轨鉴权隔离：验证 isAuthorized 与 isMcpAuthorized 权限矩阵" }
+    - { acceptance_id: P111-P4, test_path: tests/daemon/p1-11-executor-independence.test.ts, level: integration, case: "影子工作树创建失败时 fail-closed 返回 E_TEST_BASELINE_UNAVAILABLE" }
+    - { acceptance_id: P111-P5, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已由 #495 交付；报告落盘 docs/ledger/p1-11-executor-independence-hardening.md，门禁为 npm run check:docs" }
+governance:
+  spec_refs:
+    - docs/ledger/executor-independence-host-boundary-assessment.md
+  depends_on:
+    - { id: TASK-P1.10, kind: hard }
+  delivered: { pr: 495, commit: 82a5c6473bb56a43f884a9c4f9256884a4ddbbcb }
+  code_facts:
+    - { ref: "daemon/guard/test-integrity.ts::executeBaselineRerun", note: "目前原位调用 restoreBaselineTestFiles，需改造为在独立临时影子工作树中检出 baseRef 执行" }
+    - { ref: "daemon/worker/cli-host/process-host.ts::spawnManaged", note: "目前存在 opts.env ?? process.env 回退，需设为必填显式白名单 env" }
+    - { ref: "daemon/server.ts::isMcpAuthorized", note: "校验 mcpToken 与 sessionToken 双轨，需明确授权矩阵与 allowlist 语义" }
+  non_goals:
+    - 不改 Worker 派工主流程语义
+    - 不动 merge gate 门禁断言
+    - 不引入外部依赖服务
+    - 三条待设计项（真正独立执行器协议、容器信任模型、统一凭证模型）维持挂账不动
+    - 非 P0 风险解除声明，立卡 ≠ 开工
+  fail:
+    - 擅自改动 Worker 派工调度与任务图状态转移
+    - 破坏既有 merge gate 门禁或引入网络穿透漏洞
+    - spawnManaged 仍存在未受控的环境变量隐式继承泄露
+    - 影子工作树未能确定性清理造成临时目录泄漏
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```

@@ -1,7 +1,7 @@
 # 执行器独立性修证专项报告（TASK-P1.11）
 
 > **生成流水**：P-376（2026-11-29 · 执行器独立性修证交付）
-> **任务卡**：[`TASK-P1.11 · 执行器独立性修证`](../specs/development-tasks-active.md#task-p1.11)（估算 M，优先级 P1-High，`NEW_TASK`）
+> **任务卡**：[`TASK-P1.11 · 执行器独立性修证`](../specs/development-tasks-completed.md#task-p1.11)（估算 M，优先级 P1-High，`COMPLETED`）
 > **修证对象**：基线重跑测试环境隔离性、CLI 进程环境透传契约、受管 MCP 服务双轨鉴权与工具白名单
 > **对比与参考基线**：仓库 `main` 分支最新 HEAD（commit `edf26266`，含 TASK-P1.11 立卡 #494）
 > **审计与修证纪律**：**严格限定在卡片指定的 14 条 writable_paths 内施工；readonly 文件保持零 diff；影子工作树确定性销毁 fail-closed；环境变量逐调用点显式声明白名单，禁止隐式回退至 process.env**。
