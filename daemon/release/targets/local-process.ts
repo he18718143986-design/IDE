@@ -119,6 +119,7 @@ export class LocalProcessAdapter implements ReleaseTargetAdapter {
     });
     const secretValues = Object.values(ctx.env).filter((v) => v.length >= 6);
 
+    // TASK-P1.11: spawnManaged 显式注入白名单最小环境，禁止隐式回退
     const proc = spawnManaged({
       command: "npm",
       args: ["run", "start"],

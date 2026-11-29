@@ -7,11 +7,12 @@ import {
 import type { ScopedWorktreeGateway } from "./gateway";
 
 /**
- * TASK-W.8: Daemon MCP HTTP Endpoint and Dispatcher
+ * TASK-W.8 / TASK-P1.11: Daemon MCP HTTP Endpoint and Dispatcher
  *
  * Exposes managed MCP tools over HTTP/SSE for Workers running under --strict-mcp-config.
  * Reuses ScopedWorktreeGateway authority, input validation, and budget/audit enforcement.
  * Default registration strictly limited to `stagent_web_ingest` (L.17a ingest tool).
+ * All unregistered or unverified tools are fail-closed rejected with E_MCP_UNAUTHORIZED_TOOL.
  */
 
 export const E_MCP_UNAUTHORIZED_TOOL = "E_MCP_UNAUTHORIZED_TOOL";

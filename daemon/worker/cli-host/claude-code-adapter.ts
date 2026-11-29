@@ -377,6 +377,7 @@ export class ClaudeCodeAdapter implements ChatAdapter {
         `E_MCP_PREVIEW_ONLY: ${launch.degraded_reason ?? "MCP endpoint missing"}`,
       );
     }
+    // TASK-P1.11: Claude Code CLI 仅注入 launch.env 白名单环境变量
     const proc: ManagedProcess = (this.opts.spawn ?? spawnManaged)({
       command: launch.command,
       args: launch.args,

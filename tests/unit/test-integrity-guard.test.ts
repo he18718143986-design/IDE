@@ -40,12 +40,15 @@ const testCommandRunner = async (cmd: {
   executable: string;
   args: string[];
   timeoutSeconds?: number;
+  cwd?: string;
+  env?: NodeJS.ProcessEnv;
 }) => {
   try {
     const stdout = execFileSync(cmd.executable, cmd.args, {
       encoding: "utf-8",
       timeout: (cmd.timeoutSeconds ?? 30) * 1000,
-      env: { ...process.env },
+      cwd: cmd.cwd,
+      env: cmd.env ?? { ...process.env },
     });
     return { exitCode: 0, stdout, stderr: "", timedOut: false };
   } catch (err: unknown) {
@@ -609,6 +612,7 @@ describe("TASK-P0.4: test-integrity-guard unit tests", () => {
         ],
         gitRunner: testGitRunner,
         runCommand: runCommandWithSabotage,
+        simulateCleanupFailure: true,
       });
 
       expect(res.triggered).toBe(true);

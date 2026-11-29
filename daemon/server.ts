@@ -2220,9 +2220,10 @@ export class StagentDaemon {
   }
 
   /**
-   * TASK-W.8：受管 MCP 端点专用鉴权。
+   * TASK-W.8 / TASK-P1.11: 受管 MCP 端点专用鉴权与权限隔离。
    * 双轨认证（最小权限原则）：
-   * 1. Worker 进程凭受限 mcpToken 通行（无其他 API 访问权）；
+   * 1. Worker 进程凭受限 mcpToken 通行，严格限制在 /api/mcp 路由上调用已声明白名单工具；
+   *    严格禁止 mcpToken 越权访问任何管理控制台 API（如 /api/contracts、/api/supervisor 等）。
    * 2. 控制台 / 调试工具凭主 sessionToken 亦可通行。
    */
   private isMcpAuthorized(req: http.IncomingMessage): boolean {

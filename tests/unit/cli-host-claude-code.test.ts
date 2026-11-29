@@ -826,4 +826,14 @@ describe("TASK-W.5a 专用 CLAUDE_CONFIG_DIR 与实测记录", () => {
     );
     expect(info.control_mode).toBe("GATEWAY_ENFORCED");
   });
+  it("P111-U1: spawnManaged 缺省 env 时拒绝执行抛出 E_PROCESS_HOST_ENV_REQUIRED", () => {
+    expect(() => {
+      // @ts-expect-error 运行期强校验测试
+      spawnManaged({
+        command: "node",
+        args: ["-e", "process.exit(0)"],
+        cwd: tmp,
+      });
+    }).toThrow("[E_PROCESS_HOST_ENV_REQUIRED]");
+  });
 });

@@ -1339,7 +1339,7 @@ export class ContractOrchestrator {
           runCommand: async (cmd) => {
             try {
               const res = await runCommand(cmd.executable, {
-                cwd: worktreePath,
+                cwd: cmd.cwd ?? worktreePath,
                 argv: { executable: cmd.executable, args: cmd.args },
                 timeoutMs: (cmd.timeoutSeconds ?? 30) * 1000,
               });

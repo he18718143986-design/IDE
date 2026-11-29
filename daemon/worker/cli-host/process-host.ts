@@ -13,7 +13,8 @@ export interface ManagedProcessOptions {
   command: string;
   args: string[];
   cwd: string;
-  env?: NodeJS.ProcessEnv;
+  /** TASK-P1.11: 环境变量白名单映射必填，禁止隐式回退至 process.env */
+  env: NodeJS.ProcessEnv;
   signal?: AbortSignal;
   /** SIGINT 后等待毫秒数，默认 700 */
   sigintGraceMs?: number;
@@ -36,9 +37,15 @@ export interface ManagedProcess {
 }
 
 export function spawnManaged(opts: ManagedProcessOptions): ManagedProcess {
+  if (!opts.env || typeof opts.env !== "object") {
+    throw new Error(
+      "[E_PROCESS_HOST_ENV_REQUIRED] spawnManaged requires explicit env object; implicit process.env inheritance is forbidden",
+    );
+  }
+
   const child = spawn(opts.command, opts.args, {
     cwd: opts.cwd,
-    env: opts.env ?? process.env,
+    env: opts.env,
     shell: false,
     detached: process.platform !== "win32",
     stdio: ["ignore", "pipe", "pipe"],
