@@ -1,7 +1,7 @@
 # 跨工作区串扰排查与修证专项报告（TASK-P1.12）
 
 > **生成流水**：P-378（2026-11-30 · 跨工作区串扰排查与修证交付）  
-> **任务卡**：[`TASK-P1.12 · 跨工作区串扰排查与修证`](../specs/development-tasks-active.md#task-p1.12)（估算 M，优先级 P1-High，`NEW_TASK` -> 施工交付）  
+> **任务卡**：[`TASK-P1.12 · 跨工作区串扰排查与修证`](../specs/development-tasks-completed.md#task-p1.12)（估算 M，优先级 P1-High，`NEW_TASK` -> 施工交付）  
 > **修证对象**：多 worktree 并行场景状态隔离、`WitnessNonceStore` process.cwd 漂移缺陷、时序竞争与脆弱等待稳定化、影子 worktree 生命周期加固  
 > **对比与参考基线**：仓库 `main` 分支最新 HEAD（commit `cee9cdc7`，含 TASK-P1.12 立卡 #497）  
 > **审计与修证纪律**：**严格限定在卡面指定的 10 条 writable_paths 内施工；readonly 四文件保持零 diff；未复现项如实标注「源码推断」，严禁把推断写成实证结论；NonceStore 保持向后兼容并支持 repoRoot 强制注入**。  
