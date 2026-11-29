@@ -97,7 +97,8 @@ describe("TASK-P1.12 跨工作区状态隔离与路径并发测试", () => {
     });
 
     it("getDefaultWitnessNonceStore 支持从默认 cwd 态平滑重绑定至 repoRoot", () => {
-      // 初始为默认单例（cwd 态）
+      // 重设为默认无参构造（处于 cwd 兜底态）
+      resetDefaultWitnessNonceStore();
       const initial = getDefaultWitnessNonceStore();
       expect(initial.isDefaultCwdStorage).toBe(true);
 
