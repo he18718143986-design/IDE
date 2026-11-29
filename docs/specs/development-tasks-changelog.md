@@ -1,3 +1,8 @@
+- **P-374（执行器独立性深化评估：Worker 与宿主进程边界 · 2026-11-29）**：Tina 点名评估 Scope C 残余挂账（宿主进程通信与特权最小化，估算 S~M）。操作者由我执行。源码静态评估，仅 docs，不改产品代码、不动卡面、不立施工卡；合入须另经 Tina 授权。基线 main `2e0be73e0727f37ad63419c369b77ac1e79a660d`（#492 squash 后）。
+  - **评估结论**：Managed AI Worker 与 Daemon 同进程，通过合同授权的 Gateway 工具对象面运行；宿主 CLI 由 Daemon spawn 为子进程但默认注册为 `UNCONTROLLED_EXTERNAL`、无受控派工工厂；OpenHands 在条件满足时经 `runInSandbox()` + Docker 容器并携 SandboxWitness，具有 Worktree/网络/能力围栏，但 Docker Engine/宿主仍是信任边界。Scope C 仍有独立验收执行器残余；原“完整环境继承”概括按当前适配器白名单/env 构建校正。
+  - **三分类**：建议修证项——基线影子工作树与依赖/env 独立化、`spawnManaged` 缺省环境契约、MCP Worker/Session 授权矩阵；可接受项——Managed AI 的进程内 Gateway 能力裁剪、容器路径 fail-closed、CLI 不作为受控证据；待设计项——独立进程/OS/VM 执行器及 IPC/RPC 身份协议、Docker Engine/内核信任模型、统一逐任务凭证与工具 allowlist。以上均登记挂账或待设计，**本 PR 不施工、不立卡**。
+  - 报告 `docs/ledger/executor-independence-host-boundary-assessment.md`；ledger 报告索引与开放项更新；版本头第 358 条（可见 `189.`）。P-285 未占用、不改号；版本头计数差异沿 P-373 裁定继续不修。合同 `MERGED`、端到端闭环走通一次口径不变；P0/P1 仍为专项收敛、剩余项挂账，不宣称风险完全解除。
+
 - **P-373（TASK-J.22 状态核对与开工前提评估 · 2026-11-29）**：授权来源为 Tina 本轮指令「点名评估 J.22 拆卡评估」；直读发现前提不符后停工报审，Tina 选择「出 J.22 状态核对 PR」。操作者由我执行。纯 docs 评估落盘，不改产品代码，不动 `TASK-J.22` 及子卡卡面，不立卡。基线 main `001a633299321b7fb1509d34900c5990ec31dc7f`。
   - **结论**：三分类均不适用，不存在可开工对象。J.22 为「中栏方案来源统一为编译器台账（挂账⑬ 方案 B）」母卡，`SPLIT`（P-215），子卡 J.22a（#279 `d5a994d`）/J.22b（#282 `7677ca7`）/J.22c（tip `71fd5b3`）均 COMPLETED（P-229）；「右栏白话分流」对应 `TASK-S.6`（COMPLETED，`6415fbd`）。此前「J.22 未开工」口径更正为「J.22 SPLIT 追溯、子卡 COMPLETED」。
   - **核对**：母卡与子卡 12 个路径在 main 均存在；台账投影与「方案尚未生成」降级标注仍在 `src/routes/index.tsx:470/772/1263`；`rebuildSchemeFromCorpus` 唯一生产调用为编译器离线兜底 `compile-loop.ts:859`；P1.6/P1.7 改动的 `contract-selection.ts`/`workspace-adapters.ts` 属交付投影，不影响 J.22 前提。
