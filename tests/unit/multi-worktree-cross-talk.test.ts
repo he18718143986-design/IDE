@@ -7,6 +7,14 @@ import { WorktreeWatcher } from "../../daemon/watcher/fs-watcher";
 import { EvidenceInvalidationEngine } from "../../daemon/watcher/invalidation-engine";
 import { evidenceBundleSchema } from "../../src/lib/evidence.schema";
 
+interface EvidenceVerificationResult {
+  verdict: {
+    status: string;
+    can_merge: boolean;
+    reason_code?: string;
+  };
+  [key: string]: unknown;
+}
 
 /**
  * TASK-P1.12: 基于状态轮询的稳定等待断言函数。
@@ -15,15 +23,15 @@ import { evidenceBundleSchema } from "../../src/lib/evidence.schema";
 async function waitForEvidenceStatus(
   evidencePath: string,
   expectedStatus: string,
-  timeoutMs: number = 3000,
-): Promise<any> {
+  timeoutMs = 3000,
+): Promise<EvidenceVerificationResult | null> {
   const start = Date.now();
-  let lastContent: any = null;
+  let lastContent: EvidenceVerificationResult | null = null;
   while (Date.now() - start < timeoutMs) {
     if (fs.existsSync(evidencePath)) {
       try {
         const raw = fs.readFileSync(evidencePath, "utf-8");
-        const parsed = JSON.parse(raw);
+        const parsed = JSON.parse(raw) as EvidenceVerificationResult;
         lastContent = parsed;
         if (parsed?.verdict?.status === expectedStatus) {
           return parsed;

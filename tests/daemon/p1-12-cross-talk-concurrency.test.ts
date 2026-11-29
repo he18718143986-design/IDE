@@ -86,10 +86,14 @@ describe("TASK-P1.12 跨工作区状态隔离与路径并发测试", () => {
       const dirB = path.resolve(repoB, DEFAULT_NONCE_STORAGE_DIR);
 
       expect(fs.existsSync(path.join(dirA, `${nonceA.nonce}.json`))).toBe(true);
-      expect(fs.existsSync(path.join(dirA, `${nonceB.nonce}.json`))).toBe(false);
+      expect(fs.existsSync(path.join(dirA, `${nonceB.nonce}.json`))).toBe(
+        false,
+      );
 
       expect(fs.existsSync(path.join(dirB, `${nonceB.nonce}.json`))).toBe(true);
-      expect(fs.existsSync(path.join(dirB, `${nonceA.nonce}.json`))).toBe(false);
+      expect(fs.existsSync(path.join(dirB, `${nonceA.nonce}.json`))).toBe(
+        false,
+      );
     });
 
     it("getDefaultWitnessNonceStore 支持从默认 cwd 态平滑重绑定至 repoRoot", () => {
@@ -144,8 +148,12 @@ describe("TASK-P1.12 跨工作区状态隔离与路径并发测试", () => {
       expect(ids).toContain("contract-2");
 
       // 独立获取与独立移除
-      expect(getArchiveRetryTask(repoA, "contract-1")?.commit_sha).toBe("sha-1");
-      expect(getArchiveRetryTask(repoA, "contract-2")?.commit_sha).toBe("sha-2");
+      expect(getArchiveRetryTask(repoA, "contract-1")?.commit_sha).toBe(
+        "sha-1",
+      );
+      expect(getArchiveRetryTask(repoA, "contract-2")?.commit_sha).toBe(
+        "sha-2",
+      );
 
       removeArchiveRetryTask(repoA, "contract-1");
       expect(getArchiveRetryTask(repoA, "contract-1")).toBeNull();

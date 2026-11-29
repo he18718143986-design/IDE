@@ -98,7 +98,9 @@ export class WitnessNonceStore {
   readonly boundRepoRoot: string | null;
 
   constructor(options?: WitnessNonceStoreOptions) {
-    this.boundRepoRoot = options?.repoRoot ? path.resolve(options.repoRoot) : null;
+    this.boundRepoRoot = options?.repoRoot
+      ? path.resolve(options.repoRoot)
+      : null;
     if (options?.storageDir === null) {
       this.storageDir = null;
       this.isDefaultCwdStorage = false;
@@ -109,7 +111,10 @@ export class WitnessNonceStore {
       this.storageDir = path.resolve(process.env["STAGENT_NONCE_DIR"]);
       this.isDefaultCwdStorage = false;
     } else if (options?.repoRoot) {
-      this.storageDir = path.resolve(options.repoRoot, DEFAULT_NONCE_STORAGE_DIR);
+      this.storageDir = path.resolve(
+        options.repoRoot,
+        DEFAULT_NONCE_STORAGE_DIR,
+      );
       this.isDefaultCwdStorage = false;
     } else {
       this.storageDir = path.resolve(process.cwd(), DEFAULT_NONCE_STORAGE_DIR);

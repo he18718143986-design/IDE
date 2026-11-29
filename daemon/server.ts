@@ -857,7 +857,9 @@ export class StagentDaemon {
       fail("archive_retry_gc", err);
     }
     try {
-      const nonceStore = getDefaultWitnessNonceStore({ repoRoot: this.repoRoot });
+      const nonceStore = getDefaultWitnessNonceStore({
+        repoRoot: this.repoRoot,
+      });
       report.nonceStorageDir = nonceStore.getStorageDir();
       report.nonceGc = nonceStore.pruneExpiredNonces();
     } catch (err) {
