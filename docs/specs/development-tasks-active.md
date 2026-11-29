@@ -2275,3 +2275,234 @@ governance:
 
 > 本卡已 **COMPLETED**（评估报告 [#502](https://github.com/he18718143986-design/IDE/pull/502) squash `e35b7196ce2d9a7b7a8de38e167f01da0f4194d8`；立卡 P-380；完工回写 P-382）。正文迁入 [`development-tasks-completed.md`](./development-tasks-completed.md#task-p1.13) §3.4dc。诚实口径：**P-379 试玩五条新缺口评估已交付（四条建议修证、三条设计如此、三条待设计）；修证项挂账待立卡，五项事实边界保留，P0 风险未宣称解除**。
 
+### 3.4dd P-382 评估修证·后端：多模块冻结出路 + 影子基线开关接线（TASK-P1.14 · 立卡 P-383 · NEW_TASK）
+
+<a id="task-p1.14"></a>
+
+#### 【Task P1.14】Backend Remediation After P-382 Assessment: Multi-Module Freeze Path and Shadow Baseline Wiring `[NEW_TASK]`
+
+> **立卡说明（2026-11-30 · P-383）**：授权来源为 Tina 明确指令「点名立卡，执行 TASK-P1.14（P-382 评估修证·后端：多模块冻结出路 + 影子基线开关接线，估算 M，P1）——出立卡 docs PR」。操作者由我执行。基线 main `63d7b74f16de6ab6bbf0419cd3f4f7332848d457`（P-382 / [#503](https://github.com/he18718143986-design/IDE/pull/503) squash 后）。纯 docs 立卡，不改产品代码，**施工型卡，立卡 ≠ 开工**。顺延为 **P-383**（版本头第 366 条，可见编号 `197.`）；**P-285 未占用、不改号**。**P-381 在本立卡 PR 中顺带落盘 B 线实证简报，不冲淡本卡 DoD**（P-381 简报不是本卡施工交付物）。前端修证卡 TASK-P1.15（冻结界面误报 + 重复批准 409）指令尚未发出，本 PR 不立那张卡，避免并行改共享 docs。
+>
+> **来源**：[`docs/ledger/p1-13-playtest-five-gaps-assessment.md`](../ledger/p1-13-playtest-five-gaps-assessment.md) §3.1 L184（`P113-P1` 多模块冻结后无出路，可用性真缺陷）与 L187（`P113-B-影子` 影子基线开关未接生产执行路径，「只导出未接线」类真缺陷）；对应 §2.1（L43–L69）与 §2.6（源码审计 + B 线实跑）；ledger 开放项 L146 原「四条建议修证挂账待立卡」中的两条后端项转为本卡。
+>
+> **前置直读核验（立卡前已对当前 main `63d7b74f` 直读，卡面 DoD 与 `writable_paths` 按实际代码结构写）**：
+> 1. **多模块冻结出路**：`assessMinimalReadyPabEligibility`（`daemon/supervisor/pab/minimal-ready-pab.ts` L49–L91）在 `scheme.modules.length !== 1` 时返回 `E_PAB_NOT_READY`，白话句「这个需求涉及多个模块，不能用精简架构基线。」（L71–L73）。这是资格表的明确设计，本卡**不得放宽**。官方生成可用 `ReadyPabView` 的入口只有 `POST /api/project/architecture-baseline/ensure-minimal`（`daemon/server.ts`）；`POST /api/project/plan/decompose` 经 `resolvePabForDecompose`（同文件 L203–L222）→ `ensureMinimalReadyPab`（L142–L149）走同一张资格表。`buildMinimalReadyDocument`（L303–L390）只按单模块拼文档。PAB 落盘与 `ReadyPabView` 投影已存在于 `daemon/project/architecture-baseline-store.ts`。既有 `GET/POST /api/baseline` 是参考基线扫描 / 认可，不是分解器要的 `ReadyPabView`。路由表与 `daemon/`、`src/` 的 TypeScript 生产代码中**未见** `unfreeze`。项目 A 现场：freeze 201 后 decompose / ensure-minimal 均 422。评估已写明：台账 `draft.frozen` 仍为 false **不是** 精简基线 422 的原因（原因是模块数）；`E_PATCH_FROZEN` 读 `state.draft.frozen`，官方冻结后该字段未跟上——这是前端投影问题，属尚未发出的 TASK-P1.15，本卡不修。
+> 2. **影子开关接线**：`executeBaselineRerun`（`daemon/guard/test-integrity.ts` L691–L711、L746 起）把 `useShadowWorktree` 当作可选参数；只有显式为真时才在 `.stagent/tmp/shadow-baselines/` 下建临时影子工作树，创建失败时 `E_TEST_BASELINE_UNAVAILABLE` fail-closed，并确定性销毁。编排器生产调用（`daemon/pipeline/orchestrator.ts` L1332–L1338）在改动已有测试、需要重跑时调用该函数，**没有传入** `useShadowWorktree: true`，默认走原位。P1.11 测试会显式传开关，故单测绿不能证明官方路径已接线。B 线实跑与源码一致。
+>
+> **选型推荐（施工必须按此执行；若施工中推翻选型，须停工报审）**：推荐 **冻结后提供完整基线路径**，不在本卡做官方解冻通道。
+>
+> **推荐理由**：
+> 1. 现场死锁的直接表现是 freeze 201 之后 decompose / ensure-minimal 都是 422，原因是模块数打在精简资格表上。官方链要继续，分解器需要一份可用的 `ReadyPabView`。现有 store 已能落盘和投影；精简路径已有「零模型生成 → 落盘 → 投影」的模式。缺的是：已密封、但不满足精简资格的方案（尤其是项目 A 这种标准档多模块），如何走官方路径得到可用于分解的基线。
+> 2. 官方解冻解开的是「回到改方案」。项目 A 当时台账 `draft.frozen` 仍为 false，冻结闸门 `E_PATCH_FROZEN` 并未触发，用户已经尝试改方案，失败码是 `E_PATCH_POST_INVARIANT`（待设计，原因未钉死）。即便当时已有官方解冻，也解决不了那次 422，也代替不了改方案失败的待查项。真多模块需求在解冻后再冻结，只要模块数仍大于 1，仍会打在同一张资格表上。
+> 3. 本卡明确排除「不改冻结状态机语义」。完整基线路径不新增解冻转移。官方解冻是新的状态转移，更靠近这条红线，并与尚未发出的 P1.15（`draft.frozen` 投影）缠在一起。
+> 4. 本卡边界（控制在估算 M）：实现「已冻结、不满足精简资格（尤其标准档多模块）时，仍能官方得到可用于分解的 `ReadyPabView`，使 `POST /api/project/plan/decompose` 走得通」。**不是**一次性交付资格表对 `size_hint === "large"` 所写的「完整架构设计」产品。不得放宽 `assessMinimalReadyPabEligibility`。
+>
+> **若施工中推翻选型**：例如发现必须先做官方解冻、或必须改冻结状态机语义、或必须先做大规模「完整架构设计」产品才能继续——须停工报 Tina 审，不得自行改走另一方案。
+>
+> **卡面原则 / 明确排除（逐字写入）**：
+> 1. **不改冻结状态机语义**；
+> 2. **不动 merge gate 门禁断言**；
+> 3. **不引入外部依赖**；
+> 4. **前端两条修证（冻结界面误报 / 重复批准 409）不在本卡**；
+> 5. **待设计项维持挂账**（见下方诚实说明：本卡按推荐方案只部分兑现「完整基线形态」，并非把该待设计项整条销账）。
+>
+> **审批边界声明（逐字保留）**：**非代码施工授权、非代码合并批准、非 P0 风险解除声明；立卡 ≠ 开工**；后续施工须由 Tina 明确点名授权。硬件级 Attestation 缺失、Merger 不重跑全量测试等五项事实边界保留，不得表述为 P0 风险已解除。不宣称产品验收通过或端到端闭环。本立卡 PR 与后续施工均不得改动或清理第一份试玩目录与 Daemon 3001/3002/3003。
+
+```yaml task-card
+id: TASK-P1.14
+status: NEW_TASK
+contract:
+  intent:
+    title: "Backend Remediation After P-382 Assessment: Multi-Module Freeze Path and Shadow Baseline Wiring"
+    description: >-
+      依据 P1.13 评估报告 §3.1 L184 / L187 两条后端建议修证项施工，不改前端。
+      多模块冻结出路按卡面推荐方案执行：冻结后提供完整基线路径（不是官方解冻通道），
+      使已冻结、不满足精简资格（尤其标准档多模块）的方案能官方得到可用于分解的 ReadyPabView，
+      从而 POST /api/project/plan/decompose 可继续；不得放宽精简资格表，不得改冻结状态机语义。
+      影子开关接线：编排器生产调用 executeBaselineRerun 时显式传入 useShadowWorktree: true，
+      官方调用形态走影子 worktree 而非原位执行。
+      负向测试覆盖冻结后多模块可继续分解，以及接线后官方形态建影子并确定性销毁。
+      专项报告落盘 docs/ledger/p1-14-backend-freeze-path-and-shadow-wiring.md。
+      若施工中推翻选型须停工报审。立卡 ≠ 开工。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P114-P1
+      check: auto
+      text: >-
+        多模块冻结出路按推荐方案「冻结后提供完整基线路径」落地：已冻结且不满足精简资格
+        （尤其 size_hint === "standard" 且 modules.length > 1，如项目 A）的方案，
+        能经官方路径得到 status=ready 的 ReadyPabView 并落盘，使 POST /api/project/plan/decompose
+        不再因 E_PAB_NOT_READY 停在不能分解。不得放宽 assessMinimalReadyPabEligibility
+        （多模块仍不得走精简基线）。不得改冻结状态机语义，不得新增官方解冻通道
+        （除非先停工报审并获准推翻选型）。不是一次性交付 size_hint=large 的「完整架构设计」产品。
+    - id: P114-P2
+      check: auto
+      text: >-
+        影子开关接线：daemon/pipeline/orchestrator.ts 生产调用 executeBaselineRerun
+        （约 L1332–L1338，改动已有测试需要重跑时）显式传入 useShadowWorktree: true。
+        接线后，官方调用形态（不另开测试专用开关、等价于编排器生产调用）走
+        .stagent/tmp/shadow-baselines/ 影子 worktree，不在候选工作树原位重跑。
+        创建失败仍 fail-closed 返回 E_TEST_BASELINE_UNAVAILABLE；成功路径确定性销毁、无残留。
+        不把「只改函数默认值、生产调用仍不传开关」当成未验证的唯一做法；本卡推荐显式传参接线。
+    - id: P114-P3
+      check: auto
+      text: >-
+        负向测试覆盖：（a）已冻结的标准档多模块方案可经新的完整基线路径得到 ReadyPab
+        并完成分解，不再 422 E_PAB_NOT_READY；精简资格表对多模块仍拒绝精简基线；
+        （b）官方调用形态（编排器同款、显式或等价传入 useShadowWorktree: true）创建影子工作树，
+        结束后确定性销毁无残留；影子创建失败返回 E_TEST_BASELINE_UNAVAILABLE 且无残留。
+        因本卡不选官方解冻，不把解冻幂等当作本卡替代验收；若施工推翻选型须先停工报审。
+    - id: P114-P4
+      check: auto
+      text: >-
+        专项报告落盘 docs/ledger/p1-14-backend-freeze-path-and-shadow-wiring.md：
+        记录完整基线路径的落点与调用关系、影子接线前后对照、负向测试结果，以及仍挂账项。
+        不改冻结状态机语义、不动 merge gate 门禁断言、不引入外部依赖；
+        前端两条修证不在本卡；待设计项按卡面诚实说明维持挂账。
+        五项事实边界保留，P0 风险未宣称解除；不宣称产品验收通过或端到端闭环。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - daemon/supervisor/pab/minimal-ready-pab.ts
+      - daemon/project/architecture-baseline-store.ts
+      - daemon/server.ts
+      - daemon/pipeline/orchestrator.ts
+      - daemon/guard/test-integrity.ts
+      - tests/daemon/plan-decompose-pab-fallback.test.ts
+      - tests/daemon/p1-11-executor-independence.test.ts
+      - tests/daemon/p1-14-multi-module-pab-and-shadow-wiring.test.ts
+      - docs/ledger/p1-14-backend-freeze-path-and-shadow-wiring.md
+      - docs/ledger/README.md
+    readonly_paths:
+      - src/routes/index.tsx
+      - src/lib/journey/scheme-draft.ts
+      - src/lib/journey/scheme-patch-engine.ts
+      - daemon/supervisor/intent-compiler/scheme-midpane-projection.ts
+      - daemon/pipeline/scheme-snapshot-store.ts
+      - daemon/pipeline/merger.ts
+      - docs/ledger/p1-13-playtest-five-gaps-assessment.md
+      - docs/specs/development-tasks.md
+  verification:
+    commands:
+      - { alias: focused-p114, executable: npx, args: [vitest, run, tests/daemon/plan-decompose-pab-fallback.test.ts, tests/daemon/p1-11-executor-independence.test.ts, tests/daemon/p1-14-multi-module-pab-and-shadow-wiring.test.ts] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    按卡面推荐方案施工，不擅自改走官方解冻：
+    1. 在不放宽 assessMinimalReadyPabEligibility 的前提下，为已密封但不满足精简资格
+    （尤其标准档多模块）的方案增加官方完整基线生成 / 落盘 / 投影路径，并让 resolvePabForDecompose
+    或对等官方入口在无现成 ReadyPab 时走该路径，使 decompose 可继续。
+    2. 在编排器生产调用 executeBaselineRerun 处显式传入 useShadowWorktree: true，
+    保持 fail-closed 与确定性销毁。
+    3. 补负向测试与专项报告。若施工中必须推翻选型，停工报审。
+  touches:
+    - { path: daemon/supervisor/pab/minimal-ready-pab.ts, change: modify, why: "在不放宽精简资格表的前提下，增加已密封多模块等非精简资格方案的完整基线生成，并接入 decompose 回退", symbols: [ensureMinimalReadyPab, resolvePabForDecompose, buildMinimalReadyDocument] }
+    - { path: daemon/project/architecture-baseline-store.ts, change: modify, why: "如完整基线落盘 / ReadyPabView 投影需要扩展现有 store，仅在必要范围内修改", symbols: [writeCurrentArchitectureBaseline, projectReadyPabView] }
+    - { path: daemon/server.ts, change: modify, why: "为完整基线提供或接入官方 HTTP 入口，使 decompose / 保底不再只能走 ensure-minimal", symbols: [handleHttpRequest] }
+    - { path: daemon/pipeline/orchestrator.ts, change: modify, why: "生产调用 executeBaselineRerun 显式传入 useShadowWorktree: true", symbols: [executeBaselineRerun] }
+    - { path: daemon/guard/test-integrity.ts, change: modify, why: "仅在接线需要时核验影子创建 / fail-closed / 确定性销毁；不把改默认值当作未报审的唯一做法", symbols: [executeBaselineRerun] }
+    - { path: tests/daemon/plan-decompose-pab-fallback.test.ts, change: modify, why: "覆盖冻结后多模块不再因精简资格 422 而无法分解", symbols: [] }
+    - { path: tests/daemon/p1-11-executor-independence.test.ts, change: modify, why: "如需对照官方形态接线，可在既有影子测试旁补官方调用形态断言", symbols: [] }
+    - { path: tests/daemon/p1-14-multi-module-pab-and-shadow-wiring.test.ts, change: create, why: "本卡负向测试：完整基线路径与官方形态影子创建 / 销毁 / fail-closed", symbols: [] }
+    - { path: docs/ledger/p1-14-backend-freeze-path-and-shadow-wiring.md, change: create, why: "落盘本卡专项修证报告", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "更新台账开放项与修证状态", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P114-P1, test_path: tests/daemon/p1-14-multi-module-pab-and-shadow-wiring.test.ts, level: integration, debt: "立卡未开工；施工阶段覆盖已冻结标准档多模块可得到 ReadyPab 并分解，且精简资格表仍拒多模块" }
+    - { acceptance_id: P114-P2, test_path: tests/daemon/p1-14-multi-module-pab-and-shadow-wiring.test.ts, level: integration, debt: "立卡未开工；施工阶段覆盖编排器生产调用形态走影子而非原位" }
+    - { acceptance_id: P114-P3, test_path: tests/daemon/p1-14-multi-module-pab-and-shadow-wiring.test.ts, level: integration, debt: "立卡未开工；施工阶段覆盖影子确定性销毁与 E_TEST_BASELINE_UNAVAILABLE fail-closed 无残留" }
+    - { acceptance_id: P114-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "立卡未开工；施工阶段核验专项报告落盘 docs/ledger/p1-14-backend-freeze-path-and-shadow-wiring.md" }
+governance:
+  spec_refs:
+    - docs/ledger/p1-13-playtest-five-gaps-assessment.md
+    - docs/ledger/README.md
+  depends_on:
+    - { id: TASK-P1.13, kind: hard }
+  code_facts:
+    - { ref: "daemon/supervisor/pab/minimal-ready-pab.ts::assessMinimalReadyPabEligibility", note: "L71–L73 多模块返回 E_PAB_NOT_READY，白话句「这个需求涉及多个模块，不能用精简架构基线。」本卡不得放宽该资格表。" }
+    - { ref: "daemon/supervisor/pab/minimal-ready-pab.ts::resolvePabForDecompose", note: "无现成 PAB 时回退 ensureMinimalReadyPab，即同一张精简资格表；这是冻结后多模块 422 的官方链卡点。" }
+    - { ref: "daemon/supervisor/pab/minimal-ready-pab.ts::buildMinimalReadyDocument", note: "只按 scheme.modules[0] 拼单模块文档，不能直接作为多模块完整基线生成器。" }
+    - { ref: "daemon/guard/test-integrity.ts::executeBaselineRerun", note: "useShadowWorktree 为可选参数，仅显式为真时创建 .stagent/tmp/shadow-baselines/ 影子工作树。" }
+    - { ref: "daemon/pipeline/orchestrator.ts::executeBaselineRerun", note: "生产调用（约 L1332–L1338）未传入 useShadowWorktree: true，官方形态走原位。" }
+  non_goals:
+    - 不改冻结状态机语义
+    - 不动 merge gate 门禁断言
+    - 不引入外部依赖
+    - 前端两条修证（冻结界面误报 / 重复批准 409）不在本卡
+    - 待设计项维持挂账（Nonce HTTP 探口；官方解冻 / 再冻结形态；size_hint=large 等完整架构设计产品；项目 A E_PATCH_POST_INVARIANT 原因）
+    - 不放宽 assessMinimalReadyPabEligibility
+    - 不宣称产品验收通过，不宣称端到端闭环，不宣称 P0 风险解除
+    - 立卡 ≠ 开工
+  fail:
+    - 放宽精简资格表，使多模块走 ensure-minimal / assessMinimalReadyPabEligibility 的精简路径
+    - 未报审即改做官方解冻或改冻结状态机语义
+    - 改动前端冻结投影或确认开工重复批准路径（属尚未发出的 TASK-P1.15）
+    - 破坏 merge gate 门禁断言或引入外部依赖
+    - 因本卡立卡或施工宣称 P0 风险已解除或产品验收通过
+    - 改动或清理第一份试玩目录与 Daemon 3001/3002/3003
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+#### 【Task P1.14】Backend Remediation After P-382 Assessment: Multi-Module Freeze Path and Shadow Baseline Wiring
+
+##### R-1 背景与动机
+
+TASK-P1.13 评估已交付并关闭（评估报告 [#502](https://github.com/he18718143986-design/IDE/pull/502) squash `e35b7196ce2d9a7b7a8de38e167f01da0f4194d8`，完工回写 P-382 / [#503](https://github.com/he18718143986-design/IDE/pull/503) squash `63d7b74f16de6ab6bbf0419cd3f4f7332848d457`）。四条建议修证中，两条偏后端：多模块冻结后无出路，以及影子基线开关未接生产执行路径。Tina 点名将这两条合为 `TASK-P1.14`，与前端两条串行：本卡先立；TASK-P1.15 等本卡施工与完工回写合入后再点名，避免并行改共享 docs。
+
+##### R-2 目标与明确排除（Non-Goals）
+
+- **目标**：
+  1. 按推荐方案提供冻结后完整基线路径，使官方链在多模块（或不满足精简资格的标准档）冻结后可继续分解；
+  2. 把 `executeBaselineRerun` 的影子开关接到编排器生产调用；
+  3. 负向测试覆盖「冻结后多模块可继续」与「官方形态建影子且确定性销毁」；
+  4. 专项报告落盘 `docs/ledger/p1-14-backend-freeze-path-and-shadow-wiring.md`。
+- **明确排除（逐字写入）**：
+  - **不改冻结状态机语义**；
+  - **不动 merge gate 门禁断言**；
+  - **不引入外部依赖**；
+  - **前端两条修证（冻结界面误报 / 重复批准 409）不在本卡**；
+  - **待设计项维持挂账**。
+
+##### R-2a 待设计项的诚实说明（本卡将部分兑现、但仍挂账的部分）
+
+本卡按推荐方案施工并完成后，只兑现 P113-P1-完整基线形态里「冻结后提供可用于分解的完整基线，使官方链可继续」这一段。下列仍挂账、不因立卡或完成本卡而销账：
+
+- 官方解冻 / 再冻结的产品形态（本卡明确不选这条路）；
+- `size_hint=large` / `tiny` / `change_existing` 等是否需要独立的「完整架构设计」产品（资格表已用白话把 large 挡在精简路径之外，那是比本卡更大的产品形态）；
+- Nonce 的 HTTP 验收探口；
+- 项目 A 后续改方案 `E_PATCH_POST_INVARIANT` 的具体原因。
+
+##### R-3 架构映射与修证对象
+
+- **完整基线路径**：`minimal-ready-pab.ts`（`assessMinimalReadyPabEligibility` 保持不放宽；`ensureMinimalReadyPab` / `resolvePabForDecompose` / `buildMinimalReadyDocument` 为现有精简路径）、`architecture-baseline-store.ts`（已有落盘与 `ReadyPabView` 投影）、`POST /api/project/architecture-baseline/ensure-minimal`、`POST /api/project/plan/decompose`、`daemon/server.ts`；
+- **影子接线**：`executeBaselineRerun`（`daemon/guard/test-integrity.ts`）、编排器生产调用（`daemon/pipeline/orchestrator.ts` 约 L1332–L1338）。
+
+##### R-4 预期交付物清单
+
+1. 冻结后完整基线的官方路径（代码 + 使 decompose 可继续）；
+2. 编排器生产调用显式打开影子开关；
+3. `tests/daemon/p1-14-multi-module-pab-and-shadow-wiring.test.ts`（及必要时对既有 PAB / P1.11 测试的补充）；
+4. `docs/ledger/p1-14-backend-freeze-path-and-shadow-wiring.md` 专项报告，以及 `docs/ledger/README.md` 登记行；
+5. docs 规范枢纽文件（index、active、changelog、development-tasks.md）按阶段回写。
+
+##### R-5 依赖与排程
+
+- **硬依赖**：`TASK-P1.13`（COMPLETED）；
+- **排程**：估算 M，优先级 P1，立卡后状态为 `NEW_TASK`，待 Tina 明确点名授权开工。本立卡不等于开始施工。TASK-P1.15 不在本卡并行开工。
+
+##### R-6 风险与诚实口径
+
+- **非 P0 风险解除声明**：本卡只修评估给出的两条后端可用性 / 接线缺口，不宣称消除底层安全风险，不宣称产品验收通过或端到端闭环；
+- **五项事实边界保留**；`DES-P18-01/02`、`DESIGN-P16-01/02`、P1.11 除本卡将接线的影子开关之外的残余维持挂账；
+- 严禁因本卡立卡或交付宣称「P0 风险完全解除」。
+
+##### R-7 审批边界声明
+
+- 本审批**不是代码合并批准**，也**不是 P0 风险解除声明**；
+- **立卡 ≠ 开工**，开工需 Tina 明确点名授权；
+- 施工必须按卡面推荐的完整基线路径执行；若推翻选型须停工报审。
