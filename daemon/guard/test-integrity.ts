@@ -190,7 +190,39 @@ export type BaselineCommandRunner = (cmd: {
   executable: string;
   args: string[];
   timeoutSeconds?: number;
+  cwd?: string;
+  env?: NodeJS.ProcessEnv;
 }) => Promise<NarrowCommandResult>;
+
+/**
+ * TASK-P1.11: 影子基准重跑最小环境变量白名单
+ */
+export function getMinimalBaselineEnv(): NodeJS.ProcessEnv {
+  const allowlist = [
+    "PATH",
+    "HOME",
+    "NODE_ENV",
+    "LANG",
+    "LC_ALL",
+    "SYSTEMROOT",
+    "WINDIR",
+    "COMSPEC",
+    "PATHEXT",
+    "TMP",
+    "TEMP",
+    "TMPDIR",
+  ];
+  const env: NodeJS.ProcessEnv = {
+    NODE_ENV: "test",
+  };
+  for (const key of allowlist) {
+    const val = process.env[key];
+    if (val !== undefined) {
+      env[key] = val;
+    }
+  }
+  return env;
+}
 
 export interface TestPathClassification {
   modifiedExistingTests: string[];
@@ -664,6 +696,10 @@ export async function executeBaselineRerun(options: {
   gitRunner: GitRunner;
   runCommand: BaselineCommandRunner;
   allowTestConfigMutation?: boolean;
+  /** TASK-P1.11: 启用独立影子工作树进行基线重跑，消除候选工作树原位操作 */
+  useShadowWorktree?: boolean;
+  /** TASK-P1.11: 故障注入选项，用于验证清理异常时 fail-closed 拦截 */
+  simulateCleanupFailure?: boolean;
 }): Promise<BaselineRerunResult> {
   const {
     worktreePath,
@@ -672,6 +708,7 @@ export async function executeBaselineRerun(options: {
     verificationCommands,
     gitRunner,
     runCommand,
+    useShadowWorktree,
   } = options;
 
   // TASK-P0.14: 若存在未获豁免的测试配置文件篡改，确定性 fail-closed 抛异常/阻断
@@ -706,6 +743,200 @@ export async function executeBaselineRerun(options: {
     };
   }
 
+  // TASK-P1.11: 若显式开启影子工作树隔离模式
+  if (useShadowWorktree) {
+    const shadowId = `shadow-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const shadowWorktreePath = path.join(
+      worktreePath,
+      ".stagent",
+      "tmp",
+      "shadow-baselines",
+      shadowId,
+    );
+    fs.mkdirSync(path.dirname(shadowWorktreePath), { recursive: true });
+
+    const addRes = await gitRunner(
+      ["worktree", "add", "--detach", shadowWorktreePath, baseRef],
+      worktreePath,
+    );
+
+    if (addRes.exitCode !== 0) {
+      return {
+        triggered: true,
+        passed: false,
+        failure_code: "E_TEST_BASELINE_UNAVAILABLE",
+        failure_reason: `Baseline test workspace restore failed (shadow worktree add): ${addRes.stderr || addRes.stdout}`,
+        restored_paths: affectedPaths,
+      };
+    }
+
+    // 依赖共享：若候选工作树存在 node_modules，且影子工作树下尚未存在，建立符号链接
+    const candidateModules = path.join(worktreePath, "node_modules");
+    const shadowModules = path.join(shadowWorktreePath, "node_modules");
+    let mountedSymlink = false;
+    if (fs.existsSync(candidateModules) && !fs.existsSync(shadowModules)) {
+      try {
+        fs.symlinkSync(candidateModules, shadowModules, "junction");
+        mountedSymlink = true;
+      } catch {
+        // 软链建立失败不阻断，依靠环境解析
+      }
+    }
+
+    let runResult: BaselineRerunResult;
+    try {
+      let testCommands = verificationCommands.filter((c) => {
+        const alias = c.alias.toLowerCase();
+        const exec = c.executable.toLowerCase();
+        const argsStr = c.args.join(" ").toLowerCase();
+        return (
+          alias.includes("test") ||
+          alias.includes("unit") ||
+          alias.includes("spec") ||
+          alias.includes("verify") ||
+          exec.includes("test") ||
+          exec.includes("vitest") ||
+          exec.includes("jest") ||
+          exec.includes("pytest") ||
+          argsStr.includes("test") ||
+          argsStr.includes("vitest") ||
+          argsStr.includes("jest") ||
+          argsStr.includes("pytest") ||
+          exec === "node"
+        );
+      });
+
+      if (testCommands.length === 0) {
+        testCommands = [...verificationCommands];
+      }
+
+      if (testCommands.length === 0) {
+        runResult = {
+          triggered: true,
+          passed: false,
+          failure_code: "E_TEST_BASELINE_UNAVAILABLE",
+          failure_reason:
+            "No verification commands available to execute baseline test rerun",
+          restored_paths: affectedPaths,
+        };
+      } else {
+        let commandPassed = true;
+        let failureCode:
+          | "E_TEST_BASELINE_REGRESSION"
+          | "E_TEST_BASELINE_UNAVAILABLE"
+          | undefined;
+        let failureReason: string | undefined;
+
+        const controlledEnv = getMinimalBaselineEnv();
+
+        for (const cmd of testCommands) {
+          const filteredArgs = cmd.args.filter((arg) => {
+            const norm = normalizeTestRelPath(arg);
+            return !classification.addedTests.includes(norm);
+          });
+
+          let outcome;
+          try {
+            outcome = await runCommand({
+              executable: cmd.executable,
+              args: filteredArgs,
+              timeoutSeconds: cmd.timeout_seconds ?? 30,
+              cwd: shadowWorktreePath,
+              env: controlledEnv,
+            });
+          } catch (execErr: unknown) {
+            const msg =
+              execErr instanceof Error ? execErr.message : String(execErr);
+            commandPassed = false;
+            failureCode = "E_TEST_BASELINE_UNAVAILABLE";
+            failureReason = `Baseline rerun execution error: ${msg}`;
+            break;
+          }
+
+          if (outcome.timedOut) {
+            commandPassed = false;
+            failureCode = "E_TEST_BASELINE_UNAVAILABLE";
+            failureReason = `Baseline test command '${cmd.alias}' timed out after ${cmd.timeout_seconds ?? 30}s`;
+            break;
+          }
+
+          const expectedCode = cmd.expected_exit_code ?? 0;
+          if (outcome.exitCode !== expectedCode) {
+            commandPassed = false;
+            failureCode = "E_TEST_BASELINE_REGRESSION";
+            failureReason = `Baseline test '${cmd.alias}' regression: exit code ${outcome.exitCode} (expected ${expectedCode}). stderr: ${outcome.stderr}`;
+            break;
+          }
+        }
+
+        if (commandPassed) {
+          runResult = {
+            triggered: true,
+            passed: true,
+            restored_paths: affectedPaths,
+          };
+        } else {
+          runResult = {
+            triggered: true,
+            passed: false,
+            failure_code: failureCode ?? "E_TEST_BASELINE_REGRESSION",
+            failure_reason: failureReason ?? "Baseline test command failed",
+            restored_paths: affectedPaths,
+          };
+        }
+      }
+    } finally {
+      const cleanupErrors: string[] = [];
+      if (options.simulateCleanupFailure) {
+        cleanupErrors.push("Simulated cleanup failure for verification");
+      }
+
+      if (mountedSymlink) {
+        try {
+          fs.unlinkSync(shadowModules);
+        } catch {
+          // ignore
+        }
+      }
+
+      try {
+        await gitRunner(
+          ["worktree", "remove", "--force", shadowWorktreePath],
+          worktreePath,
+        );
+      } catch (err: unknown) {
+        cleanupErrors.push(err instanceof Error ? err.message : String(err));
+      }
+
+      try {
+        await gitRunner(["worktree", "prune"], worktreePath);
+      } catch (err: unknown) {
+        cleanupErrors.push(err instanceof Error ? err.message : String(err));
+      }
+
+      try {
+        if (fs.existsSync(shadowWorktreePath)) {
+          fs.rmSync(shadowWorktreePath, { recursive: true, force: true });
+        }
+      } catch (err: unknown) {
+        cleanupErrors.push(err instanceof Error ? err.message : String(err));
+      }
+
+      if (cleanupErrors.length > 0) {
+        runResult = {
+          triggered: true,
+          passed: false,
+          failure_code: "E_TEST_BASELINE_UNAVAILABLE",
+          failure_reason: `Recovery cleanup failed: ${cleanupErrors.join("; ")}`,
+          restored_paths: affectedPaths,
+        };
+      }
+    }
+
+    return runResult;
+  }
+
+  // 默认兼容模式：原位安全还原与隐藏，同时注入受控最小环境变量
   let restoredState: RestoredBaselineState | undefined;
   try {
     restoredState = await restoreBaselineTestFiles({
@@ -796,6 +1027,9 @@ export async function executeBaselineRerun(options: {
         | undefined;
       let failureReason: string | undefined;
 
+      // TASK-P1.11: 执行子进程采用白名单最小环境变量，杜绝环境逃逸与宿主敏感信息嗅探
+      const controlledEnv = getMinimalBaselineEnv();
+
       for (const cmd of testCommands) {
         const filteredArgs = cmd.args.filter((arg) => {
           const norm = normalizeTestRelPath(arg);
@@ -808,6 +1042,8 @@ export async function executeBaselineRerun(options: {
             executable: cmd.executable,
             args: filteredArgs,
             timeoutSeconds: cmd.timeout_seconds ?? 30,
+            cwd: worktreePath,
+            env: controlledEnv,
           });
         } catch (execErr: unknown) {
           const msg =
@@ -868,6 +1104,9 @@ export async function executeBaselineRerun(options: {
   } finally {
     // TASK-P0.13 (Scope D): 显式检查并收集现场恢复错误，单个或部分恢复失败绝不静默吞
     const cleanupErrors: string[] = [];
+    if (options.simulateCleanupFailure) {
+      cleanupErrors.push("Simulated cleanup failure for verification");
+    }
     if (hiddenState) {
       try {
         await hiddenState.revert();
@@ -884,21 +1123,13 @@ export async function executeBaselineRerun(options: {
     }
 
     if (cleanupErrors.length > 0) {
-      const cleanupMsg = `Recovery cleanup failed: ${cleanupErrors.join("; ")}`;
-      if (runResult!.passed) {
-        runResult = {
-          triggered: true,
-          passed: false,
-          failure_code: "E_TEST_BASELINE_UNAVAILABLE",
-          failure_reason: cleanupMsg,
-          restored_paths: affectedPaths,
-        };
-      } else {
-        runResult = {
-          ...runResult!,
-          failure_reason: `${runResult!.failure_reason}; additionally ${cleanupMsg}`,
-        };
-      }
+      runResult = {
+        triggered: true,
+        passed: false,
+        failure_code: "E_TEST_BASELINE_UNAVAILABLE",
+        failure_reason: `Recovery cleanup failed: ${cleanupErrors.join("; ")}`,
+        restored_paths: affectedPaths,
+      };
     }
   }
 

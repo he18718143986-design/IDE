@@ -185,6 +185,7 @@ export async function startAppPreview(
     },
   });
 
+  // TASK-P1.11: 预览进程显式注入受控环境变量
   const managed = spawnManaged({
     command: picked.command,
     args: [...picked.args],

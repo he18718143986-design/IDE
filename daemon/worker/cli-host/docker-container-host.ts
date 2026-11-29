@@ -445,6 +445,7 @@ export class DockerContainerHost implements ContainerHostPort {
 
     let proc: ManagedProcess;
     try {
+      // TASK-P1.11: Docker client 仅注入 clientEnv() 白名单环境变量
       proc = (this.opts.spawn ?? spawnManaged)({
         command: this.docker(),
         args,
