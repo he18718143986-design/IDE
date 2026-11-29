@@ -1,3 +1,21 @@
+- **P-383（立卡 TASK-P1.14 · P-382 评估修证·后端：多模块冻结出路 + 影子基线开关接线 · 2026-11-30）**：授权来源为 Tina 本轮指令「点名立卡，执行 TASK-P1.14（P-382 评估修证·后端：多模块冻结出路 + 影子基线开关接线，估算 M，P1）——出立卡 docs PR」。操作者由我执行。纯 docs 立卡，不改产品代码。基线 main `63d7b74f16de6ab6bbf0419cd3f4f7332848d457`（P-382 / [#503](https://github.com/he18718143986-design/IDE/pull/503)）。顺延为 **P-383**（版本头第 366 条，可见编号 `197.`）；**P-285 未占用、不改号**。**P-381 在本 PR 顺带落盘 B 线实证简报，见下条；不改写 P-382。**
+  - **卡面要点**：新增 `[NEW_TASK]` 施工型卡 **`TASK-P1.14`**。yaml 估算 **M**，优先级 P1。来源 [`docs/ledger/p1-13-playtest-five-gaps-assessment.md`](../ledger/p1-13-playtest-five-gaps-assessment.md) §3.1 L184 / L187 与 ledger L146 两条后端建议修证。DoD：（a）多模块冻结出路按推荐方案「冻结后提供完整基线路径」落地，使已冻结、不满足精简资格（尤其标准档多模块）的方案能官方得到可用于分解的 `ReadyPabView`，`POST /api/project/plan/decompose` 可继续；（b）编排器生产调用 `executeBaselineRerun` 显式传入 `useShadowWorktree: true`，官方形态走影子而非原位；（c）负向测试覆盖冻结后多模块可继续、以及接线后官方形态建影子且确定性销毁；（d）专项报告落盘 `docs/ledger/p1-14-backend-freeze-path-and-shadow-wiring.md`。
+  - **选型推荐（施工必须按此执行；若施工中推翻选型须停工报审）**：推荐冻结后提供完整基线路径，不在本卡做官方解冻。理由：现场死锁是 decompose / ensure-minimal 422（模块数打在精简资格表上），官方链要继续需要 `ReadyPabView`；项目 A 当时 `draft.frozen` 仍为 false，解冻也解决不了那次 422，且真多模块再冻结仍会打在同一张资格表上；本卡排除「不改冻结状态机语义」，完整基线路径不新增解冻转移。本卡不是一次性交付 `size_hint=large` 的「完整架构设计」产品；不得放宽 `assessMinimalReadyPabEligibility`。
+  - **明确排除（逐字写入）**：不改冻结状态机语义；不动 merge gate 门禁断言；不引入外部依赖；前端两条修证（冻结界面误报 / 重复批准 409）不在本卡；待设计项维持挂账。
+  - **审批边界声明（逐字保留）**：非代码施工授权、非代码合并批准、非 P0 风险解除声明；立卡 ≠ 开工。
+  - **`writable_paths`（开工后施工写入；本立卡 PR 不改这些产品文件）**：`daemon/supervisor/pab/minimal-ready-pab.ts`、`daemon/project/architecture-baseline-store.ts`、`daemon/server.ts`、`daemon/pipeline/orchestrator.ts`、`daemon/guard/test-integrity.ts`、配套测试（含拟新建 `tests/daemon/p1-14-multi-module-pab-and-shadow-wiring.test.ts`）与 ledger 报告 / 登记行。`readonly_paths` 含官方 UI、冻结投影、补丁引擎、merger 与评估报告等。
+  - **诚实口径**：**后端两条修证立卡已就绪；立卡 ≠ 开工；不改任何产品代码；不宣称产品验收通过或端到端闭环；五项事实边界保留，P0 风险未宣称解除**。TASK-P1.15 未立卡。
+  - 同步：版本头第 366 条（可见编号 `197.`）、§1.1 矩阵新增、索引登记 `NEW_TASK`、active §3.4dd、Sprint 主线状态顺延为 P-383、ledger 开放项（后端两条转立卡、前端两条仍挂账、待设计三项仍挂账）、本 changelog。第 365 条及更早条目原文逐字未改。合同 `MERGED`、端到端闭环走通一次口径不变。P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）。CI.2 继续 Hold（P-245）。活发送、§3.3、D.1e、S.3 维持 Hold·DEFERRED。R23 暂缓。Console 拆分与第二批未立卡。J.53–J.62 保持关闭。J.16 已 COMPLETED。J.22 无可开工对象。#344 遗留分支不动。本条仅 docs 立卡，零产品代码改动。
+
+- **P-381（B 线实证简报落盘 · Nonce 落盘恢复 + 影子基线开关 · 2026-11-30）**：授权来源为 Tina 允许「B 线实证简报可并入 TASK-P1.14 立卡 docs PR 顺带落盘 `docs/ledger/`；若会稀释卡面焦点则单独出 P-381 docs PR」。操作者由我执行。本条使用 **预先保留的 P-381 号** 落盘，虽排在已合入的 P-382 之后，**不改写 P-382 原文**。纯 docs 简报，不改产品代码。基线与实证源码口径：实证当时 main 为 `02f4d2be56643c994c3158928a4a87954380e635`；落盘时当前 main 为 `63d7b74f16de6ab6bbf0419cd3f4f7332848d457`。本条为版本头第 367 条（可见编号 `198.`）；**P-285 未占用、不改号**。
+  - **口径**：手动调用生产模块，**不是**官方 `SANDBOX_ENFORCED` 派工路径。
+  - **Nonce 落盘恢复通过**：目录 `/Users/tina/Downloads/stagent-p113-nonce-baseline-20261130`，Daemon 3004（源码 `02f4d2be`），生产模块签发两枚 Nonce 落盘 `.stagent/security/nonces/`；pid 42421 结束后重启为 42960，未消费 Nonce 仍可消费、已消费 Nonce 重放被 `E_NONCE_ALREADY_CONSUMED` 拒绝。说明 P1.9 持久化机制在该口径下实跑有效。
+  - **影子基线打开开关通过、官方形态走原位**：隔离仓库改已有测试并打开开关调用生产函数，重跑通过、影子工作树确定性销毁无残留、创建失败 `E_TEST_BASELINE_UNAVAILABLE` fail-closed 无残留；官方调用形态（不传 `useShadowWorktree`）走原位、不建影子。该缺口已并入 P1.13 评估并列入 `TASK-P1.14` DoD。
+  - **未练到**：官方 `SANDBOX_ENFORCED` 派工签发 Nonce；官方派工改已有测试。
+  - **三条新缺口去向**：影子接线转入 `TASK-P1.14`；关停路径为设计如此（官方口 `POST /api/shutdown`）；Nonce HTTP 探口维持待设计挂账。
+  - **诚实口径**：本条只落盘已确认的实证简报；不宣称产品验收通过或端到端闭环；五项事实边界保留，P0 风险未宣称解除。简报不是 `TASK-P1.14` 的施工交付物，不进入该卡 `writable_paths`。
+  - 同步：版本头第 367 条（可见编号 `198.`）、ledger 文件清单与简报正文 [`docs/ledger/p381-b-line-empirical-brief.md`](../ledger/p381-b-line-empirical-brief.md)、本 changelog。第 365 条（P-382）及更早条目原文逐字未改。本条仅 docs 落盘，零产品代码改动。
+
 - **P-382（TASK-P1.13 完工回写 · P-379 试玩五条新缺口评估 · 2026-11-30）**：授权来源为 Tina 本轮指令「授权合并 #502，执行 TASK-P1.13 完工回写 docs PR」。操作者由我执行。评估报告 PR [#502](https://github.com/he18718143986-design/IDE/pull/502)（head `12b1636695273f4e3f1bf0fe20ffc2928e2b2fa3`）squash **`e35b7196ce2d9a7b7a8de38e167f01da0f4194d8`** 于 2026-11-30 05:12:03（香港时间）合入 main。纯 docs 完工回写，不改产品代码。基线 main `e35b7196ce2d9a7b7a8de38e167f01da0f4194d8`。顺延为 **P-382**（版本头第 365 条）；**P-285 未占用、不改号**。**P-381 仍预留给 B 线简报落盘，本条不占用、不写 P-381 条目。**
   - **合入检查**：必需面 13/13 success（含 Windows Unit，无失败、无取消；CI 运行 46310195425）；Cursor Bugbot neutral 不挡；`mergeable=true` / `mergeable_state=clean`。改动 2 文件 +225/−1，零产品代码。
   - **验收落地（P113-P1～P113-P5；关停与 B 线 404 折合一条，不重复计）**：
