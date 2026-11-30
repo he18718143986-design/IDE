@@ -1,7 +1,7 @@
 # TASK-P1.15 专项修证报告：冻结投影同步 + 确认开工不重复批准
 
 > **生成流水**：TASK-P1.15 施工交付（2026-11-30 · Asia/Hong_Kong）。本报告随施工 PR 预落盘；卡面状态回写与 docs 枢纽文件更新另出完工回写 docs PR，不在本施工 PR 改 `development-tasks*.md`，也不把 ledger 开放项 L149 改成「已交付核销 / COMPLETED」。
-> **任务卡**：[`TASK-P1.15`](../specs/development-tasks-active.md#task-p1.15)（估算 M，优先级 P1，施工型；立卡 P-385 / [#507](https://github.com/he18718143986-design/IDE/pull/507) squash `24948e5604066f355332e5f8143f1347789df99a`）。施工时卡面仍为 `NEW_TASK`，完工回写后再迁出。
+> **任务卡**：[`TASK-P1.15`](../specs/development-tasks-completed.md#task-p1.15)（估算 M，优先级 P1，施工型；立卡 P-385 / [#507](https://github.com/he18718143986-design/IDE/pull/507) squash `24948e5604066f355332e5f8143f1347789df99a`）。施工时卡面仍为 `NEW_TASK`；完工回写后正文迁至 completed。
 > **对比基线**：仓库 `main` `24948e5604066f355332e5f8143f1347789df99a`（父提交 `b15608505989a81c89f14f1429f65dcceafb56f9`）。
 > **选型**：按卡面推荐方案施工——官方冻结成功后回写台账 `draft.frozen=true`，中栏继续只投影该字段；确认开工仅在 `lifecycle_state === "PENDING_APPROVAL"` 时才调用 `approveContract`。不改冻结状态机语义，不动批准状态机本身（第二次批准 409 仍是正确行为），不新增官方解冻，不同步快照内嵌 `scheme.frozen`（避免 `updatedAt` 改 digest 破坏幂等）。
 > **诚实口径**：本卡只修 P-382 评估给出的两条前端投影 / 界面层缺口。五项事实边界保留；待设计项维持挂账。**不宣称产品验收通过，不宣称端到端闭环，不宣称 P0 风险解除。**
