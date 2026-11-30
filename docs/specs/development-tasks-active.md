@@ -2278,3 +2278,243 @@ governance:
 ### 3.4dd P-382 评估修证·后端：多模块冻结出路 + 影子基线开关接线（TASK-P1.14 · COMPLETED · 迁出）
 
 > 本卡已 **COMPLETED**（施工 [#505](https://github.com/he18718143986-design/IDE/pull/505) squash `ba4f45196c1ff33ef3c64c58ea47acd2c331d796`；立卡 P-383；完工回写 P-384）。正文迁入 [`development-tasks-completed.md`](./development-tasks-completed.md#task-p1.14) §3.4dd。诚实口径：**多模块冻结完整基线路径与影子开关接线已交付（冻结后多模块可经 ensure-full 继续分解、官方形态重跑走影子工作树确定性销毁）；官方解冻/再冻结形态、大型完整架构设计、Nonce HTTP 探口、项目 A 改方案失败原因等待设计项维持挂账，五项事实边界保留，P0 风险未宣称解除**。
+
+### 3.4de P-382 评估修证·前端：冻结界面误报 + 重复批准 409（TASK-P1.15 · 立卡 P-385 · NEW_TASK）
+
+<a id="task-p1.15"></a>
+
+#### 【Task P1.15】Frontend Remediation After P-382 Assessment: Freeze Projection Sync and Repeat-Approve 409 `[NEW_TASK]`
+
+> **立卡说明（2026-11-30 · P-385）**：授权来源为 Tina 明确指令「点名立卡，执行 TASK-P1.15（P-382 评估修证·前端：冻结界面误报 + 重复批准 409，估算 S~M，P1）——出立卡 docs PR」。操作者由我执行。基线 main `b15608505989a81c89f14f1429f65dcceafb56f9`（P-384 / [#506](https://github.com/he18718143986-design/IDE/pull/506) squash 后）。纯 docs 立卡，不改产品代码，**施工型卡，立卡 ≠ 开工**。顺延为 **P-385**（版本头第 369 条，可见编号 `200.`）；**P-285 未占用、不改号**。估算经直读为 **S~M**（未到须按 R-11 先拆卡的 L）；yaml `estimate` 取 R-11 允许值的上限 **M**。本线无其他 active 施工卡；`TASK-P1.14` 保持 `COMPLETED`。
+>
+> **来源**：[`docs/ledger/p1-13-playtest-five-gaps-assessment.md`](../ledger/p1-13-playtest-five-gaps-assessment.md) §3.1 L185（`P113-P4` 冻结成功后台账 / 中栏仍 `frozen: false`，P1.7 同类投影误报）与 L186（`P113-P3-批准` 确认开工在 `AUTO_APPROVED` 后仍调用 `approve`，打到 409）；对应 §2.3（L94–L107）与 §2.4（L111–L123）；ledger 开放项 L149 原「两条前端修证挂账待立卡」转为本卡。
+>
+> **前置直读核验（立卡前已对当前 main `b1560850` 直读，卡面 DoD 与 `writable_paths` 按实际代码结构写；评估描述与现状若有出入，已在此标注并在卡面修正）**：
+> 1. **冻结投影**：官方 `POST /api/supervisor/scheme/freeze`（`daemon/server.ts` `handleSchemeSnapshot`，写入现为 L2713–L2740；评估写 L2712–L2739，责任点仍成立）只调用 `writeSchemeSnapshot` 写快照文件，**不写** `ledger.state.draft.frozen`。`writeSchemeSnapshot`（`daemon/pipeline/scheme-snapshot-store.ts`）把快照 `status` 设为 `"FROZEN"`，但 `scheme` 字段原样拷贝传入草案，不会把 `scheme.frozen` 改成 `true`，也不会回写台账。`projectSchemeMidpane`（`daemon/supervisor/intent-compiler/scheme-midpane-projection.ts` L146、L217）把中栏 `frozen` 设为 `draft.frozen === true`；`GET /api/supervisor/scheme-midpane`（`daemon/server.ts` 约 L6425）只读投影此函数，不写盘。因此中栏忠实地反映台账旗标，而不是快照的 `status=FROZEN`。同一次会话里，确认方案成功后 UI 会 `setSchemeDraft(frozen)`（`src/routes/index.tsx` 现 L1637–L1638；评估写 L1634–L1638）；`schemeDraftFromMidpane`（`src/lib/journey/scheme-draft.ts` L177–L179）在 `previous.frozen === true` 时**不**用中栏结果覆盖，所以同一会话的界面可能仍显示已冻结。刷新或重开后，中栏若仍是 `frozen: false`，界面就会跟台账走，显示未冻结。`handleProjectMapConfirmStart`（同文件 L1771）还要求 `schemeDraft.frozen` 为真才继续。评估与现状在责任点上一致；卡面按「权威在快照 `status=FROZEN`，用户与中栏看到的旗标来自未被冻结路由更新的台账字段」来写，并写明同会话可能仍显示已冻结、误报主要在刷新 / 重开后出现。`E_PATCH_FROZEN`（`src/lib/journey/scheme-patch-engine.ts`）读的是 `state.draft.frozen`，官方冻结后该闸门当前不会自动生效；本卡以投影 / 台账同步为主，**不改**该闸门的状态机语义，同步之后闸门按既有规则自然恢复生效即可。
+> 2. **重复批准**：`ContractOrchestrator.admit` 在 `AUTO_APPROVED` 分支里已经调用 `this.approve(...)`（`daemon/pipeline/orchestrator.ts`），合同会离开 `PENDING_APPROVAL`。随后的 `approve` 若当前状态不是 `PENDING_APPROVAL`，抛 `E_INVALID_STATE_TRANSITION`，HTTP 批准口据此返回 409。**状态机拒绝第二次批准是设计如此，本卡不动批准状态机本身。** 官方地图「确认开工」`handleProjectMapConfirmStart`（`src/routes/index.tsx` L1850–L1871）在 `createContractWithAdmission` 之后**无条件**再调 `approveContract`，没有先看是不是已经自动批准。同一文件 `handlePlainAuthorize`（L2218–L2223）则会先判断 `lifecycle_state === "PENDING_APPROVAL"` 才批准。项目 B 试玩已打到：创建后已是 `EXECUTING` / `APPROVED`（`AUTO_APPROVED`），再走官方 `approve` 得到 HTTP 409。卡面按此修正 Tina 表述里「再点批准」的主缺陷位置：不是用户必须再点一个独立批准按钮，而是确认开工路径在自动批准之后仍无条件再批一次；若界面另有可见的重复批准入口，施工时一并禁用 / 隐藏或做同样的前置检查。
+> 3. **`contract-selection.ts` 路径更正**：Tina 点名核对 `src/lib/contract-selection.ts` 与 `src/routes/index.tsx` 中栏 / 台账渲染。直读确认：`contract-selection.ts` 是 P1.7 交付投影（默认选中 / `isPublicDeliveredLifecycle` / `isAuditedOrBeyond`），与方案冻结旗标、确认开工批准无关。本卡**参照 P1.7「权威状态与界面同一源头、不改底层状态机」的修法**，但不改该文件；该文件列入 `readonly_paths`。冻结投影的实际责任点是 `handleSchemeSnapshot` / `scheme-ledger-store.ts` / `projectSchemeMidpane` / `schemeDraftFromMidpane` / `src/routes/index.tsx`；确认开工批准的责任点是 `handleProjectMapConfirmStart`。中栏展示还经过 `src/components/studio/SchemeReviewPane.tsx`（读 `scheme.frozen`，`data-frozen`），默认不改结构，仅当验收需要才允许动展示层，故列入只读。
+>
+> **修法推荐（施工必须按此执行；若施工中推翻修法，须停工报审）**：
+> 1. 冻结投影同步：官方冻结成功、快照 `status=FROZEN` 之后，回写台账 `draft.frozen=true`（经 `casWriteSchemeLedger` 或等价、不破坏 CAS 的写入），使中栏继续只投影 `draft.frozen` 即可与快照一致。这是投影 / 台账同步，**不是**改冻结准入、解冻或幂等规则。快照内嵌 `scheme.frozen` 在项目 A 现场也是 `false`；若施工决定同步该字段，必须核验 digest 幂等（`freezeScheme` 已说明刷新 `updatedAt` 会改变 digest），不得破坏同一 `confirmation_id` 的幂等 200 / 冲突 409。
+> 2. 重复批准消除：在 `handleProjectMapConfirmStart` 对齐 `handlePlainAuthorize`，仅当合同仍为 `PENDING_APPROVAL` 时才调用 `approveContract`；已自动批准或已离开待批准态时不再发起批准，消除 409 误报。
+>
+> **卡面原则 / 明确排除（逐字写入）**：
+> 1. **不改冻结状态机语义**；
+> 2. **不动批准状态机本身**（409 是状态机正确行为，修的是界面层）；
+> 3. **不引入外部依赖**；
+> 4. **待设计项维持挂账**（官方解冻 / 再冻结形态、大型完整架构设计、Nonce HTTP 探口、项目 A 改方案失败原因；完整基线出路只部分兑现，不整条销账）。
+>
+> **审批边界声明（逐字保留）**：**非代码施工授权、非代码合并批准、非 P0 风险解除声明；立卡 ≠ 开工**；后续施工须由 Tina 明确点名授权。硬件级 Attestation 缺失、Merger 不重跑全量测试等五项事实边界保留，不得表述为 P0 风险已解除。不宣称产品验收通过或端到端闭环。本立卡 PR 与后续施工均不得改动或清理第一份试玩目录与 Daemon 3001/3002/3003。
+
+```yaml task-card
+id: TASK-P1.15
+status: NEW_TASK
+contract:
+  intent:
+    title: "Frontend Remediation After P-382 Assessment: Freeze Projection Sync and Repeat-Approve 409"
+    description: >-
+      依据 P1.13 评估报告 §3.1 L185 / L186 两条前端建议修证项施工。
+      冻结投影同步：官方方案冻结成功（快照 status=FROZEN）后，回写台账 draft.frozen，
+      使中栏与台账显示与快照一致（参照 P1.7：权威状态与界面同一源头，不改底层冻结状态机）。
+      重复批准消除：确认开工路径 handleProjectMapConfirmStart 在已自动批准状态下
+      不再发起重复批准（前置状态检查，对齐同文件 handlePlainAuthorize；
+      必要时禁用或隐藏可见的重复批准入口），消除 409 误报。
+      409 是批准状态机的正确行为，本卡修的是界面层，不动批准状态机本身，
+      不改冻结状态机语义。负向测试覆盖冻结后界面显示一致、
+      以及已批准状态下不重复发起批准。专项报告落盘
+      docs/ledger/p1-15-freeze-projection-and-repeat-approve.md。
+      立卡 ≠ 开工。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P115-P1
+      check: auto
+      text: >-
+        冻结投影同步：官方 POST /api/supervisor/scheme/freeze 成功写入快照
+        status=FROZEN 之后，台账 ledger.state.draft.frozen 同步为 true；
+        GET /api/supervisor/scheme-midpane 的 frozen 与快照一致。
+        刷新或重开后，中栏与台账不再显示未冻结。同会话内已有的
+        setSchemeDraft(frozen) 行为保持。参照 P1.7 投影修证模式：
+        权威状态与界面同一源头。不得改冻结准入、解冻或冻结幂等规则
+        （不改冻结状态机语义）。不得新增官方解冻通道。
+    - id: P115-P2
+      check: auto
+      text: >-
+        重复批准消除：src/routes/index.tsx 的 handleProjectMapConfirmStart
+        在 createContractWithAdmission 之后，仅当合同仍为
+        lifecycle_state === "PENDING_APPROVAL" 时才调用 approveContract
+        （对齐同文件 handlePlainAuthorize L2218–L2223）。
+        已 AUTO_APPROVED 或已离开待批准态时不再发起批准，消除 409 误报。
+        若确认开工界面另有可见的重复批准入口，一并禁用 / 隐藏或做同样的前置检查。
+        不得改 ContractOrchestrator.approve / admit 的状态机语义
+        （第二次批准返回 409 是设计如此，修的是界面层）。
+    - id: P115-P3
+      check: auto
+      text: >-
+        负向测试覆盖：（a）官方冻结成功后，台账 draft.frozen 与中栏 frozen
+        均为 true，与快照 status=FROZEN 一致；刷新或按中栏重建草案后
+        仍显示已冻结，不再误报未冻结；（b）确认开工路径在合同已自动批准
+        （或已非 PENDING_APPROVAL）时不调用 approveContract，不打出 409；
+        仍处于 PENDING_APPROVAL 时仍可正常批准。不把改批准状态机
+        （例如让第二次批准改为 200）当作本卡验收。
+    - id: P115-P4
+      check: auto
+      text: >-
+        专项报告落盘 docs/ledger/p1-15-freeze-projection-and-repeat-approve.md：
+        记录冻结投影同步的落点（冻结路由回写台账、中栏与快照一致）、
+        确认开工前置状态检查的落点、负向测试结果，以及仍挂账项。
+        不改冻结状态机语义、不动批准状态机本身、不引入外部依赖；
+        待设计项按卡面说明维持挂账。五项事实边界保留，P0 风险未宣称解除；
+        不宣称产品验收通过或端到端闭环。本立卡 PR 只预登记该路径，
+        不假装已完工报告正文。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - daemon/server.ts
+      - daemon/supervisor/intent-compiler/scheme-ledger-store.ts
+      - daemon/pipeline/scheme-snapshot-store.ts
+      - src/routes/index.tsx
+      - src/lib/journey/scheme-draft.ts
+      - tests/ui/p1-15-freeze-projection-and-repeat-approve.test.tsx
+      - tests/ui/confirm-scheme-starts-planning.test.tsx
+      - tests/unit/scheme-midpane-projection.test.ts
+      - tests/integration/scheme-confirm-http-injection.test.ts
+      - docs/ledger/p1-15-freeze-projection-and-repeat-approve.md
+      - docs/ledger/README.md
+    readonly_paths:
+      - src/lib/contract-selection.ts
+      - src/components/studio/SchemeReviewPane.tsx
+      - daemon/supervisor/intent-compiler/scheme-midpane-projection.ts
+      - src/lib/journey/scheme-patch-engine.ts
+      - daemon/pipeline/orchestrator.ts
+      - daemon/supervisor/pab/minimal-ready-pab.ts
+      - daemon/project/architecture-baseline-store.ts
+      - daemon/guard/test-integrity.ts
+      - daemon/pipeline/merger.ts
+      - docs/ledger/p1-13-playtest-five-gaps-assessment.md
+      - docs/ledger/p1-7-delivery-projection-consistency.md
+      - docs/ledger/p1-14-backend-freeze-path-and-shadow-wiring.md
+      - docs/specs/development-tasks.md
+  verification:
+    commands:
+      - { alias: focused-p115, executable: npx, args: [vitest, run, tests/ui/p1-15-freeze-projection-and-repeat-approve.test.tsx, tests/ui/confirm-scheme-starts-planning.test.tsx, tests/unit/scheme-midpane-projection.test.ts, tests/integration/scheme-confirm-http-injection.test.ts] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    按卡面修法施工，不擅自改冻结或批准状态机：
+    1. 官方冻结成功后回写台账 draft.frozen=true（经 casWriteSchemeLedger
+    或等价、不破坏 CAS 的写入），使 projectSchemeMidpane 继续只投影该字段
+    即可与快照 status=FROZEN 一致。若需同步快照内嵌 scheme.frozen，
+    必须核验 digest 幂等，不得破坏同一 confirmation_id 的幂等 200 / 冲突 409。
+    不改冻结准入，不新增官方解冻。
+    2. 在 handleProjectMapConfirmStart 对齐 handlePlainAuthorize：
+    仅当 lifecycle_state === "PENDING_APPROVAL" 时才 approveContract。
+    不改 ContractOrchestrator.approve / admit。
+    3. 补负向测试与专项报告。若施工中必须推翻修法，停工报审。
+  touches:
+    - { path: daemon/server.ts, change: modify, why: "handleSchemeSnapshot 在官方冻结成功写入快照后回写台账 draft.frozen；不得改动已交付的 P1.14 ensure-full / decompose 路径", symbols: [handleSchemeSnapshot] }
+    - { path: daemon/supervisor/intent-compiler/scheme-ledger-store.ts, change: modify, why: "如需在不破坏 CAS 的前提下回写 draft.frozen，增加或复用写入辅助；不得改错 scheme_revision 语义", symbols: [casWriteSchemeLedger, loadOrInitLedgerState] }
+    - { path: daemon/pipeline/scheme-snapshot-store.ts, change: modify, why: "仅当施工决定同步快照内嵌 scheme.frozen 且已核验 digest 幂等时才改；默认可以不改", symbols: [writeSchemeSnapshot] }
+    - { path: src/routes/index.tsx, change: modify, why: "handleProjectMapConfirmStart 在自动批准后不再无条件调用 approveContract；中栏刷新路径应消费已同步的 frozen 投影", symbols: [handleProjectMapConfirmStart] }
+    - { path: src/lib/journey/scheme-draft.ts, change: modify, why: "仅当刷新 / schemeDraftFromMidpane 路径需要配合台账同步时才改；freezeScheme 的幂等与 updatedAt 规则不得破坏", symbols: [schemeDraftFromMidpane, freezeScheme] }
+    - { path: tests/ui/p1-15-freeze-projection-and-repeat-approve.test.tsx, change: create, why: "本卡负向测试：冻结后界面显示一致；已批准状态下不重复发起批准", symbols: [] }
+    - { path: tests/ui/confirm-scheme-starts-planning.test.tsx, change: modify, why: "如需对照确认开工路径，可在既有测试旁补「已自动批准不再 approve」断言", symbols: [] }
+    - { path: tests/unit/scheme-midpane-projection.test.ts, change: modify, why: "如需覆盖台账 frozen=true 时中栏投影为 true，可补充既有中栏测试", symbols: [] }
+    - { path: tests/integration/scheme-confirm-http-injection.test.ts, change: modify, why: "如需覆盖官方 freeze 201 后台账 / midpane 已同步，可补充既有冻结 HTTP 测试", symbols: [] }
+    - { path: docs/ledger/p1-15-freeze-projection-and-repeat-approve.md, change: create, why: "落盘本卡专项修证报告（施工阶段撰写；本立卡不假装已完工报告正文）", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "更新台账开放项与修证状态", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P115-P1, test_path: tests/ui/p1-15-freeze-projection-and-repeat-approve.test.tsx, level: integration, debt: "立卡未开工；施工阶段覆盖官方冻结后台账 draft.frozen 与中栏 frozen 与快照 status=FROZEN 一致，刷新后不再误报未冻结" }
+    - { acceptance_id: P115-P2, test_path: tests/ui/p1-15-freeze-projection-and-repeat-approve.test.tsx, level: integration, debt: "立卡未开工；施工阶段覆盖确认开工在已自动批准状态下不重复调用 approveContract" }
+    - { acceptance_id: P115-P3, test_path: tests/ui/p1-15-freeze-projection-and-repeat-approve.test.tsx, level: integration, debt: "立卡未开工；施工阶段覆盖冻结后显示一致与已批准不重复批准的负向用例；仍待批准时可正常批准" }
+    - { acceptance_id: P115-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "立卡未开工；施工阶段核验专项报告落盘 docs/ledger/p1-15-freeze-projection-and-repeat-approve.md" }
+governance:
+  spec_refs:
+    - docs/ledger/p1-13-playtest-five-gaps-assessment.md
+    - docs/ledger/README.md
+    - docs/ledger/p1-7-delivery-projection-consistency.md
+  depends_on:
+    - { id: TASK-P1.13, kind: hard }
+    - { id: TASK-P1.7, kind: soft }
+  code_facts:
+    - { ref: "daemon/server.ts::handleSchemeSnapshot", note: "POST /api/supervisor/scheme/freeze 写入现为 L2713–L2740，只调用 writeSchemeSnapshot，不写 ledger.state.draft.frozen。这是冻结后中栏 / 台账仍显示未冻结的根因。" }
+    - { ref: "daemon/pipeline/scheme-snapshot-store.ts::writeSchemeSnapshot", note: "把快照 status 设为 FROZEN，但 scheme 字段原样拷贝传入草案，不会把 scheme.frozen 改为 true，也不会回写台账。" }
+    - { ref: "daemon/supervisor/intent-compiler/scheme-midpane-projection.ts::projectSchemeMidpane", note: "L146、L217 把中栏 frozen 设为 draft.frozen === true；GET /api/supervisor/scheme-midpane 只读投影此函数。本卡推荐保持该投影，靠回写台账使显示与快照一致。" }
+    - { ref: "src/lib/journey/scheme-draft.ts::schemeDraftFromMidpane", note: "L177–L179 在 previous.frozen === true 时不覆盖，故同会话可能仍显示已冻结；刷新后若中栏仍是 false，界面跟台账走。" }
+    - { ref: "src/routes/index.tsx::handleProjectMapConfirmStart", note: "L1850–L1871 在 createContractWithAdmission 之后无条件 approveContract；L1771 要求 schemeDraft.frozen 为真才继续。" }
+    - { ref: "src/routes/index.tsx::handlePlainAuthorize", note: "L2218–L2223 已有「仅 PENDING_APPROVAL 才批准」的路径，本卡应对齐该模式，而不是改批准状态机。" }
+    - { ref: "daemon/pipeline/orchestrator.ts::approve", note: "当前状态不是 PENDING_APPROVAL 时抛 E_INVALID_STATE_TRANSITION，HTTP 409。这是设计如此，本卡只读、不得改该状态机。" }
+  non_goals:
+    - 不改冻结状态机语义
+    - 不动批准状态机本身（409 是状态机正确行为，修的是界面层）
+    - 不引入外部依赖
+    - 待设计项维持挂账（Nonce HTTP 探口；官方解冻 / 再冻结形态；size_hint=large 等完整架构设计产品；项目 A E_PATCH_POST_INVARIANT 原因）
+    - 不改 src/lib/contract-selection.ts（该文件是 P1.7 交付投影，与本卡两条缺陷无关）
+    - 不回退或改写已交付的 TASK-P1.14 完整基线路径与影子接线
+    - 不宣称产品验收通过，不宣称端到端闭环，不宣称 P0 风险解除
+    - 立卡 ≠ 开工
+  fail:
+    - 改冻结准入、新增官方解冻，或破坏冻结幂等（同一 confirmation_id 的 200 / 409）
+    - 改 ContractOrchestrator.approve / admit，使第二次批准不再 409，或把状态机错误当成本卡修法
+    - 只改同会话 setSchemeDraft、不回写台账，刷新后中栏仍误报未冻结
+    - 改动 P1.7 交付投影（contract-selection.ts）或已交付的 P1.14 后端路径
+    - 引入外部依赖
+    - 因本卡立卡或施工宣称 P0 风险已解除或产品验收通过
+    - 改动或清理第一份试玩目录与 Daemon 3001/3002/3003
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+#### 【Task P1.15】Frontend Remediation After P-382 Assessment: Freeze Projection Sync and Repeat-Approve 409
+
+##### R-1 背景与动机
+
+TASK-P1.13 评估已交付并关闭（评估报告 [#502](https://github.com/he18718143986-design/IDE/pull/502) squash `e35b7196ce2d9a7b7a8de38e167f01da0f4194d8`，完工回写 P-382 / [#503](https://github.com/he18718143986-design/IDE/pull/503) squash `63d7b74f16de6ab6bbf0419cd3f4f7332848d457`）。四条建议修证中，两条偏后端的已由 `TASK-P1.14` 交付并关闭（施工 [#505](https://github.com/he18718143986-design/IDE/pull/505) squash `ba4f45196c1ff33ef3c64c58ea47acd2c331d796`，完工回写 P-384 / [#506](https://github.com/he18718143986-design/IDE/pull/506) squash `b15608505989a81c89f14f1429f65dcceafb56f9`）。Tina 点名将剩下的两条前端修证立为 `TASK-P1.15`：冻结后中栏 / 台账仍显示未冻结，以及确认开工自动批准后再批准 409。
+
+##### R-2 目标与明确排除（Non-Goals）
+
+- **目标**：
+  1. 官方冻结成功后，台账 `draft.frozen` 与中栏显示与快照 `status=FROZEN` 一致（参照 P1.7 投影修证模式）；
+  2. 确认开工路径在已自动批准状态下不再发起重复批准，消除 409 误报；
+  3. 负向测试覆盖「冻结后界面显示一致」与「已批准状态下不重复发起批准」；
+  4. 专项报告落盘 `docs/ledger/p1-15-freeze-projection-and-repeat-approve.md`。
+- **明确排除（逐字写入）**：
+  - **不改冻结状态机语义**；
+  - **不动批准状态机本身**（409 是状态机正确行为，修的是界面层）；
+  - **不引入外部依赖**；
+  - **待设计项维持挂账**。
+
+##### R-3 架构映射与修证对象
+
+- **冻结投影**：`handleSchemeSnapshot`（`daemon/server.ts` L2713–L2740）、台账写入（`daemon/supervisor/intent-compiler/scheme-ledger-store.ts`）、快照写入（`daemon/pipeline/scheme-snapshot-store.ts`）、中栏只读投影（`scheme-midpane-projection.ts`，推荐保持只读）、前端消费（`src/routes/index.tsx`、`schemeDraftFromMidpane`）。
+- **重复批准**：`handleProjectMapConfirmStart`（`src/routes/index.tsx` L1850–L1871），对照已有 `handlePlainAuthorize`（L2218–L2223）。批准状态机（`daemon/pipeline/orchestrator.ts` `approve` / `admit`）只读。
+
+##### R-4 预期交付物清单
+
+1. 官方冻结后台账 / 中栏与快照一致（代码 + 刷新后不再误报未冻结）；
+2. 确认开工在已自动批准时不再重复调用 `approveContract`；
+3. `tests/ui/p1-15-freeze-projection-and-repeat-approve.test.tsx`（及必要时对既有冻结 HTTP / 中栏 / 确认开工测试的补充）；
+4. `docs/ledger/p1-15-freeze-projection-and-repeat-approve.md` 专项报告，以及 `docs/ledger/README.md` 登记行；
+5. docs 规范枢纽文件（index、active、changelog、development-tasks.md）按阶段回写。
+
+##### R-5 依赖与排程
+
+- **硬依赖**：`TASK-P1.13`（COMPLETED）；
+- **软依赖**：`TASK-P1.7`（COMPLETED，投影修证模式参照）；
+- **排程**：估算 S~M（yaml 取上限 M），优先级 P1，立卡后状态为 `NEW_TASK`，待 Tina 明确点名授权开工。本立卡不等于开始施工。`TASK-P1.14` 已 COMPLETED，不在本卡重开。
+
+##### R-6 风险与诚实口径
+
+- **非 P0 风险解除声明**：本卡只修评估给出的两条前端投影 / 界面层缺口，不宣称消除底层安全风险，不宣称产品验收通过或端到端闭环；
+- **五项事实边界保留**；待设计项维持挂账；
+- 严禁因本卡立卡或交付宣称「P0 风险完全解除」。
+
+##### R-7 审批边界声明
+
+- 本审批**不是代码合并批准**，也**不是 P0 风险解除声明**；
+- **立卡 ≠ 开工**，开工需 Tina 明确点名授权；
+- 施工必须按卡面修法执行；若推翻修法须停工报审。
