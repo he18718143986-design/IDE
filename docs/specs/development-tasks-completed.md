@@ -17284,7 +17284,7 @@ P1.6 至 P1.15 一轮评估与修证后，施工卡已关闭，但十条设计�
 > - **挂账剩余面（R-11 护栏，未把本卡做成 L）**：① 形式化展示 / 旅程 / 交付枚举表接入 SDK；② Daemon 呈现层迁移；③ 控制台 `archive_ok` 权威透传；④ 控制流中的 lifecycle 相等判断。继续挂账 8 条设计项维持不动。`TASK-P1.18` 已立卡待点名，本卡未开工。
 > - **诚实口径**：**统一状态上下文投影 SDK 已交付（`projectContractState` 单向派生收口主消费点）；全量迁移剩余面按护栏挂账另卡（Daemon 呈现层/形式化表/控制台生命周期判断），待设计项维持挂账，五项事实边界保留，P0 风险未宣称解除**。
 
-> **立卡说明（2026-12-01 · P-389）**：授权来源为 Tina 明确指令「点名立卡，执行 TASK-P1.17（P-388 评估推进项：统一状态上下文 SDK + Nonce HTTP 验收探口，估算 M，P1）——出立卡 docs PR」；并允许「若两条合一张卡过大，可拆两张（SDK 一张 + Nonce 探口一张），拆合由仓库侧按工作量判断」。操作者由我执行。基线 main `47aabf77d23530929ee338a0418759bd30bfa92b`（P-388 / [#512](https://github.com/he18718143986-design/IDE/pull/512) squash；父提交 `82eefa359bd8102b972620bccf500e861648475a` / [#511](https://github.com/he18718143986-design/IDE/pull/511)）。纯 docs 立卡，不改产品代码，**施工型卡，立卡 ≠ 开工**。顺延为 **P-389**（版本头第 373 条，可见编号 `204.`）；**P-285 未占用、不改号**。本 PR 按工作量把两条拆成 `TASK-P1.17`（本卡）与 [`TASK-P1.18`](./development-tasks-active.md#task-p1.18)（Nonce HTTP 探口），yaml 估算均 **M**；理由见本卡「拆卡决定」与 changelog P-389。本线在本立卡 PR 之外无其他 active 施工卡；`TASK-P1.16` 保持 `COMPLETED`。
+> **立卡说明（2026-12-01 · P-389）**：授权来源为 Tina 明确指令「点名立卡，执行 TASK-P1.17（P-388 评估推进项：统一状态上下文 SDK + Nonce HTTP 验收探口，估算 M，P1）——出立卡 docs PR」；并允许「若两条合一张卡过大，可拆两张（SDK 一张 + Nonce 探口一张），拆合由仓库侧按工作量判断」。操作者由我执行。基线 main `47aabf77d23530929ee338a0418759bd30bfa92b`（P-388 / [#512](https://github.com/he18718143986-design/IDE/pull/512) squash；父提交 `82eefa359bd8102b972620bccf500e861648475a` / [#511](https://github.com/he18718143986-design/IDE/pull/511)）。纯 docs 立卡，不改产品代码，**施工型卡，立卡 ≠ 开工**。顺延为 **P-389**（版本头第 373 条，可见编号 `204.`）；**P-285 未占用、不改号**。本 PR 按工作量把两条拆成 `TASK-P1.17`（本卡）与 [`TASK-P1.18`](./development-tasks-completed.md#task-p1.18)（Nonce HTTP 探口），yaml 估算均 **M**；理由见本卡「拆卡决定」与 changelog P-389。本线在本立卡 PR 之外无其他 active 施工卡；`TASK-P1.16` 保持 `COMPLETED`。
 >
 > **来源**：[`docs/ledger/p1-16-design-items-triage-assessment.md`](../ledger/p1-16-design-items-triage-assessment.md) §2 L30 **`DESIGN-P16-01` 跨层统一只读状态上下文 SDK（Unified State Context SDK）**（建议推进；转立卡候选方向：先做消费点盘点，再设计 `useContractStateProjection(contract)` 单向派生收口）；§3.1 L49–L57；§4 L159（对后续前端形态是有用前置，但不是硬阻塞）。登记原文见 [`p1-6-cross-layer-invariants-audit.md`](../ledger/p1-6-cross-layer-invariants-audit.md) §5.3 L151–L152。点名简称「统一状态上下文 SDK」，以登记全称为准。ledger 立卡前 L153 第 1 条由「立卡候选」转为本卡。P1.7（[#480](https://github.com/he18718143986-design/IDE/pull/480) squash `f1d82733732ad5767fb83ad302000acd7ddfb57c`）只核销 `ISSUE-P16-01/02`，**不是本 SDK**。
 >
@@ -17519,3 +17519,211 @@ P1.6 把「跨层统一只读状态上下文 SDK」登记为 `DESIGN-P16-01`。P
 - **施工型卡，立卡 ≠ 开工**，开工需 Tina 明确点名授权；
 - **不改绿场不签发 Nonce 的条件、不改状态机语义、不引入外部依赖、继续挂账 8 条设计项维持不动**（含 P-374 三条成组待信任模型拍板、官方解冻与冻结即密封冲突待拍板）。
 
+### 3.4dh Nonce HTTP 验收/运维探口：签发/消费/查询官方入口设计与修证（TASK-P1.18 · COMPLETED）
+
+<a id="task-p1.18"></a>
+
+#### 【Task P1.18】Nonce HTTP Acceptance and Ops Probe `[COMPLETED]`
+
+> **完工回写说明（2026-12-01 · P-391）**：授权来源为 Tina 本轮指令「按先例授权合并 #516，执行以下事项」中的「TASK-P1.18 完工回写 docs PR」。操作者由我执行。施工 PR [#516](https://github.com/he18718143986-design/IDE/pull/516)（head `6fe46e9a3ebc5ab009676f7853b2dca8627f07bb`）squash **`f1e95fc84a2226889364c5698e40a94a26cd12a7`** 于 2026-12-01 04:21:15（香港时间，UTC+8） 合入 main。纯 docs 完工回写，不改产品代码。基线 main `f1e95fc84a2226889364c5698e40a94a26cd12a7`（父提交 `30af10cf3e536f7ec2def620f4cc0aac5c055103` / [#515](https://github.com/he18718143986-design/IDE/pull/515)）。顺延为 **P-391**（版本头第 375 条，可见编号 `206.`）；**P-285 未占用、不改号**。
+>
+> **归档注记（P118-P1～P118-P3）**：
+> - **P118-P1（探口设计）**：官方路径为 `POST /api/nonce/issue`、`POST /api/nonce/consume`、`POST /api/nonce/query`，Nonce 放请求体，避免进入网址或访问日志。鉴权主体与管理面一致：仅主会话令牌（`isAuthorized`），受限 `mcpToken` 不得越权。不按 `DES-P18-01` 多机模型画探口。设计守住绿场不签发：不得把 `WitnessNonceStore.generateNonce` 裸暴露为无档位检查的 HTTP。详见 [`docs/ledger/p1-18-nonce-http-probe.md`](../ledger/p1-18-nonce-http-probe.md) §1。
+> - **P118-P2（落地）**：在 `daemon/server.ts` L6255–L6266 增加探口入口（`isNonceProbePath` + `isAuthorized`，401 `{ error: "Unauthorized" }`），L2365–L2405 `handleNonceProbe` 分发；薄封装 `daemon/pipeline/sandbox-witness-nonce-http.ts` 的 `issueNonceViaProbe`（L108 起）只看合同权威 `worker_spec.control_mode`，忽略请求体档位，仅 `SANDBOX_ENFORCED` 才调用已交付的 `store.generateNonce`（L193）。绿场 `GATEWAY_ENFORCED` 返回 409 `E_NONCE_CONTROL_MODE_DENIES_ISSUE`「当前档位不签发 Nonce」，不含 `binding` / `nonce`，也不调用 `generateNonce`。合同不存在返回 404 `E_NONCE_PROBE_CONTRACT_NOT_FOUND`。消费走 `verifyAndConsume`，已消费重放仍 409 `E_NONCE_ALREADY_CONSUMED`。不改 `orchestrator.ts` 绿场不签发条件（L1900 / L2064 语义未变，本卡零 diff），不改库签发、消费、TTL/GC 与防重放语义，不改状态机，不引入外部依赖。
+> - **P118-P3（负向测试与专项报告）**：新建 `tests/daemon/p1-18-nonce-http-probe.test.ts` 6 项：无凭证/错误凭证/`mcpToken` 签发 401；绿场签发（请求体自称 `SANDBOX_ENFORCED`）409 且不伪造；合同不存在 404；`SANDBOX_ENFORCED` 受控签发→查询→消费→重放 409；`mcpToken` 查询/消费 401；薄封装对 `UNCONTROLLED_EXTERNAL` 同样拒绝签发。专项报告已随施工 PR 落盘 [`docs/ledger/p1-18-nonce-http-probe.md`](../ledger/p1-18-nonce-http-probe.md)。Windows 上本卡 6 项全部通过。
+> - **诚实口径**：**Nonce HTTP 验收探口已交付（签发/消费/查询官方入口、管理面鉴权、绿场不签发如实 409 不伪造）；Nonce 官方路径实证仍待 `SANDBOX_ENFORCED` 派工场景，待设计项维持挂账，五项事实边界保留，P0 风险未宣称解除**。
+
+> **立卡说明（2026-12-01 · P-389）**：授权来源同 [`TASK-P1.17`](./development-tasks-completed.md#task-p1.17)（Tina 点名立卡评估推进项，允许拆两张）。操作者由我执行。基线 main `47aabf77d23530929ee338a0418759bd30bfa92b`（P-388 / [#512](https://github.com/he18718143986-design/IDE/pull/512) squash；父提交 `82eefa359bd8102b972620bccf500e861648475a` / [#511](https://github.com/he18718143986-design/IDE/pull/511)）。纯 docs 立卡，不改产品代码，**施工型卡，立卡 ≠ 开工**。与 `TASK-P1.17` 共用 changelog **P-389**（版本头第 373 条，可见编号 `204.`）；**P-285 未占用、不改号**。yaml 估算 **M**（评估：设计约 S、落地约 S～M，取上限）。与 `TASK-P1.17` 无硬依赖。`TASK-P1.16` 保持 `COMPLETED`。
+>
+> **来源**：[`docs/ledger/p1-16-design-items-triage-assessment.md`](../ledger/p1-16-design-items-triage-assessment.md) §2 L37 **`P113-B-Nonce 探口`**（官方全称：Daemon 无 Nonce 签发 / 消费 HTTP 探口；建议推进；转立卡候选方向：Nonce HTTP 验收 / 运维探口设计，只设计探口形态，不改签发条件）；§3.8 L119–L127；§4 L161（相对独立，不依赖另外九条；设计时必须守住「绿场不签发」和单机存储前提，不要预先按 `DES-P18-01` 的多机模型来画探口）。登记原文见 [`p1-13-playtest-five-gaps-assessment.md`](../ledger/p1-13-playtest-five-gaps-assessment.md) §3.3 L202。ledger 立卡前 L153 第 2 条由「立卡候选」转为本卡；L155「P1.13 待设计项」第 1 条同步为已立卡，该行不整条销账。
+>
+> **评估范围与点名 DoD 的出入（如实标注，不暗默改写评估结论）**：评估 L37 / L127 把转立卡候选写成「只设计探口形态，不改签发条件」「本评估不设计具体路径，不授权施工」。本次点名 DoD 明确包含探口设计 + 按设计落地官方 HTTP 入口 + 负向测试 + 专项报告。本卡按点名立为**施工型**卡；「不改绿场不签发条件」作为硬排除保留；评估报告 §2 / §3 / §4 结论原文不改。
+>
+> **前置直读核验（立卡前已对当前 main `47aabf77` 直读，卡面 DoD 与 `writable_paths` 按实际代码结构写；与评估一致处不修正评估结论）**：
+> 1. `daemon/pipeline/sandbox-witness-nonce.ts` 已交付库与落盘：`WitnessNonceStore.generateNonce`（CSPRNG 签发并原子落盘）、`verifyAndConsume`（单次消费，重放 fail-closed）、`peek`、`pruneExpiredNonces`、`getDefaultWitnessNonceStore` / `resetDefaultWitnessNonceStore`。上述为**实例方法 / 工厂函数**，不是顶层 `generateNonce` 函数。库本身**不**检查 `control_mode`。
+> 2. 绿场不签发条件在编排器调用点，不在库内：`daemon/pipeline/orchestrator.ts` 约 L1898–L1907、L2062 起，仅当 `current.worker_spec.control_mode === "SANDBOX_ENFORCED"` 才 `generateNonce`；`GATEWAY_ENFORCED` 不签发。合流侧 `daemon/pipeline/merger.ts` 在 `SANDBOX_ENFORCED` 且缺 Nonce 绑定时 fail-closed。本卡不得改这些签发 / 消费条件。
+> 3. `daemon/server.ts` 路由表按 pathname 检索无 `/api/*nonce*`，也无签发 / 消费 / 查询 HTTP 探口。Nonce 相关现有代码仅为：import `getDefaultWitnessNonceStore`；启动时绑定权威 `repoRoot`；启动恢复 / 定时 GC 调用 `pruneExpiredNonces` 并记录 `nonceGc` / `nonceStorageDir`。与评估 §3.8 L123 一致。
+> 4. 探口若直接把 `generateNonce` 暴露为无条件 HTTP，就会绕过编排器的绿场不签发条件。设计必须把鉴权、只读或受控签发/消费、以及「如何避免成为生产绕过通道」写清楚，再落地。
+>
+> **卡面原则 / 明确排除（逐字写入）**：
+> 1. **不改绿场不签发 Nonce 的条件**；
+> 2. **不改状态机语义**；
+> 3. **不引入外部依赖**；
+> 4. **继续挂账 8 条设计项维持不动**（含 P-374 三条成组待信任模型拍板、官方解冻与冻结即密封冲突待拍板）。
+>
+> **审批边界声明（逐字保留）**：**非代码施工授权、非代码合并批准、非 P0 风险解除声明；立卡 ≠ 开工**；后续施工须由 Tina 明确点名授权。硬件级 Attestation 缺失、Merger 不重跑全量测试等五项事实边界保留，不得表述为 P0 风险已解除。不宣称产品验收通过或端到端闭环。本立卡 PR 与后续施工均不得改动或清理第一份试玩目录与 Daemon 3001/3002/3003。
+
+```yaml task-card
+id: TASK-P1.18
+status: COMPLETED
+contract:
+  intent:
+    title: "Nonce HTTP Acceptance and Ops Probe: Official Issue, Consume, and Query Entry"
+    description: >-
+      依据 P1.16 评估报告 §2 L37 / §3.8 建议推进项 P113-B-Nonce 探口施工。
+      先设计 Nonce HTTP 验收 / 运维探口形态：签发、消费、查询的官方 HTTP 入口，
+      明确是否鉴权、只读还是可触发一次受控签发/消费、如何避免成为生产绕过通道、
+      以及与绿场不签发条件的边界。再按设计在 daemon/server.ts
+      （必要时新增薄封装模块）落地探口，只调用已交付的 WitnessNonceStore 库函数，
+      不改库语义，不改编排器绿场不签发条件。
+      负向测试覆盖探口鉴权与越权拒绝。
+      专项报告落盘 docs/ledger/p1-18-nonce-http-probe.md。
+      立卡 ≠ 开工。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P118-P1
+      check: auto
+      text: >-
+        探口设计：写明签发 / 消费 / 查询的官方 HTTP 路径与方法、鉴权主体
+        （须与现有管理面鉴权一致，mcpToken 不得越权访问）、只读或受控写的范围、
+        以及如何避免成为生产绕过通道。设计必须守住绿场不签发：
+        GATEWAY_ENFORCED 不得经探口无条件签发；不得把 WitnessNonceStore.generateNonce
+        裸暴露为无 control_mode 检查的 HTTP。不按 DES-P18-01 多机模型画探口。
+        不改签发条件、不放宽防重放。设计先于落地；若施工中推翻设计须停工报审。
+    - id: P118-P2
+      check: auto
+      text: >-
+        按设计落地官方 HTTP 探口：在 daemon/server.ts 增加路由
+        （若需薄封装，可新增 daemon/pipeline/sandbox-witness-nonce-http.ts），
+        只调用已交付的 getDefaultWitnessNonceStore / generateNonce / verifyAndConsume / peek
+        （均为现有实例方法或工厂，不改库语义）。
+        不改 daemon/pipeline/orchestrator.ts 的绿场不签发条件，
+        不改 sandbox-witness-nonce.ts 的签发、消费、TTL/GC 与防重放语义，
+        不改状态机语义，不引入外部依赖。
+    - id: P118-P3
+      check: auto
+      text: >-
+        负向测试覆盖探口鉴权与越权拒绝（无凭证 / 错误凭证 / 受限 mcpToken 访问管理探口须拒绝；
+        绿场或非 SANDBOX_ENFORCED 路径不得经探口无条件签发；
+        已消费 Nonce 重放仍 fail-closed）。
+        专项报告落盘 docs/ledger/p1-18-nonce-http-probe.md，
+        并同步 docs/ledger/README.md 登记行。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - daemon/server.ts
+      - daemon/pipeline/sandbox-witness-nonce-http.ts
+      - tests/daemon/p1-18-nonce-http-probe.test.ts
+      - docs/ledger/p1-18-nonce-http-probe.md
+      - docs/ledger/README.md
+    readonly_paths:
+      - daemon/pipeline/sandbox-witness-nonce.ts
+      - daemon/pipeline/orchestrator.ts
+      - daemon/pipeline/merger.ts
+      - docs/ledger/p1-16-design-items-triage-assessment.md
+      - docs/ledger/p1-13-playtest-five-gaps-assessment.md
+      - docs/ledger/p1-9-cross-process-persistence-implementation.md
+      - docs/ledger/p1-10-persistence-production-wiring.md
+      - docs/specs/development-tasks.md
+  verification:
+    commands:
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    施工型任务卡，立卡 ≠ 开工。先设计探口形态与鉴权 / 绿场边界，
+    再在 server.ts（必要时加薄封装）落地官方 HTTP 入口，只调用已交付库函数，
+    不改签发条件与防重放语义，并补鉴权与越权拒绝负向测试与专项报告。
+  touches:
+    - { path: daemon/server.ts, change: modify, why: "增加 Nonce 签发/消费/查询官方 HTTP 路由并接入既有鉴权", symbols: [] }
+    - { path: daemon/pipeline/sandbox-witness-nonce-http.ts, change: create, why: "可选薄封装，避免把探口逻辑全部堆进 server.ts；若设计决定只改 server.ts，须修卡删除本路径", symbols: [] }
+    - { path: tests/daemon/p1-18-nonce-http-probe.test.ts, change: create, why: "探口鉴权、越权拒绝与绿场不签发负向测试", symbols: [] }
+    - { path: docs/ledger/p1-18-nonce-http-probe.md, change: create, why: "专项报告：探口设计、落地与边界", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "登记本卡专项报告与开放项", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P118-P1, test_path: tests/daemon/p1-18-nonce-http-probe.test.ts, level: unit, debt: "立卡未开工；门禁仍为 npm run check:docs，不新增 vitest 文件" }
+    - { acceptance_id: P118-P2, test_path: tests/daemon/p1-18-nonce-http-probe.test.ts, level: unit, debt: "立卡未开工；门禁仍为 npm run check:docs" }
+    - { acceptance_id: P118-P3, test_path: tests/daemon/p1-18-nonce-http-probe.test.ts, level: unit, debt: "立卡未开工；负向测试与专项报告 docs/ledger/p1-18-nonce-http-probe.md 待开工后落地；门禁仍为 npm run check:docs" }
+governance:
+  spec_refs:
+    - docs/ledger/p1-16-design-items-triage-assessment.md
+    - docs/ledger/p1-13-playtest-five-gaps-assessment.md
+    - docs/ledger/p1-9-cross-process-persistence-implementation.md
+    - docs/ledger/p1-10-persistence-production-wiring.md
+    - docs/specs/development-tasks.md
+  depends_on:
+    - { id: TASK-P1.16, kind: hard }
+  delivered:
+    pr: 516
+    commit: f1e95fc84a2226889364c5698e40a94a26cd12a7
+  code_facts:
+    - { ref: "docs/ledger/p1-16-design-items-triage-assessment.md:37", note: "P113-B-Nonce 探口建议推进；只设计探口形态，不改签发条件；本次点名 DoD 含落地，按点名立为施工型" }
+    - { ref: "daemon/pipeline/sandbox-witness-nonce.ts::WitnessNonceStore.generateNonce", note: "已交付签发/落盘实例方法；库内无 control_mode 检查" }
+    - { ref: "daemon/pipeline/sandbox-witness-nonce.ts::WitnessNonceStore.verifyAndConsume", note: "已交付单次消费与防重放实例方法" }
+    - { ref: "daemon/pipeline/orchestrator.ts:1898-1907", note: "仅 SANDBOX_ENFORCED 才 generateNonce；绿场 GATEWAY_ENFORCED 不签发。本卡只读，不得改该条件" }
+    - { ref: "daemon/server.ts:227", note: "无 /api/*nonce* 路由；现有 Nonce 代码仅启动绑定 repoRoot 与 pruneExpiredNonces GC（import getDefaultWitnessNonceStore）" }
+  non_goals:
+    - 不改绿场不签发 Nonce 的条件
+    - 不改状态机语义
+    - 不引入外部依赖
+    - 继续挂账 8 条设计项维持不动（含 P-374 三条成组待信任模型拍板、官方解冻与冻结即密封冲突待拍板）
+    - 不按 DES-P18-01 多机模型设计或落地探口
+    - 不在本卡施工统一状态上下文 SDK（见 TASK-P1.17）
+    - 不宣称产品验收通过，不宣称端到端闭环，不宣称 P0 风险解除
+    - 立卡 ≠ 开工
+  fail:
+    - 改编排器或库函数，使 GATEWAY_ENFORCED / 绿场经探口或派工路径无条件签发 Nonce
+    - 把 generateNonce 裸暴露为无鉴权或无 control_mode 边界的 HTTP
+    - 放宽已消费 Nonce 重放的 fail-closed 语义
+    - 引入外部依赖，或按分布式多机模型改写单机存储前提
+    - 擅自施工 TASK-P1.17 的投影 SDK
+    - 因本卡立卡或施工宣称 P0 风险已解除或产品验收通过
+    - 改动或清理第一份试玩目录与 Daemon 3001/3002/3003
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+#### 【Task P1.18】Nonce HTTP Acceptance and Ops Probe
+
+##### R-1 背景与动机
+
+P1.9 / P1.10 已交付 Nonce 文件落盘、冷启动恢复与启动时 GC，但官方试玩与运维仍只能靠单测、手动调库或 `SANDBOX_ENFORCED` 真派工来核对签发、消费与重启恢复。P1.13 / P1.16 将「Daemon 无 Nonce 签发 / 消费 HTTP 探口」登记为建议推进的设计项。本卡设计并落地官方 HTTP 探口，不改绿场不签发条件。本卡不扩大合同 `MERGED`、端到端闭环走通一次的既有口径。
+
+##### R-2 目标与明确排除（Non-Goals）
+
+- **目标**：
+  1. 设计签发 / 消费 / 查询的官方 HTTP 探口形态（鉴权、只读或受控写、避免生产绕过、守住绿场不签发与单机存储前提）；
+  2. 按设计在 `daemon/server.ts`（必要时薄封装）落地探口，只调用已交付库函数；
+  3. 负向测试覆盖探口鉴权与越权拒绝（含绿场不得无条件签发、重放仍拒绝）；
+  4. 专项报告落盘 `docs/ledger/p1-18-nonce-http-probe.md`。
+- **明确排除（逐字写入）**：
+  - **不改绿场不签发 Nonce 的条件**；
+  - **不改状态机语义**；
+  - **不引入外部依赖**；
+  - **继续挂账 8 条设计项维持不动**（含 P-374 三条成组待信任模型拍板、官方解冻与冻结即密封冲突待拍板）。
+
+##### R-3 架构映射与修证对象
+
+- **落地入口**：`daemon/server.ts` 路由表；可选薄封装 `daemon/pipeline/sandbox-witness-nonce-http.ts`。
+- **只读库与签发条件**：`daemon/pipeline/sandbox-witness-nonce.ts`（`WitnessNonceStore.generateNonce` / `verifyAndConsume` / `peek` / `getDefaultWitnessNonceStore`）；`daemon/pipeline/orchestrator.ts`（仅 `SANDBOX_ENFORCED` 签发）；`daemon/pipeline/merger.ts`（缺绑定则 fail-closed）。不得改这些语义。
+- **只读评估与既有专项**：p1-16 §3.8 / §4、p1-13 §3.3、p1-9 / p1-10 报告。统一状态上下文 SDK 见 `TASK-P1.17`。
+
+##### R-4 预期交付物清单
+
+1. 探口设计（路径、鉴权、绿场边界、防绕过），写入专项报告；
+2. `daemon/server.ts`（及必要时薄封装）官方 HTTP 探口；
+3. `tests/daemon/p1-18-nonce-http-probe.test.ts`；
+4. `docs/ledger/p1-18-nonce-http-probe.md` 与 `docs/ledger/README.md` 登记行。
+
+##### R-5 依赖与排程
+
+- **硬依赖**：`TASK-P1.16`（COMPLETED）；
+- **与 TASK-P1.17**：无硬依赖，本探口相对独立；
+- **排程**：估算 M（立卡引文 S～M，yaml 取上限），优先级 P1，立卡后状态为 `NEW_TASK`，待 Tina 明确点名授权开工。本立卡不等于开始施工。
+
+##### R-6 风险与诚实口径
+
+- **非 P0 风险解除声明**：本卡只加验收 / 运维探口，不宣称消除底层安全风险，不宣称产品验收通过或端到端闭环；
+- **五项事实边界保留**；继续挂账 8 条设计项维持不动；`DES-P18-01` 多机模型不在本卡范围；
+- 探口设计不当可能成为生产绕过通道，必须先设计鉴权与绿场边界再落地；
+- 严禁因本卡立卡或交付宣称「P0 风险完全解除」。
+
+##### R-7 审批边界声明
+
+- 本审批**不是代码合并批准**，也**不是 P0 风险解除声明**；
+- **施工型卡，立卡 ≠ 开工**，开工需 Tina 明确点名授权；
+- **不改绿场不签发 Nonce 的条件、不改状态机语义、不引入外部依赖、继续挂账 8 条设计项维持不动**（含 P-374 三条成组待信任模型拍板、官方解冻与冻结即密封冲突待拍板）。
