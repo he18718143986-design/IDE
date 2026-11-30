@@ -1,16 +1,5 @@
 import type { SoftwareContract } from "@/lib/contract.schema";
-
-const STATE_LABEL: Record<string, string> = {
-  DRAFT: "草案",
-  PENDING_APPROVAL: "待审批",
-  PREPARING: "准备中",
-  EXECUTING: "执行中",
-  VERIFYING: "验证中",
-  PENDING_RESUME: "待恢复",
-  AUDITED: "待核销",
-  MERGED: "已交付归档",
-  ABORTED: "已中止",
-};
+import { projectContractState } from "@/lib/state/contract-state-projection";
 
 export interface ContractCardProps {
   contract: SoftwareContract;
@@ -29,24 +18,25 @@ export function ContractCard({
   busy = false,
   readonly = false,
 }: ContractCardProps) {
+  const projection = projectContractState(contract);
   const scope = contract.authorization.file_system_scope;
   const budget = contract.authorization.budget_limits;
   const cost = contract.authorization.cost_limits;
   const canApprove =
     !readonly &&
-    contract.lifecycle_state === "PENDING_APPROVAL" &&
-    contract.approval.status === "PENDING_REVIEW";
+    projection.lifecycle.state === "PENDING_APPROVAL" &&
+    projection.lifecycle.approval === "PENDING_REVIEW";
   const canReturnToPending =
     !readonly &&
-    contract.lifecycle_state === "AUDITED" &&
-    contract.approval.status === "APPROVED";
+    projection.lifecycle.state === "AUDITED" &&
+    projection.lifecycle.approval === "APPROVED";
 
   return (
     <section className="rounded border border-border bg-card p-3">
       <header className="flex flex-wrap items-center gap-2">
         <h2 className="text-base font-semibold">{contract.intent.title}</h2>
         <span className="rounded border border-border px-2 py-0.5 text-[10px]">
-          {STATE_LABEL[contract.lifecycle_state] ?? contract.lifecycle_state}
+          {projection.ui_copy.lifecycleLabel}
         </span>
         <span className="text-[10px] text-muted-foreground">
           审批：{contract.approval.status}

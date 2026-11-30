@@ -26,6 +26,7 @@ import {
   type SoftwareContract,
 } from "./contract.schema";
 import { designNoteSchema, type DesignNote } from "./design/design-note";
+import { projectContractState } from "./state/contract-state-projection";
 
 export const CONTRACT_CARD_FENCE_INFO = "yaml task-card";
 
@@ -53,22 +54,10 @@ export function cardStatusOf(
   lifecycle: LifecycleState,
   approval: ApprovalStatus,
 ): CardStatus {
-  switch (lifecycle) {
-    case "DRAFT":
-    case "PENDING_APPROVAL":
-      return "NEW_TASK";
-    case "PREPARING":
-      return approval === "APPROVED" ? "READY" : "NEW_TASK";
-    case "EXECUTING":
-    case "VERIFYING":
-    case "PENDING_RESUME":
-    case "AUDITED":
-      return "IN_PROGRESS";
-    case "MERGED":
-      return "COMPLETED";
-    case "ABORTED":
-      return "ABORTED";
-  }
+  return projectContractState({
+    lifecycle_state: lifecycle,
+    approval_status: approval,
+  }).ui_copy.cardStatus;
 }
 
 const IDENTIFIER = z.string().regex(/^[A-Za-z_$][\w$]*$/);
