@@ -688,6 +688,130 @@ export interface BaselineRerunResult {
  * 5. 退出码不符合预期 fail-closed 返回 E_TEST_BASELINE_REGRESSION；
  * 6. 最终显式还原测试文件现场，恢复失败 fail-closed 置为不可用且阻断合并。
  */
+/**
+ * 影子工作树确定性销毁：remove --force、物理删除、prune。
+ * 创建失败与成功路径共用，尽量不留残留；单步失败被吞掉，由调用方决定是否 fail-closed。
+ */
+
+const SHADOW_OVERLAY_SKIP_DIR_NAMES = new Set([".git", "node_modules", ".tmp"]);
+
+function shouldSkipShadowOverlayDir(relPath: string): boolean {
+  const norm = normalizeTestRelPath(relPath);
+  if (norm === ".git" || norm.startsWith(".git/")) {
+    return true;
+  }
+  if (norm === ".stagent/tmp" || norm.startsWith(".stagent/tmp/")) {
+    return true;
+  }
+  if (norm === ".stagent/worktrees" || norm.startsWith(".stagent/worktrees/")) {
+    return true;
+  }
+  const parts = norm.split("/").filter(Boolean);
+  return parts.some((part) => SHADOW_OVERLAY_SKIP_DIR_NAMES.has(part));
+}
+
+function listRelFiles(root: string): string[] {
+  const out: string[] = [];
+  const walk = (absDir: string, relDir: string) => {
+    let entries: fs.Dirent[];
+    try {
+      entries = fs.readdirSync(absDir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      const rel = relDir ? `${relDir}/${entry.name}` : entry.name;
+      const norm = normalizeTestRelPath(rel);
+      if (entry.isDirectory()) {
+        if (shouldSkipShadowOverlayDir(norm)) continue;
+        walk(path.join(absDir, entry.name), norm);
+        continue;
+      }
+      if (!entry.isFile() && !entry.isSymbolicLink()) continue;
+      if (
+        shouldSkipShadowOverlayDir(norm) ||
+        shouldSkipShadowOverlayDir(path.dirname(norm))
+      ) {
+        continue;
+      }
+      out.push(norm);
+    }
+  };
+  walk(root, "");
+  return out;
+}
+
+/**
+ * 影子工作树先按 baseRef 检出，再把候选工作树中的非测试/非夹具改动覆盖上去。
+ * 这样官方形态不在候选工作树原位改文件，但仍用 Worker 产品代码跑基线测试，
+ * 能抓住「改产品代码并篡改测试」的回归。新增测试先复制再隐藏，
+ * 以保持与原位路径相同的隐藏/恢复语义（含恢复失败 fail-closed）。
+ */
+function overlayCandidateProductOnShadow(input: {
+  candidatePath: string;
+  shadowPath: string;
+  keepBaselinePaths: Set<string>;
+}): void {
+  const keep = input.keepBaselinePaths;
+  const candidateFiles = listRelFiles(input.candidatePath);
+  const shadowFiles = new Set(listRelFiles(input.shadowPath));
+
+  for (const rel of candidateFiles) {
+    if (keep.has(rel)) continue;
+    const from = path.join(input.candidatePath, rel);
+    const to = path.join(input.shadowPath, rel);
+    fs.mkdirSync(path.dirname(to), { recursive: true });
+    fs.copyFileSync(from, to);
+  }
+
+  for (const rel of shadowFiles) {
+    if (keep.has(rel)) continue;
+    if (candidateFiles.includes(rel)) continue;
+    const target = path.join(input.shadowPath, rel);
+    try {
+      if (fs.existsSync(target)) {
+        fs.rmSync(target, { force: true });
+      }
+    } catch {
+      // ignore best-effort delete of files removed in the candidate
+    }
+  }
+}
+
+async function destroyShadowWorktree(input: {
+  worktreePath: string;
+  shadowWorktreePath: string;
+  gitRunner: GitRunner;
+}): Promise<string[]> {
+  const errors: string[] = [];
+  const looksLikeWorktree = fs.existsSync(
+    path.join(input.shadowWorktreePath, ".git"),
+  );
+  if (looksLikeWorktree) {
+    try {
+      await input.gitRunner(
+        ["worktree", "remove", "--force", input.shadowWorktreePath],
+        input.worktreePath,
+      );
+    } catch (err: unknown) {
+      errors.push(err instanceof Error ? err.message : String(err));
+    }
+  }
+  try {
+    if (fs.existsSync(input.shadowWorktreePath)) {
+      fs.rmSync(input.shadowWorktreePath, { recursive: true, force: true });
+    }
+  } catch (err: unknown) {
+    errors.push(err instanceof Error ? err.message : String(err));
+  }
+  try {
+    await input.gitRunner(["worktree", "prune"], input.worktreePath);
+  } catch (err: unknown) {
+    errors.push(err instanceof Error ? err.message : String(err));
+  }
+  return errors;
+}
+
 export async function executeBaselineRerun(options: {
   worktreePath: string;
   baseRef: string;
@@ -761,6 +885,11 @@ export async function executeBaselineRerun(options: {
     );
 
     if (addRes.exitCode !== 0) {
+      await destroyShadowWorktree({
+        worktreePath,
+        shadowWorktreePath,
+        gitRunner,
+      });
       return {
         triggered: true,
         passed: false,
@@ -781,6 +910,54 @@ export async function executeBaselineRerun(options: {
       } catch {
         // 软链建立失败不阻断，依靠环境解析
       }
+    }
+
+    const keepBaselinePaths = new Set(
+      affectedPaths.map((rel) => normalizeTestRelPath(rel)),
+    );
+    try {
+      overlayCandidateProductOnShadow({
+        candidatePath: worktreePath,
+        shadowPath: shadowWorktreePath,
+        keepBaselinePaths,
+      });
+    } catch (overlayErr: unknown) {
+      await destroyShadowWorktree({
+        worktreePath,
+        shadowWorktreePath,
+        gitRunner,
+      });
+      const msg =
+        overlayErr instanceof Error ? overlayErr.message : String(overlayErr);
+      return {
+        triggered: true,
+        passed: false,
+        failure_code: "E_TEST_BASELINE_UNAVAILABLE",
+        failure_reason: `Baseline test workspace restore failed (shadow overlay): ${msg}`,
+        restored_paths: affectedPaths,
+      };
+    }
+
+    let hiddenState: HiddenAddedTestsState | undefined;
+    try {
+      hiddenState = await hideWorkerAddedTests({
+        worktreePath: shadowWorktreePath,
+        addedTests: classification.addedTests,
+      });
+    } catch (hideErr: unknown) {
+      await destroyShadowWorktree({
+        worktreePath,
+        shadowWorktreePath,
+        gitRunner,
+      });
+      const msg = hideErr instanceof Error ? hideErr.message : String(hideErr);
+      return {
+        triggered: true,
+        passed: false,
+        failure_code: "E_TEST_BASELINE_UNAVAILABLE",
+        failure_reason: `Baseline test workspace isolation failed: ${msg}`,
+        restored_paths: affectedPaths,
+      };
     }
 
     let runResult: BaselineRerunResult;
@@ -889,6 +1066,14 @@ export async function executeBaselineRerun(options: {
       const cleanupErrors: string[] = [];
       if (options.simulateCleanupFailure) {
         cleanupErrors.push("Simulated cleanup failure for verification");
+      }
+
+      if (hiddenState) {
+        try {
+          await hiddenState.revert();
+        } catch (err: unknown) {
+          cleanupErrors.push(err instanceof Error ? err.message : String(err));
+        }
       }
 
       if (mountedSymlink) {

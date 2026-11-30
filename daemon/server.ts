@@ -318,6 +318,7 @@ import { applyPlanPatch, type PlanPatch } from "../src/lib/project/plan-patch";
 import type { RepoFacts } from "../src/lib/project/project-plan";
 import { decompose, type ReadyPabView } from "./supervisor/decomposer";
 import {
+  ensureFullReadyPab,
   ensureMinimalReadyPab,
   loadSealedLedgerSchemeForMinimalPab,
   resolvePabForDecompose,
@@ -5913,6 +5914,39 @@ export class StagentDaemon {
         // 资格判定读台账与密封证明；请求体 scheme（中栏投影）忽略，也不再强求。
         await this.readJsonBody(req);
         const ensured = ensureMinimalReadyPab({
+          projectRoot: this.repoRoot,
+        });
+        if (!ensured.ok) {
+          this.sendJson(res, 422, {
+            ok: false,
+            code: ensured.code,
+            error: ensured.plain_message,
+          });
+          return;
+        }
+        this.sendJson(res, 200, {
+          ok: true,
+          pab: ensured.pab,
+          created: ensured.created,
+        });
+      } catch (err) {
+        this.sendJson(res, 500, { error: (err as Error).message });
+      }
+      return;
+    }
+
+    if (
+      method === "POST" &&
+      pathname === "/api/project/architecture-baseline/ensure-full"
+    ) {
+      if (!this.isAuthorized(req)) {
+        this.sendJson(res, 401, { error: "Unauthorized" });
+        return;
+      }
+      try {
+        // 资格判定读台账与密封证明；请求体 scheme（中栏投影）忽略，也不再强求。
+        await this.readJsonBody(req);
+        const ensured = ensureFullReadyPab({
           projectRoot: this.repoRoot,
         });
         if (!ensured.ok) {
