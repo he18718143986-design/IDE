@@ -1,8 +1,8 @@
 # TASK-P1.16 评估报告：十条挂账设计项盘点去留
 
 > **报告元信息**
-> - **任务编号**：`TASK-P1.16`（估算 M · 优先级 P1 · 纯评估型 · 立卡 P-387 / [#510](https://github.com/he18718143986-design/IDE/pull/510) squash `1a28f48a18a08d65450abaea209d86f717915352`）
-> - **授权**：Tina 在 #510 合入后点名开工评估。本 PR 只交付评估报告与 ledger 登记行；**不改产品代码、不翻转卡面状态、不改索引 / changelog / 版本头 / Sprint，不动设计项本体（推进 / 关闭另走流程）**。完工回写另出 docs PR。
+> - **任务编号**：[`TASK-P1.16`](../specs/development-tasks-completed.md#task-p1.16)（估算 M · 优先级 P1 · 纯评估型 · 立卡 P-387 / [#510](https://github.com/he18718143986-design/IDE/pull/510) squash `1a28f48a18a08d65450abaea209d86f717915352`；评估交付 [#511](https://github.com/he18718143986-design/IDE/pull/511) squash `82eefa359bd8102b972620bccf500e861648475a`；完工回写 P-388，卡面 `COMPLETED`）
+> - **授权**：Tina 在 #510 合入后点名开工评估。评估报告由 [#511](https://github.com/he18718143986-design/IDE/pull/511) 交付；评估当时只落盘本报告与 ledger 登记行，不翻转卡面、不改索引 / changelog / 版本头 / Sprint，不动设计项本体。完工回写 P-388 将卡面标为 `COMPLETED` 并同步枢纽文件；§2 / §3 / §4 结论原文未改。
 > - **基线主线**：`1a28f48a18a08d65450abaea209d86f717915352`（P-387 / #510 squash 后的 main；父提交 `99fa90134101c54f8065b8b712111a79ad8ad3f1`）
 > - **操作者**：由我执行
 > - **评估时间**：2026-12-01，时间均标注 Asia/Hong_Kong（UTC+8）
