@@ -12,9 +12,11 @@ import {
 import {
   EMPTY_DEMO_GATE,
   emptySchemeDraft,
+  schemeDraftFromMidpane,
   SCHEME_ACCEPTANCE_EMPTY_MESSAGE,
   type DemoGate,
   type SchemeDraft,
+  type SchemeMidpaneView,
 } from "../../src/lib/journey/scheme-draft";
 import {
   resetConfirmSchemeTransactionsForTest,
@@ -26,6 +28,12 @@ import {
   type ScopePlan,
 } from "../../src/lib/journey/scope-plan";
 import { git } from "../helpers/git";
+import {
+  casWriteSchemeLedger,
+  emptyLedgerState,
+  emptySchemeDraftV2,
+  readSchemeLedger,
+} from "../../daemon/supervisor/intent-compiler/scheme-ledger-store";
 
 /**
  * SSOT v2.0.2 §3.2 R-10 / §3.4 F-07 的 **HTTP 级** 注入测试。
@@ -713,5 +721,112 @@ describe("T-HTTP R-10 / F-07 确认快照与建图补偿（真 Daemon）", () =>
     expect(result.reason).toContain("补偿未完成");
     // 补偿没成功就不许解锁，否则用户会以为可以再点一次确认
     expect(restored).toBe(0);
+  });
+
+
+  function writeUnfrozenLedger(revision = 2): number {
+    const meta = {
+      source: "user_said" as const,
+      evidence: [] as const,
+      user_pinned: false,
+      updated_in_revision: 1,
+    };
+    const draft = emptySchemeDraftV2({
+      scheme_id: "scheme-active",
+      scheme_revision: revision,
+      frozen: false,
+      title: "工程项目进度管控台",
+      summary:
+        "按项目维度汇总进度与预算，并对超期节点发出预警，支持月度报表导出。",
+      goals: [{ id: "g1", text: "汇总进度与预算", ...meta }],
+      modules: [
+        {
+          id: "m1",
+          name: "工程进度管控",
+          purpose: "按项目汇总进度",
+          user_visible: true,
+          kind: "new",
+          ...meta,
+        },
+      ],
+      acceptance: [
+        { id: "ac-1", text: "页面能打开并看到进度数字", ...meta },
+      ],
+    });
+    const written = casWriteSchemeLedger(repo, {
+      expectedPrevRevision: readSchemeLedger(repo)?.state.draft.scheme_revision ?? 0,
+      next: emptyLedgerState({ draft }),
+      journal: null,
+      modelId: "p115-test",
+      promptVersion: "p115-test",
+      offline: false,
+    });
+    if (!written.ok) {
+      throw new Error(`casWriteSchemeLedger failed: ${written.reason}`);
+    }
+    return revision;
+  }
+
+  it("P115-P1：官方冻结成功后台账 draft.frozen 与中栏 frozen 与快照 FROZEN 一致；刷新重建仍已冻结", async () => {
+    const confirmationId = "scheme-confirm-p115-freeze-0001";
+    const revision = writeUnfrozenLedger(2);
+    const before = readSchemeLedger(repo);
+    expect(before?.state.draft.frozen).toBe(false);
+    expect(before?.state.draft.scheme_revision).toBe(revision);
+
+    const scheme = makeScheme(revision);
+    const frozen = await call<{ snapshot_id: string; digest: string }>(
+      "POST",
+      "/api/supervisor/scheme/freeze",
+      freezePayload(confirmationId, scheme),
+    );
+    expect(frozen.status).toBe(201);
+
+    const ledger = readSchemeLedger(repo);
+    expect(ledger?.state.draft.frozen).toBe(true);
+    expect(ledger?.state.draft.scheme_revision).toBe(revision);
+
+    const midpane = await call<SchemeMidpaneView>(
+      "GET",
+      "/api/supervisor/scheme-midpane",
+    );
+    expect(midpane.status).toBe(200);
+    expect(midpane.body.frozen).toBe(true);
+    expect(midpane.body.available).toBe(true);
+
+    const readBack = await call<{
+      snapshot: { status: string; digest: string };
+    }>("GET", `/api/supervisor/scheme/freeze?confirmation_id=${confirmationId}`);
+    expect(readBack.status).toBe(200);
+    expect(readBack.body.snapshot.status).toBe("FROZEN");
+    expect(readBack.body.snapshot.digest).toBe(frozen.body.digest);
+
+    // 刷新或按中栏重建草案（无同会话 previous）后仍显示已冻结
+    const rebuilt = schemeDraftFromMidpane(midpane.body, null);
+    expect(rebuilt?.frozen).toBe(true);
+
+    // 同一 confirmation_id 再冻一次走幂等 200，不破坏已同步的台账，也不 bump revision
+    const again = await call("POST", "/api/supervisor/scheme/freeze", {
+      ...freezePayload(confirmationId, scheme),
+    });
+    expect(again.status).toBe(200);
+    const afterIdempotent = readSchemeLedger(repo);
+    expect(afterIdempotent?.state.draft.frozen).toBe(true);
+    expect(afterIdempotent?.state.draft.scheme_revision).toBe(revision);
+  });
+
+  it("P115-P1 负向：冻结失败（空验收 4xx）不回写台账 frozen，也不写新快照", async () => {
+    const confirmationId = "scheme-confirm-p115-freeze-fail-0001";
+    writeUnfrozenLedger(2);
+    const empty = makeScheme();
+    empty.acceptance = [];
+    const blocked = await call("POST", "/api/supervisor/scheme/freeze", {
+      ...freezePayload(confirmationId, empty),
+    });
+    expect(blocked.status).toBeGreaterThanOrEqual(400);
+    expect(blocked.status).not.toBe(201);
+    expect(blocked.status).not.toBe(200);
+    expect(readSchemeLedger(repo)?.state.draft.frozen).toBe(false);
+    expect(fs.existsSync(snapshotPath(confirmationId))).toBe(false);
   });
 });

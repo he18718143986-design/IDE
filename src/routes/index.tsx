@@ -1865,14 +1865,24 @@ function Console() {
             ]);
             setSelectedId(saved.contract_id);
 
-            await approveContract(conn, saved.contract_id, "local-user", {
-              confirmationId: confirmation_id,
-              ...(confirmedDirty ? { acknowledgeDirty: true } : {}),
-            });
-            const list = await listContracts(conn);
+            // 创建时 admit 可能已自动批准；仅仍待审批时再显式签署。
+            // 对齐 handlePlainAuthorize：不改批准状态机，已离开
+            // PENDING_APPROVAL（含 AUTO_APPROVED）时不再调用 approveContract。
+            let list = await listContracts(conn);
             setContracts(list);
-            const approved =
+            let approved =
               list.find((c) => c.contract_id === saved.contract_id) ?? saved;
+            if (approved?.lifecycle_state === "PENDING_APPROVAL") {
+              await approveContract(conn, saved.contract_id, "local-user", {
+                confirmationId: confirmation_id,
+                ...(confirmedDirty ? { acknowledgeDirty: true } : {}),
+              });
+              list = await listContracts(conn);
+              setContracts(list);
+              approved =
+                list.find((c) => c.contract_id === saved.contract_id) ??
+                approved;
+            }
             staging.target = approved;
 
             setHandoffStep("arrange_steps");
