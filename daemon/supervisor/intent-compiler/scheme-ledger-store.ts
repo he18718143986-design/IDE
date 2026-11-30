@@ -203,7 +203,6 @@ export function appendAttributionsCas(
   };
 }
 
-
 export type MarkSchemeDraftFrozenResult =
   | {
       ok: true;

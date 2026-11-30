@@ -723,11 +723,10 @@ describe("T-HTTP R-10 / F-07 确认快照与建图补偿（真 Daemon）", () =>
     expect(restored).toBe(0);
   });
 
-
   function writeUnfrozenLedger(revision = 2): number {
     const meta = {
       source: "user_said" as const,
-      evidence: [] as const,
+      evidence: [],
       user_pinned: false,
       updated_in_revision: 1,
     };
@@ -749,12 +748,11 @@ describe("T-HTTP R-10 / F-07 确认快照与建图补偿（真 Daemon）", () =>
           ...meta,
         },
       ],
-      acceptance: [
-        { id: "ac-1", text: "页面能打开并看到进度数字", ...meta },
-      ],
+      acceptance: [{ id: "ac-1", text: "页面能打开并看到进度数字", ...meta }],
     });
     const written = casWriteSchemeLedger(repo, {
-      expectedPrevRevision: readSchemeLedger(repo)?.state.draft.scheme_revision ?? 0,
+      expectedPrevRevision:
+        readSchemeLedger(repo)?.state.draft.scheme_revision ?? 0,
       next: emptyLedgerState({ draft }),
       journal: null,
       modelId: "p115-test",
@@ -796,7 +794,10 @@ describe("T-HTTP R-10 / F-07 确认快照与建图补偿（真 Daemon）", () =>
 
     const readBack = await call<{
       snapshot: { status: string; digest: string };
-    }>("GET", `/api/supervisor/scheme/freeze?confirmation_id=${confirmationId}`);
+    }>(
+      "GET",
+      `/api/supervisor/scheme/freeze?confirmation_id=${confirmationId}`,
+    );
     expect(readBack.status).toBe(200);
     expect(readBack.body.snapshot.status).toBe("FROZEN");
     expect(readBack.body.snapshot.digest).toBe(frozen.body.digest);
