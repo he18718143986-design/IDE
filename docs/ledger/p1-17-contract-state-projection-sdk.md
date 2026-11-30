@@ -91,6 +91,7 @@
 - `src/routes/index.tsx`：三处交付消费与三处执行态 / Worktree 绑定改走 SDK。
 - `src/components/workspace-adapters.ts`、`src/lib/contract-card.ts`、`src/components/contract/ContractCard.tsx`、`src/components/supervisor-view-model.ts`、`src/lib/journey/scheme-draft.ts`：按设计收口。
 - 可见文案变化（一致性纠偏，不是状态机改动）：`ContractCard` 在 MERGED 且 `archive_ok` 非 true 时，不再无条件显示「已交付归档」，而与 `publicDeliveryCopy` 一致。
+- `ContractCard` 的批准 / 退回待批控制流仍读取 `contract.lifecycle_state === "PENDING_APPROVAL"` 等权威字段字面量（`TASK-AUDITED.2` 接线自证扫描该写法，该测试不在本卡 writable_paths，不得改测试）。展示标签走 SDK。
 
 未改：状态机、合同 schema、绿场不签发 Nonce 条件、`daemon/server.ts`、形式化表、P1.18、继续挂账的 8 条设计项。
 

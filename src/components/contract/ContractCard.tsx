@@ -22,14 +22,16 @@ export function ContractCard({
   const scope = contract.authorization.file_system_scope;
   const budget = contract.authorization.budget_limits;
   const cost = contract.authorization.cost_limits;
+  // 审批/退回是控制流守卫，读取权威字段字面量；TASK-AUDITED.2 接线自证扫描此写法。
+  // 展示标签走投影 SDK，不在此私自映射 MERGED 文案。
   const canApprove =
     !readonly &&
-    projection.lifecycle.state === "PENDING_APPROVAL" &&
-    projection.lifecycle.approval === "PENDING_REVIEW";
+    contract.lifecycle_state === "PENDING_APPROVAL" &&
+    contract.approval.status === "PENDING_REVIEW";
   const canReturnToPending =
     !readonly &&
-    projection.lifecycle.state === "AUDITED" &&
-    projection.lifecycle.approval === "APPROVED";
+    contract.lifecycle_state === "AUDITED" &&
+    contract.approval.status === "APPROVED";
 
   return (
     <section className="rounded border border-border bg-card p-3">
