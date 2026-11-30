@@ -9,6 +9,10 @@
  * `publicDeliveryCopy` 区分 archive_ok）。
  *
  * TASK-P0.16：支持幂等补偿成功后的交付终态无缝收敛（delivery_complete: true，文案收敛为「已交付归档」）。
+ *
+ * TASK-P1.17：本文件仍是交付文案与 delivery_complete 的派生原语，语义不改。
+ * UI / 适配器主消费点应走 `useContractStateProjection`（见 contract-state-projection.ts），
+ * 不要在各组件再复制一套 MERGED / AUDITED 判定。
  */
 import type { LifecycleState } from "../contract.schema";
 import type { DeliveryState } from "./delivery-state";

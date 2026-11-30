@@ -192,13 +192,10 @@ import {
 } from "@/lib/graph/dispute-gray";
 import { RealPlaytestPane } from "@/components/studio/RealPlaytestPane";
 import {
-  isDeliveredLifecycle,
-  isPublicDeliveredLifecycle,
   MERGED_PRODUCT_PREVIEW_URLS,
   pickDefaultContractId,
-  resolveDeliveryNote,
-  resolveDeliveryProjection,
 } from "@/lib/contract-selection";
+import { projectContractState } from "@/lib/state/contract-state-projection";
 import { TaskGraphPane } from "@/components/studio/TaskGraphPane";
 import {
   DisputeConsolePane,
@@ -229,11 +226,7 @@ import {
   type AgentSessionTransport,
 } from "@/hooks/use-agent-session";
 import type { ChatEvent } from "@/lib/chat-events";
-import {
-  APPROVED_STATES,
-  buildFileTree,
-  toExecutionStatus,
-} from "@/components/workspace-adapters";
+import { buildFileTree } from "@/components/workspace-adapters";
 import {
   EXECUTION_STATUS_LABEL,
   type ActiveContract,
@@ -250,6 +243,24 @@ import type {
 } from "@/lib/ipc/frames";
 import type { PresentationState } from "@/lib/state/presentation-state";
 import { PRESENTATION_STATES } from "@/lib/state/presentation-state";
+
+/** 控制台现网启发式：Daemon 尚未普遍透传 archive_ok 时，MERGED 缺省按已归档处理。不是权威字段。 */
+function consoleDeliverySource(
+  contract:
+    | {
+        lifecycle_state?: string | null | undefined;
+        archive_ok?: boolean | null | undefined;
+      }
+    | null
+    | undefined,
+) {
+  return {
+    lifecycle_state: contract?.lifecycle_state,
+    archive_ok:
+      contract?.archive_ok ??
+      (contract?.lifecycle_state === "MERGED" ? true : undefined),
+  };
+}
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -2024,12 +2035,11 @@ function Console() {
     setRealPlaytestBusy(true);
     setRealPlaytestError(null);
     try {
-      const delivery = resolveDeliveryProjection({
-        lifecycle_state: selected?.lifecycle_state,
-        archive_ok:
-          (selected as unknown as { archive_ok?: boolean })?.archive_ok ??
-          (selected?.lifecycle_state === "MERGED" ? true : undefined),
-      });
+      const delivery = projectContractState(
+        consoleDeliverySource(
+          selected as { lifecycle_state?: string; archive_ok?: boolean } | null,
+        ),
+      ).delivery;
       const delivered = delivery.delivery_complete;
       const preview = await startRealPlaytest(conn, {
         contract_id: playtestContractId,
@@ -2589,12 +2599,13 @@ function Console() {
     if (!connected || !conn || !selectedId || !selectedLifecycle) return;
     let cancelled = false;
     void (async () => {
-      const delivery = resolveDeliveryProjection({
-        lifecycle_state: selectedLifecycle,
-        archive_ok:
-          (selected as unknown as { archive_ok?: boolean })?.archive_ok ??
-          (selectedLifecycle === "MERGED" ? true : undefined),
-      });
+      const delivery = projectContractState(
+        consoleDeliverySource({
+          lifecycle_state: selectedLifecycle,
+          archive_ok: (selected as { archive_ok?: boolean } | undefined)
+            ?.archive_ok,
+        }),
+      ).delivery;
       const delivered = delivery.delivery_complete;
       if (delivered) {
         try {
@@ -2927,8 +2938,8 @@ function Console() {
     ? {
         contractId: selected.contract_id,
         worktreePath: `${repoRoot ?? "."}/.stagent/worktrees/task-${selected.contract_id}`,
-        approved: APPROVED_STATES.has(selected.lifecycle_state),
-        status: toExecutionStatus(selected.lifecycle_state),
+        approved: projectContractState(selected).execution.approvedForWorktree,
+        status: projectContractState(selected).execution.status,
       }
     : null;
 
@@ -3046,7 +3057,7 @@ function Console() {
           selected
             ? {
                 contractId: selected.contract_id,
-                status: toExecutionStatus(selected.lifecycle_state),
+                status: projectContractState(selected).execution.status,
                 workerControl: selected.worker_spec.control_mode,
               }
             : null
@@ -3713,13 +3724,16 @@ function Console() {
               graph={taskGraph}
               loading={taskGraphLoading}
               error={confirmPrototypeError ?? taskGraphError}
-              deliveryNote={resolveDeliveryNote({
-                lifecycle_state: selected?.lifecycle_state,
-                archive_ok:
-                  (selected as unknown as { archive_ok?: boolean })
-                    ?.archive_ok ??
-                  (selected?.lifecycle_state === "MERGED" ? true : undefined),
-              })}
+              deliveryNote={
+                projectContractState(
+                  consoleDeliverySource(
+                    selected as {
+                      lifecycle_state?: string;
+                      archive_ok?: boolean;
+                    } | null,
+                  ),
+                ).ui_copy.deliveryNote
+              }
               onRefresh={() => void loadTaskGraph(selectedId ?? undefined)}
               onConfirmPrototype={() => {
                 void handleConfirmPrototype();
@@ -3844,7 +3858,7 @@ function Console() {
               executionStatus={
                 selected
                   ? EXECUTION_STATUS_LABEL[
-                      toExecutionStatus(selected.lifecycle_state)
+                      projectContractState(selected).execution.status
                     ]
                   : null
               }

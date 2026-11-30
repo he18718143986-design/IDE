@@ -1,5 +1,6 @@
 import type { SoftwareContract } from "@/lib/contract.schema";
 import type { AdmissionView } from "@/lib/daemon-api";
+import { projectContractState } from "@/lib/state/contract-state-projection";
 import type { SupervisorContractView } from "./supervisor/SupervisorTab";
 import type { ExecutionStatus, WorkerControl } from "./workspace-types";
 
@@ -127,14 +128,15 @@ export function toSupervisorContractView(
   contract: SoftwareContract,
   options: { isDraft?: boolean } = {},
 ): SupervisorContractView {
+  const projection = projectContractState(contract);
   const scope = contract.authorization.file_system_scope;
   const assessment = contract.supervisor_metadata?.maturity_assessment;
   return {
     id: contract.contract_id,
     title: contract.intent.title,
     description: contract.intent.description || "（该合同未填写描述）",
-    state: contract.lifecycle_state,
-    approval: contract.approval.status,
+    state: projection.lifecycle.state,
+    approval: projection.lifecycle.approval ?? contract.approval.status,
     revision: contract.contract_revision,
     acceptance: [...contract.intent.acceptance_criteria],
     writable: [...scope.writable_paths],
@@ -204,9 +206,8 @@ export function isBossFastPathPresentation(
 ): boolean {
   if (!contract) return false;
   // 只在确认前收成三步；执行期仍用完整台看进度 / 暂停
-  const preExec =
-    contract.lifecycle_state === "DRAFT" ||
-    contract.lifecycle_state === "PENDING_APPROVAL";
+  const lifecycle = projectContractState(contract).lifecycle.state;
+  const preExec = lifecycle === "DRAFT" || lifecycle === "PENDING_APPROVAL";
   if (!preExec) return false;
   return (
     contract.intent.risk_level === "LOW" ||

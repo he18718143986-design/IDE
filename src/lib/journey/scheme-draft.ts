@@ -11,6 +11,7 @@
  * J.3 / J.5（SSOT §15.5 / D7）：第三参 scopePlan；三条范围拒绝码恒开启。
  */
 
+import { projectSchemeFrozen } from "../state/contract-state-projection";
 import { plainAreaLabel, type ScopePlan } from "./scope-plan";
 
 export interface SchemeDecision {
@@ -174,7 +175,8 @@ export function schemeDraftFromMidpane(
   if (!view.available || !view.scheme_id || view.scheme_revision == null) {
     return null;
   }
-  if (previous?.frozen === true) {
+  // P1.17：冻结旗标走官方单向透传，不在此私自再解释。
+  if (projectSchemeFrozen(previous?.frozen)) {
     return previous;
   }
 
@@ -250,7 +252,7 @@ export function schemeDraftFromMidpane(
     mermaidMindmap: "",
     decisions,
     conflicts,
-    frozen: view.frozen,
+    frozen: projectSchemeFrozen(view.frozen),
     notes,
     pinned_fields: sameRevision ? [...previous.pinned_fields] : [],
     business_input_rounds: sameRevision ? previous.business_input_rounds : 0,

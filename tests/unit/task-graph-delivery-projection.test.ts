@@ -12,6 +12,7 @@ import {
 } from "../../src/lib/contract-selection";
 import { toExecutionStatus } from "../../src/components/workspace-adapters";
 import { publicDeliveryCopy } from "../../src/lib/state/terminal-delivery-closure";
+import { projectContractState } from "../../src/lib/state/contract-state-projection";
 import {
   computeProgress,
   type TaskGraph,
@@ -193,6 +194,16 @@ describe("TASK-P1.7 Delivery Projection Invariants & Presentation Consistency", 
       const uiDelivery = publicDeliveryCopy({ lifecycle_state: "AUDITED" });
       expect(uiDelivery.delivery_complete).toBe(false);
       expect(uiDelivery.terminal).toBe(false);
+
+      // TASK-P1.17：同一输入经 SDK 不得把 worker DONE 写成交付完成
+      const projected = projectContractState({
+        lifecycle_state: "AUDITED",
+      });
+      expect(projected.execution.status).toBe("DONE");
+      expect(projected.delivery.delivery_complete).toBe(false);
+      expect(projected.delivery).toEqual(
+        resolveDeliveryProjection({ lifecycle_state: "AUDITED" }),
+      );
     });
   });
 });

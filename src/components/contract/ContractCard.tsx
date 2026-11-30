@@ -1,16 +1,5 @@
 import type { SoftwareContract } from "@/lib/contract.schema";
-
-const STATE_LABEL: Record<string, string> = {
-  DRAFT: "草案",
-  PENDING_APPROVAL: "待审批",
-  PREPARING: "准备中",
-  EXECUTING: "执行中",
-  VERIFYING: "验证中",
-  PENDING_RESUME: "待恢复",
-  AUDITED: "待核销",
-  MERGED: "已交付归档",
-  ABORTED: "已中止",
-};
+import { projectContractState } from "@/lib/state/contract-state-projection";
 
 export interface ContractCardProps {
   contract: SoftwareContract;
@@ -29,9 +18,12 @@ export function ContractCard({
   busy = false,
   readonly = false,
 }: ContractCardProps) {
+  const projection = projectContractState(contract);
   const scope = contract.authorization.file_system_scope;
   const budget = contract.authorization.budget_limits;
   const cost = contract.authorization.cost_limits;
+  // 审批/退回是控制流守卫，读取权威字段字面量；TASK-AUDITED.2 接线自证扫描此写法。
+  // 展示标签走投影 SDK，不在此私自映射 MERGED 文案。
   const canApprove =
     !readonly &&
     contract.lifecycle_state === "PENDING_APPROVAL" &&
@@ -46,7 +38,7 @@ export function ContractCard({
       <header className="flex flex-wrap items-center gap-2">
         <h2 className="text-base font-semibold">{contract.intent.title}</h2>
         <span className="rounded border border-border px-2 py-0.5 text-[10px]">
-          {STATE_LABEL[contract.lifecycle_state] ?? contract.lifecycle_state}
+          {projection.ui_copy.lifecycleLabel}
         </span>
         <span className="text-[10px] text-muted-foreground">
           审批：{contract.approval.status}
