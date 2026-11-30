@@ -203,4 +203,70 @@ export function appendAttributionsCas(
   };
 }
 
+export type MarkSchemeDraftFrozenResult =
+  | {
+      ok: true;
+      revision: number;
+      already_frozen: boolean;
+      skipped_missing_ledger: boolean;
+    }
+  | { ok: false; reason: "cas_mismatch" | "io" };
+
+const MARK_FROZEN_CAS_RETRIES = 3;
+
+/**
+ * TASK-P1.15 / P115-P1：官方冻结成功后回写台账 `draft.frozen=true`。
+ *
+ * 与 `appendAttributionsCas` 一样只改子字段、不 bump `scheme_revision`，
+ * 以当前 revision 做 CAS，并原样保留 journal / modelId / promptVersion / offline。
+ * 无台账文件时不新建空壳（避免中栏出现「已冻结但无内容」的空投影）。
+ * 已是 `frozen=true` 时幂等成功。CAS 冲突时短暂重试，不改冻结准入或快照 digest。
+ */
+export function markSchemeDraftFrozenCas(
+  repoRoot: string,
+  retries = MARK_FROZEN_CAS_RETRIES,
+): MarkSchemeDraftFrozenResult {
+  for (let attempt = 0; attempt < retries; attempt += 1) {
+    const current = readSchemeLedger(repoRoot);
+    if (!current) {
+      return {
+        ok: true,
+        revision: 0,
+        already_frozen: false,
+        skipped_missing_ledger: true,
+      };
+    }
+    const rev = current.state.draft.scheme_revision;
+    if (current.state.draft.frozen === true) {
+      return {
+        ok: true,
+        revision: rev,
+        already_frozen: true,
+        skipped_missing_ledger: false,
+      };
+    }
+    const result = casWriteSchemeLedger(repoRoot, {
+      expectedPrevRevision: rev,
+      next: {
+        ...current.state,
+        draft: { ...current.state.draft, frozen: true },
+      },
+      journal: current.last_journal ?? null,
+      modelId: current.last_model_id ?? null,
+      promptVersion: current.last_prompt_version ?? null,
+      offline: current.offline,
+    });
+    if (result.ok) {
+      return {
+        ok: true,
+        revision: result.revision,
+        already_frozen: false,
+        skipped_missing_ledger: false,
+      };
+    }
+    if (result.reason === "io") return result;
+  }
+  return { ok: false, reason: "cas_mismatch" };
+}
+
 export * from "./transcript-store";

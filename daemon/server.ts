@@ -84,7 +84,10 @@ import { loadModulesForRepo } from "./knowledge/modules-store";
 import { impactClosure } from "../src/lib/knowledge/impact-closure";
 import { ReleaseManager, listReleaseRecords } from "./release/release-manager";
 import { ReleaseInvariantError } from "../src/lib/release/release";
-import { loadOrInitLedgerState } from "./supervisor/intent-compiler/scheme-ledger-store";
+import {
+  loadOrInitLedgerState,
+  markSchemeDraftFrozenCas,
+} from "./supervisor/intent-compiler/scheme-ledger-store";
 import {
   assertContractScopeAllowed,
   WritableScopePolicyError,
@@ -2729,6 +2732,10 @@ export class StagentDaemon {
           ? {}
           : { shown_plain_text_sha256: parsedShown.value }),
       });
+      // TASK-P1.15 / P115-P1：官方冻结成功（含同一 confirmation_id 的幂等 200）后
+      // 回写台账 draft.frozen。不改冻结准入、不改快照 digest、不 bump scheme_revision。
+      // 台账写入失败不推翻已写入的快照；再次冻结可走幂等 200 补写。
+      markSchemeDraftFrozenCas(this.repoRoot);
       this.sendJson(res, written.idempotent ? 200 : 201, {
         snapshot_id: written.snapshot.snapshot_id,
         digest: written.snapshot.digest,

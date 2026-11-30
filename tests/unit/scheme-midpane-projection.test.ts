@@ -164,4 +164,30 @@ describe("TASK-J.22a · 中栏只读投影", () => {
     projectSchemeMidpane(record);
     expect(JSON.stringify(record)).toBe(before);
   });
+
+  it("P115-P1：中栏 frozen 只投影 draft.frozen，不改台账", () => {
+    const content = {
+      title: "逾期看板",
+      acceptance: [
+        {
+          id: "AC-1",
+          text: "首页显示逾期数",
+          source: "user_said" as const,
+          evidence: [],
+          user_pinned: false,
+          updated_in_revision: 1,
+        },
+      ],
+    };
+    const thawed = recordWith({ ...content, frozen: false });
+    const frozen = recordWith({ ...content, frozen: true });
+    const thawedView = projectSchemeMidpane(thawed);
+    const frozenView = projectSchemeMidpane(frozen);
+    expect(thawedView.available).toBe(true);
+    expect(frozenView.available).toBe(true);
+    expect(thawedView.frozen).toBe(false);
+    expect(frozenView.frozen).toBe(true);
+    expect(thawed.state.draft.frozen).toBe(false);
+    expect(frozen.state.draft.frozen).toBe(true);
+  });
 });
