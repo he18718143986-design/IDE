@@ -226,6 +226,10 @@ import {
 import { pruneArchiveRetryQueue } from "./pipeline/records-archive";
 import { getDefaultWitnessNonceStore } from "./pipeline/sandbox-witness-nonce";
 import {
+  dispatchNonceProbe,
+  isNonceProbePath,
+} from "./pipeline/sandbox-witness-nonce-http";
+import {
   isContractLockResource,
   setContractLockLeaseObserver,
 } from "./core/contract-mutex";
@@ -2351,6 +2355,53 @@ export class StagentDaemon {
         error: err instanceof Error ? err.message : String(err),
       });
     }
+  }
+
+  /**
+   * TASK-P1.18：Nonce HTTP 验收 / 运维探口。
+   * 鉴权已在路由入口用 isAuthorized 完成；此处只做方法限制与薄封装分发。
+   * 签发条件仍按合同权威 control_mode 判断，不改编排器，不伪造 Nonce。
+   */
+  private async handleNonceProbe(
+    req: http.IncomingMessage,
+    res: http.ServerResponse,
+    method: string,
+    pathname: string,
+  ): Promise<void> {
+    if (method !== "POST") {
+      this.sendJson(res, 405, {
+        error: "Method Not Allowed",
+        path: pathname,
+      });
+      return;
+    }
+    let body: unknown;
+    try {
+      body = await this.readJsonBody(req);
+    } catch (err) {
+      this.sendJson(res, 400, {
+        error: (err as Error).message,
+        code: "E_NONCE_PROBE_PARAM_INVALID",
+      });
+      return;
+    }
+    const result = dispatchNonceProbe({
+      pathname,
+      body,
+      store: getDefaultWitnessNonceStore({ repoRoot: this.repoRoot }),
+      lookupContract: (contractId) => {
+        const contract = this.orchestrator.getStore().get(contractId);
+        if (!contract) {
+          return { found: false };
+        }
+        return {
+          found: true,
+          control_mode: contract.worker_spec.control_mode,
+          contract_revision: contract.contract_revision,
+        };
+      },
+    });
+    this.sendJson(res, result.status, result.body);
   }
 
   sendJson(res: http.ServerResponse, status: number, body: unknown): void {
@@ -6197,6 +6248,17 @@ export class StagentDaemon {
         return;
       }
       await this.handleDesign(req, res, method, pathname);
+      return;
+    }
+
+    // TASK-P1.18：Nonce 验收 / 运维探口（签发 / 消费 / 查询）。
+    // 仅主 sessionToken（isAuthorized）；受限 mcpToken 不得越权访问。
+    if (isNonceProbePath(pathname)) {
+      if (!this.isAuthorized(req)) {
+        this.sendJson(res, 401, { error: "Unauthorized" });
+        return;
+      }
+      await this.handleNonceProbe(req, res, method, pathname);
       return;
     }
 
