@@ -17284,7 +17284,7 @@ P1.6 至 P1.15 一轮评估与修证后，施工卡已关闭，但十条设计�
 > - **挂账剩余面（R-11 护栏，未把本卡做成 L）**：① 形式化展示 / 旅程 / 交付枚举表接入 SDK；② Daemon 呈现层迁移；③ 控制台 `archive_ok` 权威透传；④ 控制流中的 lifecycle 相等判断。继续挂账 8 条设计项维持不动。`TASK-P1.18` 已立卡待点名，本卡未开工。
 > - **诚实口径**：**统一状态上下文投影 SDK 已交付（`projectContractState` 单向派生收口主消费点）；全量迁移剩余面按护栏挂账另卡（Daemon 呈现层/形式化表/控制台生命周期判断），待设计项维持挂账，五项事实边界保留，P0 风险未宣称解除**。
 
-> **立卡说明（2026-12-01 · P-389）**：授权来源为 Tina 明确指令「点名立卡，执行 TASK-P1.17（P-388 评估推进项：统一状态上下文 SDK + Nonce HTTP 验收探口，估算 M，P1）——出立卡 docs PR」；并允许「若两条合一张卡过大，可拆两张（SDK 一张 + Nonce 探口一张），拆合由仓库侧按工作量判断」。操作者由我执行。基线 main `47aabf77d23530929ee338a0418759bd30bfa92b`（P-388 / [#512](https://github.com/he18718143986-design/IDE/pull/512) squash；父提交 `82eefa359bd8102b972620bccf500e861648475a` / [#511](https://github.com/he18718143986-design/IDE/pull/511)）。纯 docs 立卡，不改产品代码，**施工型卡，立卡 ≠ 开工**。顺延为 **P-389**（版本头第 373 条，可见编号 `204.`）；**P-285 未占用、不改号**。本 PR 按工作量把两条拆成 `TASK-P1.17`（本卡）与 [`TASK-P1.18`](#task-p1.18)（Nonce HTTP 探口），yaml 估算均 **M**；理由见本卡「拆卡决定」与 changelog P-389。本线在本立卡 PR 之外无其他 active 施工卡；`TASK-P1.16` 保持 `COMPLETED`。
+> **立卡说明（2026-12-01 · P-389）**：授权来源为 Tina 明确指令「点名立卡，执行 TASK-P1.17（P-388 评估推进项：统一状态上下文 SDK + Nonce HTTP 验收探口，估算 M，P1）——出立卡 docs PR」；并允许「若两条合一张卡过大，可拆两张（SDK 一张 + Nonce 探口一张），拆合由仓库侧按工作量判断」。操作者由我执行。基线 main `47aabf77d23530929ee338a0418759bd30bfa92b`（P-388 / [#512](https://github.com/he18718143986-design/IDE/pull/512) squash；父提交 `82eefa359bd8102b972620bccf500e861648475a` / [#511](https://github.com/he18718143986-design/IDE/pull/511)）。纯 docs 立卡，不改产品代码，**施工型卡，立卡 ≠ 开工**。顺延为 **P-389**（版本头第 373 条，可见编号 `204.`）；**P-285 未占用、不改号**。本 PR 按工作量把两条拆成 `TASK-P1.17`（本卡）与 [`TASK-P1.18`](./development-tasks-active.md#task-p1.18)（Nonce HTTP 探口），yaml 估算均 **M**；理由见本卡「拆卡决定」与 changelog P-389。本线在本立卡 PR 之外无其他 active 施工卡；`TASK-P1.16` 保持 `COMPLETED`。
 >
 > **来源**：[`docs/ledger/p1-16-design-items-triage-assessment.md`](../ledger/p1-16-design-items-triage-assessment.md) §2 L30 **`DESIGN-P16-01` 跨层统一只读状态上下文 SDK（Unified State Context SDK）**（建议推进；转立卡候选方向：先做消费点盘点，再设计 `useContractStateProjection(contract)` 单向派生收口）；§3.1 L49–L57；§4 L159（对后续前端形态是有用前置，但不是硬阻塞）。登记原文见 [`p1-6-cross-layer-invariants-audit.md`](../ledger/p1-6-cross-layer-invariants-audit.md) §5.3 L151–L152。点名简称「统一状态上下文 SDK」，以登记全称为准。ledger 立卡前 L153 第 1 条由「立卡候选」转为本卡。P1.7（[#480](https://github.com/he18718143986-design/IDE/pull/480) squash `f1d82733732ad5767fb83ad302000acd7ddfb57c`）只核销 `ISSUE-P16-01/02`，**不是本 SDK**。
 >
@@ -17433,6 +17433,7 @@ governance:
     - docs/specs/development-tasks.md
   depends_on:
     - { id: TASK-P1.16, kind: hard }
+  delivered: { pr: 514, commit: 940f9ae56de0d3a970e043b36743a1ebf9b3aeb1 }
   code_facts:
     - { ref: "docs/ledger/p1-16-design-items-triage-assessment.md:30", note: "DESIGN-P16-01 建议推进；评估当时写「只设计，不在本卡施工」；本次点名 DoD 含修证，按点名立为施工型" }
     - { ref: "src/lib/contract-selection.ts::isPublicDeliveredLifecycle", note: "P1.7 交付投影：仅 MERGED 为严格交付；不是本 SDK" }
