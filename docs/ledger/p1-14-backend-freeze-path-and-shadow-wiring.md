@@ -1,7 +1,7 @@
 # TASK-P1.14 专项修证报告：冻结后完整基线路径 + 影子开关接线
 
 > **生成流水**：TASK-P1.14 施工交付（2026-11-30 · Asia/Hong_Kong）。本报告随施工 PR 预落盘；卡面状态回写与 docs 枢纽文件更新另出完工回写 docs PR，不在本施工 PR 改 `development-tasks*.md`。
-> **任务卡**：[`TASK-P1.14`](../specs/development-tasks-active.md#task-p1.14)（估算 M，优先级 P1，施工型；立卡 P-383 / [#504](https://github.com/he18718143986-design/IDE/pull/504) squash `551a19da73dc363f8145e47a31c56179a9cc9ee3`）。
+> **任务卡**：[`TASK-P1.14`](../specs/development-tasks-completed.md#task-p1.14)（估算 M，优先级 P1，施工型；立卡 P-383 / [#504](https://github.com/he18718143986-design/IDE/pull/504) squash `551a19da73dc363f8145e47a31c56179a9cc9ee3`）。
 > **对比基线**：仓库 `main` `551a19da73dc363f8145e47a31c56179a9cc9ee3`（父提交 `63d7b74f16de6ab6bbf0419cd3f4f7332848d457`）。
 > **选型**：按卡面推荐方案施工——**冻结后提供完整基线路径**，不在本卡做官方解冻，不改冻结状态机语义，不放宽 `assessMinimalReadyPabEligibility`。本卡不是一次性交付 `size_hint=large` 的「完整架构设计」产品。
 > **诚实口径**：本卡只修 P-382 评估给出的两条后端可用性 / 接线缺口。五项事实边界保留；待设计项维持挂账。**不宣称产品验收通过，不宣称端到端闭环，不宣称 P0 风险解除。**
