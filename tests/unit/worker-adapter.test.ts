@@ -652,3 +652,37 @@ describe("F. 静态边界：Worker 目录零原生执行能力", () => {
     }
   });
 });
+
+
+describe("TASK-P1.20: 冻结验收经 acceptance_refs 进入指令", () => {
+  it("system_prompt 与 acceptance_criteria 含 ITEM-6 / ITEM-11 冻结原文", () => {
+    const item6 = "写死三项：登录、列表、详情，不得改成别的验收口径";
+    const item11 = "不得新增或删除验收条目";
+    const contract = softwareContractSchema.parse({
+      ...approvedContract({
+        title: "P1.20 worker-adapter",
+        description: "冻结验收接线",
+        acceptanceCriteria: ["跑通类型检查"],
+        writablePaths: ["src/**"],
+      }),
+      supervisor_metadata: {
+        suggestion_id: "scheme:sch_p120_wa",
+        stub_id: null,
+        acceptance_refs: [
+          { id: "ITEM-6", text: item6, check: "playtest" },
+          { id: "ITEM-11", text: item11, check: "both" },
+        ],
+      },
+    });
+    const instruction = buildWorkerTaskInstruction({
+      contract,
+      worktreeRoot: WORKTREE,
+      declaration: MANAGED_AI_CAPABILITY,
+    });
+    expect(instruction.acceptance_criteria).toEqual(
+      expect.arrayContaining([item6, item11, "跑通类型检查"]),
+    );
+    expect(instruction.system_prompt).toContain(item6);
+    expect(instruction.system_prompt).toContain(item11);
+  });
+});

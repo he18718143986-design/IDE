@@ -115,6 +115,46 @@ export interface CompilerCasWriteInput {
   offline: boolean;
 }
 
+
+/** TASK-P1.20：被拒补丁 journal 的可查询附加字段（落 last_journal JSON）。 */
+export type RejectedPatchJournalExtras = {
+  rejection_code: string;
+  rejected_at: string;
+  rejected_patch: SchemePatch;
+  invariant_issues?: ReadonlyArray<{ id: string; message: string }>;
+};
+
+/**
+ * 把拒绝原因、补丁内容与时点附到 MergeJournal。
+ * 类型文件不可改，附加字段靠 JSON 整单落盘（存储层不单独落盘 input.patch）。
+ */
+export function attachRejectedPatchJournalFields(
+  journal: MergeJournal,
+  extras: RejectedPatchJournalExtras,
+): MergeJournal {
+  return Object.assign({}, journal, extras);
+}
+
+export function readRejectedPatchJournalFields(
+  journal: MergeJournal,
+): Partial<RejectedPatchJournalExtras> {
+  const rec = journal as MergeJournal & Partial<RejectedPatchJournalExtras>;
+  const extras: Partial<RejectedPatchJournalExtras> = {};
+  if (typeof rec.rejection_code === "string") {
+    extras.rejection_code = rec.rejection_code;
+  }
+  if (typeof rec.rejected_at === "string") {
+    extras.rejected_at = rec.rejected_at;
+  }
+  if (rec.rejected_patch && typeof rec.rejected_patch === "object") {
+    extras.rejected_patch = rec.rejected_patch;
+  }
+  if (Array.isArray(rec.invariant_issues)) {
+    extras.invariant_issues = rec.invariant_issues;
+  }
+  return extras;
+}
+
 export type CompilerCasWriteResult =
   { ok: true; revision: number } | { ok: false; reason: "cas_mismatch" | "io" };
 
@@ -774,7 +814,36 @@ export class IntentCompileLoop {
       return;
     }
 
-    // rejected
+    // rejected — TASK-P1.20：被拒补丁必须落 journal（内容 / 原因 / 时点可查）。
+    // 不改当前草案、不消费批次、CAS 冲突不走 STALE 重试（拒绝不是可应用补丁）。
+    const current = this.deps.getState();
+    const journalExtras = readRejectedPatchJournalFields(merge.journal);
+    const rejectedJournal = attachRejectedPatchJournalFields(merge.journal, {
+      rejection_code: merge.code,
+      rejected_at: new Date((this.deps.now ?? Date.now)()).toISOString(),
+      rejected_patch: patch,
+      ...(journalExtras.invariant_issues &&
+      journalExtras.invariant_issues.length > 0
+        ? { invariant_issues: journalExtras.invariant_issues }
+        : {}),
+    });
+    const cas = await this.deps.casWrite({
+      expectedPrevRevision: current.draft.scheme_revision,
+      next: current,
+      journal: rejectedJournal,
+      patch,
+      promptVersion: COMPILER_PROMPT_VERSION,
+      modelId,
+      offline: false,
+    });
+    if (!cas.ok) {
+      this.deps.onLog?.({
+        kind: "compiler_rejected_journal_cas_mismatch",
+        attempt,
+        reason: cas.reason,
+        prompt_version: COMPILER_PROMPT_VERSION,
+      });
+    }
     this.noteFailure("rejected", merge.code, elapsed, rendered, {
       model_id: modelId,
     });

@@ -347,7 +347,9 @@ export async function classifyTouchedTestPaths(options: {
           }
         }
       } else if (existsOnDisk) {
-        modifiedTestConfigs.push(relPath);
+        // TASK-P1.20：基线本无该测试配置、工作区新增文件——不判既有配置变异。
+        // 仍记入 unregisteredAssets 以便观测；生产路径 E_TEST_CONFIG_MUTATED
+        // 只看 modifiedTestConfigs。不得放宽对既有测试配置（existedInBase）的拦截。
         unregisteredAssets.push(relPath);
       }
       continue;

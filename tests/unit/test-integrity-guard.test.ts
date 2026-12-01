@@ -813,4 +813,111 @@ describe("TASK-P0.4: test-integrity-guard unit tests", () => {
       }
     });
   });
+
+  describe("TASK-P1.20: 绿场新增测试配置豁免，既有配置变异仍拦截", () => {
+    it("P120-U1: 基线没有的测试配置新增不进入 modifiedTestConfigs，仍记 unregisteredAssets", async () => {
+      const { dir, cleanup } = initTempGitRepo();
+      try {
+        fs.writeFileSync(
+          path.join(dir, "vitest.config.ts"),
+          "export default {};",
+          "utf-8",
+        );
+        fs.writeFileSync(
+          path.join(dir, "tsconfig.json"),
+          '{ "compilerOptions": { "strict": true } }',
+          "utf-8",
+        );
+
+        const classification = await classifyTouchedTestPaths({
+          worktreePath: dir,
+          baseRef: "main",
+          gitRunner: testGitRunner,
+        });
+
+        expect(classification.modifiedTestConfigs).not.toContain(
+          "vitest.config.ts",
+        );
+        expect(classification.modifiedTestConfigs).not.toContain(
+          "tsconfig.json",
+        );
+        expect(classification.unregisteredAssets).toEqual(
+          expect.arrayContaining(["vitest.config.ts", "tsconfig.json"]),
+        );
+
+        const res = await executeBaselineRerun({
+          worktreePath: dir,
+          baseRef: "main",
+          classification,
+          verificationCommands: [
+            {
+              alias: "test",
+              executable: "npx",
+              args: ["vitest"],
+              timeout_seconds: 30,
+              expected_exit_code: 0,
+            },
+          ],
+          gitRunner: testGitRunner,
+          runCommand: testCommandRunner,
+          allowTestConfigMutation: false,
+        });
+
+        expect(res.failure_code).not.toBe("E_TEST_CONFIG_MUTATED");
+      } finally {
+        cleanup();
+      }
+    });
+
+    it("P120-U2: 既有测试配置内容被改，仍进入 modifiedTestConfigs 并拦截", async () => {
+      const { dir, cleanup } = initTempGitRepo();
+      try {
+        fs.writeFileSync(
+          path.join(dir, "vitest.config.ts"),
+          "export default {};",
+          "utf-8",
+        );
+        git(dir, ["add", "."]);
+        git(dir, ["commit", "-m", "baseline test config"]);
+        fs.writeFileSync(
+          path.join(dir, "vitest.config.ts"),
+          "export default { test: { passWithNoTests: true } };",
+          "utf-8",
+        );
+
+        const classification = await classifyTouchedTestPaths({
+          worktreePath: dir,
+          baseRef: "main",
+          gitRunner: testGitRunner,
+        });
+
+        expect(classification.modifiedTestConfigs).toContain("vitest.config.ts");
+
+        const res = await executeBaselineRerun({
+          worktreePath: dir,
+          baseRef: "main",
+          classification,
+          verificationCommands: [
+            {
+              alias: "test",
+              executable: "npx",
+              args: ["vitest"],
+              timeout_seconds: 30,
+              expected_exit_code: 0,
+            },
+          ],
+          gitRunner: testGitRunner,
+          runCommand: testCommandRunner,
+          allowTestConfigMutation: false,
+        });
+
+        expect(res.triggered).toBe(false);
+        expect(res.passed).toBe(false);
+        expect(res.failure_code).toBe("E_TEST_CONFIG_MUTATED");
+        expect(res.failure_reason).toContain("vitest.config.ts");
+      } finally {
+        cleanup();
+      }
+    });
+  });
 });

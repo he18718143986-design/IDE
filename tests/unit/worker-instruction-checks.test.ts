@@ -6,6 +6,7 @@ import path from "node:path";
 import {
   buildWorkerTaskInstruction,
   renderChecksSection,
+  resolveWorkerAcceptanceCriteria,
 } from "../../daemon/worker/session-task-injector";
 import { MANAGED_AI_CAPABILITY } from "../../daemon/worker/worker-adapter.interface";
 import {
@@ -161,6 +162,51 @@ describe("TASK-L.2 renderChecksSection / 你会被这样检查", () => {
     expect(section.body).toContain("npm test");
     expect(section.body.indexOf("npm test")).toBeLessThan(
       section.body.indexOf("X"),
+    );
+  });
+});
+
+
+describe("TASK-P1.20: 冻结验收进入 Worker 派工指令", () => {
+  it("acceptance_refs 中的 ITEM-6 / ITEM-11 文案进入 system_prompt，即使 intent 只有泛化白话", () => {
+    const draft = approvedContract({
+      title: "P1.20 冻结验收接线",
+      description: "冻结要点必须进入派工指令",
+      acceptanceCriteria: ["跑通类型检查", "手工确认主路径"],
+      writablePaths: ["src/**"],
+    });
+    const item6 =
+      "写死三项：登录、列表、详情，不得改成别的验收口径";
+    const item11 = "不得新增或删除验收条目";
+    const contract = softwareContractSchema.parse({
+      ...draft,
+      supervisor_metadata: {
+        suggestion_id: "scheme:sch_p120",
+        stub_id: null,
+        acceptance_refs: [
+          { id: "ITEM-6", text: item6, check: "playtest" },
+          { id: "ITEM-11", text: item11, check: "both" },
+        ],
+      },
+    });
+
+    const resolved = resolveWorkerAcceptanceCriteria(contract);
+    expect(resolved).toContain(item6);
+    expect(resolved).toContain(item11);
+    expect(resolved[0]).toBe(item6);
+
+    const instruction = buildWorkerTaskInstruction({
+      contract,
+      worktreeRoot: WORKTREE,
+      declaration: MANAGED_AI_CAPABILITY,
+    });
+    expect(instruction.acceptance_criteria).toContain(item6);
+    expect(instruction.acceptance_criteria).toContain(item11);
+    expect(instruction.acceptance_criteria).toContain("跑通类型检查");
+    expect(instruction.system_prompt).toContain(item6);
+    expect(instruction.system_prompt).toContain(item11);
+    expect(instruction.system_prompt.indexOf(item6)).toBeLessThan(
+      instruction.system_prompt.indexOf("跑通类型检查"),
     );
   });
 });

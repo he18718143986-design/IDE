@@ -816,6 +816,13 @@ describe("§8–§9 原子性与依赖闭包（TM-A）", () => {
       code: "E_PATCH_POST_INVARIANT",
     });
     expect(JSON.stringify(st)).toBe(before);
+    // TASK-P1.20：被拒路径也必须写入可查询 journal（verdicts / 问题），且不含时点以守 A-10。
+    expect(r.journal.verdicts.length).toBeGreaterThan(0);
+    const extras = r.journal as typeof r.journal & {
+      invariant_issues?: Array<{ id: string; message: string }>;
+    };
+    expect(extras.invariant_issues?.length).toBeGreaterThan(0);
+    expect(JSON.stringify(r)).not.toMatch(/rejected_at/);
   });
   it("A-10 同输入两次结果逐字节相等", () => {
     const p = patch([modOp("M9", "报表导出", "给管理者看", [ev("T1")])]);
