@@ -891,7 +891,9 @@ describe("TASK-P0.4: test-integrity-guard unit tests", () => {
           gitRunner: testGitRunner,
         });
 
-        expect(classification.modifiedTestConfigs).toContain("vitest.config.ts");
+        expect(classification.modifiedTestConfigs).toContain(
+          "vitest.config.ts",
+        );
 
         const res = await executeBaselineRerun({
           worktreePath: dir,

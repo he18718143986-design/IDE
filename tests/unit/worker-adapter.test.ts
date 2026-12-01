@@ -653,7 +653,6 @@ describe("F. 静态边界：Worker 目录零原生执行能力", () => {
   });
 });
 
-
 describe("TASK-P1.20: 冻结验收经 acceptance_refs 进入指令", () => {
   it("system_prompt 与 acceptance_criteria 含 ITEM-6 / ITEM-11 冻结原文", () => {
     const item6 = "写死三项：登录、列表、详情，不得改成别的验收口径";

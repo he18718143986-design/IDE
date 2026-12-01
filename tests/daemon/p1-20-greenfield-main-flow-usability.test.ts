@@ -37,7 +37,10 @@ import type {
   LedgerState,
   SchemePatch,
 } from "../../src/lib/journey/scheme-patch-types";
-import { scopePlanDigest, type ScopePlan } from "../../src/lib/journey/scope-plan";
+import {
+  scopePlanDigest,
+  type ScopePlan,
+} from "../../src/lib/journey/scope-plan";
 import {
   aiModule,
   ctxCounter,
@@ -192,7 +195,10 @@ describe("TASK-P1.20 绿场从零主流程可用性", () => {
   it("绿场：基线没有的测试配置新增不判 E_TEST_CONFIG_MUTATED", async () => {
     const { dir, cleanup } = initTempGitRepo();
     try {
-      fs.writeFileSync(path.join(dir, "vitest.config.ts"), "export default {};");
+      fs.writeFileSync(
+        path.join(dir, "vitest.config.ts"),
+        "export default {};",
+      );
       fs.writeFileSync(
         path.join(dir, "tsconfig.json"),
         '{ "compilerOptions": { "strict": true } }',
@@ -235,7 +241,10 @@ describe("TASK-P1.20 绿场从零主流程可用性", () => {
   it("负向：既有测试配置被改内容仍拦截 E_TEST_CONFIG_MUTATED", async () => {
     const { dir, cleanup } = initTempGitRepo();
     try {
-      fs.writeFileSync(path.join(dir, "vitest.config.ts"), "export default {};");
+      fs.writeFileSync(
+        path.join(dir, "vitest.config.ts"),
+        "export default {};",
+      );
       git(dir, ["add", "."]);
       git(dir, ["commit", "-q", "-m", "baseline test config"]);
       fs.writeFileSync(
@@ -319,9 +328,9 @@ describe("TASK-P1.20 绿场从零主流程可用性", () => {
       expect(instruction.acceptance_criteria).toContain(ITEM11);
       expect(instruction.system_prompt).toContain(ITEM6);
       expect(instruction.system_prompt).toContain(ITEM11);
-      expect(
-        instruction.system_prompt.indexOf(ITEM6),
-      ).toBeLessThan(instruction.system_prompt.indexOf("跑通类型检查"));
+      expect(instruction.system_prompt.indexOf(ITEM6)).toBeLessThan(
+        instruction.system_prompt.indexOf("跑通类型检查"),
+      );
     } finally {
       fs.rmSync(worktree, { recursive: true, force: true });
     }
@@ -354,7 +363,9 @@ describe("TASK-P1.20 绿场从零主流程可用性", () => {
     expect(contract.intent.acceptance_criteria).toEqual(["跑通类型检查"]);
     expect(resolveWorkerAcceptanceCriteria(contract)[0]).toBe(ITEM6);
 
-    const worktree = fs.mkdtempSync(path.join(os.tmpdir(), "stagent-p120-wt2-"));
+    const worktree = fs.mkdtempSync(
+      path.join(os.tmpdir(), "stagent-p120-wt2-"),
+    );
     try {
       const instruction = buildWorkerTaskInstruction({
         contract,

@@ -41,14 +41,14 @@
 冻结验收（含 ITEM-6「写死三项」文案、ITEM-11 不得增删入口）经 `acceptance_refs` 保存；历史上 `buildConfirmContractFromScopePlan` 只把 `plan.verification.plain` 写入 `intent.acceptance_criteria`，Worker 指令又只读该字段。`verification.plain` 条数不是不变式。本卡双接线：
 
 1. `buildConfirmContractFromScopePlan`（`src/lib/journey/confirm-scheme-contract.ts` L40–L60）：若 `scheme.acceptance` 文案非空，优先作为 `intent.acceptance_criteria`，再去重并入 `plan.verification.plain`。`acceptance_refs` 投影保持原样（后续 L67 起）。
-2. `resolveWorkerAcceptanceCriteria`（新建，`daemon/worker/session-task-injector.ts` L85 起）+ `buildWorkerTaskInstruction`（验收段落 L494、返回字段 L576）：派工时先取 `supervisor_metadata.acceptance_refs[].text`，再并入 `intent.acceptance_criteria`，去重保序。即使确认链未把冻结原文写入 intent，Worker 指令仍能看到 ITEM-6 / ITEM-11。
+2. `resolveWorkerAcceptanceCriteria`（新建，`daemon/worker/session-task-injector.ts` L85 起）+ `buildWorkerTaskInstruction`（验收段落 L493、返回字段 L575）：派工时先取 `supervisor_metadata.acceptance_refs[].text`，再并入 `intent.acceptance_criteria`，去重保序。即使确认链未把冻结原文写入 intent，Worker 指令仍能看到 ITEM-6 / ITEM-11。
 
 无 `acceptance_refs` 的既有合同行为不变（既有 `worker-adapter` 顺序断言仍通过）。
 
 ### 2.3 (c) 被拒补丁落 journal
 
 - **写点 1（引擎，确定性，不加时点）**：`mergeSchemePatch`（`src/lib/journey/scheme-patch-engine.ts` L1680–L1691）。原先在 `journal.verdicts = verdictsOf()` 之前（旧 L1680–L1686）带着空 `verdicts` 返回 `E_PATCH_POST_INVARIANT`。现先写 `verdicts`，再用 `Object.assign` 附上 `invariant_issues`。不加 `Date.now()`，以守 A-10 同输入逐字节相等。
-- **写点 2（编译循环，时点在此写入）**：`IntentCompileLoop.handleMerge` 的 rejected 分支（`daemon/supervisor/intent-compiler/compile-loop.ts` L817–L849）。不再只 `noteFailure`。调用 `attachRejectedPatchJournalFields`（L131–L136）把 `rejection_code`、`rejected_patch`、`rejected_at`（`deps.now` 可注入）以及引擎带来的 `invariant_issues` 附到 journal，再 `casWrite`：`expectedPrevRevision` 与 `next` 均为当前草案（修订号不前进、不消费批次）；存储层按既有逻辑把 `input.journal` 整单写入 `last_journal`（存储层仍不单独落盘 `input.patch`，故补丁内容必须在 journal 内）。CAS 冲突只记 `compiler_rejected_journal_cas_mismatch`，**不**走 STALE 重试。
+- **写点 2（编译循环，时点在此写入）**：`IntentCompileLoop.handleMerge` 的 rejected 分支（`daemon/supervisor/intent-compiler/compile-loop.ts` L816–L848）。不再只 `noteFailure`。调用 `attachRejectedPatchJournalFields`（L130–L135）把 `rejection_code`、`rejected_patch`、`rejected_at`（`deps.now` 可注入）以及引擎带来的 `invariant_issues` 附到 journal，再 `casWrite`：`expectedPrevRevision` 与 `next` 均为当前草案（修订号不前进、不消费批次）；存储层按既有逻辑把 `input.journal` 整单写入 `last_journal`（存储层仍不单独落盘 `input.patch`，故补丁内容必须在 journal 内）。CAS 冲突只记 `compiler_rejected_journal_cas_mismatch`，**不**走 STALE 重试。
 - **`finish()` 用户编辑路径**：同文件 L1726 仍是 `EditResult` `{ ok: false, code: "E_PATCH_POST_INVARIANT" }`，无 journal。卡面不强制并入，本卡未改。若后续要补，应另卡扩展 `EditResult`（类型文件本卡只读）。
 
 未把豁免设计膨胀成新的通用授权模型。

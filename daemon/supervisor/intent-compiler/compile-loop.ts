@@ -115,7 +115,6 @@ export interface CompilerCasWriteInput {
   offline: boolean;
 }
 
-
 /** TASK-P1.20：被拒补丁 journal 的可查询附加字段（落 last_journal JSON）。 */
 export type RejectedPatchJournalExtras = {
   rejection_code: string;

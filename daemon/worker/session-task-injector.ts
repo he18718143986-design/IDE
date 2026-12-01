@@ -101,7 +101,6 @@ export function resolveWorkerAcceptanceCriteria(
   return out;
 }
 
-
 export type WorkerInstructionFailure =
   | "CONTRACT_NOT_APPROVED"
   | "WORKTREE_NOT_ABSOLUTE"
