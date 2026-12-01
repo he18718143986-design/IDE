@@ -75,6 +75,32 @@ const TOOL_DESCRIPTIONS: Readonly<Record<WorkerStandardTool, string>> = {
 /** Worktree 边界违规：复用 §9.3 的 SCOPE_VIOLATION 归因，不新增野码 */
 export const E_WORKER_BOUNDARY_VIOLATION = "E_OUT_OF_SCOPE";
 
+/**
+ * TASK-P1.20：派工指令的验收列表必须带上冻结验收。
+ * 冻结条目经 supervisor_metadata.acceptance_refs 保存（含 ITEM-6「写死三项」
+ * 文案与 ITEM-11 不得增删入口）；不得只读 intent.acceptance_criteria
+ * （确认链历史上只投影了 plan.verification.plain）。
+ * 先 refs 后 intent，去重保序。
+ */
+export function resolveWorkerAcceptanceCriteria(
+  contract: SoftwareContract,
+): string[] {
+  const fromRefs = (contract.supervisor_metadata?.acceptance_refs ?? [])
+    .map((ref) => (typeof ref.text === "string" ? ref.text : "").trim())
+    .filter((text) => text.length > 0);
+  const fromIntent = contract.intent.acceptance_criteria
+    .map((text) => text.trim())
+    .filter((text) => text.length > 0);
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const line of [...fromRefs, ...fromIntent]) {
+    if (seen.has(line)) continue;
+    seen.add(line);
+    out.push(line);
+  }
+  return out;
+}
+
 export type WorkerInstructionFailure =
   | "CONTRACT_NOT_APPROVED"
   | "WORKTREE_NOT_ABSOLUTE"
@@ -463,12 +489,12 @@ export function buildWorkerTaskInstruction(
     },
     {
       title: "验收标准（acceptance_criteria）",
-      body:
-        contract.intent.acceptance_criteria.length === 0
+      body: (() => {
+        const criteria = resolveWorkerAcceptanceCriteria(contract);
+        return criteria.length === 0
           ? "（合同未提供验收标准）"
-          : contract.intent.acceptance_criteria
-              .map((item, index) => `${index + 1}. ${item}`)
-              .join("\n"),
+          : criteria.map((item, index) => `${index + 1}. ${item}`).join("\n");
+      })(),
     },
     {
       title: "命令与预算限制",
@@ -546,7 +572,7 @@ export function buildWorkerTaskInstruction(
     allowed_paths: [...scope.writable_paths],
     readonly_paths: [...scope.readonly_paths],
     forbidden_paths: [...scope.strictly_forbidden_paths],
-    acceptance_criteria: [...contract.intent.acceptance_criteria],
+    acceptance_criteria: resolveWorkerAcceptanceCriteria(contract),
     command_budget: commandBudget,
     exposed_tools: exposedTools,
     known_limitations: [...knownLimitations],

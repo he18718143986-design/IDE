@@ -1677,13 +1677,18 @@ export function mergeSchemePatch(input: MergeInput): MergeResult {
     },
     transcript,
   );
-  if (issues.length > 0)
+  if (issues.length > 0) {
+    // TASK-P1.20：被拒补丁也必须带上可查询 journal（verdicts + 审计问题）。
+    // 此处不加时间戳，以守住 A-10 同输入逐字节相等；时点由 handleMerge 落盘时写入。
+    journal.verdicts = verdictsOf();
+    Object.assign(journal, { invariant_issues: issues });
     return {
       status: "rejected",
       code: "E_PATCH_POST_INVARIANT",
       batch_consumed: false,
       journal,
     };
+  }
 
   journal.verdicts = verdictsOf();
   return {

@@ -37,14 +37,27 @@ export function buildConfirmContractFromScopePlan(
   const useManual =
     projected.verification_spec.commands.length === 0 ||
     Boolean(projected.verification_spec.manual_confirmation);
+  const acceptance = scheme.acceptance ?? [];
+  // TASK-P1.20：冻结验收原文优先进入 intent.acceptance_criteria，
+  // 再并入范围计划验证白话（去重）。不得只把 plan.verification.plain 当冻结验收。
+  const frozenAcceptanceTexts = acceptance
+    .map((a) => a.text.trim())
+    .filter((text) => text.length > 0);
+  const plainTexts = [...plan.verification.plain];
+  const acceptanceCriteria =
+    frozenAcceptanceTexts.length > 0
+      ? [
+          ...frozenAcceptanceTexts,
+          ...plainTexts.filter((line) => !frozenAcceptanceTexts.includes(line)),
+        ]
+      : plainTexts.length > 0
+        ? plainTexts
+        : ["按方案验收"];
   const draft = createContractDraft({
     title: scheme.title.trim() || "确认方案",
     description:
       scheme.summary.trim() || scheme.title.trim() || "按范围计划签署",
-    acceptanceCriteria:
-      plan.verification.plain.length > 0
-        ? [...plan.verification.plain]
-        : ["按方案验收"],
+    acceptanceCriteria,
     writablePaths: projected.writable_paths,
     strictlyForbiddenPaths: projected.forbidden_paths,
     ...(useManual
@@ -64,7 +77,6 @@ export function buildConfirmContractFromScopePlan(
     maxVerificationRetries: projected.budget.max_verification_retries,
   });
 
-  const acceptance = scheme.acceptance ?? [];
   const acceptance_refs = acceptance.map((a) => ({
     id: a.id,
     text: a.text,
