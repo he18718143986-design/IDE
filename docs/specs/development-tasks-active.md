@@ -2297,4 +2297,246 @@ governance:
 
 ### 3.4di P-392 试玩四条新缺口评估（TASK-P1.19 · COMPLETED · 迁出）
 
-> 本卡已 **COMPLETED**（评估报告 [#520](https://github.com/he18718143986-design/IDE/pull/520) squash `c5d9a4e8deeb779f4cc13f5f83c1ebe57898f77a`；立卡 P-393；完工回写 P-395）。正文迁入 [`development-tasks-completed.md`](./development-tasks-completed.md#task-p1.19) §3.4di。诚实口径：**P-392 四条新缺口评估已交付（建议修证 3 条：绿场豁免不对齐/验收未进 Worker 指令/被拒补丁无 journal；设计如此 3 条；待查证/待设计 2 条）；修证项挂账待立卡，五项事实边界保留，P0 风险未宣称解除**。
+> 本卡已 **COMPLETED**（评估报告 [#520](https://github.com/he18718143986-design/IDE/pull/520) squash `c5d9a4e8deeb779f4cc13f5f83c1ebe57898f77a`；立卡 P-393；完工回写 P-395）。正文迁入 [`development-tasks-completed.md`](./development-tasks-completed.md#task-p1.19) §3.4di。诚实口径：**P-392 四条新缺口评估已交付（建议修证 3 条：绿场豁免不对齐/验收未进 Worker 指令/被拒补丁无 journal；设计如此 3 条；待查证/待设计 2 条）；修证项已立卡 TASK-P1.20（立卡 ≠ 开工），五项事实边界保留，P0 风险未宣称解除**。
+
+
+### 3.4dj P-395 评估修证：绿场从零项目主流程可用性三条（TASK-P1.20 · 立卡 P-396 · NEW_TASK）
+
+<a id="task-p1.20"></a>
+
+#### 【Task P1.20】Green-Field From-Scratch Main-Flow Usability Remediation `[NEW_TASK]`
+
+> **立卡说明（2026-12-01 · P-396）**：授权来源为 Tina 明确指令「点名立卡，执行 TASK-P1.20（P-395 评估修证：绿场从零项目主流程可用性三条，估算 M，P1）——出立卡 docs PR」；并允许「若三条合一张卡工作量超 M，可拆两张（豁免判定一条 + 验收接线/journal 一条），拆合由仓库侧按工作量判断」。操作者由我执行。基线 main `5e58fc2fbcd1a2e594b77cbf032d6b326d0ab8c5`（P-395 / [#522](https://github.com/he18718143986-design/IDE/pull/522) squash；父提交 `c5d9a4e8deeb779f4cc13f5f83c1ebe57898f77a` / [#520](https://github.com/he18718143986-design/IDE/pull/520)）。纯 docs 立卡，不改产品代码，**施工型卡，立卡 ≠ 开工**。顺延为 **P-396**（版本头第 380 条，可见编号 `211.`）；**P-285 未占用、不改号**。yaml `estimate` 取 **M**。本线在本立卡 PR 之外无其他 active 施工卡；`TASK-P1.19` 保持 `COMPLETED`。
+
+> **来源**：[`docs/ledger/p1-19-p392-playtest-four-gaps-assessment.md`](../ledger/p1-19-p392-playtest-four-gaps-assessment.md) §3.1 L150–L154 建议修证三条（P119-P1（b）绿场新增测试配置与唯一豁免开关不对齐；P119-P2 冻结验收未进入合同 `intent.acceptance_criteria` / Worker 指令；P119-P3（b）被拒补丁不落 journal）。ledger 立卡前 [`docs/ledger/README.md`](../ledger/README.md) L164「P1.19 建议修证（三条 · 挂账待立卡，未立卡）」本回写转为已立本卡（立卡 ≠ 开工）。待查证项（§3.3 L164 冻结前 `E_PATCH_POST_INVARIANT` 具体不变量原因 / 已挂账 `P113-P1-不变量原因`）维持挂账，不并入本卡。
+
+> **合卡决定（仓库侧按工作量判断）**：点名估算三条合一张为 M，并允许超 M 时拆成「豁免判定」+「验收接线 / journal」。立卡前直读确认三条都是已定位的局部改动：`classifyTouchedTestPaths` / `executeBaselineRerun` / 编排器豁免开关；`buildConfirmContractFromScopePlan` 与 `buildWorkerTaskInstruction` 的验收投影；`mergeSchemePatch` 早退与 `handleMerge` 对 rejected 只 `noteFailure`、不 `casWrite`。三项共享同一绿场主流程可用性叙事与一份专项报告，不引入新子系统。合一张仍落在 M，不必走到 L，故**不合拆**，本卡覆盖全部三条。若施工中豁免选型膨胀成新的通用授权模型，剩余面停工挂账另卡，不得把本卡做成 L。
+
+> **前置直读核验（立卡前已对当前 main `5e58fc2f` 直读，卡面 DoD 与 `writable_paths` 按实际代码结构写；评估描述与现状一致处不修正评估结论，出入处如实标注）**：
+> 1. **P119-P1（b）绿场豁免不对齐（与评估一致，行号仍准）**：`classifyTestAssetKind`（`src/lib/test-asset-manifest.ts` L38–L45 `CONFIG_FILE_PATTERNS`、L72–L89）把 `tsconfig.json` / `vitest.config.ts` 等判为 `config`。`classifyTouchedTestPaths`（`daemon/guard/test-integrity.ts` L335–L353）：既有配置被改或删除写入 `modifiedTestConfigs`；**基线不存在但磁盘上新建的配置同样写入 `modifiedTestConfigs`，并列入 `unregisteredAssets`（L349–L351）**。未见「基线本无配置时允许新增」分支。`executeBaselineRerun` 在 `modifiedTestConfigs.length > 0` 且 `allowTestConfigMutation` 不为真时，直接 `failure_code: "E_TEST_CONFIG_MUTATED"`（L838–L850，`triggered: false`，不进入基线重跑）。编排器 `ContractOrchestrator`（`daemon/pipeline/orchestrator.ts` L1283–L1323）以合同 `authorization.execution_permissions.allow_test_config_mutation === true` 为唯一豁免开关。`createContractDraft`（`src/lib/contract.schema.ts` L846–L854）没有 `allowTestConfigMutation` 参数，也不写该旗；`buildConfirmContractFromScopePlan`（L88–L104）只合并 commands / network / dependency，官方确认开工路径不置该旗。`getMinimalBaselineEnv`（L200–L225）是影子重跑的**环境变量**白名单，不是配置文件豁免名单。P0.14 把未登记新增配置判进 `modifiedTestConfigs` 是既有 fail-closed 设计，不是谓词误判；活缺口是绿场从零项目的合理脚手架被同一开关阻断合入。
+> 2. **P119-P2 验收未进 Worker 指令（接线与评估一致；「恰好两条」不作不变式）**：`buildConfirmContractFromScopePlan`（`src/lib/journey/confirm-scheme-contract.ts` L44–L47）把 `intent.acceptance_criteria` 写成 `plan.verification.plain`（为空则退回「按方案验收」）；冻结方案验收原文只进 `supervisor_metadata.acceptance_refs`（L67–L72、L147），不写入 `intent.acceptance_criteria`。`buildWorkerTaskInstruction`（`daemon/worker/session-task-injector.ts` L465–L471、L549）只注入 `contract.intent.acceptance_criteria`，不读 `acceptance_refs`。`verificationFromPackageJson` 在无 `package.json` 时写入「这个项目没有自动检查，完成后需要你试玩确认」（`daemon/supervisor/scope-plan-builder.ts` L310–L315）；定稿无条件追加 `BASELINE_GATE_PLAIN`（L890–L891，「固定底线清单检查必须全部跑到…」）；若 `knowledgeNeeded` 还会追加「系统知识库检查全部通过」（L880–L882）。评估观察到 Worker 只见两条泛化验证白话，本轮官方合同可以是这个投影结果；条数随项目上下文变化，修证目标是冻结验收要点（含 ITEM-6「写死三项」、ITEM-11 无增删入口）随任务进入工人指令，而不是把「恰好两条」钉死。ledger L164 已更正：「写死三项」是 ITEM-6 文案，不是验收只有三条。
+> 3. **P119-P3（b）被拒补丁无 journal（结论一致，行号按当前 main 微调）**：`mergeSchemePatch`（`src/lib/journey/scheme-patch-engine.ts`）在 `auditLedgerState` 失败时返回 `status: "rejected"` / `code: "E_PATCH_POST_INVARIANT"`（当前精确早退为 L1680–L1686；评估写 L1678–L1688，覆盖了审计调用与早退，不改正评估结论）。该早退发生在 `journal.verdicts = verdictsOf()` 之前——该赋值只在 L1659（noop）与 L1688（applied）；rejected 路径带回的 `journal.verdicts` 仍是初始空数组，也不写入审计 issues。`handleMerge`（`daemon/supervisor/intent-compiler/compile-loop.ts`）对所有 `rejected`（含本码）走 L777–L780，只 `noteFailure`；`noteFailure`（L783–L808）只记日志，不 `casWrite` 被拒补丁。失败可见、补丁内容 / 拒绝原因 / 时点不可查。另：`finish()`（L1721，用户编辑路径）也会返回该码且无 journal；本卡 DoD 必须覆盖编译器 `mergeSchemePatch` + `handleMerge` 路径，用户编辑路径不强制并入。同一 `rejected` 分支也会覆盖其他拒绝码；施工若沿同一分支给全部 rejected 落 journal，不视为超范围，但不得借此改冻结状态机语义。
+
+> **卡面原则 / 明确排除（逐字写入）**：不放宽测试完整性判定对既有配置的拦截、不改冻结状态机语义、不引入外部依赖、待查证项（冻结前 `E_PATCH_POST_INVARIANT` 具体原因）维持挂账不并入本卡。
+
+> **审批边界声明（逐字保留）**：**非代码施工授权、非代码合并批准、非 P0 风险解除声明；立卡 ≠ 开工**；后续施工须由 Tina 明确点名授权。硬件级 Attestation 缺失、Merger 不重跑全量测试等五项事实边界保留，不得表述为 P0 风险已解除。不宣称产品验收通过或端到端闭环。合同 `MERGED`、端到端闭环走通一次口径不变（P-392 本轮主路径未走通如实记录，合同停在 `AUDITED`，不推翻前序口径）。本立卡 PR 与后续施工均不得改动或清理第一份试玩目录与 Daemon 3002/3003，以及本轮试玩目录与 Daemon 3005 / pid 75617；B 线目录保留、3004 已停；不得 fetch / pull / reset `/Users/tina/IDE`。
+
+```yaml task-card
+id: TASK-P1.20
+status: NEW_TASK
+contract:
+  intent:
+    title: "Green-Field From-Scratch Main-Flow Usability Remediation: Test-Config Exemption, Acceptance Wiring, and Rejected-Patch Journal"
+    description: >-
+      依据 P1.19 评估报告 §3.1 L150–L154 建议修证三条施工。
+      （a）绿场豁免对齐：从零项目新增测试配置（无既有基线可比）不应判
+      E_TEST_CONFIG_MUTATED；选型方向为新增配置豁免规则 / 从零项目特判 /
+      合同 allow_test_config_mutation 默认放开绿场，按选型修证使绿场从零项目可合入，
+      不得放宽对既有测试配置的变异判定。
+      （b）验收接线：冻结验收要点进入 Worker 派工指令（验收口径随任务下发，
+      工人产出与冻结验收一致）。
+      （c）被拒补丁可观测：E_PATCH_POST_INVARIANT 被拒补丁落 journal
+      （补丁内容 / 拒绝原因 / 时点可查）。
+      （d）负向测试覆盖上述四类场景。
+      （e）专项报告落盘 docs/ledger/p1-20-greenfield-main-flow-usability.md。
+      立卡 ≠ 开工。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P120-P1
+      check: auto
+      text: >-
+        绿场豁免对齐：从零项目在基线不存在对应测试配置时新增 tsconfig.json /
+        vitest.config.ts（及同类 CONFIG_FILE_PATTERNS 配置）不得再因未置
+        allow_test_config_mutation 被判 E_TEST_CONFIG_MUTATED 并阻断合入。
+        施工在「新增配置豁免规则 / 从零项目特判 / 合同 allow_test_config_mutation
+        默认放开绿场」中择一并写入专项报告。若选合同默认放开，必须限定「基线本无既有测试配置」
+        的绿场，不得把该旗做成所有合同默认 true。不得放宽对既有测试配置的变异判定。
+    - id: P120-P2
+      check: auto
+      text: >-
+        验收接线：冻结验收要点（含 ITEM-6「写死三项」、ITEM-11 无增删入口等
+        acceptance_refs 原文）进入 Worker 派工指令，验收口径随任务下发，
+        工人产出与冻结验收一致。不得只把 plan.verification.plain 的泛化门禁白话
+        当作冻结验收。不改冻结状态机语义。
+    - id: P120-P3
+      check: auto
+      text: >-
+        被拒补丁可观测：mergeSchemePatch 因 E_PATCH_POST_INVARIANT 拒绝时，
+        补丁内容、拒绝原因（含审计 issues / op verdicts）与时点须落入可查询 journal；
+        handleMerge 对应该拒绝不得只 noteFailure。不得改冻结状态机语义。
+        用户编辑 finish() 路径不强制并入；若顺手补齐须在专项报告注明。
+    - id: P120-P4
+      check: auto
+      text: >-
+        负向测试覆盖：（1）从零项目新增测试配置放行；
+        （2）既有测试配置变异仍拦截（不得因绿场豁免被放宽）；
+        （3）冻结验收要点进入 Worker 派工指令；
+        （4）E_PATCH_POST_INVARIANT 被拒补丁落 journal（内容 / 原因 / 时点可查）。
+    - id: P120-P5
+      check: auto
+      text: >-
+        专项报告落盘 docs/ledger/p1-20-greenfield-main-flow-usability.md，
+        写明豁免选型、验收接线方式、journal 写入点、负向测试证据与残余挂账，
+        并同步 docs/ledger/README.md 登记行。不销账 P113-P1-不变量原因。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - daemon/guard/test-integrity.ts
+      - src/lib/test-asset-manifest.ts
+      - daemon/pipeline/orchestrator.ts
+      - daemon/pipeline/merger.ts
+      - src/lib/contract.schema.ts
+      - src/lib/journey/confirm-scheme-contract.ts
+      - daemon/worker/session-task-injector.ts
+      - src/lib/journey/scheme-patch-engine.ts
+      - daemon/supervisor/intent-compiler/compile-loop.ts
+      - tests/unit/test-integrity-guard.test.ts
+      - tests/daemon/p0-4-test-integrity-wiring.test.ts
+      - tests/daemon/p0-4-test-integrity-fail-closed.test.ts
+      - tests/unit/test-asset-manifest.test.ts
+      - tests/unit/worker-instruction-checks.test.ts
+      - tests/unit/worker-adapter.test.ts
+      - tests/unit/scheme-patch-merge.test.ts
+      - tests/daemon/p1-20-greenfield-main-flow-usability.test.ts
+      - docs/ledger/p1-20-greenfield-main-flow-usability.md
+      - docs/ledger/README.md
+    readonly_paths:
+      - docs/ledger/p1-19-p392-playtest-four-gaps-assessment.md
+      - docs/ledger/p392-official-playtest-20261201.md
+      - docs/ledger/p0-14-test-asset-manifest-and-baseline-registration.md
+      - daemon/supervisor/scope-plan-builder.ts
+      - daemon/worker/default-worker-registry.ts
+      - daemon/worker/ai-worker.ts
+      - src/lib/state-machine.ts
+      - src/lib/evidence.schema.ts
+      - docs/specs/development-tasks.md
+  verification:
+    commands:
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    施工型任务卡，立卡 ≠ 开工。先在三项已定位改动面上完成选型（绿场新增配置豁免
+    不得放宽既有配置拦截），再按选型修证判定 / 验收投影与 Worker 指令 /
+    被拒补丁 journal，并补四类负向测试与专项报告。不改冻结状态机语义，
+    不引入外部依赖，不并入冻结前 E_PATCH_POST_INVARIANT 具体原因挂账。
+  touches:
+    - { path: daemon/guard/test-integrity.ts, change: modify, why: "绿场新增测试配置豁免或从零项目特判；不得放宽既有配置变异判定", symbols: ["classifyTouchedTestPaths", "executeBaselineRerun"] }
+    - { path: src/lib/test-asset-manifest.ts, change: modify, why: "仅当豁免规则需调整配置资产分类或登记时改动；不改既有配置 BLOCKING 语义", symbols: ["classifyTestAssetKind", "CONFIG_FILE_PATTERNS"] }
+    - { path: daemon/pipeline/orchestrator.ts, change: modify, why: "生产路径 E_TEST_CONFIG_MUTATED 判定与豁免开关接线", symbols: ["ContractOrchestrator"] }
+    - { path: daemon/pipeline/merger.ts, change: modify, why: "若选型涉及 allow_test_config_mutation 或证据旗标一致性，合并门禁须与判定对齐；不放宽既有配置拦截", symbols: [] }
+    - { path: src/lib/contract.schema.ts, change: modify, why: "仅当选型为绿场限定放开 allow_test_config_mutation 时改 createContractDraft / 权限字段；禁止所有合同默认 true", symbols: ["createContractDraft", "executionPermissionsSchema"] }
+    - { path: src/lib/journey/confirm-scheme-contract.ts, change: modify, why: "冻结验收投影：勿只把 verification.plain 写入 intent.acceptance_criteria", symbols: ["buildConfirmContractFromScopePlan"] }
+    - { path: daemon/worker/session-task-injector.ts, change: modify, why: "冻结验收要点进入 Worker 派工指令", symbols: ["buildWorkerTaskInstruction"] }
+    - { path: src/lib/journey/scheme-patch-engine.ts, change: modify, why: "E_PATCH_POST_INVARIANT 早退前写入 journal.verdicts / 拒绝原因", symbols: ["mergeSchemePatch"] }
+    - { path: daemon/supervisor/intent-compiler/compile-loop.ts, change: modify, why: "handleMerge 对 E_PATCH_POST_INVARIANT rejected 做 casWrite，不只 noteFailure", symbols: ["handleMerge", "noteFailure"] }
+    - { path: tests/unit/test-integrity-guard.test.ts, change: modify, why: "既有完整性测试随豁免更新，保留既有配置变异拦截", symbols: [] }
+    - { path: tests/daemon/p0-4-test-integrity-wiring.test.ts, change: modify, why: "编排器接线测试随豁免更新，不放宽既有配置拦截", symbols: [] }
+    - { path: tests/daemon/p0-4-test-integrity-fail-closed.test.ts, change: modify, why: "fail-closed 负向测试保留既有配置变异拦截", symbols: [] }
+    - { path: tests/unit/test-asset-manifest.test.ts, change: modify, why: "若改分类 / 登记，同步既有资产清单测试", symbols: [] }
+    - { path: tests/unit/worker-instruction-checks.test.ts, change: modify, why: "验收要点进入指令的既有检查更新", symbols: ["buildWorkerTaskInstruction"] }
+    - { path: tests/unit/worker-adapter.test.ts, change: modify, why: "指令 acceptance_criteria 装配测试更新", symbols: ["buildWorkerTaskInstruction"] }
+    - { path: tests/unit/scheme-patch-merge.test.ts, change: modify, why: "被拒补丁 journal 既有合并测试更新", symbols: ["mergeSchemePatch"] }
+    - { path: tests/daemon/p1-20-greenfield-main-flow-usability.test.ts, change: create, why: "本卡四类负向测试（绿场新增配置放行 / 既有配置变异仍拦截 / 验收要点入指令 / 被拒补丁落 journal）", symbols: [] }
+    - { path: docs/ledger/p1-20-greenfield-main-flow-usability.md, change: create, why: "专项报告：选型、修证、负向测试与残余挂账", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "登记本卡专项报告与开放项", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P120-P1, test_path: tests/daemon/p1-20-greenfield-main-flow-usability.test.ts, level: unit, debt: "立卡未开工；门禁仍为 npm run check:docs，不新增 vitest 文件" }
+    - { acceptance_id: P120-P2, test_path: tests/unit/worker-instruction-checks.test.ts, level: unit, debt: "立卡未开工；门禁仍为 npm run check:docs" }
+    - { acceptance_id: P120-P3, test_path: tests/unit/scheme-patch-merge.test.ts, level: unit, debt: "立卡未开工；门禁仍为 npm run check:docs" }
+    - { acceptance_id: P120-P4, test_path: tests/daemon/p1-20-greenfield-main-flow-usability.test.ts, level: unit, debt: "立卡未开工；四类负向测试待开工后落地；门禁仍为 npm run check:docs" }
+    - { acceptance_id: P120-P5, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "立卡未开工；专项报告 docs/ledger/p1-20-greenfield-main-flow-usability.md 待开工后落地；门禁仍为 npm run check:docs" }
+governance:
+  spec_refs:
+    - docs/ledger/p1-19-p392-playtest-four-gaps-assessment.md
+    - docs/ledger/p392-official-playtest-20261201.md
+    - docs/ledger/p0-14-test-asset-manifest-and-baseline-registration.md
+    - docs/specs/development-tasks.md
+  depends_on:
+    - { id: TASK-P1.19, kind: hard }
+  code_facts:
+    - { ref: "daemon/guard/test-integrity.ts:349-351", note: "基线不存在但磁盘新建的测试配置写入 modifiedTestConfigs 与 unregisteredAssets" }
+    - { ref: "daemon/guard/test-integrity.ts:838-850", note: "modifiedTestConfigs 非空且未豁免则 E_TEST_CONFIG_MUTATED，不进入基线重跑" }
+    - { ref: "daemon/pipeline/orchestrator.ts:1283-1323", note: "唯一豁免开关为 authorization.execution_permissions.allow_test_config_mutation === true" }
+    - { ref: "src/lib/contract.schema.ts:846-854", note: "createContractDraft 不置 allow_test_config_mutation；官方确认开工默认不置该旗" }
+    - { ref: "src/lib/journey/confirm-scheme-contract.ts:44-47", note: "intent.acceptance_criteria 取自 plan.verification.plain，不是 scheme.acceptance" }
+    - { ref: "src/lib/journey/confirm-scheme-contract.ts:147", note: "冻结验收原文只进 supervisor_metadata.acceptance_refs" }
+    - { ref: "daemon/worker/session-task-injector.ts:465-471", note: "buildWorkerTaskInstruction 只注入 intent.acceptance_criteria，不读 acceptance_refs" }
+    - { ref: "src/lib/journey/scheme-patch-engine.ts:1680-1686", note: "E_PATCH_POST_INVARIANT 早退发生在 journal.verdicts 赋值之前" }
+    - { ref: "daemon/supervisor/intent-compiler/compile-loop.ts:777-808", note: "handleMerge rejected 只 noteFailure，不 casWrite 被拒补丁" }
+  non_goals:
+    - 不放宽测试完整性判定对既有配置的拦截
+    - 不改冻结状态机语义
+    - 不引入外部依赖
+    - 待查证项（冻结前 E_PATCH_POST_INVARIANT 具体原因）维持挂账不并入本卡
+    - 不销账已挂账 P113-P1-不变量原因
+    - 不宣称产品验收通过，不宣称端到端闭环，不宣称 P0 风险解除
+    - 立卡 ≠ 开工
+  fail:
+    - 放宽测试完整性判定对既有测试配置的变异拦截
+    - 把 allow_test_config_mutation 做成所有合同默认 true，或对已有基线配置放开变异
+    - 改冻结状态机语义，或新增官方解冻通道
+    - 引入外部依赖
+    - 把冻结前 E_PATCH_POST_INVARIANT 具体原因并入本卡并销账 P113-P1-不变量原因
+    - 因本卡立卡或施工宣称 P0 风险已解除或产品验收通过，或把 P-392 主路径未走通写成推翻前序 MERGED 口径
+    - 改动或清理第一份试玩目录与 Daemon 3002/3003，或本轮试玩目录与 Daemon 3005 / pid 75617
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+#### 【Task P1.20】Green-Field From-Scratch Main-Flow Usability Remediation
+
+##### R-1 背景与动机
+
+P-392 官方真实试玩在最新 main 上走过方案 → 冻结 → 完整基线分解 → 确认开工 → 执行，但绿场从零项目因新增 `tsconfig.json` / `vitest.config.ts` 被判 `E_TEST_CONFIG_MUTATED` 而不能合入，合同停在 `AUDITED`。同一轮还看到工人实现了可增删习惯（与冻结验收不符），以及 `E_PATCH_POST_INVARIANT` 被拒补丁不落 journal、无法复查原因。TASK-P1.19 评估已把这三条定为建议修证，并登记在 ledger L164 挂账待立卡。本卡按点名承接这三条修证，使绿场从零项目的主流程可用性对齐既有完整性门禁，而不放宽对既有测试配置的拦截。
+
+##### R-2 目标与明确排除（Non-Goals）
+
+- **目标**：
+  1. 绿场豁免对齐——从零项目新增测试配置（无既有基线可比）不应判 `E_TEST_CONFIG_MUTATED`：在「新增配置豁免规则 / 从零项目特判 / 合同 `allow_test_config_mutation` 默认放开绿场」中选型并按选型修证，使绿场从零项目可合入，**不得放宽对既有测试配置的变异判定**；
+  2. 验收接线——冻结验收要点进入 Worker 派工指令（验收口径随任务下发，工人产出与冻结验收一致）；
+  3. 被拒补丁可观测——`E_PATCH_POST_INVARIANT` 被拒补丁落 journal（补丁内容 / 拒绝原因 / 时点可查）；
+  4. 负向测试覆盖（从零项目新增配置放行 / 既有配置变异仍拦截 / 验收要点入指令 / 被拒补丁落 journal）；
+  5. 专项报告落盘 `docs/ledger/p1-20-greenfield-main-flow-usability.md`。
+- **明确排除（逐字写入）**：
+  - **不放宽测试完整性判定对既有配置的拦截**；
+  - **不改冻结状态机语义**；
+  - **不引入外部依赖**；
+  - **待查证项（冻结前 `E_PATCH_POST_INVARIANT` 具体原因）维持挂账不并入本卡**。
+
+##### R-3 架构映射与修证对象
+
+- **测试配置判定与豁免**：`daemon/guard/test-integrity.ts`（`classifyTouchedTestPaths` L335–L353、`executeBaselineRerun` L838–L850）、`src/lib/test-asset-manifest.ts`（`CONFIG_FILE_PATTERNS` / `classifyTestAssetKind`）、`daemon/pipeline/orchestrator.ts` L1283–L1323；若选型涉及合同旗标，则 `src/lib/contract.schema.ts` `createContractDraft` 与 `daemon/pipeline/merger.ts` 一致性检查。
+- **验收投影与 Worker 指令**：`src/lib/journey/confirm-scheme-contract.ts`（`buildConfirmContractFromScopePlan` L44–L47、L147）、`daemon/worker/session-task-injector.ts`（`buildWorkerTaskInstruction` L465–L471、L549）。`scope-plan-builder.ts` 是 `verification.plain` 来源，本卡默认只读，改动须修卡。
+- **被拒补丁 journal**：`src/lib/journey/scheme-patch-engine.ts`（`mergeSchemePatch` L1680–L1686）、`daemon/supervisor/intent-compiler/compile-loop.ts`（`handleMerge` / `noteFailure` L777–L808）。
+- **只读、不得改语义**：`src/lib/state-machine.ts`；评估报告与 P-392 台账原文。
+
+##### R-4 预期交付物清单
+
+1. 绿场新增测试配置豁免选型说明与对应修证（既有配置变异仍拦截）；
+2. 冻结验收要点进入 Worker 派工指令的接线；
+3. `E_PATCH_POST_INVARIANT` 被拒补丁的 journal 写入（内容 / 原因 / 时点可查）；
+4. `tests/daemon/p1-20-greenfield-main-flow-usability.test.ts` 及既有相关测试的必要更新；
+5. `docs/ledger/p1-20-greenfield-main-flow-usability.md` 与 `docs/ledger/README.md` 登记行。
+
+##### R-5 依赖与排程
+
+- **硬依赖**：`TASK-P1.19`（COMPLETED，评估报告 [#520](https://github.com/he18718143986-design/IDE/pull/520) squash `c5d9a4e8deeb779f4cc13f5f83c1ebe57898f77a`，完工回写 P-395）；
+- **排程**：估算 M，优先级 P1，立卡后状态为 `NEW_TASK`，待 Tina 明确点名授权开工。本立卡不等于开始施工。
+
+##### R-6 风险与诚实口径
+
+- **非 P0 风险解除声明**：本卡只修绿场从零项目主流程可用性的三条已定性缺口，不宣称消除底层安全风险，不宣称产品验收通过或端到端闭环；
+- **五项事实边界保留**；待查证项（冻结前 `E_PATCH_POST_INVARIANT` 具体原因）与 `P113-P1-不变量原因` 维持挂账；
+- 合同 `MERGED`、端到端闭环走通一次口径不变（P-392 本轮主路径未走通如实记录，不推翻前序口径）；
+- 严禁因本卡立卡或交付宣称「P0 风险完全解除」。
+
+##### R-7 审批边界声明
+
+- 本审批**不是代码合并批准**，也**不是 P0 风险解除声明**；
+- **施工型卡，立卡 ≠ 开工**，开工需 Tina 明确点名授权；
+- **不放宽测试完整性判定对既有配置的拦截、不改冻结状态机语义、不引入外部依赖、待查证项（冻结前 `E_PATCH_POST_INVARIANT` 具体原因）维持挂账不并入本卡**。
