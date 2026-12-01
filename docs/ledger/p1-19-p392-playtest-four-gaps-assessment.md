@@ -1,8 +1,8 @@
 # TASK-P1.19 评估报告：P-392 试玩四条新缺口
 
 > **报告元信息**
-> - **任务编号**：`TASK-P1.19`（估算 M · 优先级 P1 · 纯评估型 · 立卡 P-393 / [#519](https://github.com/he18718143986-design/IDE/pull/519) squash `a620132a7ac3bc054e47e01be4dd1c437d3aecc9`，父提交 `af1d0f0f5e5172a4cb3495aa29a94d142402b614`，树 `62c087e98d60dc7e73df12eafc3b3556d9f0cb9b`）
-> - **授权**：Tina t1515u「授权合并 #519」并点名开工评估。本 PR 只交付评估报告与 ledger 登记行；**不改产品代码、不翻转卡面状态、不改索引 / changelog / 版本头 / 矩阵 / Sprint**。完工回写另出 docs PR。发现的缺口如实记录，**修证另立卡，本卡不自行立卡**。
+> - **任务编号**：[`TASK-P1.19`](../specs/development-tasks-completed.md#task-p1.19)（估算 M · 优先级 P1 · 纯评估型 · 立卡 P-393 / [#519](https://github.com/he18718143986-design/IDE/pull/519) squash `a620132a7ac3bc054e47e01be4dd1c437d3aecc9`，父提交 `af1d0f0f5e5172a4cb3495aa29a94d142402b614`，树 `62c087e98d60dc7e73df12eafc3b3556d9f0cb9b`；评估交付 [#520](https://github.com/he18718143986-design/IDE/pull/520) squash `c5d9a4e8deeb779f4cc13f5f83c1ebe57898f77a`；完工回写 P-395，卡面 `COMPLETED`）
+> - **授权**：Tina t1515u「授权合并 #519」并点名开工评估。评估报告由 [#520](https://github.com/he18718143986-design/IDE/pull/520) 交付；评估当时只落盘本报告与 ledger 登记行，不翻转卡面、不改索引 / changelog / 版本头 / 矩阵 / Sprint。完工回写 P-395 将卡面标为 `COMPLETED` 并同步枢纽文件；§2 / §3 / §4 结论原文未改。发现的缺口如实记录，**修证另立卡，本回写不自行立卡**。
 > - **基线主线**：`a620132a7ac3bc054e47e01be4dd1c437d3aecc9`（P-393 立卡合入后的 official main）
 > - **操作者**：由我执行
 > - **评估时间**：2026-12-01，时间均标注 Asia/Hong_Kong（UTC+8）

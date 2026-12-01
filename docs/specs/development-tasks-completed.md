@@ -17727,3 +17727,231 @@ P1.9 / P1.10 已交付 Nonce 文件落盘、冷启动恢复与启动时 GC，但
 - 本审批**不是代码合并批准**，也**不是 P0 风险解除声明**；
 - **施工型卡，立卡 ≠ 开工**，开工需 Tina 明确点名授权；
 - **不改绿场不签发 Nonce 的条件、不改状态机语义、不引入外部依赖、继续挂账 8 条设计项维持不动**（含 P-374 三条成组待信任模型拍板、官方解冻与冻结即密封冲突待拍板）。
+
+### 3.4di P-392 试玩四条新缺口评估（TASK-P1.19 · COMPLETED）
+
+<a id="task-p1.19"></a>
+
+#### 【Task P1.19】Official Playtest Four-Gap Assessment (P-392) `[COMPLETED]`
+
+> **完工回写说明（2026-12-01 · P-395）**：授权来源为 Tina 本轮指令「TASK-P1.19 完工回写 docs PR」。操作者由我执行。评估报告 PR [#520](https://github.com/he18718143986-design/IDE/pull/520)（rebase 后 head `e7b4074abfd40d494434df05b64815f2743bcb19`；rebase 前 head `373b3257a8dd40ac91c848b92f29e168a3517222`）squash **`c5d9a4e8deeb779f4cc13f5f83c1ebe57898f77a`** 于 2026-12-01 08:03:54（香港时间，UTC+8） 合入 main。纯 docs 完工回写，不改产品代码。基线 main `c5d9a4e8deeb779f4cc13f5f83c1ebe57898f77a`（父提交 `4c99b32b2e65868022bb6b85cdb445c04531ab08` / [#521](https://github.com/he18718143986-design/IDE/pull/521)）。顺延为 **P-395**（版本头第 379 条，可见编号 `210.`）；**P-285 未占用、不改号**。
+>
+> **归档注记（P119-P1～P119-P5）**：
+> - **P119-P1（`E_TEST_CONFIG_MUTATED`）**：拆两层。未登记新增配置写入 `modifiedTestConfigs`、未豁免即 fail-closed，是 P0.14 既有设计，不是分类函数写错。活缺口是官方绿场确认开工授权写 `tsconfig.json` / `vitest.config.*`，却不置唯一豁免 `allow_test_config_mutation`，也没有「基线本无配置时允许新增」的规则。见 [`docs/ledger/p1-19-p392-playtest-four-gaps-assessment.md`](../ledger/p1-19-p392-playtest-four-gaps-assessment.md) §2.1 / §3.1 L152。
+> - **P119-P2（验收口径接线）**：冻结验收原文 8 条（ITEM-6 到 ITEM-13）；「写死三项」是 ITEM-6 页面文案，ITEM-11 写明没有新增或删除入口。八条进了 `acceptance_refs`，但确认开工后 Worker 指令只看到两条泛化验证白话，worktree 实现了添加 / 删除入口。这是验收未进入合同 `intent.acceptance_criteria` / Worker 指令的接线问题。见报告 §2.2 / §3.1 L153。
+> - **P119-P3（编译失败与超时）**：30 秒编译超时是设计如此（`COMPILER_MODEL_TIMEOUT_MS = 30_000`，本轮第二次失败 30007ms / `aborted`）。被拒补丁不落 journal 是建议修证（可观测性）。冻结前首轮 `E_PATCH_POST_INVARIANT` 的具体原因仍待查证，时点不同于已挂账 `P113-P1-不变量原因`，不能销账该挂账项。见报告 §2.3 / §3.1 L154、§3.2 L159、§3.3 L164。
+> - **P119-P4（新标签钥匙）**：新开的同源标签若不带 `#token=`，本来就不会继承主会话；「一键重开（带钥匙）」是已有自救。设计如此。见报告 §2.4 / §3.2 L160。
+> - **P119-P5（报告与三分类）**：评估报告已随 [#520](https://github.com/he18718143986-design/IDE/pull/520) squash 落盘；§3 三分类为建议修证 3 条、设计如此 3 条、待查证 / 待设计 2 条。J.55 复现仅附录（报告 §5 L181），不列新缺口。「Validator Independence」审查原文仓库未找到，仅作具名参照、未编造引文。本回写将卡面标为 `COMPLETED`，核销 ledger 开放项中的 TASK-P1.19，把三条建议修证登记为挂账待立卡候选（**不自行立施工卡**）；待查证 / 待设计 2 条与五项事实边界、`P113-P1` 挂账维持。
+> - **诚实口径**：**P-392 四条新缺口评估已交付（建议修证 3 条：绿场豁免不对齐/验收未进 Worker 指令/被拒补丁无 journal；设计如此 3 条；待查证/待设计 2 条）；修证项挂账待立卡，五项事实边界保留，P0 风险未宣称解除**。
+
+
+> **立卡说明（2026-12-01 · P-393）**：授权来源为 Tina 明确指令「点名立卡，执行 TASK-P1.19（P-392 试玩四条新缺口评估，估算 M，P1，纯评估型）——出立卡 docs PR」。操作者由我执行。基线 main `af1d0f0f5e5172a4cb3495aa29a94d142402b614`（P-392 / [#518](https://github.com/he18718143986-design/IDE/pull/518) squash 后；父提交 `ccd01537069a55ae83d5de10f89bd8befa274c9f`）。纯 docs 变更，不改产品代码，**纯评估型卡，立卡 ≠ 开工**。顺延为 **P-393**（版本头第 377 条，可见编号 `208.`）；**P-285 未占用、不改号**。yaml `estimate` 取 **M**（四条缺口源码审计，优先项允许使用留存现场取证）。本线无其他 active 施工卡。
+>
+> **来源**：[`docs/ledger/p392-official-playtest-20261201.md`](../ledger/p392-official-playtest-20261201.md) L113–L119 点名的**四条新缺口**（同文件 L119 第 5 条为 J.55 复现：`scheme_binding.confirmation_id` 存规划编号；P1.13 已定性为 J.55 已锁定的设计如此，本卡只把它标为排除复现，不新立评估项，除非 Tina 要求重开）。
+>
+> **前置直读核验（立卡前已对当前 main `af1d0f0f` 直读，卡面 DoD 按实际代码结构写；以下为审计起点，不是本卡评估结论）**：
+> 1. **`E_TEST_CONFIG_MUTATED`（优先）**：`classifyTestAssetKind`（`src/lib/test-asset-manifest.ts`）把仓库根或子目录的 `tsconfig.json` / `vitest.config.ts`（以及 playwright/jest/pytest.ini/.mocharc 等，见 `CONFIG_FILE_PATTERNS`）判为 `config`。`classifyTouchedTestPaths`（`daemon/guard/test-integrity.ts`）对 `assetKind === "config"`：基线已有且内容变化或被删，写入 `modifiedTestConfigs`；**基线不存在但磁盘上新建的配置文件同样写入 `modifiedTestConfigs`，并列入 `unregisteredAssets`**。未见「绿场从零项目 / 基线本无测试配置」的单独分支。`executeBaselineRerun` 在 `modifiedTestConfigs.length > 0` 且 `allowTestConfigMutation` 不为真时，直接 `failure_code: "E_TEST_CONFIG_MUTATED"`（`triggered: false`，不进入基线重跑）。编排器 `ContractOrchestrator` 在 POST_VERIFICATION 以合同 `authorization.execution_permissions.allow_test_config_mutation === true` 为唯一豁免开关（未声明则视为未豁免）；`executionPermissionsSchema` 中该字段为 `z.boolean().optional()`。`getMinimalBaselineEnv` 的 allowlist 是影子重跑的**环境变量**白名单，不是配置文件豁免名单。台账本轮绿场项目从零新增了 `tsconfig.json`、`vitest.config.ts`，九条基线命令都是 exit 0，但仍因未豁免配置变异 `can_merge=false`，`merge` 400 `E_CANNOT_MERGE`，合同停在 `AUDITED`。评估须核对这些判定与豁免边界，并对照留存现场证据；本立卡 PR **不得改动**该现场。
+> 2. **可增删习惯 vs 冻结验收**：台账 L33 写冻结方案「验收 8 条（ITEM-6…ITEM-13）」；L42 / L118 又写验收「写死三项、没有新增或删除入口」，而 Worker 日志与代码包含添加习惯表单和删除。立卡直读理解：「写死三项」更像是产品界面把习惯列表写死为三项，**不是**验收条目只有三条——这与 L33「8 条」并列表述，评估须直读冻结快照 / 合同 `intent.acceptance_criteria` 原文核验，不在本立卡 PR 改已落盘 P-392 台账。工人侧指令由 `session-task-injector.ts` 把 `contract.intent.acceptance_criteria` 写入「验收标准」节；签署后编排器会冻结验收断言集合。评估查的是需求理解与验收口径是否一致，而不是先写成缺陷。
+> 3. **前两次编译失败再超时**：`mergeSchemePatch`（`src/lib/journey/scheme-patch-engine.ts`）在 `applyAll` 之后若 `auditLedgerState` 有问题，返回 `status: "rejected"` / `code: "E_PATCH_POST_INVARIANT"`；该 return 发生在 `journal.verdicts = verdictsOf()` 之前，且 `issues` 未写入返回值。`IntentCompilerLoop.handleMerge` 只在 `applied` / `noop` 时 `casWrite` journal；`rejected` 分支只调用 `noteFailure` 记 `compiler_failure`，**不把被拒补丁 journal 写入台账**。第二次失败对应 `COMPILER_MODEL_TIMEOUT_MS = 30_000`，超时 `AbortController.abort()`，模型结果 `reason: "timeout"` / `detail: "aborted"`。本轮发生在**冻结前**首两次用户回合（台账已写明「不是冻结闸门」）；已挂账 `P113-P1-不变量原因` 说的是项目 A **冻结后** follow-up 同类「失败可见、细节不足」。二者症状同类，时点不同；本卡不把本轮写成已钉死该挂账项，也不改 P-392 台账原文。
+> 4. **新标签不带访问钥匙**：`loadConnection`（`src/lib/daemon-api.ts`）只从 URL fragment `#token=` 引导，并写入 **`sessionStorage`**（按标签页隔离）；`saveConnection` 同样只写 `sessionStorage`，不写 `localStorage`（`localStorage` 只作为无 fragment 且 sessionStorage 为空时的一次性引导源，主要用于 Playwright storageState）。官方唤起由 `buildUiLaunchUrl` / `buildWorkspaceLaunchUrl`（`daemon/core/open-workspace.ts`）把钥匙放在 fragment。无钥匙自救是 TASK-C.8c：`POST /api/session/relaunch`（`handleSessionRelaunch`，故意不要求 AUTH）返回带 `#token=` 的 `launchUrl`；UI 文案在 `OpenProjectEntry`（「还没带上访问钥匙」「备用：一键重开（带钥匙）」）与 `AgentChatPane`（「一键重开（带钥匙）」）。未带钥匙访问 `/api/contracts` 时服务端 401，`message: "Bearer session token required"`。先查「新开的同源标签若不带 fragment、是否本来就不会自动带上主会话钥匙」是不是设计如此，再定性。
+>
+> **卡面原则 / 明确排除（逐字写入）**：
+> 1. **只评估不施工—不改 test-integrity 判定逻辑、不改验收口径、不改 UI**；
+> 2. **发现的缺口如实记录挂账，修证另立卡**；
+> 3. **非 P0 风险解除声明；立卡 ≠ 开工**；
+> 4. **源码审计与现场复现证据分级标注**；
+> 5. **第 5 条 J.55 复现不作为本卡新的待评估缺口**。
+>
+> **审批边界声明（逐字保留）**：**非代码施工授权、非代码合并批准、非 P0 风险解除声明；立卡 ≠ 开工；源码审计与现场复现证据必须分级标注；硬件级 Attestation 缺失、Merger 不重跑全量测试等五项事实边界保留，不得表述为 P0 风险已解除。合同 `MERGED`、端到端闭环走通一次口径不变（P-392 本轮主路径未走通如实记录，不推翻前序口径）。本立卡 PR 与本卡评估均不得改动或清理第一份试玩目录与 Daemon 3002/3003，以及本轮试玩目录与 Daemon 3005/pid 75617。**
+
+```yaml task-card
+id: TASK-P1.19
+status: COMPLETED
+contract:
+  intent:
+    title: "Official Playtest Four-Gap Assessment (P-392): Classify Test-Config Mutation, Acceptance Drift, Compile Failures, and Session-Token Tab Behavior"
+    description: >-
+      依据 P-392 官方真实试玩台账 L113–L118 点名的四条新缺口，做纯评估、不施工。
+      逐条按当前 main 代码路径核实并定性为「真缺陷 / 设计如此 / 需豁免规则 / 待查证」，每条给出代码路径证据；
+      优先评估 E_TEST_CONFIG_MUTATED（直读 test-integrity 判定：新增 tsconfig.json / vitest.config.ts
+      为何被判变异、是否已有新增豁免口径、绿场从零项目的合理产出边界；评估阶段可使用留存本轮试玩目录与 Daemon 3005/pid 75617 取证，不得污染该现场）；
+      「可增删习惯 vs 冻结验收」查需求理解与验收口径；
+      「编译失败再超时」「新标签不带访问钥匙」先查是否设计如此再定性；
+      评估报告落盘 docs/ledger/p1-19-p392-playtest-four-gaps-assessment.md，
+      结论按「建议修证项 / 设计如此项 / 待设计项」三分类；
+      只评估不施工—不改 test-integrity 判定逻辑、不改验收口径、不改 UI；发现的缺口如实记录挂账，修证另立卡。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P119-P1
+      check: auto
+      text: >-
+        优先评估「绿场 Worker 写入 tsconfig.json / vitest.config.ts 后 execute 因 E_TEST_CONFIG_MUTATED 失败、merge 400 E_CANNOT_MERGE」：
+        直读 classifyTestAssetKind / CONFIG_FILE_PATTERNS（src/lib/test-asset-manifest.ts）如何把这两份文件判为 config；
+        直读 classifyTouchedTestPaths（daemon/guard/test-integrity.ts）在基线不存在但磁盘新建配置时为何写入 modifiedTestConfigs（并列入 unregisteredAssets），
+        以及 executeBaselineRerun 在 modifiedTestConfigs 非空且 allowTestConfigMutation 不为真时直接 failure_code E_TEST_CONFIG_MUTATED、不进入基线重跑；
+        核对现有豁免是否只有合同 authorization.execution_permissions.allow_test_config_mutation === true
+        （executionPermissionsSchema 中为 optional，未声明即未豁免），有无针对绿场从零项目新增测试配置的路径豁免或自动放行；
+        不得把 getMinimalBaselineEnv 的环境变量 allowlist 误写成配置文件豁免名单。
+        给出代码路径证据并定性（真缺陷 / 设计如此 / 需豁免规则 / 待查证）。
+        评估阶段可以使用留存本轮试玩现场（/Users/tina/Downloads/stagent-p114-p118-playtest-20261201 与 Daemon 3005/pid 75617）取证，
+        不得改动或清理该现场；证据须标注「源码审计」或「现场复现」。
+    - id: P119-P2
+      check: auto
+      text: >-
+        评估「Worker 实现与冻结验收不完全一致」：核对冻结验收原文（合同 intent.acceptance_criteria /
+        冻结快照 ITEM-6…ITEM-13）与 Worker 产出（添加习惯表单、删除）是否同一口径。
+        立卡直读已标注台账 L33「验收 8 条」与 L118「写死三项」的表述出入，评估须以冻结验收原文为准核验，
+        「写死三项」不得在核验前直接理解成「验收只有三条」。
+        对照 session-task-injector 写入「验收标准（acceptance_criteria）」节、以及签署后冻结验收断言的路径，
+        查需求理解偏差还是验收口径问题。给出代码路径与现场证据并定性；不得在查证前直接写成缺陷。
+    - id: P119-P3
+      check: auto
+      text: >-
+        评估「首轮意图编译可能失败且中栏长时间空白」：核对 mergeSchemePatch 在 auditLedgerState 失败时返回 E_PATCH_POST_INVARIANT
+        （该 return 位于 journal.verdicts = verdictsOf() 之前，issues 未写入返回值）、
+        IntentCompilerLoop.handleMerge 在 rejected 时只 noteFailure / compiler_failure、不 casWrite 被拒补丁 journal，
+        以及 COMPILER_MODEL_TIMEOUT_MS = 30_000 超时 abort 后 reason=timeout / detail=aborted。
+        先查哪些是设计如此（例如 30s 模型超时），哪些是细节不足（与已挂账 P113-P1-不变量原因同类：失败可见、补丁 journal 未落盘）。
+        本轮发生在冻结前，不是冻结闸门；不得把本轮写成已钉死 P113-P1-不变量原因。给出代码路径证据并定性；证据须分级标注。
+    - id: P119-P4
+      check: auto
+      text: >-
+        评估「新开的浏览器标签页不会自动带上主会话钥匙」：核对 loadConnection / saveConnection 把 #token= fragment
+        写入 sessionStorage（按标签页隔离）、saveConnection 不写 localStorage、官方唤起 buildUiLaunchUrl 把钥匙放在 fragment，
+        以及无钥匙自救 POST /api/session/relaunch（handleSessionRelaunch，TASK-C.8c，故意不要求 AUTH）返回带 #token= 的 launchUrl；
+        对照 UI「还没带上访问钥匙」「一键重开（带钥匙）」与未授权 /api/contracts 的 401「Bearer session token required」。
+        先查「新开的同源标签若不带 fragment，是否本来就不会自动带上主会话钥匙」是不是设计如此，再定性。
+        给出代码路径证据；证据须分级标注。
+    - id: P119-P5
+      check: auto
+      text: >-
+        评估报告落盘 docs/ledger/p1-19-p392-playtest-four-gaps-assessment.md，四条缺口均完成定性与代码路径证据，
+        结论按「建议修证项 / 设计如此项 / 待设计项」三分类归拢；源码审计与现场复现证据分级标注；
+        第 5 条 J.55 复现不作为本卡新的待评估缺口，只在报告中附记为已锁定的设计如此。
+        本卡只评估不施工—不改 test-integrity 判定逻辑、不改验收口径、不改 UI；
+        生产代码与只读路径保持零 diff，发现的缺口如实记录挂账，修证另立卡。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - docs/ledger/p1-19-p392-playtest-four-gaps-assessment.md
+      - docs/ledger/README.md
+    readonly_paths:
+      - daemon/guard/test-integrity.ts
+      - src/lib/test-asset-manifest.ts
+      - src/lib/contract.schema.ts
+      - daemon/pipeline/orchestrator.ts
+      - daemon/pipeline/merger.ts
+      - src/lib/journey/scheme-patch-engine.ts
+      - daemon/supervisor/intent-compiler/compile-loop.ts
+      - daemon/worker/session-task-injector.ts
+      - src/lib/daemon-api.ts
+      - daemon/core/open-workspace.ts
+      - daemon/server.ts
+      - src/components/layout/OpenProjectEntry.tsx
+      - src/components/AgentChatPane.tsx
+      - docs/ledger/p392-official-playtest-20261201.md
+      - docs/specs/development-tasks.md
+  verification:
+    commands:
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    纯评估型任务卡，不改产品代码：
+    1. 按优先级先走查 E_TEST_CONFIG_MUTATED 的分类、豁免与绿场新增配置边界；必要时使用留存本轮试玩现场取证，不污染现场。
+    2. 对「可增删习惯 vs 冻结验收」，以冻结验收原文为准核对 Worker 指令与产出，区分需求理解与验收口径。
+    3. 对编译失败 / 超时 / 被拒补丁 journal，以及新标签会话钥匙，先查是否设计如此再定性；本轮冻结前失败与已挂账 P113-P1-不变量原因时点不同，不整条销账。
+    4. 产出专项评估报告，三分类归拢，证据分级标注；J.55 复现只附记；修证另立卡。
+  touches:
+    - { path: docs/ledger/p1-19-p392-playtest-four-gaps-assessment.md, change: create, why: "落盘 P-392 试玩四条新缺口评估报告（三分类与证据分级）", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "更新台账开放项与评估结论登记", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P119-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "立卡未开工；纯评估型卡，门禁仍为 npm run check:docs，不新增 vitest 文件" }
+    - { acceptance_id: P119-P2, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "立卡未开工；纯评估型卡，门禁仍为 npm run check:docs" }
+    - { acceptance_id: P119-P3, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "立卡未开工；纯评估型卡，门禁仍为 npm run check:docs" }
+    - { acceptance_id: P119-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "立卡未开工；纯评估型卡，门禁仍为 npm run check:docs" }
+    - { acceptance_id: P119-P5, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "立卡未开工；报告落盘 docs/ledger/p1-19-p392-playtest-four-gaps-assessment.md，门禁仍为 npm run check:docs；零产品代码改动" }
+governance:
+  spec_refs:
+    - docs/ledger/p392-official-playtest-20261201.md
+    - docs/specs/development-tasks.md
+  depends_on:
+    - { id: TASK-P1.18, kind: soft }
+    - { id: TASK-P1.15, kind: soft }
+    - { id: TASK-P1.14, kind: soft }
+  delivered: { pr: 520, commit: c5d9a4e8deeb779f4cc13f5f83c1ebe57898f77a }
+  code_facts:
+    - { ref: "src/lib/test-asset-manifest.ts::classifyTestAssetKind", note: "CONFIG_FILE_PATTERNS 将 tsconfig.json / vitest.config.ts 等识别为 config；根目录与子目录都命中" }
+    - { ref: "daemon/guard/test-integrity.ts::classifyTouchedTestPaths", note: "基线不存在但磁盘新建的 config 写入 modifiedTestConfigs，并列入 unregisteredAssets；无绿场单独分支" }
+    - { ref: "daemon/guard/test-integrity.ts::executeBaselineRerun", note: "modifiedTestConfigs 非空且 allowTestConfigMutation 不为真时直接 E_TEST_CONFIG_MUTATED，不进入基线重跑" }
+    - { ref: "src/lib/contract.schema.ts::executionPermissionsSchema", note: "唯一配置豁免字段 allow_test_config_mutation 为 optional；未声明即未豁免" }
+    - { ref: "daemon/pipeline/orchestrator.ts:1283-1323", note: "POST_VERIFICATION 以 allow_test_config_mutation === true 为豁免开关，并写入 test_integrity 证据" }
+    - { ref: "src/lib/journey/scheme-patch-engine.ts::mergeSchemePatch", note: "auditLedgerState 失败返回 E_PATCH_POST_INVARIANT；该路径在赋值 journal.verdicts 之前返回，issues 未写入结果" }
+    - { ref: "daemon/supervisor/intent-compiler/compile-loop.ts::handleMerge", note: "rejected 只 noteFailure，不 casWrite 被拒补丁 journal；COMPILER_MODEL_TIMEOUT_MS 为 30s" }
+    - { ref: "src/lib/daemon-api.ts::loadConnection", note: "钥匙来自 #token= fragment，写入 sessionStorage；saveConnection 不写 localStorage" }
+    - { ref: "daemon/server.ts::handleSessionRelaunch", note: "POST /api/session/relaunch 故意不要求 AUTH，返回带 #token= 的 launchUrl（TASK-C.8c）" }
+    - { ref: "daemon/worker/session-task-injector.ts::buildWorkerTaskInstruction", note: "把 contract.intent.acceptance_criteria 写入工人指令「验收标准」节" }
+  non_goals:
+    - 只评估不施工—不改 test-integrity 判定逻辑、不改验收口径、不改 UI
+    - 发现的缺口如实记录挂账，修证另立卡
+    - 不把第 5 条 J.55 复现（scheme_binding.confirmation_id 存规划编号）当作本卡新的待评估缺口
+    - 不改动或清理第一份试玩目录与 Daemon 3002/3003，以及本轮试玩目录与 Daemon 3005/pid 75617
+    - 不宣称产品验收通过，不宣称端到端闭环，不宣称 P0 风险解除
+    - 不把本轮冻结前的 E_PATCH_POST_INVARIANT 写成已钉死已挂账 P113-P1-不变量原因
+  fail:
+    - 擅自修改任何产品代码或测试代码，包括 test-integrity 判定逻辑、验收口径与 UI
+    - 在查证「是否设计如此 / 需豁免规则」之前把四条缺口直接写成缺陷
+    - 将源码审计与现场复现混为一谈、不予分级标注
+    - 污染或清理留存试玩现场（含本轮目录与 Daemon 3005）
+    - 因本卡立卡或评估宣称 P0 风险已解除或产品验收通过，或把 P-392 主路径未走通写成推翻前序 MERGED 口径
+    - 把 getMinimalBaselineEnv 环境变量白名单表述为测试配置豁免名单
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+#### 【Task P1.19】Official Playtest Four-Gap Assessment (P-392)
+
+##### R-1 背景与动机
+
+P-392 官方真实试玩在最新 main 上独立走完方案 → 冻结 → 完整基线分解 → 确认开工 → 执行，三项修证中 P1.14 / P1.15 通过、P1.18 部分通过，但主路径因 `E_TEST_CONFIG_MUTATED` 未能合入，合同停在 `AUDITED` 而不是 `MERGED`。台账 L113–L118 另记下编译失败、新标签无钥匙、工人实现与冻结验收不一致三条缺口。需要一张纯评估卡，按当前代码结构逐条定性，避免未查证就立施工卡。
+
+##### R-2 目标与明确排除（Non-Goals）
+
+- 四条缺口均完成定性（真缺陷 / 设计如此 / 需豁免规则 / 待查证）与代码路径证据；
+- 结论按建议修证项 / 设计如此项 / 待设计项三分类落盘；
+- **明确排除（逐字写入）**：只评估不施工—不改 test-integrity 判定逻辑、不改验收口径、不改 UI；发现的缺口如实记录挂账，修证另立卡。
+
+##### R-3 架构映射与审计对象
+
+- **测试完整性与配置变异**：`classifyTestAssetKind`、`classifyTouchedTestPaths`、`executeBaselineRerun`、`allow_test_config_mutation`、`assertEvidenceTestIntegrity`（merger）；
+- **冻结验收与工人指令**：`contract.intent.acceptance_criteria`、`session-task-injector` 验收标准节、签署后冻结验收断言；
+- **意图编译失败与超时**：`mergeSchemePatch` / `E_PATCH_POST_INVARIANT`、`handleMerge` / `noteFailure`、`COMPILER_MODEL_TIMEOUT_MS`；
+- **会话钥匙与新标签**：`loadConnection` / `saveConnection`、`buildUiLaunchUrl`、`POST /api/session/relaunch`、`OpenProjectEntry` / `AgentChatPane`。
+
+##### R-4 预期交付物清单
+
+1. `docs/ledger/p1-19-p392-playtest-four-gaps-assessment.md`：四条缺口评估报告（含定性、代码路径证据、三分类与证据分级）；
+2. `docs/ledger/README.md`：台账开放项转立卡评估登记；
+3. docs 规范枢纽文件（index、active、changelog、development-tasks.md）按阶段回写。
+
+##### R-5 依赖与排程
+
+- **软依赖**：`TASK-P1.14` / `TASK-P1.15` / `TASK-P1.18`（均为 COMPLETED；本轮试玩覆盖这三项修证路径，不构成本卡开工硬阻断）；
+- **排程**：估算 M，优先级 P1，立卡后状态为 `NEW_TASK`，待 Tina 明确点名授权开工评估。本立卡不等于开始评估。
+
+##### R-6 风险与诚实口径
+
+- **非 P0 风险解除声明**：本卡仅为试玩缺口的评估与定性，不宣称消除底层安全风险，不宣称产品验收通过或端到端闭环；
+- 合同 `MERGED`、端到端闭环走通一次口径不变（P-392 本轮主路径未走通如实记录，不推翻前序口径）；
+- 五项事实边界保留；`DES-P18-01/02`、P1.11 残余、`P113-P1-完整基线形态`、`P113-P1-不变量原因` 维持挂账；
+- 严禁因本卡立卡或交付宣称「P0 风险完全解除」。
+
+##### R-7 审批边界声明
+
+- 本审批**不是代码合并批准**，也**不是 P0 风险解除声明**；
+- **纯评估型卡，立卡 ≠ 开工**，开工需 Tina 明确点名授权；
+- **源码审计与现场复现证据必须分级标注**。
