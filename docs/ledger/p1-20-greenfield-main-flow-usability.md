@@ -1,8 +1,8 @@
 # TASK-P1.20 专项报告：绿场从零主流程可用性修证
 
 > **报告元信息**
-> - **任务编号**：[`TASK-P1.20`](../specs/development-tasks-active.md#task-p1.20)（估算 M · 优先级 P1 · 施工型 · 立卡 P-396 / [#523](https://github.com/he18718143986-design/IDE/pull/523) squash `7d6ff7e6e5f10a03857e90ce4eca3163dec0ba5e`）。卡面在完工回写前仍为 `NEW_TASK`。
-> - **授权**：Tina 点名开工 `TASK-P1.20`（t1522u）。本报告随施工 PR 落盘。完工回写另出 docs PR，本施工 PR 不改 changelog / 索引 / 版本头 / 卡面状态。
+> - **任务编号**：[`TASK-P1.20`](../specs/development-tasks-completed.md#task-p1.20)（估算 M · 优先级 P1 · 施工型 · 立卡 P-396 / [#523](https://github.com/he18718143986-design/IDE/pull/523) squash `7d6ff7e6e5f10a03857e90ce4eca3163dec0ba5e`；施工 [#524](https://github.com/he18718143986-design/IDE/pull/524) squash `d33c99c0fbd0b59b8110be719a970daa045392f1`，完工回写 P-397）
+> - **授权**：Tina 点名开工 `TASK-P1.20`（t1522u）；完工回写授权见 t1524u「按先例授权合并 #524」。本报告随施工 PR 落盘。施工时卡面仍为 `NEW_TASK`；完工回写（P-397）后正文迁至 completed。
 > - **基线主线**：`7d6ff7e6e5f10a03857e90ce4eca3163dec0ba5e`（P-396 / [#523](https://github.com/he18718143986-design/IDE/pull/523) squash；父提交 `5e58fc2fbcd1a2e594b77cbf032d6b326d0ab8c5` / [#522](https://github.com/he18718143986-design/IDE/pull/522)）
 > - **操作者**：由我执行
 > - **施工时间**：2026-12-01，时间均标注 Asia/Hong_Kong（UTC+8）
@@ -72,8 +72,8 @@
 ## 4. 报告登记与范围自证（P120-P5）
 
 - 本文件：`docs/ledger/p1-20-greenfield-main-flow-usability.md`
-- ledger README 登记：文件列表 **L72**；开放项 **L166**（卡面仍为 `NEW_TASK`，本行不是完工回写，不销账）
-- 未编辑：`docs/specs/development-tasks.md`、changelog、索引、版本头、active 卡面状态、`P-285` 空号
+- ledger README 登记：文件列表 **L72**；开放项 **L166**（完工回写 P-397 后已核销，卡面 `COMPLETED`）
+- 施工 PR 当时未编辑：`docs/specs/development-tasks.md`、changelog、索引、版本头、active 卡面状态、`P-285` 空号；卡面迁档与 changelog / 版本头 / Sprint 同步由完工回写 P-397 完成
 - 只读路径零 diff：`docs/ledger/p1-19-p392-playtest-four-gaps-assessment.md`、`docs/ledger/p392-official-playtest-20261201.md`、`docs/ledger/p0-14-test-asset-manifest-and-baseline-registration.md`、`daemon/supervisor/scope-plan-builder.ts`、`daemon/worker/default-worker-registry.ts`、`daemon/worker/ai-worker.ts`、`src/lib/state-machine.ts`、`src/lib/evidence.schema.ts`、`docs/specs/development-tasks.md`
 
 ---
@@ -85,4 +85,4 @@
 - `finish()` 用户编辑路径无 journal：本卡不强制，未做，挂在本报告供后续另卡。
 - 政策口径不变：只有合同 `MERGED` 才算交付；P-392 主路径未走到 `MERGED`。不宣称 P0 风险解除。
 
-本施工 PR 不自我合并。完工回写（卡面 COMPLETED、changelog / 索引 / 版本头）另出 docs PR。
+施工 PR 当时不自我合并、不做完工回写；卡面迁档与 changelog / 索引 / 版本头 / Sprint 同步由完工回写 P-397 完成。
