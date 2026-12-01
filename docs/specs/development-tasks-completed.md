@@ -18101,9 +18101,9 @@ design:
     - { path: tests/daemon/p0-4-test-integrity-wiring.test.ts, change: modify, why: "编排器接线测试随豁免更新，不放宽既有配置拦截", symbols: [] }
     - { path: tests/daemon/p0-4-test-integrity-fail-closed.test.ts, change: modify, why: "fail-closed 负向测试保留既有配置变异拦截", symbols: [] }
     - { path: tests/unit/test-asset-manifest.test.ts, change: modify, why: "若改分类 / 登记，同步既有资产清单测试", symbols: [] }
-    - { path: tests/unit/worker-instruction-checks.test.ts, change: modify, why: "验收要点进入指令的既有检查更新", symbols: ["buildWorkerTaskInstruction"] }
-    - { path: tests/unit/worker-adapter.test.ts, change: modify, why: "指令 acceptance_criteria 装配测试更新", symbols: ["buildWorkerTaskInstruction"] }
-    - { path: tests/unit/scheme-patch-merge.test.ts, change: modify, why: "被拒补丁 journal 既有合并测试更新", symbols: ["mergeSchemePatch"] }
+    - { path: tests/unit/worker-instruction-checks.test.ts, change: modify, why: "验收要点进入指令的既有检查更新", symbols: [] }
+    - { path: tests/unit/worker-adapter.test.ts, change: modify, why: "指令 acceptance_criteria 装配测试更新", symbols: [] }
+    - { path: tests/unit/scheme-patch-merge.test.ts, change: modify, why: "被拒补丁 journal 既有合并测试更新", symbols: [] }
     - { path: tests/daemon/p1-20-greenfield-main-flow-usability.test.ts, change: create, why: "本卡四类负向测试（绿场新增配置放行 / 既有配置变异仍拦截 / 验收要点入指令 / 被拒补丁落 journal）", symbols: [] }
     - { path: docs/ledger/p1-20-greenfield-main-flow-usability.md, change: create, why: "专项报告：选型、修证、负向测试与残余挂账", symbols: [] }
     - { path: docs/ledger/README.md, change: modify, why: "登记本卡专项报告与开放项", symbols: [] }
@@ -18122,6 +18122,9 @@ governance:
     - docs/specs/development-tasks.md
   depends_on:
     - { id: TASK-P1.19, kind: hard }
+  delivered:
+    pr: 524
+    commit: d33c99c0fbd0b59b8110be719a970daa045392f1
   code_facts:
     - { ref: "daemon/guard/test-integrity.ts:349-351", note: "基线不存在但磁盘新建的测试配置写入 modifiedTestConfigs 与 unregisteredAssets" }
     - { ref: "daemon/guard/test-integrity.ts:838-850", note: "modifiedTestConfigs 非空且未豁免则 E_TEST_CONFIG_MUTATED，不进入基线重跑" }
