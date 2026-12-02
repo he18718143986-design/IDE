@@ -2,7 +2,7 @@
 
 > **报告元信息**
 >
-> - **任务编号**：[`TASK-P1.25`](../specs/development-tasks-active.md#task-p1.25)（估算 M · 优先级 P1 · 施工型 · 立卡 P-409 / [#541](https://github.com/he18718143986-design/IDE/pull/541) squash `bb1017c4527a35ee87aca89d2204f171bb895317`；施工待合入；完工回写待 P-412）
+> - **任务编号**：[`TASK-P1.25`](../specs/development-tasks-completed.md#task-p1.25)（估算 M · 优先级 P1 · 施工型 · 施工 [#545](https://github.com/he18718143986-design/IDE/pull/545) squash `e6eda19fbc899b3e9ba036b698ab46d8b68d0d15`；立卡 P-409 / [#541](https://github.com/he18718143986-design/IDE/pull/541) squash `bb1017c4527a35ee87aca89d2204f171bb895317`；完工回写 P-412）
 > - **授权**：Tina 点名开工 TASK-P1.25（本轮授权）。本报告随施工 PR 落盘。施工时卡面仍为 `NEW_TASK`；完工回写后正文迁至 completed。
 > - **基线主线**：施工基线 `c8cfa245880aacbc39e367dd673b24b8ad8ed026`（P-411 / [#544](https://github.com/he18718143986-design/IDE/pull/544) squash）。
 > - **操作者**：由我执行。

@@ -19319,3 +19319,156 @@ governance:
     illumination: unchanged
     gateway_write_scope: unchanged
 ```
+
+
+### 3.4dp summary 空门禁修证：提示词强化、展示层自动回填与判定收紧保护（TASK-P1.25 · COMPLETED）
+
+<a id="task-p1.25"></a>
+
+#### 【Task P1.25】Summary Gate Remediation: Prompt Reinforcement, Presentation Fallback, and Reviewable Gate Tightening `[COMPLETED]`
+
+> **完工回写说明（2026-12-02 · P-412）**：授权来源为 Tina 本轮指令「按先例授权合并 #545」中的「TASK-P1.25 完工回写 docs PR」（本轮授权）。操作者由我执行。施工 PR [#545](https://github.com/he18718143986-design/IDE/pull/545)（head `bf1e657134ed5e717621d12688629cb70d836e30`）squash **`e6eda19fbc899b3e9ba036b698ab46d8b68d0d15`** 于 2026-12-02 16:35:12（香港时间，UTC+8）合入 main。纯 docs 完工回写，不改产品代码。基线 main `e6eda19fbc899b3e9ba036b698ab46d8b68d0d15`（父提交 `c8cfa245880aacbc39e367dd673b24b8ad8ed026` / [#544](https://github.com/he18718143986-design/IDE/pull/544) P-411）。现场核对最新流水 P-411、版本头第 395 条（可见编号 `226.`），顺延为 **P-412**（版本头第 396 条，可见编号 `227.`）；**P-285 未占用、不改号**。
+>
+> **归档注记（P125-P1～P125-P4）**：
+> - **P125-P1（编译器提示词强化）**：`daemon/supervisor/intent-compiler/system-prompt.ts` L137-140 Section 五追加第 10 条强制 `set_summary` 必填规则，要求方案初建或实质调整时显式输出 1-2 句核心概述，禁止生成空串或纯标点，严禁在输出结构化模块的同时留空 summary。
+> - **P125-P2（展示层与意图兜底回填保护）**：`src/lib/journey/scheme-draft.ts` 实现 `resolveSchemeSummaryFallback` 纯函数（有效原摘要→模块名派生→首条验收派生→标题兜底→空串）；`SchemeReviewPane.tsx` 与 `formatSchemeAsIntent` 统一接入该纯函数，彻底消除审查面板空白段落与意图描述缺失；`isReviewableScheme` 宽容 OR 判定原样保留，不破坏既有用途。
+> - **P125-P3（负向与回归测试全绿）**：`tests/unit/scheme-draft.test.ts` 12 例 + `tests/ui/scheme-review-pane.test.tsx` 5 例全绿；既有 42 项关联测试、三平台 typecheck 与 lint 均通过。
+> - **P125-P4（专项报告落盘与 ledger 登记）**：专项修证报告 [`docs/ledger/p1-25-scheme-summary-gate-remediation.md`](../ledger/p1-25-scheme-summary-gate-remediation.md) 已随施工 PR 落盘；`docs/ledger/README.md` 登记行核销。
+> - **诚实口径**：**summary 空门禁三层修证已交付（提示词强化 `set_summary` 必填/兜底回填保护/负向回归测试全绿）；schema 校验本身未改、审查面板对外契约与状态机语义未改、宽容门禁其他用途未破坏，五项事实边界保留，P0 风险未宣称解除**。
+>
+> **前置直读核验（立卡前已对当前 official main `b45847cd` 直读，卡面 DoD 与 `writable_paths` 按实际代码结构写；查证描述与代码出入如实标注并在卡面修正）**：
+> 1. **来源与两轮实证**：
+>    - 源自 `docs/ledger/p1-24-p403-playtest-seven-gaps-assessment.md` §3 唯一建议修证项；
+>    - 2026-12-02 P-403 试玩意图编译成功时 `summary=""`，经 `evaluateSchemeConfirmation` 顺利冻结（缺口 3）；
+>    - 2026-12-02 P-406 真实试玩新绿场「周末徒步清单」意图编译一次成功时，草案 `summary=""` 再次复现（见台账 §3.1 / §6 缺口 5），两轮官方真实试玩连续实证。
+> 2. **`isReviewableScheme` 宽容门禁机制**：
+>    - `src/lib/journey/scheme-draft.ts:551–556`：
+>      ```ts
+>      function isReviewableScheme(draft: SchemeDraft): boolean {
+>        return (
+>          draft.title.trim().length >= 2 &&
+>          (draft.summary.trim().length >= 8 || draft.modules.length >= 1)
+>        );
+>      }
+>      ```
+>    - 条件包含 OR 宽容子句 `(draft.summary.trim().length >= 8 || draft.modules.length >= 1)`。只要模型产出至少 1 个结构化模块，即便 `summary` 为空字符串，该函数依然返回 `true`；
+>    - `evaluateSchemeConfirmation`（`scheme-draft.ts:665`）因此直接放行，不抛出 `E_SCHEME_NOT_REVIEWABLE`，导致空摘要草案成功冻结。
+> 3. **编译器提示词与 Schema 约束现状**：
+>    - `daemon/supervisor/intent-compiler/system-prompt.ts`：系统提示词主要强调 quotes 摘录、graveyard 墓地与 reject 规则，未对 `set_summary` 操作提出显式必填与业务概述质量约束，模型倾向于只输出模块或忽略摘要生成；
+>    - `src/lib/journey/compiler-output-schema.ts:249–254`：`set_summary` 操作的 `value` 为 `z.string().max(200)`，允许空字符串。
+> 4. **展示层空洞与渲染表现**：
+>    - `src/components/studio/SchemeReviewPane.tsx:464–468`：审查面板直接渲染 `<p data-testid="scheme-summary">{scheme.summary}</p>`。当 `summary` 为空字符串时渲染为空段落，审查面板出现明显内容空洞。
+
+```yaml task-card
+id: TASK-P1.25
+status: COMPLETED
+contract:
+  intent:
+    title: "Summary Gate Remediation: Prompt Reinforcement, Presentation Fallback, and Reviewable Gate Tightening"
+    description: >-
+      依据 P-403 评估报告（p1-24-p403-playtest-seven-gaps-assessment.md §3）唯一建议修证项，
+      并对照 P-406 试玩连续两轮实证的 summary="" 空摘要放行问题进行专项修证：
+      （1）编译器提示词强化 summary 必填要求；
+      （2）门禁或展示层自动回填保护（空摘要时以模块名/首条验收兜底展示，或收紧 isReviewableScheme 判定，不得破坏既有宽容条件的其他用途）；
+      （3）负向测试覆盖空摘要场景；
+      （4）专项修证报告落盘 docs/ledger/p1-25-scheme-summary-gate-remediation.md。
+      施工型卡，立卡 ≠ 开工。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P125-P1
+      check: auto
+      text: >-
+        编译器提示词强化 summary 约束：在 daemon/supervisor/intent-compiler/system-prompt.ts
+        等相关提示词中明确要求模型为方案生成精炼且实质的业务摘要（避免空 summary 输出），
+        引导模型在输出结构化模块的同时显式生成 set_summary 操作。
+    - id: P125-P2
+      check: auto
+      text: >-
+        门禁或展示层自动回填保护：在 src/lib/journey/scheme-draft.ts 或展示层组件
+        （src/components/studio/SchemeReviewPane.tsx）中建立空摘要保护机制
+        （如空摘要时以模块名/首条验收等核心信息作为兜底展示，或收紧 isReviewableScheme
+        对于空摘要方案的放行条件；选型按实际代码结构定，不得破坏既有宽容条件的其他用途），
+        彻底消除审查面板空白段落与内容空洞。
+    - id: P125-P3
+      check: auto
+      text: >-
+        负向与回归测试覆盖：新增或扩展测试用例（覆盖空 summary 草案的门禁判定分支、
+        展示层 fallback 渲染逻辑，以及提示词/编译器对 summary 的提取逻辑），
+        确保既有模块丰富但摘要缺失场景具备确定性保护，既有单测与 DOM 用例全绿。
+    - id: P125-P4
+      check: auto
+      text: >-
+        专项报告落盘与 ledger 登记：专项修证报告落盘
+        docs/ledger/p1-25-scheme-summary-gate-remediation.md，
+        如实记录提示词调整、保护层选型与测试覆盖事实；同步更新 docs/ledger/README.md 登记行；
+        五项事实边界保留，P0 风险未宣称解除。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - daemon/supervisor/intent-compiler/system-prompt.ts
+      - src/lib/journey/scheme-draft.ts
+      - src/components/studio/SchemeReviewPane.tsx
+      - tests/unit/scheme-draft.test.ts
+      - tests/ui/scheme-review-pane.test.tsx
+      - docs/ledger/p1-25-scheme-summary-gate-remediation.md
+      - docs/ledger/README.md
+    readonly_paths:
+      - src/lib/journey/compiler-output-schema.ts
+      - daemon/pipeline/merger.ts
+      - daemon/pipeline/orchestrator.ts
+      - docs/specs/development-tasks.md
+  verification:
+    commands:
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+      - { alias: unit, executable: npx, args: [vitest, run, tests/unit/scheme-draft.test.ts] }
+design:
+  approach: >-
+    施工型任务卡，立卡 ≠ 开工。
+    （1）在系统提示词 system-prompt.ts 补充明确的方案摘要指令，要求模型对业务意图产出 1-2 句核心概述；
+    （2）在 scheme-draft.ts 与 SchemeReviewPane.tsx 审定保护选型：可选择在 isReviewableScheme 维持或收紧
+    判定的同时，在展示层对空 summary 提供安全回填兜底（例如以模块名称/首条验收自动拼装概述），
+    确保对外契约不破裂的前提下消除前端审查空洞；
+    （3）负向用例覆盖与专项修证报告落盘。
+    红线与明确排除：不改 schema 校验本身（不改编译输出对外 schema 契约，不放宽其它必填校验）；
+    不改审查面板对外契约；修证若膨胀则剩余面停工挂账另卡；待设计项维持挂账；不销账 P113-P1-不变量原因。
+  touches:
+    - { path: daemon/supervisor/intent-compiler/system-prompt.ts, change: modify, why: "强化提示词中 summary 必填与业务概述引导", symbols: [] }
+    - { path: src/lib/journey/scheme-draft.ts, change: modify, why: "优化 isReviewableScheme 或方案回填逻辑", symbols: [isReviewableScheme] }
+    - { path: src/components/studio/SchemeReviewPane.tsx, change: modify, why: "审查面板增加空摘要展示兜底保护", symbols: [SchemeReviewPane] }
+    - { path: tests/unit/scheme-draft.test.ts, change: create, why: "补充空摘要场景下的门禁与回填单测", symbols: [] }
+    - { path: docs/ledger/p1-25-scheme-summary-gate-remediation.md, change: create, why: "专项修证报告：summary 空门禁修证事实与测试自证", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "登记本卡修证报告与开放项跟踪", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P125-P1, test_path: tests/unit/scheme-draft.test.ts, level: unit, debt: "已由 #545 交付；提示词 Section 五追加第 10 条强制 set_summary 必填规则；门禁仍为 npm run check:docs" }
+    - { acceptance_id: P125-P2, test_path: tests/unit/scheme-draft.test.ts, level: unit, debt: "已由 #545 交付；纯函数 resolveSchemeSummaryFallback 兜底回填并接入展示层与意图序列化；门禁仍为 npm run check:docs" }
+    - { acceptance_id: P125-P3, test_path: tests/unit/scheme-draft.test.ts, level: unit, debt: "已由 #545 交付；scheme-draft.test.ts 12 例与 scheme-review-pane.test.tsx 5 例全绿；门禁仍为 npm run check:docs" }
+    - { acceptance_id: P125-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已由 #545 交付；专项修证报告 docs/ledger/p1-25-scheme-summary-gate-remediation.md 已落盘；门禁仍为 npm run check:docs" }
+governance:
+  delivered: { pr: 545, commit: e6eda19fbc899b3e9ba036b698ab46d8b68d0d15 }
+  spec_refs:
+    - docs/specs/intent-compiler-prompt.md
+    - docs/specs/supervisor.md
+  depends_on:
+    - { id: TASK-P1.24, kind: hard }
+  code_facts:
+    - { ref: "src/lib/journey/scheme-draft.ts:551-556", note: "isReviewableScheme 宽容条件 (summary.trim().length >= 8 || modules.length >= 1) 放行空 summary" }
+    - { ref: "daemon/supervisor/intent-compiler/system-prompt.ts:1-160", note: "提示词未对 set_summary 操作进行强约束必填引导" }
+    - { ref: "src/components/studio/SchemeReviewPane.tsx:464-468", note: "审查面板直接渲染 {scheme.summary}，空字符串导致空白渲染空洞" }
+  non_goals:
+    - 不改编译输出对外 schema 契约（compiler-output-schema.ts 保持只读）
+    - 不改审查面板对外交互契约与冻结状态机语义
+    - 不放宽其它必填校验，不销账 P113-P1-不变量原因
+    - 非 P0 风险解除声明
+  fail:
+    - 修改 schema 校验本身破坏对外兼容性
+    - 破坏既有宽容条件在其他场景的有效放行
+    - 审查面板在空摘要下依然渲染空白内容空洞
+    - 未获开工授权擅自修改代码
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```

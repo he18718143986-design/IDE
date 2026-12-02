@@ -1,3 +1,15 @@
+## P-412 · 2026-12-02 · docs: TASK-P1.25 完工回写（方案 summary 空门禁三层修证）
+
+- **背景与授权**：依 Tina 本轮指令授权合并 #545 并执行完工回写。施工 PR [#545](https://github.com/he18718143986-design/IDE/pull/545)（head `bf1e657134ed5e717621d12688629cb70d836e30`）squash **`e6eda19fbc899b3e9ba036b698ab46d8b68d0d15`** 于 2026-12-02 16:35:12（香港时间，UTC+8）合入 main。纯 docs 完工回写，不改产品代码。基线 main `e6eda19fbc899b3e9ba036b698ab46d8b68d0d15`（父提交 `c8cfa245880aacbc39e367dd673b24b8ad8ed026` / [#544](https://github.com/he18718143986-design/IDE/pull/544) P-411）。现场核对最新流水 P-411、版本头第 395 条（可见编号 `226.`），顺延为 **P-412**（版本头第 396 条，可见编号 `227.`）；**P-285 未占用、不改号**；
+- **合入检查**：必需面 13/14 全绿（三平台 Lint/Typecheck + Ubuntu/macOS Unit + Detect/Docs/Knowledge/Perf 均 SUCCESS，无 CANCELLED；macOS Unit 偶发抖动重跑 SUCCESS）；Windows Unit 非必需存量失败（11 项既有，0 新增，本卡新增测试 Windows 全绿）；Cursor Bugbot neutral；`mergeable=true`，`mergeable_state=unstable`；施工落点与卡面一致，4 条 readonly 零 diff；
+- **验收落地（P125-P1～P125-P4）**：
+  - P125-P1（编译器提示词强化）：`daemon/supervisor/intent-compiler/system-prompt.ts` L137-140 Section 五追加第 10 条强制 `set_summary` 必填规则，要求方案初建或实质调整时显式输出 1-2 句核心概述，禁止生成空串或纯标点；
+  - P125-P2（展示层兜底回填保护）：`src/lib/journey/scheme-draft.ts` 实现 `resolveSchemeSummaryFallback` 纯函数（有效原摘要→模块名派生→首条验收派生→标题兜底→空串）；`SchemeReviewPane.tsx` 与 `formatSchemeAsIntent` 接入，彻底消除审查面板空白段落与意图描述空洞，同时保留 `isReviewableScheme` 宽容判定，不破坏既有用途；
+  - P125-P3（负向与回归测试全绿）：`tests/unit/scheme-draft.test.ts` 12 例 + `tests/ui/scheme-review-pane.test.tsx` 5 例全绿；既有 42 项关联测试/typecheck/lint 通过；
+  - P125-P4（专项报告落盘与 ledger 登记）：专项修证报告已完整落盘 [`docs/ledger/p1-25-scheme-summary-gate-remediation.md`](../ledger/p1-25-scheme-summary-gate-remediation.md)，核销已同步登记在 `docs/ledger/README.md`；
+- **诚实口径**：**summary 空门禁三层修证已交付（提示词强化 `set_summary` 必填/兜底回填保护/负向回归测试全绿）；schema 校验本身未改、审查面板对外契约与状态机语义未改、宽容门禁其他用途未破坏，五项事实边界保留，P0 风险未宣称解除**；
+- **同步**：版本头第 396 条（可见编号 `227.`）、§1.1 矩阵标记 COMPLETED、索引更新为 COMPLETED 并指向 completed §3.4dp、active 留迁出注记、ledger 开放项核销（P1.25 核销、summary 修证建议核销）、Sprint 主线状态顺延为 P-412、本 changelog。第 395 条（P-411）及更早条目原文逐字未改。合同 `MERGED`、端到端闭环走通一次口径不变（本轮为第四次独立证据）。P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）。CI.2 继续 Hold（P-245）。活发送、§3.3、D.1e、S.3 维持 Hold·DEFERRED。R23 暂缓。Console 拆分与第二批未立卡。J.53–J.62 保持关闭。J.16 已 COMPLETED。J.22 无可开工对象。#344 遗留分支不动。SDK 剩余面挂账未动。本线无其他 active 施工卡。纯 docs 完工回写，零产品代码改动。
+
 ## P-411 · 2026-12-02 · docs: TASK-P1.26 完工回写（P-406 真实试玩新缺口定性与归拢评估）
 
 - **背景与授权**：依 Tina 本轮指令授权合并 #543 并执行完工回写。评估报告 PR [#543](https://github.com/he18718143986-design/IDE/pull/543)（head `49f34e3a1256664f96bcce80b88c1f50d27763f0`）squash **`5eb8261fb37b4e6d735e83ae3f44c8e1496824b4`** 于 2026-12-02 15:47:26（香港时间，UTC+8）合入 main。纯 docs 完工回写，不改产品代码。基线 main `5eb8261fb37b4e6d735e83ae3f44c8e1496824b4`（父提交 `ed0890433cfe743f4fbd90fad19bb7d6491e3024` / [#542](https://github.com/he18718143986-design/IDE/pull/542) P-410）。现场核对最新流水 P-410、版本头第 394 条（可见编号 `225.`），顺延为 **P-411**（版本头第 395 条，可见编号 `226.`）；**P-285 未占用、不改号**；
