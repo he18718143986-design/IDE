@@ -1,7 +1,7 @@
 # TASK-P1.26 评估报告：P-406 官方真实试玩新缺口定性与三分类归拢评估
 
-> **状态**：评估报告已落盘待验收（TASK-P1.26 施工交付，立卡 P-410）  
-> **任务卡**：[`TASK-P1.26 · P-406 官方真实试玩新缺口定性与归拢评估`](../specs/development-tasks-active.md#task-p1.26)（估算 M，优先级 P1，`NEW_TASK`）  
+> **状态**：已交付并归档（TASK-P1.26 完工回写，立卡 P-410 · 完工回写 P-411 · #543 squash 5eb8261）  
+> **任务卡**：[`TASK-P1.26 · P-406 官方真实试玩新缺口定性与归拢评估`](../specs/development-tasks-completed.md#task-p1.26)（估算 M，优先级 P1，`COMPLETED`）  
 > **依据**：[`docs/ledger/p406-official-playtest-20261202.md`](./p406-official-playtest-20261202.md) §6 + [`docs/ledger/p403-official-playtest-20261202.md`](./p403-official-playtest-20261202.md) §6  
 > **现场源码基线**：main `42f0a2c94632d0d01d9bbba889b31e3f47d47732`，官方 Daemon 3008，绿场项目「周末徒步清单」，合同 `contract_1796187863941_miusc` 官方路径到达 `MERGED`（提交 `b54f2b26576c5d900fb13f078047ffb65d184d9f`）  
 > **性质**：纯评估型任务卡，只评估不施工，零产品代码改动。  

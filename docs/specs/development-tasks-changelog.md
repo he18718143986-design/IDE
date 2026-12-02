@@ -1,3 +1,14 @@
+## P-411 · 2026-12-02 · docs: TASK-P1.26 完工回写（P-406 真实试玩新缺口定性与归拢评估）
+
+- **背景与授权**：依 Tina 本轮指令授权合并 #543 并执行完工回写。评估报告 PR [#543](https://github.com/he18718143986-design/IDE/pull/543)（head `49f34e3a1256664f96bcce80b88c1f50d27763f0`）squash **`5eb8261fb37b4e6d735e83ae3f44c8e1496824b4`** 于 2026-12-02 15:47:26（香港时间，UTC+8）合入 main。纯 docs 完工回写，不改产品代码。基线 main `5eb8261fb37b4e6d735e83ae3f44c8e1496824b4`（父提交 `ed0890433cfe743f4fbd90fad19bb7d6491e3024` / [#542](https://github.com/he18718143986-design/IDE/pull/542) P-410）。现场核对最新流水 P-410、版本头第 394 条（可见编号 `225.`），顺延为 **P-411**（版本头第 395 条，可见编号 `226.`）；**P-285 未占用、不改号**；
+- **合入检查**：14/14 项 CI 检查全绿通过（三平台 Lint/Typecheck、三平台 Unit、Docs check、Knowledge check、Perf gate、Detect changes 全绿，无失败、无取消）；Cursor Bugbot neutral；`mergeable=true`，`mergeable_state=clean`；`npm run check:docs`：`error 0 · warn 195`，与基线持平；纯 docs 2 文件变更（+172/−1），零产品代码改动；
+- **评估落地（P126-P1～P126-P3）**：
+  - P126-P1（逐条核实定性）：对照 P-406 官方真实试玩台账记录，逐条完成代码级深度定性（含 `.tmp/` 脏树开工阻断、`E_TARGET_BRANCH_ADVANCED` 重演闭环、冻结回链未覆盖计数、带钥匙 relaunch 首屏路由、Worker 测试配置豁免未练到，以及驱动脚本用法问题），给出源码行号与现场重现依据；
+  - P126-P2（三分类归拢与挂账边界）：将全部条目归拢为三分类——建议修证 1 条（缺口 5 `summary=""` 依然放行冻结，明确已由主线已立卡 TASK-P1.25 覆盖修证，不重复立卡）；设计如此 4 条（缺口 2 `.tmp/` 脏树开工阻断属 A.1 PASS-3 安全底线、缺口 3 `E_TARGET_BRANCH_ADVANCED` 拦截与重演闭环属 D-4 基线保护生效、缺口 4 冻结回链未覆盖计数 3 属审计留痕指标、缺口 6 带钥匙 relaunch 首屏最近项目属现行布局并保留待设计项挂账）；已闭环/未练到 2 条（缺口 1 schema 连败已由 P1.23 消除且微重试未练到如实挂账、缺口 7 纯 HTML 任务未写测试配置致 P1.20(a) 豁免未练到如实挂账）；用法问题 1 条（补充项驱动脚本任务图 `node.id` 为空报 `E_GRAPH_UNKNOWN_NODE` 属强契约拦截正确，非产品缺陷）；
+  - P126-P3（专项评估报告落盘与 ledger 登记）：专项评估报告已完整落盘 [`docs/ledger/p1-26-p406-playtest-gaps-assessment.md`](../ledger/p1-26-p406-playtest-gaps-assessment.md)，三分类归拢与核销已同步登记在 `docs/ledger/README.md`；
+- **诚实口径**：**P-406 新缺口评估已交付（建议修证 1 条已由 TASK-P1.25 吸收；设计如此 4 条；已闭环/未练到 2 条；用法问题 1 条）；微重试与 P1.20(a) 豁免未练到如实挂账，五项事实边界保留，P0 风险未宣称解除**；
+- **同步**：版本头第 395 条（可见编号 `226.`）、§1.1 矩阵标记 COMPLETED、索引更新为 COMPLETED 并指向 completed §3.4do、active 留迁出注记、ledger 开放项核销（P1.26 核销）、Sprint 主线状态顺延为 P-411、本 changelog。第 394 条（P-410）及更早条目原文逐字未改。合同 `MERGED`、端到端闭环走通一次口径不变（本轮为第四次独立证据，P-406 已落盘）。P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）。CI.2 继续 Hold（P-245）。活发送、§3.3、D.1e、S.3 维持 Hold·DEFERRED。R23 暂缓。Console 拆分与第二批未立卡。J.53–J.62 保持关闭。J.16 已 COMPLETED。J.22 无可开工对象。#344 遗留分支不动。SDK 剩余面挂账未动。TASK-P1.24 已完工核销。TASK-P1.25 处于 `NEW_TASK` 待开工。本线无其他 active 施工卡。纯 docs 完工回写，零产品代码改动。
+
 ## P-410 · 2026-12-02 · docs: 立卡 TASK-P1.26（P-406 真实试玩新缺口定性与归拢评估）
 
 - **背景与依据**：依据 P-406 官方真实试玩台账（`docs/ledger/p406-official-playtest-20261202.md` §6）新缺口清单与 P-403 缺口 2–6 复现记录，立项开展代码级定性与三分类归拢评估专项；
