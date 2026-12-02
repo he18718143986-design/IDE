@@ -2332,3 +2332,266 @@ governance:
 ### 3.4dp P-406 官方真实试玩新缺口定性与归拢评估（TASK-P1.26 · COMPLETED · 迁出）
 
 > 本卡已 **COMPLETED**（评估报告 [#543](https://github.com/he18718143986-design/IDE/pull/543) squash `5eb8261fb37b4e6d735e83ae3f44c8e1496824b4`；立卡 P-410；完工回写 P-411）。正文迁入 [`development-tasks-completed.md`](./development-tasks-completed.md#task-p1.26)。**诚实口径**：**P-406 新缺口评估已交付（建议修证 1 条已由 TASK-P1.25 吸收；设计如此 4 条；已闭环/未练到 2 条；用法问题 1 条）；微重试与 P1.20(a) 豁免未练到如实挂账，五项事实边界保留，P0 风险未宣称解除**。
+
+### 3.4dq P-414 外部审查 Recovery / Merger 并发与 Worker 写入边界修证立卡
+
+> **立卡说明（2026-12-02 · P-414）**：基于 official main `4558b4c5a6007032a584847542fbadfd9f53a487` 直读源码与 Tina 指定的外部审查建议。已归档的外部审查 ADR [`architecture-review-adr-20261201.md`](../ledger/architecture-review-adr-20261201.md) §3.3 仅写明 Git 与审计资产并非普遍原子事务、并发与外部 Git contention 是残余边界；**未逐条写出本次四处具体整改**。以下具体 DoD 以用户指令和本次直读代码为依据，不伪称为 ADR 原文。与既有 TASK-P1.12 / `DES-P112-01` 的边界：P1.12 已将微秒级 Git 锁竞争标为源码推断、未实证；本组只覆盖以下确认的生产清理/合并/Worker 写入路径，不做全仓库 worktree-add 调度器。为避免跨三个独立边界的四项内容合卡超 M，按用户指定拆为 **Recovery 两项（TASK-P1.27，M）** 与 **Merger + Worker 两项（TASK-P1.28，M）**；同一 P-414 docs PR 立两卡。试玩 P-413 预占不改号；若其先合并，后合入本 PR 按预占规则 rebase/update 一次。**立卡 ≠ 开工**，施工须另获 Tina 点名授权。
+>
+> **前置直读核验**：
+> 1. `daemon/recovery/git-lock.ts:73-85,108-124`：无法解析 / 读取 PID 时返回 `null`，现策略仍可能在年龄达到阈值后删除；年龄用 `Math.max(0, now - mtimeMs)`，负年龄转为 0。该边界对默认 5 秒通常会保留，但测试/配置阈值为 0 时未来时间戳可能落入删除路径；不把“PID 存活则保留”误写成所有持锁情形安全。
+> 2. `daemon/recovery/crash-recovery.ts:186-195,317-334`：JSON 损坏或缺少 `contract_id` 会记错后跳过，未进入 `knownContractIds`；随后孤儿目录扫描按 `task-<id>` 删除未识别目录。`daemon/git/worktree-manager.ts` 以 `task-${contractId}` 生成路径，可按合同文件名安全识别待保留候选。
+> 3. `daemon/pipeline/merger.ts:976-978,1205-1215`：现有 `withContractLock` 按合同 ID 锁；`assertTargetBranchNotAdvanced` 与 `git merge --squash` 之间没有目标分支级互斥。该卡只修不同合同对同一目标分支的并发窗口，不把已挂账的全局 worktree/add 锁调度设计并入。
+> 4. `daemon/worker/ai-worker.ts:323-340`：变更按顺序逐个 `toolset.writeFile`，中间失败立即抛错；`readFile` / `deleteFile` 已存在于 WorkerToolset 接口。该问题与 Gateway 单文件落盘有关，但本卡要求沿现有授权工具做可验证的回滚；若回滚能力不可用须先拒写，不能静默部分成功。
+
+<a id="task-p1.27"></a>
+
+#### 【Task P1.27】Recovery 锁清理保守化与损坏合同 Worktree 保留 `[NEW_TASK · 立卡 P-414 · 施工待授权]`
+
+```yaml task-card
+id: TASK-P1.27
+status: NEW_TASK
+contract:
+  intent:
+    title: "Recovery Fail-Closed Boundaries: Conservative Git Lock Cleanup and Corrupt Contract Worktree Retention"
+    description: >-
+      基于 P-394 外部审查归档与 official main 源码直读，修正两条具体 Recovery 边界：
+      对 PID 无法解析、进程存活状态不确定、mtime 缺失/未来/异常的 Git 锁采取保留优先；
+      对损坏或缺少 contract_id 的合同文件，以合同文件名关联 task-<id> Worktree，Recovery 不得将其当孤儿误删。
+      保持合法 stale-lock 回收与真正孤儿清理能力；补负向与回归测试及专项报告。
+      施工型卡；立卡 ≠ 开工。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P127-P1
+      check: auto
+      text: >-
+        锁清理失败关闭：PID 空 / 非数字 / 读取失败，PID 存活性检查异常，以及 mtime/stat 不可信或未来时间戳时均保留锁并记录 retained；不得仅凭年龄将未知持有者锁删除。确认 PID 死亡且年龄超过明确阈值的合法 stale-lock 仍可回收；阈值边界（小于、等于、大于）有确定测试。
+    - id: P127-P2
+      check: auto
+      text: >-
+        损坏合同保留：JSON 无效或缺少 contract_id 的合同文件不得让对应 task-<合同文件 stem> Worktree 被孤儿扫描删除；报告中明确记录损坏并保留现场。若无法可靠关联合同与 Worktree，按保留优先，不做删除。
+    - id: P127-P3
+      check: auto
+      text: >-
+        回归与负向测试覆盖：存活 PID、不可解析 PID、PID 检查不确定、未来/异常 mtime、stale 阈值边界、损坏 JSON、缺失 contract_id、有效无合同孤儿及合法恢复路径；既有恢复结果和合法孤儿回收行为不被误改。
+    - id: P127-P4
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-27-recovery-boundaries.md 落盘并在 docs/ledger/README.md 登记；逐项区分测试实证与源码推断，记录未解决项。不得宣称 P0 风险解除或 DES-P18-01/02 已核销。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - daemon/recovery/git-lock.ts
+      - daemon/recovery/crash-recovery.ts
+      - tests/daemon/chaos-crash-recovery.test.ts
+      - tests/daemon/crash-recovery.test.ts
+      - docs/ledger/p1-27-recovery-boundaries.md
+      - docs/ledger/README.md
+    readonly_paths:
+      - daemon/core/pid-lock.ts
+      - daemon/git/worktree-manager.ts
+    strictly_forbidden_paths:
+      - daemon/pipeline/merger.ts
+      - daemon/worker/ai-worker.ts
+      - daemon/mcp/gateway.ts
+      - .stagent/**
+      - /Users/tina/IDE/**
+      - docs/ledger/p*-official-playtest-*.md
+  verification:
+    commands:
+      - { alias: recovery-focused, executable: npx, args: [vitest, run, tests/daemon/chaos-crash-recovery.test.ts, tests/daemon/crash-recovery.test.ts] }
+      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
+      - { alias: typecheck, executable: npx, args: [tsc, --noEmit] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    1) 锁清理把“无法证明已失效”与“已证明 stale”分开：未知 PID、进程探测异常、异常时间戳均保留并留痕；只有可证明的死亡持有者且超过明确年龄阈值才删除。
+    2) Recovery 对损坏合同采用保留策略：按 contracts/<stem>.json 与 worktrees/task-<stem> 的既有命名映射形成保留集合；不凭损坏内容猜合同 ID。
+    3) 用临时仓库和故障注入覆盖删除/保留边界，保留合法 stale-lock 回收与有效孤儿清理。
+    4) DES-P18-01/02 维持挂账；不改派工语义、不碰合并门禁、不引入依赖；不宣称 P0 风险解除。
+  touches:
+    - { path: daemon/recovery/git-lock.ts, change: modify, why: "收紧未知 PID / 年龄边界的 stale-lock 删除判定", symbols: [cleanupStaleGitLocks] }
+    - { path: daemon/recovery/crash-recovery.ts, change: modify, why: "损坏合同关联 Worktree 进入保留集合，避免误报孤儿并删除", symbols: [recoverDaemonState] }
+    - { path: tests/daemon/chaos-crash-recovery.test.ts, change: modify, why: "锁持有者、PID 解析和年龄边界负向回归", symbols: [] }
+    - { path: tests/daemon/crash-recovery.test.ts, change: modify, why: "损坏合同 Worktree 保留与真实孤儿删除回归", symbols: [] }
+    - { path: docs/ledger/p1-27-recovery-boundaries.md, change: create, why: "专项报告记录证据等级、测试与剩余边界", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "登记 Recovery 专项报告和挂账状态", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P127-P1, test_path: tests/daemon/chaos-crash-recovery.test.ts, level: unit }
+    - { acceptance_id: P127-P2, test_path: tests/daemon/crash-recovery.test.ts, level: unit }
+    - { acceptance_id: P127-P3, test_path: tests/daemon/chaos-crash-recovery.test.ts, level: unit }
+    - { acceptance_id: P127-P4, test_path: tests/unit/docs-check.test.ts, level: unit }
+  knowledge_delta:
+    modules_upsert: []
+    decisions_add: []
+    overview_changed: false
+governance:
+  spec_refs:
+    - docs/ledger/architecture-review-adr-20261201.md
+    - docs/ledger/p1-12-multi-worktree-cross-talk-audit.md
+  depends_on: []
+  code_facts:
+    - { ref: daemon/recovery/git-lock.ts:73-85, note: "PID 无法读取或解析返回 null；当前删除逻辑不区分未知 PID 与已确认死亡" }
+    - { ref: daemon/recovery/git-lock.ts:108-124, note: "仅存活 PID 保留，年龄过阈值后其余候选可删除；未来 mtime 被 clamp 为 0" }
+    - { ref: daemon/recovery/crash-recovery.ts:186-195, note: "损坏 JSON 或缺少 contract_id 仅记 error 并 continue，不纳入 knownContractIds" }
+    - { ref: daemon/recovery/crash-recovery.ts:317-334, note: "孤儿 Worktree 按目录名去掉 task- 后检查 knownContractIds，不匹配即删除" }
+  non_goals:
+    - "不改 worktree 派工主流程语义，不实现全仓库 Git 锁调度器"
+    - "不改 Gateway 权限模型、证据信任模型语义或合入流程对外契约"
+    - "不引入外部依赖；不把 DES-P18-01/02 标记为完成或核销"
+    - "不触碰试玩目录、本轮 Daemon、.stagent/、/Users/tina/IDE 或密钥"
+    - "不声明 P0 风险解除；未复现的并发项标注源码推断"
+  fail:
+    - "未知 / 不可解析持有者的锁仅因年龄达到阈值被删除"
+    - "mtime/stat/进程探测异常时静默按 stale 处理"
+    - "损坏或缺失 ID 的合同对应 Worktree 被 Recovery 清理"
+    - "真实孤儿 Worktree 不再按现有规则清理，或恢复失败被静默忽略"
+    - "触碰 readonly / strictly_forbidden 路径或无开工授权写产品代码"
+  adr_revisions: []
+  defaults: []
+  open_questions: []
+  estimate: M
+  invariants:
+    auth: "unchanged"
+    demo_origin: "unchanged"
+    illumination: "unchanged"
+    gateway_write_scope: "unchanged"
+```
+
+<a id="task-p1.28"></a>
+
+#### 【Task P1.28】目标分支合并互斥与 Worker 多文件失败回滚 `[NEW_TASK · 立卡 P-414 · 施工待授权]`
+
+```yaml task-card
+id: TASK-P1.28
+status: NEW_TASK
+contract:
+  intent:
+    title: "Repository Merge Serialization and Worker Multi-File Write Rollback"
+    description: >-
+      基于 P-394 外部审查归档与 official main 源码直读，补齐两个不同合同竞争同一目标分支时
+      assertTargetBranchNotAdvanced 与 squash merge 之间的仓库内互斥，并为 Worker 生成的多文件写入
+      建立失败回滚：中途写入失败不得静默留下部分改动；若无法安全读取/恢复或删除新文件，须先拒写，
+      回滚失败须显式报告且保持失败关闭。保持现有 Gateway 权限模型、证据信任语义、合入 API 契约不变；
+      不实现 Git commit 与审计资产的完整两阶段原子提交。施工型卡；立卡 ≠ 开工。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P128-P1
+      check: auto
+      text: >-
+        目标分支级互斥：同一 repoRoot + base_branch 的不同合同不能并发穿过
+        assertTargetBranchNotAdvanced / git merge --squash / commit 临界区；第二个请求必须在第一个结束后
+        重新读取分支头并按既有 E_TARGET_BRANCH_ADVANCED 失败关闭，不得静默 rebase、重试或覆盖。
+        不同目标分支仍可按既有规则独立；锁异常或获取失败不得继续合并。
+    - id: P128-P2
+      check: auto
+      text: >-
+        Worker 多文件失败回滚：在任何写入前取得可恢复快照；写入中途失败时按逆序恢复既有文件并移除本轮新建文件。
+        若读/删/回滚能力未挂载或预检失败，必须在首个写入前拒写；若回滚本身失败，返回显式部分回滚错误和受影响路径，
+        不得报告成功或静默吞错。该保证不宣称能抵抗进程崩溃/掉电的跨进程原子事务。
+    - id: P128-P3
+      check: auto
+      text: >-
+        负向与并发回归覆盖：两个不同合同同时指向同一 base branch，第一笔提交前进后第二笔重新检查并拒绝；锁释放和异常路径可恢复；
+        Worker 第二/后续文件写失败时已改文件回滚、新文件移除；回滚失败明确报告；授权能力缺失时零文件写入。
+    - id: P128-P4
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-28-merger-worker-transaction-boundaries.md 落盘并在 docs/ledger/README.md 登记，
+        区分目标分支内互斥与完整 Git+审计资产两阶段提交。DES-P18-01/02 保持挂账；不宣称 P0 风险解除。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - daemon/core/contract-mutex.ts
+      - daemon/pipeline/merger.ts
+      - daemon/worker/ai-worker.ts
+      - tests/daemon/merger.test.ts
+      - tests/unit/deadlock-call-sites.test.ts
+      - tests/daemon/ai-worker.test.ts
+      - docs/ledger/p1-28-merger-worker-transaction-boundaries.md
+      - docs/ledger/README.md
+    readonly_paths:
+      - daemon/mcp/gateway.ts
+      - daemon/worker/worker-toolset.ts
+      - daemon/pipeline/records-archive.ts
+    strictly_forbidden_paths:
+      - daemon/server.ts
+      - .stagent/**
+      - /Users/tina/IDE/**
+      - docs/ledger/p*-official-playtest-*.md
+  verification:
+    commands:
+      - { alias: merger-worker-focused, executable: npx, args: [vitest, run, tests/daemon/merger.test.ts, tests/unit/deadlock-call-sites.test.ts, tests/daemon/ai-worker.test.ts] }
+      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
+      - { alias: typecheck, executable: npx, args: [tsc, --noEmit] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    1) 在现有合同锁之外增加以规范化 repoRoot + base branch 为键的仓库目标分支互斥；锁覆盖基线重核到 squash commit 完成的完整临界区。
+    2) 两个不同合同在同一目标分支竞争时，后获锁者必须重新执行现有基线检查；错误沿既有 E_TARGET_BRANCH_ADVANCED 失败关闭，不改变 API 对外契约。
+    3) Worker 先用已有授权读写工具完成快照/可恢复性预检，再顺序写入；中途失败逆序补偿，回滚失败显式列路径并失败关闭。读/删权限不可用时第一笔写入前拒绝。
+    4) 不将本卡扩为 Git commit 与审计归档的原子两阶段提交；DES-P18-01/02 维持挂账，超出 M 的剩余面停工另卡，不做 XL。
+  touches:
+    - { path: daemon/core/contract-mutex.ts, change: modify, why: "增加目标分支锁键/路径或同等复用机制", symbols: [withContractLock] }
+    - { path: daemon/pipeline/merger.ts, change: modify, why: "将分支前进重核、squash 与 commit 放入目标分支临界区", symbols: [squashMerge, assertTargetBranchNotAdvanced] }
+    - { path: daemon/worker/ai-worker.ts, change: modify, why: "多文件顺序写入加入快照、预检与逆序回滚", symbols: [run] }
+    - { path: tests/daemon/merger.test.ts, change: modify, why: "不同合同竞争同目标分支的并发负向回归", symbols: [] }
+    - { path: tests/unit/deadlock-call-sites.test.ts, change: modify, why: "目标分支锁冲突、释放和异常路径测试", symbols: [] }
+    - { path: tests/daemon/ai-worker.test.ts, change: modify, why: "部分写入失败回滚与权限不足零写入测试", symbols: [] }
+    - { path: docs/ledger/p1-28-merger-worker-transaction-boundaries.md, change: create, why: "记录锁覆盖范围、Worker 回滚证据及未覆盖原子事务边界", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "登记 Merger / Worker 专项报告和挂账状态", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P128-P1, test_path: tests/daemon/merger.test.ts, level: integration }
+    - { acceptance_id: P128-P2, test_path: tests/daemon/ai-worker.test.ts, level: unit }
+    - { acceptance_id: P128-P3, test_path: tests/daemon/merger.test.ts, level: integration }
+    - { acceptance_id: P128-P4, test_path: tests/unit/docs-check.test.ts, level: unit }
+  knowledge_delta:
+    modules_upsert: []
+    decisions_add: []
+    overview_changed: false
+governance:
+  spec_refs:
+    - docs/ledger/architecture-review-adr-20261201.md
+    - docs/ledger/p0-15-merge-transaction-and-trust-audit.md
+    - docs/ledger/p1-12-multi-worktree-cross-talk-audit.md
+  depends_on: []
+  code_facts:
+    - { ref: daemon/pipeline/merger.ts:976-978, note: "现有 squashMerge 按 contract_id 获取合同级锁，未提供目标分支级锁" }
+    - { ref: daemon/pipeline/merger.ts:1205-1215, note: "目标分支前进检查和 git merge --squash 连续执行但无目标分支互斥" }
+    - { ref: daemon/worker/ai-worker.ts:323-340, note: "生成变更逐文件写入；遇错立即抛出，没有此前成功写入的回滚" }
+    - { ref: daemon/worker/worker-toolset.ts::WorkerToolset, note: "现有工具层已有 readFile/writeFile/deleteFile 能力，需遵守挂载授权" }
+  non_goals:
+    - "不改 Gateway 权限模型、证据信任模型语义、Merger 合入流程对外契约或错误码语义"
+    - "不改 worktree 派工主流程语义，不引入外部依赖"
+    - "不实现 Git commit + audit asset 的完整原子两阶段提交；DES-P18-02 维持挂账"
+    - "不实现分布式多 Worker 协同；DES-P18-01 维持挂账"
+    - "不触碰试玩目录、本轮 Daemon、.stagent/、/Users/tina/IDE 或密钥"
+    - "不声明 P0 风险解除；不宣称进程崩溃/掉电下多文件写入原子"
+  fail:
+    - "不同合同同一目标分支可并发通过陈旧基线检查并覆盖目标分支"
+    - "锁获取失败、状态不明或临界区异常时仍继续合并"
+    - "Worker 中途写失败后静默保留部分文件并报告成功"
+    - "无法安全回滚或需要的工具未挂载时仍开始写入"
+    - "声称 DES-P18-02 已核销或完整 commit/audit 原子事务已实现"
+    - "超出 writable_paths 或修改 readonly / forbidden 文件"
+  adr_revisions: []
+  defaults: []
+  open_questions: []
+  estimate: M
+  invariants:
+    auth: "unchanged"
+    demo_origin: "unchanged"
+    illumination: "unchanged"
+    gateway_write_scope: "unchanged"
+```
+
+#### TASK-P1.27 / TASK-P1.28 立卡范围与状态
+
+- **TASK-P1.27 writable_paths（6）**：`daemon/recovery/git-lock.ts`、`daemon/recovery/crash-recovery.ts`、`tests/daemon/chaos-crash-recovery.test.ts`、`tests/daemon/crash-recovery.test.ts`、`docs/ledger/p1-27-recovery-boundaries.md`、`docs/ledger/README.md`。
+- **TASK-P1.27 readonly_paths（2）**：`daemon/core/pid-lock.ts`、`daemon/git/worktree-manager.ts`。
+- **TASK-P1.28 writable_paths（8）**：`daemon/core/contract-mutex.ts`、`daemon/pipeline/merger.ts`、`daemon/worker/ai-worker.ts`、`tests/daemon/merger.test.ts`、`tests/unit/deadlock-call-sites.test.ts`、`tests/daemon/ai-worker.test.ts`、`docs/ledger/p1-28-merger-worker-transaction-boundaries.md`、`docs/ledger/README.md`。
+- **TASK-P1.28 readonly_paths（3）**：`daemon/mcp/gateway.ts`、`daemon/worker/worker-toolset.ts`、`daemon/pipeline/records-archive.ts`。
+- 两卡均 `NEW_TASK`，立卡不授予施工权；每卡估算 M。施工超出 M 时按卡面停工、挂账另卡，不扩为 XL。
+- `docs/ledger/architecture-review-adr-20261201.md` 已归档，不重复复制或改写外部报告。具体四处问题是本次用户指令与源码核验形成的范围，不冒充 ADR 原文。P-394 仍只读归档；`DES-P18-01/02` 与 `DES-P112-01` 维持挂账，P0 风险未宣称解除。
+- **状态维持**：合同 `MERGED`、端到端闭环走通一次口径不变（本轮第四次独立证据）；CI.2 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 关闭；J.16 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；SDK 剩余面挂账；试玩 P-413 另会话并行；本施工会话不碰现场路径。
