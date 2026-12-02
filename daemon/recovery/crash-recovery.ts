@@ -41,6 +41,8 @@ export interface RecoveryReport {
   scannedEvidence: number;
   records: RecoveryRecord[];
   orphanWorktrees: string[];
+  /** 因对应合同损坏/缺失 ID 而保留的工作树目录（避免误当孤儿清理） */
+  retainedWorktrees?: string[];
   pruned: boolean;
   errors: string[];
   /** 被判定为崩溃残留而删除的 git 锁文件（index.lock / gc.pid / MERGE_HEAD …） */
@@ -144,6 +146,7 @@ export async function recoverDaemonState(options: {
     scannedEvidence: listJsonFiles(evidenceDir).length,
     records: [],
     orphanWorktrees: [],
+    retainedWorktrees: [],
     pruned: false,
     errors: [],
     cleanedLocks: [],
@@ -180,15 +183,33 @@ export async function recoverDaemonState(options: {
     }),
   );
 
-  const contractFiles = listJsonFiles(contractsDir);
+  let contractsDirReadFailed = false;
+  let contractFiles: string[] = [];
+  try {
+    if (fs.existsSync(contractsDir)) {
+      contractFiles = fs
+        .readdirSync(contractsDir)
+        .filter((f) => f.endsWith(".json"))
+        .map((f) => path.join(contractsDir, f));
+    }
+  } catch (err) {
+    contractsDirReadFailed = true;
+    report.errors.push(
+      `read contracts directory '${contractsDir}' failed: ${(err as Error).message}`,
+    );
+  }
+
   const knownContractIds = new Set<string>();
+  const corruptedContractStems = new Set<string>();
 
   for (const file of contractFiles) {
     report.scannedContracts += 1;
+    const stem = path.basename(file, ".json");
     let contract: RawContract;
     try {
       contract = JSON.parse(fs.readFileSync(file, "utf-8")) as RawContract;
     } catch (err) {
+      corruptedContractStems.add(stem);
       report.errors.push(
         `invalid contract json '${file}': ${(err as Error).message}`,
       );
@@ -197,11 +218,13 @@ export async function recoverDaemonState(options: {
 
     const contractId = contract.contract_id;
     const state = contract.lifecycle_state as IntermediateState | undefined;
-    if (!contractId) {
+    if (!contractId || typeof contractId !== "string" || !contractId.trim()) {
+      corruptedContractStems.add(stem);
       report.errors.push(`contract file missing contract_id: '${file}'`);
       continue;
     }
     knownContractIds.add(contractId);
+    knownContractIds.add(stem);
 
     if (!state || !INTERMEDIATE.includes(state)) continue;
 
@@ -315,24 +338,44 @@ export async function recoverDaemonState(options: {
   }
 
   // 孤儿 Worktree：物理存在但无对应合同
-  const worktreesRoot = path.join(stagentDir, "worktrees");
-  if (fs.existsSync(worktreesRoot)) {
-    for (const entry of fs.readdirSync(worktreesRoot)) {
-      if (!entry.startsWith("task-")) continue;
-      const contractId = entry.slice("task-".length);
-      if (knownContractIds.has(contractId)) continue;
-      report.orphanWorktrees.push(path.join(worktreesRoot, entry));
-      try {
-        await removeTaskWorktree({
-          repoRoot,
-          contractId,
-          force: true,
-          deleteBranch: true,
-        });
-      } catch (err) {
-        report.errors.push(
-          `orphan cleanup '${contractId}' failed: ${(err as Error).message}`,
-        );
+  if (contractsDirReadFailed) {
+    report.errors.push(
+      "skipping orphan worktree cleanup because contracts directory could not be read",
+    );
+  } else {
+    const worktreesRoot = path.join(stagentDir, "worktrees");
+    if (fs.existsSync(worktreesRoot)) {
+      for (const entry of fs.readdirSync(worktreesRoot)) {
+        if (!entry.startsWith("task-")) continue;
+        const contractId = entry.slice("task-".length);
+        const worktreePath = path.join(worktreesRoot, entry);
+
+        // 1. 对应已知合法合同：不属于孤儿
+        if (knownContractIds.has(contractId)) continue;
+
+        // 2. 对应损坏或缺失 contract_id 的合同：保留工作树以保护现场，绝不误删
+        if (corruptedContractStems.has(contractId)) {
+          report.retainedWorktrees?.push(worktreePath);
+          report.errors.push(
+            `retaining worktree '${worktreePath}' because associated contract file '${contractId}.json' is corrupted or missing contract_id`,
+          );
+          continue;
+        }
+
+        // 3. 既无有效合同也无损坏合同：真正孤儿 Worktree，按原规则清理
+        report.orphanWorktrees.push(worktreePath);
+        try {
+          await removeTaskWorktree({
+            repoRoot,
+            contractId,
+            force: true,
+            deleteBranch: true,
+          });
+        } catch (err) {
+          report.errors.push(
+            `orphan cleanup '${contractId}' failed: ${(err as Error).message}`,
+          );
+        }
       }
     }
   }
