@@ -1,3 +1,17 @@
+## P-415 · 2026-12-02 · docs: TASK-P1.27 完工回写（Recovery 保守修证）
+
+- **背景与授权**：依 Tina 本轮指令按先例授权合并 #549 并执行完工回写。施工 PR [#549](https://github.com/he18718143986-design/IDE/pull/549)（head `f8ae19118fac7c95b0279bb5f34f8e1acc217000`）squash **`c657ad8f91405c3c309730d881a4f875d0d3cabd`** 于 2026-12-02 17:39:15（香港时间，UTC+8）合入 main（父提交 `87fd77da0ba49fe0e47406216cb7b016d4aca6f9` / [#547](https://github.com/he18718143986-design/IDE/pull/547)）。试玩台账 P-413（[#548](https://github.com/he18718143986-design/IDE/pull/548) squash `512ae684d8262a6f8493c37a4933e8bcdb6303ad`）已先合入并占用第 398 条（可见编号 `229.`），本条依规则顺延为 **P-415**（版本头第 399 条，可见编号 `230.`）；**P-285 未占用、不改号**；
+- **合入检查**：必需面 12/12 全绿（三平台 Lint/Typecheck，Ubuntu/macOS Unit，Detect/Docs/Knowledge/Perf 均 SUCCESS，无 CANCELLED）；Windows Unit 为非必需存量失败（10 项跨平台路径/换行符/spawn EINVAL 既有失败（共 11 条注解含 1 告警）、0 项新增，本卡新增及相关用例 Windows 全绿；按 #424–#545 先例记录）；Cursor Bugbot neutral 不挡；PR `mergeable=true`、`mergeable_state=unstable`；施工落点与卡面一致，2 条 readonly 零 diff；
+- **验收落地（P127-P1～P127-P4）**：
+  - P127-P1（未知持有者锁文件保守保留与探测异常保护）：`daemon/recovery/git-lock.ts` 无法解析 PID 或进程探测异常（如无权访问或未知错误）均保守跳过清理；未来时间戳与时钟回拨保护（`mtime > now`）跳过；严格 `ageMs > minAgeMs` 才判定超时；
+  - P127-P2（损坏合同关联影子 Worktree 保留）：`daemon/recovery/crash-recovery.ts` 扫描合同目录时，JSON 无效或缺有效 `contract_id` 的文件记录损坏合同 stem 并保留对应 `task-<stem>` Worktree 入 `retainedWorktrees` 留痕，防止误删未完工状态；`contractsDir` 无法读取时保守跳过孤儿清理；真实孤儿合同维持正常清理；
+  - P127-P3（负向测试覆盖与回归验证）：`tests/daemon/chaos-crash-recovery.test.ts` 9/9（未知持有者锁保留、未来时间戳锁保留、严格阈值判定、SIGKILL 恢复回归）与 `tests/daemon/crash-recovery.test.ts` 9/9（损坏 JSON 保留、缺 ID 合同保留、真实孤儿清理回归）测试全绿；
+  - P127-P4（专项报告落盘）：专项报告落盘 [`docs/ledger/p1-27-recovery-boundaries.md`](../ledger/p1-27-recovery-boundaries.md)，测试实证与源码推断逐项分级，ledger README 开放项已更新；
+- **诚实口径**：**Recovery 保守修证已交付（未知 PID/探测异常/未来时间戳锁保守跳过、严格阈值判定、损坏合同 Worktree 保留留痕、测试实证 18/18）；Gateway 权限模型未改、证据信任语义未改、合入对外契约未改，五项事实边界保留，P0 风险未宣称解除**；
+- **同步**：版本头第 399 条（可见编号 `230.`）、§1.1 矩阵标记 COMPLETED、索引更新为 COMPLETED 并指向 completed §3.4dq、active 留迁出注记、ledger 开放项核销（P1.27 核销）、Sprint 主线状态顺延为 P-415、本 changelog P-415。第 398 条（P-413）及更早条目原文逐字未改。合同 `MERGED`、端到端闭环走通一次口径不变（第五次独立证据）。P0/P1 收敛口径维持。CI.2 继续 Hold（P-245）。活发送、§3.3、D.1e、S.3 维持 Hold·DEFERRED。R23 暂缓。Console 拆分与第二批未立卡。J.53–J.62 保持关闭。J.16 已 COMPLETED。J.22 无可开工对象。#344 遗留分支不动。SDK 剩余面挂账未动。TASK-P1.28 明确保持 `NEW_TASK`。纯 docs 回写，零产品代码改动。
+
+---
+
 ## P-413 · 2026-12-02 · docs: P1.25 官方真实试玩台账（方案 summary 实值验证 · 绿场从零合入）
 
 - **背景与授权**：授权来源为 Tina 本轮指令「点名新一轮官方真实试玩」，验证 P1.25 修证（`set_summary` 必填 + `resolveSchemeSummaryFallback` 兜底回填）在真实流程中的表现。操作者由我执行。纯 docs 台账，不改产品代码，**不是产品验收，不是端到端闭环已稳定的声明**。试玩源码按开场核对的 official main `4558b4c5a6007032a584847542fbadfd9f53a487`（Tina 点名前缀 `4558b4c5` 吻合，P-412 / [#546](https://github.com/he18718143986-design/IDE/pull/546) squash；父提交 `e6eda19fbc899b3e9ba036b698ab46d8b68d0d15` / [#545](https://github.com/he18718143986-design/IDE/pull/545) 施工）。开 PR 后 official main 先后前进到 `87fd77da0ba49fe0e47406216cb7b016d4aca6f9`（P-414 / [#547](https://github.com/he18718143986-design/IDE/pull/547)）与 `c657ad8f91405c3c309730d881a4f875d0d3cabd`（TASK-P1.27 施工 / [#549](https://github.com/he18718143986-design/IDE/pull/549)，父提交 `87fd77da0ba49fe0e47406216cb7b016d4aca6f9`）。本轮变基以 `c657ad8f…` 为基，不改写 P-414 原文，不覆盖 #549 已落盘施工与专项报告。当场直读新 tip：changelog 顶端仍为 P-414，版本头第 397 条 / 可见 `228.` 仍由 P-414 占用，第 **398** 条 / 可见 **`229.`** 仍空闲，本条沿用预占号 **P-413** 与该序号；**P-285 未占用、不改号**；
