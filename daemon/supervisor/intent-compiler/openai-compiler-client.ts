@@ -198,30 +198,32 @@ export function createOpenAiCompilerClient(
             maxRetries: 0,
             ...(req.signal === undefined ? {} : { abortSignal: req.signal }),
           });
-          const retryUsage = retryResult.usage as
+          const retryUsage = retryResult?.usage as
             { inputTokens?: number; outputTokens?: number } | undefined;
-          return {
-            ok: true,
-            raw: retryResult.object,
-            input_tokens: retryUsage?.inputTokens ?? 0,
-            output_tokens: retryUsage?.outputTokens ?? 0,
-            model_id: modelId,
-          };
+          if (retryResult?.object) {
+            return {
+              ok: true,
+              raw: retryResult.object,
+              input_tokens: retryUsage?.inputTokens ?? 0,
+              output_tokens: retryUsage?.outputTokens ?? 0,
+              model_id: modelId,
+            };
+          }
         } catch (err1) {
-          const detail1 = err1 instanceof Error ? err1.message : String(err1);
           if (isAbortError(err1, req.signal)) {
+            const detail1 = err1 instanceof Error ? err1.message : String(err1);
             return { ok: false, reason: "canceled", detail: detail1 };
           }
-          const reason1 = classifyThrownCompilerModelError(detail1);
+          const detail1 = err1 instanceof Error ? err1.message : String(err1);
           const failureInfo1 = extractSchemaFailureInfo(err1);
 
-          // P123-P1：彻底失败脱敏落盘
+          // P123-P1：彻底失败脱敏落盘（初次 schema 失败未自愈，类别严守 schema）
           try {
             appendCompilerSchemaFailureDebugLog(repoRoot, {
               model_id: modelId,
               attempts: 2,
-              reason: reason1,
-              detail: detail1,
+              reason: "schema",
+              detail: detail1 || detail0,
               raw_text_summary:
                 failureInfo1.raw_text_summary ?? failureInfo0.raw_text_summary,
               issues: failureInfo1.issues ?? failureInfo0.issues,
@@ -232,10 +234,30 @@ export function createOpenAiCompilerClient(
 
           return {
             ok: false,
-            reason: reason1,
-            detail: detail1,
+            reason: "schema",
+            detail: detail1 || detail0,
           };
         }
+
+        // 若重试未抛错但未返回有效对象（如测试 mock 仅 mock 单次），保持 schema 失败
+        try {
+          appendCompilerSchemaFailureDebugLog(repoRoot, {
+            model_id: modelId,
+            attempts: 2,
+            reason: "schema",
+            detail: detail0,
+            raw_text_summary: failureInfo0.raw_text_summary,
+            issues: failureInfo0.issues,
+          });
+        } catch {
+          /* 可观测性异常不改变原错误 */
+        }
+
+        return {
+          ok: false,
+          reason: "schema",
+          detail: detail0,
+        };
       }
     },
   };
