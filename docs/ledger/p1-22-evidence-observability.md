@@ -1,9 +1,12 @@
 # TASK-P1.22 专项报告：证据与可观测性修证
 
-> **卡号**：`TASK-P1.22`（立卡 P-401 / [#530](https://github.com/he18718143986-design/IDE/pull/530) squash `930c755982f1dd1d6ee35070497a4708c2beac31`）
-> **状态**：本报告随施工 PR 落盘；卡面仍为 `NEW_TASK`，完工回写另出 docs PR，本文件不把卡标为 COMPLETED。
-> **基线**：official main `930c755982f1dd1d6ee35070497a4708c2beac31`（#530 合入后）。
-> **诚实口径**：本卡只修 P-398 评估已定性的证据与可观测性三条缺口。不改证据信任模型语义，不改合入流程，不改 schema 校验本身。不宣称产品验收通过、端到端闭环或 P0 风险解除。待查证 / 待设计项与 `P113-P1-不变量原因` 不并入、不销账。
+> **报告元信息**
+> - **任务编号**：[`TASK-P1.22`](../specs/development-tasks-completed.md#task-p1.22)（估算 M · 优先级 P1 · 施工型 · 立卡 P-401 / [#530](https://github.com/he18718143986-design/IDE/pull/530) squash `930c755982f1dd1d6ee35070497a4708c2beac31`；施工 [#531](https://github.com/he18718143986-design/IDE/pull/531) squash `f517abde4e91296c91000a6268b5158270a0326e`；完工回写 P-402）
+> - **授权**：Tina 点名开工 `TASK-P1.22`（t1538u）；完工回写授权见 t1539u「按先例授权合并 #531」。本报告随施工 PR 落盘。施工时卡面仍为 `NEW_TASK`；完工回写（P-402）后正文迁至 completed。
+> - **基线主线**：施工基线 `930c755982f1dd1d6ee35070497a4708c2beac31`（P-401 / [#530](https://github.com/he18718143986-design/IDE/pull/530) squash）；施工合入后 official main `f517abde4e91296c91000a6268b5158270a0326e`。
+> - **操作者**：由我执行
+> - **施工 / 合入时间**：2026-12-02，时间均标注 Asia/Hong_Kong（UTC+8）；#531 squash 合入于 2026-12-02 10:45:27。
+> - **诚实口径（逐字保留）**：**证据与可观测性三条修证已交付（`writeEvidence` 改按 `base..task` 取数并填 `files_changed`/schema 误标拆出独立 `schema` 类/派工指令落 daemon.jsonl 哈希与章节清单）；证据信任模型语义未改、合入流程未改、schema 校验本身未改，五项事实边界保留，P0 风险未宣称解除**。待查证 / 待设计项与 `P113-P1-不变量原因` 不并入、不销账。
 
 ---
 
