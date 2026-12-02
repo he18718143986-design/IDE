@@ -2,9 +2,9 @@
 
 > **报告元信息**
 >
-> - **任务编号**：[`TASK-P1.27`](../specs/development-tasks-active.md#task-p1.27)（估算 M · 优先级 P1 · 施工型 · 立卡 P-414 / [#547](https://github.com/he18718143986-design/IDE/pull/547) squash `87fd77da0ba49fe0e47406216cb7b016d4aca6f9`；完工回写另出 docs PR）
-> - **授权**：Tina 点名开工 TASK-P1.27（本轮授权）。本报告随施工 PR 落盘。施工时卡面仍为 `NEW_TASK`；完工回写后正文迁至 completed。
-> - **基线主线**：施工基线 `87fd77da0ba49fe0e47406216cb7b016d4aca6f9`（P-414 / [#547](https://github.com/he18718143986-design/IDE/pull/547) squash）。
+> - **任务编号**：[`TASK-P1.27`](../specs/development-tasks-completed.md#task-p1.27)（估算 M · 优先级 P1 · 施工型 · 立卡 P-414 / [#547](https://github.com/he18718143986-design/IDE/pull/547) squash `87fd77da0ba49fe0e47406216cb7b016d4aca6f9`；施工 [#549](https://github.com/he18718143986-design/IDE/pull/549) squash `c657ad8f91405c3c309730d881a4f875d0d3cabd`；完工回写 P-415）
+> - **授权**：Tina 点名开工 TASK-P1.27（施工授权）。本报告随施工 PR 落盘。施工合入后卡面已标 `COMPLETED`，正文迁至 completed（完工回写 P-415）。
+> - **基线主线**：施工基线 `87fd77da0ba49fe0e47406216cb7b016d4aca6f9`（P-414 / [#547](https://github.com/he18718143986-design/IDE/pull/547) squash）；施工合入 squash `c657ad8f91405c3c309730d881a4f875d0d3cabd`（[#549](https://github.com/he18718143986-design/IDE/pull/549)）。
 > - **操作者**：由我执行。
 > - **施工时间**：2026-12-02，时间均标注 Asia/Hong_Kong（UTC+8）。
 > - **诚实口径（逐字保留）**：**Recovery 锁清理保守化与损坏合同 Worktree 保留已交付（锁清理未知持有者/探测与时间戳异常跳过删除、仅死亡进程超阈值清理、损坏合同 Worktree 保留防误删、负向与回归测试全绿）；Gateway 权限模型未改、证据信任语义未改、合入对外契约未改；DES-P18-01/02 与 DES-P112-01 维持挂账，五项事实边界保留，P0 风险未宣称解除**。

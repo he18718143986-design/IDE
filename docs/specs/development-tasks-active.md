@@ -2345,118 +2345,9 @@ governance:
 
 <a id="task-p1.27"></a>
 
-#### 【Task P1.27】Recovery 锁清理保守化与损坏合同 Worktree 保留 `[NEW_TASK · 立卡 P-414 · 施工待授权]`
+#### 【Task P1.27】Recovery 锁清理保守化与损坏合同 Worktree 保留 `[COMPLETED · 立卡 P-414 · 完工回写 P-415 · 迁出]`
 
-```yaml task-card
-id: TASK-P1.27
-status: NEW_TASK
-contract:
-  intent:
-    title: "Recovery Fail-Closed Boundaries: Conservative Git Lock Cleanup and Corrupt Contract Worktree Retention"
-    description: >-
-      基于 P-394 外部审查归档与 official main 源码直读，修正两条具体 Recovery 边界：
-      对 PID 无法解析、进程存活状态不确定、mtime 缺失/未来/异常的 Git 锁采取保留优先；
-      对损坏或缺少 contract_id 的合同文件，以合同文件名关联 task-<id> Worktree，Recovery 不得将其当孤儿误删。
-      保持合法 stale-lock 回收与真正孤儿清理能力；补负向与回归测试及专项报告。
-      施工型卡；立卡 ≠ 开工。
-    risk_level: MEDIUM
-  acceptance:
-    - id: P127-P1
-      check: auto
-      text: >-
-        锁清理失败关闭：PID 空 / 非数字 / 读取失败，PID 存活性检查异常，以及 mtime/stat 不可信或未来时间戳时均保留锁并记录 retained；不得仅凭年龄将未知持有者锁删除。确认 PID 死亡且年龄超过明确阈值的合法 stale-lock 仍可回收；阈值边界（小于、等于、大于）有确定测试。
-    - id: P127-P2
-      check: auto
-      text: >-
-        损坏合同保留：JSON 无效或缺少 contract_id 的合同文件不得让对应 task-<合同文件 stem> Worktree 被孤儿扫描删除；报告中明确记录损坏并保留现场。若无法可靠关联合同与 Worktree，按保留优先，不做删除。
-    - id: P127-P3
-      check: auto
-      text: >-
-        回归与负向测试覆盖：存活 PID、不可解析 PID、PID 检查不确定、未来/异常 mtime、stale 阈值边界、损坏 JSON、缺失 contract_id、有效无合同孤儿及合法恢复路径；既有恢复结果和合法孤儿回收行为不被误改。
-    - id: P127-P4
-      check: auto
-      text: >-
-        专项报告 docs/ledger/p1-27-recovery-boundaries.md 落盘并在 docs/ledger/README.md 登记；逐项区分测试实证与源码推断，记录未解决项。不得宣称 P0 风险解除或 DES-P18-01/02 已核销。
-  scheme_item_ids: []
-  scope:
-    writable_paths:
-      - daemon/recovery/git-lock.ts
-      - daemon/recovery/crash-recovery.ts
-      - tests/daemon/chaos-crash-recovery.test.ts
-      - tests/daemon/crash-recovery.test.ts
-      - docs/ledger/p1-27-recovery-boundaries.md
-      - docs/ledger/README.md
-    readonly_paths:
-      - daemon/core/pid-lock.ts
-      - daemon/git/worktree-manager.ts
-    strictly_forbidden_paths:
-      - daemon/pipeline/merger.ts
-      - daemon/worker/ai-worker.ts
-      - daemon/mcp/gateway.ts
-      - .stagent/**
-      - /Users/tina/IDE/**
-      - docs/ledger/p*-official-playtest-*.md
-  verification:
-    commands:
-      - { alias: recovery-focused, executable: npx, args: [vitest, run, tests/daemon/chaos-crash-recovery.test.ts, tests/daemon/crash-recovery.test.ts] }
-      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
-      - { alias: typecheck, executable: npx, args: [tsc, --noEmit] }
-      - { alias: check-docs, executable: npm, args: [run, check:docs] }
-design:
-  approach: >-
-    1) 锁清理把“无法证明已失效”与“已证明 stale”分开：未知 PID、进程探测异常、异常时间戳均保留并留痕；只有可证明的死亡持有者且超过明确年龄阈值才删除。
-    2) Recovery 对损坏合同采用保留策略：按 contracts/<stem>.json 与 worktrees/task-<stem> 的既有命名映射形成保留集合；不凭损坏内容猜合同 ID。
-    3) 用临时仓库和故障注入覆盖删除/保留边界，保留合法 stale-lock 回收与有效孤儿清理。
-    4) DES-P18-01/02 维持挂账；不改派工语义、不碰合并门禁、不引入依赖；不宣称 P0 风险解除。
-  touches:
-    - { path: daemon/recovery/git-lock.ts, change: modify, why: "收紧未知 PID / 年龄边界的 stale-lock 删除判定", symbols: [cleanupStaleGitLocks] }
-    - { path: daemon/recovery/crash-recovery.ts, change: modify, why: "损坏合同关联 Worktree 进入保留集合，避免误报孤儿并删除", symbols: [recoverDaemonState] }
-    - { path: tests/daemon/chaos-crash-recovery.test.ts, change: modify, why: "锁持有者、PID 解析和年龄边界负向回归", symbols: [] }
-    - { path: tests/daemon/crash-recovery.test.ts, change: modify, why: "损坏合同 Worktree 保留与真实孤儿删除回归", symbols: [] }
-    - { path: docs/ledger/p1-27-recovery-boundaries.md, change: create, why: "专项报告记录证据等级、测试与剩余边界", symbols: [] }
-    - { path: docs/ledger/README.md, change: modify, why: "登记 Recovery 专项报告和挂账状态", symbols: [] }
-  interfaces: []
-  test_plan:
-    - { acceptance_id: P127-P1, test_path: tests/daemon/chaos-crash-recovery.test.ts, level: unit }
-    - { acceptance_id: P127-P2, test_path: tests/daemon/crash-recovery.test.ts, level: unit }
-    - { acceptance_id: P127-P3, test_path: tests/daemon/chaos-crash-recovery.test.ts, level: unit }
-    - { acceptance_id: P127-P4, test_path: tests/unit/docs-check.test.ts, level: unit }
-  knowledge_delta:
-    modules_upsert: []
-    decisions_add: []
-    overview_changed: false
-governance:
-  spec_refs:
-    - docs/ledger/architecture-review-adr-20261201.md
-    - docs/ledger/p1-12-multi-worktree-cross-talk-audit.md
-  depends_on: []
-  code_facts:
-    - { ref: daemon/recovery/git-lock.ts:73-85, note: "PID 无法读取或解析返回 null；当前删除逻辑不区分未知 PID 与已确认死亡" }
-    - { ref: daemon/recovery/git-lock.ts:108-124, note: "仅存活 PID 保留，年龄过阈值后其余候选可删除；未来 mtime 被 clamp 为 0" }
-    - { ref: daemon/recovery/crash-recovery.ts:186-195, note: "损坏 JSON 或缺少 contract_id 仅记 error 并 continue，不纳入 knownContractIds" }
-    - { ref: daemon/recovery/crash-recovery.ts:317-334, note: "孤儿 Worktree 按目录名去掉 task- 后检查 knownContractIds，不匹配即删除" }
-  non_goals:
-    - "不改 worktree 派工主流程语义，不实现全仓库 Git 锁调度器"
-    - "不改 Gateway 权限模型、证据信任模型语义或合入流程对外契约"
-    - "不引入外部依赖；不把 DES-P18-01/02 标记为完成或核销"
-    - "不触碰试玩目录、本轮 Daemon、.stagent/、/Users/tina/IDE 或密钥"
-    - "不声明 P0 风险解除；未复现的并发项标注源码推断"
-  fail:
-    - "未知 / 不可解析持有者的锁仅因年龄达到阈值被删除"
-    - "mtime/stat/进程探测异常时静默按 stale 处理"
-    - "损坏或缺失 ID 的合同对应 Worktree 被 Recovery 清理"
-    - "真实孤儿 Worktree 不再按现有规则清理，或恢复失败被静默忽略"
-    - "触碰 readonly / strictly_forbidden 路径或无开工授权写产品代码"
-  adr_revisions: []
-  defaults: []
-  open_questions: []
-  estimate: M
-  invariants:
-    auth: "unchanged"
-    demo_origin: "unchanged"
-    illumination: "unchanged"
-    gateway_write_scope: "unchanged"
-```
+> 本卡已 **COMPLETED**（施工 [#549](https://github.com/he18718143986-design/IDE/pull/549) squash `c657ad8f91405c3c309730d881a4f875d0d3cabd`；立卡 P-414；完工回写 P-415）。正文迁入 [`development-tasks-completed.md`](./development-tasks-completed.md#task-p1.27)。**诚实口径**：**Recovery 保守修证已交付（未知 PID/探测异常/未来时间戳锁保守跳过、严格阈值判定、损坏合同 Worktree 保留留痕）；Gateway 权限模型未改、证据信任语义未改、合入对外契约未改，五项事实边界保留，P0 风险未宣称解除**。
 
 <a id="task-p1.28"></a>
 
@@ -2592,6 +2483,6 @@ governance:
 - **TASK-P1.27 readonly_paths（2）**：`daemon/core/pid-lock.ts`、`daemon/git/worktree-manager.ts`。
 - **TASK-P1.28 writable_paths（8）**：`daemon/core/contract-mutex.ts`、`daemon/pipeline/merger.ts`、`daemon/worker/ai-worker.ts`、`tests/daemon/merger.test.ts`、`tests/unit/deadlock-call-sites.test.ts`、`tests/daemon/ai-worker.test.ts`、`docs/ledger/p1-28-merger-worker-transaction-boundaries.md`、`docs/ledger/README.md`。
 - **TASK-P1.28 readonly_paths（3）**：`daemon/mcp/gateway.ts`、`daemon/worker/worker-toolset.ts`、`daemon/pipeline/records-archive.ts`。
-- 两卡均 `NEW_TASK`，立卡不授予施工权；每卡估算 M。施工超出 M 时按卡面停工、挂账另卡，不扩为 XL。
+- TASK-P1.27 已 `COMPLETED`（施工 [#549](https://github.com/he18718143986-design/IDE/pull/549) squash `c657ad8f91405c3c309730d881a4f875d0d3cabd`；立卡 P-414；完工回写 P-415）。TASK-P1.28 保持 `NEW_TASK`，待本回写合入后再开工，两卡串行不并行；立卡不授予 P1.28 施工权。每卡估算 M。施工超出 M 时按卡面停工、挂账另卡，不扩为 XL。
 - `docs/ledger/architecture-review-adr-20261201.md` 已归档，不重复复制或改写外部报告。具体四处问题是本次用户指令与源码核验形成的范围，不冒充 ADR 原文。P-394 仍只读归档；`DES-P18-01/02` 与 `DES-P112-01` 维持挂账，P0 风险未宣称解除。
-- **状态维持**：合同 `MERGED`、端到端闭环走通一次口径不变（本轮第四次独立证据）；CI.2 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 关闭；J.16 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；SDK 剩余面挂账；试玩 P-413 另会话并行；本施工会话不碰现场路径。
+- **状态维持**：合同 `MERGED`、端到端闭环走通一次口径不变（本轮第五次独立证据）；CI.2 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 关闭；J.16 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；SDK 剩余面挂账；P-413 台账已落盘，不正式关闭 P-406；TASK-P1.28 保持 `NEW_TASK`，本轮不自行开工；本施工会话不碰现场路径。
