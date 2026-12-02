@@ -90,11 +90,7 @@ export interface IntentCompilerModelSuccess {
 }
 
 export type IntentCompilerModelFailureReason =
-  | "timeout"
-  | "invalid"
-  | "network"
-  | "canceled"
-  | "schema";
+  "timeout" | "invalid" | "network" | "canceled" | "schema";
 
 export interface IntentCompilerModelFailure {
   ok: false;

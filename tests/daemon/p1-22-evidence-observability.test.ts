@@ -23,7 +23,10 @@ import {
   type SoftwareContract,
 } from "../../src/lib/contract.schema";
 import type { EvidenceBundle } from "../../src/lib/evidence.schema";
-import { AiWorker, type WorkerModelClient } from "../../daemon/worker/ai-worker";
+import {
+  AiWorker,
+  type WorkerModelClient,
+} from "../../daemon/worker/ai-worker";
 import { ScopedWorktreeGateway } from "../../daemon/mcp/gateway";
 import { CostMonitor } from "../../daemon/guard/cost-monitor";
 import { summarizeWorkerTaskInstruction } from "../../daemon/worker/session-task-injector";
@@ -52,7 +55,10 @@ const request = (): IntentCompilerModelRequest => ({
   temperature: 0,
 });
 
-function approvedContract(title: string, writablePaths = ["src/**"]): SoftwareContract {
+function approvedContract(
+  title: string,
+  writablePaths = ["src/**"],
+): SoftwareContract {
   const draft = createContractDraft({
     title,
     description: "TASK-P1.22 test",
@@ -101,7 +107,12 @@ describe("TASK-P1.22 证据与可观测性", () => {
         "export const b = 2;\n",
       );
       git(worktree, ["add", "-A"]);
-      git(worktree, ["commit", "-q", "-m", "chore(stagent): contract test changes"]);
+      git(worktree, [
+        "commit",
+        "-q",
+        "-m",
+        "chore(stagent): contract test changes",
+      ]);
     });
 
     afterEach(() => {
@@ -250,7 +261,10 @@ describe("TASK-P1.22 证据与可观测性", () => {
       repo = fs.mkdtempSync(path.join(os.tmpdir(), "stagent-p122-instr-"));
       worktree = path.join(repo, ".stagent", "worktrees", "task-p122-instr");
       fs.mkdirSync(path.join(worktree, "src"), { recursive: true });
-      fs.writeFileSync(path.join(worktree, "src", "a.ts"), "export const a = 1;\n");
+      fs.writeFileSync(
+        path.join(worktree, "src", "a.ts"),
+        "export const a = 1;\n",
+      );
     });
 
     afterEach(() => {

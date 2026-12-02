@@ -2872,13 +2872,14 @@ export class ContractOrchestrator {
       },
       scope_audit: {
         passed: input.scopePassed,
-        files_changed: (rangeFiles ??
+        files_changed:
+          rangeFiles ??
           input.modifiedFiles.map((p) => ({
             path: p,
             additions: 0,
             deletions: 0,
             binary: false,
-          }))),
+          })),
         forbidden_violations: input.forbiddenViolations,
         budget_exhausted: costMonitor?.isTripped() ?? false,
         ...(input.graveyardCheck === undefined
@@ -3056,7 +3057,6 @@ function parsePorcelainPaths(stdout: string): string[] {
     })
     .filter((p) => p !== "");
 }
-
 
 /** TASK-P1.22：先在宿主根、失败再在工作树用同一组命令取 base..task。 */
 async function collectRangeFactsForEvidence(
