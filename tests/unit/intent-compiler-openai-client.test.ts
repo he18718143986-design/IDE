@@ -157,6 +157,21 @@ describe("J.45 生产意图编译器客户端", () => {
     expect(h.generateObject).toHaveBeenCalledTimes(1);
   });
 
+  it("schema 不匹配失败记为 schema，不得标 network", async () => {
+    setRuntimeKey("sk-schema", "model-schema", { provider: "openai" });
+    h.generateObject.mockRejectedValue(
+      new Error("No object generated: response did not match schema."),
+    );
+    const client = createOpenAiCompilerClient();
+    const result = await client.generate(request());
+    expect(result).toEqual({
+      ok: false,
+      reason: "schema",
+      detail: "No object generated: response did not match schema.",
+    });
+    expect(h.generateObject).toHaveBeenCalledTimes(1);
+  });
+
   it("启动后写入钥匙，同一进程写出可审阅方案；此前无钥匙不写台账", async () => {
     const repo = fs.mkdtempSync(path.join(os.tmpdir(), "stagent-j45-"));
     let daemon: StagentDaemon | null = null;

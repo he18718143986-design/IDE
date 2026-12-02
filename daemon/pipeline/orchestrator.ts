@@ -71,6 +71,7 @@ import {
   isBaselineGateAlias,
 } from "../guard/baseline-gates";
 import { computeWorktreeFingerprint } from "../guard/evidence-integrity";
+import { collectGitRangeFacts } from "../supervisor/dispute/evidence-triad";
 import {
   contractLockPath,
   withContractLock,
@@ -2696,12 +2697,35 @@ export class ContractOrchestrator {
     const fingerprint = worktreePath
       ? await computeWorktreeFingerprint(worktreePath)
       : createHash("sha256").update("no-worktree").digest("hex");
-    const patch = worktreePath
-      ? this.syncGit(worktreePath, ["diff", "HEAD"]) || ""
-      : "";
-    const diffStat = worktreePath
-      ? this.syncGit(worktreePath, ["diff", "--stat", "HEAD"]) || ""
-      : "";
+    // TASK-P1.22：commitWorktree 之后工作树已干净，`git diff HEAD` 会得到空差分
+    // 与空内容指纹。改按 base_commit_sha..task_commit_sha 取数，与
+    // collectGitRangeFacts 同口径（--numstat / --no-color --no-ext-diff）。
+    const baseSha =
+      this.syncGit(this.repoRoot, [
+        "rev-parse",
+        contract.authorization.git.base_branch,
+      ]) || "unknown";
+    let patch = "";
+    let diffStat = "";
+    let rangeFiles: Array<{
+      path: string;
+      additions: number;
+      deletions: number;
+      binary: boolean;
+    }> | null = null;
+    if (worktreePath) {
+      const range = await collectRangeFactsForEvidence(
+        this.repoRoot,
+        worktreePath,
+        baseSha,
+        headSha,
+      );
+      if (range) {
+        patch = range.patch;
+        diffStat = range.diff_stat;
+        rangeFiles = filesChangedFromRangeFacts(range);
+      }
+    }
 
     // TASK-W.5c-ii：如实记三值档位。
     // TASK-W.5c-iii：**记实不记名**——声明 `SANDBOX_ENFORCED` 只是「声称」，
@@ -2848,12 +2872,14 @@ export class ContractOrchestrator {
       },
       scope_audit: {
         passed: input.scopePassed,
-        files_changed: input.modifiedFiles.map((p) => ({
-          path: p,
-          additions: 0,
-          deletions: 0,
-          binary: false,
-        })),
+        files_changed:
+          rangeFiles ??
+          input.modifiedFiles.map((p) => ({
+            path: p,
+            additions: 0,
+            deletions: 0,
+            binary: false,
+          })),
         forbidden_violations: input.forbiddenViolations,
         budget_exhausted: costMonitor?.isTripped() ?? false,
         ...(input.graveyardCheck === undefined
@@ -2889,11 +2915,7 @@ export class ContractOrchestrator {
         ? {}
         : { manual_confirmation: input.manualConfirmationRecord }),
       git_info: {
-        base_commit_sha:
-          this.syncGit(this.repoRoot, [
-            "rev-parse",
-            contract.authorization.git.base_branch,
-          ]) || "unknown",
+        base_commit_sha: baseSha,
         task_commit_sha: headSha,
         diff_stat: diffStat,
         patch_fingerprint: createHash("sha256").update(patch).digest("hex"),
@@ -3034,4 +3056,68 @@ function parsePorcelainPaths(stdout: string): string[] {
       return p.replace(/^"|"$/g, "").replace(/\/$/, "");
     })
     .filter((p) => p !== "");
+}
+
+/** TASK-P1.22：先在宿主根、失败再在工作树用同一组命令取 base..task。 */
+async function collectRangeFactsForEvidence(
+  repoRoot: string,
+  worktreePath: string,
+  baseSha: string,
+  taskSha: string,
+) {
+  const primary = await collectGitRangeFacts(repoRoot, baseSha, taskSha);
+  if (primary) return primary;
+  if (worktreePath === repoRoot) return null;
+  return collectGitRangeFacts(worktreePath, baseSha, taskSha);
+}
+
+/** 用 collectGitRangeFacts 的 --numstat / --name-only 填 scope_audit.files_changed。 */
+function filesChangedFromRangeFacts(facts: {
+  changed_files: string[];
+  diff_stat: string;
+}): Array<{
+  path: string;
+  additions: number;
+  deletions: number;
+  binary: boolean;
+}> {
+  const byPath = new Map<
+    string,
+    { path: string; additions: number; deletions: number; binary: boolean }
+  >();
+  for (const line of facts.diff_stat.split(/\r?\n/)) {
+    if (line === "") continue;
+    const tab = line.indexOf("\t");
+    const tab2 = tab === -1 ? -1 : line.indexOf("\t", tab + 1);
+    if (tab === -1 || tab2 === -1) continue;
+    const add = line.slice(0, tab);
+    const del = line.slice(tab + 1, tab2);
+    const filePath = line.slice(tab2 + 1);
+    if (filePath === "") continue;
+    const binary = add === "-" || del === "-";
+    byPath.set(filePath, {
+      path: filePath,
+      additions: binary ? 0 : Number.parseInt(add, 10) || 0,
+      deletions: binary ? 0 : Number.parseInt(del, 10) || 0,
+      binary,
+    });
+  }
+  const rows: Array<{
+    path: string;
+    additions: number;
+    deletions: number;
+    binary: boolean;
+  }> = [];
+  const seen = new Set<string>();
+  for (const filePath of facts.changed_files) {
+    const rec = byPath.get(filePath);
+    rows.push(
+      rec ?? { path: filePath, additions: 0, deletions: 0, binary: false },
+    );
+    seen.add(filePath);
+  }
+  const leftover = [...byPath.values()].filter((rec) => !seen.has(rec.path));
+  leftover.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+  rows.push(...leftover);
+  return rows;
 }
