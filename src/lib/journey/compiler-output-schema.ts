@@ -377,7 +377,7 @@ export function buildCompilerOutputSchema(enums: CompilerSchemaEnums) {
   void ubEnum;
   void uaEnum;
 
-  return z
+  const coreSchema = z
     .object({
       quotes: z.array(quoteItemSchema(uaEnum)).max(24),
       ops: z
@@ -402,6 +402,152 @@ export function buildCompilerOutputSchema(enums: CompilerSchemaEnums) {
         .max(24),
     })
     .strict();
+
+  return z.preprocess(preprocessCompilerRawOutput, coreSchema);
+}
+
+/**
+ * P123-P2：意图编译器输出预处理层。
+ * - undefined 自动回填 null（对齐 .nullable() 与 .optional() 语义）；
+ * - evidence 兼容字符串数组自动装箱为对象数组 [{ qid: string }]；
+ * - 剥离无害多余字段（thinking, notes, explanation 等），使 .strict() 具备容错；
+ * - 严格保留禁忌字段（partner_hint, base_revision, occurrence, anchor 等），不改最终验收语义。
+ */
+export function preprocessCompilerRawOutput(input: unknown): unknown {
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    return input;
+  }
+  const raw = { ...(input as Record<string, unknown>) };
+
+  const INNOCUOUS_EXTRA_KEYS = new Set([
+    "thinking",
+    "thoughts",
+    "thought",
+    "reasoning",
+    "explanation",
+    "notes",
+    "comment",
+    "comments",
+    "summary_notes",
+  ]);
+
+  for (const k of Object.keys(raw)) {
+    if (INNOCUOUS_EXTRA_KEYS.has(k.toLowerCase())) {
+      delete raw[k];
+    }
+  }
+
+  if (Array.isArray(raw["quotes"])) {
+    raw["quotes"] = raw["quotes"].map((q) => {
+      if (!q || typeof q !== "object" || Array.isArray(q)) return q;
+      const qObj = { ...(q as Record<string, unknown>) };
+      for (const k of Object.keys(qObj)) {
+        if (INNOCUOUS_EXTRA_KEYS.has(k.toLowerCase())) {
+          delete qObj[k];
+        }
+      }
+      return qObj;
+    });
+  }
+
+  const OPS_WITH_REVIVAL = new Set([
+    "set_title",
+    "set_summary",
+    "set_audience",
+    "upsert_module",
+    "upsert_flow",
+    "upsert_entity",
+    "upsert_goal",
+    "upsert_out_of_scope",
+    "upsert_acceptance",
+    "propose_decision",
+    "raise_conflict",
+  ]);
+
+  if (Array.isArray(raw["ops"])) {
+    raw["ops"] = raw["ops"].map((opItem) => {
+      if (!opItem || typeof opItem !== "object" || Array.isArray(opItem)) {
+        return opItem;
+      }
+      const opObj = { ...(opItem as Record<string, unknown>) };
+      const opName = String(opObj["op"] ?? "");
+
+      // (a) undefined 回填 null：revival
+      if (OPS_WITH_REVIVAL.has(opName) && opObj["revival"] === undefined) {
+        opObj["revival"] = null;
+      }
+
+      // (b) undefined 回填 null：reject_item.reason
+      if (opName === "reject_item" && opObj["reason"] === undefined) {
+        opObj["reason"] = null;
+      }
+
+      // (c) evidence 兼容字符串数组自动装箱为对象数组 [{ qid: string }]
+      if (Array.isArray(opObj["evidence"])) {
+        opObj["evidence"] = opObj["evidence"].map((ev) => {
+          if (typeof ev === "string") {
+            return { qid: ev };
+          }
+          if (ev && typeof ev === "object" && !Array.isArray(ev)) {
+            const evObj = { ...(ev as Record<string, unknown>) };
+            for (const k of Object.keys(evObj)) {
+              if (INNOCUOUS_EXTRA_KEYS.has(k.toLowerCase())) {
+                delete evObj[k];
+              }
+            }
+            return evObj;
+          }
+          return ev;
+        });
+      }
+
+      // (d) item 内部的预处理
+      if (
+        opObj["item"] &&
+        typeof opObj["item"] === "object" &&
+        !Array.isArray(opObj["item"])
+      ) {
+        const itemObj = { ...(opObj["item"] as Record<string, unknown>) };
+        if (
+          opName === "upsert_module" &&
+          itemObj["project_anchor"] === undefined
+        ) {
+          itemObj["project_anchor"] = null;
+        }
+        if (opName === "upsert_flow" && Array.isArray(itemObj["steps"])) {
+          itemObj["steps"] = itemObj["steps"].map((st) => {
+            if (!st || typeof st !== "object" || Array.isArray(st)) return st;
+            const stObj = { ...(st as Record<string, unknown>) };
+            if (stObj["module_id"] === undefined) {
+              stObj["module_id"] = null;
+            }
+            for (const k of Object.keys(stObj)) {
+              if (INNOCUOUS_EXTRA_KEYS.has(k.toLowerCase())) {
+                delete stObj[k];
+              }
+            }
+            return stObj;
+          });
+        }
+        for (const k of Object.keys(itemObj)) {
+          if (INNOCUOUS_EXTRA_KEYS.has(k.toLowerCase())) {
+            delete itemObj[k];
+          }
+        }
+        opObj["item"] = itemObj;
+      }
+
+      for (const k of Object.keys(opObj)) {
+        if (INNOCUOUS_EXTRA_KEYS.has(k.toLowerCase())) {
+          delete opObj[k];
+        }
+      }
+
+      return opObj;
+    });
+  }
+
+  return raw;
 }
 
 export type CompilerRawOutput = z.infer<
