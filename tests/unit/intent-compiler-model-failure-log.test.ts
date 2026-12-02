@@ -183,3 +183,59 @@ describe("J.46 编译器模型失败日志", () => {
     );
   });
 });
+
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { safeRmSync } from "../helpers/tmp";
+import { appendCompilerSchemaFailureDebugLog } from "../../daemon/core/debug-log";
+
+describe("P123-P1 校验失败可观测性脱敏日志", () => {
+  it("appendCompilerSchemaFailureDebugLog 写入 daemon.jsonl，密钥脱敏，长输出截断", () => {
+    const tmpRepo = fs.mkdtempSync(
+      path.join(os.tmpdir(), "stagent-p123-log-test-"),
+    );
+    try {
+      const secretKey = "sk-super-secret-key-123456";
+      const bearerToken = "Bearer secret-bearer-token-abc";
+      appendCompilerSchemaFailureDebugLog(tmpRepo, {
+        model_id: "test-model",
+        attempts: 2,
+        reason: "schema",
+        detail: `failed with key: ${secretKey} and ${bearerToken}`,
+        raw_text_summary: `raw output containing ${secretKey} and ${"x".repeat(3000)}`,
+        issues: [
+          {
+            path: ["ops", 0, "revival"],
+            message: `Required field missing with ${secretKey}`,
+            code: "invalid_type",
+          },
+        ],
+      });
+
+      const logFile = path.join(tmpRepo, ".stagent", "logs", "daemon.jsonl");
+      expect(fs.existsSync(logFile)).toBe(true);
+      const lines = fs.readFileSync(logFile, "utf8").trim().split("\n");
+      const record = JSON.parse(lines[lines.length - 1]!);
+
+      expect(record.kind).toBe("compiler_schema_failure_debug");
+      expect(record.level).toBe("warn");
+      expect(record.detail.model_id).toBe("test-model");
+      expect(record.detail.attempts).toBe(2);
+      expect(record.detail.reason).toBe("schema");
+
+      // 验证密钥已被脱敏
+      expect(record.detail.detail).not.toContain(secretKey);
+      expect(record.detail.detail).toContain("[REDACTED]");
+      expect(record.detail.raw_text_summary).not.toContain(secretKey);
+      expect(record.detail.raw_text_summary).toContain("[REDACTED]");
+      expect(record.detail.issues[0].message).not.toContain(secretKey);
+      expect(record.detail.issues[0].message).toContain("[REDACTED]");
+
+      // 验证长度已截断（不超过 2100 字符）
+      expect(record.detail.raw_text_summary.length).toBeLessThan(2100);
+    } finally {
+      safeRmSync(tmpRepo);
+    }
+  });
+});

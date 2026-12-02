@@ -173,7 +173,7 @@ export function redactSecrets(
       /(?:api[_-]?key|token|secret|password)\s*[:=]\s*["']?[^\s"',}]+/gi,
       (m) => m.replace(/([:=]\s*["']?).+$/i, "$1[REDACTED]"),
     )
-    .replace(/\bsk-[A-Za-z0-9]{8,}\b/g, "sk-[REDACTED]");
+    .replace(/\bsk-[A-Za-z0-9._-]{8,}\b/g, "sk-[REDACTED]");
 }
 
 function truncate(text: string, max: number): string {
@@ -375,6 +375,67 @@ export function appendLlmMeta(
       ...(meta.output_tokens === undefined
         ? {}
         : { output_tokens: meta.output_tokens }),
+    },
+  });
+}
+
+/**
+ * TASK-P1.23：意图编译器 Schema / Parse 失败可观测性日志（P123-P1）。
+ * 脱敏落盘 raw 摘要与 zod issues，经 appendDaemonLog 写入 .stagent/logs/daemon.jsonl。
+ * 严禁落盘密钥或全量未经脱敏的用户隐私文本。
+ */
+export interface CompilerSchemaFailureDebugEntry {
+  model_id?: string | null | undefined;
+  attempts?: number | undefined;
+  reason: string;
+  detail: string;
+  raw_text_summary?: string | undefined;
+  issues?:
+    | Array<{
+        path: (string | number)[];
+        message: string;
+        code: string;
+        expected?: string | undefined;
+        received?: string | undefined;
+      }>
+    | undefined;
+}
+
+export function appendCompilerSchemaFailureDebugLog(
+  repoRoot: string,
+  entry: CompilerSchemaFailureDebugEntry,
+): void {
+  appendDaemonLog(repoRoot, {
+    kind: "compiler_schema_failure_debug",
+    level: "warn",
+    detail: {
+      model_id: entry.model_id ?? null,
+      attempts: entry.attempts ?? 1,
+      reason: entry.reason,
+      detail: truncate(redactSecrets(entry.detail), 1000),
+      ...(entry.raw_text_summary === undefined
+        ? {}
+        : {
+            raw_text_summary: truncate(
+              redactSecrets(entry.raw_text_summary),
+              2000,
+            ),
+          }),
+      ...(entry.issues === undefined
+        ? {}
+        : {
+            issues: entry.issues.slice(0, 10).map((issue) => ({
+              path: issue.path,
+              code: issue.code,
+              message: truncate(redactSecrets(issue.message), 200),
+              ...(issue.expected === undefined
+                ? {}
+                : { expected: issue.expected }),
+              ...(issue.received === undefined
+                ? {}
+                : { received: issue.received }),
+            })),
+          }),
     },
   });
 }

@@ -311,3 +311,139 @@ describe("组装：qid 展开、new: 替换、代填字段", () => {
     });
   });
 });
+
+describe("P123-P2：编译器输出预处理容错（undefined 回填 null、evidence 包装、多余字段剥离）", () => {
+  it("undefined 回填 null：省略 revival 与 project_anchor 时自动补齐为 null并通过校验", () => {
+    const schema = buildCompilerOutputSchema(enums);
+    const raw = {
+      quotes: [{ qid: "q1", from: "U5", text: "我要导出报表" }],
+      ops: [
+        {
+          op: "upsert_module",
+          source: "user_said",
+          item: {
+            id: "new:mod1",
+            name: "报表导出",
+            purpose: "给管理者看",
+            user_visible: true,
+            kind: "new" as const,
+            // project_anchor 省略 (undefined)
+          },
+          evidence: [{ qid: "q1" }],
+          // revival 省略 (undefined)
+        },
+      ],
+    };
+    const parsed = schema.safeParse(raw);
+    expect(parsed.success).toBe(true);
+    if (!parsed.success) return;
+    const op = parsed.data.ops[0] as unknown as Record<string, unknown>;
+    const item = op["item"] as Record<string, unknown>;
+    expect(op["revival"]).toBeNull();
+    expect(item["project_anchor"]).toBeNull();
+  });
+
+  it("evidence 兼容字符串数组：['q1'] 自动包装为 [{ qid: 'q1' }]", () => {
+    const schema = buildCompilerOutputSchema(enums);
+    const raw = {
+      quotes: [{ qid: "q1", from: "U5", text: "我要导出报表" }],
+      ops: [
+        {
+          op: "upsert_module",
+          source: "user_said",
+          item: {
+            id: "new:mod1",
+            name: "报表导出",
+            purpose: "给管理者看",
+            user_visible: true,
+            kind: "new" as const,
+            project_anchor: null,
+          },
+          evidence: ["q1"], // 字符串数组
+          revival: null,
+        },
+      ],
+    };
+    const parsed = schema.safeParse(raw);
+    expect(parsed.success).toBe(true);
+    if (!parsed.success) return;
+    const op = parsed.data.ops[0] as unknown as Record<string, unknown>;
+    expect(op["evidence"]).toEqual([{ qid: "q1" }]);
+  });
+
+  it("剥离无害多余字段：thinking / notes / explanation 自动过滤，通过 .strict() 校验", () => {
+    const schema = buildCompilerOutputSchema(enums);
+    const raw = {
+      thinking: "模型给出的内部推理过程",
+      notes: "一些说明信息",
+      quotes: [{ qid: "q1", from: "U5", text: "我要导出报表" }],
+      ops: [
+        {
+          op: "upsert_module",
+          source: "user_said",
+          explanation: "为什么添加这个模块",
+          item: {
+            id: "new:mod1",
+            name: "报表导出",
+            purpose: "给管理者看",
+            user_visible: true,
+            kind: "new" as const,
+            project_anchor: null,
+            comment: "字段内部注释",
+          },
+          evidence: [{ qid: "q1" }],
+          revival: null,
+        },
+      ],
+    };
+    const parsed = schema.safeParse(raw);
+    expect(parsed.success).toBe(true);
+  });
+
+  it("不改验收语义：必填字段缺失或非法值依然 fail-closed", () => {
+    const schema = buildCompilerOutputSchema(enums);
+    // 缺少 item.name
+    const missingName = {
+      quotes: [{ qid: "q1", from: "U5", text: "我要导出报表" }],
+      ops: [
+        {
+          op: "upsert_module",
+          source: "user_said",
+          item: {
+            id: "new:mod1",
+            // name 缺失
+            purpose: "给管理者看",
+            user_visible: true,
+            kind: "new" as const,
+            project_anchor: null,
+          },
+          evidence: [{ qid: "q1" }],
+          revival: null,
+        },
+      ],
+    };
+    expect(schema.safeParse(missingName).success).toBe(false);
+
+    // 非法 source
+    const badSource = {
+      quotes: [{ qid: "q1", from: "U5", text: "我要导出报表" }],
+      ops: [
+        {
+          op: "upsert_module",
+          source: "invalid_source",
+          item: {
+            id: "new:mod1",
+            name: "报表导出",
+            purpose: "给管理者看",
+            user_visible: true,
+            kind: "new" as const,
+            project_anchor: null,
+          },
+          evidence: [{ qid: "q1" }],
+          revival: null,
+        },
+      ],
+    };
+    expect(schema.safeParse(badSource).success).toBe(false);
+  });
+});

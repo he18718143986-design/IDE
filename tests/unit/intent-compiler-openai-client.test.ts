@@ -157,19 +157,76 @@ describe("J.45 生产意图编译器客户端", () => {
     expect(h.generateObject).toHaveBeenCalledTimes(1);
   });
 
-  it("schema 不匹配失败记为 schema，不得标 network", async () => {
-    setRuntimeKey("sk-schema", "model-schema", { provider: "openai" });
-    h.generateObject.mockRejectedValue(
-      new Error("No object generated: response did not match schema."),
+  it("schema 不匹配失败触发 1 次携带诊断微重试；若仍失败记为 schema 并落盘，共打 2 次", async () => {
+    const tmpRepo = fs.mkdtempSync(
+      path.join(os.tmpdir(), "stagent-p123-debug-"),
     );
+    try {
+      setRuntimeKey("sk-schema", "model-schema", { provider: "openai" });
+      h.generateObject.mockRejectedValue(
+        new Error("No object generated: response did not match schema."),
+      );
+      const client = createOpenAiCompilerClient({ repoRoot: tmpRepo });
+      const result = await client.generate(request());
+      expect(result).toEqual({
+        ok: false,
+        reason: "schema",
+        detail: "No object generated: response did not match schema.",
+      });
+      // P123-P3：schema 错误微重试 1 次，共调用 2 次
+      expect(h.generateObject).toHaveBeenCalledTimes(2);
+
+      // P123-P1：彻底失败脱敏落盘至 daemon.jsonl
+      const logFile = path.join(tmpRepo, ".stagent", "logs", "daemon.jsonl");
+      expect(fs.existsSync(logFile)).toBe(true);
+      const lines = fs.readFileSync(logFile, "utf8").trim().split("\n");
+      const last = JSON.parse(lines[lines.length - 1]!);
+      expect(last.kind).toBe("compiler_schema_failure_debug");
+      expect(last.detail.reason).toBe("schema");
+      expect(last.detail.attempts).toBe(2);
+    } finally {
+      safeRmSync(tmpRepo);
+    }
+  });
+
+  it("P123-P3：第 1 次 schema 校验失败，第 2 次微重试携带诊断自愈成功", async () => {
+    setRuntimeKey("sk-retry", "model-retry", { provider: "openai" });
+    const schemaErr = new Error(
+      "No object generated: response did not match schema.",
+    );
+    (schemaErr as unknown as Record<string, unknown>)["issues"] = [
+      {
+        path: ["ops", 0, "revival"],
+        message: "Required",
+        code: "invalid_type",
+      },
+    ];
+    (schemaErr as unknown as Record<string, unknown>)["text"] =
+      '{"quotes":[],"ops":[{"op":"set_title","value":"测试"}]}';
+
+    h.generateObject.mockRejectedValueOnce(schemaErr).mockResolvedValueOnce({
+      object: { marker: "healed_scheme" },
+      usage: { inputTokens: 5, outputTokens: 6 },
+    });
+
     const client = createOpenAiCompilerClient();
     const result = await client.generate(request());
+
     expect(result).toEqual({
-      ok: false,
-      reason: "schema",
-      detail: "No object generated: response did not match schema.",
+      ok: true,
+      raw: { marker: "healed_scheme" },
+      input_tokens: 5,
+      output_tokens: 6,
+      model_id: "model-retry",
     });
-    expect(h.generateObject).toHaveBeenCalledTimes(1);
+    expect(h.generateObject).toHaveBeenCalledTimes(2);
+
+    // 检查第 2 次调用的 prompt 是否携带诊断反馈
+    const retryCall = h.generateObject.mock.calls[1]?.[0] as { prompt: string };
+    expect(retryCall.prompt).toContain(
+      "Previous attempt failed schema validation",
+    );
+    expect(retryCall.prompt).toContain("ops.0.revival");
   });
 
   it("启动后写入钥匙，同一进程写出可审阅方案；此前无钥匙不写台账", async () => {
