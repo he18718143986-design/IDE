@@ -1,3 +1,15 @@
+## P-414 · 2026-12-02 · docs: 立卡 TASK-P1.27 / TASK-P1.28（Recovery / Merger / Worker 并发与事务边界）
+
+- **授权与基线**：Tina 点名立卡；官方 main `4558b4c5a6007032a584847542fbadfd9f53a487`。试玩台账 P-413 由另一会话预占；本条按指定预占 P-414，若 P-413 先合并则后合入 PR rebase/update 一次；P-285 未占用、不改号。
+- **源码直读与差异**：`git-lock.ts` 中无法解析 PID 仍可能随年龄删除；`crash-recovery.ts` 中损坏 JSON / 缺合同 ID 不进入 known 集合，后续孤儿扫描可能删除关联 `task-<stem>` Worktree；`merger.ts` 以合同 ID 加锁而目标分支前进检查与 squash 之间无目标分支锁；`ai-worker.ts` 多文件顺序写入中途失败不回滚。现存外部 ADR `architecture-review-adr-20261201.md` 仅载一般性并发与非原子事务残余，未逐条陈述本次具体整改；卡面据用户指令与代码事实表述，不冒充外部原文。
+- **拆卡决定**：四个边界跨 Recovery、Merger、Worker 三处模块，合为一张将超过 M；依用户指定拆为 TASK-P1.27（Recovery 两项，M）与 TASK-P1.28（Merger + Worker 两项，M）。
+- **TASK-P1.27 DoD**：未知 PID / 进程探测或时间戳不确定时保留锁；仅可证明死亡且超过阈值才回收；损坏/缺 ID 合同相关 Worktree 保留；负向/回归测试；报告 `p1-27-recovery-boundaries.md`。
+- **TASK-P1.28 DoD**：目标分支锁覆盖基线重核至 squash commit，后续请求按原错误语义失败关闭；Worker 写入前可恢复性预检，中途失败逆序回滚，回滚不可用则先拒写，回滚自身失败显式报告；不宣称跨崩溃事务原子。
+- **路径与边界**：P1.27 6 writable / 2 readonly；P1.28 8 writable / 3 readonly，完整路径见 active 卡；Gateway 权限模型、证据信任语义、合入 API 对外契约不改；不引外部依赖；`DES-P18-01/02`、`DES-P112-01` 维持挂账；非 P0 风险解除声明。立卡 ≠ 开工，施工仍需 Tina 点名授权。
+- **同步**：版本头第 397 条（可见编号 `228.`）、矩阵、索引 `NEW_TASK`、active 两卡、Sprint tip、ledger 开放项、本 changelog。外部 ADR 已归档，不复制或改写；试玩目录、本轮 Daemon、`.stagent/` 与 `/Users/tina/IDE` 未触碰；零产品代码变更。
+
+---
+
 ## P-412 · 2026-12-02 · docs: TASK-P1.25 完工回写（方案 summary 空门禁三层修证）
 
 - **背景与授权**：依 Tina 本轮指令授权合并 #545 并执行完工回写。施工 PR [#545](https://github.com/he18718143986-design/IDE/pull/545)（head `bf1e657134ed5e717621d12688629cb70d836e30`）squash **`e6eda19fbc899b3e9ba036b698ab46d8b68d0d15`** 于 2026-12-02 16:35:12（香港时间，UTC+8）合入 main。纯 docs 完工回写，不改产品代码。基线 main `e6eda19fbc899b3e9ba036b698ab46d8b68d0d15`（父提交 `c8cfa245880aacbc39e367dd673b24b8ad8ed026` / [#544](https://github.com/he18718143986-design/IDE/pull/544) P-411）。现场核对最新流水 P-411、版本头第 395 条（可见编号 `226.`），顺延为 **P-412**（版本头第 396 条，可见编号 `227.`）；**P-285 未占用、不改号**；
