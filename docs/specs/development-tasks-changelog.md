@@ -1,3 +1,15 @@
+## P-410 · 2026-12-02 · docs: 立卡 TASK-P1.26（P-406 真实试玩新缺口定性与归拢评估）
+
+- **背景与依据**：依据 P-406 官方真实试玩台账（`docs/ledger/p406-official-playtest-20261202.md` §6）新缺口清单与 P-403 缺口 2–6 复现记录，立项开展代码级定性与三分类归拢评估专项；
+- **任务卡**：`docs/specs/development-tasks-active.md` 新增 §3.4dp `TASK-P1.26`（估算 M，优先级 P1，状态 `NEW_TASK`，纯评估型）；
+- **DoD**：
+  - P126-P1：逐条核实定性，对照台账记录逐条完成代码级深度定性（含 `.tmp/` 脏树开工阻断、`E_TARGET_BRANCH_ADVANCED` 重演闭环、冻结回链未覆盖计数、带钥匙 relaunch 首屏路由、Worker 测试配置豁免未练到，以及驱动脚本用法问题），给出源码行号与现场重现依据；
+  - P126-P2：三分类归拢与挂账边界（建议修证待立卡、设计如此安全底线、已闭环或待设计挂账），明确指出缺口 5 `summary=""` 已由待施工卡 TASK-P1.25 覆盖施工修证；
+  - P126-P3：专项评估报告待开工后落盘 `docs/ledger/p1-26-p406-playtest-gaps-assessment.md` 并在 `docs/ledger/README.md` 登记；纯文档变更，零产品代码改动；五项事实边界保留，P0 风险未宣称解除；
+- **红线与明确排除**：只评估不施工，零产品代码改动；发现的缺口如实记录挂账，修证另立卡；不销账 `P113-P1-不变量原因`，待设计项维持挂账；
+- **审批边界声明**：非 P0 风险解除声明；纯评估型卡，立卡 ≠ 开工；
+- **治理与索引**：`development-tasks-index.md` 登记活跃行；`development-tasks.md` 顺延版本头第 394 条（可见编号 225.）与主线状态。
+
 - **P-409（立卡 TASK-P1.25 · summary 空门禁修证 · 2026-12-02）**：授权来源为 Tina 本轮指令「点名并行两项立卡，执行 TASK-P1.25（summary 空门禁修证，估算 S~M，P1，施工型）——出立卡 docs PR（预占 P-409）」。操作者由我执行。纯 docs 立卡，不改产品代码，**施工型卡，立卡 ≠ 开工**。基线 main `b45847cdfc1445dfed1b3785f49c3a9c1c2fc489`（P-406 / [#539](https://github.com/he18718143986-design/IDE/pull/539) squash）。现场核对最新流水 P-408、版本头第 392 条（可见编号 `223.`）；**本条使用预占号 P-409（版本头第 393 条，可见编号 `224.`）；P-285 未占用、不改号**。
   - **卡面要点**：新增 `[NEW_TASK]` 施工型卡 **`TASK-P1.25`**。yaml 估算 **M**（任务定义 S~M 取上限）。来源 [`docs/ledger/p1-24-p403-playtest-seven-gaps-assessment.md`](../ledger/p1-24-p403-playtest-seven-gaps-assessment.md) §3 唯一建议修证项（`scheme-draft.ts` L551–556 `isReviewableScheme` 宽容条件 `summary.trim().length >= 8 || modules.length >= 1`，空摘要致审查面板空洞），P-406 试玩 `summary=""` 再次复现，连续两轮实证。DoD：（a）编译器提示词强化 `summary` 必填要求（在 `daemon/supervisor/intent-compiler/system-prompt.ts` 等明确指引模型为方案生成精炼且实质的业务摘要，避免空 `summary` 输出）；（b）门禁或展示层自动回填保护（空摘要时以模块名/首条验收兜底展示，或收紧 `isReviewableScheme` 判定——选型按实际代码结构定，不得破坏既有宽容条件的其他用途；保护 `SchemeReviewPane.tsx` 与相关组件免于空白渲染）；（c）负向测试覆盖空摘要场景；（d）专项报告待开工后落盘 `docs/ledger/p1-25-scheme-summary-gate-remediation.md` 并完成 ledger 登记。
   - **前置直读核实（已写入卡面）**：① `src/lib/journey/scheme-draft.ts:551–556`（`isReviewableScheme`）条件为 `draft.title.trim().length >= 2 && (draft.summary.trim().length >= 8 || draft.modules.length >= 1)`，存在结构化模块时放行空 `summary`，导致 `evaluateSchemeConfirmation` 门禁放行，空摘要草案成功冻结；② `daemon/supervisor/intent-compiler/system-prompt.ts` 提示词缺乏对 `set_summary` 的明确必填引导，模型易遗漏摘要生成；③ `src/components/studio/SchemeReviewPane.tsx:464–468` 直接渲染 `{scheme.summary}`，空摘要时渲染为空段落产生明显内容空洞；④ `compiler-output-schema.ts:249–254` 中 `set_summary` 允许空字符串。
