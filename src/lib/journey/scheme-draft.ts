@@ -548,7 +548,49 @@ export function computeDemoReadyFromModules(input: {
   );
 }
 
-function isReviewableScheme(draft: SchemeDraft): boolean {
+/**
+ * TASK-P1.25：对方案摘要提供安全派生/兜底回填，消除审查面板空洞与意图描述缺失。
+ * 优先级：
+ * 1. draft.summary.trim() 若有实质内容（>= 1），直接使用；
+ * 2. 若 summary 为空，但有 modules，则基于模块名自动派生业务概述；
+ * 3. 若无 modules，但有 acceptance，则基于首条验收派生；
+ * 4. 否则若有 title，回退为以标题为主的概述；
+ * 5. 否则返回空字符串。
+ */
+export function resolveSchemeSummaryFallback(
+  draft: Pick<SchemeDraft, "title" | "summary"> & {
+    modules?: string[] | undefined;
+    acceptance?: Array<{ text: string }> | undefined;
+  },
+): string {
+  const trimmed = draft.summary?.trim() ?? "";
+  if (trimmed.length > 0) return trimmed;
+
+  const validModules = (draft.modules ?? [])
+    .map((m) => m.trim())
+    .filter(Boolean);
+  if (validModules.length > 0) {
+    const preview = validModules.slice(0, 3).join("、");
+    const suffix = validModules.length > 3 ? "等" : "";
+    return `包含「${preview}${suffix}」等 ${validModules.length} 个核心模块的实施方案。`;
+  }
+
+  const validAcceptance = (draft.acceptance ?? [])
+    .map((a) => a.text?.trim())
+    .filter(Boolean);
+  if (validAcceptance.length > 0) {
+    return `以「${validAcceptance[0]}」为核心验收目标的实施方案。`;
+  }
+
+  const trimmedTitle = draft.title?.trim() ?? "";
+  if (trimmedTitle.length > 0) {
+    return `围绕「${trimmedTitle}」展开的实施方案。`;
+  }
+
+  return "";
+}
+
+export function isReviewableScheme(draft: SchemeDraft): boolean {
   return (
     draft.title.trim().length >= 2 &&
     (draft.summary.trim().length >= 8 || draft.modules.length >= 1)
@@ -985,9 +1027,10 @@ export function freezeScheme(draft: SchemeDraft): SchemeDraft {
 
 /** 拼成提交给旅程/合同的白话意图 */
 export function formatSchemeAsIntent(draft: SchemeDraft): string {
+  const summary = resolveSchemeSummaryFallback(draft);
   const lines = [
     draft.title,
-    draft.summary,
+    summary,
     draft.modules.length ? `模块：${draft.modules.join("、")}` : "",
     ...draft.decisions
       .filter((d) => d.confirmed || d.source === "ai_default")

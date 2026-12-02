@@ -27,6 +27,7 @@ import {
   NO_SCHEME_YET_LABEL,
   acceptanceItemsFromSchemeDraft,
   evaluateSchemeConfirmation,
+  resolveSchemeSummaryFallback,
 } from "@/lib/journey/scheme-draft";
 import type { ScopePlan } from "@/lib/journey/scope-plan";
 import type { TestTargetSuggestion } from "@/lib/journey/test-target-suggest";
@@ -464,7 +465,7 @@ export function SchemeReviewPane(props: SchemeReviewPaneProps) {
           data-testid="scheme-summary"
           className="mt-1 text-xs leading-relaxed text-muted-foreground"
         >
-          {scheme.summary}
+          {resolveSchemeSummaryFallback(scheme)}
         </p>
         {scheme.goals && scheme.goals.length > 0 ? (
           <ul
