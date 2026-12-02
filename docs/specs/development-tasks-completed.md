@@ -19608,3 +19608,149 @@ governance:
     illumination: "unchanged"
     gateway_write_scope: "unchanged"
 ```
+
+
+### 3.4dq（续）Merger 目标分支串行化与 Worker 多文件失败回滚（TASK-P1.28 · COMPLETED）
+
+> **完工回写说明（2026-12-02 · P-416）**：Tina 按先例授权合并 #552 并完成 TASK-P1.28 完工回写。操作者由我执行。施工 PR [#552](https://github.com/he18718143986-design/IDE/pull/552)（head `f3ad3987083a00b00f1eec4484fd09d0fa28ef27`）squash **`dda5832a2a8ee4e5d04e223ce00dcba17687b142`** 于 2026-12-02 18:58:50（香港时间，UTC+8）合入 main（父提交 `66f824b2e22a820d5dcf169812004e7344bd6ff7` / [#550](https://github.com/he18718143986-design/IDE/pull/550) P-415）。现场核对最新流水 P-415、版本头第 399 条（可见编号 `230.`），顺延为 **P-416**（版本头第 400 条，可见编号 `231.`）；**P-285 未占用、不改号**。纯 docs 完工回写，不改产品代码。
+>
+> **合入检查**：必需面 12/12 全绿（三平台 Lint/Typecheck，Ubuntu/macOS Unit，Detect/Docs/Knowledge/Perf 均 SUCCESS，无 CANCELLED）；Windows Unit 为非必需存量失败：Test Files 15 failed / 386 passed / 3 skipped（404），Failed Tests 26，失败用例集合与 main `66f824b2` 同名 Windows 作业逐条比对完全一致、0 项新增（其中 `merger.test.ts` 2 条为既有 TASK-D.2 冲突用例，非本卡新增用例）；按 #424–#549 先例记录；Cursor Bugbot neutral 不挡；PR `mergeable=true`、`mergeable_state=unstable`。Ubuntu Unit 日志直读：`deadlock-call-sites.test.ts` 10 tests、`merger.test.ts` 15 tests、`ai-worker.test.ts` 8 tests、`worker-budget-and-env.test.ts` 18 tests 全部通过；全套 401 files passed / 3 skipped，3752 tests passed / 32 skipped。施工 8 文件 +808/−106 严格限于 8 条 writable_paths，3 条 readonly（`gateway.ts` / `worker-toolset.ts` / `records-archive.ts`）零 diff。
+>
+> **归档注记（P128-P1～P128-P4）**：
+> - **P128-P1（目标分支串行化）**：`daemon/core/contract-mutex.ts:243-278` 新增 `sanitizeBranchForLock` / `targetBranchLockPath`（`<repoRoot>/.stagent/locks/branch-<safe>.lock`）/ `withTargetBranchLock`（复用 `withContractLock` 租约与心跳）；`daemon/pipeline/merger.ts:1206-1321` 临界区内依次执行主工作区干净门禁、`assertTargetBranchNotAdvanced` 基线重核、`git merge --squash`（含 `-X ours` 用户优先兜底与 `reset --merge` 清场）、Trailer 尺寸红线与 `git commit`；后获锁者重验基线以既有 `E_TARGET_BRANCH_ADVANCED` 失败关闭。Worktree 清理与合同 `MERGED` 终态在锁外（:1341 起），不在本卡范围。
+> - **P128-P2（Worker 多文件失败回滚）**：`daemon/worker/ai-worker.ts:354-367` 读/写/删工具未挂载则首个写入前以 `E_UNAUTHORIZED_TOOL` 拒写；:372-411 写入前直读 worktree 取快照（不消耗 MCP 预算，目录目标 `EISDIR`、快照失败 `SNAPSHOT_FAILED` 拒写）；:414-443 顺序写入、遇错中断；:444-505 按写入逆序恢复既有文件 / 删除新建文件，回滚失败抛 `WorkerRollbackError`（`E_ROLLBACK_FAILED`，:164-183，附 `writeError` 与 `failedRollbacks` 路径清单），回滚全部成功则抛原始写入错误。
+> - **P128-P3（负向与并发回归）**：`deadlock-call-sites.test.ts` 10/10（分支锁路径 / 租约 / 同分支排他 / 跨分支并发）、`merger.test.ts` 15/15（并发同目标分支双合同：先获锁者 `MERGED`、后获锁者 `E_TARGET_BRANCH_ADVANCED`、主工作区干净）、`ai-worker.test.ts` 8/8（拒写 / 逆序回滚 / `WorkerRollbackError`）、`worker-budget-and-env.test.ts` 18/18（熔断边界与阶段契约保留，未改文件）。
+> - **P128-P4（专项报告与台账）**：专项报告 [`docs/ledger/p1-28-merger-worker-transaction-boundaries.md`](../ledger/p1-28-merger-worker-transaction-boundaries.md) 已随施工 PR 落盘；ledger 开放项更新为 P1.28 已核销，P-414 外部审查三项（Recovery 保守修证 / Merger 目标分支串行化 / Worker 多文件失败回滚）全部核销；完整 Git+审计资产两阶段提交与 `DES-P18-01/02` 不核销。
+> - **诚实口径**：**Merger 目标分支串行化与 Worker 多文件原子写入已交付（目标分支锁临界区覆盖检查-合并窗口 / 写入失败逆序回滚 / `WorkerRollbackError` 不静默吞没）；Gateway 权限模型未改、证据信任语义未改、合入对外契约未改、不宣称物理掉电级原子性，五项事实边界保留，P0 风险未宣称解除**。
+> - **直读观察（源码推断，未实跑，不改变本卡核销结论，待 Tina 拍板是否挂账）**：`daemon/worker/ai-worker.ts:491-494` 在回滚失败且原始写入错误为 `WorkerBudgetExceededError` 时优先抛出预算熔断错误以保留阶段契约，此分支未附带 `failedRollbacks` 路径清单；即预算熔断导致回滚未完成时，受影响路径不随异常上抛。专项报告未记载该分支。
+>
+> **状态维持**：合同 `MERGED`、端到端闭环走通一次口径不变（本轮为第五次独立证据）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 关闭；J.16 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；SDK 剩余面挂账；本线无其他 active 施工卡。现场 Daemon 3002/3003/3005/3006/3007/3008/3009 与试玩目录原样保留；B 线目录保留、3004 已停；`/Users/tina/IDE` 未拉取未重置；`.stagent/` 与密钥未拷离现场。
+
+<a id="task-p1.28"></a>
+
+#### 【Task P1.28】目标分支合并互斥与 Worker 多文件失败回滚 `[COMPLETED · 立卡 P-414 · 完工回写 P-416]`
+
+```yaml task-card
+id: TASK-P1.28
+status: COMPLETED
+contract:
+  intent:
+    title: "Repository Merge Serialization and Worker Multi-File Write Rollback"
+    description: >-
+      基于 P-394 外部审查归档与 official main 源码直读，补齐两个不同合同竞争同一目标分支时
+      assertTargetBranchNotAdvanced 与 squash merge 之间的仓库内互斥，并为 Worker 生成的多文件写入
+      建立失败回滚：中途写入失败不得静默留下部分改动；若无法安全读取/恢复或删除新文件，须先拒写，
+      回滚失败须显式报告且保持失败关闭。保持现有 Gateway 权限模型、证据信任语义、合入 API 契约不变；
+      不实现 Git commit 与审计资产的完整两阶段原子提交。施工型卡；立卡 ≠ 开工。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P128-P1
+      check: auto
+      text: >-
+        目标分支级互斥：同一 repoRoot + base_branch 的不同合同不能并发穿过
+        assertTargetBranchNotAdvanced / git merge --squash / commit 临界区；第二个请求必须在第一个结束后
+        重新读取分支头并按既有 E_TARGET_BRANCH_ADVANCED 失败关闭，不得静默 rebase、重试或覆盖。
+        不同目标分支仍可按既有规则独立；锁异常或获取失败不得继续合并。
+    - id: P128-P2
+      check: auto
+      text: >-
+        Worker 多文件失败回滚：在任何写入前取得可恢复快照；写入中途失败时按逆序恢复既有文件并移除本轮新建文件。
+        若读/删/回滚能力未挂载或预检失败，必须在首个写入前拒写；若回滚本身失败，返回显式部分回滚错误和受影响路径，
+        不得报告成功或静默吞错。该保证不宣称能抵抗进程崩溃/掉电的跨进程原子事务。
+    - id: P128-P3
+      check: auto
+      text: >-
+        负向与并发回归覆盖：两个不同合同同时指向同一 base branch，第一笔提交前进后第二笔重新检查并拒绝；锁释放和异常路径可恢复；
+        Worker 第二/后续文件写失败时已改文件回滚、新文件移除；回滚失败明确报告；授权能力缺失时零文件写入。
+    - id: P128-P4
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-28-merger-worker-transaction-boundaries.md 落盘并在 docs/ledger/README.md 登记，
+        区分目标分支内互斥与完整 Git+审计资产两阶段提交。DES-P18-01/02 保持挂账；不宣称 P0 风险解除。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - daemon/core/contract-mutex.ts
+      - daemon/pipeline/merger.ts
+      - daemon/worker/ai-worker.ts
+      - tests/daemon/merger.test.ts
+      - tests/unit/deadlock-call-sites.test.ts
+      - tests/daemon/ai-worker.test.ts
+      - docs/ledger/p1-28-merger-worker-transaction-boundaries.md
+      - docs/ledger/README.md
+    readonly_paths:
+      - daemon/mcp/gateway.ts
+      - daemon/worker/worker-toolset.ts
+      - daemon/pipeline/records-archive.ts
+    strictly_forbidden_paths:
+      - daemon/server.ts
+      - .stagent/**
+      - /Users/tina/IDE/**
+      - docs/ledger/p*-official-playtest-*.md
+  verification:
+    commands:
+      - { alias: merger-worker-focused, executable: npx, args: [vitest, run, tests/daemon/merger.test.ts, tests/unit/deadlock-call-sites.test.ts, tests/daemon/ai-worker.test.ts] }
+      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
+      - { alias: typecheck, executable: npx, args: [tsc, --noEmit] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    1) 在现有合同锁之外增加以规范化 repoRoot + base branch 为键的仓库目标分支互斥；锁覆盖基线重核到 squash commit 完成的完整临界区。
+    2) 两个不同合同在同一目标分支竞争时，后获锁者必须重新执行现有基线检查；错误沿既有 E_TARGET_BRANCH_ADVANCED 失败关闭，不改变 API 对外契约。
+    3) Worker 先用已有授权读写工具完成快照/可恢复性预检，再顺序写入；中途失败逆序补偿，回滚失败显式列路径并失败关闭。读/删权限不可用时第一笔写入前拒绝。
+    4) 不将本卡扩为 Git commit 与审计归档的原子两阶段提交；DES-P18-01/02 维持挂账，超出 M 的剩余面停工另卡，不做 XL。
+  touches:
+    - { path: daemon/core/contract-mutex.ts, change: modify, why: "增加目标分支锁键/路径或同等复用机制", symbols: [withContractLock] }
+    - { path: daemon/pipeline/merger.ts, change: modify, why: "将分支前进重核、squash 与 commit 放入目标分支临界区", symbols: [squashMerge, assertTargetBranchNotAdvanced] }
+    - { path: daemon/worker/ai-worker.ts, change: modify, why: "多文件顺序写入加入快照、预检与逆序回滚", symbols: [run] }
+    - { path: tests/daemon/merger.test.ts, change: modify, why: "不同合同竞争同目标分支的并发负向回归", symbols: [] }
+    - { path: tests/unit/deadlock-call-sites.test.ts, change: modify, why: "目标分支锁冲突、释放和异常路径测试", symbols: [] }
+    - { path: tests/daemon/ai-worker.test.ts, change: modify, why: "部分写入失败回滚与权限不足零写入测试", symbols: [] }
+    - { path: docs/ledger/p1-28-merger-worker-transaction-boundaries.md, change: create, why: "记录锁覆盖范围、Worker 回滚证据及未覆盖原子事务边界", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "登记 Merger / Worker 专项报告和挂账状态", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P128-P1, test_path: tests/daemon/merger.test.ts, level: integration, case: "两合同并发指向同一目标分支时互斥串行化" }
+    - { acceptance_id: P128-P2, test_path: tests/daemon/ai-worker.test.ts, level: unit, case: "第二/后续文件写失败时逆序恢复已改文件并移除本轮新建文件" }
+    - { acceptance_id: P128-P3, test_path: tests/daemon/merger.test.ts, level: integration, case: "后获锁者重验基线并以 E_TARGET_BRANCH_ADVANCED 失败关闭" }
+    - { acceptance_id: P128-P4, test_path: tests/unit/docs-check.test.ts, level: unit, case: "ledger 只留开放项，changelog 仍在" }
+  knowledge_delta:
+    modules_upsert: []
+    decisions_add: []
+    overview_changed: false
+governance:
+  delivered: { pr: 552, commit: dda5832a2a8ee4e5d04e223ce00dcba17687b142 }
+  spec_refs:
+    - docs/ledger/architecture-review-adr-20261201.md
+    - docs/ledger/p0-15-merge-transaction-and-trust-audit.md
+    - docs/ledger/p1-12-multi-worktree-cross-talk-audit.md
+  depends_on: []
+  code_facts:
+    - { ref: daemon/pipeline/merger.ts:976-978, note: "现有 squashMerge 按 contract_id 获取合同级锁，未提供目标分支级锁" }
+    - { ref: daemon/pipeline/merger.ts:1205-1215, note: "目标分支前进检查和 git merge --squash 连续执行但无目标分支互斥" }
+    - { ref: daemon/worker/ai-worker.ts:323-340, note: "生成变更逐文件写入；遇错立即抛出，没有此前成功写入的回滚" }
+    - { ref: daemon/worker/worker-toolset.ts::WorkerToolset, note: "现有工具层已有 readFile/writeFile/deleteFile 能力，需遵守挂载授权" }
+  non_goals:
+    - "不改 Gateway 权限模型、证据信任模型语义、Merger 合入流程对外契约或错误码语义"
+    - "不改 worktree 派工主流程语义，不引入外部依赖"
+    - "不实现 Git commit + audit asset 的完整原子两阶段提交；DES-P18-02 维持挂账"
+    - "不实现分布式多 Worker 协同；DES-P18-01 维持挂账"
+    - "不触碰试玩目录、本轮 Daemon、.stagent/、/Users/tina/IDE 或密钥"
+    - "不声明 P0 风险解除；不宣称进程崩溃/掉电下多文件写入原子"
+  fail:
+    - "不同合同同一目标分支可并发通过陈旧基线检查并覆盖目标分支"
+    - "锁获取失败、状态不明或临界区异常时仍继续合并"
+    - "Worker 中途写失败后静默保留部分文件并报告成功"
+    - "无法安全回滚或需要的工具未挂载时仍开始写入"
+    - "声称 DES-P18-02 已核销或完整 commit/audit 原子事务已实现"
+    - "超出 writable_paths 或修改 readonly / forbidden 文件"
+  adr_revisions: []
+  defaults: []
+  open_questions: []
+  estimate: M
+  invariants:
+    auth: "unchanged"
+    demo_origin: "unchanged"
+    illumination: "unchanged"
+    gateway_write_scope: "unchanged"
+```
