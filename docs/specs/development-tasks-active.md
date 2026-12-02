@@ -2306,4 +2306,246 @@ governance:
 
 ### 3.4dk P-398 试玩六条新缺口评估（TASK-P1.21 · COMPLETED · 迁出）
 
-> 本卡已 **COMPLETED**（评估报告 [#528](https://github.com/he18718143986-design/IDE/pull/528) squash `5e2f4de21204da4af0417e6b4b81f88df5811c88`；立卡 P-399；完工回写 P-400）。正文迁入 [`development-tasks-completed.md`](./development-tasks-completed.md#task-p1.21) §3.4dk。诚实口径：**P-398 六条新缺口评估已交付（建议修证 3 条：空差分指纹及旁系 `files_changed` / schema 误标 network / 派工指令无痕迹；设计如此 3 条；待查证 / 待设计 4 条）；修证项挂账待立卡，P1.20(a) 未练到如实标注，五项事实边界保留，P0 风险未宣称解除**。
+> 本卡已 **COMPLETED**（评估报告 [#528](https://github.com/he18718143986-design/IDE/pull/528) squash `5e2f4de21204da4af0417e6b4b81f88df5811c88`；立卡 P-399；完工回写 P-400）。正文迁入 [`development-tasks-completed.md`](./development-tasks-completed.md#task-p1.21) §3.4dk。诚实口径：**P-398 六条新缺口评估已交付（建议修证 3 条：空差分指纹及旁系 `files_changed` / schema 误标 network / 派工指令无痕迹；设计如此 3 条；待查证 / 待设计 4 条）；建议修证 3 条已立卡 TASK-P1.22（立卡 ≠ 开工），P1.20(a) 未练到如实标注，五项事实边界保留，P0 风险未宣称解除**。
+
+### 3.4dl P-400 评估修证：证据与可观测性三条（TASK-P1.22）
+
+<a id="task-p1.22"></a>
+
+#### 【Task P1.22】Evidence and Observability Remediation After P-400 Assessment `[NEW_TASK]`
+
+> **合卡决定（仓库侧按工作量判断）**：Tina 点名估算三条合一张为 M，并允许超 M 时拆卡。立卡前在 official main `0ac44e748e28ded16886b44a85d76f72e0ea55aa` 直读确认三条都是已定位的局部改动：`writeEvidence` 在 `commitWorktree` 之后仍对工作树做 `git diff HEAD`（可改用已存在的 `collectGitRangeFacts` / `base..task` 口径，并同卡填写 `scope_audit.files_changed`）；`createOpenAiCompilerClient` 把 schema / parse 失败一律标成 `reason: "network"`（失败原因联合里已有其他类，只需拆出 schema/parse，不改 `generateObject` 校验本身）；`buildWorkerTaskInstruction` 已装配 `system_prompt`，但 `.stagent/logs/` 日常 jsonl 无哈希 / 长度 / 装配字段清单。三项同属证据与可观测性，共享一份专项报告，不引入新子系统，也不改合入闸门或证据信任模型语义。合一张仍落在估算 M，不必走到 L，故**不合拆**，本卡覆盖全部三条。若施工中把取数改动膨胀成新的证据信任模型或合并闸门改造，剩余面停工挂账另卡，不得把本卡做成 L。
+
+> **前置直读核验（立卡前已对当前 official main `0ac44e74` 直读，卡面 DoD 与 `writable_paths` 按实际代码结构写；评估描述与现状一致处不修正评估结论，出入处如实标注，不暗默改写评估报告原文）**：
+> 1. **空差分指纹（与评估结论一致，行号仍准）**：`executeWithSignal`（`daemon/pipeline/orchestrator.ts`）L1123 先 `await this.commitWorktree(worktreePath, contractId)`（定义 L2158–L2175：`git add -A` 后提交 `chore(stagent): contract … changes`；工作树无改动则直接返回），之后 L1485–L1516 调用 `writeEvidence`。`writeEvidence`（定义自 L2662）在 L2699–L2704 对已提交工作树执行 `git diff HEAD` 与 `git diff --stat HEAD`，干净工作树得到空 `patch` / `diffStat`；L2897–L2899 写入 `git_info.task_commit_sha = HEAD`、`diff_stat: diffStat`、`patch_fingerprint: sha256(patch)`，故空补丁指纹为 `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`。同仓 `collectGitRangeFacts`（`daemon/supervisor/dispute/evidence-triad.ts` L614–L650）已注明 `commitWorktree` 之后必须看 `base..task`，并用 `git diff --name-only` / `--numstat` / `--no-color --no-ext-diff` 取数。合并绑 `task_commit_sha`，不靠该指纹生成合入——评估此点仍成立。
+> 2. **旁系 `files_changed`（结论一致，字段名需标注）**：L1263 `modifiedFiles = [...gateway.getModifiedFiles()]` 在 L1516 传入 `writeEvidence`，L2851 写入 `scope_audit.files_changed`。执行阶段 Gateway 由 `executeWithSignal` 开头 `buildRuntime`（L1100–L1101）新建，与派工 `runWorker` 不是同一实例（文件头注释 L343 已写明两段分离），故集合为空。工人改动已在先前任务提交中；`worktreeChanged`（L1258–L1260）仍用于测试分类。**与评估用词的出入**：评估与台账写 `scope_audit.files_changed_count=0`；当前 `src/lib/evidence.schema.ts` 的 `scopeAuditSchema`（L102–L111）只持久化数组 `files_changed`，**没有**独立字段 `files_changed_count`。证据包里看到的 0 是该空数组的长度。本卡 DoD 按实际结构写：从 `base..task` 填写 `scope_audit.files_changed`（路径与增减行），使有真实交付时该数组不再为空。不另造计数字段，除非施工时为兼容展示层必须补齐，须在专项报告写明。
+> 3. **schema 误标 network（结论一致；联合类型已有 `invalid`，须避免混用）**：`createOpenAiCompilerClient`（`daemon/supervisor/intent-compiler/openai-compiler-client.ts`）L62–L67 在非 abort 的 `generateObject` catch 一律返回 `{ ok: false, reason: "network", detail }`，因此「No object generated: response did not match schema.」被标成 `network`。`IntentCompileLoop.runOnce` 在模型失败时把 `modelResult.reason` 交给 `noteFailure` 的 `detail`（`compile-loop.ts` L607–L611、L851–L869），日志即 `detail=network`，真原因只在 `client_detail`。`IntentCompilerModelFailure.reason` 现为 `"timeout" | "invalid" | "network" | "canceled"`（L92–L95）；`invalid` 已用于无钥匙 / 无客户端 / 上下文含保险库密钥（客户端 L27、循环 L675 / L682–L686），**不是** schema 不匹配的现用类。循环 L603、L714 另有把未分类异常标成 `network` 的兜底，施工时不得把 schema/parse 再吞回 `network`。既有测试 `tests/unit/intent-compiler-openai-client.test.ts`（「模型调用失败记为 network，只打一次」）与 `tests/unit/intent-compiler-model-failure-log.test.ts`（「原因码仍是 network，client_detail 留下原文」）锁的是当前误标，修证时须改为区分 schema/parse 与真网络失败。不改 `buildCompilerOutputSchema` / `generateObject` 校验本身。schema 连败的模型根因（哪一字段不合、如何降低连败率）不并入本卡。
+> 4. **派工指令无痕迹（结论一致；「journal」落点按实际日志路径写）**：`buildWorkerTaskInstruction`（`daemon/worker/session-task-injector.ts` L409 起，L558–L579 装配并返回 `system_prompt` 与 `sections`）。`AiWorker.prepare` / `run`（`daemon/worker/ai-worker.ts` L221–L245）调用装配并对 `task.system_prompt` 做 `assertContextHasNoVaultSecrets`；`OpenAiWorkerClient.generateChanges`（`daemon/worker/openai-client.ts` L122）取该字段作为模型 system。日常落盘在 `daemon/core/debug-log.ts`：`appendDaemonLog` → `.stagent/logs/daemon.jsonl`，`appendWorkerTerminalLog` → `.stagent/logs/worker-<cid>.jsonl`，旅程为 `journey-<cid>.jsonl`。`openai-client.ts` L209 附近的 `appendLlmMeta` 只记 source/model/tokens/耗时，不写指令哈希或装配字段。评估所称「journal」在本条是日常 jsonl 可查痕迹，**不是**意图编译 `MergeJournal` / `last_journal`（那是 TASK-P1.20 被拒补丁路径）。转立卡方向按评估：落盘 SHA-256、长度与装配字段清单（可用 `sections[].title`），**不**把完整 `system_prompt` 写入日常 jsonl。
+> 5. **git 取数口径的精细差别（不改评估方向，施工时须写明）**：`writeEvidence` 现用 `git diff HEAD` / `git diff --stat HEAD`；`collectGitRangeFacts` 用 `git diff --name-only -z`、`git diff --numstat`、`git diff --no-color --no-ext-diff` 计算 `baseSha..taskSha`。本卡要求改按 `base..task` 计算 `diff_stat` / `patch_fingerprint`，与 `collectGitRangeFacts` 同口径；若复用该函数，须确认工作树与主仓共享对象库时能解析 `task_commit_sha`。`--stat` 与 `--numstat` 的具体选用、以及指纹所哈希的 patch 文本，须在专项报告写明，并保证与实际交付（`base..task` 的文件与行数）一致。
+
+```yaml task-card
+id: TASK-P1.22
+status: NEW_TASK
+contract:
+  intent:
+    title: "P-400 Assessment Remediation: Evidence and Observability (Empty Diff Fingerprint, Schema Failure Reason, Dispatch Instruction Trace)"
+    description: >-
+      依据 P1.21 评估报告 §3.1 建议修证三条施工。
+      （a）空差分指纹修证：writeEvidence 在 commitWorktree 之后改按
+      base_commit_sha..task_commit_sha 计算 git_info.diff_stat 与
+      patch_fingerprint（与 collectGitRangeFacts 同口径），同卡从同一区间
+      填写 scope_audit.files_changed，使有真实交付时不再出现空 diff_stat、
+      空内容哈希 e3b0c442… 以及空 files_changed 数组。
+      （b）schema 误标修证：意图编译 generateObject 的 schema / parse 失败
+      从 reason: "network" 拆出独立的 schema/parse 类，日志 detail 不得再把
+      模型结构错误标成 network；不改 schema 校验本身。
+      （c）派工指令落日常 jsonl：system_prompt 装配后须可查证（SHA-256、长度、
+      装配字段 / 章节清单），不得把完整 prompt 写入日常 jsonl。
+      （d）负向测试覆盖上述三类场景。
+      （e）专项报告落盘 docs/ledger/p1-22-evidence-observability.md。
+      立卡 ≠ 开工。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P122-P1
+      check: auto
+      text: >-
+        空差分指纹修证：writeEvidence 在 commitWorktree 之后须按
+        base_commit_sha..task_commit_sha（与 collectGitRangeFacts 同口径）
+        计算 git_info.diff_stat 与 patch_fingerprint，不得再对已提交的干净工作树
+        做 git diff HEAD 以致空 diff_stat 与空内容哈希
+        e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855。
+        同卡从同一区间填写 scope_audit.files_changed（当前 schema 持久化的是该数组，
+        评估所称 files_changed_count 为其长度）。有真实交付时，diff_stat /
+        patch_fingerprint 须非空且与 base..task 实际文件和行数一致，
+        files_changed 不得再为空数组。不改证据信任模型语义，不改合入流程
+        （仍绑 task_commit_sha，合并闸门不靠该指纹生成合入）。
+    - id: P122-P2
+      check: auto
+      text: >-
+        schema 误标修证：createOpenAiCompilerClient 对 generateObject 的
+        schema / parse 失败（含「No object generated: response did not match
+        schema.」）不得再返回 reason: "network"；须拆出独立的 schema/parse 类
+        （例如 schema 或 parse；不得把已用于 no_key / no_client / 保险库密钥的
+        invalid 直接混用，除非专项报告写明并仍能与那些 invalid 用例区分）。
+        compile-loop 写入 compiler_failure 的 detail 须反映该类，client_detail
+        仍保留原文。不改 buildCompilerOutputSchema 或 generateObject 校验本身。
+        真网络 / 超时失败仍不得被标成 schema/parse。schema 连败模型根因查证不并入本卡。
+    - id: P122-P3
+      check: auto
+      text: >-
+        派工指令可查证：buildWorkerTaskInstruction 装配的 system_prompt 须在
+        日常可查日志留下结构化痕迹（至少 SHA-256、长度、装配字段或 sections 标题清单）。
+        落点为 daemon/core/debug-log.ts 的 appendDaemonLog
+        （.stagent/logs/daemon.jsonl），必要时可并行 worker-<cid>.jsonl；
+        不是意图编译 MergeJournal。不得把完整 system_prompt 原文写入日常 jsonl。
+    - id: P122-P4
+      check: auto
+      text: >-
+        负向测试覆盖：（1）commitWorktree 之后工作树已干净、但 base..task 确有改动时，
+        git_info.diff_stat / patch_fingerprint 非空且与实际交付一致，
+        scope_audit.files_changed 非空；（2）schema / parse 失败不误标 network，
+        真网络失败仍标 network（或既有非 schema 类）；（3）派工指令日志可按合同查到
+        哈希 / 长度 / 装配清单，且日志中无完整 system_prompt 原文。
+    - id: P122-P5
+      check: auto
+      text: >-
+        专项报告落盘 docs/ledger/p1-22-evidence-observability.md，
+        写明取数命令与指纹口径、失败原因分类、指令痕迹落点、负向测试证据与残余挂账，
+        并同步 docs/ledger/README.md 登记行。不销账 P113-P1-不变量原因，
+        不并入待查证 / 待设计项。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - daemon/pipeline/orchestrator.ts
+      - daemon/supervisor/dispute/evidence-triad.ts
+      - daemon/supervisor/intent-compiler/openai-compiler-client.ts
+      - daemon/supervisor/intent-compiler/compile-loop.ts
+      - daemon/worker/session-task-injector.ts
+      - daemon/worker/ai-worker.ts
+      - daemon/worker/openai-client.ts
+      - daemon/core/debug-log.ts
+      - src/lib/evidence.schema.ts
+      - tests/unit/intent-compiler-openai-client.test.ts
+      - tests/unit/intent-compiler-model-failure-log.test.ts
+      - tests/unit/task-c17-debug-log.test.ts
+      - tests/unit/dispute-triad.test.ts
+      - tests/unit/evidence-schema-v11.test.ts
+      - tests/daemon/p1-22-evidence-observability.test.ts
+      - docs/ledger/p1-22-evidence-observability.md
+      - docs/ledger/README.md
+    readonly_paths:
+      - docs/ledger/p1-21-p398-playtest-six-gaps-assessment.md
+      - docs/ledger/p398-official-playtest-20261201.md
+      - daemon/pipeline/merger.ts
+      - daemon/guard/evidence-integrity.ts
+      - src/lib/journey/compiler-output-schema.ts
+      - src/lib/state-machine.ts
+      - docs/specs/development-tasks.md
+  verification:
+    commands:
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    施工型任务卡，立卡 ≠ 开工。按已定位的三条局部面修证：writeEvidence 改按
+    base..task 计算差分指纹并同卡填写 files_changed；编译客户端从 network
+    拆出 schema/parse 失败类；派工指令在日常 jsonl 落哈希 / 长度 / 装配清单。
+    不改证据信任模型语义，不改合入流程，不改 schema 校验本身，
+    不把完整 system_prompt 写入日常 jsonl，不并入待查证 / 待设计项。
+  touches:
+    - { path: daemon/pipeline/orchestrator.ts, change: modify, why: "writeEvidence 改按 base..task 计算 diff_stat / patch_fingerprint，并同卡从同一区间填写 scope_audit.files_changed；不改合入闸门", symbols: ["writeEvidence", "commitWorktree", "executeWithSignal"] }
+    - { path: daemon/supervisor/dispute/evidence-triad.ts, change: modify, why: "仅当复用 collectGitRangeFacts 需调整导出或调用参数（须能解析工作树 task SHA）；不改右栏争议三元组语义", symbols: ["collectGitRangeFacts"] }
+    - { path: daemon/supervisor/intent-compiler/openai-compiler-client.ts, change: modify, why: "generateObject 的 schema/parse 失败从 network 拆出独立类，不改校验本身", symbols: ["createOpenAiCompilerClient"] }
+    - { path: daemon/supervisor/intent-compiler/compile-loop.ts, change: modify, why: "失败原因联合与 noteFailure / 兜底 catch 须把新类传到 compiler_failure.detail，不得再吞回 network", symbols: ["IntentCompilerModelFailure", "noteFailure", "callModel"] }
+    - { path: daemon/worker/session-task-injector.ts, change: modify, why: "可在装配点抽出指令哈希、长度与 sections 标题清单，供日志使用", symbols: ["buildWorkerTaskInstruction"] }
+    - { path: daemon/worker/ai-worker.ts, change: modify, why: "prepare / run 在指令装配后写入可查痕迹", symbols: ["prepare", "run"] }
+    - { path: daemon/worker/openai-client.ts, change: modify, why: "仅当选择在 generateChanges 侧补日志时改动；现有 appendLlmMeta 不含指令痕迹", symbols: ["generateChanges"] }
+    - { path: daemon/core/debug-log.ts, change: modify, why: "仅当需要专用 append 助手时改动；优先复用 appendDaemonLog，禁写完整 prompt 与密钥", symbols: ["appendDaemonLog"] }
+    - { path: src/lib/evidence.schema.ts, change: modify, why: "仅当需要拒绝空内容指纹或与 files_changed 对齐时微调校验；不得改证据信任模型语义或合入闸门", symbols: ["scopeAuditSchema"] }
+    - { path: tests/unit/intent-compiler-openai-client.test.ts, change: modify, why: "既有「模型调用失败记为 network」须改为区分 schema/parse 与真网络失败", symbols: [] }
+    - { path: tests/unit/intent-compiler-model-failure-log.test.ts, change: modify, why: "既有「原因码仍是 network」须随新分类更新，保留 client_detail 原文", symbols: [] }
+    - { path: tests/unit/task-c17-debug-log.test.ts, change: modify, why: "若新增日志种类，同步脱敏与禁写完整 prompt 的检查", symbols: [] }
+    - { path: tests/unit/dispute-triad.test.ts, change: modify, why: "若调整 collectGitRangeFacts，同步既有区间取数测试", symbols: [] }
+    - { path: tests/unit/evidence-schema-v11.test.ts, change: modify, why: "仅当微调 evidence schema 时同步既有校验测试", symbols: [] }
+    - { path: tests/daemon/p1-22-evidence-observability.test.ts, change: create, why: "本卡三类负向测试（干净工作树后的 base..task 指纹与 files_changed / schema 失败不误标 network / 派工指令日志可查且无完整 prompt）", symbols: [] }
+    - { path: docs/ledger/p1-22-evidence-observability.md, change: create, why: "专项报告：取数口径、失败分类、指令痕迹落点、负向测试与残余挂账", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "登记本卡专项报告与开放项", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P122-P1, test_path: tests/daemon/p1-22-evidence-observability.test.ts, level: unit, debt: "立卡未开工；门禁仍为 npm run check:docs，不新增 vitest 文件" }
+    - { acceptance_id: P122-P2, test_path: tests/unit/intent-compiler-openai-client.test.ts, level: unit, debt: "立卡未开工；门禁仍为 npm run check:docs" }
+    - { acceptance_id: P122-P3, test_path: tests/unit/task-c17-debug-log.test.ts, level: unit, debt: "立卡未开工；门禁仍为 npm run check:docs" }
+    - { acceptance_id: P122-P4, test_path: tests/daemon/p1-22-evidence-observability.test.ts, level: unit, debt: "立卡未开工；三类负向测试待开工后落地；门禁仍为 npm run check:docs" }
+    - { acceptance_id: P122-P5, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "立卡未开工；专项报告 docs/ledger/p1-22-evidence-observability.md 待开工后落地；门禁仍为 npm run check:docs" }
+governance:
+  spec_refs:
+    - docs/ledger/p1-21-p398-playtest-six-gaps-assessment.md
+    - docs/ledger/p398-official-playtest-20261201.md
+    - docs/specs/development-tasks.md
+  depends_on:
+    - { id: TASK-P1.21, kind: hard }
+  code_facts:
+    - { ref: "daemon/pipeline/orchestrator.ts:1123", note: "executeWithSignal 先 commitWorktree，再写证据" }
+    - { ref: "daemon/pipeline/orchestrator.ts:2699-2704", note: "writeEvidence 对工作树做 git diff HEAD / git diff --stat HEAD，提交后为空" }
+    - { ref: "daemon/pipeline/orchestrator.ts:2891-2899", note: "git_info 写入 task_commit_sha、空 diff_stat 与 sha256(patch)" }
+    - { ref: "daemon/pipeline/orchestrator.ts:1263", note: "modifiedFiles 取自执行阶段新建 Gateway 的 getModifiedFiles，不是 base..task" }
+    - { ref: "daemon/pipeline/orchestrator.ts:2851", note: "scope_audit.files_changed 由 modifiedFiles 映射；schema 无独立 files_changed_count 字段" }
+    - { ref: "daemon/supervisor/dispute/evidence-triad.ts:614-650", note: "collectGitRangeFacts 已按 base..task 取数，并注明 commit 后工作树 diff 为空" }
+    - { ref: "daemon/supervisor/intent-compiler/openai-compiler-client.ts:67", note: "非 abort 的 generateObject 失败一律 reason network，含 schema 不匹配" }
+    - { ref: "daemon/supervisor/intent-compiler/compile-loop.ts:92-95", note: "失败原因联合已有 invalid，但该值现用于 no_key / no_client / 保险库密钥，不是 schema 不匹配" }
+    - { ref: "daemon/worker/session-task-injector.ts:409", note: "buildWorkerTaskInstruction 装配 system_prompt 与 sections" }
+    - { ref: "daemon/core/debug-log.ts:184", note: "日常可查落点是 appendDaemonLog → .stagent/logs/daemon.jsonl，不是 MergeJournal" }
+  non_goals:
+    - 不改证据信任模型语义
+    - 不改合入流程
+    - 不改 schema 校验本身（只修失败原因标注）
+    - schema 连败根因查证不并入本卡（待查证项另项）
+    - 待设计项维持挂账
+    - 不销账已挂账 P113-P1-不变量原因
+    - 不把完整 system_prompt 写入日常 jsonl
+    - 不宣称产品验收通过，不宣称端到端闭环，不宣称 P0 风险解除
+    - 立卡 ≠ 开工
+  fail:
+    - 改证据信任模型语义，或让合并闸门改靠 patch_fingerprint 生成合入
+    - 改合入流程或 assertCandidateCommitBound / assertEvidenceIntegrity 的绑定语义
+    - 改 buildCompilerOutputSchema 或 generateObject 的 schema 校验本身
+    - 把 schema 连败模型根因查证并入本卡，或销账 P113-P1-不变量原因
+    - 把待设计项（带钥匙是否恢复中栏、P1.20(a) 未练到的另行绿场、首次失败即展示错误等）并入本卡施工
+    - 把完整 system_prompt 原文写入日常 jsonl
+    - 因本卡立卡或施工宣称 P0 风险已解除或产品验收通过，或把本轮 MERGED 写成推翻前序口径
+    - 改动或清理第一份试玩目录与 Daemon 3002/3003、P-392 目录与 Daemon 3005 / pid 75617、P-398 目录与 Daemon 3006 / pid 2448，或拉取重置 /Users/tina/IDE，或把 .stagent/ 与密钥拷离现场
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+#### 【Task P1.22】Evidence and Observability Remediation After P-400 Assessment
+
+##### R-1 背景与动机
+
+P-398 官方试玩（合同 `contract_1796132226938_0kxd5`）第二次独立走到 `MERGED`，但执行证据 `git_info.diff_stat` 为空、`patch_fingerprint` 为空白哈希 `e3b0c442…`，与 `base..task` 实增 6 文件 +596 行不符；同份证据 `scope_audit.files_changed` 为空（台账记为 `files_changed_count=0`）。意图编译三次 schema 不匹配均被记成 `reason: "network"` / 日志 `detail=network`。派工 `system_prompt` 已由 `buildWorkerTaskInstruction` 装配，但 worker / daemon / journey / audit-manifest 均无该字段。[`TASK-P1.21`](./development-tasks-completed.md#task-p1.21) 评估报告（[#528](https://github.com/he18718143986-design/IDE/pull/528) squash `5e2f4de21204da4af0417e6b4b81f88df5811c88`，立卡 P-399，完工回写 P-400）将这三条归入建议修证，来源 [`p1-21-p398-playtest-six-gaps-assessment.md`](../ledger/p1-21-p398-playtest-six-gaps-assessment.md) §3.1。Tina 点名立本卡；**立卡 ≠ 开工**。
+
+##### R-2 目标与明确排除（Non-Goals）
+
+- **目标**：
+  - （a）`writeEvidence` 改按 `base..task` 计算 `diff_stat` / `patch_fingerprint`，同卡填写 `scope_audit.files_changed`；
+  - （b）schema / parse 失败从 `network` 拆出独立类，不误标；
+  - （c）派工指令在日常 jsonl 可查哈希、长度与装配清单；
+  - （d）负向测试覆盖（合入后指纹与交付一致 / schema 失败不误标 network / 指令痕迹可查且无完整 prompt）；
+  - （e）专项报告落 `docs/ledger/p1-22-evidence-observability.md`。
+- **明确排除（逐字写入）**：不改证据信任模型语义、不改合入流程、不改 schema 校验本身（只修失败原因标注）；schema 连败根因查证不并入本卡（待查证项另项）；待设计项维持挂账。
+
+##### R-3 架构映射与修证对象
+
+- **证据生成**：`daemon/pipeline/orchestrator.ts`（`commitWorktree` L1123 / L2158–L2175，`writeEvidence` L2662 / L2699–L2704 / L2851 / L2891–L2899，`getModifiedFiles` L1263）；已有正确取数函数 `collectGitRangeFacts`（`daemon/supervisor/dispute/evidence-triad.ts` L614–L650）。
+- **失败原因分类**：`daemon/supervisor/intent-compiler/openai-compiler-client.ts` L67；`compile-loop.ts` 原因联合 L92–L95、`noteFailure` L851–L869、兜底 L603 / L714。
+- **派工指令痕迹**：`buildWorkerTaskInstruction`（`session-task-injector.ts` L409 / L579）、`AiWorker.prepare` / `run`（`ai-worker.ts` L221–L245）、日常落盘 `appendDaemonLog`（`daemon/core/debug-log.ts` → `.stagent/logs/daemon.jsonl`）。
+- **只读、不得改语义**：`daemon/pipeline/merger.ts`、`daemon/guard/evidence-integrity.ts`、`src/lib/journey/compiler-output-schema.ts`；评估报告与 P-398 台账原文不得暗默改写。
+
+##### R-4 预期交付物清单
+
+1. `writeEvidence` 按 `base..task` 计算 `diff_stat` / `patch_fingerprint`，并填写 `scope_audit.files_changed`；
+2. schema / parse 失败原因分类从 `network` 拆出，日志 `detail` 不误标；
+3. 派工指令哈希 / 长度 / 装配清单落入 `.stagent/logs/daemon.jsonl`（或并列的 worker jsonl）；
+4. `tests/daemon/p1-22-evidence-observability.test.ts` 及既有相关测试的必要更新；
+5. `docs/ledger/p1-22-evidence-observability.md` 与 `docs/ledger/README.md` 登记行。
+
+##### R-5 依赖与排程
+
+- **硬依赖**：`TASK-P1.21`（COMPLETED，评估报告 [#528](https://github.com/he18718143986-design/IDE/pull/528) squash `5e2f4de21204da4af0417e6b4b81f88df5811c88`，完工回写 P-400）；
+- **排程**：估算 M，优先级 P1，立卡后状态为 `NEW_TASK`，待 Tina 明确点名授权开工。本立卡不等于开始施工。
+
+##### R-6 风险与诚实口径
+
+- **非 P0 风险解除声明**：本卡只修 P-398 评估已定性的证据与可观测性三条缺口，不宣称消除底层安全风险，不宣称产品验收通过或端到端闭环；
+- **五项事实边界保留**；待查证 / 待设计项（schema 连败模型根因、带钥匙是否恢复中栏、P1.20(a) 未练到、冻结前 `E_PATCH_POST_INVARIANT`）与 `P113-P1-不变量原因` 维持挂账；
+- 合同 `MERGED`、端到端闭环走通一次口径不变（本轮为第二次独立证据，不推翻 P-392 未走通记录）；
+- 严禁因本卡立卡或交付宣称「P0 风险完全解除」。
+
+##### R-7 审批边界声明
+
+- 本审批**不是代码合并批准**，也**不是 P0 风险解除声明**；
+- **施工型卡，立卡 ≠ 开工**，开工需 Tina 明确点名授权；
+- **不改证据信任模型语义、不改合入流程、不改 schema 校验本身（只修失败原因标注）；schema 连败根因查证不并入本卡（待查证项另项）；待设计项维持挂账**。
