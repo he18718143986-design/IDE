@@ -234,3 +234,44 @@ export function resetContractLocks(repoRoot?: string): void {
     // 忽略
   }
 }
+
+/**
+ * TASK-P1.28：目标分支互斥锁与分支推进防竞争。
+ *
+ * 规范化目标分支名称为合法文件名，避免目录穿越并保持唯一性。
+ */
+export function sanitizeBranchForLock(branch: string): string {
+  return encodeURIComponent(branch.trim()).replace(/%/g, "_");
+}
+
+/**
+ * 目标分支互斥锁文件路径：`<repoRoot>/.stagent/locks/branch-<sanitizedBranch>.lock`
+ *
+ * 位于 `.stagent/locks/` 目录下且以 `.lock` 结尾，天然兼容 `isContractLockResource`。
+ */
+export function targetBranchLockPath(
+  repoRoot: string,
+  baseBranch: string,
+): string {
+  const safe = sanitizeBranchForLock(baseBranch);
+  return path.join(
+    path.resolve(repoRoot),
+    ".stagent",
+    "locks",
+    `branch-${safe}.lock`,
+  );
+}
+
+/**
+ * 在目标分支排他锁内执行 fn。
+ * 覆盖基线重核到 squash commit 完成的完整临界区，避免分支推进竞争。
+ */
+export async function withTargetBranchLock<T>(
+  repoRoot: string,
+  baseBranch: string,
+  fn: () => Promise<T>,
+  options: { ttlMs?: number; heartbeatMs?: number } = {},
+): Promise<T> {
+  const lockKey = targetBranchLockPath(repoRoot, baseBranch);
+  return withContractLock(lockKey, fn, options);
+}

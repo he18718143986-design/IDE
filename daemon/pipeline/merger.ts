@@ -61,6 +61,7 @@ import type { FileSystemScope } from "../../src/lib/scope";
 import {
   contractLockPath,
   withContractLock,
+  withTargetBranchLock,
   InvalidStateTransitionError,
 } from "../core/contract-mutex";
 
@@ -1199,111 +1200,143 @@ async function mergeInternal(
     );
   }
 
-  // 3.5 主工作区脏状态门禁：脏树会污染审计提交，直接阻断
-  await assertMainTreeClean(repoRoot);
-
-  // 3.8 TASK-D.3 / D-4：目标分支前进门禁。
-  // 证据描述的是"基于哪个基线验证通过"；基线一旦前进，结论就不再等价，
-  // 必须由用户二选一，禁止 daemon 自行 rebase 或静默放弃。
-  await assertTargetBranchNotAdvanced({
+  // 3.8 / TASK-P1.28：目标分支互斥锁与分支推进防竞争。
+  // 覆盖基线重核（assertTargetBranchNotAdvanced）到 squash commit 完成的完整临界区。
+  const baseBranch = contract.authorization.git.base_branch;
+  const lockedSection = await withTargetBranchLock(
     repoRoot,
-    baseBranch: contract.authorization.git.base_branch,
-    baseCommitSha: snapshot.git_info.base_commit_sha,
-  });
+    baseBranch,
+    async () => {
+      // 3.5 主工作区脏状态门禁：脏树会污染审计提交，直接阻断
+      await assertMainTreeClean(repoRoot);
 
-  // 4. Squash merge（-X ours 兜底用户优先；冲突清场用 reset --merge）
-  let merge = await execGit(["merge", "--squash", branch], repoRoot);
-  let conflictResolution: "USER_FIRST_DISCARD" | null = null;
-  if (merge.exitCode !== 0) {
-    // `git merge --squash` 不产生 MERGE_HEAD，`merge --abort` 必然失败
-    // （fatal: There is no merge to abort），必须用 `reset --merge` 清掉冲突标记。
-    await execGit(["reset", "--merge"], repoRoot);
-    // P.1 User-First Discard Rule（架构 §0.6.4）：不向用户抛 Git 冲突界面，
-    // 冲突处永远以用户当前主分支版本为准，丢弃 Worker 的冲突改动，AI 需基于最新代码重做。
-    merge = await execGit(
-      ["merge", "--squash", "-X", "ours", branch],
-      repoRoot,
-    );
-    if (merge.exitCode === 0) {
-      conflictResolution = "USER_FIRST_DISCARD";
-    } else {
-      await execGit(["reset", "--merge"], repoRoot);
-      throw new MergeGateError(
-        "E_MERGE_CONFLICT",
-        `git merge --squash failed: ${merge.stderr || merge.stdout}`,
+      // 3.8 TASK-D.3 / D-4 / TASK-P1.28：目标分支前进门禁。
+      // 在持锁状态下重新核对目标分支！
+      // 证据描述的是"基于哪个基线验证通过"；基线一旦前进，结论就不再等价，
+      // 必须由用户二选一，禁止 daemon 自行 rebase 或静默放弃。
+      await assertTargetBranchNotAdvanced({
+        repoRoot,
+        baseBranch,
+        baseCommitSha: snapshot.git_info.base_commit_sha,
+      });
+
+      // 4. Squash merge（-X ours 兜底用户优先；冲突清场用 reset --merge）
+      let merge = await execGit(["merge", "--squash", branch], repoRoot);
+      let conflictResolution: "USER_FIRST_DISCARD" | null = null;
+      if (merge.exitCode !== 0) {
+        // `git merge --squash` 不产生 MERGE_HEAD，`merge --abort` 必然失败
+        // （fatal: There is no merge to abort），必须用 `reset --merge` 清掉冲突标记。
+        await execGit(["reset", "--merge"], repoRoot);
+        // P.1 User-First Discard Rule（架构 §0.6.4）：不向用户抛 Git 冲突界面，
+        // 冲突处永远以用户当前主分支版本为准，丢弃 Worker 的冲突改动，AI 需基于最新代码重做。
+        merge = await execGit(
+          ["merge", "--squash", "-X", "ours", branch],
+          repoRoot,
+        );
+        if (merge.exitCode === 0) {
+          conflictResolution = "USER_FIRST_DISCARD";
+        } else {
+          await execGit(["reset", "--merge"], repoRoot);
+          throw new MergeGateError(
+            "E_MERGE_CONFLICT",
+            `git merge --squash failed: ${merge.stderr || merge.stdout}`,
+          );
+        }
+      }
+
+      // 4.5 全部丢弃兜底：AI 的改动与主分支冲突且全部以用户版本为准时，
+      // 暂存区没有任何变化，`git commit` 会因 "nothing to commit" 失败。
+      // 这不是错误：明确告诉用户本轮全部以他为准，保留合同与 Worktree 供 AI 重做。
+      const staged = await execGit(["diff", "--cached", "--quiet"], repoRoot);
+      if (staged.exitCode === 0) {
+        return {
+          commitSha: "",
+          commitMessage: "",
+          nothingToMerge: true,
+          conflictResolution,
+        };
+      }
+      if (staged.exitCode > 1) {
+        throw new MergeGateError(
+          "E_GIT_DIFF_FAILED",
+          `git diff --cached failed: ${staged.stderr || staged.stdout}`,
+        );
+      }
+
+      // 5. 生成 Trailer 提交
+      //    Evidence-Hash = 磁盘证据文件字节哈希，写入提交后任何人可用系统 shasum 复算
+      const evidenceHash = createHash("sha256")
+        .update(fs.readFileSync(evidencePath))
+        .digest("hex");
+      // TASK-L.13：Scheme-Items 超长时先截断为合同号，并把全量 id 写入 changelog 再入暂存
+      const schemeItemsMeta = resolveSchemeItemsTrailerValue(
+        contract.contract_id,
+        contract.supervisor_metadata?.scheme_item_ids,
       );
-    }
-  }
+      if (schemeItemsMeta.truncated) {
+        const changelogRel = ensureChangelogSchemeItemIds(
+          repoRoot,
+          contract.contract_id,
+          schemeItemsMeta.fullIds,
+        );
+        const addCl = await execGit(["add", "--", changelogRel], repoRoot);
+        if (addCl.exitCode !== 0) {
+          throw new MergeGateError(
+            "E_COMMIT_FAILED",
+            `无法将 changelog 方案条目清单纳入暂存：${addCl.stderr || addCl.stdout}`,
+          );
+        }
+      }
 
-  // 4.5 全部丢弃兜底：AI 的改动与主分支冲突且全部以用户版本为准时，
-  // 暂存区没有任何变化，`git commit` 会因 "nothing to commit" 失败。
-  // 这不是错误：明确告诉用户本轮全部以他为准，保留合同与 Worktree 供 AI 重做。
-  const staged = await execGit(["diff", "--cached", "--quiet"], repoRoot);
-  if (staged.exitCode === 0) {
+      const message = buildMergeCommitMessage(
+        contract,
+        snapshot,
+        options.reviewer,
+        conflictResolution,
+        {
+          evidenceHash,
+          evidenceSha256: canonicalHash,
+          evidenceSignature: signatureRecord.signature,
+        },
+      );
+      // TASK-D.2b：Trailer 尺寸红线；Scheme-Items 已在上方按规格截断，其余键仍禁止静默截断
+      assertTrailerBounds(message);
+      const commit = await execGit(["commit", "-m", message], repoRoot);
+      if (commit.exitCode !== 0) {
+        throw new MergeGateError(
+          "E_COMMIT_FAILED",
+          `git commit failed: ${commit.stderr || commit.stdout}`,
+        );
+      }
+      const shaResult = await execGit(["rev-parse", "HEAD"], repoRoot);
+      const commitSha = shaResult.stdout.trim();
+
+      return {
+        commitSha,
+        commitMessage: message,
+        nothingToMerge: false,
+        conflictResolution,
+      };
+    },
+  );
+
+  if (lockedSection.nothingToMerge) {
     return {
       commitSha: "",
       commitMessage: "",
       contract,
       worktreeRemoved: false,
-      conflictResolution,
+      conflictResolution: lockedSection.conflictResolution,
       nothingToMerge: true,
       message: "本轮改动与你的修改冲突，已全部以你为准",
     };
   }
-  if (staged.exitCode > 1) {
-    throw new MergeGateError(
-      "E_GIT_DIFF_FAILED",
-      `git diff --cached failed: ${staged.stderr || staged.stdout}`,
-    );
-  }
 
-  // 5. 生成 Trailer 提交
-  //    Evidence-Hash = 磁盘证据文件字节哈希，写入提交后任何人可用系统 shasum 复算
-  const evidenceHash = createHash("sha256")
-    .update(fs.readFileSync(evidencePath))
-    .digest("hex");
-  // TASK-L.13：Scheme-Items 超长时先截断为合同号，并把全量 id 写入 changelog 再入暂存
-  const schemeItemsMeta = resolveSchemeItemsTrailerValue(
-    contract.contract_id,
-    contract.supervisor_metadata?.scheme_item_ids,
-  );
-  if (schemeItemsMeta.truncated) {
-    const changelogRel = ensureChangelogSchemeItemIds(
-      repoRoot,
-      contract.contract_id,
-      schemeItemsMeta.fullIds,
-    );
-    const addCl = await execGit(["add", "--", changelogRel], repoRoot);
-    if (addCl.exitCode !== 0) {
-      throw new MergeGateError(
-        "E_COMMIT_FAILED",
-        `无法将 changelog 方案条目清单纳入暂存：${addCl.stderr || addCl.stdout}`,
-      );
-    }
-  }
-
-  const message = buildMergeCommitMessage(
-    contract,
-    snapshot,
-    options.reviewer,
+  const {
+    commitSha,
+    commitMessage: message,
     conflictResolution,
-    {
-      evidenceHash,
-      evidenceSha256: canonicalHash,
-      evidenceSignature: signatureRecord.signature,
-    },
-  );
-  // TASK-D.2b：Trailer 尺寸红线；Scheme-Items 已在上方按规格截断，其余键仍禁止静默截断
-  assertTrailerBounds(message);
-  const commit = await execGit(["commit", "-m", message], repoRoot);
-  if (commit.exitCode !== 0) {
-    throw new MergeGateError(
-      "E_COMMIT_FAILED",
-      `git commit failed: ${commit.stderr || commit.stdout}`,
-    );
-  }
-  const shaResult = await execGit(["rev-parse", "HEAD"], repoRoot);
-  const commitSha = shaResult.stdout.trim();
+  } = lockedSection;
 
   // 6. 清理 Worktree 与任务分支
   let worktreeRemoved = false;

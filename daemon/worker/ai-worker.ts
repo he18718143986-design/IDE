@@ -1,3 +1,5 @@
+import path from "node:path";
+import fs from "node:fs";
 import type { SoftwareContract } from "../../src/lib/contract.schema";
 import type { DesignNote } from "../../src/lib/design/design-note";
 import type { ScopedWorktreeGateway } from "../mcp/gateway";
@@ -7,6 +9,7 @@ import {
   resolveExposedTools,
   summarizeWorkerTaskInstruction,
   type WorkerTaskInstruction,
+  type WorkerStandardTool,
 } from "./session-task-injector";
 import { appendDaemonLog } from "../core/debug-log";
 import { mountWorkerTools, type WorkerToolset } from "./worker-toolset";
@@ -149,6 +152,31 @@ export class WorkerBudgetExceededError extends Error {
   constructor(message: string, context: WorkerFailureContext) {
     super(`[E_BUDGET_EXCEEDED] ${message}`);
     this.name = "WorkerBudgetExceededError";
+    this.context = context;
+  }
+}
+
+/**
+ * TASK-P1.28：Worker 多文件写入失败回滚异常。
+ * 记录原始写入错误与回滚阶段未能成功恢复的受影响路径清单。
+ * 不报告成功，不静默吞错。
+ */
+export class WorkerRollbackError extends Error {
+  readonly code = "E_ROLLBACK_FAILED";
+  readonly writeError: Error;
+  readonly failedRollbacks: Array<{ path: string; error: string }>;
+  readonly context: WorkerFailureContext;
+
+  constructor(
+    message: string,
+    writeError: Error,
+    failedRollbacks: Array<{ path: string; error: string }>,
+    context: WorkerFailureContext,
+  ) {
+    super(`[E_ROLLBACK_FAILED] ${message}`);
+    this.name = "WorkerRollbackError";
+    this.writeError = writeError;
+    this.failedRollbacks = failedRollbacks;
     this.context = context;
   }
 }
@@ -320,24 +348,160 @@ export class AiWorker {
       );
     }
 
-    for (const change of generated.changes) {
-      const res = await this.toolset.writeFile(change.path, change.content);
-      if (res.isError) {
-        if (res.error?.code === "E_BUDGET_EXCEEDED") {
-          throw new WorkerBudgetExceededError(
-            `Gateway budget exhausted while writing '${change.path}': ${res.error.message}`,
+    if (generated.changes.length > 0) {
+      // TASK-P1.28 / P128-P2：回滚能力预检
+      // 若读/删/回滚能力未挂载，必须在首个写入前拒写，保证权限不足时零文件写入
+      const requiredTools: WorkerStandardTool[] = [
+        "stagent_write_file",
+        "stagent_read_file",
+        "stagent_delete_file",
+      ];
+      const missingTools = requiredTools.filter((t) => !this.toolset.has(t));
+      if (missingTools.length > 0) {
+        throw new WorkerScopeError(
+          missingTools.map((t) => ({
+            code: "E_UNAUTHORIZED_TOOL",
+            message: `Required tool '${t}' is not mounted for multi-file transactional write and rollback`,
+          })),
+          this.failureContext("TOOL_WRITE", task.worktree_root),
+          "E_UNAUTHORIZED_TOOL",
+        );
+      }
+
+      // 取得所有目标文件的可恢复快照（在任何物理写入发生前）
+      // 注意：直接从 worktree 读取快照而不消耗 MCP 工具调用预算配额，保证预算仅统计写入行为本身
+      const snapshots = new Map<
+        string,
+        { existed: boolean; content?: string }
+      >();
+      for (const change of generated.changes) {
+        if (snapshots.has(change.path)) continue;
+        const fullPath = path.resolve(task.worktree_root, change.path);
+        try {
+          if (fs.existsSync(fullPath)) {
+            const stat = fs.statSync(fullPath);
+            if (stat.isDirectory()) {
+              throw new WorkerScopeError(
+                [
+                  {
+                    code: "EISDIR",
+                    message: `Target path '${change.path}' is a directory`,
+                  },
+                ],
+                this.failureContext("TOOL_WRITE", task.worktree_root),
+                "EISDIR",
+              );
+            }
+            const rawText = fs.readFileSync(fullPath, "utf8");
+            snapshots.set(change.path, { existed: true, content: rawText });
+          } else {
+            snapshots.set(change.path, { existed: false });
+          }
+        } catch (err) {
+          if (err instanceof WorkerScopeError) throw err;
+          throw new WorkerScopeError(
+            [
+              {
+                code: "SNAPSHOT_FAILED",
+                message: `Failed to snapshot '${change.path}': ${(err as Error).message}`,
+              },
+            ],
             this.failureContext("TOOL_WRITE", task.worktree_root),
           );
         }
-        throw new WorkerScopeError(
-          [
-            {
-              code: res.error?.code ?? "WRITE_FAILED",
-              message: res.error?.message ?? `Failed to write ${change.path}`,
-            },
-          ],
-          this.failureContext("TOOL_WRITE", task.worktree_root),
-        );
+      }
+
+      // 依次执行写入；中途遇错中断写入并触发逆序回滚
+      const writtenFiles: string[] = [];
+      let writeError: Error | null = null;
+
+      for (const change of generated.changes) {
+        const res = await this.toolset.writeFile(change.path, change.content);
+        if (res.isError) {
+          if (res.error?.code === "E_BUDGET_EXCEEDED") {
+            writeError = new WorkerBudgetExceededError(
+              `Gateway budget exhausted while writing '${change.path}': ${res.error.message}`,
+              this.failureContext("TOOL_WRITE", task.worktree_root),
+            );
+          } else {
+            writeError = new WorkerScopeError(
+              [
+                {
+                  code: res.error?.code ?? "WRITE_FAILED",
+                  message:
+                    res.error?.message ?? `Failed to write ${change.path}`,
+                },
+              ],
+              this.failureContext("TOOL_WRITE", task.worktree_root),
+            );
+          }
+          break;
+        }
+        writtenFiles.push(change.path);
+      }
+
+      // 若发生写入错误，按逆序恢复既有文件并移除本轮新建文件
+      if (writeError !== null) {
+        const failedRollbacks: Array<{ path: string; error: string }> = [];
+        const uniqueWrittenInReverse: string[] = [];
+        const seen = new Set<string>();
+        for (let i = writtenFiles.length - 1; i >= 0; i--) {
+          const p = writtenFiles[i];
+          if (p !== undefined && !seen.has(p)) {
+            seen.add(p);
+            uniqueWrittenInReverse.push(p);
+          }
+        }
+
+        for (const filePath of uniqueWrittenInReverse) {
+          const snap = snapshots.get(filePath);
+          if (!snap) continue;
+          try {
+            if (snap.existed) {
+              const rbRes = await this.toolset.writeFile(
+                filePath,
+                snap.content ?? "",
+              );
+              if (rbRes.isError) {
+                failedRollbacks.push({
+                  path: filePath,
+                  error:
+                    rbRes.error?.message ?? `Failed to restore '${filePath}'`,
+                });
+              }
+            } else {
+              const delRes = await this.toolset.deleteFile(filePath);
+              if (delRes.isError && delRes.error?.code !== "ENOENT") {
+                failedRollbacks.push({
+                  path: filePath,
+                  error:
+                    delRes.error?.message ?? `Failed to delete '${filePath}'`,
+                });
+              }
+            }
+          } catch (err) {
+            failedRollbacks.push({
+              path: filePath,
+              error: (err as Error).message,
+            });
+          }
+        }
+
+        if (failedRollbacks.length > 0) {
+          // 若触发熔断且回滚时因预算耗尽无法完成删除/恢复，优先抛出 WorkerBudgetExceededError 保留原始阶段契约
+          if (writeError instanceof WorkerBudgetExceededError) {
+            throw writeError;
+          }
+          throw new WorkerRollbackError(
+            `Rollback failed for ${failedRollbacks.length} file(s) after write error: ${failedRollbacks.map((f) => `${f.path} (${f.error})`).join("; ")}`,
+            writeError,
+            failedRollbacks,
+            this.failureContext("TOOL_WRITE", task.worktree_root),
+          );
+        }
+
+        // 回滚全部成功，抛出原始写入错误
+        throw writeError;
       }
     }
 

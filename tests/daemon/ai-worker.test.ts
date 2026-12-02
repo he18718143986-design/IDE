@@ -7,6 +7,7 @@ import path from "node:path";
 import {
   AiWorker,
   WorkerScopeError,
+  WorkerRollbackError,
   type WorkerModelClient,
 } from "../../daemon/worker/ai-worker";
 import { ScopedWorktreeGateway } from "../../daemon/mcp/gateway";
@@ -162,6 +163,155 @@ describe("M5-fix / 受控 AI Worker", () => {
       code: "E_BUDGET_EXCEEDED",
     });
     expect(called).toBe(false);
+  });
+
+  describe("TASK-P1.28 / P128-P2：Worker 多文件事务写入与逆序回滚", () => {
+    it("授权能力缺失（缺少 read_file 或 delete_file）时首个写入前拒写，零文件落盘", async () => {
+      const contract = makeContract();
+      const costMonitor = new CostMonitor();
+      const gateway = new ScopedWorktreeGateway(root, contract, {
+        costMonitor,
+      });
+      // 仅挂载 write_file，缺少 read_file 与 delete_file 回滚能力
+      const worker = new AiWorker({
+        gateway,
+        costMonitor,
+        exposedTools: ["stagent_write_file"],
+        modelClient: fakeClient([
+          { path: "src/b.ts", content: "export const b = 2;\n" },
+        ]),
+      });
+
+      const err = await worker.run().catch((e) => e);
+      expect(err).toBeInstanceOf(WorkerScopeError);
+      expect((err as WorkerScopeError).code).toBe("E_UNAUTHORIZED_TOOL");
+      // 零文件写入
+      expect(fs.existsSync(path.join(root, "src", "b.ts"))).toBe(false);
+    });
+
+    it("第二/后续文件写失败时逆序恢复已改文件并移除本轮新建文件", async () => {
+      const contract = makeContract();
+      const costMonitor = new CostMonitor();
+      const gateway = new ScopedWorktreeGateway(root, contract, {
+        costMonitor,
+      });
+
+      // 原始状态：src/a.ts 存在
+      expect(fs.readFileSync(path.join(root, "src", "a.ts"), "utf8")).toBe(
+        "export const a = 1;\n",
+      );
+
+      // 拦截 gateway.callTool：第 1 次 write (src/a.ts) 成功，第 2 次 write (src/b.ts) 成功，第 3 次 write (src/c.ts) 失败
+      const origCallTool = gateway.callTool.bind(gateway);
+      let writeAttempts = 0;
+      gateway.callTool = async (name, input, options) => {
+        if (name === "stagent_write_file") {
+          writeAttempts++;
+          if (writeAttempts === 3) {
+            return {
+              isError: true,
+              content: [
+                { type: "text", text: "simulated disk failure on 3rd file" },
+              ],
+              error: {
+                code: "EIO",
+                message: "simulated disk failure on 3rd file",
+              },
+            };
+          }
+        }
+        return origCallTool(name, input, options);
+      };
+
+      const worker = new AiWorker({
+        gateway,
+        costMonitor,
+        modelClient: fakeClient([
+          { path: "src/a.ts", content: "export const a = 99;\n" },
+          { path: "src/b.ts", content: "export const b = 2;\n" },
+          { path: "src/c.ts", content: "export const c = 3;\n" },
+        ]),
+      });
+
+      const failure = await worker.run().catch((e) => e);
+      expect(failure).toBeInstanceOf(WorkerScopeError);
+      expect((failure as WorkerScopeError).message).toContain(
+        "simulated disk failure on 3rd file",
+      );
+
+      // 验证逆序回滚结果：
+      // 1. 已修改文件 src/a.ts 恢复为初始版本
+      expect(fs.readFileSync(path.join(root, "src", "a.ts"), "utf8")).toBe(
+        "export const a = 1;\n",
+      );
+      // 2. 本轮新建文件 src/b.ts 被成功移除
+      expect(fs.existsSync(path.join(root, "src", "b.ts"))).toBe(false);
+      // 3. 失败文件 src/c.ts 从未落盘
+      expect(fs.existsSync(path.join(root, "src", "c.ts"))).toBe(false);
+    });
+
+    it("回滚阶段本身失败时显式抛出 WorkerRollbackError 并报告受影响路径", async () => {
+      const contract = makeContract();
+      const costMonitor = new CostMonitor();
+      const gateway = new ScopedWorktreeGateway(root, contract, {
+        costMonitor,
+      });
+
+      const origCallTool = gateway.callTool.bind(gateway);
+      let writeAttempts = 0;
+      let rollbackAttempts = 0;
+      gateway.callTool = async (name, input, options) => {
+        if (name === "stagent_write_file") {
+          writeAttempts++;
+          if (writeAttempts === 2) {
+            // 第二个文件写失败，触发回滚
+            return {
+              isError: true,
+              content: [
+                { type: "text", text: "write failure triggers rollback" },
+              ],
+              error: {
+                code: "EIO",
+                message: "write failure triggers rollback",
+              },
+            };
+          }
+          if (writeAttempts > 2) {
+            // 这是回滚阶段恢复 src/a.ts 的写入，模拟回滚二次失败
+            rollbackAttempts++;
+            return {
+              isError: true,
+              content: [{ type: "text", text: "rollback restore failure" }],
+              error: { code: "EPERM", message: "rollback restore failure" },
+            };
+          }
+        }
+        return origCallTool(name, input, options);
+      };
+
+      const worker = new AiWorker({
+        gateway,
+        costMonitor,
+        modelClient: fakeClient([
+          { path: "src/a.ts", content: "export const a = 99;\n" },
+          { path: "src/b.ts", content: "export const b = 2;\n" },
+        ]),
+      });
+
+      const failure = await worker.run().catch((e) => e);
+      expect(failure).toBeInstanceOf(WorkerRollbackError);
+      const rbErr = failure as WorkerRollbackError;
+      expect(rbErr.code).toBe("E_ROLLBACK_FAILED");
+      expect(rbErr.failedRollbacks).toHaveLength(1);
+      expect(rbErr.failedRollbacks[0]?.path).toBe("src/a.ts");
+      expect(rbErr.failedRollbacks[0]?.error).toContain(
+        "rollback restore failure",
+      );
+      expect(rbErr.writeError.message).toContain(
+        "write failure triggers rollback",
+      );
+      expect(rollbackAttempts).toBe(1);
+    });
   });
 });
 

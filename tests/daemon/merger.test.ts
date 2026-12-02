@@ -723,4 +723,68 @@ describe("M8 / TASK-D.2 Squash-Merge 与 Git Trailer", () => {
       "Stagent-Manual-Confirmation-Confirmed-At: 2026-10-28T12:00:00.000Z",
     );
   });
+
+  it("TASK-P1.28：两合同并发指向同一目标分支时互斥串行化，后获锁者重验基线并以 E_TARGET_BRANCH_ADVANCED 失败关闭", async () => {
+    // 两个基于相同 base_branch (main) 的独立合同
+    const c1 = await setupWorkerChange("并发合同一", (wt) => {
+      fs.writeFileSync(path.join(wt, "src", "b.ts"), "export const b = 1;\n");
+    });
+    const c2 = await setupWorkerChange("并发合同二", (wt) => {
+      fs.writeFileSync(path.join(wt, "src", "c.ts"), "export const c = 2;\n");
+    });
+
+    const merge1 = squashMerge({
+      repoRoot: repo,
+      contractId: c1.contract.contract_id,
+      evidence: c1.evidence,
+      reviewer: "tina",
+    });
+    const merge2 = squashMerge({
+      repoRoot: repo,
+      contractId: c2.contract.contract_id,
+      evidence: c2.evidence,
+      reviewer: "tina",
+    });
+
+    const results = await Promise.allSettled([merge1, merge2]);
+
+    const fulfilled = results.filter(
+      (r): r is PromiseFulfilledResult<Awaited<typeof merge1>> =>
+        r.status === "fulfilled",
+    );
+    const rejected = results.filter(
+      (r): r is PromiseRejectedResult => r.status === "rejected",
+    );
+
+    // 严格保证：恰好一笔成功合入，另一笔必须因目标分支前进被拦截
+    expect(fulfilled).toHaveLength(1);
+    expect(rejected).toHaveLength(1);
+
+    expect(fulfilled[0]?.value.commitSha).toMatch(/^[a-f0-9]{40}$/);
+
+    const failure = rejected[0]?.reason;
+    expect(failure).toBeInstanceOf(TargetBranchAdvancedError);
+    expect((failure as TargetBranchAdvancedError).code).toBe(
+      E_TARGET_BRANCH_ADVANCED,
+    );
+
+    // 获胜者推进到 MERGED，失败者停在 AUDITED 且工作区与 Worktree 原样保留
+    const winner = fulfilled[0]!;
+    const wonId = winner.value.contract.contract_id;
+    const lostId =
+      wonId === c1.contract.contract_id
+        ? c2.contract.contract_id
+        : c1.contract.contract_id;
+
+    expect(store.get(wonId)?.lifecycle_state).toBe("MERGED");
+    expect(store.get(lostId)?.lifecycle_state).toBe("AUDITED");
+
+    // 失败者的 Worktree 未被误删
+    expect(
+      fs.existsSync(path.join(repo, ".stagent", "worktrees", `task-${lostId}`)),
+    ).toBe(true);
+
+    // 锁已完全释放：主分支可进行后续正常操作
+    expect(dirtyOutsideStagent(repo)).toEqual([]);
+  });
 });

@@ -5,8 +5,11 @@ import {
   contractLockPath,
   isContractLockResource,
   resetContractLocks,
+  sanitizeBranchForLock,
   setContractLockLeaseObserver,
+  targetBranchLockPath,
   withContractLock,
+  withTargetBranchLock,
 } from "../../daemon/core/contract-mutex";
 import {
   ScopedWorktreeGateway,
@@ -287,5 +290,94 @@ describe("D-5：Gateway 真实登记 / 撤销命令超时", () => {
     expect(resolveCommandTimeoutSeconds("node -e x", commands)).toBe(120);
     expect(resolveCommandTimeoutSeconds("npm test", commands)).toBe(600);
     expect(resolveCommandTimeoutSeconds("bash script.sh", commands)).toBe(60);
+  });
+});
+
+describe("TASK-P1.28：withTargetBranchLock 目标分支互斥与白名单", () => {
+  it("规范化分支名并生成位于 .stagent/locks 的白名单路径", () => {
+    const repo = newRepo();
+    expect(sanitizeBranchForLock("main")).toBe("main");
+    expect(sanitizeBranchForLock("feature/alpha-beta")).toBe(
+      "feature_2Falpha-beta",
+    );
+    expect(sanitizeBranchForLock(" refs/heads/main ")).toBe(
+      "refs_2Fheads_2Fmain",
+    );
+
+    const mainLock = targetBranchLockPath(repo, "main");
+    expect(mainLock).toBe(
+      path.join(path.resolve(repo), ".stagent", "locks", "branch-main.lock"),
+    );
+    expect(isContractLockResource(repo, mainLock)).toBe(true);
+
+    const featLock = targetBranchLockPath(repo, "feature/alpha");
+    expect(isContractLockResource(repo, featLock)).toBe(true);
+  });
+
+  it("持锁期间产生租约事件，结束后释放", async () => {
+    const repo = newRepo();
+    const lockKey = targetBranchLockPath(repo, "main");
+
+    const acquired: Array<[string, string]> = [];
+    const released: Array<[string, string | undefined]> = [];
+
+    setContractLockLeaseObserver({
+      acquireLease(resource, owner) {
+        acquired.push([resource, owner]);
+      },
+      renewLease() {
+        return true;
+      },
+      releaseLease(resource, owner) {
+        released.push([resource, owner]);
+        return true;
+      },
+    });
+
+    const val = await withTargetBranchLock(repo, "main", async () => "merged");
+    expect(val).toBe("merged");
+    expect(acquired).toHaveLength(1);
+    expect(acquired[0]?.[0]).toBe(lockKey);
+    expect(released).toEqual([[lockKey, `pid:${process.pid}`]]);
+    if (!diskDeleteBlocked()) expect(fs.existsSync(lockKey)).toBe(false);
+  });
+
+  it("同分支串行排队，不同分支独立互不阻塞", async () => {
+    const repo = newRepo();
+    const order: string[] = [];
+
+    let resolveFirst!: () => void;
+    const firstRunning = new Promise<void>((r) => {
+      resolveFirst = r;
+    });
+
+    // 任务 1：持有 main 锁
+    const p1 = withTargetBranchLock(repo, "main", async () => {
+      order.push("p1-start");
+      resolveFirst();
+      await new Promise((r) => setTimeout(r, 40));
+      order.push("p1-end");
+      return "p1";
+    });
+
+    await firstRunning;
+
+    // 任务 2：竞争同分支 main，必须等 p1-end 后才能开始
+    const p2 = withTargetBranchLock(repo, "main", async () => {
+      order.push("p2-start");
+      return "p2";
+    });
+
+    // 任务 3：不同分支 release，独立获取不被 main 阻塞
+    const p3 = withTargetBranchLock(repo, "release", async () => {
+      order.push("p3-start");
+      return "p3";
+    });
+
+    await Promise.all([p1, p2, p3]);
+
+    expect(order.indexOf("p1-start")).toBe(0);
+    expect(order.indexOf("p1-end")).toBeLessThan(order.indexOf("p2-start"));
+    expect(order).toContain("p3-start");
   });
 });
