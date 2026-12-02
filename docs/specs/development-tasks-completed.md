@@ -19187,3 +19187,135 @@ governance:
 - 本审批**不是代码合并批准**，也**不是 P0 风险解除声明**；
 - **纯评估型卡，立卡 ≠ 开工**，开工需 Tina 明确点名授权；
 - **只评估不施工，不改动任何产品代码；缺口修证另行立卡**。
+
+
+### 3.4do P-406 官方真实试玩新缺口定性与归拢评估（TASK-P1.26 · COMPLETED）
+
+<a id="task-p1.26"></a>
+
+#### 【Task P1.26】P-406 Playtest New Gaps Triage Assessment `[COMPLETED]`
+
+> **完工回写说明（2026-12-02 · P-411）**：授权来源为 Tina 本轮指令「授权合并 #543」中的「TASK-P1.26 完工回写 docs PR」（本轮授权）。操作者由我执行。评估报告 PR [#543](https://github.com/he18718143986-design/IDE/pull/543)（head `49f34e3a1256664f96bcce80b88c1f50d27763f0`）squash **`5eb8261fb37b4e6d735e83ae3f44c8e1496824b4`** 于 2026-12-02 15:47:26（香港时间，UTC+8）合入 main。纯 docs 完工回写，不改产品代码。基线 main `5eb8261fb37b4e6d735e83ae3f44c8e1496824b4`（父提交 `ed0890433cfe743f4fbd90fad19bb7d6491e3024` / [#542](https://github.com/he18718143986-design/IDE/pull/542) P-410）。现场核对最新流水 P-410、版本头第 394 条（可见编号 `225.`），顺延为 **P-411**（版本头第 395 条，可见编号 `226.`）；**P-285 未占用、不改号**。
+>
+> - **合入检查**：14/14 项 CI 检查全绿通过（三平台 Lint/Typecheck、三平台 Unit、Docs check、Knowledge check、Perf gate、Detect changes 全绿，无失败、无取消）；Cursor Bugbot neutral；`mergeable=true`，`mergeable_state=clean`；`npm run check:docs`：`error 0 · warn 195`，与基线持平；纯 docs 2 文件变更（+172/−1），零产品代码改动。
+> - **评估落地（P126-P1～P126-P3）**：
+>   - P126-P1（逐条核实定性）：对照 P-406 官方真实试玩台账记录，逐条完成代码级深度定性（含 `.tmp/` 脏树开工阻断、`E_TARGET_BRANCH_ADVANCED` 重演闭环、冻结回链未覆盖计数、带钥匙 relaunch 首屏路由、Worker 测试配置豁免未练到，以及驱动脚本用法问题），给出源码行号与现场重现依据；
+>   - P126-P2（三分类归拢与挂账边界）：将全部条目归拢为三分类——建议修证 1 条（缺口 5 `summary=""` 依然放行冻结，明确已由主线已立卡 TASK-P1.25 覆盖修证，不重复立卡）；设计如此 4 条（缺口 2 `.tmp/` 脏树开工阻断属 A.1 PASS-3 安全底线、缺口 3 `E_TARGET_BRANCH_ADVANCED` 拦截与重演闭环属 D-4 基线保护生效、缺口 4 冻结回链未覆盖计数 3 属审计留痕指标、缺口 6 带钥匙 relaunch 首屏最近项目属现行布局并保留待设计项挂账）；已闭环/未练到 2 条（缺口 1 schema 连败已由 P1.23 消除且微重试未练到如实挂账、缺口 7 纯 HTML 任务未写测试配置致 P1.20(a) 豁免未练到如实挂账）；用法问题 1 条（补充项驱动脚本任务图 `node.id` 为空报 `E_GRAPH_UNKNOWN_NODE` 属强契约拦截正确，非产品缺陷）；
+>   - P126-P3（专项评估报告落盘与 ledger 登记）：专项评估报告已完整落盘 [`docs/ledger/p1-26-p406-playtest-gaps-assessment.md`](../ledger/p1-26-p406-playtest-gaps-assessment.md)，三分类归拢与核销已同步登记在 `docs/ledger/README.md`；
+> - **诚实口径**：**P-406 新缺口评估已交付（建议修证 1 条已由 TASK-P1.25 吸收；设计如此 4 条；已闭环/未练到 2 条；用法问题 1 条）；微重试与 P1.20(a) 豁免未练到如实挂账，五项事实边界保留，P0 风险未宣称解除**。
+> - 同步：版本头第 395 条（可见编号 `226.`）、§1.1 矩阵标记 COMPLETED、索引更新为 COMPLETED 并指向 completed §3.4do、active 留迁出注记、ledger 开放项核销（P1.26 核销）、Sprint 主线状态顺延为 P-411、本 changelog。第 394 条（P-410）及更早条目原文逐字未改。合同 `MERGED`、端到端闭环走通一次口径不变（本轮为第四次独立证据，P-406 已落盘）。P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）。CI.2 继续 Hold（P-245）。活发送、§3.3、D.1e、S.3 维持 Hold·DEFERRED。R23 暂缓。Console 拆分与第二批未立卡。J.53–J.62 保持关闭。J.16 已 COMPLETED。J.22 无可开工对象。#344 遗留分支不动。SDK 剩余面挂账未动。TASK-P1.24 已完工核销。TASK-P1.25 处于 `NEW_TASK` 待开工。本线无其他 active 施工卡。纯 docs 完工回写，零产品代码改动。
+
+> **前置直读核验（立卡前已对当前 official main 直读，卡面 DoD 与 `writable_paths` 按实际代码结构写；查证描述与代码出入如实标注并在卡面修正）**：
+> 1. **来源与台账条目**：
+>    - 源自 `docs/ledger/p406-official-playtest-20261202.md` §6 新缺口清单（台账「新缺口待立卡待拍板」条目，以台账原文为准）+ P-403 缺口 2–6 复现记录；
+>    - 试玩源码基线为 main `42f0a2c94632d0d01d9bbba889b31e3f47d47732`，官方 Daemon 3008，绿场项目「周末徒步清单」，合同 `contract_1796187863941_miusc` 到达 `MERGED`。
+> 2. **八项条目只读源码与现场事实核查**：
+>    - 缺口 1（未复现）：schema 连败 + 中栏长时间空白在 P1.23 修证后本轮一次成功（14308ms，schema 失败 0 次），但微重试自愈路径未练到；
+>    - 缺口 2（复现）：未跟踪 `.tmp/` 环境符号链接致 `AUTO_APPROVAL_FAILED` / `E_WORKTREE_DIRTY`，需 `acknowledgeDirty`（`daemon/git/worktree-manager.ts:360–367`）；
+>    - 缺口 3（复现）：gitignore 提交清脏树后 `E_TARGET_BRANCH_ADVANCED`，经官方 `REPLAY_ON_CURRENT_BASELINE` 重演闭环（`daemon/pipeline/merger.ts`）；
+>    - 缺口 4（复现）：冻结回链未覆盖计数（本轮为 3）；
+>    - 缺口 5（复现）：方案 `summary=""` 依然放行冻结（已由待施工卡 TASK-P1.25 覆盖施工修证，本评估对其做边界归拢）；
+>    - 缺口 6（复现）：带钥匙 relaunch 中栏首屏为「最近项目」（`src/routes/index.tsx`）；
+>    - 缺口 7（仍未练到）：Worker 未写测试配置，P1.20(a) 豁免路径未练到；
+>    - 补充项：驱动脚本任务图 `node.id` 为空报 `E_GRAPH_UNKNOWN_NODE`，定性为驱动脚本用法问题。
+> 3. **评估型任务卡定位**：
+>    - 纯评估不施工，零产品代码改动；
+>    - 评估报告待开工后落盘 `docs/ledger/p1-26-p406-playtest-gaps-assessment.md`，完成三分类归拢与挂账登记；
+>    - 审批边界逐字保留：非 P0 风险解除声明；立卡 ≠ 开工。
+
+```yaml task-card
+id: TASK-P1.26
+status: COMPLETED
+contract:
+  intent:
+    title: "P-406 Playtest New Gaps Triage Assessment"
+    description: >-
+      依据 P-406 官方真实试玩台账（p406-official-playtest-20261202.md §6）新缺口清单
+      与 P-403 缺口 2–6 复现记录，进行全量代码级定性与三分类归拢评估：
+      （1）逐条核实定性（真缺陷 / 设计如此 / 待设计 / 用法问题 / 已由待施工卡吸收），给出源码路径与现场证据；
+      （2）三分类归拢（建议修证待立卡、设计如此安全底线、已闭环或待设计挂账）；
+      （3）评估报告待开工后落盘 docs/ledger/p1-26-p406-playtest-gaps-assessment.md。
+      纯评估型卡，零产品代码改动，立卡 ≠ 开工。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P126-P1
+      check: auto
+      text: >-
+        逐条核实定性：对照 P-406 官方真实试玩台账记录，逐条完成代码级深度定性
+        （含 .tmp/ 脏树开工阻断、E_TARGET_BRANCH_ADVANCED 重演闭环、冻结回链未覆盖计数、
+        带钥匙 relaunch 首屏路由、Worker 测试配置豁免未练到，以及驱动脚本用法问题），
+        给出确切的源码行号证据与现场重现依据。
+    - id: P126-P2
+      check: auto
+      text: >-
+        三分类归拢与挂账边界：将全部条目归拢为三分类
+        （建议修证待立卡、设计如此安全底线、已闭环或待设计挂账），
+        明确指出缺口 5 summary="" 已由待施工卡 TASK-P1.25 覆盖施工修证，哪些条目属于安全设计底线不可放宽，
+        其余待设计项如实记录挂账。
+    - id: P126-P3
+      check: auto
+      text: >-
+        专项评估报告落盘与 ledger 登记：专项评估报告待开工后落盘
+        docs/ledger/p1-26-p406-playtest-gaps-assessment.md，
+        并同步在 docs/ledger/README.md 登记开放项与审计结论；
+        纯文档变更，零产品代码改动；五项事实边界保留，P0 风险未宣称解除。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - docs/ledger/p1-26-p406-playtest-gaps-assessment.md
+      - docs/ledger/README.md
+    readonly_paths:
+      - docs/ledger/p406-official-playtest-20261202.md
+      - docs/ledger/p1-24-p403-playtest-seven-gaps-assessment.md
+      - daemon/git/worktree-manager.ts
+      - daemon/pipeline/merger.ts
+      - src/lib/journey/scheme-draft.ts
+      - src/routes/index.tsx
+      - docs/specs/development-tasks.md
+  verification:
+    commands:
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    纯评估型任务卡，立卡 ≠ 开工。只评估不施工，零产品代码改动。
+    （1）对照 P-406 台账 §6 及实际日志，逐项定位相关代码路径并开展只读源码分析；
+    （2）形成严密的三分类归拢体系，严守安全底线；
+    （3）产出专项评估报告 docs/ledger/p1-26-p406-playtest-gaps-assessment.md。
+    明确排除：只评估不施工，零产品代码改动；发现的缺口如实记录挂账，修证另立卡；
+    不销账 P113-P1-不变量原因；待设计项维持挂账。
+  touches:
+    - { path: docs/ledger/p1-26-p406-playtest-gaps-assessment.md, change: create, why: "专项评估报告：P-406 试玩缺口代码定性与三分类归拢", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "登记本卡评估报告与开放项核销", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P126-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "纯评估型卡，立卡未开工；门禁仍为 npm run check:docs，不新增 vitest 文件" }
+    - { acceptance_id: P126-P2, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "纯评估型卡，立卡未开工；门禁仍为 npm run check:docs" }
+    - { acceptance_id: P126-P3, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "纯评估型卡，立卡未开工；评估报告待开工后落盘；门禁仍为 npm run check:docs" }
+governance:
+  delivered: { pr: 543, commit: 5eb8261fb37b4e6d735e83ae3f44c8e1496824b4 }
+  spec_refs:
+    - docs/specs/delivery-lifecycle.md
+    - docs/specs/supervisor.md
+  depends_on:
+    - { id: TASK-P1.24, kind: hard }
+  code_facts:
+    - { ref: "docs/ledger/p406-official-playtest-20261202.md:100-145", note: "P-406 官方真实试玩台账记录缺口复现与新缺口待拍板事实" }
+    - { ref: "daemon/git/worktree-manager.ts:360-367", note: "inspectMainWorktree 对未跟踪的 .tmp/ 判定非 clean，抛出 DirtyWorktreeConfirmationRequiredError" }
+    - { ref: "daemon/pipeline/merger.ts:240-270", note: "合并阶段检测到目标分支推进抛出 E_TARGET_BRANCH_ADVANCED" }
+  non_goals:
+    - 纯评估不施工，零产品代码改动
+    - 发现的缺口如实记录挂账，修证另立卡，不直接改动业务代码
+    - 不销账 P113-P1-不变量原因，待设计项维持挂账
+    - 本卡仅立卡未开工，非 P0 风险解除声明
+  fail:
+    - 评估卡内夹带任何产品代码修改
+    - 对未查实或存在争议的缺口妄下断言
+    - 遗漏台账中记录的任何复现缺口或新缺口
+    - 未获开工授权擅自修改代码
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
