@@ -195,4 +195,58 @@ describe("M3 / TASK-A.6 Daemon 崩溃恢复与工作区自愈", () => {
       await daemon.stop();
     }
   });
+  it("损坏合同（JSON 无效）：保留合同文件并保留对应 task-<stem> Worktree，不被孤儿清理误删", async () => {
+    const id = "c-corrupt-json";
+    // 写入无法解析的损坏 JSON
+    const dir = path.join(stagentDir, "contracts");
+    fs.mkdirSync(dir, { recursive: true });
+    const contractPath = path.join(dir, `${id}.json`);
+    fs.writeFileSync(contractPath, "this-is-not-valid-json{{{", "utf-8");
+
+    // 创建对应 Worktree
+    const info = await createTaskWorktree({ repoRoot: repo, contractId: id });
+    expect(fs.existsSync(info.worktreePath)).toBe(true);
+
+    const report = await recoverDaemonState({ repoRoot: repo });
+
+    // 1. 记录错误
+    expect(report.errors.some((e) => e.includes(`invalid contract json`))).toBe(
+      true,
+    );
+    // 2. 工作树未被列入孤儿，而是列入 retainedWorktrees
+    expect(report.orphanWorktrees).not.toContain(info.worktreePath);
+    expect(report.retainedWorktrees).toContain(info.worktreePath);
+    // 3. 磁盘物理目录保留
+    expect(fs.existsSync(info.worktreePath)).toBe(true);
+    // 4. 原始损坏合同文件保留
+    expect(fs.existsSync(contractPath)).toBe(true);
+  });
+
+  it("损坏合同（缺失 contract_id）：保留合同文件并保留对应 task-<stem> Worktree", async () => {
+    const id = "c-missing-id";
+    const dir = path.join(stagentDir, "contracts");
+    fs.mkdirSync(dir, { recursive: true });
+    const contractPath = path.join(dir, `${id}.json`);
+    fs.writeFileSync(
+      contractPath,
+      JSON.stringify({
+        lifecycle_state: "EXECUTING",
+        title: "Missing contract_id test",
+      }),
+      "utf-8",
+    );
+
+    const info = await createTaskWorktree({ repoRoot: repo, contractId: id });
+    expect(fs.existsSync(info.worktreePath)).toBe(true);
+
+    const report = await recoverDaemonState({ repoRoot: repo });
+
+    expect(report.errors.some((e) => e.includes(`missing contract_id`))).toBe(
+      true,
+    );
+    expect(report.orphanWorktrees).not.toContain(info.worktreePath);
+    expect(report.retainedWorktrees).toContain(info.worktreePath);
+    expect(fs.existsSync(info.worktreePath)).toBe(true);
+    expect(fs.existsSync(contractPath)).toBe(true);
+  });
 });

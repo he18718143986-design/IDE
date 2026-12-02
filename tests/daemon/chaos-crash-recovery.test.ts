@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import fs from "node:fs";
 import { safeRmSync } from "../helpers/tmp";
 import os from "node:os";
@@ -113,7 +113,7 @@ describe("Chaos 1 / 中途拔线党：崩溃恢复与锁清理", () => {
       [
         "-e",
         `const fs=require('fs');
-         fs.writeFileSync(${JSON.stringify(path.join(worktreeGitDir, "index.lock"))}, '');
+         fs.writeFileSync(${JSON.stringify(path.join(worktreeGitDir, "index.lock"))}, String(process.pid));
          setInterval(()=>{}, 1000);`,
       ],
       { stdio: "ignore" },
@@ -306,5 +306,83 @@ describe("Chaos 1 / 中途拔线党：崩溃恢复与锁清理", () => {
     const res2 = cleanupStaleGitLocks(repo, { minAgeMs: 0 });
     expect(res2.removed).toContain(liveLock);
     expect(fs.existsSync(liveLock)).toBe(false);
+  });
+  it("未知持有者锁文件（空文件 / 非数字 / 无法解析 PID）：即使年龄超阈值也保留，不被误删", async () => {
+    const emptyLock = path.join(repo, ".git", "index.lock");
+    fs.writeFileSync(emptyLock, "", "utf-8");
+
+    // 即使 minAgeMs 为 0，无法解析 PID 的锁必须跳过保留
+    const resEmpty = cleanupStaleGitLocks(repo, { minAgeMs: 0 });
+    expect(resEmpty.removed).not.toContain(emptyLock);
+    expect(resEmpty.skipped).toContain(emptyLock);
+    expect(fs.existsSync(emptyLock)).toBe(true);
+
+    // 非数字 PID 内容
+    fs.writeFileSync(emptyLock, "non-numeric-content-hash", "utf-8");
+    const resNonNum = cleanupStaleGitLocks(repo, { minAgeMs: 0 });
+    expect(resNonNum.removed).not.toContain(emptyLock);
+    expect(resNonNum.skipped).toContain(emptyLock);
+    expect(fs.existsSync(emptyLock)).toBe(true);
+
+    fs.unlinkSync(emptyLock);
+  });
+
+  it("时间戳异常锁文件（未来时间戳）：保守保留不误删", async () => {
+    const futureLock = path.join(repo, ".git", "index.lock");
+    const dead = spawn(process.execPath, ["-e", "process.exit(0)"], {
+      stdio: "ignore",
+    });
+    await waitExit(dead);
+    const deadPid = dead.pid ?? 999999;
+
+    fs.writeFileSync(futureLock, String(deadPid), "utf-8");
+    // 将 mtime 调至未来 1 小时
+    const futureTime = (Date.now() + 3600_000) / 1000;
+    fs.utimesSync(futureLock, futureTime, futureTime);
+
+    const res = cleanupStaleGitLocks(repo, { minAgeMs: 0 });
+    expect(res.removed).not.toContain(futureLock);
+    expect(res.skipped).toContain(futureLock);
+    expect(fs.existsSync(futureLock)).toBe(true);
+
+    fs.unlinkSync(futureLock);
+  });
+
+  it("锁年龄阈值精确判定：小于阈值保留、等于阈值保留、严格大于阈值才回收", async () => {
+    const testLock = path.join(repo, ".git", "index.lock");
+    const dead = spawn(process.execPath, ["-e", "process.exit(0)"], {
+      stdio: "ignore",
+    });
+    await waitExit(dead);
+    const deadPid = dead.pid ?? 999999;
+    fs.writeFileSync(testLock, String(deadPid), "utf-8");
+
+    const thresholdMs = 5000;
+    const stat = fs.statSync(testLock);
+    const fileMtime = stat.mtimeMs;
+
+    try {
+      // 1. 小于阈值：age = 3000ms < 5000ms -> 保留
+      vi.spyOn(Date, "now").mockReturnValue(fileMtime + 3000);
+      const resLess = cleanupStaleGitLocks(repo, { minAgeMs: thresholdMs });
+      expect(resLess.removed).not.toContain(testLock);
+      expect(resLess.skipped).toContain(testLock);
+      expect(fs.existsSync(testLock)).toBe(true);
+
+      // 2. 等于阈值：age = 5000ms === 5000ms -> 保留（未严格超过）
+      vi.spyOn(Date, "now").mockReturnValue(fileMtime + 5000);
+      const resEqual = cleanupStaleGitLocks(repo, { minAgeMs: thresholdMs });
+      expect(resEqual.removed).not.toContain(testLock);
+      expect(resEqual.skipped).toContain(testLock);
+      expect(fs.existsSync(testLock)).toBe(true);
+
+      // 3. 严格大于阈值：age = 5001ms > 5000ms -> 回收
+      vi.spyOn(Date, "now").mockReturnValue(fileMtime + 5001);
+      const resGreater = cleanupStaleGitLocks(repo, { minAgeMs: thresholdMs });
+      expect(resGreater.removed).toContain(testLock);
+      expect(fs.existsSync(testLock)).toBe(false);
+    } finally {
+      vi.restoreAllMocks();
+    }
   });
 });
