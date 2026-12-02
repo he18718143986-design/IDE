@@ -1,8 +1,8 @@
 # TASK-P1.21 评估报告：P-398 试玩六条新缺口
 
 > **报告元信息**
-> - **任务编号**：[`TASK-P1.21`](../specs/development-tasks-active.md#task-p1.21)（估算 M · 优先级 P1 · 纯评估型 · 立卡 P-399 / [#527](https://github.com/he18718143986-design/IDE/pull/527) squash `a69ea3df7453e642c086db113bf7614dc1449e3a`，父提交 `f24ee08aaab09873ffc09b1d803455b16662ae3d` / #526）
-> - **授权**：Tina t1533u 授权 squash 合入 #527 并点名开工评估。本 PR 只落盘本报告与 `docs/ledger/README.md` 登记行，**不**翻转卡面、不改索引 / changelog / 版本头 / 矩阵 / Sprint。完工回写另出 docs PR。发现的缺口如实记录，**修证另立卡，本评估不自行立卡**。
+> - **任务编号**：[`TASK-P1.21`](../specs/development-tasks-completed.md#task-p1.21)（估算 M · 优先级 P1 · 纯评估型 · 立卡 P-399 / [#527](https://github.com/he18718143986-design/IDE/pull/527) squash `a69ea3df7453e642c086db113bf7614dc1449e3a`，父提交 `f24ee08aaab09873ffc09b1d803455b16662ae3d` / #526；评估交付 [#528](https://github.com/he18718143986-design/IDE/pull/528) squash `5e2f4de21204da4af0417e6b4b81f88df5811c88`；完工回写 P-400，卡面 `COMPLETED`）
+> - **授权**：Tina t1533u 授权 squash 合入 #527 并点名开工评估。评估报告由 [#528](https://github.com/he18718143986-design/IDE/pull/528) 交付；评估当时只落盘本报告与 ledger 登记行，不翻转卡面、不改索引 / changelog / 版本头 / 矩阵 / Sprint。完工回写 P-400 将卡面标为 `COMPLETED` 并同步枢纽文件；§2 / §3 / §4 结论原文未改。发现的缺口如实记录，**修证另立卡，本回写不自行立卡**。
 > - **基线主线**：official main `a69ea3df7453e642c086db113bf7614dc1449e3a`（P-399 立卡合入后）
 > - **操作者**：由我执行
 > - **评估时间**：2026-12-02，时间均标注 Asia/Hong_Kong（UTC+8）。现场证据与日志时间戳若为 UTC，已换算为本时区。
