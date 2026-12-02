@@ -18970,3 +18970,220 @@ P-398 官方试玩（合同 `contract_1796132226938_0kxd5`）意图编译经历�
 - 本审批**不是代码合并批准**，也**不是 P0 风险解除声明**；
 - **施工型卡，立卡 ≠ 开工**，开工需 Tina 明确点名授权；
 - **不改 schema 校验的最终验收语义，不改编译循环对外契约，微重试限 1 次不得做成通用重试框架；若微重试涉及编译循环语义改动过大，按护栏剩余面停工挂账另卡**。
+
+
+### 3.4dn P-403 试玩七条新缺口评估（TASK-P1.24 · COMPLETED）
+
+<a id="task-p1.24"></a>
+
+#### 【Task P1.24】Official Playtest Seven-Gap Assessment: P-403 Playtest Gaps Triage `[COMPLETED]`
+
+> **完工回写说明（2026-12-02 · P-408）**：授权来源为 Tina 本轮指令「授权合并 #538」中的「TASK-P1.24 完工回写 docs PR」（本轮授权）。操作者由我执行。评估报告 PR [#538](https://github.com/he18718143986-design/IDE/pull/538)（head `317861cd07c59fab5f2501d053e3dd63f0539688`）squash **`60420eaa8d7f64b75a32905c6cc8b0ec6b73e14a`** 于 2026-12-02 13:21:40（香港时间，UTC+8）合入 main。纯 docs 完工回写，不改产品代码。基线 main `60420eaa8d7f64b75a32905c6cc8b0ec6b73e14a`（父提交 `fb339f2e4b4a54bd606e1beeb9665d3b392449cf` / [#537](https://github.com/he18718143986-design/IDE/pull/537) P-407）。现场核对最新流水 P-407、版本头第 390 条（可见编号 `221.`），顺延为 **P-408**（版本头第 391 条，可见编号 `222.`）；**试玩台账预占 P-406 未占用不抢占，P-285 未占用、不改号**。
+>
+> **归档注记（P124-P1～P124-P5）**：
+> - **P124-P1（.tmp/ 脏树开工阻断定性）**：直读 `daemon/git/worktree-manager.ts:273–302`（`inspectMainWorktree`）、`326–336`（`ensureStagentExcluded`）与 `daemon/pipeline/orchestrator.ts:805–825`（`admit()`）。未跟踪 `.tmp/` 环境符号链接触发 `E_WORKTREE_DIRTY` / `AUTO_APPROVAL_FAILED` 并停留 `PENDING_APPROVAL`，定性为「**设计如此（核心安全底线）**」（A.1 PASS-3 规范明确要求脏树必须显式确认）；建议在绿场模版 `.gitignore` 预置 `.tmp/` 或在弹窗文案引导说明，不放开全局静默排除。
+> - **P124-P2（E_TARGET_BRANCH_ADVANCED 拦截与官方重演）**：直读 `daemon/pipeline/merger.ts:620–648` 与 `contract-routes.ts`，核验重演证据 `evi_1796182932943_2yj1c`。在目标分支前进后触发 409 拦截，走官方 `REPLAY_ON_CURRENT_BASELINE` 重新跑测产生新证据（9 项全过、`base_commit_sha` 更新为目标 HEAD `bc078a97`、`diff_stat` 与 `patch_fingerprint` 实值一致），顺利生成提交 `b967880a` 到达 `MERGED`，定性为「**设计如此（D-4 基线保护生效并闭环）**」。
+> - **P124-P3（方案 summary 为空但门禁放行）**：直读 `src/lib/journey/scheme-draft.ts:551–556`（`isReviewableScheme`），条件为 `draft.summary.trim().length >= 8 || draft.modules.length >= 1`，存在结构化模块时放行空 summary，导致审查面板内容空洞，定性为「**建议修证（可转立卡候选）**」；建议立卡强化编译器 prompt 必填并在门禁或展示层增加自动回填保护。
+> - **P124-P4（其余四项盘点）**：缺口 4（意图编译六连败）已由 TASK-P1.23 修证闭环无需立卡；缺口 5（冻结回链未覆盖数 1）定性为「设计如此」（审计留痕指标）；缺口 6（带钥匙打开首屏为最近项目）定性为「设计如此 / 待设计项挂账」（多项目工作台默认行为，deep link 直达维持挂账）；缺口 7（纯 HTML 任务未生成测试配置）定性为「场景未触发 / 如实挂账」（任务特性使然，P1.20(a) 豁免逻辑由自动化单测覆盖）。
+> - **P124-P5（专项报告落盘与三分类归拢）**：专项评估报告已完整落盘 [`docs/ledger/p1-24-p403-playtest-seven-gaps-assessment.md`](../ledger/p1-24-p403-playtest-seven-gaps-assessment.md)，三分类归拢为：建议修证 1 条（summary 空门禁放行）、设计如此 4 条、已闭环/挂账 2 条。
+> - **诚实口径**：**P-403 七条新缺口评估已交付（建议修证 1 条：summary 空门禁放行；设计如此 4 条；已闭环/挂账 2 条）；修证项挂账待立卡，五项事实边界保留，P0 风险未宣称解除**。
+
+> **前置直读核验（立卡前已对当前 official main `42f0a2c` 直读，卡面 DoD 与 `writable_paths` 按实际代码结构写；查证描述与代码出入如实标注并在卡面修正）**：
+> 1. **L121 `.tmp/` 脏树致开工未自动批准（`AUTO_APPROVAL_FAILED` / `E_WORKTREE_DIRTY`）**：
+>    - `daemon/git/worktree-manager.ts:360–367`：`createTaskWorktree` 调用 `ensureStagentExcluded(resolvedRoot)` 仅将 `.stagent/` 写入 `.git/info/exclude`，随后调用 `inspectMainWorktree` 执行 `git status --porcelain`。若仓库根存在未跟踪的 `.tmp/` 环境符号链接或临时目录，且用户未在项目 `.gitignore` 中显式忽略，`inspectMainWorktree` 判定 `clean: false`，抛出 `DirtyWorktreeConfirmationRequiredError`；
+>    - `daemon/pipeline/orchestrator.ts:805–825`：在 `admit()` 尝试自动 `approve()` 时，捕获到任何错误均流转为 `decision: "AUTO_APPROVAL_FAILED"`，合同停留 `PENDING_APPROVAL`，因此自动批准未走完；
+>    - 随后官方路径需要用户前端弹窗确认（`acknowledgeDirty: true`，J.24 已交付机制），调用 `approveContract({ acknowledgeDirty: true })` 后才能进入 `EXECUTING`。评估须直读判定逻辑，定性该行为是否属于环境符号链接未全局排除的设计漏项（如是否应由 `ensureStagentExcluded` 类似机制将常用环境临时目录纳入本地 exclude，还是应坚持白名单严格提醒）。
+> 2. **L122 `E_TARGET_BRANCH_ADVANCED` 与官方 `REPLAY_ON_CURRENT_BASELINE` 重放路径**：
+>    - `daemon/pipeline/merger.ts:620–648`：合入检查时比较 `base_commit_sha` 与目标分支 HEAD，当操作者在项目 main 提交 `.gitignore` 后，目标分支推进，merger 抛出 `E_TARGET_BRANCH_ADVANCED` 拦截；
+>    - 官方提供 `POST /api/contracts/:id/merge-decision`（`decision: "REPLAY_ON_CURRENT_BASELINE"`），在当前最新基线上重跑验证命令并重新生成受控 Evidence；
+>    - 本轮试玩重演顺利生成新证据 `evi_1796182932943_2yj1c` 并成功合入 `MERGED`。评估须核实该重放路径的证据链完整性、签发 Nonce/签名及状态一致性，定性是否设计如此。
+> 3. **L124 意图编译成功后方案 `summary` 为空**：
+>    - `src/lib/journey/scheme-draft.ts:551–556`：`isReviewableScheme(draft)` 门禁要求 `draft.title.trim().length >= 2 && (draft.summary.trim().length >= 8 || draft.modules.length >= 1)`。本轮因 `modules.length === 1`（存在 1 个模块），故即使 `summary` 为空字符串，仍然满足门禁条件；
+>    - `evaluateSchemeConfirmation` 最终求值为 `OK`，从而成功允许冻结。评估须核查意图编译器输出为空的原因（模型输出省略还是 Schema 预处理/组装遗漏），并评估是否需要加固门禁或补齐兜底摘要。
+> 4. **其余四条缺口（按台账 L120–L126 原文直读）**：
+>    - L120：意图编译器六连败（第七次成功，均标独立 `schema` 类）——`TASK-P1.23` 已在 #535 施工交付并在 #536 完工回写关闭，本评估直接引用 P1.23 交付事实，核对与 P1.23 修证范围的对应关系；
+>    - L123：冻结回链未覆盖 1（覆盖 6）——快照 store 中 `item.source === "ai_inferred"` 即使有 evidence 也强制 `covered: false`，核实本轮 7 条封存原话中是否恰有 1 条 `ai_inferred`，与 P1.21 同类定性为设计如此；
+>    - L125：带钥匙 `launchUrl` 打开首屏为最近项目列表——`WorkspaceLayout` 初始状态无激活标签时的默认展示行为，核实是否设计如此或建议优化；
+>    - L126：工人未写出 `tsconfig.json` / `vitest.config.ts`——绿场纯 HTML 任务未触发 P1.20(a) 豁免路径，如实记录未练到，定性为用例特性。
+
+
+```yaml task-card
+id: TASK-P1.24
+status: COMPLETED
+contract:
+  intent:
+    title: "Official Playtest Seven-Gap Assessment: P-403 Playtest Gaps Triage"
+    description: >-
+      依据 P-403 官方真实试玩台账（docs/ledger/p403-official-playtest-20261202.md L120–L126）
+      记录的七条新缺口进行源码直读与定性评估：
+      （1）直读 inspectMainWorktree 与 ensureStagentExcluded，评估未跟踪 .tmp/ 符号链接致
+      AUTO_APPROVAL_FAILED / E_WORKTREE_DIRTY 的机理与处置选型（真缺陷 vs 设计如此）；
+      （2）核实 E_TARGET_BRANCH_ADVANCED 拦截后走官方 REPLAY_ON_CURRENT_BASELINE
+      重演路径的证据链完整性与状态一致性；
+      （3）核实 isReviewableScheme 门禁与意图编译器，定位 summary 为空却放行冻结的机理与影响；
+      （4）核实其余四条缺口（P1.23 已闭环对应、ai_inferred 回链未覆盖、带钥匙首屏最近项目、
+      绿场未写测试配置致 P1.20(a) 未练到）；
+      （5）完成三分类归拢（建议修证 / 设计如此 / 待查证或待设计）；
+      （6）专项评估报告落盘 docs/ledger/p1-24-p403-playtest-seven-gaps-assessment.md。
+      纯评估型卡，立卡 ≠ 开工。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P124-P1
+      check: auto
+      text: >-
+        .tmp/ 脏树开工阻断定性评估：直读 daemon/git/worktree-manager.ts 中 inspectMainWorktree、
+        ensureStagentExcluded 与 orchestrator.ts admit() 自动批准逻辑，核实未跟踪符号链接
+        或临时目录触发 E_WORKTREE_DIRTY 的确切路径；给出选型对比（如环境 exclude 扩展 vs 保持白名单显式确认），
+        明确结论分类（建议修证 vs 设计如此）。
+    - id: P124-P2
+      check: auto
+      text: >-
+        基线推进重放路径验证：直读 merger.ts 中 E_TARGET_BRANCH_ADVANCED 触发条件与
+        POST /api/contracts/:id/merge-decision (REPLAY_ON_CURRENT_BASELINE) 完整处理链，
+        对照本轮实际证据 evi_1796182932943_2yj1c 核验重演前后 base_commit_sha、diff_stat、
+        patch_fingerprint 及签名状态一致性，确认重演闭环是否设计如此。
+    - id: P124-P3
+      check: auto
+      text: >-
+        方案 summary 为空定性：直读 scheme-draft.ts 中 isReviewableScheme 与
+        evaluateSchemeConfirmation 门禁规则，以及意图编译器组装链路，定性模型输出空 summary
+        或组装未回填时通过方案门禁的现状与影响，评估是否需加固门禁或增加默认兜底。
+    - id: P124-P4
+      check: auto
+      text: >-
+        其余四项缺口与关联项盘点：对照台账 L120（P1.23 施工已闭环核对）、L123（ai_inferred 回链设计如此核实）、
+        L125（带钥匙首屏最近项目布局逻辑）、L126（纯 HTML 任务未写测试配置致 P1.20(a) 豁免未练到）逐条完成代码定性，
+        不遗漏任何一项。
+    - id: P124-P5
+      check: auto
+      text: >-
+        三分类归拢与专项报告落盘：产出 docs/ledger/p1-24-p403-playtest-seven-gaps-assessment.md，
+        清晰归拢为「建议修证」、「设计如此」、「待查证/待设计」三类；同步 docs/ledger/README.md 登记行；
+        不改动任何产品代码；五项事实边界保留，P0 风险未宣称解除。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - docs/ledger/p1-24-p403-playtest-seven-gaps-assessment.md
+      - docs/ledger/README.md
+    readonly_paths:
+      - docs/ledger/p403-official-playtest-20261202.md
+      - daemon/git/worktree-manager.ts
+      - daemon/pipeline/orchestrator.ts
+      - daemon/pipeline/merger.ts
+      - src/lib/journey/scheme-draft.ts
+      - docs/specs/development-tasks.md
+  verification:
+    commands:
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    纯评估型任务卡，立卡 ≠ 开工。只评估不施工：
+    （1）只读审查 .tmp/ 脏树开工阻断机制，分析环境 exclude 规则与自动批准边界；
+    （2）只读核验 REPLAY_ON_CURRENT_BASELINE 重演闭环与证据重构逻辑；
+    （3）只读审查 isReviewableScheme 门禁对空 summary 方案的放行逻辑；
+    （4）逐条定性其余四项，三分类归拢；
+    （5）报告落盘并更新 ledger README。明确排除：不改批准判定、不改重放路径、不改 UI；
+    缺口如实记录挂账，修证另立卡；冻结前 E_PATCH_POST_INVARIANT 查证不并入本卡。
+  touches:
+    - { path: docs/ledger/p1-24-p403-playtest-seven-gaps-assessment.md, change: create, why: "专项评估报告：P-403 试玩七条新缺口逐条定性与三分类归拢", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "登记本卡评估报告与开放项跟踪", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P124-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "纯评估型卡，立卡未开工；门禁仍为 npm run check:docs，不新增 vitest 文件" }
+    - { acceptance_id: P124-P2, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "纯评估型卡，立卡未开工；门禁仍为 npm run check:docs" }
+    - { acceptance_id: P124-P3, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "纯评估型卡，立卡未开工；门禁仍为 npm run check:docs" }
+    - { acceptance_id: P124-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "纯评估型卡，立卡未开工；门禁仍为 npm run check:docs" }
+    - { acceptance_id: P124-P5, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "纯评估型卡，立卡未开工；专项报告待开工后落盘；门禁仍为 npm run check:docs" }
+governance:
+  spec_refs:
+    - docs/specs/delivery-lifecycle.md
+    - docs/specs/supervisor.md
+  delivered: { pr: 538, commit: 60420eaa8d7f64b75a32905c6cc8b0ec6b73e14a }
+  depends_on:
+    - { id: TASK-P1.23, kind: hard }
+  code_facts:
+    - { ref: "daemon/git/worktree-manager.ts:360-367", note: "inspectMainWorktree 对未跟踪的 .tmp/ 判定非 clean，抛出 DirtyWorktreeConfirmationRequiredError" }
+    - { ref: "daemon/pipeline/orchestrator.ts:805-825", note: "admit() 在自动批准抛错时捕获并返回 AUTO_APPROVAL_FAILED，合同停留 PENDING_APPROVAL" }
+    - { ref: "daemon/pipeline/merger.ts:620-648", note: "merger 比较 base_commit_sha 与目标 HEAD，不一致时抛 E_TARGET_BRANCH_ADVANCED 并支持 REPLAY_ON_CURRENT_BASELINE" }
+    - { ref: "src/lib/journey/scheme-draft.ts:551-556", note: "isReviewableScheme 要求 title>=2 且 (summary>=8 或 modules>=1)，modules>=1 时放行空 summary" }
+  non_goals:
+    - 只评估不施工——不改批准判定、不改重放路径、不改 UI
+    - 发现的缺口如实记录挂账，修证另立卡
+    - 冻结前 E_PATCH_POST_INVARIANT 原因查证不并入本卡（另项）
+    - 不销账已挂账 P113-P1-不变量原因
+    - 待设计项维持挂账
+    - 不宣称产品验收通过，不宣称端到端闭环，不宣称 P0 风险解除
+    - 立卡 ≠ 开工
+  fail:
+    - 改动产品代码或门禁逻辑
+    - 在立卡阶段提前宣称缺口已修证或 P0 风险解除
+    - 遗漏台账七条中的任意一条
+    - 将不相关的挂账项并入本卡或自行销账
+    - 改动或清理现场试玩目录与 Daemon 进程
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+#### 【Task P1.24】Official Playtest Seven-Gap Assessment: P-403 Playtest Gaps Triage
+
+##### R-1 背景与动机
+
+在 2026-12-02 官方真实试玩（P-403，合同 `contract_1796182371846_fbtfb`）中，验证了 P1.22 证据修证的有效性，合同顺利到达 `MERGED`，形成第三次独立证据。同时，官方台账（[`p403-official-playtest-20261202.md`](../ledger/p403-official-playtest-20261202.md) §6 L120–L126）如实记录了现场观察到的七条新缺口：
+1. 意图编译器连续六次 schema 不匹配；
+2. 未跟踪 `.tmp/` 环境符号链接致自动批准未走完（`AUTO_APPROVAL_FAILED` / `E_WORKTREE_DIRTY`）；
+3. 主树提交 gitignore 后合入遇 `E_TARGET_BRANCH_ADVANCED`，经官方 `REPLAY_ON_CURRENT_BASELINE` 重演合入；
+4. 冻结回链 `item_quote_backlink_uncovered_count=1`（覆盖 6）；
+5. 编译成功后方案 `summary` 为空；
+6. 官方带钥匙 `launchUrl` 打开后中栏首屏为最近项目列表；
+7. 工人未写出 `tsconfig.json` / `vitest.config.ts`，P1.20(a) 豁免路径未练到。
+
+为保持工程节奏的严谨性与证据驱动原则，Tina 点名立本卡对上述七条缺口进行纯代码审计与定性评估。**立卡 ≠ 开工**。
+
+##### R-2 目标与明确排除（Non-Goals）
+
+- **目标**：
+  - （a）直读 `inspectMainWorktree` 与 `ensureStagentExcluded`，评估 `.tmp/` 脏树开工阻断机理与选型对比；
+  - （b）核实 `E_TARGET_BRANCH_ADVANCED` 与 `REPLAY_ON_CURRENT_BASELINE` 重演路径的证据链完整性与一致性；
+  - （c）核实 `isReviewableScheme` 门禁与空 `summary` 放行机理；
+  - （d）逐条盘点其余四项缺口与关联项；
+  - （e）三分类归拢并落盘专项报告 `docs/ledger/p1-24-p403-playtest-seven-gaps-assessment.md`。
+- **明确排除（逐字写入）**：
+  - 只评估不施工——不改批准判定、不改重放路径、不改 UI；
+  - 发现的缺口如实记录挂账，修证另立卡；
+  - 冻结前 `E_PATCH_POST_INVARIANT` 原因查证不并入本卡；
+  - 不销账 `P113-P1-不变量原因`，待设计项维持挂账；
+  - 严禁因本立卡宣称产品验收通过、端到端闭环或 P0 风险解除。
+
+##### R-3 架构映射与审计对象
+
+- **工作区脏检查与开工准入**：`daemon/git/worktree-manager.ts`（`inspectMainWorktree`, `ensureStagentExcluded`, `createTaskWorktree`）、`daemon/pipeline/orchestrator.ts`（`admit()`, `approve()`）；
+- **基线推进与重放决策**：`daemon/pipeline/merger.ts`（`E_TARGET_BRANCH_ADVANCED`, `REPLAY_ON_CURRENT_BASELINE`）、`daemon/http/contract-routes.ts`；
+- **方案完整性门禁**：`src/lib/journey/scheme-draft.ts`（`isReviewableScheme`, `evaluateSchemeConfirmation`）；
+- **意图编译器与回链状态**：`daemon/supervisor/intent-compiler/`、`daemon/pipeline/scheme-snapshot-store.ts`；
+- **只读、不得改动**：全量产品代码与现有测试夹具。
+
+##### R-4 预期交付物清单
+
+1. 专项评估报告 `docs/ledger/p1-24-p403-playtest-seven-gaps-assessment.md`（三分类完整归拢）；
+2. `docs/ledger/README.md` 登记行同步。
+
+##### R-5 依赖与排程
+
+- **硬依赖**：`TASK-P1.23`（COMPLETED）；
+- **排程**：估算 M，优先级 P1，纯评估型卡。立卡后状态为 `NEW_TASK`，待 Tina 明确点名授权开工。
+
+##### R-6 风险与诚实口径
+
+- **非 P0 风险解除声明**：本卡仅为试玩缺口的纯定性评估，不改任何产品代码，不宣称安全风险解除，不宣称产品验收通过或端到端闭环；
+- **五项事实边界保留**；合同 `MERGED`、端到端闭环走通一次口径不变（本轮为第三次独立证据）；
+- **立卡 ≠ 开工**。
+
+##### R-7 审批边界声明
+
+- 本审批**不是代码合并批准**，也**不是 P0 风险解除声明**；
+- **纯评估型卡，立卡 ≠ 开工**，开工需 Tina 明确点名授权；
+- **只评估不施工，不改动任何产品代码；缺口修证另行立卡**。
