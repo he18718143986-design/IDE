@@ -5,8 +5,10 @@ import type { CostMonitor } from "../guard/cost-monitor";
 import {
   buildWorkerTaskInstruction,
   resolveExposedTools,
+  summarizeWorkerTaskInstruction,
   type WorkerTaskInstruction,
 } from "./session-task-injector";
+import { appendDaemonLog } from "../core/debug-log";
 import { mountWorkerTools, type WorkerToolset } from "./worker-toolset";
 import {
   MANAGED_AI_CAPABILITY,
@@ -220,7 +222,7 @@ export class AiWorker {
    */
   prepare(): WorkerTaskInstruction {
     const gate = this.gateway.getGraveyardGate?.() ?? null;
-    return buildWorkerTaskInstruction({
+    const instruction = buildWorkerTaskInstruction({
       contract: this.gateway.getContract(),
       worktreeRoot: this.gateway.getWorktreeRoot(),
       ...(this.repoRoot === undefined ? {} : { repoRoot: this.repoRoot }),
@@ -236,6 +238,28 @@ export class AiWorker {
         ? { graveyard: gate.graveyard }
         : {}),
     });
+    this.logWorkerInstructionTrace(instruction);
+    return instruction;
+  }
+
+  /** TASK-P1.22：派工指令痕迹落日常 daemon.jsonl，不写完整 prompt。 */
+  private logWorkerInstructionTrace(task: WorkerTaskInstruction): void {
+    if (!this.repoRoot) return;
+    try {
+      const summary = summarizeWorkerTaskInstruction(task);
+      appendDaemonLog(this.repoRoot, {
+        kind: "worker_instruction",
+        contractId: task.contract_id,
+        detail: {
+          system_prompt_sha256: summary.system_prompt_sha256,
+          system_prompt_length: summary.system_prompt_length,
+          section_titles: summary.section_titles,
+          contract_revision: task.contract_revision,
+        },
+      });
+    } catch {
+      /* 可观测性失败不得改变装配 */
+    }
   }
 
   async run(signal?: AbortSignal): Promise<WorkerRunResult> {

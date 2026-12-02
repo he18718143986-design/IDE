@@ -11,10 +11,11 @@ import {
   getRuntimeKey,
   getRuntimeModel,
 } from "../../worker/key-store";
-import type {
-  IntentCompilerModelClient,
-  IntentCompilerModelRequest,
-  IntentCompilerModelResult,
+import {
+  classifyThrownCompilerModelError,
+  type IntentCompilerModelClient,
+  type IntentCompilerModelRequest,
+  type IntentCompilerModelResult,
 } from "./compile-loop";
 
 export function createOpenAiCompilerClient(): IntentCompilerModelClient {
@@ -64,7 +65,11 @@ export function createOpenAiCompilerClient(): IntentCompilerModelClient {
         if (isAbortError(err, req.signal)) {
           return { ok: false, reason: "canceled", detail };
         }
-        return { ok: false, reason: "network", detail };
+        return {
+          ok: false,
+          reason: classifyThrownCompilerModelError(detail),
+          detail,
+        };
       }
     },
   };

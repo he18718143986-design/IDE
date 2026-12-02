@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import type { SoftwareContract } from "../../src/lib/contract.schema";
 import type { DesignNote } from "../../src/lib/design/design-note";
 import type { GraveyardEntry } from "../../src/lib/journey/scheme-patch-types";
@@ -578,5 +579,26 @@ export function buildWorkerTaskInstruction(
     known_limitations: [...knownLimitations],
     system_prompt: systemPrompt,
     sections,
+  };
+}
+
+export type WorkerInstructionTrace = {
+  system_prompt_sha256: string;
+  system_prompt_length: number;
+  section_titles: string[];
+};
+
+/**
+ * TASK-P1.22：派工指令可查摘要。只含哈希、长度与章节标题，不含 system_prompt 原文。
+ */
+export function summarizeWorkerTaskInstruction(
+  task: WorkerTaskInstruction,
+): WorkerInstructionTrace {
+  return {
+    system_prompt_sha256: createHash("sha256")
+      .update(task.system_prompt)
+      .digest("hex"),
+    system_prompt_length: task.system_prompt.length,
+    section_titles: task.sections.map((section) => section.title),
   };
 }

@@ -89,10 +89,41 @@ export interface IntentCompilerModelSuccess {
   model_id: string;
 }
 
+export type IntentCompilerModelFailureReason =
+  | "timeout"
+  | "invalid"
+  | "network"
+  | "canceled"
+  | "schema";
+
 export interface IntentCompilerModelFailure {
   ok: false;
-  reason: "timeout" | "invalid" | "network" | "canceled";
+  reason: IntentCompilerModelFailureReason;
   detail?: string;
+}
+
+/**
+ * 把 generateObject / 模型客户端抛出的错误分成 schema/parse 与 network。
+ * 不占用 invalid（已用于 no_key / no_client / 保险库密钥）。
+ */
+export function classifyThrownCompilerModelError(
+  detail: string,
+): "schema" | "network" {
+  const text = detail.toLowerCase();
+  if (
+    text.includes("did not match schema") ||
+    text.includes("no object generated") ||
+    text.includes("ai_noobjectgeneratederror") ||
+    text.includes("typevalidationerror") ||
+    text.includes("ai_typevalidationerror") ||
+    text.includes("failed to parse") ||
+    text.includes("json parse") ||
+    text.includes("unexpected end of json") ||
+    text.includes("unexpected token")
+  ) {
+    return "schema";
+  }
+  return "network";
 }
 
 export type IntentCompilerModelResult =
@@ -600,7 +631,11 @@ export class IntentCompileLoop {
         this.deps.onBanner?.(BUDGET_EXCEEDED_BANNER_TEXT);
         return;
       }
-      modelResult = { ok: false, reason: "network", detail: msg };
+      modelResult = {
+        ok: false,
+        reason: classifyThrownCompilerModelError(msg),
+        detail: msg,
+      };
     }
 
     const elapsed = (this.deps.now ?? Date.now)() - started;
@@ -711,7 +746,11 @@ export class IntentCompileLoop {
       const msg = err instanceof Error ? err.message : String(err);
       if (/abort/i.test(msg))
         return { ok: false, reason: "timeout", detail: msg };
-      return { ok: false, reason: "network", detail: msg };
+      return {
+        ok: false,
+        reason: classifyThrownCompilerModelError(msg),
+        detail: msg,
+      };
     } finally {
       clearTimeoutFn(timer as NodeJS.Timeout);
     }
