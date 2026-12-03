@@ -357,7 +357,9 @@ describe("W.3 / AiWorker 在熔断后终止会话", () => {
     expect(error.failedRollbacks).toBeDefined();
     expect(error.failedRollbacks).toHaveLength(1);
     expect(error.failedRollbacks?.[0]?.path).toBe("src/b.ts");
-    expect(error.failedRollbacks?.[0]?.error).toContain("Execution budget exhausted");
+    expect(error.failedRollbacks?.[0]?.error).toContain(
+      "Execution budget exhausted",
+    );
     expect(error.message).toContain("rollback incomplete for 1 file(s)");
   });
 
@@ -391,7 +393,9 @@ describe("W.3 / AiWorker 在熔断后终止会话", () => {
     expect(error.failedRollbacks).toBeDefined();
     expect(error.failedRollbacks).toHaveLength(1);
     expect(error.failedRollbacks?.[0]?.path).toBe("src/existing.ts");
-    expect(error.failedRollbacks?.[0]?.error).toContain("Execution budget exhausted");
+    expect(error.failedRollbacks?.[0]?.error).toContain(
+      "Execution budget exhausted",
+    );
     // 磁盘残留状态与 failedRollbacks 吻合：文件仍为被修改后的内容
     expect(fs.readFileSync(existingFile, "utf-8")).toBe("modified-content");
     expect(fs.existsSync(path.join(worktree, "src", "next.ts"))).toBe(false);
