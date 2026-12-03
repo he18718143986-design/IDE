@@ -1,3 +1,16 @@
+## P-421 · 2026-12-03 · docs: TASK-P1.30 完工回写（SDK 剩余面归拢评估）
+
+- **背景与授权**：依 Tina 本轮指令授权合并 #559 并执行完工回写。操作者由我执行。评估报告 PR [#559](https://github.com/he18718143986-design/IDE/pull/559)（head `173d22928858dc29b5aa679338c2b852bbd6fa5f`）squash **`48e3509e8edd7b84ed8c3c548d694ff862c87b02`** 于 2026-12-03（香港时间，UTC+8）合入 main（父提交 `2ed3ef4d4355ba13f1c682405c50d08936a32097` / [#557](https://github.com/he18718143986-design/IDE/pull/557) P-420）。现场核对最新流水 P-420、版本头第 404 条（可见编号 `235.`）；P-419 试玩台账仍未合入 main、继续由另会话预占（第 403 条 / 可见编号 `234.`），本条顺延为 **P-421**（版本头第 405 条，可见编号 `236.`）；**P-285 未占用、不改号**。
+- **合入检查**：14/14 检查全绿（三平台 Lint/Typecheck/Unit 含 Windows Unit 与 macOS Typecheck，Detect/Docs/Knowledge/Perf 均 SUCCESS；Cursor Bugbot neutral 不挡；无失败、无取消）；PR `mergeable=true`、`mergeable_state=clean`；纯 docs 2 文件 +137/−1（新建 `p1-30-sdk-remaining-surface-assessment.md` 135 行 + ledger 登记），严格限于 2 条 writable_paths，8 条 readonly 与 forbidden 全部零 diff，零产品代码。
+- **验收落地（P130-P1～P130-P3）**：
+  - **P130-P1（逐面盘点现状与消费点）**：报告 §1 覆盖形式化表三面、Daemon 呈现层两模块、控制台 `archive_ok`、控制流 lifecycle 相等判断四面的现状与消费点，区分真实误报风险与机械扩面；方法限定静态阅读与 `grep`，未运行 Daemon；
+  - **P130-P2（逐面定性三分类）**：报告 §2——四面三分类：**建议修证 1 条**（控制台 `archive_ok` 权威透传，含 Daemon `PRESENTATION_MESSAGES.MERGED` 无条件「已交付归档」文案；归档失败至 Outbox 补偿成功窗口内控制台与 Studio 头部可能误报已交付，与 merger `delivery_complete=false` 矛盾；代码级推断、未跑 Daemon 复现；估算 M，待 Tina 另行点名立卡）；**设计如此 2 条**（Daemon 呈现层迁移、控制流 lifecycle 相等判断）；**继续挂账 1 条**（形式化表接入 SDK，触发条件见报告 §2.3）；
+  - **P130-P3（专项评估报告与 ledger 登记）**：报告 [`docs/ledger/p1-30-sdk-remaining-surface-assessment.md`](../ledger/p1-30-sdk-remaining-surface-assessment.md) 随 #559 落盘；`docs/ledger/README.md` 报告索引登记，开放项 P1.30 核销，`archive_ok` 误报风险转修证建议挂账。
+- **诚实口径**：**SDK 剩余面归拢评估已交付（建议修证 1 条：`archive_ok` 权威透传待立卡估算 M；设计如此 2 条；继续挂账 1 条附触发条件）；`DESIGN-P16-01` 维持部分核销，五项事实边界保留，P0 风险未宣称解除**。
+- **同步**：版本头第 405 条（可见编号 `236.`）、§1.1 矩阵标记 COMPLETED、索引更新为 COMPLETED 并指向 completed §3.4ds、active 留迁出注记、ledger 开放项更新、Sprint 主线状态顺延为 P-421、本 changelog P-421。第 404 条（P-420）及更早条目原文逐字未改。合同 `MERGED`、端到端闭环走通一次口径不变（第五次独立证据）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 关闭；J.16 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；本线无其他 active 施工卡（新一轮试玩另会话并行，预占 P-419）。现场 Daemon 3002/3003/3005/3006/3007/3008/3009 与试玩目录原样保留；B 线目录保留、3004 已停；`/Users/tina/IDE` 未拉取未重置；`.stagent/` 与密钥未拷离现场。纯 docs 完工回写，零产品代码改动。
+
+---
+
 ## P-420 · 2026-12-03 · docs: 立卡 TASK-P1.30（SDK 剩余面归拢评估）
 
 - **背景与授权**：依 Tina 本轮指令点名立卡 TASK-P1.30。操作者由我执行。纯 docs 变更，不改产品代码，**纯评估型卡，立卡 ≠ 开工**。基线 official main `cd73f2ed7e9f908802f2c2b5693503e0ec29aeb3`（P-418 / [#556](https://github.com/he18718143986-design/IDE/pull/556) squash）。现场核对最新流水 P-418，新一轮官方真实试玩台账另会话并行预占 P-419（版本头第 403 条 / 可见编号 `234.`），本卡顺延为 **P-420**（版本头第 404 条，可见编号 `235.`）；**P-285 未占用、不改号**。
