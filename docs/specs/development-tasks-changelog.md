@@ -1,3 +1,16 @@
+## P-418 · 2026-12-03 · docs: TASK-P1.29 完工回写（预算熔断回滚清单透传）
+
+- **背景与授权**：依 Tina 本轮指令按先例授权合并 #555 并执行完工回写。操作者由我执行。施工 PR [#555](https://github.com/he18718143986-design/IDE/pull/555)（head `149c7a389d9f4226986fe0a80dc2133799f0ecab`）squash **`95d52653dc6531f19bd570fec70d37c1eadfeab8`** 于 2026-12-03（香港时间，UTC+8）合入 main（父提交 `4d21b698a6ef35a481b6e838ea92d95b80bb7810` / [#554](https://github.com/he18718143986-design/IDE/pull/554) P-417）。现场核对最新流水 P-417、版本头第 401 条（可见编号 `232.`），顺延为 **P-418**（版本头第 402 条，可见编号 `233.`）；**P-285 未占用、不改号**。
+- **合入检查**：必需面 13/14 全绿（三平台 Lint/Typecheck，Ubuntu/macOS Unit，Detect/Docs/Knowledge/Perf 均 SUCCESS，无 CANCELLED）；Windows Unit 为非必需存量失败：Failed Tests 26（15 个测试文件），失败用例集合与 main `4d21b698` 同名 Windows 作业逐条比对 100% 一致、0 项新增、0 项修复；本卡新增/修改测试在 Windows 上 100% 通过；按 #266–#554 先例记录；Cursor Bugbot neutral 不挡；PR `mergeable=true`、`mergeable_state=unstable`。施工 5 文件严格限于 5 条 writable_paths，3 条 readonly（`gateway.ts` / `worker-toolset.ts` / `orchestrator.ts`）零 diff。
+- **验收落地（P129-P1～P129-P3）**：
+  - **P129-P1（预算熔断回滚清单透传）**：`daemon/worker/ai-worker.ts:149-166` `WorkerBudgetExceededError` 扩展可选 `failedRollbacks?: Array<{ path: string; error: string }>` 字段；`:500-511` 回滚失败且原写入错误为 `WorkerBudgetExceededError` 时，保留原始阶段契约（`context.stage = "TOOL_WRITE"`）与主异常类型（`E_BUDGET_EXCEEDED`），透传 `failedRollbacks` 数组并把未回滚文件路径与具体原因追加至异常 `message`。非预算场景 `WorkerRollbackError` 既有行为与属性逐字未改。
+  - **P129-P2（交叉负向断言与测试覆盖）**：`tests/daemon/ai-worker.test.ts:332-360` 新增 `max_tool_calls=1` 下第二文件写入熔断且回滚被拒测试，验证异常携带 `failedRollbacks` 且首个文件在磁盘残留事实；`tests/unit/worker-budget-and-env.test.ts:366-400` 新增已有文件修改触发熔断且回滚被拒用例，验证修改后内容磁盘残留且清单准确。
+  - **P129-P3（专项报告与台账核销）**：专项报告 [`docs/ledger/p1-29-budget-rollback-inventory.md`](../ledger/p1-29-budget-rollback-inventory.md) 随施工 PR 落盘；`docs/ledger/README.md` 交付清单第 85 行登记，开放项 L128（P1.29）与 L126（预算熔断回滚观察）核销。
+- **诚实口径**：**预算熔断回滚清单吞没修证已交付（`WorkerBudgetExceededError` 携带 `failedRollbacks` 审计清单、交叉场景断言全绿）；预算计数与熔断阈值语义未改、非预算场景 `WorkerRollbackError` 行为未改、阶段契约保留，五项事实边界保留，P0 风险未宣称解除**。
+- **同步**：版本头第 402 条（可见编号 `233.`）、§1.1 矩阵标记 COMPLETED、索引更新为 COMPLETED 并指向 completed §3.4dr、active 留迁出注记、ledger 开放项核销（P1.29 核销、L126 观察核销）、Sprint 主线状态顺延为 P-418、本 changelog P-418。第 401 条（P-417）及更早条目原文逐字未改。合同 `MERGED`、端到端闭环走通一次口径不变（第五次独立证据）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 关闭；J.16 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；SDK 剩余面挂账；本线无其他 active 施工卡。现场 Daemon 3002/3003/3005/3006/3007/3008/3009 与试玩目录原样保留；B 线目录保留、3004 已停；`/Users/tina/IDE` 未拉取未重置；`.stagent/` 与密钥未拷离现场。纯 docs 回写，零产品代码改动。
+
+---
+
 ## P-417 · 2026-12-02 · docs: 立卡 TASK-P1.29（预算熔断回滚清单吞没修证）
 
 - **背景与授权**：依 Tina 本轮指令点名立卡 TASK-P1.29。操作者由我执行。纯 docs 变更，不改产品代码，**施工型卡，立卡 ≠ 开工**。基线 official main `c4cde1e19e1f2637052a85bbcab8fee07a159804`（P-416 / [#553](https://github.com/he18718143986-design/IDE/pull/553) squash）。现场核对最新流水 P-416、版本头第 400 条（可见编号 `231.`），顺延为 **P-417**（版本头第 401 条，可见编号 `232.`）；**P-285 未占用、不改号**。
