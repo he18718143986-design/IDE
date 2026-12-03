@@ -8,6 +8,7 @@ import {
   AiWorker,
   WorkerScopeError,
   WorkerRollbackError,
+  WorkerBudgetExceededError,
   type WorkerModelClient,
 } from "../../daemon/worker/ai-worker";
 import { ScopedWorktreeGateway } from "../../daemon/mcp/gateway";
@@ -43,7 +44,9 @@ describe("M5-fix / 受控 AI Worker", () => {
     safeRmSync(root);
   });
 
-  const makeContract = (overrides: { maxCostMinorUnits?: number } = {}) => {
+  const makeContract = (
+    overrides: { maxCostMinorUnits?: number; maxToolCalls?: number } = {},
+  ) => {
     const draft = createContractDraft({
       title: "worker task",
       description: "add b",
@@ -53,7 +56,7 @@ describe("M5-fix / 受控 AI Worker", () => {
         ? {}
         : { maxCostMinorUnits: overrides.maxCostMinorUnits }),
     });
-    return softwareContractSchema.parse({
+    const parsed = softwareContractSchema.parse({
       ...draft,
       lifecycle_state: "EXECUTING",
       approval: {
@@ -62,6 +65,19 @@ describe("M5-fix / 受控 AI Worker", () => {
         approved_at: new Date().toISOString(),
       },
     });
+    if (overrides.maxToolCalls !== undefined) {
+      return softwareContractSchema.parse({
+        ...parsed,
+        authorization: {
+          ...parsed.authorization,
+          budget_limits: {
+            ...parsed.authorization.budget_limits,
+            max_tool_calls: overrides.maxToolCalls,
+          },
+        },
+      });
+    }
+    return parsed;
   };
 
   it("授权范围内改动：经网关写入并记录用量", async () => {
@@ -311,6 +327,37 @@ describe("M5-fix / 受控 AI Worker", () => {
         "write failure triggers rollback",
       );
       expect(rollbackAttempts).toBe(1);
+    });
+
+    it("TASK-P1.29 / P129-P1：多文件写入因预算熔断且回滚失败时，保持 WorkerBudgetExceededError 并携带 failedRollbacks 清单", async () => {
+      const contract = makeContract({ maxToolCalls: 1 });
+      const costMonitor = new CostMonitor();
+      const gateway = new ScopedWorktreeGateway(root, contract, {
+        costMonitor,
+      });
+
+      const worker = new AiWorker({
+        gateway,
+        costMonitor,
+        modelClient: fakeClient([
+          { path: "src/a.ts", content: "export const a = 99;\n" },
+          { path: "src/b.ts", content: "export const b = 2;\n" },
+        ]),
+      });
+
+      const failure = await worker.run().catch((e) => e);
+      expect(failure).toBeInstanceOf(WorkerBudgetExceededError);
+      const budgetErr = failure as WorkerBudgetExceededError;
+      expect(budgetErr.code).toBe("E_BUDGET_EXCEEDED");
+      expect(budgetErr.context.stage).toBe("TOOL_WRITE");
+      expect(budgetErr.failedRollbacks).toBeDefined();
+      expect(budgetErr.failedRollbacks).toHaveLength(1);
+      expect(budgetErr.failedRollbacks?.[0]?.path).toBe("src/a.ts");
+      expect(budgetErr.failedRollbacks?.[0]?.error).toContain("budget");
+      expect(budgetErr.message).toContain("rollback incomplete for 1 file(s)");
+      // 验证磁盘残留与清单吻合：首个文件已写入且未回滚删除成功，次个文件未创建
+      expect(fs.existsSync(path.join(root, "src", "a.ts"))).toBe(true);
+      expect(fs.existsSync(path.join(root, "src", "b.ts"))).toBe(false);
     });
   });
 });
