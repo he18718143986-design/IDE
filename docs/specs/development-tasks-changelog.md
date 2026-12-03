@@ -1,3 +1,17 @@
+## P-417 · 2026-12-02 · docs: 立卡 TASK-P1.29（预算熔断回滚清单吞没修证）
+
+- **背景与授权**：依 Tina 本轮指令点名立卡 TASK-P1.29。操作者由我执行。纯 docs 变更，不改产品代码，**施工型卡，立卡 ≠ 开工**。基线 official main `c4cde1e19e1f2637052a85bbcab8fee07a159804`（P-416 / [#553](https://github.com/he18718143986-design/IDE/pull/553) squash）。现场核对最新流水 P-416、版本头第 400 条（可见编号 `231.`），顺延为 **P-417**（版本头第 401 条，可见编号 `232.`）；**P-285 未占用、不改号**。
+- **立卡来源**：源自 ledger L126 挂账项「预算熔断回滚观察查证」——已实跑实证为真缺陷：`daemon/worker/ai-worker.ts:490-500` 在逆序回滚失败时，若原始写入错误为 `WorkerBudgetExceededError`，L492-493 直接重抛该错误，导致未能完成回滚的 `failedRollbacks` 文件清单被完全吞没；同时 `daemon/mcp/gateway.ts:820-827` 在 `dispatchTool` 入口统一扣减 `max_tool_calls`，超限熔断后阻断一切后续工具调用，Worker 回滚所用的 `write_file` / `delete_file` 同样受限而无白名单豁免，直接导致多文件写入中途熔断时回滚必遭二次熔断拦截，工作区文件残留磁盘且上层无法通过异常获知受损路径。违背 `p1-28-merger-worker-transaction-boundaries.md` L82-87「回滚失败携带 `failedRollbacks` 让上层感知破损状态」约定。
+- **DoD 要点（P129-P1～P129-P3）**：
+  - **P129-P1（预算熔断回滚清单透传）**：保留 `WorkerBudgetExceededError` 作为主异常类型与 `TOOL_WRITE` 阶段契约优先级，扩展 `failedRollbacks?: Array<{ path: string; error: string }>` 字段；当回滚存在失败项时透传受损路径清单与失败原因，确保审计日志与上层链路可感知破损状态。
+  - **P129-P2（交叉负向断言与测试覆盖）**：在 `tests/daemon/ai-worker.test.ts` 与 `tests/unit/worker-budget-and-env.test.ts` 中新增覆盖用例，验证网关 `max_tool_calls` 耗尽场景下首文件写入成功、次文件触发熔断、回滚调用被拒时，抛出的 `WorkerBudgetExceededError` 准确携带 `failedRollbacks`，且磁盘残留状态与异常清单完全吻合。
+  - **P129-P3（专项报告落盘与审计登记）**：专项报告待开工后落盘 `docs/ledger/p1-29-budget-rollback-inventory.md` 并在 `docs/ledger/README.md` 登记；明确记录结构设计与审计边界；不改 Gateway 权限模型，不改证据信任语义，不改非预算场景既有回滚行为，五项事实边界保留，P0 风险未宣称解除。
+- **明确排除**：不改 Gateway 预算计数规则、不增加回滚白名单特权、不改熔断阈值；不改非预算场景 `WorkerRollbackError` 的既有行为与属性；不改 Gateway 权限模型、证据信任语义、Merger 合入流程对外契约；修证膨胀则剩余面停工挂账另卡。
+- **审批边界**：非代码合并批准、非 P0 风险解除声明；立卡 ≠ 开工，后续施工须由 Tina 明确点名授权。
+- **同步**：版本头第 401 条（可见编号 `232.`）、§1.1 矩阵新增、索引登记、active 详细卡 §3.4dr、ledger 开放项更新、本 changelog P-417。第 400 条（P-416）及更早条目原文逐字未改。合同 `MERGED`、端到端闭环走通一次口径不变（第五次独立证据）。P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）。CI.2 继续 Hold（P-245）。活发送、§3.3、D.1e、S.3 维持 Hold·DEFERRED。R23 暂缓。Console 拆分与第二批未立卡。J.53–J.62 保持关闭。J.16 已 COMPLETED。J.22 无可开工对象。#344 遗留分支不动。SDK 剩余面挂账未动。本线无其他 active 施工卡。本条仅 docs 立卡，零产品代码改动。
+
+---
+
 ## P-416 · 2026-12-02 · docs: TASK-P1.28 完工回写（Merger 目标分支串行化与 Worker 多文件失败回滚）
 
 - **背景与授权**：依 Tina 本轮指令按先例授权合并 #552 并执行完工回写。操作者由我执行。施工 PR [#552](https://github.com/he18718143986-design/IDE/pull/552)（head `f3ad3987083a00b00f1eec4484fd09d0fa28ef27`）squash **`dda5832a2a8ee4e5d04e223ce00dcba17687b142`** 于 2026-12-02 18:58:50（香港时间，UTC+8）合入 main（父提交 `66f824b2e22a820d5dcf169812004e7344bd6ff7` / [#550](https://github.com/he18718143986-design/IDE/pull/550) P-415）。现场核对最新流水 P-415、版本头第 399 条（可见编号 `230.`），顺延为 **P-416**（版本头第 400 条，可见编号 `231.`）；**P-285 未占用、不改号**。
