@@ -1,3 +1,23 @@
+## P-425 · 2026-12-03 · docs: 立卡 TASK-P1.33（意图编译超时就地重试与旅程协同修证）
+
+- **背景与授权**：依 Tina 本轮指令点名立卡 TASK-P1.33（新会话执行）。操作者由我执行。纯 docs 变更，不改产品代码，**施工型卡，立卡 ≠ 开工**。基线 official main `948196e6fa6939745a2af38024d418572752c89e`（P-424 / [#564](https://github.com/he18718143986-design/IDE/pull/564) squash）。现场核对最新流水 P-424（第 408 条 / 可见编号 `239.`）；顺延为 **P-425**（版本头第 409 条，可见编号 `240.`），与预占一致；**P-285 未占用、不改号**。
+- **立卡来源**：TASK-P1.32 评估报告 [`p1-32-intent-compiler-timeout-recovery-assessment.md`](../ledger/p1-32-intent-compiler-timeout-recovery-assessment.md) §3.2 / §3.3 / §4.2 / §4.5 与 ledger 修证建议挂账行；P-419 试玩实证（[`p419-official-playtest-20261203.md`](../ledger/p419-official-playtest-20261203.md) L144）单次模型超时（`elapsed_ms=30005`）即卡死主路径于方案阶段，同 T1 无法恢复，未走通 `MERGED`。
+- **直读修正**：
+  1. **方向编号**：报告 §4 原文方向一＝Client 层超时微重试、方向二＝显式重试通道与前端状态感知（已含旅程协同）、方向三＝动态分级超时阈值、方向四＝评测纪律。指令所写「方向二＝就地重试、方向三＝旅程协同」及「动态化属方向一」与报告不符；本卡按 Tina 排除项「不改 30s 超时阈值本身」执行：**范围＝报告方向二全量；方向一、方向三继续挂账**，只修正编号，排除意图不变。
+  2. `compile-loop.ts`：L52 超时常量；指令所引 L722-744 为 `callModel` 超时定时器与 `canceled → timeout` 映射（L718-751）；`kick()` 实际位于 L520-538；L638-644 失败后 `return`、游标不推进，T1 留在 `pendingTurnIds`，重新 kick 即可重试而无需重复登记；现无任何重新驱动入口（唯一触发口 `notifyUserTurnCommitted` L486-491，`host.ts` 无重试方法）。
+  3. **可观测性缺口更大**：生产 `ensureIntentCompilerHost()`（`server.ts` L1185-1213）未传 `onBanner`，`CompilerStatusBanner` 在 `src/` 无挂载点——现网前端收不到任何编译横幅（含满 3 次失败）。DoD (c) 须新增只读状态通道并挂载横幅与重试入口。
+  4. **回合登记 readonly 落点**：`handleSchemeTurnRegister`（L4766-4824）与 `registeredTurnMatches`（L4826-4845）在 `server.ts` 内，而 journey 协同与新路由亦须改 `server.ts`，故 `server.ts` 列 writable，回合登记按函数级零 diff 约束。
+  5. **旅程顺序**：L5009 先 `orchestrateJourney` 生成草案，L5044 再判断登记；L5041-5042「失败不挡旅程主路径（ADR-0014）」。协同只能是「命中失败 turn 时触发同批重试」，不得把编译成功设为草案签发门禁。
+- **DoD 要点（P133-P1～P133-P5）**：(a) 同 T1 就地重试入口（`retryPending`，守卫未消费批次 + 上次失败 + 未冻结；不新增 pending、不调 `commitUserTurn`、成功才推进游标、`inFlight` 不并发、计入同一预算账本；`POST /api/supervisor/intent/retry`）；(b) journey 命中已登记但编译失败的 turn 时触发重试，不重复登记，草案与 journey 响应 / 分流不变；(c) 失败未满 3 次不再静默清空，超时独立文案，只读 `GET /api/supervisor/intent/status`，前端中栏挂载横幅与重试按钮；(d) 负向与回归测试；(e) 专项报告 `docs/ledger/p1-33-intent-compiler-timeout-retry-journey-coordination.md` 与 ledger 登记。
+- **明确排除（逐字）**：不改 30s 超时阈值本身（动态化属方向一，本卡不含）、不改 schema 微重试范围语义、不改回合登记对外契约、不改旅程分流对外契约；修证膨胀则剩余面停工挂账另卡。
+- **停工点**：需以编译成功作草案门禁或改 journey 响应 / 分流；需改 `openai-compiler-client.ts`、超时常量或 P1.23 微重试条件；需改回合登记函数 / `/api/supervisor/turns` 契约 / `scheme-midpane` 投影；范围外文件——任一触发即停工报审。
+- **开放问题**：Q1 是否加自动重试（默认不加；如要则限至多 1 次、带退避、计入同一预算账本）。
+- **范围**：writable 12（`compile-loop.ts`、`host.ts`、`server.ts`、`compiler-banners.ts`、`CompilerStatusBanner.tsx`、`daemon-api.ts`、`routes/index.tsx`、`tests/unit/compile-loop.test.ts`、`tests/integration/intent-compiler-timeout-recovery.test.ts` 新建、`tests/ui/compiler-status-banner-retry.test.tsx` 新建、专项报告新建、`docs/ledger/README.md`）；readonly 10（`openai-compiler-client.ts`、`scheme-midpane-projection.ts`、`orchestrate.ts`、`draft-contract-id.ts`、`contract.schema.ts`、P1.23 / journey-wiring / turn-register / offline-banner / golden-slice 五个回归测试）。
+- **审批边界（逐字）**：本审批不是代码合并批准，也不是 P0 风险解除声明；立卡 ≠ 开工。
+- **同步**：版本头第 409 条（可见编号 `240.`）、§1.1 矩阵新增、索引登记 `NEW_TASK`、active §3.4dv 详细卡、ledger 开放项 L136 由「修证建议挂账（未立卡）」转「立卡待开工（P-425）」、Sprint 主线状态顺延为 P-425、本 changelog P-425。合同 `MERGED`、端到端闭环走通一次口径不变（第五次独立证据）；TASK-P1.31 保持 `NEW_TASK` 待点名；本线无其他 active 施工卡。
+
+---
+
 ## P-424 · 2026-12-03 · docs: TASK-P1.32 评估报告合入与完工回写（意图编译超时恢复缺口评估）
 
 - **背景与授权**：依 Tina 本轮指令授权合并 #563 并执行完工回写。操作者由我执行。纯 docs 变更，不改产品代码。评估报告 PR [#563](https://github.com/he18718143986-design/IDE/pull/563)（head `54e54fe7de6ee5c1e844d3549f666f5ebe10b246`）squash **`bf1117e42bb8e4230e6e10f44e7f05901a067eef`** 于 2026-12-03（香港时间，UTC+8）合入 main（父提交 `489342d7c33a79ca8379b69f703597feb415c089` / [#562](https://github.com/he18718143986-design/IDE/pull/562) P-423）。现场核对最新流水 P-423、版本头第 407 条（可见编号 `238.`）；本条顺延为 **P-424**（版本头第 408 条，可见编号 `239.`）；**P-285 未占用、不改号**。
