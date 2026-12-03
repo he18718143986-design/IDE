@@ -1,3 +1,23 @@
+## P-422 · 2026-12-03 · docs: 立卡 TASK-P1.31（授权来源可信度修证：仓库信任分级 + 合同 creation_mode 准入分流）
+
+- **背景与授权**：依 Tina 本轮指令点名立卡 TASK-P1.31。操作者由我执行。纯 docs 变更，不改产品代码，**施工型卡，立卡 ≠ 开工**。基线 official main `d81257e666472f27364fbe2f9a48f623a24197ac`（P-421 / [#560](https://github.com/he18718143986-design/IDE/pull/560) squash）。现场核对最新流水 P-421（第 405 条 / 可见编号 `236.`）；官方真实试玩台账 [#558](https://github.com/he18718143986-design/IDE/pull/558) 仍 open，预占 P-419（第 403 条 / 可见编号 `234.`）不变；本卡顺延为 **P-422**（版本头第 406 条，可见编号 `237.`）；**P-285 未占用、不改号**。
+- **立卡来源**：外部工程架构审查报告（2026-12-03，审查基线 `cd73f2ed`）P1-1 与 P1-3 整改项。**报告原文未随立卡指令提供，本 PR 未落盘原文归档**；待 Tina 提供原文后按 2026-12-01 先例（`architecture-review-adr-20261201.md`）照录归档。DoD 以 Tina 指令与 main `d81257e6` 源码直读为依据，不冒充报告原文。
+- **直读修正**：
+  1. `daemon/worker/threat-guard.ts` L103-112 `isRepoTrusted` 描述成立；两调用点 `orchestrator.ts` L1130 / `gateway.ts` L1842 传入的是任务 Worktree 路径，`.git` 指针文件恒存在 → 任务 Worktree 恒判信任；产品代码无 `trust.json` 写入路径，现网信任等价于 `.git` 存在。
+  2. `daemon/http/contract-routes.ts` `POST /api/contracts` 起于 L103，快照分支 L127-192、直签 L193-198、L205 一律 `admit`；`orchestrator.ts` L719-818 `admit` 无保护清单交集即 `stagent-auto` 自动批准，不区分来源。
+  3. `src/lib/contract.schema.ts` L533-586 无 `creation_mode`，非 strict，新增可选字段向后兼容；`scheme_binding?` ≈ SEALED_SPEC 隐式信号；`creator: "system:fast-path"` 在 daemon 侧无写入点，FAST_PATH 信号待施工首步确认。
+  4. 旅程草案 `persistJourneyDraft`（`draft-contract-id.ts` L49-54）直接落盘，不经 `POST /api/contracts`。
+- **DoD 要点（P131-P1～P131-P4）**：三级信任 `UNKNOWN → REVIEW_REQUIRED → TRUSTED`（`.git` 不再等同信任、锚主仓库根、`stagent trust` 写入路径、布尔签名保留使 gateway 零 diff）；合同可选 `creation_mode = SEALED_SPEC | FAST_PATH | LEGACY_DIRECT` 服务端判定、防伪造、写一次锁定、分级准入留痕；负向与回归测试；专项报告 `docs/ledger/p1-31-authorization-source-trust.md`。
+- **红线（逐字）**：不改 Gateway 权限模型本身、不改证据信任语义、不破坏既有 `confirmation_id` 快照校验路径与 `assertContractScopeAllowed` 直签路径的对外契约（新增字段须向后兼容，旧合同可解析）；修证膨胀则剩余面停工挂账另卡。
+- **开放问题**：Q1 `LEGACY_DIRECT` 是否取消无交集自动批准；Q2 存量项目迁移口径。开工前须 Tina 拍板。
+- **范围**：writable 11（`threat-guard.ts`、`orchestrator.ts`、`contract-routes.ts`、`contract-store.ts`、`contract.schema.ts`、`bin/stagent.ts`、`threat-guard-runtime-check.test.ts`、`tests/helpers/e2e-repo.ts`、`contract-creation-mode.test.ts` 新建、专项报告新建、ledger README）；readonly 8（`gateway.ts`、`scope-gate.ts`、`draft-contract-id.ts`、`journey/orchestrate.ts`、`state-machine.ts`、两份 `scheme-confirm-*` 集成测试、`golden-slice.test.ts`）。
+- **P2-1 顺带修**：`README.md` 已知限制第 3 条 W.5b/W.5c 现状更正；`docs/specs/release-and-operations.md` 头部状态由「待施工」更正为 L.14/L.15/L.16 已完成（`daemon/release/`、`daemon/vault/`）。只改文档事实，不改代码。
+- **P1-5**：GitHub Ruleset `main`（id 26435584）`required_approving_review_count = 0`，仓库设置项，待 Tina 操作，非施工卡。
+- **审批边界**：立卡不是代码合并批准、不是开工授权、不是 P0 风险解除声明。
+- **同步**：版本头第 406 条（可见编号 `237.`）、§1.1 矩阵新增、索引登记、active §3.4dt 详细卡、ledger 开放项登记、Sprint 主线状态顺延为 P-422、本 changelog P-422。合同 `MERGED`、端到端闭环走通一次口径不变（第五次独立证据）；本线无其他 active 施工卡。
+
+---
+
 ## P-421 · 2026-12-03 · docs: TASK-P1.30 完工回写（SDK 剩余面归拢评估）
 
 - **背景与授权**：依 Tina 本轮指令授权合并 #559 并执行完工回写。操作者由我执行。评估报告 PR [#559](https://github.com/he18718143986-design/IDE/pull/559)（head `173d22928858dc29b5aa679338c2b852bbd6fa5f`）squash **`48e3509e8edd7b84ed8c3c548d694ff862c87b02`** 于 2026-12-03（香港时间，UTC+8）合入 main（父提交 `2ed3ef4d4355ba13f1c682405c50d08936a32097` / [#557](https://github.com/he18718143986-design/IDE/pull/557) P-420）。现场核对最新流水 P-420、版本头第 404 条（可见编号 `235.`）；P-419 试玩台账仍未合入 main、继续由另会话预占（第 403 条 / 可见编号 `234.`），本条顺延为 **P-421**（版本头第 405 条，可见编号 `236.`）；**P-285 未占用、不改号**。

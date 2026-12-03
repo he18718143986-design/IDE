@@ -2376,3 +2376,190 @@ governance:
 #### 【Task P1.30】SDK 剩余面归拢评估 `[COMPLETED]`
 
 > **迁出注记**：`TASK-P1.30` 已于 P-421 完工回写（评估报告 PR [#559](https://github.com/he18718143986-design/IDE/pull/559) squash `48e3509e8edd7b84ed8c3c548d694ff862c87b02`；完工回写 P-421），详细卡正文已迁入 [`development-tasks-completed.md#task-p1.30`](./development-tasks-completed.md#task-p1.30) §3.4ds。
+
+### 3.4dt 授权来源可信度修证：仓库信任分级 + 合同 `creation_mode` 准入分流（TASK-P1.31 · NEW_TASK）
+
+> **立卡说明（2026-12-03 · P-422）**：依 Tina 本轮指令点名立卡 TASK-P1.31。操作者由我执行。纯 docs 变更，不改产品代码，**施工型卡，立卡 ≠ 开工**。基线 official main `d81257e666472f27364fbe2f9a48f623a24197ac`（P-421 / [#560](https://github.com/he18718143986-design/IDE/pull/560) squash）。现场核对最新流水 P-421（版本头第 405 条 / 可见编号 `236.`）；官方真实试玩台账 [#558](https://github.com/he18718143986-design/IDE/pull/558) 仍 open，预占 P-419（第 403 条 / 可见编号 `234.`）不变；本卡顺延为 **P-422**（版本头第 406 条，可见编号 `237.`）；**P-285 未占用、不改号**。
+>
+> **立卡来源**：外部工程架构审查报告（2026-12-03，审查基线 `cd73f2ed7e9f908802f2c2b5693503e0ec29aeb3`）P1-1（仓库信任判定）与 P1-3（合同直签准入来源）整改项。**报告原文未随本次立卡指令提供，本 PR 未落盘原文归档**；为不伪造外部原文，归档文件待 Tina 提供原文后按 2026-12-01 先例（[`architecture-review-adr-20261201.md`](../ledger/architecture-review-adr-20261201.md)，原文照录 + 落盘注记）另行落盘。以下 DoD 以 Tina 指令与本次直读 main `d81257e6` 源码为依据，不冒充报告原文。
+>
+> **直读结论与描述修正（如实标注）**：
+> 1. **`isRepoTrusted`（`daemon/worker/threat-guard.ts` L103-112）描述成立**：`trust.json` 中 `trusted === true` 即信任，否则回退 `fs.existsSync(path.join(repoRoot, ".git"))`。**补充两点现状**：(a) 两个调用点传入的都是**任务 Worktree 路径而非主仓库根**——`daemon/pipeline/orchestrator.ts` L1130 `isRepoTrusted(worktreePath)`（注释 L1129「真实 Worktree 带 .git 文件，视为已信任仓库」）与 `daemon/mcp/gateway.ts` L1842 `isRepoTrusted(this.worktreeRoot)`（`requireRepoTrust` 由 orchestrator L2288 置 `true`）；git worktree 的 `.git` 是指针文件，因此**任何任务 Worktree 恒判为已信任**。(b) 全库产品代码中**没有任何写入 `.stagent/trust.json` 的路径**（`trustMarkerPath` 仅被 `isRepoTrusted` 读取），现网信任事实上等价于「`.git` 存在」。故去掉 `.git` 回退须同时提供**信任确认写入路径**并把判定**锚到主仓库根**，否则全部验证命令会被 `UNTRUSTED_REPO` 拦截。
+> 2. **`contract-routes.ts` 合同创建分支描述成立，行号细化**：`POST /api/contracts` 起于 L103；`body.confirmation_id` 存在走快照分支 L127-192（`resolveSchemeSnapshotForConfirmation` → `assertSignedContractMatchesSnapshot` → `evaluateSnapshotDemoGate` → 写入 `scheme_binding`），否则 L193-198 走 `assertContractScopeAllowed` 直签；L199 `store.save` 后 L205-208 无论来源一律进入 `orchestrator.admit`。**补充现状**：`admit`（`orchestrator.ts` L719-818）在「无保护清单交集」时以 `stagent-auto` 自动批准（L770-788），**不区分合同来源**——直签合同与快照合同同等享受零点击批准，这是 P1-3 的具体落点。
+> 3. **`softwareContractSchema`（`src/lib/contract.schema.ts` L533-586）**：现无 `creation_mode` 字段；`z.object(...)` 未 `.strict()`（未知键剥离），新增**可选**字段对存量合同向后兼容。已有两个隐式来源信号：`scheme_binding?`（L581，仅快照路径写入，`contract-store.ts` L25-31 / L94-101 写一次锁定）≈ `SEALED_SPEC`；`creator` 枚举含 `"system:fast-path"`（L112），**但 daemon 侧未见任何代码写入该值**，FAST_PATH 合同的服务端可得信号须施工首步直读旅程 → 签署链路确认（候选：`supervisor_metadata` / 旅程意图 kind）。
+> 4. **另一合同落盘入口**：旅程草案 `persistJourneyDraft`（`daemon/supervisor/journey/draft-contract-id.ts` L49-54）直接 `store.save`，不经 `POST /api/contracts`；施工时须确认草案落盘是否需要标记 `creation_mode`，若需改该文件则停工修卡。
+>
+> **DoD 预估（P131-P1～P131-P4）**：
+> - **P131-P1（仓库信任三级）**：`isRepoTrusted` 现行「`trust.json` trusted===true 或 `.git` 存在即信任」改为三级 `UNKNOWN → REVIEW_REQUIRED → TRUSTED`；`.git` 存在不再等同信任（仅可把 `UNKNOWN` 提升为 `REVIEW_REQUIRED`），只有显式信任记录才达 `TRUSTED`；未知 / 待审查仓库走审查要求路径（执行前拦截，`UNTRUSTED_REPO` 类别，白话提示如何确认信任）。判定锚定主仓库根：Worktree 路径须解析回主仓库（`.git` 指针 / commondir）或由调用方传主仓库根；新增最小信任确认写入路径（CLI `stagent trust`，写显式信任记录含确认时间与确认者）。`isRepoTrusted` 布尔签名保持可用（仅 `TRUSTED` 返回 `true`），使 `gateway.ts` 零 diff。
+> - **P131-P2（合同 `creation_mode` 标记与准入分流）**：合同 schema 新增可选 `creation_mode = SEALED_SPEC | FAST_PATH | LEGACY_DIRECT`，**仅由 Daemon 服务端判定写入**（请求体自带值一律覆盖，防伪造），签署后写一次锁定（同 `scheme_binding` 先例）；快照分支 → `SEALED_SPEC`，可确认的快速通道 → `FAST_PATH`，其余直签 → `LEGACY_DIRECT`；缺字段的存量合同解析为 `LEGACY_DIRECT` 语义且可正常读取。准入按来源分级并审计留痕（`contract_auto_approved` / 准入记录携带 `creation_mode`）；分级规则见下方开放问题。
+> - **P131-P3（负向与回归测试）**：未知仓库 / 仅 `.git` 无信任记录 → 执行前拦截且无子进程；显式信任 → 放行；直签合同标记 `LEGACY_DIRECT` 并按分级准入；快照合同标记 `SEALED_SPEC` 且既有 `confirmation_id` 快照校验回归不变；请求体伪造 `creation_mode` 被覆盖；旧合同（无字段）可解析。
+> - **P131-P4（专项报告）**：落盘 `docs/ledger/p1-31-authorization-source-trust.md` 并在 `docs/ledger/README.md` 登记；如实记录回归影响面与未覆盖面。
+>
+> **红线（逐字写入）**：不改 Gateway 权限模型本身、不改证据信任语义、不破坏既有 `confirmation_id` 快照校验路径与 `assertContractScopeAllowed` 直签路径的对外契约（新增字段须向后兼容，旧合同可解析）；修证膨胀则剩余面停工挂账另卡。
+>
+> **开放问题（开工前须 Tina 拍板，不由施工自定）**：
+> - **Q1 直签准入分级强度**：`LEGACY_DIRECT` 是否取消「无交集自动批准」、一律降为 `NEEDS_APPROVAL`？这会改变直签合同的准入结果（请求/响应结构不变）。卡面默认按审查建议「降为人工批准 + 留痕」，若 Tina 判定属于破坏直签路径对外契约，则降级为「仅标记与留痕、不改准入结果」。
+> - **Q2 存量现场迁移**：三级信任上线后，现有已打开项目（含各试玩目录）无显式信任记录将被拦截，需一次性 `stagent trust`；是否允许「由 Stagent 自身绿场创建的仓库」创建时自动写信任记录。
+>
+> **回归影响面预警**：`tests/` 下 24 个文件经 Orchestrator / Gateway 走信任判定，62 个文件引用 `tests/helpers/git.ts` / `e2e-repo.ts`。施工首步须全量跑一次量化受 `.git` 回退取消影响的用例；统一经 `tests/helpers/e2e-repo.ts` fixture 写信任记录可覆盖的列入本卡，超出 writable_paths 即停工修卡。
+>
+> **审批边界（逐字写入）**：本卡立卡不是代码合并批准，不是开工授权，不是 P0 风险解除声明；施工须另获 Tina 点名授权，施工 PR 全绿后报授权合并，不自行合入。
+
+<a id="task-p1.31"></a>
+
+#### 【Task P1.31】授权来源可信度修证：仓库信任分级 + 合同 creation_mode 准入分流 `[NEW_TASK · 立卡 P-422 · 施工待授权]`
+
+```yaml task-card
+id: TASK-P1.31
+status: NEW_TASK
+contract:
+  intent:
+    title: "Authorization Source Trust: Repository Trust Tiers and Contract creation_mode Admission"
+    description: >-
+      依据外部工程架构审查报告（2026-12-03，基线 cd73f2ed）P1-1 与 P1-3 整改项与 main d81257e6 源码直读，
+      （1）将 threat-guard.ts isRepoTrusted「trust.json trusted===true 或 .git 存在即信任」改为 UNKNOWN → REVIEW_REQUIRED → TRUSTED 三级，
+      .git 存在不再等同信任，判定锚定主仓库根而非任务 Worktree，新增最小信任确认写入路径；
+      （2）合同 schema 新增可选 creation_mode（SEALED_SPEC | FAST_PATH | LEGACY_DIRECT），仅由 Daemon 服务端判定写入并写一次锁定，
+      按来源分级准入并审计留痕；（3）负向与回归测试；（4）专项报告落 docs/ledger/。
+      红线：不改 Gateway 权限模型本身、不改证据信任语义、不破坏既有 confirmation_id 快照校验路径与 assertContractScopeAllowed
+      直签路径的对外契约（新增字段须向后兼容，旧合同可解析）；修证膨胀则剩余面停工挂账另卡。施工型卡；立卡 ≠ 开工。
+    risk_level: HIGH
+  acceptance:
+    - id: P131-P1
+      check: auto
+      text: >-
+        仓库信任三级：isRepoTrusted 不再以 .git 存在等同信任；无显式信任记录的仓库处于 UNKNOWN / REVIEW_REQUIRED，
+        执行前以 UNTRUSTED_REPO 拦截且不产生子进程；显式信任记录达 TRUSTED 才放行；任务 Worktree 路径解析回主仓库根判定；
+        提供最小信任确认写入路径（stagent trust）；isRepoTrusted 布尔签名保留，gateway.ts 零 diff。
+    - id: P131-P2
+      check: auto
+      text: >-
+        合同 creation_mode：softwareContractSchema 新增可选 creation_mode 枚举；POST /api/contracts 快照分支写 SEALED_SPEC、
+        直签分支写 LEGACY_DIRECT、可确认快速通道写 FAST_PATH；请求体自带值被服务端覆盖；签署后写一次锁定；
+        缺字段存量合同可解析并按 LEGACY_DIRECT 语义处理；准入记录携带 creation_mode 审计留痕，分级规则按 Tina 对 Q1 的拍板实施。
+    - id: P131-P3
+      check: auto
+      text: >-
+        负向与回归：未知仓库 / 仅 .git 无信任记录被拦截；显式信任放行；直签合同标记与分级准入；
+        快照合同 SEALED_SPEC 且 scheme-confirm 既有回归不变；伪造 creation_mode 被覆盖；旧合同可解析。
+    - id: P131-P4
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-31-authorization-source-trust.md 落盘并在 docs/ledger/README.md 登记，
+        记录三级信任判定、creation_mode 判定规则、回归影响面与未覆盖面；不改 Gateway 权限模型，不改证据信任语义，
+        五项事实边界保留，P0 风险未宣称解除。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - daemon/worker/threat-guard.ts
+      - daemon/pipeline/orchestrator.ts
+      - daemon/http/contract-routes.ts
+      - daemon/pipeline/contract-store.ts
+      - src/lib/contract.schema.ts
+      - bin/stagent.ts
+      - tests/unit/threat-guard-runtime-check.test.ts
+      - tests/helpers/e2e-repo.ts
+      - tests/integration/contract-creation-mode.test.ts
+      - docs/ledger/p1-31-authorization-source-trust.md
+      - docs/ledger/README.md
+    readonly_paths:
+      - daemon/mcp/gateway.ts
+      - daemon/supervisor/scope-gate.ts
+      - daemon/supervisor/journey/draft-contract-id.ts
+      - daemon/supervisor/journey/orchestrate.ts
+      - src/lib/state-machine.ts
+      - tests/integration/scheme-confirm-http-injection.test.ts
+      - tests/integration/scheme-confirm-scope-drift.test.ts
+      - tests/e2e/golden-slice.test.ts
+    strictly_forbidden_paths:
+      - daemon/server.ts
+      - .stagent/**
+      - /Users/tina/IDE/**
+      - docs/ledger/p*-official-playtest-*.md
+  verification:
+    commands:
+      - { alias: trust-and-creation-focused, executable: npx, args: [vitest, run, tests/unit/threat-guard-runtime-check.test.ts, tests/integration/contract-creation-mode.test.ts] }
+      - { alias: scheme-confirm-regression, executable: npx, args: [vitest, run, tests/integration/scheme-confirm-http-injection.test.ts, tests/integration/scheme-confirm-scope-drift.test.ts, tests/e2e/golden-slice.test.ts] }
+      - { alias: unit-all, executable: npm, args: [test] }
+      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
+      - { alias: typecheck, executable: npx, args: [tsc, --noEmit] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    1) threat-guard.ts：新增 resolveRepoTrust(repoOrWorktreeRoot) 返回 UNKNOWN | REVIEW_REQUIRED | TRUSTED；
+       Worktree 路径经 .git 指针 / commondir 解析回主仓库根；.git 存在仅表示 REVIEW_REQUIRED；显式信任记录才 TRUSTED；
+       isRepoTrusted 保留布尔签名（=== TRUSTED），gateway.ts 不改；orchestrator.ts L1130 改按主仓库根判定。
+    2) bin/stagent.ts：新增 stagent trust 子命令，写显式信任记录（trusted/level/confirmed_at/confirmed_by），只写本地仓库 .stagent/ 下信任文件。
+    3) contract.schema.ts：新增可选 creation_mode 枚举；contract-routes.ts POST /api/contracts 服务端判定并覆盖请求体值；
+       contract-store.ts 写一次锁定；orchestrator.admit 按 creation_mode 分级并在准入记录中留痕（强度按 Q1 拍板）。
+    4) tests/helpers/e2e-repo.ts initRepo 统一写信任记录；新增 contract-creation-mode 集成测试；更新 threat-guard 单测中「.git 即信任」断言。
+    5) 修证膨胀（受影响测试超出 writable、需改 gateway.ts / draft-contract-id.ts / server.ts、需新增 Console UI 信任入口）则停工修卡，剩余面挂账另卡。
+  touches:
+    - { path: daemon/worker/threat-guard.ts, change: modify, why: "仓库信任三级判定与主仓库根解析", symbols: [isRepoTrusted, trustMarkerPath] }
+    - { path: daemon/pipeline/orchestrator.ts, change: modify, why: "执行前信任按主仓库根判定；admit 按 creation_mode 分级与留痕", symbols: [admit] }
+    - { path: daemon/http/contract-routes.ts, change: modify, why: "POST /api/contracts 服务端判定写入 creation_mode", symbols: [handleContractRoutes] }
+    - { path: daemon/pipeline/contract-store.ts, change: modify, why: "creation_mode 写一次锁定", symbols: [] }
+    - { path: src/lib/contract.schema.ts, change: modify, why: "新增可选 creation_mode 枚举，向后兼容", symbols: [softwareContractSchema] }
+    - { path: bin/stagent.ts, change: modify, why: "stagent trust 信任确认写入路径", symbols: [] }
+    - { path: tests/unit/threat-guard-runtime-check.test.ts, change: modify, why: "三级信任负向与正向断言", symbols: [] }
+    - { path: tests/helpers/e2e-repo.ts, change: modify, why: "测试仓库 fixture 写显式信任记录", symbols: [initRepo] }
+    - { path: tests/integration/contract-creation-mode.test.ts, change: create, why: "creation_mode 标记、防伪造、分级准入与旧合同兼容", symbols: [] }
+    - { path: docs/ledger/p1-31-authorization-source-trust.md, change: create, why: "专项报告", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "登记 P1.31 专项报告与开放项", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P131-P1, test_path: tests/unit/threat-guard-runtime-check.test.ts, level: unit, case: "仅 .git 无信任记录 → REVIEW_REQUIRED 拦截；显式信任 → TRUSTED 放行；Worktree 路径解析回主仓库根" }
+    - { acceptance_id: P131-P2, test_path: tests/integration/contract-creation-mode.test.ts, level: integration, case: "快照分支 SEALED_SPEC、直签 LEGACY_DIRECT、请求体伪造被覆盖、旧合同可解析、准入记录携带 creation_mode" }
+    - { acceptance_id: P131-P3, test_path: tests/integration/scheme-confirm-http-injection.test.ts, level: integration, case: "既有 confirmation_id 快照校验回归不变" }
+    - { acceptance_id: P131-P4, test_path: tests/unit/docs-check.test.ts, level: unit, case: "ledger 登记与 changelog 同步" }
+  knowledge_delta:
+    modules_upsert: []
+    decisions_add: []
+    overview_changed: false
+governance:
+  spec_refs:
+    - docs/ledger/architecture-review-adr-20261201.md
+    - docs/specs/runtime-contract-and-safety.md
+  depends_on: []
+  code_facts:
+    - { ref: daemon/worker/threat-guard.ts:98-112, note: "isRepoTrusted：trust.json trusted===true 或 .git 存在即信任" }
+    - { ref: daemon/pipeline/orchestrator.ts:1129-1130, note: "isRepoTrusted(worktreePath)：任务 Worktree .git 指针文件恒存在" }
+    - { ref: daemon/mcp/gateway.ts:1836-1844, note: "command_alias 路径 isRepoTrusted(this.worktreeRoot)，requireRepoTrust 由 orchestrator L2288 置 true" }
+    - { ref: daemon/pipeline/orchestrator.ts:719-818, note: "admit 无保护清单交集即 stagent-auto 自动批准，不区分合同来源" }
+    - { ref: daemon/http/contract-routes.ts:103-208, note: "POST /api/contracts：confirmation_id 快照分支 L127-192，直签 assertContractScopeAllowed L193-198，L205 一律 admit" }
+    - { ref: src/lib/contract.schema.ts:533-586, note: "softwareContractSchema 无 creation_mode；scheme_binding 可选 L581；非 strict" }
+    - { ref: daemon/pipeline/contract-store.ts:25-31, note: "scheme_binding 写一次锁定先例" }
+    - { ref: daemon/supervisor/journey/draft-contract-id.ts:49-54, note: "旅程草案直接 store.save，不经 POST /api/contracts" }
+  non_goals:
+    - "不改 Gateway 权限模型本身、不改证据信任语义"
+    - "不破坏既有 confirmation_id 快照校验路径与 assertContractScopeAllowed 直签路径的对外契约"
+    - "不新增 Console UI 信任入口（如需则挂账另卡）"
+    - "不处理 GitHub Ruleset required_approving_review_count（仓库设置项，待 Tina 操作）"
+    - "不触碰试玩目录、本轮 Daemon、.stagent/、/Users/tina/IDE 或密钥"
+    - "不声明 P0 风险解除"
+  fail:
+    - ".git 存在仍等同 TRUSTED，或任务 Worktree 恒判信任"
+    - "creation_mode 可被请求体伪造，或存量无字段合同解析失败"
+    - "既有 confirmation_id 快照校验或直签路径请求/响应结构被破坏"
+    - "超出 writable_paths 或修改 readonly / forbidden 文件"
+  adr_revisions: []
+  defaults: []
+  open_questions:
+    - "Q1：LEGACY_DIRECT 是否取消无交集自动批准、降为 NEEDS_APPROVAL（默认按审查建议降级 + 留痕；如判定破坏对外契约则仅标记留痕）"
+    - "Q2：存量项目迁移口径——一次性 stagent trust，及 Stagent 绿场创建仓库是否创建时自动写信任记录"
+  estimate: M
+  invariants:
+    auth: "unchanged"
+    demo_origin: "unchanged"
+    illumination: "unchanged"
+    gateway_write_scope: "unchanged"
+```
+
+#### TASK-P1.31 立卡范围与状态
+
+- **TASK-P1.31 writable_paths（11）**：`daemon/worker/threat-guard.ts`、`daemon/pipeline/orchestrator.ts`、`daemon/http/contract-routes.ts`、`daemon/pipeline/contract-store.ts`、`src/lib/contract.schema.ts`、`bin/stagent.ts`、`tests/unit/threat-guard-runtime-check.test.ts`、`tests/helpers/e2e-repo.ts`、`tests/integration/contract-creation-mode.test.ts`（新建）、`docs/ledger/p1-31-authorization-source-trust.md`（新建）、`docs/ledger/README.md`。
+- **TASK-P1.31 readonly_paths（8）**：`daemon/mcp/gateway.ts`、`daemon/supervisor/scope-gate.ts`、`daemon/supervisor/journey/draft-contract-id.ts`、`daemon/supervisor/journey/orchestrate.ts`、`src/lib/state-machine.ts`、`tests/integration/scheme-confirm-http-injection.test.ts`、`tests/integration/scheme-confirm-scope-drift.test.ts`、`tests/e2e/golden-slice.test.ts`。
+- **P2-1 文档漂移（随本立卡 PR 顺带修，不单独立卡）**：`README.md`「v0.1 已知限制」第 3 条「`TASK-W.5b` / `W.5c` 封印至 v0.2+」按现状改为 W.5b `COMPLETED`（#92）、W.5c 拆分 i/ii/iii 均 `COMPLETED`（#81 / #85 / #87），并保留「`verified_on` ≠ 已受控 / 可派工」口径；`docs/specs/release-and-operations.md` 头部「设计定稿 · 待施工。全库 … 0 命中」按现状改为 L.14 / L.15 / L.16 `COMPLETED`、实现位于 `daemon/release/` 与 `daemon/vault/`。只改文档事实、不改代码；改动面未超 docs 顺带范围，无需挂账另卡。
+- **P1-5 仓库设置（非施工项）**：GitHub Ruleset `main`（id 26435584，enforcement active）现 `pull_request.required_approving_review_count = 0`，需 Tina 在仓库 Settings → Rules 手动修改；**仓库设置项，待 Tina 操作**，不属于本卡施工范围。
+- `TASK-P1.31` 为 `[NEW_TASK]`（立卡 P-422；施工待授权）。估算 M，P1，施工型。**立卡 ≠ 开工**；Q1 / Q2 须 Tina 拍板后方可开工。
+- **状态维持**：合同 `MERGED`、端到端闭环走通一次口径不变（第五次独立证据）；P0/P1 收敛口径维持；CI.2 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 关闭；J.16 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；SDK 剩余面挂账未动；试玩台账 #558 另会话并行（预占 P-419）；本线无其他 active 施工卡。
