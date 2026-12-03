@@ -1,3 +1,14 @@
+## P-427 · 2026-12-03 · docs: 2026-12-03 官方真实试玩台账（P1.33 超时重试通道与旅程协同验证）
+
+- **背景与授权**：依 Tina 本轮指令点名新一轮官方真实试玩，验证 P1.33 超时重试通道与旅程协同（P-419 缺口场景直接复测），并写台账 docs PR；报告后待授权再合入，不自行合入。操作者由我执行。纯 docs 变更，不改产品代码。
+- **基线**：试玩与写台账、开 PR 前 official main 尖端均为 `bff5d5fdf19ac7a958ce0caab895ad34abeb500f`（P-426 / [#567](https://github.com/he18718143986-design/IDE/pull/567) squash；父提交 `fdf3a7079ff76ed1355e04214d6586616d2450a4` / [#566](https://github.com/he18718143986-design/IDE/pull/566) P1.33 施工）。Tina 点名前缀 `bff5d5fd` 吻合。Gate 0 核过 P1.33 施工代码已在 tip 上。现场核对最新流水 P-426、版本头第 410 条（可见编号 `241.`）仍为最新；第 411 条 / 可见 `242.` 空闲，预占号 **P-427** 沿用；**P-285 未占用、不改号**。
+- **试玩事实**：新绿场 `/Users/tina/Downloads/stagent-p133-playtest-20261203`，官方 Daemon 3011（pid 90038 / launcher 90005）。T1 意图「书桌常备文具清单」，`turn_text_sha256=64441fea81f36a235f85472ff0a6d900e7ace93c2588ceb1211d6857a15736ec`。首次编译是 schema 失败（`elapsed_ms=21524`，不是 30s 模型超时）；`GET /api/supervisor/intent/status` 给出 `retry_available=true`；同 T1 `POST /api/supervisor/intent/retry` accepted，随后 `compiler_applied`，中栏可用。未发二次 journey。官方路径走到冻结、确认开工（`acknowledgeDirty=true`）、执行、`REPLAY_ON_CURRENT_BASELINE` 后合入 **`MERGED`**。开工合同 `contract_1796312298346_4qock`，项目 main `22e515af2826058afa7b7a65557520dafc72b377`。记为第六次独立证据；第五次仍是 P-413。不推翻 P-392，不宣称产品验收或端到端闭环已稳定。
+- **三项观察**：(a) 显式重试通道部分通过（schema 失败路径走通；30s 超时场景未练到；前端按钮未截图核到）；(b) 旅程协同未练到（中栏在 API 重试后恢复，未发二次 journey）；(c) 失败未满 3 次未静默清横幅通过，超时专用文案未练到。P1.23 微重试未自愈，不得写「一次成功、未触发重试路径」。P-406：项 2、3 复现；项 5 未复现（摘要非空）；项 1 为一次 schema 失败后中栏短暂空白并被显式重试打通；项 6 观察不完整；项 4 走到 covered=5 / uncovered=2。
+- **新缺口只记录、不立卡**：无钥匙打开 3011 时底栏显示 `http://127.0.0.1:3001`。不正式关闭 P-419 / P-416 / TASK-P1.28 / P-406；TASK-P1.31 保持 `NEW_TASK`。
+- **同步**：版本头第 411 条（可见编号 `242.`）、ledger README 登记、Sprint 主线状态顺延为 P-427、本 changelog P-427、台账 [`p427-official-playtest-20261203.md`](../ledger/p427-official-playtest-20261203.md)。第 410 条及更早条目原文逐字未改。合同 `MERGED`、端到端闭环走通一次口径不变（本轮为第六次独立证据）。P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；SDK 剩余面挂账未动；TASK-P1.31 保持 `NEW_TASK` 待点名；本线无其他 active 施工卡。纯 docs 台账，零产品代码改动。
+
+---
+
 ## P-426 · 2026-12-03 · docs: TASK-P1.33 完工回写（意图编译超时就地重试与旅程协同修证）
 
 - **背景与授权**：依 Tina 本轮指令按先例授权合并 #566 并执行完工回写。操作者由我执行。纯 docs 变更，不改产品代码。施工 PR [#566](https://github.com/he18718143986-design/IDE/pull/566)（head `ef8bfb6604624ee941dc9d484093ddb2bcaaf85d`）squash **`fdf3a7079ff76ed1355e04214d6586616d2450a4`** 于 2026-12-03 22:32:27（香港时间，UTC+8）合入 main（父提交 `8b4c31e6af30e49df1da5d50ab805f33a709213c` / [#565](https://github.com/he18718143986-design/IDE/pull/565) P-425）。现场核对最新流水 P-425、版本头第 409 条（可见编号 `240.`）；本条使用预占号 **P-426**（版本头第 410 条，可见编号 `241.`），与实际序号一致；**P-285 未占用、不改号**。
