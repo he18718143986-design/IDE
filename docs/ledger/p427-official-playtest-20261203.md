@@ -179,3 +179,18 @@ Safari 在 Tina 本机操作；未用箱桌面浏览器打 Tina 电脑的 localh
 ## 8. 测试命令与自证
 
 本 PR 只改文档（`docs/ledger/` 新台账与 README 登记、changelog、版本头与 Sprint 卡位）。不改产品代码，不跑产品单测作为本台账的通过条件。文档 PR 须 13/13 CLEAN（含 Windows Unit、macOS Typecheck、macOS Lint、Docs check）。预存在的 `check:docs` `[card-test-debt]` 警告不「修」。全绿后停，待授权再合入，不自行合入、不用 `--admin`。
+
+## 9. 合入例外补记（#568 以 `--admin` 合入）
+
+> 补记性质：本节为 #568 合入后的如实补记，不改动本台账 §1–§8 的试玩事实与结论口径。§8 所写「须 13/13 CLEAN」「不用 `--admin`」是开 PR 时的预期，实际合入路径与之不同，以本节为准。
+
+- **PR**：[#568](https://github.com/he18718143986-design/IDE/pull/568)，head `3e74632af76ab1334fa14aaee107cb0d42a25c03`，base `bff5d5fdf19ac7a958ce0caab895ad34abeb500f`，纯 docs 4 文件 +194/−0，零产品代码。
+- **检查结论**：13 项中 12 项 SUCCESS（含 Windows Unit、macOS Lint、macOS Typecheck、Docs check）；**macOS Unit 未实际执行**，不记为 13/13 全绿。
+- **macOS Unit 三次尝试**（run `47143546846`），均因托管 runner 不可用、排队约 15 分钟后被取消，`runner_name` 为空、0 步骤、从未执行，非用例失败：
+  1. 第 1 次：2026-12-03T15:51:27Z → 16:06:28Z，cancelled；
+  2. 第 2 次：2026-12-03T16:08:39Z → 16:23:40Z，cancelled（job `144397850393`）；
+  3. 第 3 次（由我执行重跑）：2026-12-03T17:00:02Z → 17:15:03Z，cancelled（job `144434601647`）。
+- **普通合入被挡**：普通 squash 请求被规则集必需检查拒绝（HTTP 405 `Required status check "Unit tests (macos-latest)" is cancelled`）；当时规则集 `main`（id `26435584`）`bypass_actors` 为空、`current_user_can_bypass=never`，未自行修改规则集。
+- **授权链**：Tina 拍板走基础设施例外路径 → Tina 本人在 GitHub 网页端为规则集 `main` 的 Bypass list 添加「Repository admin · Always」并保存（`updated_at=2026-12-04T01:33:05+08:00`）→ 直读复核 `bypass_actors=[RepositoryRole id 5, always]`、`current_user_can_bypass=always` → 以管理员绕过 squash 合入。
+- **合入结果**：squash `c45abab8e51022b1a1ae7b490c274286f8144862`（父 `bff5d5fdf19ac7a958ce0caab895ad34abeb500f`，线性历史），2026-12-03T17:34:34Z（2026-12-04 01:34:34 Asia/Hong_Kong）。操作者：由我执行（`--admin`，Tina 授权）。
+- **善后**：Bypass list 授权是否移除由 Tina 决定，本补记不代为操作。
