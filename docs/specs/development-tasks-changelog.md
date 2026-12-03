@@ -1,3 +1,21 @@
+## P-423 · 2026-12-03 · docs: 立卡 TASK-P1.32（意图编译超时恢复缺口评估）
+
+- **背景与授权**：依 Tina 本轮指令点名立卡 TASK-P1.32。操作者由我执行。纯 docs 变更，不改产品代码，**纯评估型卡，立卡 ≠ 开工**。基线 official main `0e7f659aa87045323ec20e4cc8569bdc058e1e0e`（P-422 / [#561](https://github.com/he18718143986-design/IDE/pull/561) squash）。现场核对最新流水 P-422（第 406 条 / 可见编号 `237.`）；顺延为 **P-423**（版本头第 407 条，可见编号 `238.`）；**P-285 未占用、不改号**。
+- **立卡来源**：P-419 官方真实试玩台账（[`p419-official-playtest-20261203.md`](../ledger/p419-official-playtest-20261203.md) L144）新发现——意图编译硬超时 30 秒（`COMPILER_MODEL_TIMEOUT_MS = 30_000`，`elapsed_ms=30005`，`stage=model` / `detail=timeout`，模型超时非 schema 失败）后，官方路径无法在同一条 T1 上恢复：编译循环不对超时做微重试（P1.23 微重试只覆盖 schema 失败）；中栏一直 `available=false`；同一用户意图再走 `POST /api/supervisor/journey` 因 `registeredTurnMatches` 命中跳过 `commitUserTurn`，只再走 enrich、再造一份 `MAJOR_DRAFT` 草稿合同，不会启动第二次编译；试玩纪律不允许改写 T2 或官方改述，主路径停在方案阶段，本轮未走通 `MERGED`。
+- **直读修正与代码事实**：
+  1. `daemon/supervisor/intent-compiler/compile-loop.ts` L52 `COMPILER_MODEL_TIMEOUT_MS = 30_000`，L722-727 `AbortController` 30s 定时器触发后调用 `abort()`，L737-744 捕获返回 `{ ok: false, reason: "timeout", detail: "aborted" }`；L641 产生 `elapsed_ms=30005` 并调用 `noteFailure`，未满 3 次清空横幅，中栏维持不可用。
+  2. `compile-loop.ts` 失败后 `runOnce` 直接退出，未推进 `batchCursor`，T1 仍留批次中，但无内部自动重试驱动，仅依赖外部新事件 kick。
+  3. `daemon/supervisor/intent-compiler/openai-compiler-client.ts` L182-184 / L186-218 确认 P1.23 微重试严格仅针对 `failureInfo.kind === "schema"`，对 signal 已 aborted 的超时 fail-closed 跳过且无法重发。
+  4. `daemon/server.ts` L4930-4948 前端复用已登记 T1 时带 `turn_id` 与 `turn_text_sha256`，L5040-5047 因为 `registeredTurn === true` 直接跳过 `commitUserTurn`，同 T1 二次 journey 无法重启编译宿主。
+  5. `handleSupervisorJourney` 在跳过意图编译的同时仍调用 `orchestrateJourney` 生成 `MAJOR_DRAFT` 草稿合同，造成草案落盘但方案账本无 `scheme-active.json` 的脱节。
+- **DoD 要点（P132-P1～P132-P4）**：超时路径与边界直读（时序图与状态机转移图）；定性三分类（真缺陷 / 设计如此 / 待设计，逐条给依据）；修证方向与估算（微重试覆盖 / 显式重试通道 / 动态超时阈值 / 受控改述机制，工作量 S/M）；专项评估报告落盘 `docs/ledger/p1-32-intent-compiler-timeout-recovery-assessment.md` 并在 `docs/ledger/README.md` 开放项登记。
+- **红线（逐字）**：纯评估不施工；不改 `compile-loop.ts` 超时阈值与定时器逻辑；不改 `openai-compiler-client.ts` 微重试范围；不改 `daemon/server.ts` 用户回合登记与旅程分流契约；不改状态机与草案落盘；缺口修证另立卡。
+- **范围**：writable 2（`docs/ledger/p1-32-intent-compiler-timeout-recovery-assessment.md` 新建、`docs/ledger/README.md`）；readonly 6（`compile-loop.ts`、`openai-compiler-client.ts`、`host.ts`、`server.ts`、`orchestrate.ts`、`draft-contract-id.ts`）。
+- **审批边界**：立卡不是代码合并批准、不是开工授权、不是 P0 风险解除声明。
+- **同步**：版本头第 407 条（可见编号 `238.`）、§1.1 矩阵新增、索引登记、active §3.4du 详细卡、ledger 开放项登记、Sprint 主线状态顺延为 P-423、本 changelog P-423。合同 `MERGED`、端到端闭环走通一次口径不变（第五次独立证据）；TASK-P1.31 保持 `NEW_TASK` 待开工；本线无其他 active 施工卡。
+
+---
+
 ## P-422 · 2026-12-03 · docs: 立卡 TASK-P1.31（授权来源可信度修证：仓库信任分级 + 合同 creation_mode 准入分流）
 
 - **背景与授权**：依 Tina 本轮指令点名立卡 TASK-P1.31。操作者由我执行。纯 docs 变更，不改产品代码，**施工型卡，立卡 ≠ 开工**。基线 official main `d81257e666472f27364fbe2f9a48f623a24197ac`（P-421 / [#560](https://github.com/he18718143986-design/IDE/pull/560) squash）。现场核对最新流水 P-421（第 405 条 / 可见编号 `236.`）；官方真实试玩台账 [#558](https://github.com/he18718143986-design/IDE/pull/558) 仍 open，预占 P-419（第 403 条 / 可见编号 `234.`）不变；本卡顺延为 **P-422**（版本头第 406 条，可见编号 `237.`）；**P-285 未占用、不改号**。

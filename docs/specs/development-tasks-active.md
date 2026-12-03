@@ -2563,3 +2563,157 @@ governance:
 - **P1-5 仓库设置（非施工项）**：GitHub Ruleset `main`（id 26435584，enforcement active）现 `pull_request.required_approving_review_count = 0`，需 Tina 在仓库 Settings → Rules 手动修改；**仓库设置项，待 Tina 操作**，不属于本卡施工范围。
 - `TASK-P1.31` 为 `[NEW_TASK]`（立卡 P-422；施工待授权）。估算 M，P1，施工型。**立卡 ≠ 开工**；Q1 / Q2 须 Tina 拍板后方可开工。
 - **状态维持**：合同 `MERGED`、端到端闭环走通一次口径不变（第五次独立证据）；P0/P1 收敛口径维持；CI.2 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 关闭；J.16 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；SDK 剩余面挂账未动；试玩台账 #558 另会话并行（预占 P-419）；本线无其他 active 施工卡。
+
+
+### 3.4du 意图编译超时恢复缺口评估（TASK-P1.32 · NEW_TASK）
+
+> **立卡说明（2026-12-03 · P-423）**：依 Tina 本轮指令点名立卡 TASK-P1.32。操作者由我执行。纯 docs 变更，不改产品代码，**纯评估型卡，立卡 ≠ 开工**。基线 official main `0e7f659aa87045323ec20e4cc8569bdc058e1e0e`（P-422 / [#561](https://github.com/he18718143986-design/IDE/pull/561) squash）。现场核对最新流水 P-422（版本头第 406 条 / 可见编号 `237.`）；顺延为 **P-423**（版本头第 407 条，可见编号 `238.`）；**P-285 未占用、不改号**。
+>
+> **立卡来源**：P-419 官方真实试玩台账（[`p419-official-playtest-20261203.md`](../ledger/p419-official-playtest-20261203.md) L144）新发现——意图编译硬超时 30 秒（`COMPILER_MODEL_TIMEOUT_MS`，`elapsed_ms=30005`，`stage=model` / `detail=timeout`，模型超时非 schema 失败）后，官方路径无法在同一条 T1 上恢复：编译循环不对超时做微重试（P1.23 微重试只覆盖 schema 失败）；中栏一直 `available=false`；同一用户意图再走 `POST /api/supervisor/journey` 因 `registeredTurnMatches` 命中跳过 `commitUserTurn`，只再走 enrich、再造一份 `MAJOR_DRAFT` 草稿合同，不会启动第二次编译；试玩纪律不允许改写 T2 或官方改述，主路径停在方案阶段，本轮未走通 `MERGED`。
+>
+> **直读结论与代码事实对齐（前置核实）**：
+> 1. **超时硬阈值与中止机制**：`daemon/supervisor/intent-compiler/compile-loop.ts` L52 `COMPILER_MODEL_TIMEOUT_MS = 30_000`；L722-727 使用 `AbortController` 并在 30,000ms 定时器触发后调用 `controller.abort()`；L737-744 捕获 `canceled` 或 abort 异常并返回 `{ ok: false, reason: "timeout", detail: "aborted" }`。L641 计算 `elapsed`（如试玩记录的 30005ms）后调用 `noteFailure("model", "timeout", elapsed, rendered, ...)`；L874 `noteFailure` 在失败未满 3 次时调用 `onBanner(null)`，中栏保持空白且 `available=false`。
+> 2. **游标与循环状态**：`runOnce` 失败直接 `return`，未推进 `batchCursor`，T1 仍留在 `pendingTurnIds` 中；但循环内部无自动定时器重新 `kick()`，只能等待外部新事件（`pushTurnId` / `USER_TURN_COMMITTED`）。
+> 3. **P1.23 微重试边界**：`daemon/supervisor/intent-compiler/openai-compiler-client.ts` L182-184 在 `req.signal?.aborted` 时直接返回 `{ ok: false, reason: "canceled", detail: "aborted" }`；L186-218 微重试严格仅在 `failureInfo.kind === "schema"` 时触发 1 次；对超时 abort 既无微重试，且传入的 `signal` 此时已处于中止状态，无法在客户端内重发请求。
+> 4. **同 T1 二次 journey 拦截**：`daemon/server.ts` L4930-4948 前端复用 T1 发送 `POST /api/supervisor/journey` 时带 `turn_id=T1` 与 `turn_text_sha256`，经 `registeredTurnMatches` 校验通过置 `registeredTurn = true`；随后 L5040-5047 `if (!registeredTurn) { host.commitUserTurn({ text: message }); }` —— 因 `registeredTurn === true`，Daemon 认为该原话已登记，**跳过 `commitUserTurn`**。因此同一 T1 的二次请求完全不触发编译宿主。
+> 5. **草案落盘与方案账本脱节**：`handleSupervisorJourney` 在跳过意图编译的同时，仍调用 `orchestrateJourney`（L5012），走 enrich 产出 `plain_summary` 并调用 `persistJourneyDraft` 落盘一份 `lifecycle_state=DRAFT` 的草稿合同；但方案账本（`scheme-ledger`）无 `compiler_applied` 事件，没有 `scheme-active.json`，中栏维持不可用。
+> 6. **纪律边界**：试玩评测纪律严禁官方随意发送 T2 改述，用户在真实场景下也可能因超时无提示而陷入停滞。
+>
+> **DoD 规划（P132-P1～P132-P4）**：
+> - **P132-P1（超时路径与边界直读）**：深入梳理上述六处调用点与状态转移，画出 T1 提交 → 超时 abort → 失败记账 → 二次 journey 绕过编译 → 草稿独立落盘的完整时序图与状态机转移图，明确各组件契约边界。
+> - **P132-P2（定性三分类）**：对超时恢复缺口给出定性三分类（真缺陷 / 设计如此 / 待设计）并逐条给出充分依据：
+>   - 30s 硬超时本身（设计如此：防单次请求挂死）；
+>   - 超时后同 T1 原话无任何就地恢复/重试通道（待定性：用户体验上为阻塞缺陷，架构上属重试策略待设计）；
+>   - 二次 journey 重发草案但不重启编译（待定性：旅程分流与编译宿主生命周期解耦产生的恢复盲区）。
+> - **P132-P3（修证方向与估算）**：给出修证方向与工作量估算：
+>   - 方案 A（超时纳入口径）：`openai-compiler-client` 或 `compile-loop` 针对超时做限次微重试（注意 30s 翻倍为 60s 带来的体感延迟与配额消耗）；
+>   - 方案 B（显式重试通道）：新增/开放同 T1 重试接口（如 `POST /api/supervisor/turns/retry` 或在 `registeredTurn` 且中栏未生成时允许 journey 重新 `kick` 编译宿主）；
+>   - 方案 C（动态超时阈值）：长上下文 / 首轮冷启动允许调整超时上限（如 45s~60s）；
+>   - 方案 D（受控改述机制）：在超时后允许系统给出明确指引，引导用户或系统以可追溯方式发起澄清回合；
+>   对各方案的改动面、对外契约影响与风险进行权衡并给出估算（S/M）。
+> - **P132-P4（专项评估报告与 ledger 登记）**：输出专项评估报告待开工后落盘 `docs/ledger/p1-32-intent-compiler-timeout-recovery-assessment.md` 并在 `docs/ledger/README.md` 开放项登记。
+>
+> **红线（逐字写入）**：纯评估不施工；不改 `compile-loop.ts` 超时阈值与定时器逻辑；不改 `openai-compiler-client.ts` 微重试范围；不改 `daemon/server.ts` 用户回合登记与旅程分流契约；不改状态机与草案落盘；缺口修证另立卡。
+>
+> **审批边界（逐字写入）**：本卡立卡不是代码合并批准，不是开工授权，不是 P0 风险解除声明；评估须另获 Tina 点名授权，评估 PR 全绿后报授权合并，不自行合入。
+
+<a id="task-p1.32"></a>
+
+#### 【Task P1.32】意图编译超时恢复缺口评估 `[NEW_TASK · 立卡 P-423 · 待评估]`
+
+```yaml task-card
+id: TASK-P1.32
+status: NEW_TASK
+contract:
+  intent:
+    title: "Intent Compiler Timeout Recovery Gap Assessment"
+    description: >-
+      依据 P-419 官方真实试玩台账（p419-official-playtest-20261203.md L144）新发现与 main 0e7f659a 源码直读，
+      评估意图编译 30 秒硬超时（COMPILER_MODEL_TIMEOUT_MS = 30_000，elapsed_ms=30005，stage=model / detail=timeout）后
+      官方路径无法在同一条 T1 上恢复编译的机制缺口；盘点超时路径、状态机落点、P1.23 微重试边界、同 T1 拦截与旅程草案脱节；
+      完成三分类定性并输出修证方向与估算。纯评估不施工，零产品代码改动。立卡 ≠ 开工。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P132-P1
+      check: auto
+      text: >-
+        直读超时路径与边界：梳理 compile-loop.ts 30s 硬超时与 AbortController 定时器机制、noteFailure 失败记账、
+        openai-compiler-client.ts 微重试仅覆盖 schema 失败不覆盖超时且 signal 已 aborted 事实、server.ts 同 T1 经
+        registeredTurnMatches 拦截致 commitUserTurn 被跳过、以及二次 journey 独立产出 MAJOR_DRAFT 草案但方案账本脱节的完整事实。
+    - id: P132-P2
+      check: auto
+      text: >-
+        定性三分类：对 30s 硬超时阈值、超时后同 T1 无就地恢复/重试通道、二次 journey 绕过编译三处分别进行三分类定性
+        （真缺陷 / 设计如此 / 待设计）并逐条给出充分依据。
+    - id: P132-P3
+      check: auto
+      text: >-
+        修证方向与估算：针对真缺陷/待设计项给出候选修证方案（超时纳入口径微重试、同 T1 显式重试通道、长上下文动态超时阈值、
+        受控改述机制指引）、改动面权衡与工作量估算（S/M）。
+    - id: P132-P4
+      check: auto
+      text: >-
+        专项评估报告落盘与 ledger 登记：专项评估报告待开工后落盘 docs/ledger/p1-32-intent-compiler-timeout-recovery-assessment.md，
+        并在 docs/ledger/README.md 登记开放项；纯文档变更，零产品代码改动；五项事实边界保留，P0 风险未宣称解除。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - docs/ledger/p1-32-intent-compiler-timeout-recovery-assessment.md
+      - docs/ledger/README.md
+    readonly_paths:
+      - daemon/supervisor/intent-compiler/compile-loop.ts
+      - daemon/supervisor/intent-compiler/openai-compiler-client.ts
+      - daemon/supervisor/intent-compiler/host.ts
+      - daemon/server.ts
+      - daemon/supervisor/journey/orchestrate.ts
+      - daemon/supervisor/journey/draft-contract-id.ts
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+      - docs/ledger/p*-official-playtest-*.md
+  verification:
+    commands:
+      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
+      - { alias: typecheck, executable: npx, args: [tsc, --noEmit] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    纯评估型任务卡，立卡 ≠ 开工。只评估不施工，零产品代码改动。
+    （1）深入梳理 compile-loop.ts、openai-compiler-client.ts、server.ts、journey orchestrate 的调用关系与时序；
+    （2）明确 30s 硬超时 abort、失败记账、同 T1 跳过编译宿主以及草稿独立落盘的机制盲区；
+    （3）完成三分类定性，权衡超时重试延迟与恢复通道设计，输出专项评估报告 docs/ledger/p1-32-intent-compiler-timeout-recovery-assessment.md。
+    明确排除：只评估不施工，不改动任何产品代码；缺口修证另立卡；五项事实边界保留，P0 风险未宣称解除。
+  touches:
+    - { path: docs/ledger/p1-32-intent-compiler-timeout-recovery-assessment.md, change: create, why: "专项评估报告：意图编译超时恢复缺口评估与三分类定性", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "登记本卡评估报告与开放项", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P132-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "纯评估型卡，立卡未开工；门禁仍为 npm run check:docs，不新增 vitest 文件" }
+    - { acceptance_id: P132-P2, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "纯评估型卡，立卡未开工；门禁仍为 npm run check:docs" }
+    - { acceptance_id: P132-P3, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "纯评估型卡，立卡未开工；门禁仍为 npm run check:docs" }
+    - { acceptance_id: P132-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "纯评估型卡，立卡未开工；评估报告待开工后落盘；门禁仍为 npm run check:docs" }
+  knowledge_delta:
+    modules_upsert: []
+    decisions_add: []
+    overview_changed: false
+governance:
+  spec_refs:
+    - docs/ledger/p419-official-playtest-20261203.md
+    - docs/ledger/p1-23-intent-compiler-robustness.md
+    - docs/ledger/p1-21-p398-playtest-six-gaps-assessment.md
+    - docs/ledger/p1-19-p392-playtest-four-gaps-assessment.md
+  depends_on: []
+  code_facts:
+    - { ref: daemon/supervisor/intent-compiler/compile-loop.ts:52, note: "COMPILER_MODEL_TIMEOUT_MS = 30_000 硬超时常量与 AbortController 定时器机制" }
+    - { ref: daemon/supervisor/intent-compiler/openai-compiler-client.ts:182-218, note: "P1.23 微重试仅限 failureInfo.kind === 'schema'，对 signal 已 aborted 的超时 fail-closed 跳过" }
+    - { ref: daemon/server.ts:4930-5047, note: "同 T1 二次 journey 因 registeredTurn 拦截跳过 commitUserTurn，无法重启编译宿主" }
+  non_goals:
+    - "不得修改 daemon/supervisor/intent-compiler/ 任何产品代码"
+    - "不得修改 daemon/server.ts 任何路由与分流逻辑"
+    - "不得修改 daemon/supervisor/journey/ 任何编排与草案逻辑"
+    - "不得改动合同状态机与方案账本写入契约"
+    - "不得触碰试玩目录、本轮 Daemon、.stagent/、/Users/tina/IDE 或密钥"
+    - "不得声明 P0 风险解除；不宣称产品验收或端到端闭环"
+  fail:
+    - "评估卡包含产品代码修改"
+    - "超出 writable_paths 或修改 readonly / forbidden 文件"
+    - "未完成超时路径与边界直读即定性"
+  adr_revisions: []
+  defaults: []
+  open_questions:
+    - "超时重试是否会加剧模型端网络压力与延迟感受（30s*2）"
+    - "同一 T1 是否应由前端/用户显式触发重试，还是由 Daemon 自动重试"
+  estimate: M
+  invariants:
+    auth: "unchanged"
+    demo_origin: "unchanged"
+    illumination: "unchanged"
+    gateway_write_scope: "unchanged"
+```
+
+#### TASK-P1.32 立卡范围与状态
+
+- **TASK-P1.32 writable_paths（2）**：`docs/ledger/p1-32-intent-compiler-timeout-recovery-assessment.md`（新建）、`docs/ledger/README.md`。
+- **TASK-P1.32 readonly_paths（6）**：`daemon/supervisor/intent-compiler/compile-loop.ts`、`daemon/supervisor/intent-compiler/openai-compiler-client.ts`、`daemon/supervisor/intent-compiler/host.ts`、`daemon/server.ts`、`daemon/supervisor/journey/orchestrate.ts`、`daemon/supervisor/journey/draft-contract-id.ts`。
+- `TASK-P1.32` 为 `[NEW_TASK]`（立卡 P-423；待评估）。估算 S~M，P1，纯评估型。**立卡 ≠ 开工**。
+- **状态维持**：合同 `MERGED`、端到端闭环走通一次口径不变（第五次独立证据）；P0/P1 收敛口径维持；CI.2 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 关闭；J.16 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；SDK 剩余面挂账未动；TASK-P1.31 保持 `NEW_TASK` 待开工；本线无其他 active 施工卡。
