@@ -1212,6 +1212,106 @@ export class StagentDaemon {
     return this.intentCompilerHost;
   }
 
+  /**
+   * TASK-P1.33：journey 命中已登记 turn 时的协同重试。
+   * 只在宿主已存在时尝试（重启后失败态不保留，不为此新建宿主）；任何异常吞掉不挡旅程。
+   */
+  private retryIntentCompileForJourneyTurn(turnId: string): void {
+    const host = this.intentCompilerHost;
+    if (!host) return;
+    try {
+      const result = host.retryPending({ turnId });
+      if (result.accepted) {
+        try {
+          appendDaemonLog(this.repoRoot, {
+            kind: "intent_compiler",
+            detail: {
+              kind: "compiler_retry_from_journey",
+              turn_id: turnId,
+              reason: result.reason,
+            },
+          });
+        } catch {
+          /* 日志失败不影响旅程 */
+        }
+      }
+    } catch {
+      /* 编译宿主异常不挡主路径 */
+    }
+  }
+
+  /**
+   * TASK-P1.33：`GET /api/supervisor/intent/status` —— 只读编译状态。
+   * 不写盘、无副作用；宿主未创建时返回空闲态（不为此新建宿主）。
+   */
+  private handleIntentCompilerStatus(
+    res: http.ServerResponse,
+    method: string,
+  ): void {
+    if (method !== "GET") {
+      this.sendJson(res, 405, { error: "Method not allowed" });
+      return;
+    }
+    const host = this.intentCompilerHost;
+    if (!host) {
+      this.sendJson(res, 200, {
+        host_ready: false,
+        status: null,
+        failure_count: 0,
+        last_failure: null,
+        pending_turns: 0,
+        in_flight: false,
+        retry_available: false,
+        banner: null,
+      });
+      return;
+    }
+    this.sendJson(res, 200, { host_ready: true, ...host.getCompilerStatus() });
+  }
+
+  /**
+   * TASK-P1.33：`POST /api/supervisor/intent/retry` —— 显式同批重试。
+   * 不登记回合；返回是否受理与原因（受理≠成功，结果经 status 读取）。
+   */
+  private handleIntentCompilerRetry(
+    res: http.ServerResponse,
+    method: string,
+  ): void {
+    if (method !== "POST") {
+      this.sendJson(res, 405, { error: "Method not allowed" });
+      return;
+    }
+    const host = this.intentCompilerHost;
+    if (!host) {
+      this.sendJson(res, 200, { accepted: false, reason: "no_pending" });
+      return;
+    }
+    let result;
+    try {
+      result = host.retryPending();
+    } catch (err) {
+      this.sendJson(res, 500, {
+        error: "intent_retry_failed",
+        message: (err as Error).message,
+      });
+      return;
+    }
+    if (result.accepted) {
+      try {
+        appendDaemonLog(this.repoRoot, {
+          kind: "intent_compiler",
+          detail: { kind: "compiler_retry_from_api", reason: result.reason },
+        });
+      } catch {
+        /* 日志失败不影响重试 */
+      }
+    }
+    this.sendJson(res, 200, {
+      ...result,
+      status: host.getCompilerStatus(),
+    });
+  }
+
   /** @internal 测试：冲洗防抖并等待编译循环空闲 */
   async flushIntentCompilerForTest(): Promise<void> {
     if (!this.intentCompilerHost) return;
@@ -5048,6 +5148,10 @@ export class StagentDaemon {
           } catch {
             /* 编译宿主异常不挡主路径 */
           }
+        } else {
+          // TASK-P1.33：已登记的这句若仍在未消费批次且上次编译失败，就地重试同一批。
+          // 不重复登记、不改旅程响应与分流；失败不挡主路径（ADR-0014）。
+          this.retryIntentCompileForJourneyTurn(rawTurnId);
         }
         appendJourneyTurn(this.repoRoot, {
           role: "assistant",
@@ -6488,6 +6592,23 @@ export class StagentDaemon {
         200,
         projectSchemeAcceptance(readSchemeLedger(this.repoRoot)),
       );
+      return;
+    }
+
+    if (
+      pathname === "/api/supervisor/intent/status" ||
+      pathname === "/api/supervisor/intent/retry"
+    ) {
+      // TASK-P1.33：编译状态只读 / 显式同批重试；沿既有 Bearer 鉴权。
+      if (!this.isAuthorized(req)) {
+        this.sendJson(res, 401, { error: "Unauthorized" });
+        return;
+      }
+      if (pathname === "/api/supervisor/intent/status") {
+        this.handleIntentCompilerStatus(res, method);
+      } else {
+        this.handleIntentCompilerRetry(res, method);
+      }
       return;
     }
 

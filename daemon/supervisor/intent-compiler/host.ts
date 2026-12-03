@@ -15,10 +15,17 @@ import type { LedgerState } from "../../../src/lib/journey/scheme-patch-types";
 import {
   IntentCompileLoop,
   type CompilerLoopStats,
+  type CompilerRetryResult,
+  type CompilerStatusSnapshot,
   type IntentCompilerModelClient,
 } from "./compile-loop";
 
-export type { CompilerLoopStats, IntentCompilerModelClient };
+export type {
+  CompilerLoopStats,
+  CompilerRetryResult,
+  CompilerStatusSnapshot,
+  IntentCompilerModelClient,
+};
 import type { CompilerTranscriptMessage } from "./render-input";
 import {
   casWriteSchemeLedger,
@@ -193,6 +200,20 @@ export class IntentCompilerHost {
 
   getStats(): CompilerLoopStats {
     return this.loop.getStats();
+  }
+
+  /** TASK-P1.33：只读编译状态快照（无副作用）。 */
+  getCompilerStatus(): CompilerStatusSnapshot {
+    return this.loop.getStatusSnapshot();
+  }
+
+  /**
+   * TASK-P1.33：同批就地重试。不登记回合、不改 transcript；
+   * 守卫与并发语义见 {@link IntentCompileLoop.retryPending}。
+   */
+  retryPending(opts: { turnId?: string } = {}): CompilerRetryResult {
+    if (this.disposed) return { accepted: false, reason: "disposed" };
+    return this.loop.retryPending(opts);
   }
 
   /**

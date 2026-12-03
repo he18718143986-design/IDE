@@ -100,6 +100,9 @@ import {
   DaemonApiError,
   reportSurfacePresentation,
   fetchSchemeMidpane,
+  fetchIntentCompilerStatus,
+  retryIntentCompile,
+  type IntentCompilerStatusView,
   type SchemeAcceptanceItem,
   registerSchemeTurn,
   type SchemeSourceTurn,
@@ -119,6 +122,7 @@ import { EditorOpener } from "@/components/editor/EditorOpener";
 import { EvidenceChecklist } from "@/components/evidence/EvidenceChecklist";
 import { useDaemonStream } from "@/hooks/use-daemon-stream";
 import { WorkspaceLayout } from "@/components/WorkspaceLayout";
+import { CompilerStatusBanner } from "@/components/scheme/CompilerStatusBanner";
 import {
   AgentChatPane,
   type JourneyChatCard,
@@ -261,6 +265,13 @@ function consoleDeliverySource(
       (contract?.lifecycle_state === "MERGED" ? true : undefined),
   };
 }
+
+/** TASK-P1.33：登记后首次读取编译状态的延迟（防抖 1.2s 之后）。 */
+const COMPILER_STATUS_FIRST_POLL_MS = 1_500;
+/** TASK-P1.33：编译在途时的状态轮询间隔。 */
+const COMPILER_STATUS_POLL_INTERVAL_MS = 2_000;
+/** TASK-P1.33：单轮最多读取次数（覆盖 30s 模型超时 + 余量）。 */
+const COMPILER_STATUS_MAX_POLLS = 25;
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -831,6 +842,88 @@ function Console() {
       cancelled = true;
     };
   }, [conn]);
+  // TASK-P1.33：意图编译状态横幅与重试入口。
+  // 只在本次说话登记成功后（或点重试后）短轮询只读状态，首屏不主动拉取；
+  // 编译结束（成功 / 失败 / 无待编译）即停。成功后刷新中栏台账投影。
+  const [compilerStatus, setCompilerStatus] =
+    useState<IntentCompilerStatusView | null>(null);
+  const [compilerRetrying, setCompilerRetrying] = useState(false);
+  const compilerPollRef = useRef<{
+    timer: ReturnType<typeof setTimeout> | null;
+    remaining: number;
+    generation: number;
+  }>({ timer: null, remaining: 0, generation: 0 });
+  const stopCompilerStatusPoll = useCallback(() => {
+    const poll = compilerPollRef.current;
+    if (poll.timer !== null) clearTimeout(poll.timer);
+    poll.timer = null;
+    poll.remaining = 0;
+    poll.generation += 1;
+  }, []);
+  const scheduleCompilerStatusPoll = useCallback(
+    (firstDelayMs: number = COMPILER_STATUS_FIRST_POLL_MS) => {
+      if (!conn) return;
+      stopCompilerStatusPoll();
+      const poll = compilerPollRef.current;
+      const generation = poll.generation;
+      poll.remaining = COMPILER_STATUS_MAX_POLLS;
+      const tick = async () => {
+        if (compilerPollRef.current.generation !== generation) return;
+        poll.timer = null;
+        poll.remaining -= 1;
+        let next: IntentCompilerStatusView;
+        try {
+          next = await fetchIntentCompilerStatus(conn);
+        } catch {
+          // 读不到状态不影响主路径；保留现有横幅，停止本轮轮询
+          return;
+        }
+        if (compilerPollRef.current.generation !== generation) return;
+        setCompilerStatus(next);
+        if (next.status === "applied" || next.status === "noop") {
+          void refreshSchemeFromLedger();
+        }
+        const settled =
+          !next.host_ready ||
+          next.status === "rejected" ||
+          (!next.in_flight && next.pending_turns === 0);
+        if (settled || poll.remaining <= 0) return;
+        poll.timer = setTimeout(() => {
+          void tick();
+        }, COMPILER_STATUS_POLL_INTERVAL_MS);
+      };
+      poll.timer = setTimeout(() => {
+        void tick();
+      }, firstDelayMs);
+    },
+    [conn, refreshSchemeFromLedger, stopCompilerStatusPoll],
+  );
+  useEffect(() => {
+    setCompilerStatus(null);
+    return () => {
+      stopCompilerStatusPoll();
+    };
+  }, [conn, stopCompilerStatusPoll]);
+  const handleCompilerRetry = useCallback(async () => {
+    if (!conn) return;
+    setCompilerRetrying(true);
+    try {
+      const result = await retryIntentCompile(conn);
+      if (result.status) {
+        setCompilerStatus({ host_ready: true, ...result.status });
+      }
+      if (result.accepted) {
+        scheduleCompilerStatusPoll(COMPILER_STATUS_POLL_INTERVAL_MS);
+      }
+    } catch {
+      /* 重试请求失败：横幅保留，用户可再点 */
+    } finally {
+      setCompilerRetrying(false);
+    }
+  }, [conn, scheduleCompilerStatusPoll]);
+  const compilerBannerText =
+    compilerStatus?.status === "rejected" ? compilerStatus.banner : null;
+
   const handleSchemeSurfacePresented = useCallback(
     (report: SurfacePresentationReport) => {
       if (!conn) return Promise.reject(new Error("daemon 未连接"));
@@ -1282,6 +1375,7 @@ function Console() {
           setSchemeSources(sources);
           void refreshSchemeFromLedger();
           setStudioNonce((n) => n + 1);
+          scheduleCompilerStatusPoll();
         } else {
           setJourneyCards((prev) => [
             ...prev.slice(-19),
@@ -1353,6 +1447,7 @@ function Console() {
       schemeDraft,
       schemeSurfaceConfirmId,
       refreshSchemeFromLedger,
+      scheduleCompilerStatusPoll,
     ],
   );
 
@@ -3807,6 +3902,18 @@ function Console() {
           }
           middleBanner={
             <>
+              <CompilerStatusBanner
+                text={compilerBannerText}
+                testId="middle-compiler-status-banner"
+                retrying={compilerRetrying}
+                {...(compilerStatus?.retry_available === true
+                  ? {
+                      onRetry: () => {
+                        void handleCompilerRetry();
+                      },
+                    }
+                  : {})}
+              />
               {assistantMode && assistantMode.mode !== "real" ? (
                 <div
                   data-testid="assistant-mode-middle-hint"
