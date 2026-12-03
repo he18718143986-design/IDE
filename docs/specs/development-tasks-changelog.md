@@ -1,3 +1,20 @@
+## P-420 · 2026-12-03 · docs: 立卡 TASK-P1.30（SDK 剩余面归拢评估）
+
+- **背景与授权**：依 Tina 本轮指令点名立卡 TASK-P1.30。操作者由我执行。纯 docs 变更，不改产品代码，**纯评估型卡，立卡 ≠ 开工**。基线 official main `cd73f2ed7e9f908802f2c2b5693503e0ec29aeb3`（P-418 / [#556](https://github.com/he18718143986-design/IDE/pull/556) squash）。现场核对最新流水 P-418，新一轮官方真实试玩台账另会话并行预占 P-419（版本头第 403 条 / 可见编号 `234.`），本卡顺延为 **P-420**（版本头第 404 条，可见编号 `235.`）；**P-285 未占用、不改号**。
+- **立卡来源**：`docs/ledger/p1-17-contract-state-projection-sdk.md` §5 L133-140 挂账剩余面与 `docs/ledger/README.md` L175 `DESIGN-P16-01` 部分核销行。P1.17 按 R-11 护栏只收口 writable 内主消费点，剩余四面挂账另卡：
+  1. **形式化表接入 SDK**：`presentation-state.ts` / `journey-stage.ts` / `delivery-state.ts` 若要增加 `presentation` / `journey` 面，须在有完整 runtime 信号时另卡设计，可能修卡才能改只读路径；
+  2. **Daemon 呈现层迁移**：`daemon/state/presentation-projector.ts`、`scheme-midpane-projection.ts`、presentation store——只读盘点完毕，全量迁到前端 SDK 超 M 且需改 readonly 路径；
+  3. **控制台 `archive_ok` 权威透传**：现网启发式仍在 `consoleDeliverySource`（MERGED 且字段缺失缺省 true），去掉启发式或改 Daemon 下发须另卡；
+  4. **控制流 lifecycle 相等判断**：`index.tsx` 多处权威字段相等判断（批准/暂停/恢复/AUDITED 核销入口），非私自转换，统一改写属机械扩面。
+- **DoD 要点（P130-P1～P130-P3）**：
+  - **P130-P1（逐面盘点现状与消费点）**：只读盘点四项剩余面的代码现状与消费点，明确区分哪些面有真实误报风险、哪些属于机械改写扩面；
+  - **P130-P2（逐面定性三分类）**：将四项剩余面归拢为三分类——建议修证（附转立卡方向与估算）、设计如此（附依据）、继续挂账（附触发条件）；
+  - **P130-P3（专项评估报告与 ledger 登记）**：评估报告待开工后落盘 `docs/ledger/p1-30-sdk-remaining-surface-assessment.md` 并在 `docs/ledger/README.md` 登记；纯文档变更，零产品代码改动；五项事实边界保留，P0 风险未宣称解除。
+- **明确排除逐字写入**：只评估不施工——不改 SDK 本体、不改形式化表、不改 Daemon 呈现层、不改控制台启发式；发现的缺口如实记录挂账，修证另立卡。
+- **同步**：版本头第 404 条（可见编号 `235.`，P-419 由试玩台账预占）、§1.1 矩阵新增、索引登记、active §3.4ds 详细卡、ledger 开放项登记、Sprint 主线状态顺延为 P-420、本 changelog P-420。合同 `MERGED`、端到端闭环走通一次口径不变（第五次独立证据）；本线无其他 active 施工卡（新一轮试玩另会话并行，预占 P-419）。现场 Daemon 3002/3003/3005/3006/3007/3008/3009 与试玩目录原样保留；B 线目录保留、3004 已停；`/Users/tina/IDE` 未拉取未重置；`.stagent/` 与密钥未拷离现场。纯 docs 立卡，零产品代码改动。
+
+---
+
 ## P-418 · 2026-12-03 · docs: TASK-P1.29 完工回写（预算熔断回滚清单透传）
 
 - **背景与授权**：依 Tina 本轮指令按先例授权合并 #555 并执行完工回写。操作者由我执行。施工 PR [#555](https://github.com/he18718143986-design/IDE/pull/555)（head `149c7a389d9f4226986fe0a80dc2133799f0ecab`）squash **`95d52653dc6531f19bd570fec70d37c1eadfeab8`** 于 2026-12-03（香港时间，UTC+8）合入 main（父提交 `4d21b698a6ef35a481b6e838ea92d95b80bb7810` / [#554](https://github.com/he18718143986-design/IDE/pull/554) P-417）。现场核对最新流水 P-417、版本头第 401 条（可见编号 `232.`），顺延为 **P-418**（版本头第 402 条，可见编号 `233.`）；**P-285 未占用、不改号**。
