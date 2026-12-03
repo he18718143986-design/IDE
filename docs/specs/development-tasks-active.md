@@ -2370,3 +2370,135 @@ governance:
 #### 【Task P1.29】预算熔断回滚清单吞没修证 `[COMPLETED]`
 
 > **迁出注记**：`TASK-P1.29` 已于 P-418 完工合入 main（施工 PR [#555](https://github.com/he18718143986-design/IDE/pull/555) squash `95d52653dc6531f19bd570fec70d37c1eadfeab8`；完工回写 P-418），详细卡正文已迁入 [`development-tasks-completed.md#task-p1.29`](./development-tasks-completed.md#task-p1.29) §3.4dr。
+
+### 3.4ds SDK 剩余面归拢评估（TASK-P1.30 · NEW_TASK）
+
+> **立卡说明（2026-12-03 · P-420）**：依 Tina 本轮指令点名立卡 TASK-P1.30。操作者由我执行。纯 docs 变更，不改产品代码，**纯评估型卡，立卡 ≠ 开工**。基线 official main `cd73f2ed7e9f908802f2c2b5693503e0ec29aeb3`（P-418 / [#556](https://github.com/he18718143986-design/IDE/pull/556) squash）。现场核对最新流水 P-418，新一轮官方真实试玩台账另会话并行预占 P-419（版本头第 403 条 / 可见编号 `234.`），本卡顺延为 **P-420**（版本头第 404 条，可见编号 `235.`）；**P-285 未占用、不改号**。
+>
+> **立卡来源**：`docs/ledger/p1-17-contract-state-projection-sdk.md` §5 L133-140 挂账剩余面与 `docs/ledger/README.md` L175 `DESIGN-P16-01` 部分核销行。TASK-P1.17 按 R-11 护栏只收口 writable 内主消费点，剩余四面挂账另卡：
+> 1. **形式化展示 / 旅程 / 交付枚举表接入 SDK**：`presentation-state.ts`、`journey-stage.ts`、`delivery-state.ts` 若要增加 `presentation` / `journey` 面，须在有完整 runtime 信号时另卡设计，可能修卡才能改只读路径；
+> 2. **Daemon 呈现层迁移**：`daemon/state/presentation-projector.ts`、`scheme-midpane-projection.ts`、presentation store——只读盘点完毕，全量迁到前端 SDK 超 M 且需改 readonly 路径；
+> 3. **控制台 `archive_ok` 权威透传**：现网启发式仍在 `consoleDeliverySource`（MERGED 且字段缺失缺省 true），去掉启发式或改 Daemon 下发须另卡；
+> 4. **控制流中的 lifecycle 相等判断**：`index.tsx` 多处权威字段相等判断（批准/暂停/恢复/AUDITED 核销入口），非私自转换，统一改写属机械扩面。
+>
+> **DoD 预估（P130-P1～P130-P3）**：
+> - **P130-P1**：逐面盘点现状与消费点（深入盘点形式化表、Daemon 呈现层、控制台 `archive_ok`、控制流 lifecycle 相等判断四面的现状与实际消费点，识别哪些面有真实误报风险、哪些属于机械扩面）；
+> - **P130-P2**：逐面定性三分类（将全部盘点面归拢为三分类——建议修证待立卡并附转立卡方向与估算、设计如此并附安全/架构依据、继续挂账并附触发条件与依赖）；
+> - **P130-P3**：专项评估报告待开工后落盘 `docs/ledger/p1-30-sdk-remaining-surface-assessment.md` 并在 `docs/ledger/README.md` 登记；纯文档变更，零产品代码改动；五项事实边界保留，P0 风险未宣称解除。
+>
+> **明确排除逐字写入**：只评估不施工——不改 SDK 本体、不改形式化表、不改 Daemon 呈现层、不改控制台启发式；发现的缺口如实记录挂账，修证另立卡。
+
+<a id="task-p1.30"></a>
+
+#### 【Task P1.30】SDK 剩余面归拢评估 `[NEW_TASK · 立卡 P-420 · 评估待授权]`
+
+```yaml task-card
+id: TASK-P1.30
+status: NEW_TASK
+contract:
+  intent:
+    title: "SDK Remaining Surface Triage Assessment"
+    description: >-
+      依据 docs/ledger/p1-17-contract-state-projection-sdk.md §5 L133-140 挂账剩余面
+      与 ledger L175 DESIGN-P16-01 部分核销行，对 TASK-P1.17 按 R-11 护栏挂账另卡的四项剩余面展开只读深度盘点与三分类定性：
+      （1）形式化展示 / 旅程 / 交付枚举表接入 SDK（presentation-state.ts、journey-stage.ts、delivery-state.ts）；
+      （2）Daemon 呈现层迁移（presentation-projector.ts、scheme-midpane-projection.ts、presentation store）；
+      （3）控制台 archive_ok 权威透传（consoleDeliverySource MERGED 缺省启发式）；
+      （4）控制流中的 lifecycle 相等判断（index.tsx 权威字段相等判断与机械改写边界）。
+      DoD：(a) 逐面盘点现状与实际消费点，识别真实误报风险 vs 机械扩面；(b) 逐面定性三分类（建议修证待立卡并附方向与估算、设计如此安全底线、继续挂账触发条件）；(c) 专项评估报告待开工后落盘 docs/ledger/p1-30-sdk-remaining-surface-assessment.md。
+      明确排除：只评估不施工——不改 SDK 本体、不改形式化表、不改 Daemon 呈现层、不改控制台启发式；发现缺口如实记录挂账，修证另立卡。立卡 ≠ 开工。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P130-P1
+      check: auto
+      text: >-
+        逐面盘点现状与消费点：只读盘点形式化展示/旅程/交付表、Daemon 呈现层、控制台 archive_ok 启发式、
+        控制流 lifecycle 相等判断四面的代码现状与所有调用点，明确区分哪些面存在真实状态不一致/误报风险，
+        哪些属于单纯的代码结构机械扩面。
+    - id: P130-P2
+      check: auto
+      text: >-
+        逐面定性三分类：将四项剩余面逐一明确归拢为三分类——建议修证待立卡（明确技术选型方向、影响范围与工作量估算）、
+        设计如此（明确现行设计依据与架构安全考量）、继续挂账（明确触发推进的特定条件与依赖项）。
+    - id: P130-P3
+      check: auto
+      text: >-
+        专项评估报告与 ledger 登记：专项评估报告待开工后落盘 docs/ledger/p1-30-sdk-remaining-surface-assessment.md，
+        并在 docs/ledger/README.md 登记开放项与审计结论；纯文档变更，零产品代码改动；五项事实边界保留，P0 风险未宣称解除。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - docs/ledger/p1-30-sdk-remaining-surface-assessment.md
+      - docs/ledger/README.md
+    readonly_paths:
+      - src/lib/state/contract-state-projection.ts
+      - src/lib/state/presentation-state.ts
+      - src/lib/state/journey-stage.ts
+      - src/lib/state/delivery-state.ts
+      - daemon/state/presentation-projector.ts
+      - daemon/supervisor/intent-compiler/scheme-midpane-projection.ts
+      - src/routes/index.tsx
+      - docs/ledger/p1-17-contract-state-projection-sdk.md
+    strictly_forbidden_paths:
+      - daemon/server.ts
+      - .stagent/**
+      - /Users/tina/IDE/**
+      - docs/ledger/p*-official-playtest-*.md
+  verification:
+    commands:
+      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
+      - { alias: typecheck, executable: npx, args: [tsc, --noEmit] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    纯评估型任务卡，立卡 ≠ 开工。只评估不施工，零产品代码改动。
+    （1）对照 p1-17 §5 挂账四面及现有代码实现，展开只读静态分析与调用点追踪；
+    （2）针对真实风险面给出最小修证建议与卡面边界；
+    （3）产出专项评估报告 docs/ledger/p1-30-sdk-remaining-surface-assessment.md。
+    明确排除：只评估不施工，不改动任何产品代码；发现的缺口如实记录挂账，修证另立卡；
+    待设计项维持挂账；五项事实边界保留，P0 风险未宣称解除。
+  touches:
+    - { path: docs/ledger/p1-30-sdk-remaining-surface-assessment.md, change: create, why: "专项评估报告：SDK 剩余面归拢评估与三分类定性", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "登记本卡评估报告与开放项核销", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P130-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "纯评估型卡，立卡未开工；门禁仍为 npm run check:docs，不新增 vitest 文件" }
+    - { acceptance_id: P130-P2, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "纯评估型卡，立卡未开工；门禁仍为 npm run check:docs" }
+    - { acceptance_id: P130-P3, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "纯评估型卡，立卡未开工；评估报告待开工后落盘；门禁仍为 npm run check:docs" }
+  knowledge_delta:
+    modules_upsert: []
+    decisions_add: []
+    overview_changed: false
+governance:
+  spec_refs:
+    - docs/ledger/p1-17-contract-state-projection-sdk.md
+    - docs/ledger/p1-16-design-items-triage-assessment.md
+  depends_on: []
+  code_facts:
+    - { ref: src/lib/state/contract-state-projection.ts:1-50, note: "P1.17 已实现 projectContractState 统一投影 SDK" }
+    - { ref: docs/ledger/p1-17-contract-state-projection-sdk.md:133-140, note: "P1.17 挂账四项剩余面（形式化表、Daemon 呈现层、archive_ok 透传、lifecycle 相等判断）" }
+    - { ref: src/routes/index.tsx:248-270, note: "consoleDeliverySource 目前对 MERGED 且缺少 delivery 字段处仍使用启发式" }
+  non_goals:
+    - "不改 SDK 本体代码、不改形式化表实现、不改 Daemon 呈现层、不改控制台启发式"
+    - "不触碰试玩目录、本轮 Daemon、.stagent/、/Users/tina/IDE 或密钥"
+    - "不声明 P0 风险解除；不宣称产品验收或端到端闭环"
+  fail:
+    - "改动产品代码或扩大为施工卡"
+    - "超出 writable_paths 或修改 readonly / forbidden 文件"
+  adr_revisions: []
+  defaults: []
+  open_questions: []
+  estimate: M
+  invariants:
+    auth: "unchanged"
+    demo_origin: "unchanged"
+    illumination: "unchanged"
+    gateway_write_scope: "unchanged"
+```
+
+#### TASK-P1.30 立卡范围与状态
+
+- **TASK-P1.30 writable_paths（2）**：`docs/ledger/p1-30-sdk-remaining-surface-assessment.md`、`docs/ledger/README.md`。
+- **TASK-P1.30 readonly_paths（8）**：`src/lib/state/contract-state-projection.ts`、`src/lib/state/presentation-state.ts`、`src/lib/state/journey-stage.ts`、`src/lib/state/delivery-state.ts`、`daemon/state/presentation-projector.ts`、`daemon/supervisor/intent-compiler/scheme-midpane-projection.ts`、`src/routes/index.tsx`、`docs/ledger/p1-17-contract-state-projection-sdk.md`。
+- `TASK-P1.30` 为 `[NEW_TASK]`（立卡 P-420；评估待授权）。估算 M，P1，纯评估型。**立卡 ≠ 开工**，后续评估施工须由 Tina 明确点名授权。
+- **状态维持**：合同 `MERGED`、端到端闭环走通一次口径不变（第五次独立证据）；CI.2 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 关闭；J.16 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；新一轮试玩另会话并行（预占 P-419）；本线无其他 active 施工卡。
