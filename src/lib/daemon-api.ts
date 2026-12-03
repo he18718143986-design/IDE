@@ -2590,6 +2590,68 @@ export async function fetchSchemeMidpane(
   );
 }
 
+/** TASK-P1.33：意图编译只读状态（GET /api/supervisor/intent/status）。 */
+export interface IntentCompilerStatusView {
+  host_ready: boolean;
+  status:
+    | "idle"
+    | "debouncing"
+    | "running"
+    | "applied"
+    | "noop"
+    | "stale"
+    | "rejected"
+    | "offline"
+    | "budget"
+    | "frozen"
+    | null;
+  failure_count: number;
+  last_failure: {
+    stage: string;
+    detail: string;
+    timeout: boolean;
+    at: string;
+  } | null;
+  pending_turns: number;
+  in_flight: boolean;
+  retry_available: boolean;
+  banner: string | null;
+}
+
+export interface IntentCompilerRetryView {
+  accepted: boolean;
+  reason:
+    | "accepted"
+    | "queued"
+    | "disposed"
+    | "no_pending"
+    | "turn_not_pending"
+    | "not_failed"
+    | "frozen";
+  status?: Omit<IntentCompilerStatusView, "host_ready">;
+}
+
+export async function fetchIntentCompilerStatus(
+  conn: DaemonConnection,
+): Promise<IntentCompilerStatusView> {
+  return request<IntentCompilerStatusView>(
+    conn,
+    "/api/supervisor/intent/status",
+    { method: "GET" },
+  );
+}
+
+/** TASK-P1.33：显式同批重试；受理≠成功，结果经状态接口读取。 */
+export async function retryIntentCompile(
+  conn: DaemonConnection,
+): Promise<IntentCompilerRetryView> {
+  return request<IntentCompilerRetryView>(
+    conn,
+    "/api/supervisor/intent/retry",
+    { method: "POST" },
+  );
+}
+
 /** 上报用户确认时实际呈现过的条目。调用方须在 DOM 已展示后再调用。 */
 export async function reportSurfacePresentation(
   conn: DaemonConnection,

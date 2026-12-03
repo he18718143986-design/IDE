@@ -57,6 +57,8 @@ import {
   COMPILING_BANNER_TEXT,
   BUDGET_EXCEEDED_BANNER_TEXT,
   FAILURE_BANNER_TEXT,
+  TIMEOUT_RETRY_BANNER_TEXT,
+  RETRYABLE_FAILURE_BANNER_TEXT,
 } from "../../../src/lib/journey/compiler-banners";
 
 export {
@@ -64,6 +66,8 @@ export {
   COMPILING_BANNER_TEXT,
   BUDGET_EXCEEDED_BANNER_TEXT,
   FAILURE_BANNER_TEXT,
+  TIMEOUT_RETRY_BANNER_TEXT,
+  RETRYABLE_FAILURE_BANNER_TEXT,
 };
 
 export type CompilerTrigger =
@@ -234,6 +238,43 @@ export interface CompilerLoopStats {
     | "budget"
     | "frozen"
     | null;
+}
+
+/** TASK-P1.33：最近一次编译失败（进程内；Daemon 重启后不保留）。 */
+export interface CompilerLastFailure {
+  stage: string;
+  detail: string;
+  /** 模型调用 30s 超时（stage=model / detail=timeout） */
+  timeout: boolean;
+  /** ISO 时间 */
+  at: string;
+}
+
+/** TASK-P1.33：只读编译状态快照（供 GET /api/supervisor/intent/status）。 */
+export interface CompilerStatusSnapshot {
+  status: CompilerLoopStats["lastStatus"];
+  failure_count: number;
+  last_failure: CompilerLastFailure | null;
+  /** 游标之后尚未消费的用户回合数 */
+  pending_turns: number;
+  in_flight: boolean;
+  retry_available: boolean;
+  /** 当前横幅文案（与 onBanner 最后一次下发一致） */
+  banner: string | null;
+}
+
+export type CompilerRetryReason =
+  | "accepted"
+  | "queued"
+  | "disposed"
+  | "no_pending"
+  | "turn_not_pending"
+  | "not_failed"
+  | "frozen";
+
+export interface CompilerRetryResult {
+  accepted: boolean;
+  reason: CompilerRetryReason;
 }
 
 function defaultNonce(): string {
@@ -461,6 +502,8 @@ export class IntentCompileLoop {
   private lastStatus: CompilerLoopStats["lastStatus"] = null;
   private disposed = false;
   private seqCounter = 0;
+  private lastFailure: CompilerLastFailure | null = null;
+  private currentBanner: string | null = null;
 
   constructor(deps: CompilerLoopDeps) {
     this.deps = deps;
@@ -478,6 +521,80 @@ export class IntentCompileLoop {
   dispose(): void {
     this.disposed = true;
     this.clearDebounce();
+  }
+
+  /** TASK-P1.33：只读状态快照；无副作用。 */
+  getStatusSnapshot(): CompilerStatusSnapshot {
+    return {
+      status: this.lastStatus,
+      failure_count: this.failureCount,
+      last_failure: this.lastFailure === null ? null : { ...this.lastFailure },
+      pending_turns: this.batchSinceCursor().length,
+      in_flight: this.inFlight,
+      retry_available: this.retryGuard().accepted,
+      banner: this.currentBanner,
+    };
+  }
+
+  /** TASK-P1.33：该回合是否仍在游标之后的未消费批次中。 */
+  isTurnPending(turnId: string): boolean {
+    return this.batchSinceCursor().includes(turnId);
+  }
+
+  /**
+   * TASK-P1.33：同批就地重试（显式入口）。
+   * 仅当「有未消费批次 且 上次失败 且 未冻结」时重新 kick 同一批：
+   * 不新增 pending、不登记回合、不推进游标（成功后才按既有路径推进）；
+   * inFlight 时只置 rerunAfter，不并发调用模型。重试走同一预算账本。
+   * 不做自动定时重试（Q1 默认）。
+   */
+  retryPending(opts: { turnId?: string } = {}): CompilerRetryResult {
+    const guard = this.retryGuard();
+    if (!guard.accepted) return guard;
+    if (opts.turnId !== undefined && !this.isTurnPending(opts.turnId)) {
+      return { accepted: false, reason: "turn_not_pending" };
+    }
+    if (this.inFlight) {
+      this.rerunAfter = true;
+      return { accepted: true, reason: "queued" };
+    }
+    this.deps.onLog?.({
+      kind: "compiler_retry",
+      failure_count: this.failureCount,
+      pending_turns: this.batchSinceCursor().length,
+      last_failure_stage: this.lastFailure?.stage ?? null,
+      last_failure_detail: this.lastFailure?.detail ?? null,
+      prompt_version: COMPILER_PROMPT_VERSION,
+    });
+    void this.kick();
+    return { accepted: true, reason: "accepted" };
+  }
+
+  private retryGuard(): CompilerRetryResult {
+    if (this.disposed) return { accepted: false, reason: "disposed" };
+    if (this.batchSinceCursor().length === 0) {
+      return { accepted: false, reason: "no_pending" };
+    }
+    if (this.isFrozenNow()) return { accepted: false, reason: "frozen" };
+    if (this.lastStatus !== "rejected") {
+      return { accepted: false, reason: "not_failed" };
+    }
+    return { accepted: true, reason: "accepted" };
+  }
+
+  private isFrozenNow(): boolean {
+    try {
+      return (
+        this.deps.isFrozen?.() === true || this.deps.getState().draft.frozen
+      );
+    } catch {
+      return false;
+    }
+  }
+
+  private setBanner(text: string | null): void {
+    this.currentBanner = text;
+    this.deps.onBanner?.(text);
   }
 
   /**
@@ -554,7 +671,7 @@ export class IntentCompileLoop {
 
     if (this.deps.isFrozen?.() === true || this.deps.getState().draft.frozen) {
       this.lastStatus = "frozen";
-      this.deps.onBanner?.(null);
+      this.setBanner(null);
       return;
     }
 
@@ -566,11 +683,11 @@ export class IntentCompileLoop {
 
     if (this.deps.budget?.isBlocked()) {
       this.lastStatus = "budget";
-      this.deps.onBanner?.(BUDGET_EXCEEDED_BANNER_TEXT);
+      this.setBanner(BUDGET_EXCEEDED_BANNER_TEXT);
       return;
     }
 
-    this.deps.onBanner?.(COMPILING_BANNER_TEXT);
+    this.setBanner(COMPILING_BANNER_TEXT);
     this.lastStatus = "running";
 
     const state = this.deps.getState();
@@ -624,7 +741,7 @@ export class IntentCompileLoop {
       const msg = err instanceof Error ? err.message : String(err);
       if (/E_BUDGET_EXCEEDED|BUDGET/i.test(msg)) {
         this.lastStatus = "budget";
-        this.deps.onBanner?.(BUDGET_EXCEEDED_BANNER_TEXT);
+        this.setBanner(BUDGET_EXCEEDED_BANNER_TEXT);
         return;
       }
       modelResult = {
@@ -783,7 +900,7 @@ export class IntentCompileLoop {
         }
         this.lastStatus = "stale";
         // retry=false：不计入失败
-        this.deps.onBanner?.(null);
+        this.setBanner(null);
         this.deps.onLog?.({
           kind: "compiler_stale_exhausted_cas",
           prompt_version: COMPILER_PROMPT_VERSION,
@@ -805,8 +922,9 @@ export class IntentCompileLoop {
         }
       }
       this.failureCount = 0;
+      this.lastFailure = null;
       this.lastStatus = merge.status;
-      this.deps.onBanner?.(null);
+      this.setBanner(null);
       this.deps.onLog?.({
         kind: "compiler_applied",
         status: merge.status,
@@ -833,7 +951,7 @@ export class IntentCompileLoop {
         return;
       }
       // retry=false / 已重试：不推进、不计入失败
-      this.deps.onBanner?.(null);
+      this.setBanner(null);
       this.deps.onLog?.({
         kind: "compiler_stale_exhausted",
         code: merge.code,
@@ -844,7 +962,7 @@ export class IntentCompileLoop {
 
     if (merge.status === "frozen") {
       this.lastStatus = "frozen";
-      this.deps.onBanner?.(null);
+      this.setBanner(null);
       return;
     }
 
@@ -892,6 +1010,13 @@ export class IntentCompileLoop {
   ): void {
     this.failureCount += 1;
     this.lastStatus = "rejected";
+    const timeout = stage === "model" && detail === "timeout";
+    this.lastFailure = {
+      stage,
+      detail,
+      timeout,
+      at: new Date((this.deps.now ?? Date.now)()).toISOString(),
+    };
     this.deps.onLog?.({
       kind: "compiler_failure",
       stage,
@@ -904,15 +1029,18 @@ export class IntentCompileLoop {
       ...extra,
     });
     if (this.failureCount >= COMPILER_FAILURE_PROMPT_THRESHOLD) {
-      this.deps.onBanner?.(FAILURE_BANNER_TEXT);
+      this.setBanner(FAILURE_BANNER_TEXT);
     } else {
-      this.deps.onBanner?.(null);
+      // TASK-P1.33：未满阈值不再静默清空；超时单独白话文案并给出重试指引。
+      this.setBanner(
+        timeout ? TIMEOUT_RETRY_BANNER_TEXT : RETRYABLE_FAILURE_BANNER_TEXT,
+      );
     }
   }
 
   private async runOffline(batch: string[]): Promise<void> {
     this.lastStatus = "offline";
-    this.deps.onBanner?.(OFFLINE_BANNER_TEXT);
+    this.setBanner(OFFLINE_BANNER_TEXT);
     const transcript = this.deps.getTranscript();
     const texts = batch
       .map((id) => transcript.find((t) => t.turn_id === id)?.text ?? "")
