@@ -3,7 +3,7 @@
 > **地位**：实施口径，从属 [ADR-0017](../adr/0017-release-lifecycle-after-merge.md)、[ADR-0014](../adr/0014-three-agent-topology-open-supervisor.md) §3（凭据保险库）、[ADR-0006](../adr/0006-local-first-no-tamper-proof.md)（本地优先）。
 > **上游意图**：`q17`「部署」；`q14`「必须绑定凭据保险库（Vault）一起实施，账密禁止进入对话上下文」（[`../scheme.md`](../scheme.md) acc-9）。
 > **施工卡**：TASK-L.14（凭据保险库）、L.15（发布生命周期与两类目标）、L.16（线上问题回流）。
-> **状态**：设计定稿 · 待施工。全库 deploy / release / health_check / vault 为 0 命中。
+> **状态**：设计定稿 · 已施工。TASK-L.14（凭据保险库）、L.15（发布生命周期与两类目标）、L.16（线上问题回流）均为 `COMPLETED`，实现位于 `daemon/release/`（`release-manager.ts`、`targets/` 等）与 `daemon/vault/`。早期「待施工 · 全库 0 命中」口径已过时（2026-12-03 · P-422 文档漂移更正，仅改文档事实）。
 
 ---
 
