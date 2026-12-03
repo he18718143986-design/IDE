@@ -1,3 +1,18 @@
+## P-424 · 2026-12-03 · docs: TASK-P1.32 评估报告合入与完工回写（意图编译超时恢复缺口评估）
+
+- **背景与授权**：依 Tina 本轮指令授权合并 #563 并执行完工回写。操作者由我执行。纯 docs 变更，不改产品代码。评估报告 PR [#563](https://github.com/he18718143986-design/IDE/pull/563)（head `54e54fe7de6ee5c1e844d3549f666f5ebe10b246`）squash **`bf1117e42bb8e4230e6e10f44e7f05901a067eef`** 于 2026-12-03（香港时间，UTC+8）合入 main（父提交 `489342d7c33a79ca8379b69f703597feb415c089` / [#562](https://github.com/he18718143986-design/IDE/pull/562) P-423）。现场核对最新流水 P-423、版本头第 407 条（可见编号 `238.`）；本条顺延为 **P-424**（版本头第 408 条，可见编号 `239.`）；**P-285 未占用、不改号**。
+- **状态变更**：`TASK-P1.32` 由 `[NEW_TASK]` → **`[COMPLETED]`**，卡正文迁入 `development-tasks-completed.md` §3.4du，active 留迁出注记。
+- **合入检查**：14/14 检查全绿（三平台 Lint/Typecheck/Unit 含 Windows Unit 与 macOS Typecheck，Detect/Docs/Knowledge/Perf 均 SUCCESS；Cursor Bugbot neutral 不挡；无失败、无取消）；PR `mergeable=true`、`mergeable_state=clean`；纯 docs 2 文件 +283/−1（新建 `p1-32-intent-compiler-timeout-recovery-assessment.md` 282 行 + ledger 登记），严格限于 2 条 writable_paths，6 条 readonly 全部零 diff，零产品代码。
+- **评估结论与三处定性**：
+  1. **30s 硬超时阈值**：**设计如此/参数偏紧 1 条（待动态化）**——断路器防 `inFlight` 永久占用属必要防御，但静态写死缺乏弹性，深思或复杂方案场景易触发超时，建议后续改为可配置或动态弹性阈值；
+  2. **同 T1 超时后无就地恢复通道**：**真缺陷 1 条**——`batchCursor` 未推进保留数据但无自动唤醒/重试定时器、P1.23 微重试因 `signal.aborted` 被排除、`noteFailure` 失败 1 次静默清横幅致前端无从感知界面死锁；
+  3. **二次 journey 绕过编译致草案脱节**：**待设计 1 条 / 状态协同缺陷**——`registeredTurn` 防重复 commit 机制与容错恢复冲突、旅程编排与意图编译双轨解耦致「草案已签发、方案未落盘」状态分裂。
+- **修证方向与立卡建议**：提出四条修证方向（方向一 Client 层超时微重试 S / 方向二 显式重试通道与状态协同 M·推荐核心 / 方向三 动态可配置阈值 S / 方向四 评测纪律指引 S）；推荐实施方向二 + 方向三组合另立卡 **TASK-P1.33**（意图编译超时就地重试与旅程协同修证，估算 M）。
+- **诚实口径**：意图编译超时恢复缺口评估已交付（三处定性：阈值设计如此待动态化/同 T1 无恢复通道真缺陷/草案脱节待设计；修证方向四条，推荐方向二+三组合另立卡 TASK-P1.33 估算 M）；编译器超时逻辑未改、状态机未改、微重试范围未改，五项事实边界保留，P0 风险未宣称解除。
+- **同步**：版本头第 408 条（可见编号 `239.`）、§1.1 矩阵标记 COMPLETED、索引更新为 COMPLETED 并指向 completed §3.4du、active 留迁出注记、ledger 开放项更新（P1.32 核销、超时恢复缺口转修证建议挂账待立卡）、Sprint 主线状态顺延为 P-424、本 changelog P-424。合同 `MERGED`、端到端闭环走通一次口径不变（第五次独立证据）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；SDK 剩余面挂账未动；TASK-P1.31 保持 `NEW_TASK` 待开工。本线无其他 active 施工卡。纯 docs 完工回写，零产品代码改动。
+
+---
+
 ## P-423 · 2026-12-03 · docs: 立卡 TASK-P1.32（意图编译超时恢复缺口评估）
 
 - **背景与授权**：依 Tina 本轮指令点名立卡 TASK-P1.32。操作者由我执行。纯 docs 变更，不改产品代码，**纯评估型卡，立卡 ≠ 开工**。基线 official main `0e7f659aa87045323ec20e4cc8569bdc058e1e0e`（P-422 / [#561](https://github.com/he18718143986-design/IDE/pull/561) squash）。现场核对最新流水 P-422（第 406 条 / 可见编号 `237.`）；顺延为 **P-423**（版本头第 407 条，可见编号 `238.`）；**P-285 未占用、不改号**。
