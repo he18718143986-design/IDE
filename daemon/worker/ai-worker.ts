@@ -144,15 +144,24 @@ export class WorkerAdapterError extends Error {
 /**
  * G-09 资源熔断：工具调用或命令执行次数超限。
  * 不可恢复——当前 Worker 会话必须终止，需提高预算并重新审批后才能继续。
+ * TASK-P1.29：支持携带 failedRollbacks 字段，记录因熔断或回滚被拒未能完成恢复的磁盘残留清单。
  */
 export class WorkerBudgetExceededError extends Error {
   readonly code = "E_BUDGET_EXCEEDED";
   readonly context: WorkerFailureContext;
+  readonly failedRollbacks?: Array<{ path: string; error: string }>;
 
-  constructor(message: string, context: WorkerFailureContext) {
+  constructor(
+    message: string,
+    context: WorkerFailureContext,
+    failedRollbacks?: Array<{ path: string; error: string }>,
+  ) {
     super(`[E_BUDGET_EXCEEDED] ${message}`);
     this.name = "WorkerBudgetExceededError";
     this.context = context;
+    if (failedRollbacks && failedRollbacks.length > 0) {
+      this.failedRollbacks = failedRollbacks;
+    }
   }
 }
 
@@ -489,8 +498,16 @@ export class AiWorker {
 
         if (failedRollbacks.length > 0) {
           // 若触发熔断且回滚时因预算耗尽无法完成删除/恢复，优先抛出 WorkerBudgetExceededError 保留原始阶段契约
+          // TASK-P1.29：透传 failedRollbacks 清单，避免工作区破损/残留信息被吞没
           if (writeError instanceof WorkerBudgetExceededError) {
-            throw writeError;
+            const rawMsg = writeError.message.startsWith("[E_BUDGET_EXCEEDED] ")
+              ? writeError.message.slice("[E_BUDGET_EXCEEDED] ".length)
+              : writeError.message;
+            throw new WorkerBudgetExceededError(
+              `${rawMsg}; rollback incomplete for ${failedRollbacks.length} file(s): ${failedRollbacks.map((f) => `${f.path} (${f.error})`).join("; ")}`,
+              writeError.context,
+              failedRollbacks,
+            );
           }
           throw new WorkerRollbackError(
             `Rollback failed for ${failedRollbacks.length} file(s) after write error: ${failedRollbacks.map((f) => `${f.path} (${f.error})`).join("; ")}`,

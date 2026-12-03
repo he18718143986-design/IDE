@@ -352,6 +352,53 @@ describe("W.3 / AiWorker 在熔断后终止会话", () => {
     // 第 1 个写入成功、第 2 个被熔断；不允许继续写第 3 个
     expect(fs.existsSync(path.join(worktree, "src", "b.ts"))).toBe(true);
     expect(fs.existsSync(path.join(worktree, "src", "c.ts"))).toBe(false);
+
+    // TASK-P1.29 / P129-P1 / P129-P2：断言回滚因预算熔断被拒时，残留文件准确记录在 failedRollbacks 清单中
+    expect(error.failedRollbacks).toBeDefined();
+    expect(error.failedRollbacks).toHaveLength(1);
+    expect(error.failedRollbacks?.[0]?.path).toBe("src/b.ts");
+    expect(error.failedRollbacks?.[0]?.error).toContain(
+      "Execution budget exhausted",
+    );
+    expect(error.message).toContain("rollback incomplete for 1 file(s)");
+  });
+
+  it("TASK-P1.29 / P129-P2：已有文件修改后触发预算熔断，回滚恢复同样被拒时保留 failedRollbacks 清单", async () => {
+    const existingFile = path.join(worktree, "src", "existing.ts");
+    fs.writeFileSync(existingFile, "original-content", "utf-8");
+
+    const contract = makeContract({ maxToolCalls: 1 });
+    const gateway = new ScopedWorktreeGateway(worktree, contract);
+
+    const modelClient: WorkerModelClient = {
+      generateChanges: async () => ({
+        changes: [
+          { path: "src/existing.ts", content: "modified-content" },
+          { path: "src/next.ts", content: "next-content" },
+        ],
+        log: [],
+        usage: { inputTokens: 1, outputTokens: 1 },
+      }),
+    };
+    const worker = new AiWorker({
+      gateway,
+      costMonitor: new CostMonitor(),
+      modelClient,
+    });
+
+    const failure: unknown = await worker.run().catch((err: unknown) => err);
+    expect(failure).toBeInstanceOf(WorkerBudgetExceededError);
+    const error = failure as WorkerBudgetExceededError;
+    expect(error.context.stage).toBe("TOOL_WRITE");
+    expect(error.failedRollbacks).toBeDefined();
+    expect(error.failedRollbacks).toHaveLength(1);
+    expect(error.failedRollbacks?.[0]?.path).toBe("src/existing.ts");
+    expect(error.failedRollbacks?.[0]?.error).toContain(
+      "Execution budget exhausted",
+    );
+    // 磁盘残留状态与 failedRollbacks 吻合：文件仍为被修改后的内容
+    expect(fs.readFileSync(existingFile, "utf-8")).toBe("modified-content");
+    expect(fs.existsSync(path.join(worktree, "src", "next.ts"))).toBe(false);
   });
 });
 
