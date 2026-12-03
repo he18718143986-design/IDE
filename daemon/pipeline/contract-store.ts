@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import {
+  contractCreationModeSchema,
   softwareContractSchema,
   type ApprovalStatus,
   type LifecycleState,
@@ -20,6 +21,19 @@ import {
 } from "../../src/lib/migration";
 
 export const E_SCHEME_BINDING_IMMUTABLE = "E_SCHEME_BINDING_IMMUTABLE";
+export const E_CREATION_MODE_IMMUTABLE = "E_CREATION_MODE_IMMUTABLE";
+
+/**
+ * TASK-P1.31：`creation_mode` 签署后写一次锁定——已写入的值不得改写或删除；
+ * 已签署（离开 DRAFT）的存量合同不得事后补写。
+ */
+export class CreationModeImmutableError extends Error {
+  readonly code: typeof E_CREATION_MODE_IMMUTABLE = E_CREATION_MODE_IMMUTABLE;
+  constructor(message = "creation_mode 签署后不可改，且已签署的存量合同不得事后写入") {
+    super(`[${E_CREATION_MODE_IMMUTABLE}] ${message}`);
+    this.name = "CreationModeImmutableError";
+  }
+}
 
 /**
  * TASK-J.18b：`scheme_binding` 写一次锁定——已落盘合同不得增删改此字段。
@@ -102,8 +116,48 @@ export class ContractStore {
         );
       }
     }
+    // TASK-P1.31：creation_mode 写一次锁定（同 scheme_binding 先例）
+    const priorMode = this.peekCreationMode(validated.contract_id);
+    if (priorMode.fileExists && priorMode.mode !== validated.creation_mode) {
+      const firstAssignOnUnsignedDraft =
+        priorMode.mode === undefined && priorMode.lifecycle === "DRAFT";
+      if (!firstAssignOnUnsignedDraft) {
+        throw new CreationModeImmutableError(
+          priorMode.mode === undefined
+            ? "已签署的存量合同不得事后写入 creation_mode"
+            : "已落盘的 creation_mode 不可改写或删除",
+        );
+      }
+    }
     writeJsonAtomic(this.filePath(validated.contract_id), validated);
     return validated;
+  }
+
+  /** 探测已落盘合同的 creation_mode 与生命周期（不做完整 Schema 强制） */
+  private peekCreationMode(contractId: string): {
+    fileExists: boolean;
+    mode: SoftwareContract["creation_mode"];
+    lifecycle: string | undefined;
+  } {
+    const file = this.filePath(contractId);
+    if (!fs.existsSync(file)) {
+      return { fileExists: false, mode: undefined, lifecycle: undefined };
+    }
+    try {
+      const raw = JSON.parse(fs.readFileSync(file, "utf-8")) as {
+        creation_mode?: unknown;
+        lifecycle_state?: unknown;
+      };
+      const parsedMode = contractCreationModeSchema.safeParse(raw?.creation_mode);
+      return {
+        fileExists: true,
+        mode: parsedMode.success ? parsedMode.data : undefined,
+        lifecycle:
+          typeof raw?.lifecycle_state === "string" ? raw.lifecycle_state : undefined,
+      };
+    } catch {
+      return { fileExists: true, mode: undefined, lifecycle: undefined };
+    }
   }
 
   /**

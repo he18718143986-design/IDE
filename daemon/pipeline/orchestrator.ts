@@ -14,6 +14,7 @@ import type {
   LifecycleState,
   SoftwareContract,
 } from "../../src/lib/contract.schema";
+import { effectiveCreationMode } from "../../src/lib/contract.schema";
 import {
   evidenceBundleSchema,
   deriveCanMerge,
@@ -738,12 +739,15 @@ export class ContractOrchestrator {
 
     const scope = current.authorization.file_system_scope.writable_paths;
     const verdict = intersectWithProtection(this.repoRoot, scope);
+    // TASK-P1.31（P131-P2）：准入按合同来源分级；缺字段存量合同按 LEGACY_DIRECT 语义
+    const creationMode = effectiveCreationMode(current);
 
     // 失败关闭：判定过程出错 → 一律视为有冲突，直接阻断（不自动批准、不建 Worktree）
     if (verdict.error) {
       appendSilentContractRecord(this.repoRoot, {
         kind: "contract_admission_fail_closed",
         contract_id: contractId,
+        creation_mode: creationMode,
         error: verdict.error,
         scope,
       });
@@ -772,14 +776,35 @@ export class ContractOrchestrator {
       verdict.files.length > 0 &&
       approvedThisRound.length === verdict.files.length;
 
-    // 无交集，或交集文件已全部在本轮被用户明确同意 → 自动批准
-    if (
+    const wouldAutoApprove =
       verdict.files.length === 0 ||
-      (allApproved && deniedThisRound.length === 0)
-    ) {
+      (allApproved && deniedThisRound.length === 0);
+
+    // TASK-P1.31 Q1（Tina 拍板）：LEGACY_DIRECT 直签取消「无交集自动批准」，一律降为人工批准并留痕
+    if (wouldAutoApprove && creationMode === "LEGACY_DIRECT") {
+      appendSilentContractRecord(this.repoRoot, {
+        kind: "contract_pending_manual_legacy_direct",
+        contract_id: contractId,
+        creation_mode: creationMode,
+        scope,
+        protected_files: verdict.files,
+      });
+      return {
+        decision: "NEEDS_APPROVAL",
+        contract: current,
+        reason:
+          "这份合同不是经确认方案签署的，需要你人工批准后才会开工",
+        protectedFiles: verdict.files,
+        entryNames: verdict.entryNames,
+      };
+    }
+
+    // 无交集，或交集文件已全部在本轮被用户明确同意 → 自动批准
+    if (wouldAutoApprove) {
       appendSilentContractRecord(this.repoRoot, {
         kind: "contract_auto_approved",
         contract_id: contractId,
+        creation_mode: creationMode,
         mode: verdict.hit
           ? "PROTECTED_AUTHORIZED"
           : protectionMode(this.repoRoot),
@@ -842,6 +867,7 @@ export class ContractOrchestrator {
     appendSilentContractRecord(this.repoRoot, {
       kind: "contract_pending_user",
       contract_id: contractId,
+      creation_mode: creationMode,
       card_id: card.id,
       protected_files: outstanding,
       entry_names: verdict.entryNames,
@@ -1126,8 +1152,8 @@ export class ContractOrchestrator {
     const verificationResults: VerificationResultInput[] = [];
     const portConflictAliases: string[] = [];
     const threatBlockedAliases: string[] = [];
-    // W.4：执行前信任校验；真实 Worktree 带 .git 文件，视为已信任仓库
-    const repoTrusted = isRepoTrusted(worktreePath);
+    // W.4 / TASK-P1.31：执行前信任校验锚定主仓库根；.git 存在不再等同信任，只有显式信任记录才放行
+    const repoTrusted = isRepoTrusted(this.repoRoot);
 
     for (const command of current.verification_spec.commands) {
       // W.4：运行时复检降级后，内部验证调用不再豁免，直接跳过且不产生子进程

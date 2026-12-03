@@ -530,6 +530,20 @@ const EXECUTION_CAPABLE_STATES: readonly LifecycleState[] = [
   "MERGED",
 ];
 
+/**
+ * TASK-P1.31（P131-P2）：合同创建来源。仅由 Daemon 服务端判定写入（请求体自带值一律覆盖），
+ * 签署后写一次锁定。缺字段的存量合同按 `LEGACY_DIRECT` 语义处理（见 `effectiveCreationMode`）。
+ * - `SEALED_SPEC`：经 `confirmation_id` 快照校验签署；
+ * - `FAST_PATH`：服务端可确认的快速通道（当前签署入口无服务端可验证信号，暂不写入，见 P1.31 报告）；
+ * - `LEGACY_DIRECT`：其余直签。
+ */
+export const contractCreationModeSchema = z.enum([
+  "SEALED_SPEC",
+  "FAST_PATH",
+  "LEGACY_DIRECT",
+]);
+export type ContractCreationMode = z.infer<typeof contractCreationModeSchema>;
+
 export const softwareContractSchema = z
   .object({
     contract_id: z.string().min(1),
@@ -579,6 +593,8 @@ export const softwareContractSchema = z
     approval: approvalSchema,
     /** TASK-J.18b / GAP-W1：可选；仅带 confirmation_id 的新路径写入，签署后不可改 */
     scheme_binding: schemeBindingSchema.optional(),
+    /** TASK-P1.31：可选；仅 Daemon 服务端判定写入，签署后不可改；缺省 = LEGACY_DIRECT 语义 */
+    creation_mode: contractCreationModeSchema.optional(),
     /** TASK-C.22 / TASK-L.17a：可选参考源 URL 列表，为外网只读抓取提供白名单权威源 */
     references: z
       .array(z.string().url("references must be valid URLs"))
@@ -1044,4 +1060,11 @@ export function applyContractScopeChange(
     previousRevision: contract.contract_revision,
     newRevision: bumped.contract_revision,
   };
+}
+
+/** TASK-P1.31：缺 `creation_mode` 的存量合同按 `LEGACY_DIRECT` 语义处理 */
+export function effectiveCreationMode(contract: {
+  creation_mode?: ContractCreationMode | undefined;
+}): ContractCreationMode {
+  return contract.creation_mode ?? "LEGACY_DIRECT";
 }
