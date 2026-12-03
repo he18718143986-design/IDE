@@ -1,3 +1,14 @@
+## P-426 · 2026-12-03 · docs: TASK-P1.33 完工回写（意图编译超时就地重试与旅程协同修证）
+
+- **背景与授权**：依 Tina 本轮指令按先例授权合并 #566 并执行完工回写。操作者由我执行。纯 docs 变更，不改产品代码。施工 PR [#566](https://github.com/he18718143986-design/IDE/pull/566)（head `ef8bfb6604624ee941dc9d484093ddb2bcaaf85d`）squash **`fdf3a7079ff76ed1355e04214d6586616d2450a4`** 于 2026-12-03 22:32:27（香港时间，UTC+8）合入 main（父提交 `8b4c31e6af30e49df1da5d50ab805f33a709213c` / [#565](https://github.com/he18718143986-design/IDE/pull/565) P-425）。现场核对最新流水 P-425、版本头第 409 条（可见编号 `240.`）；本条使用预占号 **P-426**（版本头第 410 条，可见编号 `241.`），与实际序号一致；**P-285 未占用、不改号**。
+- **状态变更**：`TASK-P1.33` 由 `[NEW_TASK]` → **`[COMPLETED]`**，卡正文迁入 `development-tasks-completed.md` §3.4dv，active 留迁出注记；`governance.delivered` 锚定 PR 566 / squash SHA。
+- **合入检查与基线口径**：必需面全绿（三平台 Lint/Typecheck + Ubuntu/macOS Unit + Detect/Docs/Knowledge/Perf 均 SUCCESS，无 CANCELLED）；Cursor Bugbot neutral 不挡；`mergeable_state=unstable` 仅由非必需 Windows Unit 存量失败导致——Tina 拍板「严格子集」判定：重跑 26 例全部落在 main `8b4c31e6` 基线 27 例内、0 新增、无持续失败；`multi-worktree-cross-talk` 时序用例重跑通过证实为首跑抖动；`arch-graph.test.ts` 性能门禁（main 1771ms 超阈值、PR 首跑 1034ms / 重跑 1280ms 通过）属 Windows 机器性能抖动、与本卡无关；「失败集合为基线严格子集」与「完全一致」同等不挡。
+- **施工落点**：12 文件 +1268/−19，严格限于 12 条 writable_paths；10 条 readonly 零 diff；`daemon/server.ts` 内 `handleSchemeTurnRegister` / `registeredTurnMatches` 函数级零 diff（合入后直读新 main 逐字节比对一致）；`COMPILER_MODEL_TIMEOUT_MS = 30_000` 未改；无自动重试（Q1 按默认执行，合入 diff 无新增定时器）。前端刷新方式偏差（仅在发话登记成功后 / 点重试后短时轮询，首屏不主动拉取）已由 Tina 拍板采纳，并写入专项报告 §3 / §5 未覆盖面；失败态不持久化（Daemon 重启后不保留）如实挂账。
+- **诚实口径**：超时就地重试与旅程协同修证已交付（显式重试通道、journey 不再绕过编译生成脱节草案、超时失败可观测）；30s 超时阈值未改、无自动重试、方向一（Client 微重试）与方向三（阈值动态化）继续挂账，五项事实边界保留，P0 风险未宣称解除。
+- **同步**：版本头第 410 条（可见编号 `241.`）、§1.1 矩阵标记 COMPLETED、索引更新为 COMPLETED 并指向 completed §3.4dv 与专项报告、active 留迁出注记、ledger 开放项更新（P1.33 核销；方向一 / 方向三继续挂账）、Sprint 主线状态顺延为 P-426、本 changelog P-426。合同 `MERGED`、端到端闭环走通一次口径不变（第五次独立证据）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；SDK 剩余面挂账未动；TASK-P1.31 保持 `NEW_TASK` 待点名；本线无其他 active 施工卡。纯 docs 完工回写，零产品代码改动。
+
+---
+
 ## P-425 · 2026-12-03 · docs: 立卡 TASK-P1.33（意图编译超时就地重试与旅程协同修证）
 
 - **背景与授权**：依 Tina 本轮指令点名立卡 TASK-P1.33（新会话执行）。操作者由我执行。纯 docs 变更，不改产品代码，**施工型卡，立卡 ≠ 开工**。基线 official main `948196e6fa6939745a2af38024d418572752c89e`（P-424 / [#564](https://github.com/he18718143986-design/IDE/pull/564) squash）。现场核对最新流水 P-424（第 408 条 / 可见编号 `239.`）；顺延为 **P-425**（版本头第 409 条，可见编号 `240.`），与预占一致；**P-285 未占用、不改号**。
