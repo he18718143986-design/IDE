@@ -1,6 +1,8 @@
 # TASK-P1.38 专项修证报告：`.git` 文件 vs tmpfs 遮蔽冲突
 
-> 状态：施工交付（卡面仍 `NEW_TASK` 至完工回写；本报告随施工 PR 落盘）。卡号 `TASK-P1.38`（立卡 P-442）；施工基线 official main `b7ddaa535a61a3ec9c37bc9b2f0b978793414cdc`（P-442 / [#589](https://github.com/he18718143986-design/IDE/pull/589)；父提交 `fb62dd5e928783b99350e82d3535dae5041ec0fc` / #590 / P-443）。卡面 [`development-tasks-active.md` §3.4ea](../specs/development-tasks-active.md#task-p1.38)。操作者：由我执行。
+> 状态：已交付（`COMPLETED`，完工回写 P-444）。卡号 `TASK-P1.38`（立卡 P-442）；施工基线 official main `b7ddaa535a61a3ec9c37bc9b2f0b978793414cdc`；合入 tip `5de29c82ae9a2c491a86ec7fbdb7c1237aebc7f9`（[#591](https://github.com/he18718143986-design/IDE/pull/591) squash；父提交 `b7ddaa535a61a3ec9c37bc9b2f0b978793414cdc` / #589；合入 2026-12-05 03:39:33 Asia/Hong_Kong）。卡面 [`development-tasks-completed.md` §3.4ea](../specs/development-tasks-completed.md#task-p1.38)。操作者：由我执行。
+>
+> **交付锚点（P-444 完工回写补记）**：施工 PR [#591](https://github.com/he18718143986-design/IDE/pull/591)（head `4f881667b86d4416fc196c349c3171985ac35890`）squash **`5de29c82ae9a2c491a86ec7fbdb7c1237aebc7f9`** 于 2026-12-05 03:39:33 Asia/Hong_Kong 合入 main；不用 `--admin`。CI run `47407602879`：必需面 12 SUCCESS；Windows Unit 存量 UNSTABLE 不挡；Bugbot NEUTRAL 服务侧异常未审查。
 >
 > 来源：[`p440-sandbox-enforced-openhands-post-p136-eval.md`](./p440-sandbox-enforced-openhands-post-p136-eval.md) L81-86 / L101-108；ledger 本目录 [`README.md`](./README.md) L149。
 > 本报告只记录本卡直读、选取方案、代码改动与验证事实；**不做**带模型额度的真实派工、不注入密钥、不打开出站；**不宣称**运行态隔离已验证；**不**整行核销 L149；P0 风险未宣称解除。
@@ -67,7 +69,7 @@ npx vitest run \
 ## 5. ledger（P138-P4）
 
 - **L149**（容器内隔离边界未在官方派工路径实测）：按本卡结果 **更正描述、不予整行核销**。本卡只解除 `.git` 文件导致的 start-125 缺口；配置层已观察，运行态隔离与 900s 仍未练到；不宣称运行态隔离已验证。
-- **L150**（本卡挂账行）：由「立卡待开工」更新为施工交付锚点（随施工 PR）；完工回写另出 docs PR 后再标核销口径。
+- **L150**（本卡挂账行）：已由完工回写 **P-444** 核销（#591 / `5de29c82`）。
 - 不正式关闭 P-441 / P-406 / P-416 / TASK-P1.28 / TASK-P1.32 / P-427 等其他挂账。
 
 ## 6. 口径（不得扩大）
