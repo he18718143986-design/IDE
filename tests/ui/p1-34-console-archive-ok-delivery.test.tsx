@@ -6,7 +6,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { projectContractState } from "../../src/lib/state/contract-state-projection";
-import { listContractsWithArchive } from "../../src/lib/daemon-api";
 import {
   consoleDeliverySource,
   consoleMergedPreviewMount,
@@ -52,17 +51,16 @@ describe("TASK-P1.34 控制台 archive_ok 权威消费", () => {
     expect(src.archive_ok).toBeUndefined();
   });
 
-  it("resolveConsoleArchiveOk：推送 / 快照优先，其次列表映射，均无则无法确认", () => {
-    expect(
-      resolveConsoleArchiveOk(
-        "c1",
-        { c1: { archive_ok: false } },
-        { c1: true },
-      ),
-    ).toBe(false);
-    expect(resolveConsoleArchiveOk("c1", { c1: {} }, { c1: true })).toBe(true);
-    expect(resolveConsoleArchiveOk("c1", {}, {})).toBeUndefined();
-    expect(resolveConsoleArchiveOk(null, {}, { c1: true })).toBeUndefined();
+  it("resolveConsoleArchiveOk：只取 Daemon 推送 / 快照，缺省即无法确认", () => {
+    expect(resolveConsoleArchiveOk("c1", { c1: { archive_ok: false } })).toBe(
+      false,
+    );
+    expect(resolveConsoleArchiveOk("c1", { c1: { archive_ok: true } })).toBe(
+      true,
+    );
+    expect(resolveConsoleArchiveOk("c1", { c1: {} })).toBeUndefined();
+    expect(resolveConsoleArchiveOk("c1", {})).toBeUndefined();
+    expect(resolveConsoleArchiveOk(null, {})).toBeUndefined();
   });
 
   it("Q2 默认：挂载判据只看 lifecycle MERGED，与归档结论解耦", () => {
@@ -76,29 +74,6 @@ describe("TASK-P1.34 控制台 archive_ok 权威消费", () => {
     expect(consoleMergedPreviewMount(null)).toBe(false);
   });
 
-  it("listContractsWithArchive：只采信布尔值；旧 Daemon 无映射时为空映射", async () => {
-    const bodies = [
-      {
-        contracts: [],
-        archive_ok_by_contract: { a: true, b: false, c: "yes", d: null },
-      },
-      { contracts: [] },
-    ];
-    const fetchMock = vi.fn(async () => ({
-      ok: true,
-      status: 200,
-      text: async () => JSON.stringify(bodies.shift()),
-    }));
-    vi.stubGlobal("fetch", fetchMock);
-    const conn = { baseUrl: "http://127.0.0.1:3001", token: "t" };
-    expect(
-      (await listContractsWithArchive(conn)).archive_ok_by_contract,
-    ).toEqual({ a: true, b: false });
-    expect(
-      (await listContractsWithArchive(conn)).archive_ok_by_contract,
-    ).toEqual({});
-  });
-
   it("源码接线：删除 MERGED 缺省 true；挂载走 Q2 判据；deliveryNote 走权威值", () => {
     const src = fs.readFileSync(
       path.resolve(__dirname, "../../src/routes/index.tsx"),
@@ -109,6 +84,10 @@ describe("TASK-P1.34 控制台 archive_ok 权威消费", () => {
     expect(src).toMatch(
       /consoleDeliverySource\(\s*selected,\s*resolveConsoleArchiveOk\(/,
     );
-    expect(src).toContain("listContractsWithArchive(conn)");
+    // 方案 1：控制台仍走既有 listContracts，不新增合同列表请求入口
+    expect(src).not.toContain("listContractsWithArchive");
+    expect(src).toMatch(
+      /resolveConsoleArchiveOk\(selectedId, presentationByContract\)/,
+    );
   });
 });

@@ -71,7 +71,6 @@ import {
   decomposeProjectPlan,
   fetchPresentationSnapshot,
   listContracts,
-  listContractsWithArchive,
   loadConnection,
   mergeContract,
   resumeContract,
@@ -250,8 +249,8 @@ import type { PresentationState } from "@/lib/state/presentation-state";
 import { PRESENTATION_STATES } from "@/lib/state/presentation-state";
 
 /**
- * TASK-P1.34：控制台交付判据只取 Daemon 权威归档值（STATE_CHANGED / 展示快照 /
- * 合同列表旁路映射），不再「MERGED 缺省按已归档」。缺省即无法确认：
+ * TASK-P1.34：控制台交付判据只取 Daemon 权威归档值（STATE_CHANGED / 展示快照），
+ * 不再「MERGED 缺省按已归档」。缺省即无法确认：
  * 经 SDK 走保守分支（「已合入项目」，delivery_complete=false），不误报已交付。
  */
 export function consoleDeliverySource(
@@ -279,17 +278,18 @@ export function consoleMergedPreviewMount(
   return contract?.lifecycle_state === "MERGED";
 }
 
-/** TASK-P1.34：权威归档值优先取 Daemon 推送 / 快照，其次取合同列表旁路映射。 */
+/**
+ * TASK-P1.34：权威归档值只取 Daemon 推送 / 展示快照（启动时 Daemon 已重投影全部
+ * MERGED，重连回放自带信号）。GET /api/contracts 的旁路映射由 Daemon 提供，控制台
+ * 暂不消费；缺省即无法确认。
+ */
 export function resolveConsoleArchiveOk(
   contractId: string | null | undefined,
   presentation: Record<string, { archive_ok?: boolean }>,
-  listMap: Record<string, boolean>,
 ): boolean | undefined {
   if (!contractId) return undefined;
   const pushed = presentation[contractId]?.archive_ok;
-  if (typeof pushed === "boolean") return pushed;
-  const listed = listMap[contractId];
-  return typeof listed === "boolean" ? listed : undefined;
+  return typeof pushed === "boolean" ? pushed : undefined;
 }
 
 /** TASK-P1.33：登记后首次读取编译状态的延迟（防抖 1.2s 之后）。 */
@@ -439,10 +439,6 @@ function Console() {
         archive_ok?: boolean;
       }
     >
-  >({});
-  /** TASK-P1.34：GET /api/contracts 的 archive_ok_by_contract 旁路映射 */
-  const [archiveOkByContract, setArchiveOkByContract] = useState<
-    Record<string, boolean>
   >({});
   const [demoPreview, setDemoPreview] =
     useState<DemoPreviewStatusPayload | null>(null);
@@ -1069,10 +1065,8 @@ function Console() {
       setDaemonPort(health.port);
       setRepoRoot(health.repoRoot);
       setCurrentBranch(health.currentBranch || "main");
-      const { contracts: listed, archive_ok_by_contract } =
-        await listContractsWithArchive(conn);
+      const listed = await listContracts(conn);
       setContracts(listed);
-      setArchiveOkByContract(archive_ok_by_contract);
       setSelectedId((prev) => pickDefaultContractId(listed, prev));
       // P.1：保护清单/本轮授权/快照状态（轮询兜底；卡片靠它出现）
       try {
@@ -3857,11 +3851,7 @@ function Console() {
                 projectContractState(
                   consoleDeliverySource(
                     selected,
-                    resolveConsoleArchiveOk(
-                      selectedId,
-                      presentationByContract,
-                      archiveOkByContract,
-                    ),
+                    resolveConsoleArchiveOk(selectedId, presentationByContract),
                   ),
                 ).ui_copy.deliveryNote
               }

@@ -255,8 +255,8 @@ describe("TASK-P1.34 archive_ok 权威透传（Daemon）", () => {
       // 启动自愈（含归档 Outbox）挂在崩溃恢复开关下，生产默认开启
       daemon = createDaemon({
         repoRoot: repo,
-        startPort: 3690,
-        endPort: 3699,
+        startPort: 3720,
+        endPort: 3729,
         enableCrashRecovery,
       });
       const info = await daemon.start();
@@ -301,6 +301,19 @@ describe("TASK-P1.34 archive_ok 权威透传（Daemon）", () => {
         [archived.contract_id]: true,
         [failed.contract_id]: false,
       });
+    });
+
+    it("GET /api/contracts：无可确认的 MERGED 合同时不输出 archive_ok_by_contract（响应形状同旧版）", async () => {
+      initGitRepo();
+      seedContract(makeContract("AUDITED", "未合入"));
+      const { base, token } = await startDaemon();
+      const res = await fetch(`${base}/api/contracts`, {
+        headers: { authorization: `Bearer ${token}`, connection: "close" },
+      });
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as Record<string, unknown>;
+      expect("archive_ok_by_contract" in body).toBe(false);
+      expect(Array.isArray(body["contracts"])).toBe(true);
     });
 
     it("启动：旧快照无条件「已交付归档」被按权威信号更正；Outbox 补偿成功后收敛为已交付归档", async () => {
