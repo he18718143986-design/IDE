@@ -1,3 +1,15 @@
+## P-429 · 2026-12-04 · docs: TASK-P1.31 第二次修卡（Q1 回归量化 + writable 15→26 + 旅程侧推断修正）
+
+- **背景与授权**：依 Tina 本轮指令（拍板方案 1）点名出 TASK-P1.31 修卡 PR（纯 docs）；全绿后报授权，不自行合入。操作者由我执行。纯 docs 卡修订，不改产品代码。
+- **基线与流水**：official main `eb39d92ab6c03427038bc9e516e80dc027a0847c`（P-428 / [#570](https://github.com/he18718143986-design/IDE/pull/570) squash）。现场核对最新流水 P-428、版本头第 412 条（可见编号 `243.`）仍为最新，open PR 中无其他 P 号预占；第 413 条 / 可见 `244.` 空闲，预占号 **P-429** 沿用；**P-285 未占用、不改号**。
+- **停工量化（沙箱，全量 3804 例）**：施工分支 `feat/p1.31-authorization-source-trust`（head `87808e75d7eafbd4c1ed43550d35f8c9d4995318`）落地 Q1 后失败 55 例 = 基线确定性存量 11 例 / 8 文件（全保留、无一转绿）+ 净新增 44 例 / 11 文件：writable 内 `p0-4` 1 文件 / 7 例；卡外 10 文件 / 37 例（`p1-3-independent-dynamic-suite` 7、`dual-agent-workflow` 6、`fault-injection-regression` 6、`merge-decision-d4` 6、`resume-abort` 4、`contract-auto-approve` 4、`chaos-concurrency` 1、`happy-path.spec` 1、`contract-api` 1、`task-c15b-rework-live-path` 1）。根因统一为合同未获批准，零信任拦截；readonly 8 条全部通过。
+- **旅程草案直读结论**：`draft-contract-id.ts` 草案阶段不能安全标记（`ContractDraftGenerated` 无快照绑定信息、落盘 DRAFT 时快照不存在、预标 `SEALED_SPEC` 属伪造；探针实证预标值与签署判定冲突即 `E_CREATION_MODE_IMMUTABLE`），且无需标记（DRAFT 不进准入，来源在 `POST /api/contracts` 签署入口统一判定）；维持 readonly 零 diff。
+- **推断修正**：「旅程草案缺省落 `LEGACY_DIRECT` 失去自动批准」不成立；另更正停工报告「官方确认流复用旅程草案 `contract_id`」不准确（`confirm-scheme-contract.ts` L56 新建合同），结论不变。前端路径为源码推断；FAST_PATH 经 `confirmBossFastPath` 可能多一次批准点击列为未覆盖面。
+- **卡面修订**：writable 15 → 26（卡外 10 个测试文件 + `tests/unit/task-h5-draft-contract-id.test.ts` 三条 DRAFT 首次赋值 / 预标冲突回归）；readonly 8 条不变；`server.ts` 维持 strictly_forbidden；测试侧改法（已确认方案签署合同夹具标 `SEALED_SPEC` 并标注绕过真实快照路径、直签改断言降人工批准后显式批准）写入 design 4c；verification 增 `creation-mode-approval-regression`（`task-h5-draft-contract-id` / `contract-auto-approve` / `contract-api`）并在 test_plan 登记；Q1 本卡完整生效，不留缺口、不推迟。顺带修正 active 卡状态段 P-428 遗留「。；」排版。卡状态仍为 `NEW_TASK`。
+- **同步**：版本头第 413 条（可见编号 `244.`）、active §3.4dt 修卡说明与 yaml（writable / design / touches / test_plan / code_facts / Q1）、索引、§1.1 矩阵、Sprint 主线状态顺延为 P-429、ledger README、本 changelog P-429。第 412 条 / P-428 及更早条目原文逐字未改。合同 `MERGED`、端到端闭环走通一次口径不变（第六次独立证据）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；本线 active 施工卡仅 TASK-P1.31（修卡中）。本修卡不是代码合并批准，不是 P0 风险解除声明。
+
+---
+
 ## P-428 · 2026-12-04 · docs: TASK-P1.31 修卡（量化停工数据 + writable 11→15 + 信任记录 exclude 登记）
 
 - **背景与授权**：依 Tina 本轮指令点名出 TASK-P1.31 修卡 PR（纯 docs）；全绿后报授权，不自行合入。操作者由我执行。纯 docs 卡修订，不改产品代码。
