@@ -1,3 +1,24 @@
+## P-439 · 2026-12-04 · docs: 立卡 TASK-P1.37（任务图页签日常打不开修证）
+
+- **背景与授权**：依 Tina 本轮指令点名立卡 TASK-P1.37。操作者由我执行。纯 docs 变更，不改产品代码，**施工型卡，立卡 ≠ 开工**。基线 official main `f6fe3aed1b124921cb8edacf1a650321d70eb71d`（P-438 / [#584](https://github.com/he18718143986-design/IDE/pull/584) squash）。现场核对最新流水 P-438（第 422 条 / 可见编号 `253.`），无其他已落地预占；本卡使用预占号 **P-439**（版本头第 **423** 条，可见编号 **`254.`**）；带模型额度的二次派工实测在另一会话并行（临时目录 + 端口 ≥3020 + 台账 docs PR，文件无交集），撞号按预占结算、后合入者 rebase 一次；**P-285 未占用、不改号**。
+- **立卡来源**：`docs/ledger/README.md` 挂账行「任务图页签日常打不开」（指令写 L142，main `f6fe3aed` 实际 **L143**，P1.36 回写新增行后下移，如实修正）；P1.35 专项报告 §5 L42-43；P1.34 `deliveryNote` 只接入 `TaskGraphPane`（`index.tsx` L3931-3947）。
+- **直读修正**：
+  1. **不可达属设计如此**：`GRAPH_TAB_ID`（`WorkspaceLayout.tsx` L35-36）自 C.10c 标 deprecated，`src/` 内仅 L36 / L445 / L461 三处引用、无推入 `tabs` 的代码，L681 `isGraph` 分支日常走不到；`graphContent`（L91-92）deprecated；`onOpenStudioGraph` / `studioGraphActive` 在 L278-282 以 `void` 吞掉。不是路由未挂载、也不是入口条件不满足。
+  2. **图谱视口已被 C.18 收敛**：`viewport-routing.ts` L9 `STUDIO_VIEWPORT_IDS = ["scheme"]`，`resolveActiveViewport`（L35-50）除 `dispute` 外落 `scheme`；`StudioViewportShell.tsx` L33-40 不渲染 `graph` 插槽；`index.tsx` L2466 / L3897-3899 设 `"graph"` 在当前外壳下等同方案审阅页。恢复可达等于回滚 C.10c / C.18，超出 M 且触碰导航面，DoD (b) 锁定为「设计如此 → 交付说明迁可达位置」。
+  3. **交付说明可见性属实**：SDK `projectDeliveryNote`（`contract-state-projection.ts` L204-221）MERGED 才有值；日常只在 P1.35 `ArchiveCompensationBanner`（`index.tsx` L312-335，判据 L300-305 `archive_ok === false`）出现，`true` / 缺失时不可见。
+  4. **新发现**：三种文案均写「下方施工图是合入前的核销快照」（L212 / L216 / L218），迁到方案工作台后无所指；改文案须改 SDK（已排除），列 Q2。
+  5. **范围外观察**：`TaskGraphPane` 上「确认原型并实施」「开工 / 核验节点」「运行 Worker」「接受 / 重扫基线」等按钮（`index.tsx` L3948-4004）同样日常不可达，是否另有入口未核实；不纳入本卡，只记录。
+  6. **测试面**：`p1-35-console-archive-compensation.test.tsx` L122-135 断言 `middleBanner` 内补偿横幅在 `CompilerStatusBanner` 之前，新展示不得打破。
+- **DoD 要点（P137-P1～P137-P4）**：(a) 直读定性落盘；(b) 方案工作台中栏 `middleBanner` 新增只读交付说明（MERGED 且 SDK `deliveryNote` 非空、且补偿横幅未显示时；文案取 SDK 原文；`TaskGraphPane` 传参不动）；(c) 新建 `tests/ui/p1-37-scheme-delivery-note.test.tsx` 与七份既有测试回归；(d) 专项报告 `docs/ledger/p1-37-task-graph-tab-delivery-note.md`、ledger L143 核销、P1.34 / P1.35 报告追记现状注。
+- **明确排除（逐字）**：不改 P1.34/P1.35 已交付的透传与补偿逻辑、不改交付判定语义、不扩展到其他页签或导航面（如需另立卡）、不改 SDK。
+- **停工点**：需改交付判定语义；需改 `server.ts`；卡外测试大面积受影响（>2 文件）；writable 外文件要动——任一触发先推 WIP 再停工报审。
+- **开放问题**：Q1 修证方向（默认迁移交付说明，不恢复页签）；Q2「下方施工图」文案（默认不改 SDK、挂账）；Q3 与补偿横幅关系（默认互斥）；Q4 `TaskGraphPane` 传参（默认不动）。
+- **范围**：writable 6（`src/routes/index.tsx` 限新增交付说明展示与挂载点、新建 UI 测试、新建专项报告、P1.34 / P1.35 报告限末尾追记、`docs/ledger/README.md`）；readonly 22（`server.ts`、`contract-routes.ts`、`presentation-projector.ts`、`presentation-store.ts`、`daemon-api.ts`、`frames.ts`、`contract-state-projection.ts`、`delivery-state.ts`、`contract-selection.ts`、`WorkspaceLayout.tsx`、`StudioViewportShell.tsx`、`viewport-routing.ts`、`TaskGraphPane.tsx`、P1.34 / P1.35 四份测试、`index-route`、`studio-lens-shell`、`task-graph-illumination`、`task-graph-delivery-projection`、`contract-state-projection` 测试）。
+- **审批边界（逐字）**：本审批不是代码合并批准，也不是 P0 风险解除声明；立卡 ≠ 开工。
+- **同步**：版本头第 423 条（可见编号 `254.`）、§1.1 矩阵新增、索引登记 `NEW_TASK`、active §3.4dz 详细卡、ledger L143 行注明转立卡并新增 P1.37 开放项、Sprint 主线状态顺延为 P-439、本 changelog P-439。第 422 条及更早条目原文逐字未改。合同 `MERGED`、端到端闭环口径为第七次独立证据（不推翻 P-392；第六次仍是 P-427）；P0/P1 收敛口径维持；其余 Hold / DEFERRED / 挂账 / 关闭项不变。
+
+---
+
 ## P-438 · 2026-12-04 · docs: TASK-P1.36 完工回写（SANDBOX_ENFORCED + OpenHands 派工修证）
 
 - **背景与授权**：依 Tina 本轮指令授权合并 #583 并执行完工回写。操作者由我执行。纯 docs 变更，不改产品代码。施工 PR [#583](https://github.com/he18718143986-design/IDE/pull/583)（head `6384619b342c82aa8db8ffdde0999e60ec792b9b`）squash **`139a935d2d8b8749c94fc820e9944652f9ad605f`** 于 2026-12-04 21:46:16（香港时间，UTC+8）合入 main（父提交 `f275a3d26a76b9ef6e00c90867b43312e0904acd` / [#582](https://github.com/he18718143986-design/IDE/pull/582) P-437）。现场核对最新流水 P-437、版本头第 421 条（可见编号 `252.`），无其他预占；本条使用 **P-438**（版本头第 422 条，可见编号 `253.`）；**P-285 未占用、不改号**。
