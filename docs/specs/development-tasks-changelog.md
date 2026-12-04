@@ -1,3 +1,24 @@
+## P-440 · 2026-12-04 · docs: P1.36 之后 SANDBOX_ENFORCED + OpenHands 官方派工隔离实测
+
+- **时间**：2026-12-04（Asia/Hong_Kong）
+- **操作者**：由我执行
+- **性质**：纯 docs 评估落盘。不改产品代码；不为修证建议立施工卡；不开工 TASK-P1.37（保持 `NEW_TASK`，立卡 ≠ 开工）。
+- **基线**：official main `93f017cf5ebc14564bbb300024fa826fc52da620`（#587 / [#587](https://github.com/he18718143986-design/IDE/pull/587)，2026-12-04 23:08:49 Asia/Hong_Kong squash；父提交 `f0c787d19f147d5ede7b062b699933b0a6019e71` / P-439 #585）。本条原以 `f0c787d` 开 PR（[#586](https://github.com/he18718143986-design/IDE/pull/586)），经授权变基到该 tip。变基后当场核对：P-440 未被占用，本条仍为 **P-440**（版本头第 **424** 条，可见编号 **`255.`**）。**P-285 未占用、不改号**。TASK-P1.37 施工已合入 #587，完工回写待出，本条不代写回写。实测产品 tip 为 `f6fe3aed1b124921cb8edacf1a650321d70eb71d`（P-438 / [#584](https://github.com/he18718143986-design/IDE/pull/584)）；P-439 仅为 docs 立卡，产品代码与该 tip 相同。
+- **授权口径**：3 次模型调用为安全上限而非预期消耗；官方 DENY 路径预期计费 0 次。本轮实际额度消耗 **0**。未打开出站，未改产品代码。
+- **实测记录**（Tina 本机 Darwin arm64，Docker Desktop 29.6.1；临时目录 `/tmp/stagent-p439-sandbox-eval-20261204`；临时 Daemon 端口 **3021** / pid **22529**，启动 2026-12-04 22:23:05 Asia/Hong_Kong；试玩 3002/3003/3005–3012 PID 未变；未拉取或重置 `/Users/tina/IDE`；`LLM_API_KEY` 只注入临时 Daemon 进程环境，未写入仓库、未拷离本机）：
+  - 官方派工次数（到达 `POST /run-worker`）：**1**。合同 `contract_1796394217474_hisok` 一次写全五要素（`adapter_id=stagent.openhands.sandbox.v0`、`control_mode=SANDBOX_ENFORCED`、`runtime_kind=EXTERNAL_CLI`、字面可写路径 `src`、`network_policy=DENY`）加 `adapter_version` 0.1.0。创建 201；首次批准 409 `E_WORKTREE_DIRTY`（`.stagent-c14e-write-probe-21007.tmp`），`acknowledge_dirty=true` 后 200 / `EXECUTING`（不把它解释成 FAST_PATH 或派工旁路发现）。`creation_mode=LEGACY_DIRECT` 是 HTTP 草案默认字段。未走控制台，未误走 `/execute`。
+  - 响应 **400**（2026-12-04 22:23:57 Asia/Hong_Kong，145 ms）：`[exit] openhands terminated abnormally (via=exit, exit=125)`。已越过 P-434 的 `OPENAI_API_KEY` 400。
+  - 容器生命周期：创建 `stagent-sbx-2ddf54ae-533` / id `cac66c3143e5`（完整 id `cac66c3143e501838697d3662d0eb1174884202c8f1aba53ad288b9e0e224bc0`），同秒 `create` → inspect → `attach` → `destroy`；`State.Status=created`，从未 Running，`AutoRemove` 拆掉。拆除后无残留测试容器。
+  - 配置层观察（inspect）：`NetworkMode=none`；`/work:ro`、`/work/src:rw`、tmpfs `/work/.git`；无明文 `LLM_API_KEY` 环境变量，secret 文件挂载 `/run/secrets/LLM_API_KEY` 且 `LLM_API_KEY_FILE` 指向该路径。镜像 `ghcr.io/all-hands-ai/openhands@sha256:00968de77a7b36546413e1f3b5c6b4e2c387d19ade54de7926e10f5b3d265fa6` 与钉死摘要一致（本机已有，本轮未新拉，不构成长期保证）。
+  - 容器内出站、可写探测、进程读钥、`CapEff`、容器内沙箱见证、900 秒墙钟超时均 **未练到**（容器未启动，不是超时生效）。inspect 不能证明钉死镜像读取 `LLM_API_KEY_FILE`。
+  - 125 根因：任务 worktree 的 `.git` 是 gitdir 文件；scoped tmpfs `/work/.git` 导致 runc `not a directory`。该结论来自同机、同镜像、`--network none`、无真实密钥、`--entrypoint /bin/true` 的诊断 `docker run`（不计入官方派工）：有 tmpfs 为 125，无 tmpfs 或仅挂哑文件 secret 为 0。
+  - 额度消耗：**0**。临时 Daemon 与监视进程已于 22:27:38 Asia/Hong_Kong 停止，3021 已释放。
+- **ledger L148**：指令写 L146；在 `f0c787d` 当场核对为 L146（「容器内隔离边界未在官方派工路径实测」）；#587 清单新增 P1.37 报告行后该行在 `93f017c` 上为 L147；本 PR 再新增本报告清单行后下移为 **L148**。按本结果 **更正描述、不予整行核销**。不正式关闭其他挂账行。不改 #587 已落盘的 P1.37 挂账行与转记行。
+- **修证建议**：只挂建议、不立卡。优先处理 worktree `.git` 为文件时的 tmpfs 遮蔽，并让 125 的 runc 正文回到派工错误里。详见 [`docs/ledger/p440-sandbox-enforced-openhands-post-p136-eval.md`](../ledger/p440-sandbox-enforced-openhands-post-p136-eval.md) §8–§9。
+- **同步**：版本头第 424 条（可见编号 `255.`）、ledger 文件清单与 L148、Sprint 主线状态顺延为 P-440、本 changelog P-440。第 423 条及更早条目原文逐字未改。合同 `MERGED`、端到端闭环走通一次口径为**第七次独立证据**（试玩合同 `contract_1796382160293_2ujcu`、项目 main `f82781c47c6b78ee171b1db70f9ff6f7c806f04a`、试玩 tip `94882522aad9549af5d120c1767000c056e13230`）。不推翻 P-392，不宣称产品验收或端到端闭环已稳定。第六次仍是 P-427 `contract_1796312298346_4qock`。P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）。CI.2 继续 Hold（P-245）。活发送、§3.3、D.1e、S.3 维持 Hold / DEFERRED。R23 暂缓。Console 拆分与第二批未立卡。J.53–J.62 保持关闭。J.16 已 COMPLETED。J.22 无可开工对象。#344 遗留分支不动。SDK 剩余面挂账未动。TASK-P1.37 保持 `NEW_TASK`。本条仅 docs 落盘，零产品代码改动。
+
+---
+
 ## P-439 · 2026-12-04 · docs: 立卡 TASK-P1.37（任务图页签日常打不开修证）
 
 - **背景与授权**：依 Tina 本轮指令点名立卡 TASK-P1.37。操作者由我执行。纯 docs 变更，不改产品代码，**施工型卡，立卡 ≠ 开工**。基线 official main `f6fe3aed1b124921cb8edacf1a650321d70eb71d`（P-438 / [#584](https://github.com/he18718143986-design/IDE/pull/584) squash）。现场核对最新流水 P-438（第 422 条 / 可见编号 `253.`），无其他已落地预占；本卡使用预占号 **P-439**（版本头第 **423** 条，可见编号 **`254.`**）；带模型额度的二次派工实测在另一会话并行（临时目录 + 端口 ≥3020 + 台账 docs PR，文件无交集），撞号按预占结算、后合入者 rebase 一次；**P-285 未占用、不改号**。

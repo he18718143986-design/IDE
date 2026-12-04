@@ -81,3 +81,7 @@ Q1～Q4 按卡面默认执行：超时 900_000 ms；镜像钉死改宿主缺省�
 - 代码审查：施工 PR #583 的 Cursor Bugbot **未运行**（"Bugbot failed to run"，Request ID `421bfb0f-6a26-4bab-a766-4d8e61746363`），**无审查结论**；不视为审查通过，未补跑。
 - 容器内隔离边界（宿主路径不可达、`CapEff`、出站 BLOCKED、Nonce 签发、沙箱见证）在官方派工路径上**仍未实测**，需模型额度二次派工，另行授权；已转 ledger 挂账。
 - 五项事实边界保留；P0 风险未宣称解除。
+
+## 现状注（P-440 · 2026-12-04）
+
+官方路径二次派工已做（P-440，专项报告 [`p440-sandbox-enforced-openhands-post-p136-eval.md`](./p440-sandbox-enforced-openhands-post-p136-eval.md)）：已越过「缺 `OPENAI_API_KEY` 即 400」门槛，真实 Docker 容器已创建，但因 worktree `.git` 文件与 tmpfs `/work/.git` 冲突以 exit 125 未能 Running；容器内隔离负例与 900s 超时仍未练到。本报告历史正文不改写。不宣称 P0 风险解除。
