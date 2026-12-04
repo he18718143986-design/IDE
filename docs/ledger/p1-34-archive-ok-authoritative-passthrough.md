@@ -1,7 +1,8 @@
 # TASK-P1.34 专项报告：`archive_ok` 权威透传修证
 
-> **卡位**：[`TASK-P1.34`](../specs/development-tasks-active.md#task-p1.34)（立卡 P-432 · [#574](https://github.com/he18718143986-design/IDE/pull/574) squash `4ad0c1d97f053a0e60ee40943a81938ada37648e`）。
+> **卡位**：[`TASK-P1.34`](../specs/development-tasks-completed.md#task-p1.34)（立卡 P-432 · [#574](https://github.com/he18718143986-design/IDE/pull/574) squash `4ad0c1d97f053a0e60ee40943a81938ada37648e`）。
 > **施工基线**：official main `4ad0c1d97f053a0e60ee40943a81938ada37648e`。施工分支 `wip/p1-34-archive-ok`。操作者：由我执行。
+> **交付锚点（P-433 完工回写补记）**：施工 PR [#575](https://github.com/he18718143986-design/IDE/pull/575)（head `1c2d5a60f8588ce473726b9a071ee64ae6f67076`）squash `08024b32ee0c31bc522a24e42f0d3f07ab86194b` 合入 main，卡状态 `COMPLETED`。CI：必需面 12 项全绿（三平台 Lint / Typecheck + Ubuntu Unit + Detect / Docs / Knowledge / Perf 均 SUCCESS）；macOS Unit 首轮 1 例失败（`tests/e2e/golden-slice.test.ts` 预览页收到 `foreign-ok`，推断为与 `tests/unit/app-preview-runner.test.ts` 外来监听夹具共用 4200–4210 端口并发串扰，本卡未改这两个文件与预览运行器），单 job 重跑 3803 passed / 0 failed / 32 skipped 转绿；Cursor Bugbot neutral 不挡；`mergeable_state=unstable` 仅由非必需 Windows Unit 存量失败导致——26 failed / 3773 passed / 36 skipped，与 main `4ad0c1d9` 同名作业 26 例按测试名逐条完全一致（0 新增、0 消失），按先例不挡。
 > **来源**：TASK-P1.30 评估报告 [`p1-30-sdk-remaining-surface-assessment.md`](./p1-30-sdk-remaining-surface-assessment.md) §1.3 末条 / §1.4 / §2.1；ledger「控制台 / Daemon `archive_ok` 误报已交付风险」挂账行。
 > **拍板口径（Tina，本卡不变更）**：Q1 未确认态不显式写「归档未确认」、不改 SDK，沿用「已合入项目」且 `delivery_complete=false`；Q2 真机试玩挂载按 lifecycle `MERGED` 判定，保持现网行为；权威信号从 `audit-manifest.json` 派生，`merger.ts` readonly；实际改的函数是 `projectContract`；`PRESENTATION_MESSAGES` 表不改。
 
