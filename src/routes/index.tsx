@@ -109,6 +109,7 @@ import {
   type SchemeTrustTier,
   type SchemeBacklinkPreviewView,
   type DisputeSealApiView,
+  compensateContractArchive,
 } from "@/lib/daemon-api";
 import { ContractCard } from "@/components/contract/ContractCard";
 import { ScopeList } from "@/components/contract/ScopeList";
@@ -290,6 +291,62 @@ export function resolveConsoleArchiveOk(
   if (!contractId) return undefined;
   const pushed = presentation[contractId]?.archive_ok;
   return typeof pushed === "boolean" ? pushed : undefined;
+}
+
+/**
+ * TASK-P1.35（Q3 默认 A）：「重新归档」入口只在合同已合入、且 Daemon 权威归档值
+ * 明确为 false（归档未完成）时出现；true（已归档）与缺失（无法确认）都不显示。
+ */
+export function consoleArchiveCompensationVisible(
+  contract: { lifecycle_state?: string | null | undefined } | null | undefined,
+  archiveOk: boolean | undefined,
+): boolean {
+  return contract?.lifecycle_state === "MERGED" && archiveOk === false;
+}
+
+/**
+ * TASK-P1.35：方案工作台顶部的交付说明 + 「重新归档」入口（偏离已批准：任务图页签
+ * 日常打不开，入口不放任务图交付说明处）。点击只发起补偿请求，不本地改写交付态；
+ * 交付结论等 Daemon 推送的 STATE_CHANGED.archive_ok 收敛。
+ */
+export function ArchiveCompensationBanner({
+  deliveryNote,
+  busy,
+  error,
+  onCompensate,
+}: {
+  deliveryNote: string | null;
+  busy: boolean;
+  error: string | null;
+  onCompensate: () => void;
+}) {
+  return (
+    <div
+      data-testid="archive-compensation-banner"
+      role="status"
+      className="border-b border-amber-500/40 bg-amber-500/10 px-3 py-1 text-xs text-amber-900"
+    >
+      {deliveryNote ? (
+        <p data-testid="archive-compensation-delivery-note">{deliveryNote}</p>
+      ) : null}
+      <div className="mt-1 flex items-center gap-2">
+        <button
+          type="button"
+          data-testid="archive-compensation-retry"
+          disabled={busy}
+          onClick={onCompensate}
+          className="rounded border border-amber-700 bg-amber-500/20 px-2 py-0.5 text-[11px] disabled:opacity-40"
+        >
+          {busy ? "重新归档中…" : "重新归档"}
+        </button>
+        {error ? (
+          <span data-testid="archive-compensation-error" role="alert">
+            {error}
+          </span>
+        ) : null}
+      </div>
+    </div>
+  );
 }
 
 /** TASK-P1.33：登记后首次读取编译状态的延迟（防抖 1.2s 之后）。 */
@@ -952,6 +1009,13 @@ function Console() {
   const compilerBannerText =
     compilerStatus?.status === "rejected" ? compilerStatus.banner : null;
 
+  /** TASK-P1.35：用户触发的重新归档（只发请求，交付态等 STATE_CHANGED 推送） */
+  const [archiveCompensationBusy, setArchiveCompensationBusy] = useState(false);
+  const [archiveCompensationError, setArchiveCompensationError] = useState<{
+    contractId: string;
+    message: string;
+  } | null>(null);
+
   const handleSchemeSurfacePresented = useCallback(
     (report: SurfacePresentationReport) => {
       if (!conn) return Promise.reject(new Error("daemon 未连接"));
@@ -966,6 +1030,32 @@ function Console() {
     () => contracts.find((c) => c.contract_id === selectedId) ?? null,
     [contracts, selectedId],
   );
+
+  const handleArchiveCompensation = useCallback(async () => {
+    if (!conn || !selected) return;
+    const contractId = selected.contract_id;
+    setArchiveCompensationBusy(true);
+    setArchiveCompensationError(null);
+    try {
+      const result = await compensateContractArchive(conn, contractId);
+      if (!result.ok) {
+        setArchiveCompensationError({
+          contractId,
+          message: "重新归档没有成功，交付状态保持不变，可以稍后再试。",
+        });
+      }
+    } catch (err) {
+      setArchiveCompensationError({
+        contractId,
+        message:
+          err instanceof DaemonApiError && err.message
+            ? err.message
+            : "重新归档请求失败，交付状态保持不变。",
+      });
+    } finally {
+      setArchiveCompensationBusy(false);
+    }
+  }, [conn, selected]);
 
   /** 仓库相对路径集合：判断 Demo 等资产是否已生成（来自纯文件树，非 AST） */
   const repoRelativePaths = useMemo(() => new Set(repoPaths), [repoPaths]);
@@ -3928,6 +4018,34 @@ function Console() {
           }
           middleBanner={
             <>
+              {consoleArchiveCompensationVisible(
+                selected,
+                resolveConsoleArchiveOk(selectedId, presentationByContract),
+              ) && selected ? (
+                <ArchiveCompensationBanner
+                  deliveryNote={
+                    projectContractState(
+                      consoleDeliverySource(
+                        selected,
+                        resolveConsoleArchiveOk(
+                          selectedId,
+                          presentationByContract,
+                        ),
+                      ),
+                    ).ui_copy.deliveryNote
+                  }
+                  busy={archiveCompensationBusy}
+                  error={
+                    archiveCompensationError?.contractId ===
+                    selected.contract_id
+                      ? archiveCompensationError.message
+                      : null
+                  }
+                  onCompensate={() => {
+                    void handleArchiveCompensation();
+                  }}
+                />
+              ) : null}
               <CompilerStatusBanner
                 text={compilerBannerText}
                 testId="middle-compiler-status-banner"

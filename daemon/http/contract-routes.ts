@@ -36,11 +36,13 @@ import { projectDeliveryState } from "../../src/lib/state/delivery-state";
 import { IllegalContractTransitionError } from "../pipeline/contract-store";
 import { readArchiveSignal } from "../state/presentation-projector";
 import {
+  compensateMergeRecordsArchive,
   loadEvidenceSnapshot,
   loadLatestEvidenceSnapshot,
   squashMerge,
   TargetBranchAdvancedError,
 } from "../pipeline/merger";
+import { getArchiveRetryTask } from "../pipeline/records-archive";
 import { closeRound } from "../protection/protection-list";
 import { clearCheckpoint } from "../protection/auto-checkpoint";
 import {
@@ -508,6 +510,85 @@ export async function handleContractRoutes(
       return;
     }
     server.sendJson(res, 405, { error: "Method not allowed" });
+    return;
+  }
+
+  // TASK-P1.35（Q3 默认 A）：归档失败的 MERGED 合同由用户显式触发补偿。
+  // 只调用既有 compensateMergeRecordsArchive（不改归档执行逻辑）；判据只认
+  // audit-manifest 权威信号：仅 MERGED 且 readArchiveSignal === false 时补偿，
+  // 已归档（true）/ 无法确认（undefined）/ 非 MERGED 一律 409、不触发补偿。
+  // 判定与补偿之间无 await（补偿为同步落盘），同一合同的并发请求在单线程内串行，
+  // 后到者读到 true 即 409，重复调用幂等。完成后经 emitContractUpdate 重新投影广播，
+  // STATE_CHANGED.archive_ok 随 manifest 收敛；控制台不本地改写交付态。
+  const compensateArchiveMatch = pathname.match(
+    /^\/api\/contracts\/([^/]+)\/compensate-archive$/,
+  );
+  if (compensateArchiveMatch) {
+    if (method !== "POST") {
+      server.sendJson(res, 405, { error: "Method not allowed" });
+      return;
+    }
+    let contractId: string;
+    try {
+      contractId = decodeURIComponent(compensateArchiveMatch[1] as string);
+    } catch {
+      server.sendJson(res, 400, { error: "Invalid URL encoding" });
+      return;
+    }
+    const contract = store.get(contractId);
+    if (!contract) {
+      server.sendJson(res, 404, { error: "Contract not found" });
+      return;
+    }
+    if (contract.lifecycle_state !== "MERGED") {
+      server.sendJson(res, 409, {
+        error: "archive_compensation_not_applicable",
+        code: "E_ARCHIVE_COMPENSATION_NOT_MERGED",
+        message: "只有已合入、归档未完成的合同可以重新归档。",
+        lifecycle_state: contract.lifecycle_state,
+      });
+      return;
+    }
+    const signal = readArchiveSignal(server.repoRoot, contractId);
+    if (signal === true) {
+      server.sendJson(res, 409, {
+        error: "archive_compensation_not_applicable",
+        code: "E_ARCHIVE_ALREADY_CONFIRMED",
+        message: "这份合同的归档已经完成，不需要重新归档。",
+        archive_ok: true,
+      });
+      return;
+    }
+    if (signal === undefined) {
+      server.sendJson(res, 409, {
+        error: "archive_compensation_not_applicable",
+        code: "E_ARCHIVE_SIGNAL_UNREADABLE",
+        message: "暂时无法确认归档状态，没有执行重新归档。",
+      });
+      return;
+    }
+    try {
+      // 沿用 Outbox 待补偿任务里的定位信息（若有）；无任务时与启动自愈同口径按缺省补偿
+      const task = getArchiveRetryTask(server.repoRoot, contractId);
+      const result = compensateMergeRecordsArchive({
+        repoRoot: server.repoRoot,
+        contract_id: contractId,
+        prototype_id: task?.prototype_id,
+        commit_sha: task?.commit_sha,
+        assertion_ids: task?.assertion_ids,
+      });
+      server.emitContractUpdate(contract);
+      const after = readArchiveSignal(server.repoRoot, contractId);
+      server.sendJson(res, 200, {
+        ok: result.ok,
+        contract_id: contractId,
+        recordsArchive: result.recordsArchive,
+        deliveryTerminal: result.deliveryTerminal,
+        ...(after !== undefined ? { archive_ok: after } : {}),
+      });
+    } catch (err) {
+      server.sendActionError(res, err);
+    }
     return;
   }
 
