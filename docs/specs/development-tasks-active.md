@@ -2402,6 +2402,36 @@ governance:
 >
 > readonly 8 条不变，`daemon/server.ts` 维持 strictly_forbidden。修卡后若全量回归仍出现上述 15 条以外的必改文件，继续停工修卡。
 
+> **修卡说明（2026-12-04 · P-429）**：依 Tina 本轮指令（拍板方案 1）点名出 TASK-P1.31 第二次修卡 PR。操作者由我执行。纯 docs 卡修订，不改产品代码；**卡仍为 `NEW_TASK`，代码施工在本修卡合入后推进**。基线 official main `eb39d92ab6c03427038bc9e516e80dc027a0847c`（P-428 / [#570](https://github.com/he18718143986-design/IDE/pull/570) squash）。现场核对最新流水 P-428（版本头第 412 条 / 可见编号 `243.`）；本修卡沿用预占号 **P-429**（版本头第 413 条，可见编号 `244.`），与实际序号一致；**P-285 未占用、不改号**。
+>
+> **停工原因与量化（沙箱实测，全量 Vitest 3804 例，按测试名逐条对齐基线）**：P-428 修卡后施工分支 `feat/p1.31-authorization-source-trust`（远端 head `87808e75d7eafbd4c1ed43550d35f8c9d4995318`）落地 P131-P1 夹具 / exclude / 绿场与 Q1（`LEGACY_DIRECT` 降人工批准）后，全量失败 55 例 = 基线确定性存量 **11 例 / 8 文件（全保留、无一转绿）** + **净新增 44 例 / 11 文件**：writable 内 1 文件 / 7 例（`tests/daemon/p0-4-test-integrity-fail-closed.test.ts`），**卡外 10 文件 / 37 例**。`threat-guard-runtime-check`、`p0-3a` 已通过；readonly 8 条全部通过（含 `golden-slice`）。**根因统一为「合同未获批准」**（表现为 `NEEDS_APPROVAL` / `PENDING_APPROVAL`、HTTP 409、未建 Worktree 致 ENOENT），**零信任拦截**。超出 writable，按卡面停工修卡。
+>
+> **旅程草案直读结论（`daemon/supervisor/journey/draft-contract-id.ts` 维持 readonly 零 diff）**：草案阶段**不能安全标记** `creation_mode`，也**无需标记**。
+> 1. **草案阶段无快照绑定信息**（直读 main）：`persistJourneyDraft`（`draft-contract-id.ts` L49-54）只收 `ContractDraftGenerated`，该类型（`daemon/supervisor/draft-generator.ts` L77-86）无 `confirmation_id` / `scheme_binding`；调用方 `daemon/supervisor/journey/orchestrate.ts` L297 无快照上下文；落盘为 `lifecycle_state: "DRAFT"`（`draft-generator.ts` L276-277），此时确认快照尚不存在。预标 `SEALED_SPEC` 等于未验快照先认定来源，属伪造。
+> 2. **写一次锁实测**（沙箱一次性探针，施工分支 WIP，探针文件已删除未入库，4/4 通过）：草案不带标记 → 签署时写 `SEALED_SPEC` 或 `LEGACY_DIRECT` 均放行（`contract-store.ts` 未签署 DRAFT 首次赋值）；草案预标 `LEGACY_DIRECT` → 签署写 `SEALED_SPEC`、预标 `SEALED_SPEC` → 签署写 `LEGACY_DIRECT` 均抛 `E_CREATION_MODE_IMMUTABLE`。预标任一值都会把来源判定从签署入口前移到草案阶段，并与签署入口判定冲突时失败。
+> 3. **来源在签署入口统一判定**：DRAFT 不进准入（`daemon/pipeline/orchestrator.ts` L727-735 要求 `PENDING_APPROVAL` / `PENDING_REVIEW`，否则 `SKIPPED`）；DRAFT → `PENDING_APPROVAL` 仅前端经 `POST /api/contracts` 一条路（确认流 `src/routes/index.tsx` L1953-1963 带 `confirmationId`；`handlePlainAuthorize` L2313-2316、`confirmBossFastPath` L3108-3122 不带）；daemon 侧 `submitDraftForApproval` 无非测试调用方（全仓 grep）。签署入口服务端判定（施工分支 `contract-routes.ts`）：带 `confirmation_id` → `SEALED_SPEC`，否则 → `LEGACY_DIRECT`。
+>
+> **旅程侧推断修正（Tina 采纳）**：P-428 施工停工报告中「旅程草案缺省落 `LEGACY_DIRECT`、失去自动批准」的源码推断**不成立**：官方确认流带 `confirmationId` 落 `SEALED_SPEC`，自动批准保留；不带确认号的直接授权落 `LEGACY_DIRECT` 降人工批准，符合 Q1。**另行更正**：停工报告曾称「官方确认流 `src/lib/journey/confirm-scheme-contract.ts` L131 复用旅程草案 `contract_id`」——修卡时复核不准确：`buildConfirmContractFromScopePlan` 在 L56 以 `createContractDraft` 新建合同并沿用其新 `contract_id`，不复用旅程草案编号；因此预标冲突（第 2 条）不会直接打断官方确认流，但第 1 条（无快照信息、预标即伪造）与第 3 条（签署入口已统一判定）仍成立，结论不变。前端路径走查为**源码推断**；签署入口判定与写一次锁行为有探针实证。**未覆盖面（源码推断，待施工后核实）**：旅程 FAST_PATH 小修经 `confirmBossFastPath` 签署将落 `LEGACY_DIRECT` 并降人工批准，可能需要额外一次批准点击；`handlePlainAuthorize` 在仍待审批时会接着调用 `approveContract`。
+>
+> **writable 扩面（15 → 26，逐条理由）**：
+> 5. `tests/integration/p1-3-independent-dynamic-suite.test.ts`：净新增 7 例；根因为合同未获批准（LEGACY_DIRECT 降人工批准后用例仍按自动批准断言）。
+> 6. `tests/e2e/dual-agent-workflow.test.ts`：净新增 6 例；根因为合同未获批准（LEGACY_DIRECT 降人工批准后用例仍按自动批准断言）。
+> 7. `tests/e2e/fault-injection-regression.test.ts`：净新增 6 例；根因为合同未获批准（LEGACY_DIRECT 降人工批准后用例仍按自动批准断言）。
+> 8. `tests/integration/merge-decision-d4.test.ts`：净新增 6 例；根因为合同未获批准（LEGACY_DIRECT 降人工批准后用例仍按自动批准断言）。
+> 9. `tests/integration/resume-abort.test.ts`：净新增 4 例；根因为合同未获批准（LEGACY_DIRECT 降人工批准后用例仍按自动批准断言）。
+> 10. `tests/unit/contract-auto-approve.test.ts`：净新增 4 例；根因为合同未获批准（LEGACY_DIRECT 降人工批准后用例仍按自动批准断言）。
+> 11. `tests/daemon/chaos-concurrency.test.ts`：净新增 1 例；根因为合同未获批准（LEGACY_DIRECT 降人工批准后用例仍按自动批准断言）。
+> 12. `tests/e2e/happy-path.spec.ts`：净新增 1 例；根因为合同未获批准（LEGACY_DIRECT 降人工批准后用例仍按自动批准断言）。
+> 13. `tests/integration/contract-api.test.ts`：净新增 1 例；根因为合同未获批准（LEGACY_DIRECT 降人工批准后用例仍按自动批准断言）。
+> 14. `tests/unit/task-c15b-rework-live-path.test.ts`：净新增 1 例；根因为合同未获批准（LEGACY_DIRECT 降人工批准后用例仍按自动批准断言）。
+> 15. `tests/unit/task-h5-draft-contract-id.test.ts`：补三条回归——旅程草案不带 `creation_mode` 落盘；同一 DRAFT 经签署带确认号首次赋值 `SEALED_SPEC`；草案预标值与签署判定冲突时 `E_CREATION_MODE_IMMUTABLE` 失败关闭。现有测试对「DRAFT 首次赋值」路径零覆盖（`tests/` grep 零命中）。
+>
+> （序号续 P-428 的 1-4；上列 5-15 共 11 条，15 + 11 = 26。）
+>
+> **测试侧改法（Tina 拍板）**：表示已确认方案签署的合同在夹具中显式标 `creation_mode: "SEALED_SPEC"`——**局限如实标注：夹具直接标 `SEALED_SPEC` 绕过真实快照校验路径**，快照路径仍由 readonly `scheme-confirm-http-injection` / `scheme-confirm-scope-drift` 回归覆盖；测直签路径的用例（`contract-api`、`contract-auto-approve`）改断言为「降为人工批准」并显式批准后继续断言后续行为。`p0-4` 7 例按新语义修断言。不在 orchestrator 加测试专用批准绕过开关（后门，违背失败关闭，Tina 已排除）。
+>
+> readonly 8 条不变（`draft-contract-id.ts` 零 diff），`daemon/server.ts` 维持 strictly_forbidden。修卡后若全量回归仍出现上述 26 条以外的必改文件，继续停工修卡。
+
 > **立卡来源**：外部工程架构审查报告（2026-12-03，审查基线 `cd73f2ed7e9f908802f2c2b5693503e0ec29aeb3`）P1-1（仓库信任判定）与 P1-3（合同直签准入来源）整改项。**报告原文未随本次立卡指令提供，本 PR 未落盘原文归档**；为不伪造外部原文，归档文件待 Tina 提供原文后按 2026-12-01 先例（[`architecture-review-adr-20261201.md`](../ledger/architecture-review-adr-20261201.md)，原文照录 + 落盘注记）另行落盘。以下 DoD 以 Tina 指令与本次直读 main `d81257e6` 源码为依据，不冒充报告原文。
 >
 > **直读结论与描述修正（如实标注）**：
@@ -2489,6 +2519,17 @@ contract:
       - daemon/git/ensure-git-repo.ts
       - tests/daemon/p0-3a-container-wiring-and-witness.test.ts
       - tests/daemon/p0-4-test-integrity-fail-closed.test.ts
+      - tests/integration/p1-3-independent-dynamic-suite.test.ts
+      - tests/e2e/dual-agent-workflow.test.ts
+      - tests/e2e/fault-injection-regression.test.ts
+      - tests/integration/merge-decision-d4.test.ts
+      - tests/integration/resume-abort.test.ts
+      - tests/unit/contract-auto-approve.test.ts
+      - tests/daemon/chaos-concurrency.test.ts
+      - tests/e2e/happy-path.spec.ts
+      - tests/integration/contract-api.test.ts
+      - tests/unit/task-c15b-rework-live-path.test.ts
+      - tests/unit/task-h5-draft-contract-id.test.ts
     readonly_paths:
       - daemon/mcp/gateway.ts
       - daemon/supervisor/scope-gate.ts
@@ -2507,6 +2548,7 @@ contract:
     commands:
       - { alias: trust-and-creation-focused, executable: npx, args: [vitest, run, tests/unit/threat-guard-runtime-check.test.ts, tests/integration/contract-creation-mode.test.ts] }
       - { alias: scheme-confirm-regression, executable: npx, args: [vitest, run, tests/integration/scheme-confirm-http-injection.test.ts, tests/integration/scheme-confirm-scope-drift.test.ts, tests/e2e/golden-slice.test.ts] }
+      - { alias: creation-mode-approval-regression, executable: npx, args: [vitest, run, tests/unit/task-h5-draft-contract-id.test.ts, tests/unit/contract-auto-approve.test.ts, tests/integration/contract-api.test.ts] }
       - { alias: unit-all, executable: npm, args: [test] }
       - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
       - { alias: typecheck, executable: npx, args: [tsc, --noEmit] }
@@ -2522,6 +2564,8 @@ design:
     4) tests/helpers/e2e-repo.ts initRepo 统一写信任记录；新增 contract-creation-mode 集成测试；更新 threat-guard 单测中「.git 即信任」断言。
     4b) P-428 修卡：tests/helpers/git.ts 共享夹具 git init 后写信任记录；p0-3a / p0-4 两测试文件本地 execFileSync("git") 建仓处逐文件补信任记录；
        daemon/git/ensure-git-repo.ts 在 ensureGitInit 成功后写信任记录（绿场方案一）；threat-guard.ts writeRepoTrustRecord 登记 .git/info/exclude。
+    4c) P-429 修卡：已确认方案签署的合同夹具显式标 creation_mode: SEALED_SPEC（绕过真实快照路径，如实标注）；直签路径用例改断言为降人工批准并显式批准后继续；
+       p0-4 按新语义修断言；task-h5-draft-contract-id 补 DRAFT 首次赋值与预标冲突回归；draft-contract-id.ts 维持 readonly 零 diff（草案阶段无快照信息，来源在签署入口判定）。
     5) 修证膨胀（受影响测试超出 writable、需改 gateway.ts / draft-contract-id.ts / server.ts、需新增 Console UI 信任入口）则停工修卡，剩余面挂账另卡。
   touches:
     - { path: daemon/worker/threat-guard.ts, change: modify, why: "仓库信任三级判定与主仓库根解析", symbols: [isRepoTrusted, trustMarkerPath] }
@@ -2538,12 +2582,25 @@ design:
     - { path: tests/helpers/git.ts, change: modify, why: "P-428 修卡：共享夹具 git init 后写显式信任记录", symbols: [git] }
     - { path: daemon/git/ensure-git-repo.ts, change: modify, why: "P-428 修卡：绿场方案一，ensureGitInit 成功后写信任记录", symbols: [ensureGitInit] }
     - { path: tests/daemon/p0-3a-container-wiring-and-witness.test.ts, change: modify, why: "P-428 修卡：本地 execFileSync(git) 建仓不经共享夹具，逐文件补信任记录", symbols: [] }
-    - { path: tests/daemon/p0-4-test-integrity-fail-closed.test.ts, change: modify, why: "P-428 修卡：本地 execFileSync(git) 建仓不经共享夹具，逐文件补信任记录", symbols: [] }
+    - { path: tests/daemon/p0-4-test-integrity-fail-closed.test.ts, change: modify, why: "P-428 修卡：本地 execFileSync(git) 建仓不经共享夹具，逐文件补信任记录；P-429：7 例按 LEGACY_DIRECT 降人工批准新语义修断言", symbols: [] }
+    - { path: tests/integration/p1-3-independent-dynamic-suite.test.ts, change: modify, why: "P-429 修卡：合同未获批准致 7 例失败；已确认方案签署合同夹具标 SEALED_SPEC 或直签改断言降人工批准后显式批准", symbols: [] }
+    - { path: tests/e2e/dual-agent-workflow.test.ts, change: modify, why: "P-429 修卡：合同未获批准致 6 例失败；已确认方案签署合同夹具标 SEALED_SPEC 或直签改断言降人工批准后显式批准", symbols: [] }
+    - { path: tests/e2e/fault-injection-regression.test.ts, change: modify, why: "P-429 修卡：合同未获批准致 6 例失败；已确认方案签署合同夹具标 SEALED_SPEC 或直签改断言降人工批准后显式批准", symbols: [] }
+    - { path: tests/integration/merge-decision-d4.test.ts, change: modify, why: "P-429 修卡：合同未获批准致 6 例失败；已确认方案签署合同夹具标 SEALED_SPEC 或直签改断言降人工批准后显式批准", symbols: [] }
+    - { path: tests/integration/resume-abort.test.ts, change: modify, why: "P-429 修卡：合同未获批准致 4 例失败；已确认方案签署合同夹具标 SEALED_SPEC 或直签改断言降人工批准后显式批准", symbols: [] }
+    - { path: tests/unit/contract-auto-approve.test.ts, change: modify, why: "P-429 修卡：合同未获批准致 4 例失败；已确认方案签署合同夹具标 SEALED_SPEC 或直签改断言降人工批准后显式批准", symbols: [] }
+    - { path: tests/daemon/chaos-concurrency.test.ts, change: modify, why: "P-429 修卡：合同未获批准致 1 例失败；已确认方案签署合同夹具标 SEALED_SPEC 或直签改断言降人工批准后显式批准", symbols: [] }
+    - { path: tests/e2e/happy-path.spec.ts, change: modify, why: "P-429 修卡：合同未获批准致 1 例失败；已确认方案签署合同夹具标 SEALED_SPEC 或直签改断言降人工批准后显式批准", symbols: [] }
+    - { path: tests/integration/contract-api.test.ts, change: modify, why: "P-429 修卡：合同未获批准致 1 例失败；已确认方案签署合同夹具标 SEALED_SPEC 或直签改断言降人工批准后显式批准", symbols: [] }
+    - { path: tests/unit/task-c15b-rework-live-path.test.ts, change: modify, why: "P-429 修卡：合同未获批准致 1 例失败；已确认方案签署合同夹具标 SEALED_SPEC 或直签改断言降人工批准后显式批准", symbols: [] }
+    - { path: tests/unit/task-h5-draft-contract-id.test.ts, change: modify, why: "P-429 修卡：旅程草案不带标记落盘、签署首次赋值 SEALED_SPEC、预标冲突失败关闭三条回归", symbols: [] }
   interfaces: []
   test_plan:
     - { acceptance_id: P131-P1, test_path: tests/unit/threat-guard-runtime-check.test.ts, level: unit, case: "仅 .git 无信任记录 → REVIEW_REQUIRED 拦截；显式信任 → TRUSTED 放行；Worktree 路径解析回主仓库根" }
     - { acceptance_id: P131-P2, test_path: tests/integration/contract-creation-mode.test.ts, level: integration, case: "快照分支 SEALED_SPEC、直签 LEGACY_DIRECT、请求体伪造被覆盖、旧合同可解析、准入记录携带 creation_mode" }
     - { acceptance_id: P131-P3, test_path: tests/integration/scheme-confirm-http-injection.test.ts, level: integration, case: "既有 confirmation_id 快照校验回归不变" }
+    - { acceptance_id: P131-P3, test_path: tests/unit/task-h5-draft-contract-id.test.ts, level: unit, case: "旅程草案不带 creation_mode 落盘；DRAFT 签署首次赋值 SEALED_SPEC；预标与签署判定冲突 E_CREATION_MODE_IMMUTABLE（P-429）" }
+    - { acceptance_id: P131-P3, test_path: tests/unit/contract-auto-approve.test.ts, level: unit, case: "直签 LEGACY_DIRECT 降人工批准，显式批准后继续（P-429）" }
     - { acceptance_id: P131-P4, test_path: tests/unit/docs-check.test.ts, level: unit, case: "ledger 登记与 changelog 同步" }
   knowledge_delta:
     modules_upsert: []
@@ -2563,6 +2620,9 @@ governance:
     - { ref: src/lib/contract.schema.ts:533-586, note: "softwareContractSchema 无 creation_mode；scheme_binding 可选 L581；非 strict" }
     - { ref: daemon/pipeline/contract-store.ts:25-31, note: "scheme_binding 写一次锁定先例" }
     - { ref: daemon/supervisor/journey/draft-contract-id.ts:49-54, note: "旅程草案直接 store.save，不经 POST /api/contracts" }
+    - { ref: daemon/supervisor/draft-generator.ts:77-86, note: "P-429：ContractDraftGenerated 无 confirmation_id / scheme_binding，草案阶段无快照绑定信息" }
+    - { ref: daemon/pipeline/orchestrator.ts:727-735, note: "P-429：admit 要求 PENDING_APPROVAL / PENDING_REVIEW，DRAFT 不进准入" }
+    - { ref: src/lib/journey/confirm-scheme-contract.ts:56, note: "P-429：官方确认流以 createContractDraft 新建合同，不复用旅程草案 contract_id" }
     - { ref: daemon/baseline/dirty-check.ts:25, note: "P-428：脏树判断跳过 .stagent/ 前缀，信任记录不影响脏树判定" }
     - { ref: daemon/git/worktree-manager.ts:357, note: "P-428：ensureStagentExcluded 仅在创建 Worktree 时调用，绿场 / 夹具建仓不经此路径" }
   non_goals:
@@ -2580,7 +2640,7 @@ governance:
   adr_revisions: []
   defaults: []
   open_questions:
-    - "Q1：LEGACY_DIRECT 是否取消无交集自动批准、降为 NEEDS_APPROVAL（默认按审查建议降级 + 留痕；如判定破坏对外契约则仅标记留痕）"
+    - "Q1：LEGACY_DIRECT 是否取消无交集自动批准、降为 NEEDS_APPROVAL（默认按审查建议降级 + 留痕；如判定破坏对外契约则仅标记留痕）（Tina 已拍板：降人工批准留痕；P-429：本卡完整生效，不留缺口、不推迟）"
     - "Q2：存量项目迁移口径——一次性 stagent trust，及 Stagent 绿场创建仓库是否创建时自动写信任记录（P-428：绿场后半由 Tina 拍板采纳方案一——ensureGitInit 成功后写信任记录）"
   estimate: M
   invariants:
@@ -2592,12 +2652,13 @@ governance:
 
 #### TASK-P1.31 立卡范围与状态
 
-- **TASK-P1.31 writable_paths（15，P-428 修卡由 11 扩面）**：`daemon/worker/threat-guard.ts`、`daemon/pipeline/orchestrator.ts`、`daemon/http/contract-routes.ts`、`daemon/pipeline/contract-store.ts`、`src/lib/contract.schema.ts`、`bin/stagent.ts`、`tests/unit/threat-guard-runtime-check.test.ts`、`tests/helpers/e2e-repo.ts`、`tests/integration/contract-creation-mode.test.ts`（新建）、`docs/ledger/p1-31-authorization-source-trust.md`（新建）、`docs/ledger/README.md`。；P-428 新增 `tests/helpers/git.ts`（共享夹具）、`daemon/git/ensure-git-repo.ts`（绿场方案一）、`tests/daemon/p0-3a-container-wiring-and-witness.test.ts`、`tests/daemon/p0-4-test-integrity-fail-closed.test.ts`（各自本地 `execFileSync("git")` 不经共享夹具）。
-- **TASK-P1.31 readonly_paths（8，P-428 修卡不变；`daemon/server.ts` 维持 strictly_forbidden）**：`daemon/mcp/gateway.ts`、`daemon/supervisor/scope-gate.ts`、`daemon/supervisor/journey/draft-contract-id.ts`、`daemon/supervisor/journey/orchestrate.ts`、`src/lib/state-machine.ts`、`tests/integration/scheme-confirm-http-injection.test.ts`、`tests/integration/scheme-confirm-scope-drift.test.ts`、`tests/e2e/golden-slice.test.ts`。
+- **TASK-P1.31 writable_paths（26，P-428 修卡由 11 扩为 15，P-429 修卡扩为 26）**：`daemon/worker/threat-guard.ts`、`daemon/pipeline/orchestrator.ts`、`daemon/http/contract-routes.ts`、`daemon/pipeline/contract-store.ts`、`src/lib/contract.schema.ts`、`bin/stagent.ts`、`tests/unit/threat-guard-runtime-check.test.ts`、`tests/helpers/e2e-repo.ts`、`tests/integration/contract-creation-mode.test.ts`（新建）、`docs/ledger/p1-31-authorization-source-trust.md`（新建）、`docs/ledger/README.md`；P-428 新增 `tests/helpers/git.ts`（共享夹具）、`daemon/git/ensure-git-repo.ts`（绿场方案一）、`tests/daemon/p0-3a-container-wiring-and-witness.test.ts`、`tests/daemon/p0-4-test-integrity-fail-closed.test.ts`（各自本地 `execFileSync("git")` 不经共享夹具）；P-429 新增 `tests/integration/p1-3-independent-dynamic-suite.test.ts`、`tests/e2e/dual-agent-workflow.test.ts`、`tests/e2e/fault-injection-regression.test.ts`、`tests/integration/merge-decision-d4.test.ts`、`tests/integration/resume-abort.test.ts`、`tests/unit/contract-auto-approve.test.ts`、`tests/daemon/chaos-concurrency.test.ts`、`tests/e2e/happy-path.spec.ts`、`tests/integration/contract-api.test.ts`、`tests/unit/task-c15b-rework-live-path.test.ts`（合同未获批准致失败）、`tests/unit/task-h5-draft-contract-id.test.ts`（DRAFT 首次赋值回归）。
+- **TASK-P1.31 readonly_paths（8，P-428 / P-429 修卡不变，`draft-contract-id.ts` 零 diff；`daemon/server.ts` 维持 strictly_forbidden）**：`daemon/mcp/gateway.ts`、`daemon/supervisor/scope-gate.ts`、`daemon/supervisor/journey/draft-contract-id.ts`、`daemon/supervisor/journey/orchestrate.ts`、`src/lib/state-machine.ts`、`tests/integration/scheme-confirm-http-injection.test.ts`、`tests/integration/scheme-confirm-scope-drift.test.ts`、`tests/e2e/golden-slice.test.ts`。
 - **P2-1 文档漂移（随本立卡 PR 顺带修，不单独立卡）**：`README.md`「v0.1 已知限制」第 3 条「`TASK-W.5b` / `W.5c` 封印至 v0.2+」按现状改为 W.5b `COMPLETED`（#92）、W.5c 拆分 i/ii/iii 均 `COMPLETED`（#81 / #85 / #87），并保留「`verified_on` ≠ 已受控 / 可派工」口径；`docs/specs/release-and-operations.md` 头部「设计定稿 · 待施工。全库 … 0 命中」按现状改为 L.14 / L.15 / L.16 `COMPLETED`、实现位于 `daemon/release/` 与 `daemon/vault/`。只改文档事实、不改代码；改动面未超 docs 顺带范围，无需挂账另卡。
 - **P1-5 仓库设置（非施工项）**：GitHub Ruleset `main`（id 26435584，enforcement active）现 `pull_request.required_approving_review_count = 0`，需 Tina 在仓库 Settings → Rules 手动修改；**仓库设置项，待 Tina 操作**，不属于本卡施工范围。
 - `TASK-P1.31` 为 `[NEW_TASK]`（立卡 P-422；施工待授权）。估算 M，P1，施工型。**立卡 ≠ 开工**；Q1 / Q2 须 Tina 拍板后方可开工。
 - **P-428 修卡（2026-12-04）**：施工停在 P131-P1 停工点（取消 `.git` 即信任后净新增失败：本地现场 30 文件 / 101 例 / 卡外 29 文件；沙箱复核 29 文件 / 99 例 / 卡外 28 文件，差异原因不下结论）；writable 11 → 15（共享夹具、绿场方案一、两个本地 `execFileSync("git")` 测试文件），readonly 8 条不变，`server.ts` 维持 forbidden；P131-P1 新增 `.git/info/exclude` 登记要求。卡状态仍为 `NEW_TASK`，代码施工在本修卡合入后推进；本修卡不是代码合并批准，不是 P0 风险解除声明。
+- **P-429 修卡（2026-12-04）**：Q1 施工后净新增 44 例 / 11 文件（writable 内 `p0-4` 1 文件 / 7 例；卡外 10 文件 / 37 例），根因统一为合同未获批准、零信任拦截，基线 11 例存量全保留；writable 15 → 26（卡外 10 个测试文件 + `tests/unit/task-h5-draft-contract-id.test.ts`）；`draft-contract-id.ts` 草案阶段不能安全标记且无需标记，维持 readonly 零 diff；旅程侧推断修正记入卡面。卡状态仍为 `NEW_TASK`，代码施工在本修卡合入后推进；本修卡不是代码合并批准，不是 P0 风险解除声明。
 - **状态维持**：合同 `MERGED`、端到端闭环走通一次口径不变（第五次独立证据）；P0/P1 收敛口径维持；CI.2 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 关闭；J.16 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；SDK 剩余面挂账未动；试玩台账 #558 另会话并行（预占 P-419）；本线无其他 active 施工卡。
 
 <a id="task-p1.32"></a>
