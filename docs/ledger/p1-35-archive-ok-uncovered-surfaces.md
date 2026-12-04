@@ -1,6 +1,8 @@
 # TASK-P1.35 · `archive_ok` 修证未覆盖面（施工专项报告）
 
-> 卡面：[`development-tasks-active.md` §3.4dx](../specs/development-tasks-active.md)（立卡 P-435）。施工基线 official main `59cc41300b6cdc6fa026967c600b33923607265f`（相对立卡基线 `1a46f25e` 与全量测试基线 `b8f734a7` 仅 docs 变更）。操作者：由我执行。
+> 卡面：[`development-tasks-completed.md` §3.4dx](../specs/development-tasks-completed.md#task-p1.35)（立卡 P-435）。施工基线 official main `59cc41300b6cdc6fa026967c600b33923607265f`（相对立卡基线 `1a46f25e` 与全量测试基线 `b8f734a7` 仅 docs 变更）。操作者：由我执行。
+>
+> **交付锚点（P-437 完工回写补记）**：施工 PR [#581](https://github.com/he18718143986-design/IDE/pull/581)（head `4d02f541161259d6cee0a16bd02884c03bf5e212`）squash **`4675d6b6f6d79b63c5a32f1df092aaa6f7d69a36`** 于 2026-12-04 21:02:12（香港时间，UTC+8）合入 main（父提交 `955f3a9e7a3598f15124165811bb19e68e2e2b4e` / [#580](https://github.com/he18718143986-design/IDE/pull/580) P-436），卡状态 `COMPLETED`。CI：必需面 12 项全绿（三平台 Lint / Typecheck + Ubuntu / macOS Unit + Detect / Docs / Knowledge / Perf 均 SUCCESS，macOS 无排队无重跑）；Cursor Bugbot neutral 不挡；`mergeable_state=unstable` 仅由非必需 Windows Unit 存量失败导致——26 failed / 3790 passed / 36 skipped，与 main `955f3a9e` 同名作业（job 145032922258，26 failed / 3773 passed / 36 skipped）按「文件 › 用例全名」逐条比对 0 新增、0 消失，本卡新增 2 个测试文件 Windows 全过（12/12 + 5/5），按先例不挡。
 >
 > **诚实口径**：本报告只记录本卡四项未覆盖面的直读、定性、处置与测试证据；不宣称产品验收或端到端闭环已稳定，P0 风险未宣称解除，五项事实边界保留。施工 PR 合入与完工回写另出 docs PR，本报告不标 COMPLETED。
 

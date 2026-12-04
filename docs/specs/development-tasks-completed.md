@@ -20907,3 +20907,227 @@ governance:
 - **继续挂账（不入本卡）**：DELIVERED 链路未动、其他状态透传面未扫；合并接口 `deliveryTerminal` 仍只在响应体；`compensateMergeRecordsArchive` 仍无生产调用方；`archive_ok_by_contract` 暂无控制台消费方（如需列表首屏即得权威值另行扩面）。
 - **状态维持**：合同 `MERGED`、端到端闭环走通一次口径不变（第六次独立证据；并行试玩若走通更新为第七次）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；SDK 剩余面挂账未动；试玩台账（P-431）在另一会话并行；本线无其他 active 施工卡。
 
+### 3.4dx `archive_ok` 未覆盖面修证（TASK-P1.35 · COMPLETED）
+
+> **立卡说明（2026-12-04 · P-435）**：依 Tina 本轮指令点名立卡 TASK-P1.35。操作者由我执行。纯 docs 变更，不改产品代码，**施工型卡，立卡 ≠ 开工**。基线 official main `1a46f25e6c85996f8053ce6b9dfa6c7ba4be01b7`（P-433 / [#576](https://github.com/he18718143986-design/IDE/pull/576) squash）。现场核对最新流水 P-433（版本头第 417 条 / 可见编号 `248.`）；试玩台账（预占 P-431）与派工评估（预占 P-434）在另一会话并行、均未落地 main；本卡使用预占号 **P-435**（现场顺延为版本头第 **418** 条，可见编号 **`249.`**）；撞 changelog / 版本头 / ledger 时按预占结算，后合入者 rebase 一次，预占号不回写；**P-285 未占用、不改号**。
+>
+> **完工说明（2026-12-04 · P-437）**：依 Tina 本轮指令授权合并 #581 并执行完工回写。操作者由我执行。纯 docs 完工回写，不改产品代码。施工 PR [#581](https://github.com/he18718143986-design/IDE/pull/581)（head `4d02f541161259d6cee0a16bd02884c03bf5e212`）squash **`4675d6b6f6d79b63c5a32f1df092aaa6f7d69a36`** 于 2026-12-04 21:02:12（香港时间，UTC+8）合入 main（父提交 `955f3a9e7a3598f15124165811bb19e68e2e2b4e` / [#580](https://github.com/he18718143986-design/IDE/pull/580) P-436）。必需面 12 项全绿（三平台 Lint / Typecheck + Ubuntu / macOS Unit + Detect / Docs / Knowledge / Perf 均 SUCCESS，macOS 无排队无重跑）；Cursor Bugbot neutral 不挡；`mergeable_state=unstable` 仅由非必需 Windows Unit 存量失败导致——26 failed / 3790 passed / 36 skipped，与 main `955f3a9e` 同名作业（job 145032922258，26 failed / 3773 passed / 36 skipped）按「文件 › 用例全名」逐条比对 0 新增、0 消失，本卡新增 2 个测试文件 Windows 全过（12/12 + 5/5），按先例不挡。7 文件 +802/−1，与卡面 7 条 writable 逐条一致；20 条 readonly 零 diff（`server.ts` / `merger.ts` / `records-archive.ts` / `contract.schema.ts` 未动）；strictly_forbidden 未碰。本地验证：专项 daemon 12/12、UI 5/5；typecheck 通过；lint 0 error（`src/routes/index.tsx` 新增 1 条 `react-refresh/only-export-components` warning）；`check:docs` error 0（施工 PR 时 warn 213→216，3 条「声明新建文件已存在」由本完工回写迁档消解）；全量同机比对基线 0 新增。已批准偏离：「重新归档」入口放方案工作台顶部（中栏 `middleBanner` 首位、交付说明正下方），不放任务图交付说明处——任务图页签日常打不开，已转 ledger 挂账不立卡，与 P1.34 `deliveryNote` 只接入 `TaskGraphPane` 同源。测试边界：`deliveryTerminal` 一致性「合入」一路按 merger 同口径（`publicDeliveryCopy({ archive_ok: archive.ok })`）构造断言，未跑真实 `squashMerge` 端到端；补偿一路为真实 HTTP 端到端。诚实口径：`archive_ok` 未覆盖面修证已交付（补偿显式接口 + 控制台入口用户触发、`deliveryTerminal` 一致性回归、GET 映射保留不消费）；「重新归档」入口位置偏离已批准并记录；任务图页签打不开挂账不立卡；`deliveryTerminal` 按 merger 同口径构造断言、未跑真实 `squashMerge` 端到端，如实标注；五项事实边界保留，P0 风险未宣称解除。
+>
+> **立卡来源**：TASK-P1.34 完工回写 [`docs/ledger/README.md`](../ledger/README.md) L138「`archive_ok` 修证未覆盖面（`TASK-P1.34` 排除项 · P-433）」挂账行，与专项报告 [`p1-34-archive-ok-authoritative-passthrough.md`](../ledger/p1-34-archive-ok-authoritative-passthrough.md) §5「未覆盖面与挂账」。挂账原文四项：① DELIVERED 链路未动（其他状态透传面未扫）；② 合并接口 `deliveryTerminal` 仍只在 HTTP 响应体；③ `compensateMergeRecordsArchive` 仍无生产调用方（readonly）；④ `GET /api/contracts` 的 `archive_ok_by_contract` 暂无控制台消费方。
+>
+> **直读结论与描述修正（main `1a46f25e`，如实标注）**：
+> 1. **① DELIVERED 链路：运行期不可达，不是误报面（预估缩减为「如实记录 + 测试锁定」）**。合同 lifecycle 枚举 `lifecycleStateSchema`（`src/lib/contract.schema.ts` L83-93）不含 `DELIVERED`；`projectDeliveryState` 的 `case "DELIVERED"`（`src/lib/state/delivery-state.ts` L221-222）因此对真实合同不可达；唯一产生 `status: "DELIVERED"` 的 `transitionMergedToDelivered`（`daemon/pipeline/sign-gc.ts` L125-200）仅被 `tests/unit/task-c15c-sign-gc-archive.test.ts` 调用，`daemon/` 与 `src/` 无生产调用方；`collapseDeliveredAlias`（`src/lib/state/terminal-delivery-closure.ts` L38-43）按 H.2 方案 B 把 DELIVERED 收敛为对外 MERGED。`projectJourneyStage`（`src/lib/state/journey-stage.ts` L225-226）只在 DELIVERED 时 `archived: true`，于是真实 MERGED 合同的 `journey_archived`（`daemon/state/presentation-projector.ts` L244）恒为 `false`——即使 `archive_ok=true` 也不置真，属**少报而非误报**。挂账原文「DELIVERED 链路未动」措辞会让人以为存在一条与 MERGED 平行的运行期链路，**如实修正**：现网无此链路。
+> 2. **② `deliveryTerminal`：合入回执，展示态不依赖它（预估定性「设计如此」，补一致性回归）**。产生于 `daemon/pipeline/merger.ts` L1405-1433（`publicDeliveryCopy({ archive_ok: archive.ok })`），类型 L108-113；合并接口 `daemon/http/contract-routes.ts` L729-806 把整个 `result` 放入响应体（L780），并调 `server.emitContractUpdate(result.contract)`，后者（`daemon/server.ts` L1381-1390）内部调 `publishPresentationState`，经 P1.34 的 `readArchiveSignal` 读 manifest 得出 `archive_ok`——与 `deliveryTerminal` 同源（同一次 `archiveContractRecords` 落盘结果）。前端 `MergeResult`（`src/lib/daemon-api.ts` L1350-1361）未声明 `recordsArchive` / `deliveryTerminal`，控制台合入提示（`src/routes/index.tsx` L3460-3478）只写「已合并 `<sha>` · worktree …」，**不宣称已交付**。因此不存在误报面；缺的是「响应体回执与随后 STATE_CHANGED 一致」的回归断言。
+> 3. **③ `compensateMergeRecordsArchive`：真实缺口，运行期无补偿出路（预估定性「需修证」）**。直读：Outbox 自愈 `recoverAndCompensateMergeArchives`（`merger.ts` L1613-1640）只在 `runPersistenceSelfHealing` 的 **startup** 分支执行（`server.ts` L853-871），定时 `interval` 分支（L1058-1062）不跑归档自愈；`recoverAndCompensatePendingArchives`（`daemon/pipeline/records-archive.ts` L630 起）在 `retry_count >= DEFAULT_ARCHIVE_MAX_RETRIES`（L468，=10）后不再补偿，`pruneArchiveRetryQueue`（L715 起）对超 14 天且耗尽的任务直接删除。显式补偿入口 `compensateMergeRecordsArchive`（`merger.ts` L1539-1600，入参 L1509-1515）`daemon/` 与 `src/` 下仍无生产调用方（仅 `tests/daemon/p0-16-records-archive-compensation.test.ts`）。后果：归档失败的 MERGED 合同在 Daemon 不重启期间一直显示「已合入（归档未完成，尚未标交付完成）」；重试耗尽后**永久**停在该态，用户无任何出路。挂账原文只写「无生产调用方」，**如实补充**运行期影响。补偿函数自身已消费权威判据（`compensateContractRecordsArchive` 落 manifest，成功即 `readArchiveSignal=true`），无需改 `merger.ts`；缺的是调用入口与调用后重新广播。
+> 4. **④ GET 旁路映射：仓内无消费方，控制台不靠它也不误报（预估定性「保留并如实记录」，消费 / 移除列 Q4）**。`GET /api/contracts`（`contract-routes.ts` L99-117）仅对 MERGED 且可确认的合同给 `archive_ok_by_contract`，空映射不输出；`listContracts`（`daemon-api.ts` L456-464）只取 `body.contracts`；`server.ts` L6803 仅鉴权；仓内其余引用均为测试。控制台归档结论已由 `STATE_CHANGED` / 展示快照承载，启动时重投影全部 MERGED（P1.34 偏离 ①），首屏窗口内最多显示「已合入项目」、`delivery_complete=false`，方向为不误报。P1.34 曾因「新增列表函数 → 5 个卡外 UI 测试未桩」停工（专项报告 §3），若改为消费须避开同一陷阱。
+>
+> **DoD 预估（P135-P1～P135-P4）**：
+> - **P135-P1（a · 四项直读）**：施工前在最新 main 复核上述四项代码路径与行号，写入专项报告 §1；与本卡描述有出入处如实标注。
+> - **P135-P2（b · 逐项定性与处置）**：① DELIVERED：定性「运行期不可达、非误报面、设计如此（H.2 方案 B）」，不改代码（Q1 / Q2 默认）；② `deliveryTerminal`：定性「合入回执、设计如此」，不改合并接口；③ 补偿出路：按 Q3 默认新增**显式补偿接口** `POST /api/contracts/:id/compensate-archive`——仅 `lifecycle_state === "MERGED"` 且 `readArchiveSignal(...) === false` 时调用既有 `compensateMergeRecordsArchive`（只调用、不改），其余返回 409 且不触发补偿；完成后经 `server.emitContractUpdate` 重新投影广播，`STATE_CHANGED` 的 `archive_ok` 随 manifest 收敛；控制台在 `archive_ok === false` 时于交付说明处给出「重新归档」入口，调用后不本地改写交付态、只等推送；④ GET 映射：按 Q4 默认保留、不消费，专项报告如实记录为 Daemon 只读对外字段。
+> - **P135-P3（c · 负向与回归测试）**：补偿接口——MERGED + 归档失败 → 补偿成功后 `STATE_CHANGED.archive_ok=true`、文案收敛「已交付归档」；补偿再次失败 → 仍 `archive_ok=false`、不误报；非 MERGED / 已归档 / manifest 读取异常（`undefined`）→ 409 且不调用补偿；重复调用幂等。`deliveryTerminal` 一致性——合入成功 / 归档失败两路，响应体 `deliveryTerminal.delivery_complete` 与随后 `STATE_CHANGED.archive_ok` 一致。DELIVERED 锁定——真实 MERGED 合同 `journey_archived=false`、`delivery_state` 不出现 DELIVERED。控制台——`archive_ok=false` 显示入口、`true` / 缺失不显示；点击后 `delivery_complete` 不本地置真。回归：P1.34 两份测试、P0.16 归档补偿、C.15c sign-gc、`presentation-persistence`、`contract-api`、`supervisor-draft-api`（GET 响应形状严格断言）原样通过，卡外测试零 diff。
+> - **P135-P4（d · 专项报告）**：落盘 `docs/ledger/p1-35-archive-ok-uncovered-surfaces.md` 并在 `docs/ledger/README.md` 登记，L138 挂账行按四项定性逐条核销或转记；记录直读、定性理由、处置与是否以测试复现。
+>
+> **明确排除（逐字写入）**：不改 P1.34 已交付的透传链路语义、不改 `PRESENTATION_MESSAGES` 表、不改 `merger.ts` 归档执行逻辑、不改 `delivery_complete` 挂载行为面（Q2 默认维持）、不扩展到其他状态透传面。
+>
+> 注：上句「Q2 默认维持」指 TASK-P1.34 的 Q2（真机试玩挂载按 lifecycle MERGED，`consoleMergedPreviewMount`）；本卡开放问题另行编号 Q1～Q4，不与之混同。
+>
+> **停工点（一触发即停手报审）**：
+> 1. 需改 `merger.ts`、`records-archive.ts`、`sign-gc.ts`、`audit-manifest.ts` 或 Outbox 重试 / GC 策略（含 `DEFAULT_ARCHIVE_MAX_RETRIES`、TTL）→ 停工报审。
+> 2. 需改 `presentation-projector.ts`（含 `PRESENTATION_MESSAGES`、`readArchiveSignal`、`projectContract`）、`presentation-store.ts`、`frames.ts` 或 `server.ts`（含 Q3 改选 B「定时自愈」）→ 停工修卡。
+> 3. 需改 SDK 判定或文案（`terminal-delivery-closure.ts` / `contract-state-projection.ts` / `journey-stage.ts` / `delivery-state.ts`，含 Q1 / Q2 改选）或合同 schema → 停工修卡。
+> 4. 卡外测试受影响（未桩请求、形状断言失败）或需改 `GET /api/contracts` 响应形状（含 Q4 改选「消费」「移除」）→ 停工报审。
+> 5. 发现其他状态透传面同类问题 → 挂账另卡，不并入本卡；writable 外文件要动 → 停工修卡。
+>
+> **开放问题（有默认，Tina 可改）**：
+> - **Q1 DELIVERED 残留代码去留**：默认**不移除**（`transitionMergedToDelivered`、`DeliveryState.DELIVERED`、`collapseDeliveredAlias` 属 H.2 方案 B / ADR-0012 保留的别名与内部标记，移除会触及卡外测试），只如实记录与测试锁定。改选移除须修卡。
+> - **Q2 `journey_archived` 是否跟随 `archive_ok`**：默认**不改**（`journey-stage.ts` readonly，现状为少报不误报）。改选跟随须修卡，并评估 Studio 幕次展示变化。
+> - **Q3 补偿出路形态**：默认 **A 显式接口 + 控制台入口（用户触发）**，不改 Outbox 节奏；B「定时 `interval` 分支也跑归档自愈并重刷」需改 `server.ts` 与自愈节奏，触停工点 2；C「仅如实记录、不提供出路」不改代码。
+> - **Q4 GET 旁路映射**：默认**保留、不消费、如实记录**（零代码）；改选「控制台消费」须在不新增请求函数、不改卡外桩的前提下另行设计，改选「移除」会改动 P1.34 交付面与其测试——两者均须修卡。
+>
+> **审批边界（逐字写入）**：本审批不是代码合并批准，也不是 P0 风险解除声明；立卡 ≠ 开工。施工须另获 Tina 点名授权，施工 PR 全绿后报授权合并，不自行合入。
+
+<a id="task-p1.35"></a>
+
+#### 【Task P1.35】`archive_ok` 未覆盖面修证 `[COMPLETED]`
+
+```yaml task-card
+id: TASK-P1.35
+status: COMPLETED
+contract:
+  intent:
+    title: "archive_ok Uncovered Surfaces Remediation"
+    description: >-
+      依据 TASK-P1.34 完工回写 ledger L138 挂账四项与 main 1a46f25e 源码直读，
+      （a）复核 DELIVERED 链路、合并接口 deliveryTerminal、compensateMergeRecordsArchive 补偿路径、GET /api/contracts 旁路映射四项代码路径；
+      （b）逐项定性：DELIVERED 运行期不可达、非误报面，如实记录；deliveryTerminal 为合入回执、与 STATE_CHANGED 同源，如实记录；
+          补偿路径运行期无出路，新增显式补偿接口调用既有 compensateMergeRecordsArchive 并重新广播，控制台在 archive_ok=false 时给出入口；
+          GET 旁路映射保留不消费，如实记录；
+      （c）负向与回归测试；（d）专项报告落 docs/ledger/。
+      明确排除：不改 P1.34 已交付的透传链路语义、不改 PRESENTATION_MESSAGES 表、不改 merger.ts 归档执行逻辑、
+      不改 delivery_complete 挂载行为面（Q2 默认维持）、不扩展到其他状态透传面。
+      施工型卡；立卡 ≠ 开工。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P135-P1
+      check: auto
+      text: >-
+        四项直读：施工前在最新 main 复核 DELIVERED 链路、deliveryTerminal、补偿路径与 GET 旁路映射的代码路径及行号，写入专项报告 §1，与卡面出入如实标注。
+    - id: P135-P2
+      check: auto
+      text: >-
+        逐项定性与处置：DELIVERED 与 deliveryTerminal 定性设计如此、不改代码；显式补偿接口仅 MERGED 且 archive_ok=false 时调用既有 compensateMergeRecordsArchive，
+        其余 409 不补偿，完成后经 emitContractUpdate 重新广播；控制台 archive_ok=false 时给出重新归档入口、不本地改写交付态；GET 映射保留不消费。
+    - id: P135-P3
+      check: auto
+      text: >-
+        负向与回归：补偿成功收敛已交付归档、补偿失败不误报、非 MERGED / 已归档 / 读取异常 409 且不补偿、重复调用幂等；
+        deliveryTerminal 与随后 STATE_CHANGED.archive_ok 一致；MERGED 合同 journey_archived=false；控制台入口仅 archive_ok=false 显示；
+        P1.34、P0.16、C.15c、presentation-persistence、contract-api、supervisor-draft-api 既有测试原样通过，卡外测试零 diff。
+    - id: P135-P4
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-35-archive-ok-uncovered-surfaces.md 落盘并在 docs/ledger/README.md 登记，L138 挂账按四项定性核销或转记；
+        归档执行、透传链路语义、PRESENTATION_MESSAGES 与合同 schema 未改，五项事实边界保留，P0 风险未宣称解除。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - daemon/http/contract-routes.ts
+      - src/lib/daemon-api.ts
+      - src/routes/index.tsx
+      - tests/daemon/p1-35-archive-ok-uncovered-surfaces.test.ts
+      - tests/ui/p1-35-console-archive-compensation.test.tsx
+      - docs/ledger/p1-35-archive-ok-uncovered-surfaces.md
+      - docs/ledger/README.md
+    readonly_paths:
+      - daemon/pipeline/merger.ts
+      - daemon/pipeline/records-archive.ts
+      - daemon/pipeline/sign-gc.ts
+      - daemon/guard/audit-manifest.ts
+      - daemon/state/presentation-projector.ts
+      - daemon/state/presentation-store.ts
+      - daemon/server.ts
+      - src/lib/ipc/frames.ts
+      - src/lib/contract.schema.ts
+      - src/lib/state/terminal-delivery-closure.ts
+      - src/lib/state/contract-state-projection.ts
+      - src/lib/state/journey-stage.ts
+      - src/lib/state/delivery-state.ts
+      - tests/daemon/p1-34-archive-ok-authoritative-passthrough.test.ts
+      - tests/ui/p1-34-console-archive-ok-delivery.test.tsx
+      - tests/daemon/p0-16-records-archive-compensation.test.ts
+      - tests/unit/task-c15c-sign-gc-archive.test.ts
+      - tests/unit/presentation-persistence.test.ts
+      - tests/integration/contract-api.test.ts
+      - tests/integration/supervisor-draft-api.test.ts
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+      - docs/ledger/p*-official-playtest-*.md
+  verification:
+    commands:
+      - { alias: archive-uncovered-focused, executable: npx, args: [vitest, run, tests/daemon/p1-35-archive-ok-uncovered-surfaces.test.ts, tests/ui/p1-35-console-archive-compensation.test.tsx] }
+      - { alias: archive-regression, executable: npx, args: [vitest, run, tests/daemon/p1-34-archive-ok-authoritative-passthrough.test.ts, tests/ui/p1-34-console-archive-ok-delivery.test.tsx, tests/daemon/p0-16-records-archive-compensation.test.ts, tests/unit/task-c15c-sign-gc-archive.test.ts, tests/unit/presentation-persistence.test.ts, tests/integration/contract-api.test.ts, tests/integration/supervisor-draft-api.test.ts] }
+      - { alias: unit-all, executable: npm, args: [test] }
+      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
+      - { alias: typecheck, executable: npx, args: [tsc, --noEmit] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    1) contract-routes.ts：合同动作路由新增 compensate-archive；仅 MERGED 且 readArchiveSignal 为 false 时调用 merger 既有导出 compensateMergeRecordsArchive（只调用、不改），
+       之后 server.emitContractUpdate 触发既有 publishPresentationState 重投影广播；其余情形 409 不补偿；GET /api/contracts 与合并接口零 diff。
+    2) daemon-api.ts：新增补偿调用函数；MergeResult 可选声明 deliveryTerminal 类型（仅类型，不改既有调用语义）；listContracts 不改。
+    3) routes/index.tsx：archive_ok === false 时在交付说明处显示重新归档入口，调用后只等推送；consoleDeliverySource / resolveConsoleArchiveOk / consoleMergedPreviewMount 语义不改。
+    4) DELIVERED、deliveryTerminal、GET 映射按定性不改代码，以测试锁定现状并写入专项报告。
+    5) 修证膨胀（需改 readonly / 停工点所列 / writable 外文件）则停工修卡，剩余面挂账另卡。
+  touches:
+    - { path: daemon/http/contract-routes.ts, change: modify, why: "新增显式归档补偿接口", symbols: [] }
+    - { path: src/lib/daemon-api.ts, change: modify, why: "补偿调用函数与 MergeResult 可选类型声明", symbols: [MergeResult] }
+    - { path: src/routes/index.tsx, change: modify, why: "archive_ok=false 时的重新归档入口", symbols: [] }
+    - { path: tests/daemon/p1-35-archive-ok-uncovered-surfaces.test.ts, change: create, why: "补偿接口、deliveryTerminal 一致性与 DELIVERED 不可达锁定", symbols: [] }
+    - { path: tests/ui/p1-35-console-archive-compensation.test.tsx, change: create, why: "控制台重新归档入口显隐与不本地改写交付态", symbols: [] }
+    - { path: docs/ledger/p1-35-archive-ok-uncovered-surfaces.md, change: create, why: "专项报告", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "登记专项报告并核销 L138 挂账", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P135-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "四项直读写入专项报告 §1，属文档交付，已随 #581 交付；门禁为 npm run check:docs，不写成产品行为 it()" }
+    - { acceptance_id: P135-P2, test_path: tests/daemon/p1-35-archive-ok-uncovered-surfaces.test.ts, level: integration, case: "MERGED + 归档失败 → 补偿成功，STATE_CHANGED.archive_ok=true、文案收敛已交付归档、Outbox 任务移除" }
+    - { acceptance_id: P135-P2, test_path: tests/daemon/p1-35-archive-ok-uncovered-surfaces.test.ts, level: integration, case: "非 MERGED → 409，不调用补偿（不建记录目录、不广播）" }
+    - { acceptance_id: P135-P3, test_path: tests/daemon/p1-35-archive-ok-uncovered-surfaces.test.ts, level: integration, case: "补偿再次失败 → 仍 archive_ok=false、不误报已交付" }
+    - { acceptance_id: P135-P3, test_path: tests/daemon/p1-35-archive-ok-uncovered-surfaces.test.ts, level: integration, case: "重复调用幂等：首次补偿成功，再次调用 409 且记录不变" }
+    - { acceptance_id: P135-P3, test_path: tests/daemon/p1-35-archive-ok-uncovered-surfaces.test.ts, level: integration, case: "真实 MERGED 合同即使 archive_ok=true：journey_archived=false，delivery_state 不出现 DELIVERED" }
+    - { acceptance_id: P135-P3, test_path: tests/ui/p1-35-console-archive-compensation.test.tsx, level: unit, case: "显示判据：仅 MERGED + archive_ok === false" }
+    - { acceptance_id: P135-P3, test_path: tests/ui/p1-35-console-archive-compensation.test.tsx, level: unit, case: "接线：入口挂在 middleBanner 顶部、不挂任务图；点击处理不写 presentationByContract" }
+    - { acceptance_id: P135-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "专项报告落盘与 ledger 登记属文档交付，已随 #581 交付、完工回写 P-437 同步；门禁为 npm run check:docs，不写成产品行为 it()" }
+  knowledge_delta:
+    modules_upsert: []
+    decisions_add: []
+    overview_changed: false
+governance:
+  delivered: { pr: 581, commit: 4675d6b6f6d79b63c5a32f1df092aaa6f7d69a36 }
+  spec_refs:
+    - docs/ledger/p1-34-archive-ok-authoritative-passthrough.md
+  depends_on:
+    - { id: TASK-P1.34, kind: hard }
+  code_facts:
+    - { ref: src/lib/contract.schema.ts:83-93, note: "lifecycleStateSchema 不含 DELIVERED" }
+    - { ref: src/lib/state/delivery-state.ts:221-222, note: "case DELIVERED 对真实合同不可达" }
+    - { ref: daemon/pipeline/sign-gc.ts:125-200, note: "transitionMergedToDelivered 仅测试调用，无生产调用方（readonly）" }
+    - { ref: src/lib/state/journey-stage.ts:225-226, note: "archived 仅 DELIVERED 为 true；MERGED 恒 false，少报不误报" }
+    - { ref: daemon/state/presentation-projector.ts:244, note: "journey_archived 透传 journey.archived（readonly）" }
+    - { ref: daemon/pipeline/merger.ts:1405-1433, note: "合入路径产生 deliveryTerminal（readonly）" }
+    - { ref: daemon/http/contract-routes.ts:729-806, note: "合并接口：result 入响应体（L780），emitContractUpdate 广播" }
+    - { ref: daemon/server.ts:1381-1390, note: "emitContractUpdate 内调 publishPresentationState，经 readArchiveSignal 得 archive_ok（readonly）" }
+    - { ref: src/lib/daemon-api.ts:1350-1376, note: "MergeResult 未声明 deliveryTerminal；mergeContract 只取 body.result" }
+    - { ref: src/routes/index.tsx:3460-3478, note: "合入提示只写已合并 sha，不宣称已交付" }
+    - { ref: daemon/pipeline/merger.ts:1509-1600, note: "compensateMergeRecordsArchive 入参与实现，无生产调用方（readonly）" }
+    - { ref: daemon/pipeline/merger.ts:1613-1640, note: "recoverAndCompensateMergeArchives Outbox 自愈（readonly）" }
+    - { ref: daemon/server.ts:853-871, note: "归档自愈与重投影只在 startup 分支" }
+    - { ref: daemon/server.ts:1058-1062, note: "interval 分支不跑归档自愈" }
+    - { ref: daemon/pipeline/records-archive.ts:468, note: "DEFAULT_ARCHIVE_MAX_RETRIES = 10（readonly）" }
+    - { ref: daemon/pipeline/records-archive.ts:630-700, note: "重试耗尽后不再补偿" }
+    - { ref: daemon/pipeline/records-archive.ts:715-760, note: "超 14 天且耗尽的任务被 GC 删除" }
+    - { ref: daemon/http/contract-routes.ts:99-117, note: "GET /api/contracts 旁路映射，空时不输出" }
+    - { ref: src/lib/daemon-api.ts:456-464, note: "listContracts 只取 body.contracts" }
+    - { ref: daemon/server.ts:6803, note: "/api/contracts 仅鉴权引用" }
+  non_goals:
+    - "不改 P1.34 已交付的透传链路语义（readArchiveSignal / projectContract / STATE_CHANGED archive_ok / 启动重投影）"
+    - "不改 PRESENTATION_MESSAGES 表"
+    - "不改 merger.ts 归档执行逻辑（records-archive.ts / sign-gc.ts / audit-manifest.ts 零 diff，Outbox 重试与 GC 策略不改）"
+    - "不改 delivery_complete 挂载行为面（P1.34 Q2 默认维持）"
+    - "不扩展到其他状态透传面（如发现同类问题另立卡）"
+    - "不改 SDK 交付判定与文案、不改合同 schema"
+    - "不触碰试玩目录、本轮 Daemon、评估用临时目录、.stagent/、/Users/tina/IDE 或密钥"
+    - "不声明 P0 风险解除"
+  fail:
+    - "归档失败或信号无法确认时控制台或 Studio 显示已交付归档 / delivery_complete=true"
+    - "补偿接口对非 MERGED、已归档或读取异常的合同触发补偿"
+    - "归档执行、补偿语义、Outbox 策略、透传链路语义、PRESENTATION_MESSAGES 或合同 schema 被改动"
+    - "GET /api/contracts 或合并接口响应形状变化，或卡外测试受影响"
+    - "超出 writable_paths 或修改 readonly / forbidden 文件"
+  adr_revisions: []
+  defaults:
+    - "Q1 默认：不移除 DELIVERED 残留代码，如实记录与测试锁定"
+    - "Q2 默认：journey_archived 不跟随 archive_ok，journey-stage.ts 不改"
+    - "Q3 默认：显式补偿接口 + 控制台入口（用户触发），不改 Outbox 节奏"
+    - "Q4 默认：GET 旁路映射保留、不消费、如实记录"
+    - "Q1 已决（P-437 完工回写）：按默认执行，DELIVERED 残留代码不移除，测试锁定"
+    - "Q2 已决（P-437 完工回写）：按默认执行，journey_archived 不跟随 archive_ok，journey-stage.ts 未改"
+    - "Q3 已决（P-437 完工回写）：按 Q3-A 执行，显式接口 POST /api/contracts/:id/compensate-archive + 控制台「重新归档」入口（用户触发），Outbox 节奏未改；入口位置偏离已批准（方案工作台顶部）"
+    - "Q4 已决（P-437 完工回写）：按默认执行，GET 旁路映射保留不消费"
+  open_questions: []
+  estimate: M
+  invariants:
+    auth: "unchanged"
+    demo_origin: "unchanged"
+    illumination: "unchanged"
+    gateway_write_scope: "unchanged"
+```
+
+#### TASK-P1.35 完工范围与状态
+
+- **TASK-P1.35 writable_paths（7）**：`daemon/http/contract-routes.ts`（新增 `compensate-archive` 补偿接口，GET 与合并接口零 diff）、`src/lib/daemon-api.ts`（新增 `compensateContractArchive` / `CompensateArchiveResult`）、`src/routes/index.tsx`（方案工作台顶部 `ArchiveCompensationBanner` 与 `handleArchiveCompensation`）、`tests/daemon/p1-35-archive-ok-uncovered-surfaces.test.ts`、`tests/ui/p1-35-console-archive-compensation.test.tsx`、`docs/ledger/p1-35-archive-ok-uncovered-surfaces.md`、`docs/ledger/README.md`。
+- **TASK-P1.35 readonly_paths（20）**：零 diff（含 `daemon/server.ts`、`daemon/pipeline/merger.ts`、`daemon/pipeline/records-archive.ts`、`src/lib/contract.schema.ts`）。
+- `TASK-P1.35` 状态变更为 **`[COMPLETED]`**（施工 PR [#581](https://github.com/he18718143986-design/IDE/pull/581) squash `4675d6b6f6d79b63c5a32f1df092aaa6f7d69a36`；立卡 P-435 · 完工回写 P-437）。估算 M，P1，施工型；Q1～Q4 按默认执行。诚实口径：**`archive_ok` 未覆盖面修证已交付（补偿显式接口 + 控制台入口用户触发、`deliveryTerminal` 一致性回归、GET 映射保留不消费）；「重新归档」入口位置偏离已批准并记录；任务图页签打不开挂账不立卡；`deliveryTerminal` 按 merger 同口径构造断言、未跑真实 `squashMerge` 端到端，如实标注；五项事实边界保留，P0 风险未宣称解除**。
+- **偏离（如实记录）**：「重新归档」入口放方案工作台顶部（中栏横幅，交付说明正下方），不放任务图交付说明处；Tina 已批准。
+- **继续挂账（不入本卡）**：任务图页签日常打不开（与 P1.34 `deliveryNote` 只接入 `TaskGraphPane` 同源，`archive_ok` 为 true / 缺失时方案工作台仍不展示交付说明）；`archive_ok_by_contract` 为 Daemon 只读对外字段、控制台不消费；无 Outbox 任务时补偿以 `commit_sha=null` 写交付摘要（与启动自愈缺省口径一致）。
+- **状态维持**：合同 `MERGED`、端到端闭环走通一次口径为第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c4` / tip `94882522`；不推翻 P-392，不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；SDK 剩余面挂账未动；TASK-P1.36 保持 `NEW_TASK` 待点名；本线无其他 active 施工卡。
