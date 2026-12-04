@@ -155,6 +155,9 @@ if (!content.includes('export const app =')) {
       ...draft,
       lifecycle_state: "PENDING_APPROVAL",
       approval: { status: "PENDING_REVIEW" },
+      // TASK-P1.31（P-429 design 4c）：本用例语义为「经确认方案签署」的合同，夹具显式标 creation_mode: SEALED_SPEC，
+      // 以保留原自动批准断言；该标记绕过真实 confirmation_id 快照路径（仅测试夹具，如实标注）。
+      creation_mode: "SEALED_SPEC",
     });
   }
 
