@@ -1,3 +1,24 @@
+## P-432 · 2026-12-04 · docs: 立卡 TASK-P1.34（archive_ok 权威透传修证）
+
+- **背景与授权**：依 Tina 本轮指令点名立卡 TASK-P1.34。操作者由我执行。纯 docs 变更，不改产品代码，**施工型卡，立卡 ≠ 开工**。基线 official main `94882522aad9549af5d120c1767000c056e13230`（P-430 / [#573](https://github.com/he18718143986-design/IDE/pull/573) squash）。现场核对最新流水 P-430（第 414 条 / 可见编号 `245.`）；新一轮试玩台账在另一会话并行、预占 P-431（第 415 条 / 可见编号 `246.`）；本卡使用预占号 **P-432**（版本头第 416 条，可见编号 `247.`），撞 changelog / 版本头 / ledger 按预占结算、后合入者 rebase 一次，预占号不回写；**P-285 未占用、不改号**。
+- **立卡来源**：TASK-P1.30 评估报告 [`p1-30-sdk-remaining-surface-assessment.md`](../ledger/p1-30-sdk-remaining-surface-assessment.md) §1.4 / §2.1 唯一建议修证项与 ledger L136「控制台 / Daemon `archive_ok` 误报已交付风险」挂账行；原结论为代码级推断、未跑 Daemon 复现。
+- **直读修正**：
+  1. **行号漂移**：`consoleDeliverySource` 现为 `src/routes/index.tsx` L251-266，调用点 L2134 / L2698 / L3824（报告原引 L247-263、`:2038` / `:2602` / `:3728`）；`presentation-projector.ts` L74 未漂移。
+  2. **链路**：产生于 `merger.ts` L1404-1430 / L1539-1590 / L1613-1640；丢失于合并接口只广播合同本体（`contract-routes.ts` L732-760）、合同列表返回本体（L98-99）、`StateChangedPayload` 与 `PersistedPresentationRecord` 无归档字段；Outbox 自愈仅启动阶段执行（`server.ts` L853-859）且不重新广播；`compensateMergeRecordsArchive` 无生产调用方。
+  3. **权威持久信号已存在**：`audit-manifest.json`（`assertRecordsReadyForDelivered` L445-458 门禁、Outbox 防重 L647-656），Daemon 只读派生即可；`merger.ts` / `records-archive.ts` / `audit-manifest.ts` 列 readonly，修正 P1.30 §2.1「merger 只增透传」预估。
+  4. **MERGED 文案落点**：不改 `PRESENTATION_MESSAGES` 表（`presentation-persistence.test.ts` L285 断言保持），改在 `projectContract` 对 MERGED 按信号经 `publicDeliveryCopy` 取文案。
+  5. **`journey_archived` 不是误报面**：仅 DELIVERED 为 true（`journey-stage.ts` L225-226），不入本卡。
+  6. **`delivery_complete` 还驱动真机试玩挂载**（L2134 / L2698），删除启发式会改变挂载行为，列 Q2。
+- **DoD 要点（P134-P1～P134-P4）**：(a) 链路直读入专项报告 §1；(b) `readArchiveSignal` 以 audit-manifest 只读派生（命中 true / 缺失 false / 读取异常不给值），展示记录与 `STATE_CHANGED` 带可选 `archive_ok`、MERGED 文案经 `publicDeliveryCopy`，`GET /api/contracts` 旁路映射 `archive_ok_by_contract`（合同本体不加字段），启动自愈 succeeded 合同重新广播，控制台删除「MERGED 缺省 true」；(c) 负向与回归测试（成功 / 失败 / 补偿收敛 / 缺失 / 读取异常 / 非 MERGED 不变 / 既有测试原样通过）；(d) 专项报告 `docs/ledger/p1-34-archive-ok-authoritative-passthrough.md` 与 ledger 登记。
+- **明确排除（逐字）**：不改归档执行逻辑本身、不改合并门禁判定、不改合同 schema 既有字段语义、不扩展到其他状态透传面（如发现同类问题另立卡）。
+- **停工点**：需改 merger / records-archive / audit-manifest / Outbox 策略；需改合同 schema 或合同对象本体；需改 SDK 判定或文案；发现其他透传面同类问题（挂账另卡）；`server.ts` 超出三类落点或范围外文件——任一触发即停工报审 / 修卡。
+- **开放问题**：Q1 未确认态是否显式「归档未确认」字样（默认否，不改 SDK）；Q2 真机试玩挂载是否严格按 `delivery_complete`（默认否，按 lifecycle MERGED 保持现网行为）。
+- **范围**：writable 11（`presentation-projector.ts`、`presentation-store.ts`、`server.ts` 限定落点、`contract-routes.ts` 限列表映射、`frames.ts`、`daemon-api.ts`、`routes/index.tsx`、两份新建测试、专项报告新建、`docs/ledger/README.md`）；readonly 13（`merger.ts`、`records-archive.ts`、`audit-manifest.ts`、`orchestrator.ts`、`contract.schema.ts`、`terminal-delivery-closure.ts`、`contract-state-projection.ts`、`journey-stage.ts` 及五份回归测试）。
+- **审批边界（逐字）**：本审批不是代码合并批准，也不是 P0 风险解除声明；立卡 ≠ 开工。
+- **同步**：版本头第 416 条（可见编号 `247.`）、§1.1 矩阵新增、索引登记 `NEW_TASK`、active §3.4dw 详细卡、ledger 开放项 L136 由「修证建议挂账（未立卡）」转「立卡待开工（P-432）」、Sprint 主线状态顺延为 P-432、本 changelog P-432。合同 `MERGED`、端到端闭环走通一次口径为第六次独立证据（并行试玩若走通更新为第七次）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；SDK 剩余面挂账未动；本线无其他 active 施工卡。纯 docs 立卡，零产品代码改动。
+
+---
+
 ## P-430 · 2026-12-04 · docs: TASK-P1.31 完工回写（授权来源可信度修证）
 
 - **背景与授权**：依 Tina 本轮指令授权合并 #572 并执行完工回写。操作者由我执行。纯 docs 变更，不改产品代码。施工 PR [#572](https://github.com/he18718143986-design/IDE/pull/572)（head `06788f803279b7b940e354295c7806fc56f15fb3`）squash **`0af7c6b6a76163c80095a8b6d491825f61c15bb7`** 于 2026-12-04 17:05:35（香港时间，UTC+8）合入 main（父提交 `5fcc8a819ecba1f9fb47e76d70a3bc2f84e118b7` / [#571](https://github.com/he18718143986-design/IDE/pull/571) P-429）。现场核对最新流水 P-429、版本头第 413 条（可见编号 `244.`），open PR 中无其他 P 号预占；本条使用预占号 **P-430**（版本头第 414 条，可见编号 `245.`），与实际序号一致；**P-285 未占用、不改号**。
