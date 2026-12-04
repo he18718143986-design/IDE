@@ -1376,6 +1376,39 @@ export async function mergeContract(
   return body.result;
 }
 
+/**
+ * TASK-P1.35：归档失败的 MERGED 合同显式「重新归档」回执。
+ * 仅作回执展示；交付结论仍以 Daemon 随后推送的 STATE_CHANGED.archive_ok 为准，
+ * 调用方不得据此本地改写交付态。
+ */
+export interface CompensateArchiveResult {
+  ok: boolean;
+  contract_id: string;
+  /** 补偿后 Daemon 重读 audit-manifest 的权威值；无法确认时缺省 */
+  archive_ok?: boolean;
+  deliveryTerminal: {
+    lifecycle_state: "MERGED";
+    label: string;
+    delivery_complete: boolean;
+    compensated?: boolean;
+  };
+}
+
+/**
+ * TASK-P1.35：用户触发的重新归档（POST /api/contracts/:id/compensate-archive）。
+ * 非 MERGED / 已归档 / 归档状态无法确认时 Daemon 返回 409（抛 DaemonApiError），不补偿。
+ */
+export async function compensateContractArchive(
+  conn: DaemonConnection,
+  contractId: string,
+): Promise<CompensateArchiveResult> {
+  return request<CompensateArchiveResult>(
+    conn,
+    `/api/contracts/${encodeURIComponent(contractId)}/compensate-archive`,
+    { method: "POST" },
+  );
+}
+
 // ---- TASK-C.6 右栏会话 ----
 import type {
   ChatAdapterInfo,
