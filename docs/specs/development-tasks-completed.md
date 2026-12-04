@@ -21374,3 +21374,229 @@ governance:
 - **描述修正（如实记录）**：卡面与授权消息写镜像 / 超时缺省值在 `sandbox/container-host.ts`；直读该文件只定义 `ContainerHostPort` 端口（readonly），实际缺省值在 `cli-host/docker-container-host.ts`（writable），落点按直读执行，Tina 已确认。
 - **继续挂账（不入本卡）**：容器内隔离边界在官方派工路径上的实测（需模型额度二次派工，另行授权）；P-434 §5 第 2 项（控制台同步 `control_mode` / `runtime_kind`）、第 3 项（`resolveScopedMounts` glob）、第 5 项 `-i` / `-b`、第 6 项（`EXPLICIT_TARGETS` 出站）；跨平台容器运行验收；容器内第二层 seccomp / AppArmor。
 - **状态维持**：合同 `MERGED`、端到端闭环走通一次口径为第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c4` / tip `94882522`；不推翻 P-392，不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；SDK 剩余面挂账未动；本线无其他 active 施工卡。
+
+### 3.4dz 任务图页签日常打不开修证（TASK-P1.37 · COMPLETED）
+
+> **立卡说明（2026-12-04 · P-439）**：依 Tina 本轮指令点名立卡 TASK-P1.37。操作者由我执行。纯 docs 变更，不改产品代码，**施工型卡，立卡 ≠ 开工**。基线 official main `f6fe3aed1b124921cb8edacf1a650321d70eb71d`（P-438 / [#584](https://github.com/he18718143986-design/IDE/pull/584) squash）。现场核对最新流水 P-438（版本头第 422 条 / 可见编号 `253.`），无其他已落地预占；本卡使用预占号 **P-439**（版本头第 **423** 条，可见编号 **`254.`**）；带模型额度的二次派工实测在另一会话并行（临时目录 + 端口 ≥3020 + 台账 docs PR，文件无交集，预占号以其实际落地为准），撞 changelog / 版本头 / ledger 时按预占结算，后合入者 rebase 一次；**P-285 未占用、不改号**。
+>
+> **完工说明（2026-12-04 · P-441）**：依 Tina 本轮指令授权合并 #587 并执行完工回写。操作者由我执行。纯 docs 完工回写，不改产品代码。施工 PR [#587](https://github.com/he18718143986-design/IDE/pull/587)（head `cd8b2e9bc176013aab7651d1a61f0c3f83e69181`）squash **`93f017cf5ebc14564bbb300024fa826fc52da620`** 于 2026-12-04 23:08:50（香港时间，UTC+8） 合入 main（父提交 `f0c787d19f147d5ede7b062b699933b0a6019e71` / [#585](https://github.com/he18718143986-design/IDE/pull/585) P-439）。必需面 12 项全绿（三平台 Lint / Typecheck + Ubuntu / macOS Unit + Detect / Docs / Knowledge / Perf 均 SUCCESS，macOS 当场跑完无排队无重跑）；Cursor Bugbot neutral——**Bugbot 未运行、无审查结论**（检查输出为 "Bugbot failed to run"，Request ID `39596043-f0e3-436a-a9c7-cc1a0d049925`，工具自身故障；施工阶段汇报曾写「本次有运行」，经直读检查输出更正），按先例不挡合并，不视为审查通过，未补跑；`mergeable_state=unstable` 仅由非必需 Windows Unit 存量失败导致——PR 作业 job 145131604133 共 25 例失败，与 main `f0c787d1` 同名作业 job 145102258776 的 26 例按「文件 › 用例全名」逐条比对 0 新增、PR 失败集合为基线子集（main 多出 1 条 `pre-merge-fingerprint-fallback` 计时抖动），本卡新增测试文件 Windows 全过（8/8），按先例不挡。6 文件 +238/−2，与卡面 6 条 writable 逐条一致（`src/routes/index.tsx` +41/−0 纯新增、`tests/ui/p1-37-scheme-delivery-note.test.tsx`、`docs/ledger/p1-37-task-graph-tab-delivery-note.md`、P1.34 / P1.35 专项报告追记、`docs/ledger/README.md`）；22 条 readonly 零 diff（`daemon/server.ts`、SDK `src/lib/state/contract-state-projection.ts`、`TaskGraphPane.tsx` 及其传参未动）；playtest 台账零 diff。全量同机比对（Linux 沙箱，两边 lockfile 一致、各自 `npm ci` 后顺序全量运行，本轮重跑不采信旧证据）：main `f0c787d1` 3860 用例 / 3815 passed / 10 failed / 35 skipped vs 施工分支 `cd8b2e9b` 3868 / 3824 passed / 9 failed / 35 skipped；**新增失败 0**；9 条共同失败为沙箱环境基线（git 脏仓 / 写保护 / 依赖软链计时类）；main 多出的 1 条为 `app-preview-runner` `timeoutMs:3000` 计时抖动、分支通过；新增 8 条 P1.37 用例 8/8 通过。Q1～Q4 按默认执行。诚实口径：交付说明已迁至方案工作台中栏、三种 `archive_ok` 状态下用户均可见（`true` / 缺失由新只读状态条展示，`false` 由 P1.35 补偿横幅展示）、与补偿横幅互斥；任务图页签不恢复（设计如此，恢复需回滚 C.10c / C.18 超出边界）；「下方施工图」文案失配与任务图内按钮不可达转挂账不立卡；可见性由 jsdom 单测与源码接线断言锁定，未做整页端到端注入与真机 UI 试玩；Cursor Bugbot 未运行、无审查结论；五项事实边界保留，P0 风险未宣称解除。
+>
+> **立卡来源**：ledger 挂账行「任务图页签日常打不开（`TASK-P1.35` 偏离转记 · P-437 保留）」——指令写 L142，main `f6fe3aed` 实际在 **`docs/ledger/README.md` L143**（P1.36 完工回写新增行后下移一行，如实修正）；P1.35 专项报告 [`p1-35-archive-ok-uncovered-surfaces.md`](../ledger/p1-35-archive-ok-uncovered-surfaces.md) §5 L42-43（已批准偏离 + 转记挂账）；P1.34 `deliveryNote` 只接入 `TaskGraphPane`（`src/routes/index.tsx` L3936-3947）。
+>
+> **直读结论与描述修正（main `f6fe3aed`，如实标注）**：
+> 1. **页签不可达属「设计如此」，不是路由未挂载或条件不满足**。独立图谱 Tab `GRAPH_TAB_ID = "system:task-graph"` 在 `src/components/WorkspaceLayout.tsx` L35-36 标注 `@deprecated C.10c：独立图谱 Tab 不再作为日常主路径；保留 id 仅兼容旧会话/测试`；全仓 `src/` 只有 3 处引用（L36 定义、L445 排除出文件编辑器、L461 `isGraph` 判定），**没有任何代码把它推进 `tabs`**，所以 L681 的 `isGraph ? graphPane` 分支日常永远走不到。`graphContent` 插槽 L91-92 同样 `@deprecated`；左栏图谱入口 `onOpenStudioGraph` / `studioGraphActive` 在 L278-282 以 `void props.*` 吞掉（注释：「图谱入口已并入合同操作台单门；ActivityBar 不再单独挂图谱图标……日常 UI 不走」）。
+> 2. **合同操作台内的「图谱视口」也已被 C.18 收敛掉**。`src/components/studio/viewport-routing.ts` L9 `STUDIO_VIEWPORT_IDS = ["scheme"]`，`"graph"` 只在 L14-16 `LegacyStudioViewportId`（`@deprecated C.18 起 UI 不再渲染多 Tab`）；`resolveActiveViewport`（L35-50）除 `dispute` 外一律落 `scheme`。`StudioViewportShell.tsx` L26 虽声明 `graph` 插槽，但 L33-40 只渲染 `dispute` 或 `scheme ?? contract ?? demo`，**从不渲染 `graph`**；`index.tsx` 也没有向它传 `graph`。`index.tsx` L2466 生成任务图后 `setStudioViewportOverride("graph")`、L3897-3899 `onOpenStudioGraph` 设 `"graph"`，在当前外壳下都等同于停在方案审阅页。
+> 3. **因此不存在「恢复页签可达」的小修路径**：恢复等于回滚 C.10c（图谱单入口）与 C.18（方案工作台单页）两张已完成卡的设计决定，超出本卡 M 估算且触碰导航面（指令已排除「扩展到其他页签或导航面」）。卡面 DoD (b) 按指令预留的分支锁定为**「确认设计如此 → 把交付说明迁到可达位置，并更新 P1.34 / P1.35 两处文档口径」**，见 Q1。
+> 4. **交付说明当前日常可见性**：`deliveryNote` 由 SDK `projectDeliveryNote`（`src/lib/state/contract-state-projection.ts` L204-221）给出，非 MERGED 返回 `null`；MERGED 时三种文案。日常唯一可见处是 P1.35 的 `ArchiveCompensationBanner`（`index.tsx` L312-335，挂 `middleBanner` 首位 L4019-4046），而它只在 `consoleArchiveCompensationVisible`（L300-305：`lifecycle_state === "MERGED" && archiveOk === false`）时出现。即 **`archive_ok=true`（已交付归档）与缺失（无法确认）时交付说明日常完全不可见**——与 ledger L143 描述一致，属实。
+> 5. **新发现（如实标注，影响施工）**：三种 `deliveryNote` 文案都写「**下方施工图**是合入前的核销快照」（L212 / L216 / L218），指代的正是不可达的任务图。迁到方案工作台后「下方施工图」无所指。修改文案须改 SDK（指令明确排除「不改 SDK」），故列为 Q2，默认不改 SDK、文案失配如实挂账；如需改文案须修卡放开 `contract-state-projection.ts` 三行字符串。
+> 6. **范围外观察（不纳入本卡，只记录）**：`graphContent` 里的 `TaskGraphPane` 除交付说明外还承载「确认原型并实施」「开工 / 核验节点」「运行 Worker」「接受 / 重扫基线」等按钮（`index.tsx` L3948-4004），这些入口同样日常不可达。是否另有可达入口未在本卡核实；按指令「不扩展到其他页签或导航面」，只在专项报告记录，挂账另议。
+> 7. **测试面**：`tests/ui/p1-35-console-archive-compensation.test.tsx` L122-135 以源码字符串断言 `middleBanner={` 内 `<ArchiveCompensationBanner` 位于 `<CompilerStatusBanner` 之前、`<TaskGraphPane` 不挂补偿入口；新展示须放在这两者之间之后或互斥位置，不得打破该断言。`tests/ui/p1-34-console-archive-ok-delivery.test.tsx` L77 起有源码接线断言。两份均列 readonly。
+>
+> **DoD 预估（P137-P1～P137-P4）**：
+> - **P137-P1（a · 直读与定性落盘）**：在专项报告中按上文 1～7 条逐项记录注册 / 渲染 / 入口链路（`WorkspaceLayout` 系统 Tab、`StudioViewportShell` 视口、`viewport-routing` 收敛规则、`index.tsx` 三处 `"graph"` 设置点），定性「设计如此（C.10c / C.18）」，并写明与 P1.34 `deliveryNote`、P1.35 入口位置的关联。施工开始时复核行号，与本卡不一致如实修正。
+> - **P137-P2（b · 交付说明迁到可达位置）**：在方案工作台中栏 `middleBanner` 内新增只读交付说明展示：合同 `lifecycle_state === "MERGED"` 且 SDK `deliveryNote` 非空、且 P1.35 补偿横幅**未显示**时展示（`archive_ok=false` 时仍由补偿横幅展示，互不重复）；文案原样取 `projectContractState(consoleDeliverySource(...)).ui_copy.deliveryNote`，不在控制台私自改写或拼接；放在 `<ArchiveCompensationBanner` 与 `<CompilerStatusBanner` 之间或补偿横幅同一互斥分支内，保持 P1.35 源码断言成立。`TaskGraphPane` 的 `deliveryNote` 传参保持不动（兼容旧会话）。
+> - **P137-P3（c · 负向与回归测试）**：新建 `tests/ui/p1-37-scheme-delivery-note.test.tsx`：MERGED + `archive_ok=true` 显示「已交付归档」文案；MERGED + 缺失显示「已合入项目」文案；MERGED + `false` 只出现补偿横幅、新展示不出现（不重复）；非 MERGED 不显示；源码接线断言（展示位于 `middleBanner`、取 SDK 原文、不改 `consoleDeliverySource` / `resolveConsoleArchiveOk` / `consoleArchiveCompensationVisible` / `ArchiveCompensationBanner`）。回归：`p1-34-console-archive-ok-delivery`、`p1-35-console-archive-compensation`、`index-route`、`studio-lens-shell`、`task-graph-illumination`、`task-graph-delivery-projection`、`contract-state-projection` 原样通过，卡外测试零 diff。
+> - **P137-P4（d · 专项报告与文档口径）**：落盘 `docs/ledger/p1-37-task-graph-tab-delivery-note.md` 并在 `docs/ledger/README.md` 核销 L143 挂账行（写明设计如此 + 交付说明已迁可达位置）；在 P1.34、P1.35 两份专项报告末尾**追记**现状注（交付说明可见位置已变化、P1.35 §5 第 2 条未覆盖面已由 P1.37 覆盖），原文逐字保留；Q2 文案失配与第 6 条范围外观察如实挂账。
+>
+> **明确排除（逐字写入）**：不改 P1.34/P1.35 已交付的透传与补偿逻辑、不改交付判定语义、不扩展到其他页签或导航面（如需另立卡）、不改 SDK。
+>
+> 注：本卡「透传与补偿逻辑」指 `consoleDeliverySource`、`resolveConsoleArchiveOk`、`consoleArchiveCompensationVisible`、`ArchiveCompensationBanner`、`handleArchiveCompensation`、`presentationByContract` 写入路径、Daemon 侧 `readArchiveSignal` / 补偿接口；「交付判定语义」指 `archive_ok` / `delivery_complete` / `merged_ok` 的取值与 lifecycle 判定；「导航面」含恢复 `GRAPH_TAB_ID`、修改 `WorkspaceLayout` / `StudioViewportShell` / `viewport-routing` 与 ActivityBar。`index.tsx` 内本卡只新增交付说明展示及其挂载点。
+>
+> **停工点（任一触发：先推 WIP 再停工报审）**：
+> 1. 需改交付判定语义（上注所列）→ 停工报审。
+> 2. 需改 `daemon/server.ts` → 停工报审。
+> 3. 卡外测试大面积受影响（任何既有测试需改断言或桩即报审；超过 2 个文件视为大面积）→ 停工报审。
+> 4. writable 外文件要动（含 SDK 文案、`WorkspaceLayout.tsx`、`StudioViewportShell.tsx`、`viewport-routing.ts`、`TaskGraphPane.tsx`、P1.34 / P1.35 施工面代码与测试）→ 停工修卡。
+>
+> **开放问题（有默认，Tina 可改）**：
+> - **Q1 修证方向**：默认**迁移交付说明到方案工作台中栏**（设计如此分支），不恢复独立图谱 Tab / 图谱视口；改选「恢复页签可达」需回滚 C.10c / C.18 设计、改导航面，触停工点 4，须另立卡。
+> - **Q2 「下方施工图」文案失配**：默认**不改 SDK**，迁移处原样展示，失配在专项报告挂账；改选放开 `contract-state-projection.ts` L212 / L216 / L218 三行字符串需修卡（把 SDK 文件转入 writable 并加对应测试）。
+> - **Q3 与补偿横幅关系**：默认**互斥**（`archive_ok=false` 由补偿横幅展示交付说明，新展示只在补偿横幅不显示时出现）；改选「始终单独展示」会在 `false` 时重复出现同一句话。
+> - **Q4 `TaskGraphPane` 传参**：默认**保持不动**（兼容旧会话与既有测试）；改选移除需改 `TaskGraphPane` 相关测试，触停工点 3/4。
+>
+> **审批边界（逐字写入）**：本审批不是代码合并批准，也不是 P0 风险解除声明；立卡 ≠ 开工。施工须另获 Tina 点名授权，施工 PR 全绿后报授权合并，不自行合入。
+
+<a id="task-p1.37"></a>
+
+#### 【Task P1.37】任务图页签日常打不开修证 `[COMPLETED]`
+
+```yaml task-card
+id: TASK-P1.37
+status: COMPLETED
+contract:
+  intent:
+    title: "Task Graph Tab Unreachable Remediation (Delivery Note Visibility)"
+    description: >-
+      依据 ledger L143 挂账行、P1.35 专项报告 §5 与 main f6fe3aed 源码直读：独立图谱 Tab 自 C.10c 起 deprecated、无任何代码推入 tabs，
+      合同操作台图谱视口自 C.18 起收敛为方案审阅单页，任务图日常不可达属设计如此；P1.34 deliveryNote 只接入 TaskGraphPane，
+      archive_ok=true / 缺失时交付说明日常不可见。本卡（a）直读与定性落盘；（b）在方案工作台中栏 middleBanner 新增只读交付说明展示
+      （MERGED 且 deliveryNote 非空、且 P1.35 补偿横幅未显示时），文案原样取 SDK；（c）负向与回归测试；（d）专项报告落 docs/ledger/，
+      P1.34 / P1.35 报告追记现状注。明确排除：不改 P1.34/P1.35 已交付的透传与补偿逻辑、不改交付判定语义、
+      不扩展到其他页签或导航面（如需另立卡）、不改 SDK。施工型卡；立卡 ≠ 开工。
+    risk_level: LOW
+  acceptance:
+    - id: P137-P1
+      check: auto
+      text: >-
+        专项报告逐项记录任务图注册 / 渲染 / 入口链路（WorkspaceLayout 系统 Tab、StudioViewportShell 视口、viewport-routing 收敛规则、
+        index.tsx 三处 "graph" 设置点），定性设计如此（C.10c / C.18），写明与 P1.34 deliveryNote、P1.35 入口位置的关联；施工时复核行号。
+    - id: P137-P2
+      check: auto
+      text: >-
+        方案工作台中栏 middleBanner 新增只读交付说明：lifecycle_state=MERGED 且 SDK deliveryNote 非空、且补偿横幅未显示时展示，
+        文案原样取 projectContractState(consoleDeliverySource(...)).ui_copy.deliveryNote，不私自改写；位置不打破 P1.35 源码断言；
+        TaskGraphPane 的 deliveryNote 传参不动。
+    - id: P137-P3
+      check: auto
+      text: >-
+        负向与回归：archive_ok=true 显示已交付归档文案、缺失显示已合入文案、false 只出现补偿横幅不重复、非 MERGED 不显示、源码接线断言；
+        p1-34 / p1-35 控制台测试、index-route、studio-lens-shell、task-graph-illumination、task-graph-delivery-projection、
+        contract-state-projection 既有测试原样通过，卡外测试零 diff。
+    - id: P137-P4
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-37-task-graph-tab-delivery-note.md 落盘并在 docs/ledger/README.md 核销 L143 挂账行；
+        P1.34 / P1.35 专项报告末尾追记现状注、原文逐字保留；「下方施工图」文案失配与范围外图谱按钮不可达如实挂账；
+        透传与补偿逻辑、交付判定语义、导航面、SDK 未改；五项事实边界保留，P0 风险未宣称解除。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - src/routes/index.tsx
+      - tests/ui/p1-37-scheme-delivery-note.test.tsx
+      - docs/ledger/p1-37-task-graph-tab-delivery-note.md
+      - docs/ledger/p1-34-archive-ok-authoritative-passthrough.md
+      - docs/ledger/p1-35-archive-ok-uncovered-surfaces.md
+      - docs/ledger/README.md
+    readonly_paths:
+      - daemon/server.ts
+      - daemon/http/contract-routes.ts
+      - daemon/state/presentation-projector.ts
+      - daemon/state/presentation-store.ts
+      - src/lib/daemon-api.ts
+      - src/lib/ipc/frames.ts
+      - src/lib/state/contract-state-projection.ts
+      - src/lib/state/delivery-state.ts
+      - src/lib/contract-selection.ts
+      - src/components/WorkspaceLayout.tsx
+      - src/components/studio/StudioViewportShell.tsx
+      - src/components/studio/viewport-routing.ts
+      - src/components/studio/TaskGraphPane.tsx
+      - tests/ui/p1-34-console-archive-ok-delivery.test.tsx
+      - tests/ui/p1-35-console-archive-compensation.test.tsx
+      - tests/daemon/p1-34-archive-ok-authoritative-passthrough.test.ts
+      - tests/daemon/p1-35-archive-ok-uncovered-surfaces.test.ts
+      - tests/ui/index-route.test.tsx
+      - tests/ui/studio-lens-shell.test.tsx
+      - tests/ui/task-graph-illumination.test.tsx
+      - tests/unit/task-graph-delivery-projection.test.ts
+      - tests/lib/contract-state-projection.test.ts
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+      - docs/ledger/p*-official-playtest-*.md
+  verification:
+    commands:
+      - { alias: delivery-note-focused, executable: npx, args: [vitest, run, tests/ui/p1-37-scheme-delivery-note.test.tsx] }
+      - { alias: console-regression, executable: npx, args: [vitest, run, tests/ui/p1-34-console-archive-ok-delivery.test.tsx, tests/ui/p1-35-console-archive-compensation.test.tsx, tests/ui/index-route.test.tsx, tests/ui/studio-lens-shell.test.tsx, tests/ui/task-graph-illumination.test.tsx, tests/unit/task-graph-delivery-projection.test.ts, tests/lib/contract-state-projection.test.ts] }
+      - { alias: unit-all, executable: npm, args: [test] }
+      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
+      - { alias: typecheck, executable: npx, args: [tsc, --noEmit] }
+      - { alias: lint, executable: npm, args: [run, lint] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    1) index.tsx：middleBanner 内新增只读交付说明组件（同文件，仿 ArchiveCompensationBanner 体例），显示判据为
+       MERGED && deliveryNote 非空 && !consoleArchiveCompensationVisible(...)；文案取 SDK 原文；不改既有四个导出函数与补偿处理。
+    2) 新建 UI 测试覆盖三态与互斥、源码接线断言。
+    3) 专项报告 + P1.34 / P1.35 报告追记 + ledger L143 核销。
+    4) 修证膨胀（需改 SDK、导航面、server.ts、交付判定或卡外测试）先推 WIP 再停工报审，剩余面挂账另卡。
+  touches:
+    - { path: src/routes/index.tsx, change: modify, why: "方案工作台中栏新增只读交付说明展示", symbols: [] }
+    - { path: tests/ui/p1-37-scheme-delivery-note.test.tsx, change: create, why: "负向与回归测试", symbols: [] }
+    - { path: docs/ledger/p1-37-task-graph-tab-delivery-note.md, change: create, why: "专项报告", symbols: [] }
+    - { path: docs/ledger/p1-34-archive-ok-authoritative-passthrough.md, change: modify, why: "末尾追记现状注", symbols: [] }
+    - { path: docs/ledger/p1-35-archive-ok-uncovered-surfaces.md, change: modify, why: "末尾追记现状注", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "登记专项报告并核销 L143 挂账", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P137-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "直读定性与专项报告落盘属文档交付，已随 #587 交付、完工回写 P-441 同步；门禁为 npm run check:docs，不写成产品行为 it()" }
+    - { acceptance_id: P137-P2, test_path: tests/ui/p1-37-scheme-delivery-note.test.tsx, level: unit, case: "archive_ok === true：显示已交付归档文案（SDK 原文）" }
+    - { acceptance_id: P137-P2, test_path: tests/ui/p1-37-scheme-delivery-note.test.tsx, level: unit, case: "archive_ok 缺失：显示已合入项目文案（SDK 原文，不误报已交付）" }
+    - { acceptance_id: P137-P2, test_path: tests/ui/p1-37-scheme-delivery-note.test.tsx, level: unit, case: "三种状态下用户在方案工作台均能看到交付说明（true / 缺失走新展示，false 走补偿横幅）" }
+    - { acceptance_id: P137-P2, test_path: tests/ui/p1-37-scheme-delivery-note.test.tsx, level: unit, case: "渲染：只读状态条原样展示文案，无按钮" }
+    - { acceptance_id: P137-P3, test_path: tests/ui/p1-37-scheme-delivery-note.test.tsx, level: unit, case: "archive_ok === false：由补偿横幅展示，新展示不出现（互斥不重复）" }
+    - { acceptance_id: P137-P3, test_path: tests/ui/p1-37-scheme-delivery-note.test.tsx, level: unit, case: "非 MERGED / 无合同：不显示" }
+    - { acceptance_id: P137-P3, test_path: tests/ui/p1-37-scheme-delivery-note.test.tsx, level: unit, case: "接线：middleBanner 内补偿横幅 → 交付说明 → CompilerStatusBanner；TaskGraphPane 传参不动" }
+    - { acceptance_id: P137-P3, test_path: tests/ui/p1-37-scheme-delivery-note.test.tsx, level: unit, case: "文案来源：helper 只取 SDK ui_copy.deliveryNote，不在控制台拼写文案" }
+    - { acceptance_id: P137-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "ledger 核销与 P1.34 / P1.35 报告追记属文档交付，已随 #587 交付、完工回写 P-441 同步；门禁为 npm run check:docs，不写成产品行为 it()" }
+  knowledge_delta:
+    modules_upsert: []
+    decisions_add: []
+    overview_changed: false
+governance:
+  delivered: { pr: 587, commit: 93f017cf5ebc14564bbb300024fa826fc52da620 }
+  spec_refs:
+    - docs/ledger/p1-35-archive-ok-uncovered-surfaces.md
+    - docs/ledger/p1-34-archive-ok-authoritative-passthrough.md
+  depends_on: []
+  code_facts:
+    - { ref: docs/ledger/README.md:143, note: "挂账行：任务图页签日常打不开（指令写 L142，实际 L143）" }
+    - { ref: docs/ledger/p1-35-archive-ok-uncovered-surfaces.md:42-43, note: "P1.35 已批准偏离与转记挂账" }
+    - { ref: src/components/WorkspaceLayout.tsx:35-36, note: "GRAPH_TAB_ID 标 deprecated（C.10c）" }
+    - { ref: src/components/WorkspaceLayout.tsx:91-98, note: "graphContent deprecated；onOpenStudioGraph / studioGraphActive 声明" }
+    - { ref: src/components/WorkspaceLayout.tsx:278-282, note: "左栏图谱入口以 void props.* 吞掉，日常 UI 不走（readonly）" }
+    - { ref: src/components/WorkspaceLayout.tsx:461, note: "isGraph 仅在 activeTab===GRAPH_TAB_ID 时为真，全仓无推入点" }
+    - { ref: src/components/WorkspaceLayout.tsx:681, note: "graphPane 只在 isGraph 分支渲染" }
+    - { ref: src/components/studio/viewport-routing.ts:9, note: "STUDIO_VIEWPORT_IDS 仅 scheme（C.18）" }
+    - { ref: src/components/studio/viewport-routing.ts:35-50, note: "resolveActiveViewport 除 dispute 外一律落 scheme" }
+    - { ref: src/components/studio/StudioViewportShell.tsx:33-40, note: "只渲染 dispute 或 scheme/contract/demo，不渲染 graph 插槽" }
+    - { ref: src/routes/index.tsx:2466, note: "生成任务图后设 graph 视口，当前外壳下等同方案审阅" }
+    - { ref: src/routes/index.tsx:3897-3901, note: "onOpenStudioGraph / studioGraphActive 传入布局后被吞" }
+    - { ref: src/routes/index.tsx:3931-3947, note: "graphContent 注入 TaskGraphPane 与 deliveryNote（P1.34）" }
+    - { ref: src/routes/index.tsx:300-305, note: "consoleArchiveCompensationVisible：MERGED 且 archive_ok===false" }
+    - { ref: src/routes/index.tsx:312-335, note: "ArchiveCompensationBanner 内显示交付说明（P1.35，readonly 语义）" }
+    - { ref: src/routes/index.tsx:4019-4049, note: "middleBanner：补偿横幅首位，CompilerStatusBanner 在后" }
+    - { ref: src/lib/state/contract-state-projection.ts:204-221, note: "projectDeliveryNote 三种文案均写「下方施工图」（SDK，readonly）" }
+    - { ref: src/components/studio/TaskGraphPane.tsx:78-83, note: "交付说明渲染于任务图内（readonly）" }
+    - { ref: tests/ui/p1-35-console-archive-compensation.test.tsx:122-135, note: "middleBanner 源码顺序断言（readonly）" }
+  non_goals:
+    - "不改 P1.34/P1.35 已交付的透传与补偿逻辑（consoleDeliverySource / resolveConsoleArchiveOk / consoleArchiveCompensationVisible / ArchiveCompensationBanner / handleArchiveCompensation / Daemon readArchiveSignal 与补偿接口）"
+    - "不改交付判定语义（archive_ok / delivery_complete / merged_ok 取值与 lifecycle 判定）"
+    - "不扩展到其他页签或导航面（不恢复 GRAPH_TAB_ID，不改 WorkspaceLayout / StudioViewportShell / viewport-routing / ActivityBar）"
+    - "不改 SDK（含 projectDeliveryNote 文案）"
+    - "不处理任务图内其他按钮不可达（范围外观察，挂账另议）"
+    - "不改 daemon/server.ts"
+    - "不触碰试玩目录、各 Daemon、实测用临时目录、.stagent/、/Users/tina/IDE 或密钥"
+    - "不声明 P0 风险解除"
+  fail:
+    - "archive_ok=true 或缺失时方案工作台仍看不到交付说明"
+    - "archive_ok=false 时交付说明重复出现，或补偿横幅行为变化"
+    - "控制台私自改写 SDK 文案，或交付判定结果变化"
+    - "SDK、导航面组件、server.ts、P1.34/P1.35 透传与补偿逻辑被改动"
+    - "卡外测试受影响，或超出 writable_paths、修改 readonly / forbidden 文件"
+  adr_revisions: []
+  defaults:
+    - "Q1 默认：迁移交付说明到方案工作台中栏，不恢复图谱 Tab / 视口"
+    - "Q2 默认：不改 SDK，「下方施工图」文案失配挂账"
+    - "Q3 默认：与补偿横幅互斥展示"
+    - "Q4 默认：TaskGraphPane deliveryNote 传参保持不动"
+    - "Q1 已决（P-441 完工回写）：按默认执行，交付说明迁方案工作台中栏，不恢复图谱 Tab / 视口（设计如此，恢复需回滚 C.10c / C.18）"
+    - "Q2 已决（P-441 完工回写）：按默认执行，不改 SDK，「下方施工图」文案失配转 ledger 挂账不立卡"
+    - "Q3 已决（P-441 完工回写）：按默认执行，与补偿横幅互斥，archive_ok=false 由补偿横幅展示、新状态条不出现"
+    - "Q4 已决（P-441 完工回写）：按默认执行，TaskGraphPane deliveryNote 传参未动"
+  open_questions: []
+  estimate: M
+  invariants:
+    auth: "unchanged"
+    demo_origin: "unchanged"
+    illumination: "unchanged"
+    gateway_write_scope: "unchanged"
+```
+
+#### TASK-P1.37 完工范围与状态
+
+- **TASK-P1.37 writable_paths（6）**：`src/routes/index.tsx`（+41/−0 纯新增：L312 `consoleSchemeDeliveryNote`、L327 `SchemeDeliveryNoteBanner`、L4081-4089 `middleBanner` 挂载点，位于补偿横幅之后、`CompilerStatusBanner` 之前）、`tests/ui/p1-37-scheme-delivery-note.test.tsx`（8 例）、`docs/ledger/p1-37-task-graph-tab-delivery-note.md`、`docs/ledger/p1-34-archive-ok-authoritative-passthrough.md`（L74 起追记）、`docs/ledger/p1-35-archive-ok-uncovered-surfaces.md`（L49 起追记）、`docs/ledger/README.md`。
+- **TASK-P1.37 readonly_paths（22）**：零 diff；`daemon/server.ts`、SDK `src/lib/state/contract-state-projection.ts`、`TaskGraphPane.tsx` 及其传参、导航面（`WorkspaceLayout` / `StudioViewportShell` / `viewport-routing`）、P1.34 / P1.35 透传与补偿逻辑未动；playtest 台账零 diff。
+- `TASK-P1.37` 状态变更为 **`[COMPLETED]`**（施工 PR [#587](https://github.com/he18718143986-design/IDE/pull/587) squash `93f017cf5ebc14564bbb300024fa826fc52da620`；立卡 P-439 · 完工回写 P-441）。估算 M，P1，施工型；Q1～Q4 按默认执行。诚实口径：**交付说明已迁至方案工作台中栏、三种 `archive_ok` 状态下用户均可见（`true` / 缺失由新只读状态条展示，`false` 由 P1.35 补偿横幅展示）、与补偿横幅互斥；任务图页签不恢复（设计如此，恢复需回滚 C.10c / C.18 超出边界）；「下方施工图」文案失配与任务图内按钮不可达转挂账不立卡；可见性由 jsdom 单测与源码接线断言锁定，未做整页端到端注入与真机 UI 试玩；Cursor Bugbot 未运行、无审查结论；五项事实边界保留，P0 风险未宣称解除**。
+- **继续挂账（不立卡）**：SDK 交付说明「下方施工图」文案失配（Q2 默认不改 SDK）；`TaskGraphPane` 内「确认原型并实施」「开工 / 核验节点」「运行 Worker」「接受 / 重扫基线」按钮随任务图日常不可达（只记录，是否另有可达入口未核实）。
+- **状态维持**：合同 `MERGED`、端到端闭环走通一次口径为第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c4` / tip `94882522`；不推翻 P-392，不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；#586（P-440）属另一会话、已由其自行合入，本线未碰；SDK 剩余面挂账未动；本线无其他 active 施工卡。
