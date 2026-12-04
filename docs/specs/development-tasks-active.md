@@ -2542,26 +2542,82 @@ contract:
     strictly_forbidden_paths:
       - .stagent/**
       - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    1) 对照 P-443 §4 表与当时 Windows CI 失败日志，逐条归因到六类之一或新增类别并落盘归因表。
+    2) 按归因分批修证：测试环境假设错误则修测试，产品真缺陷则修产品；计时抖动类按 Q2
+       默认放宽阈值或标记 flaky，不改产品逻辑。
+    3) 每批附负向与回归，不得削弱既有 macOS / Ubuntu 断言。
+    4) 专项报告落盘并更新 ledger；本立卡阶段不预建报告、不开工修 28 例。
+    5) 若需改 server.ts / SDK / 适配器派工，或卡外测试受影响超 2 个文件，或超出 writable，先推 WIP 再停工报审。
+  touches:
+    - { path: tests/daemon/deps-reuse.test.ts, change: modify, why: "P-443 #1；按归因修测试或配合产品修证", symbols: [] }
+    - { path: tests/daemon/diff-files.test.ts, change: modify, why: "P-443 #2 路径分隔", symbols: [] }
+    - { path: tests/daemon/merger.test.ts, change: modify, why: "P-443 #3/#4 git 行为 CRLF", symbols: [] }
+    - { path: tests/daemon/worktree-manager.test.ts, change: modify, why: "P-443 #5 路径分隔", symbols: [] }
+    - { path: tests/e2e/golden-slice.test.ts, change: modify, why: "P-443 #6 未定性 EXECUTING", symbols: [] }
+    - { path: tests/integration/ipc-stream.test.ts, change: modify, why: "P-443 #7 权限位", symbols: [] }
+    - { path: tests/unit/app-preview-runner.test.ts, change: modify, why: "P-443 #8-11 spawn EINVAL", symbols: [] }
+    - { path: tests/unit/cli-host-claude-code.test.ts, change: modify, why: "P-443 #12-17 进程孵化/权限位", symbols: [] }
+    - { path: tests/unit/git-cwd-isolation.test.ts, change: modify, why: "P-443 #18 路径分隔/未定性", symbols: [] }
+    - { path: tests/unit/migration-v113.test.ts, change: modify, why: "P-443 #19-21 文件锁 fsync", symbols: [] }
+    - { path: tests/unit/multi-worktree-cross-talk.test.ts, change: modify, why: "P-443 #22-23 计时抖动", symbols: [] }
+    - { path: tests/unit/pre-merge-fingerprint-fallback.test.ts, change: modify, why: "P-443 #24 计时抖动", symbols: [] }
+    - { path: tests/unit/protection-silent-contract.test.ts, change: modify, why: "P-443 #25 git 行为 CRLF", symbols: [] }
+    - { path: tests/unit/task-h8-records-export-cleanup.test.ts, change: modify, why: "P-443 #26 未定性", symbols: [] }
+    - { path: tests/unit/worker-adapter.test.ts, change: modify, why: "P-443 #27 路径分隔", symbols: [] }
+    - { path: tests/unit/worker-self-serve-verify.test.ts, change: modify, why: "P-443 #28 路径分隔/未定性", symbols: [] }
+    - { path: docs/ledger/p1-39-windows-ci-failures-remediation.md, change: create, why: "专项报告（施工期落盘，立卡不预建）", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "按修证进度更新转卡行；不提前核销", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P139-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "未施工；归因表属专项报告文档交付，立卡 ≠ 开工；门禁 npm run check:docs" }
+    - { acceptance_id: P139-P2, test_path: tests/unit/pre-merge-fingerprint-fallback.test.ts, level: unit, debt: "未施工；分批修证测试待归因后补齐" }
+    - { acceptance_id: P139-P3, test_path: tests/unit/worker-adapter.test.ts, level: unit, debt: "未施工；每批负向与回归待施工补齐" }
+    - { acceptance_id: P139-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "未施工；专项报告立卡阶段不预建，属文档交付；门禁 npm run check:docs" }
+    - { acceptance_id: P139-P5, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "未施工；ledger 按进度更新属文档交付；立卡阶段只转卡不核销；门禁 npm run check:docs" }
+  knowledge_delta:
+    modules_upsert: []
+    decisions_add: []
+    overview_changed: false
+governance:
+  spec_refs:
+    - docs/ledger/p443-cross-platform-acceptance-20261205.md
   depends_on: []
-  open_questions:
-    - id: Q1
-      text: "打包一张卡还是按类别分立"
-      default: "打包一张卡、分批施工；归因表落盘后若某类根因复杂再报审分立"
-    - id: Q2
-      text: "计时抖动类如何处置"
-      default: "放宽阈值或标记 flaky，不改产品逻辑"
-    - id: Q3
-      text: "修证期间 Windows CI 基线再变如何比对"
-      default: "按当时基线重新比对（新增/消失）"
-    - id: Q4
-      text: "归因表是否另立卡"
-      default: "归因表与修证同卡完成，不另立卡"
+  code_facts:
+    - { ref: "docs/ledger/p443-cross-platform-acceptance-20261205.md:60-98", note: "§4 Windows CI 28 例按文件›用例全名列表与只读分类；实数 28 非 26；macOS 真机 0 复现" }
+    - { ref: "docs/ledger/README.md:158-159", note: "跨平台真机验收行不整行核销；Windows CI 28 例转立卡行不提前核销" }
   non_goals:
     - "不改 SANDBOX_ENFORCED / DENY 语义"
     - "不动适配器派工路径"
     - "不宣称 Windows 真机验收通过（CI 绿 ≠ 真机验收）"
     - "不升格独立证据"
     - "立卡阶段不预建专项报告文件、不开工修 28 例"
-  verification:
-    commands: []
+  fail:
+    - "把 P-443 只读分类当作已完成归因而不落盘逐条归因表"
+    - "为刷绿削弱既有 macOS / Ubuntu 断言"
+    - "改了 SANDBOX_ENFORCED/DENY 语义或适配器派工路径"
+    - "宣称 Windows 真机验收通过，或升格独立证据"
+    - "未授权即开工修 28 例，或提前整行核销 ledger 转卡行"
+    - "卡外测试受影响超过 2 个文件，或超出 writable_paths、修改 readonly / forbidden 文件"
+  adr_revisions: []
+  defaults:
+    - "Q1 默认：打包一张卡、分批施工；归因表落盘后若某类根因复杂再报审分立"
+    - "Q2 默认：计时抖动类放宽阈值或标记 flaky，不改产品逻辑"
+    - "Q3 默认：修证期间 Windows CI 基线若再变，按当时基线重新比对"
+    - "Q4 默认：归因表与修证同卡完成，不另立卡"
+  open_questions:
+    - "Q1 打包一张卡还是按类别分立（默认打包一张卡、分批施工）"
+    - "Q2 计时抖动类如何处置（默认放宽阈值或标记 flaky，不改产品逻辑）"
+    - "Q3 修证期间 Windows CI 基线再变如何比对（默认按当时基线重新比对）"
+    - "Q4 归因表是否另立卡（默认与修证同卡完成）"
+  estimate: L
+  invariants:
+    auth: "unchanged"
+    demo_origin: "unchanged"
+    illumination: "unchanged"
+    gateway_write_scope: "unchanged"
 ```
