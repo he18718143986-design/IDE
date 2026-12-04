@@ -1,6 +1,8 @@
 # TASK-P1.36 专项修证报告：SANDBOX_ENFORCED + OpenHands 派工修证
 
-> 状态：施工 PR 随本报告落盘（待合入）。卡号 `TASK-P1.36`（立卡 P-436）；基线 main `f275a3d26a76b9ef6e00c90867b43312e0904acd`。
+> 状态：已交付（`COMPLETED`，完工回写 P-438）。卡号 `TASK-P1.36`（立卡 P-436）；施工基线 main `f275a3d26a76b9ef6e00c90867b43312e0904acd`；卡面 [`development-tasks-completed.md` §3.4dy](../specs/development-tasks-completed.md#task-p1.36)。操作者：由我执行。
+>
+> **交付锚点（P-438 完工回写补记）**：施工 PR [#583](https://github.com/he18718143986-design/IDE/pull/583)（head `6384619b342c82aa8db8ffdde0999e60ec792b9b`）squash **`139a935d2d8b8749c94fc820e9944652f9ad605f`** 于 2026-12-04 21:46:16（香港时间，UTC+8）合入 main（父提交 `f275a3d26a76b9ef6e00c90867b43312e0904acd` / [#582](https://github.com/he18718143986-design/IDE/pull/582) P-437），卡状态 `COMPLETED`。CI：必需面 12 项全绿（三平台 Lint / Typecheck + Ubuntu / macOS Unit + Detect / Docs / Knowledge / Perf 均 SUCCESS，macOS 当场跑完无排队无重跑）；Cursor Bugbot neutral——**Bugbot 未运行、无审查结论**（检查输出为 "Bugbot failed to run"，Request ID `421bfb0f-6a26-4bab-a766-4d8e61746363`，工具自身故障），按先例不挡合并，不视为审查通过，未补跑；`mergeable_state=unstable` 仅由非必需 Windows Unit 存量失败导致——26 failed / 3798 passed / 36 skipped（job 145083742520），与 main `f275a3d2` 同名作业（job 145069016040，26 failed / 3790 passed / 36 skipped）按「文件 › 用例全名」逐条比对 0 新增、0 消失，本卡新增测试文件 Windows 全过（8/8），按先例不挡。
 > 来源：[`p434-sandbox-enforced-openhands-dispatch-eval.md`](./p434-sandbox-enforced-openhands-dispatch-eval.md) §4 缺口与 §5 修证建议。
 > 本报告只记录本卡交付与验证事实；不做带模型额度的真实派工、不注入密钥、不打开出站；P0 风险未宣称解除。
 
@@ -76,4 +78,6 @@ Q1～Q4 按卡面默认执行：超时 900_000 ms；镜像钉死改宿主缺省�
 - `SANDBOX_ENFORCED` 判定语义（`openhandsControlMode` / `OPENHANDS_VERIFIED_ON` / `requireControlledDispatch` / `resolveEvidenceControlMode` / Nonce 签发条件）未改；OpenHands 适配器核心派工逻辑（`run` / `buildArgv` / `containerEnv` / `secretFilesForKey` / `runInSandbox`）未改；合同 schema、`contract-routes.ts`、`server.ts` 未改。
 - 未做真实模型调用，未注入密钥，未打开出站，未启动真实容器。
 - 修证后官方 `run-worker` 在缺托管密钥时可进入容器围栏；容器内因缺 `LLM_API_KEY` 与 `DENY` 出站，模型调用仍不可达，「模型驱动的端到端改动」未实测，不宣称端到端闭环。
+- 代码审查：施工 PR #583 的 Cursor Bugbot **未运行**（"Bugbot failed to run"，Request ID `421bfb0f-6a26-4bab-a766-4d8e61746363`），**无审查结论**；不视为审查通过，未补跑。
+- 容器内隔离边界（宿主路径不可达、`CapEff`、出站 BLOCKED、Nonce 签发、沙箱见证）在官方派工路径上**仍未实测**，需模型额度二次派工，另行授权；已转 ledger 挂账。
 - 五项事实边界保留；P0 风险未宣称解除。
