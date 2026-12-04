@@ -1,3 +1,14 @@
+## P-445 · 2026-12-05 · docs: 派工到中栏交付说明全链路实测台账（官方默认路径 · API 链路）
+
+- **背景与授权**：依 Tina t1604/t1605 授权额度上限 5 次后实测，并授权开纯 docs 台账 PR；全绿且 CLEAN 后报授权普通 squash，不自行合入、不用 `--admin`。操作者由我执行。纯 docs 变更，不改产品代码。截图不进本 PR。
+- **编号**：预占 **P-445** 当场核对仍空闲后沿用；版本头第 **429** 条 / 可见编号 **`260.`**。现场核对 P-444 = 第 428 条 / `259.`，P-443 = 427 / `258.`，P-442 = 426 / `257.`，P-441 = 425 / `256.`；**P-285 未占用、不改号**。基线 official main `2886de46a6a1c31ac05865ae9ca36e1ba259ba10`（#592 / P-444；父 `5de29c82ae9a2c491a86ec7fbdb7c1237aebc7f9` / #591）。
+- **实测事实**：官方默认路径 `GATEWAY_ENFORCED` / `MANAGED_TOOL_CALLING` / `SEALED_SPEC`（与 P1.31/P1.33 一致）；合同 `contract_1796415734522_bfax1`；Daemon 3022；`POST /run-worker` **1/5** 一次 200（5725ms，`applied=true`）→ `/execute` 200（`evi_1796415745336_9uodv`，PASSED，9/9，`can_merge=true`）→ `/merge` 200 一次成功；项目 main `ef5b6806d7ff6fa5825b6d0af04a8b879c28c888`；named tip `40b0ff650686ea7f958e60c1c3cbc6adf6dc9def`；base `ec4e553109cb2b5bec9102201eaee0659f9b895c`；`archive_ok=true`；中栏交付说明 API 确认原文见台账。密钥只注入进程环境，未写仓库未拷离。
+- **两处未练到**：① 中栏交付说明 **无视觉确认**（Safari 停在 3001 `fresh-app` 壳页）；② **`SANDBOX_ENFORCED` 未触发**（不宣称运行态隔离已验证）。
+- **口径**：不推翻 P-392；不宣称产品验收或端到端闭环已稳定；**不升格**独立证据——第七次仍是 P1.31（`contract_1796382160293_2ujcu` / 项目 main `f82781c47c6b78ee171b1db70f9ff6f7c806f04a` / tip `94882522aad9549af5d120c1767000c056e13230`）；第六次仍是 P-427。
+- **ledger**：L151 更新为「API 链路已实测（P-445），视觉确认与沙箱路径仍挂账」；L149 **不予整行核销**。顺手更正 `p1-38-git-file-tmpfs-remediation.md` L79 施工期旧句。
+- **同步**：版本头第 429 条（可见 `260.`）、ledger README 登记、Sprint 主线状态顺延为 P-445、本 changelog P-445、台账 [`p445-midcolumn-delivery-e2e-20261205.md`](../ledger/p445-midcolumn-delivery-e2e-20261205.md)。本线无 active 施工卡；不另立施工卡。
+- **状态维持**：CI.2 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 关闭；J.16 COMPLETED；J.22 无可开工对象；#344 不动；SDK 剩余面挂账未动。
+
 ## P-444 · 2026-12-05 · docs: TASK-P1.38 完工回写（`.git` 文件 vs tmpfs 遮蔽冲突修证）
 
 - **背景与授权**：依 Tina 本轮指令授权合并 #591 并执行完工回写。操作者由我执行。纯 docs 变更，不改产品代码。施工 PR [#591](https://github.com/he18718143986-design/IDE/pull/591)（head `4f881667b86d4416fc196c349c3171985ac35890`）squash **`5de29c82ae9a2c491a86ec7fbdb7c1237aebc7f9`** 于 2026-12-05 03:39:33 Asia/Hong_Kong（提交 03:39:32）合入 main（父提交 `b7ddaa535a61a3ec9c37bc9b2f0b978793414cdc` / [#589](https://github.com/he18718143986-design/IDE/pull/589) P-442）；不用 `--admin`。现场核对最新落地流水 P-443（版本头第 427 条 / 可见编号 `258.`）、P-442（第 426 条 / 可见 `257.`）、P-441（第 425 条 / 可见 `256.`）。P-444 曾为「派工到中栏交付说明全链路实测」预占、实测从未开工，按 Tina t1598u/t1599u **预占作废、不得留空号**；本条使用 **P-444**（版本头第 **428** 条，可见编号 **`259.`**）；**P-285 未占用、不改号**。

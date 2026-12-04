@@ -76,4 +76,4 @@ npx vitest run \
 
 - 合同 `MERGED`；端到端闭环仍是第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c47c6b78ee171b1db70f9ff6f7c806f04a` / tip `94882522aad9549af5d120c1767000c056e13230`）；不推翻 P-392；不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427。
 - P0/P1 收敛口径维持。CI.2 Hold（P-245）。活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED。R23 暂缓。Console 拆分与第二批未立卡。J.53–J.62 关闭。J.16 COMPLETED。J.22 无可开工对象。#344 不动。SDK 剩余面挂账未动。
-- 本线 active 施工卡仅 TASK-P1.38；本施工 PR **不含**版本头 / changelog / 索引 / active 卡 COMPLETED / Sprint 回写（含 L1193「并行 #589 仍开放」旧句更正留给后续 docs 回写 PR）。
+- TASK-P1.38 已于完工回写 **P-444** / [#592](https://github.com/he18718143986-design/IDE/pull/592) 落地为 `COMPLETED`（施工 #591 squash `5de29c82ae9a2c491a86ec7fbdb7c1237aebc7f9`）；版本头 / changelog / 索引 / active 迁出注记 / Sprint 回写已在 main；本线 **无** 其他 active 施工卡。（原施工期旧句「本施工 PR 不含版本头 / changelog…留给后续 docs 回写 PR」已作废，由 P-445 台账 PR 顺手更正。）
