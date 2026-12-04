@@ -135,5 +135,5 @@ npx vitest run tests/daemon/chaos-crash-recovery.test.ts tests/daemon/crash-reco
    - `TASK-P1.28`（Merger 目标分支互斥与 Worker 多文件失败回滚，P-414 待开工）；
    - `DES-P18-01/02`（并发跨 Worktree 串扰系统性架构解耦，维持挂账）；
    - `DES-P112-01`（临时目录与 Outbox 路径隔离，维持挂账）；
-   - `finish()` journal 挂账项、`E_PATCH_POST_INVARIANT` 查证、`P113-P1-不变量原因`、`SANDBOX_ENFORCED`+OpenHands 派工实测、跨平台真机验收、容器内 OS 级二次沙盒、Console 拆分与第二批未立卡维持原状。
+   - `finish()` journal 挂账项、`E_PATCH_POST_INVARIANT` 查证、`P113-P1-不变量原因`、`SANDBOX_ENFORCED`+OpenHands 派工实测、跨平台真机验收（P-443：部分验收——macOS 真机对照 + Windows CI 分类；Windows 真机未练到；不整行核销）、容器内 OS 级二次沙盒、Console 拆分与第二批未立卡维持原状。
 5. **诚实口径**：**五项事实边界保留，P0 风险未宣称解除**。
