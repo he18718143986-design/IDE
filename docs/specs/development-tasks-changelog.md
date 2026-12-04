@@ -1,3 +1,23 @@
+## P-436 · 2026-12-04 · docs: 立卡 TASK-P1.36（SANDBOX_ENFORCED + OpenHands 派工修证）
+
+- **背景与授权**：依 Tina 本轮指令点名立卡 TASK-P1.36。操作者由我执行。纯 docs 变更，不改产品代码，**施工型卡，立卡 ≠ 开工**。基线 official main `59cc41300b6cdc6fa026967c600b33923607265f`（P-434 / [#579](https://github.com/he18718143986-design/IDE/pull/579) squash）。现场核对最新流水 P-434（第 419 条 / 可见编号 `250.`）；本卡使用预占号 **P-436**（版本头第 **420** 条，可见编号 **`251.`**）；TASK-P1.35 施工在另一会话并行（产品代码 + 专项报告，文件无交集），撞号按预占结算、后合入者 rebase 一次，预占号不回写；**P-285 未占用、不改号**。
+- **立卡来源**：P-434 评估报告 [`p434-sandbox-enforced-openhands-dispatch-eval.md`](../ledger/p434-sandbox-enforced-openhands-dispatch-eval.md) §4 缺口（L109 第 1 项、L119-122 第 8～11 项）与 §5 修证建议（L132 优先项、L135 第 4 项、L136 第 5 项超时部分、L138 第 7 项）。
+- **直读修正**：
+  1. **优先项阻塞点**：`runWorkerInternal` 在 `orchestrator.ts` L1868-1870 无条件构造 `OpenAiWorkerClient`（`openai-client.ts` L86-93 缺 `OPENAI_API_KEY` 即抛），门禁在其后（L1880）。`modelClient` 只被托管工厂消费（`default-worker-registry.ts` L64-76）；OpenHands 沙箱工厂（L183-239）不读它，自取 `LLM_API_KEY`，缺钥时 secretFiles 为空、照常进入 `runInSandbox`——沙箱路径本身已是「缺钥也进围栏」。现状是 `run-worker` 经 `sendActionError` 回 400 原文，**不是静默拒绝**，问题是归因错误。方案锁定为：登记档位 `SANDBOX_ENFORCED` 时不构造托管客户端，改用失败关闭占位；「如实标记未进围栏」候选不需要。
+  2. **镜像**：`DockerContainerHost` 缺省 `:latest`（`docker-container-host.ts` L193），`server.ts` L700-717 无参构造；改缺省值即可钉死，`server.ts` 零 diff；`worker-registration-service.ts` L183 随之一并钉死（预期一致化）；无循环依赖。
+  3. **超时**：注释 15 分钟（`openhands-adapter.ts` L118-119），但工厂不传、`run()` 只在有值时透传，实际落到宿主缺省 60 秒（`docker-container-host.ts` L470）。
+  4. **文档漂移范围大一项**：W.5c-iii 报告 §4（L148-157）第 2 条 Key 环境变量注入、第 1 条 `.git` 未 mask 均已过时；`known_limitations` L86「均不挂载」与 L94「随根目录挂载」互相矛盾。
+  5. 报告 §5 第 2 / 3 / 6 项与第 5 项 `-i` / `-b`、跨平台、第二层隔离未点名，维持挂账。
+- **DoD 要点（P136-P1～P136-P6）**：(a) 沙箱档不构造托管客户端，`GATEWAY_ENFORCED` 路径报错与顺序不变；(b) 缺省镜像改 `OPENHANDS_IMAGE` 摘要；(c) 导出 `OPENHANDS_DEFAULT_TIMEOUT_MS` 由工厂显式传入、注释对齐；(d) W.5c-iii 报告 §4 追记现状注、`known_limitations` 两行修正；(e) 新建 `tests/daemon/p1-36-sandbox-dispatch-remediation.test.ts`（桩宿主、0 模型调用）与六份既有测试回归；(f) 专项报告 `docs/ledger/p1-36-sandbox-dispatch-remediation.md` 与 ledger 登记。真实 Docker 复测不在 DoD，需另授权。
+- **明确排除（逐字）**：不改 OpenHands 适配器核心派工逻辑、不改 `SANDBOX_ENFORCED` 判定语义本身、不做带模型额度的真实派工（属另一挂账项需单独授权）、不改跨平台支持（仍挂账）、不加容器内第二层 seccomp/AppArmor（属另一挂账项）、不改合同 schema 既有字段。
+- **停工点**：需改适配器核心派工逻辑或判定语义；需改合同 schema、`contract-routes.ts`（P1.35 施工面）或 `server.ts`；需真实模型调用 / 注入密钥 / 打开出站；卡外测试受影响（>2 文件即大面积）；writable 外文件或报告其余项必须一并处理——任一触发即停工报审 / 修卡。
+- **开放问题**：Q1 超时取值（默认 900_000 ms）；Q2 镜像钉死落点（默认改宿主缺省值）；Q3 `-i` / `-b`（默认不纳入）；Q4 `known_limitations` 文字（默认纳入）。
+- **范围**：writable 8（`orchestrator.ts` 限 L1868-1870 客户端装配、`docker-container-host.ts` 限 L193 缺省镜像、`openhands-adapter.ts` 限导出常量 / L118 注释 / `known_limitations` 两行、`default-worker-registry.ts` 限工厂新增 `timeoutMs`、W.5c-iii 报告限 §4 追记、新建测试、新建专项报告、`docs/ledger/README.md`）；readonly 17（`openai-client.ts`、`worker-dispatch.ts`、`adapter-registry.ts`、`ai-worker.ts`、`worker-adapter.interface.ts`、`sandbox/container-host.ts`、`worker-registration-service.ts`、`contract-routes.ts`、`contract.schema.ts`、六份回归测试、`openhands-isolation.real.test.ts`、P-434 报告）；forbidden 含 `daemon/server.ts` 与 TASK-P1.35 施工面。
+- **审批边界（逐字）**：本审批不是代码合并批准，也不是 P0 风险解除声明；立卡 ≠ 开工。
+- **同步**：版本头第 420 条（可见编号 `251.`）、§1.1 矩阵新增、索引登记 `NEW_TASK`、active §3.4dy 详细卡、ledger 新增 P1.36 开放项并在 P-434 行注明转立卡、Sprint 主线状态顺延为 P-436、本 changelog P-436。第 419 条及更早条目原文逐字未改。合同 `MERGED`、端到端闭环口径为第七次独立证据（不推翻 P-392；第六次仍是 P-427）；P0/P1 收敛口径维持；其余 Hold / DEFERRED / 挂账 / 关闭项不变。
+
+---
+
 ## P-434 — SANDBOX_ENFORCED + OpenHands 官方派工评估（代码直读 + 一次最小实测，0 次模型调用）
 
 - **时间**：2026-12-04（Asia/Hong_Kong）

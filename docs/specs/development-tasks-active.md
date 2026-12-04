@@ -2609,3 +2609,231 @@ governance:
     illumination: "unchanged"
     gateway_write_scope: "unchanged"
 ```
+
+### 3.4dy `SANDBOX_ENFORCED` + OpenHands 派工修证（TASK-P1.36 · NEW_TASK）
+
+> **立卡说明（2026-12-04 · P-436）**：依 Tina 本轮指令点名立卡 TASK-P1.36。操作者由我执行。纯 docs 变更，不改产品代码，**施工型卡，立卡 ≠ 开工**。基线 official main `59cc41300b6cdc6fa026967c600b33923607265f`（P-434 / [#579](https://github.com/he18718143986-design/IDE/pull/579) squash）。现场核对最新流水 P-434（版本头第 419 条 / 可见编号 `250.`）；本卡使用预占号 **P-436**（版本头第 **420** 条，可见编号 **`251.`**）；TASK-P1.35 施工在另一会话并行（产品代码 + 专项报告，与本卡文件无交集），撞 changelog / 版本头 / ledger 时按预占结算，后合入者 rebase 一次，预占号不回写；**P-285 未占用、不改号**。
+>
+> **立卡来源**：P-434 评估报告 [`p434-sandbox-enforced-openhands-dispatch-eval.md`](../ledger/p434-sandbox-enforced-openhands-dispatch-eval.md) §4 缺口清单（L105-124，其中 L109 第 1 项、L119 第 8 项、L120 第 9 项、L121-122 第 10～11 项）与 §5 修证建议（L128-140，其中 L132 优先项、L135 第 4 项、L136 第 5 项超时部分、L138 第 7 项）。
+>
+> **直读结论与描述修正（main `59cc4130`，如实标注）**：
+> 1. **优先项：阻塞点不在「沙箱密钥」，而在派工前无条件构造托管客户端（DoD 方案据此锁定为「不为沙箱路径构造托管客户端」）**。`runWorkerInternal` 在 `orchestrator.ts` L1868-1870 无条件 `new OpenAiWorkerClient({ repoRoot })`，构造器（`openai-client.ts` L86-93）缺 `OPENAI_API_KEY` 即抛错；门禁 `requireControlledDispatch` 在其后（L1880）。`modelClient` 只被内置托管工厂 `managedAiDispatchFactory` 消费（`default-worker-registry.ts` L64-76，L68）；OpenHands 沙箱工厂（L183-239）**不读** `context.modelClient`，它自取 `LLM_API_KEY`（L198），缺钥时 `secretFilesForKey` 返回空（`openhands-adapter.ts` L205-209）、照常进入 `runInSandbox`（L215-240）。即：**沙箱路径本身已是「缺钥也先进围栏、在容器内失败关闭」**，被挡住的是一个它不需要的托管密钥。指令所列两条候选方案中，「密钥检查失败时如实标记为未进围栏」**不需要**：现状也不是静默拒绝——`run-worker`（`contract-routes.ts` L693-726）经 `sendActionError` 回 400 并带原文，问题是报错归因错误（要求的是沙箱路径用不到的 `OPENAI_API_KEY`）。**如实修正**为：按注册表登记档位，`SANDBOX_ENFORCED` 时不构造 `OpenAiWorkerClient`，改用调用即抛错的失败关闭占位客户端；`GATEWAY_ENFORCED` 内置路径的缺钥报错与顺序原样不变。
+> 2. **`:latest` 镜像：属实，修证落点在宿主缺省值，不需动 `server.ts`**。`DockerContainerHost` 缺省 `opts.image ?? "ghcr.io/all-hands-ai/openhands:latest"`（`docker-container-host.ts` L193）；`server.ts` L700-717 缺省 `new DockerContainerHost()` 不传镜像；钉死常量 `OPENHANDS_IMAGE`（`openhands-adapter.ts` L41-42）只被测试与登记口径引用。`worker-registration-service.ts` L183 也用无参构造（缺省同一镜像家族），改缺省值会让它一并钉死，属预期一致化，如实记录。`docker-container-host.ts` 不 import 适配器、适配器只 import `sandbox/container-host`，反向引用常量**无循环依赖**。故 `server.ts` 保持 forbidden、零 diff。
+> 3. **超时口径：属实，且比报告描述更具体**。适配器选项注释写「默认 900_000（15 分钟）」（`openhands-adapter.ts` L118-119），但 `run()` 只在 `opts.timeoutMs` 有值时才透传（L233-235），官方工厂构造适配器时不传（`default-worker-registry.ts` L195-199），于是落到宿主默认 `input.timeoutMs ?? 60_000`（`docker-container-host.ts` L470）。**实际墙钟是 60 秒，注释是 15 分钟**。修证落点在工厂显式传值 + 适配器导出常量与注释，不改 `run()`。
+> 4. **11-02 报告与代码不一致：属实，且范围比指令描述大一项**。`docs/reports/w5c-iii-real-container-test-2026-11-02.md` §4（L148-157）第 2 条写 Key「经容器环境变量注入」，代码已改只读 secret 文件（W.9f；`docker-container-host.ts` L348 拒绝 `-e` 传密钥）。同节第 1 条写「`.git` 随根目录挂进容器、未做 mask」，而 P0.3b-2 后 scoped 模式已用 tmpfs 遮蔽 `/work/.git`（无 `writable_paths` 时仍随根挂载）——也已部分过时。另外适配器自身 `known_limitations` 两行**互相矛盾**：L86 写「宿主根 / .git / .stagent 均不挂载」，L94 写「任务 Worktree 的 .git 随根目录挂载」。本卡把三处一并按现状事实修正；历史报告采用**追记**而非改写原文。
+> 5. **报告其余修证建议不在本卡**（指令未点名，维持挂账，不扩面）：§5 第 2 项控制台同步写 `control_mode` / `runtime_kind`、第 3 项 `resolveScopedMounts` glob 处理、第 5 项的 `-i` / `-b` 默认值、第 6 项 `EXPLICIT_TARGETS` 出站实现；§4 第 12 项跨平台、第 13 项第二层 seccomp/AppArmor。
+>
+> **DoD 预估（P136-P1～P136-P6）**：
+> - **P136-P1（a · 优先项：沙箱路径不因缺托管密钥进不了围栏）**：`runWorkerInternal` 在 `options.modelClient` 未注入时，先按 `registry.get(adapter_id)?.control_mode` 判档：`SANDBOX_ENFORCED` → 使用失败关闭占位 `WorkerModelClient`（`generateChanges` 调用即抛带明确原因的错误，不发任何请求），不构造 `OpenAiWorkerClient`；其余档位原样 `new OpenAiWorkerClient(...)`，报错文本与先后顺序不变。单段与两段式两处 `WorkerDispatchContext`（L1914-1922、L2077-2086）沿用同一变量，不改 `WorkerDispatchContext` 接口。
+> - **P136-P2（b · 镜像钉死）**：`DockerContainerHost` 缺省镜像由 `:latest` 改为 `OPENHANDS_IMAGE` 摘要引用；显式传 `image` 的调用方（测试、cursor-agent 协议测试）不受影响；`OPENHANDS_IMAGE_TAG` 保留为拉取用可读标签，不再作为运行缺省。
+> - **P136-P3（c · 超时口径对齐）**：适配器导出 `OPENHANDS_DEFAULT_TIMEOUT_MS`，官方工厂显式传入；L118 注释改为与实现一致。取值按 Q1 默认 900_000。
+> - **P136-P4（d · 报告与代码不一致修正）**：W.5c-iii 报告 §4 末尾追记「2026-12-04 · P1.36 现状注」（第 1 条 `.git` 已分模式、第 2 条已改 secret 文件，原文逐字保留）；`known_limitations` L86 / L94 改为一致且分模式的表述（scoped 模式 tmpfs 遮蔽，非 scoped 随根挂载），secret 一行不动（`container-cli-secret-injection.test.ts` W9F-P4 锁定）。
+> - **P136-P5（e · 负向与回归测试）**：新建 `tests/daemon/p1-36-sandbox-dispatch-remediation.test.ts`，用注入的桩 `ContainerHostPort`（不起真实容器、不调模型）：环境无 `OPENAI_API_KEY` / `LLM_API_KEY` 时，OpenHands `SANDBOX_ENFORCED` 合同的 `runWorker` 到达宿主 `run`（不再 400）、`secretFiles` 为空、`networkPolicy=DENY`、`timeoutMs=900_000`；占位客户端被调用即抛错；内置 `GATEWAY_ENFORCED` 合同缺钥仍抛原文 `OPENAI_API_KEY is not configured...`；宿主不可用时仍 `E_ADAPTER_SANDBOX_LOCKED`（顺序不因 P1 改动而降级）；`new DockerContainerHost()` 缺省镜像等于 `OPENHANDS_IMAGE`；`known_limitations` 不再同时出现「均不挂载」与「随根目录挂载」。回归：`openhands-sandbox`、`container-cli-secret-injection`、`docker-container-host-mounts`、`adapter-registry-dispatch`、`p0-3a-container-wiring-and-witness`、`p0-3b-container-scope-fail-closed` 原样通过，卡外测试零 diff。
+> - **P136-P6（f · 专项报告）**：落盘 `docs/ledger/p1-36-sandbox-dispatch-remediation.md` 并在 `docs/ledger/README.md` 登记；P-434 开放项行按本卡交付项转记，未纳入的 §5 第 2 / 3 / 5（`-i`/`-b`）/ 6 项与跨平台、第二层隔离继续挂账。官方派工路径在真实 Docker 上的复测（0 次模型调用、只验证进入围栏）不在本卡 DoD，需 Tina 另行授权。
+>
+> **明确排除（逐字写入）**：不改 OpenHands 适配器核心派工逻辑、不改 `SANDBOX_ENFORCED` 判定语义本身、不做带模型额度的真实派工（属另一挂账项需单独授权）、不改跨平台支持（仍挂账）、不加容器内第二层 seccomp/AppArmor（属另一挂账项）、不改合同 schema 既有字段。
+>
+> 注：「适配器核心派工逻辑」在本卡指 `OpenHandsSandboxAdapter.run()` / `buildArgv()` / `containerEnv()` / `secretFilesForKey()`、`runInSandbox()` 与 `openhandsSandboxDispatchFactory` 除新增 `timeoutMs` 一项外的装配；「判定语义」指 `openhandsControlMode`、`OPENHANDS_VERIFIED_ON`、`requireControlledDispatch` 门禁、`resolveEvidenceControlMode` 与 Nonce 签发条件。适配器文件内本卡只动导出常量、L118 注释与 `known_limitations` 两行文字。
+>
+> **停工点（一触发即停手报审）**：
+> 1. 需改上注所列适配器核心派工逻辑或判定语义 → 停工报审。
+> 2. 需改合同 schema、`contract-routes.ts`（TASK-P1.35 施工面）或 `server.ts`（含 Q2 改选「由 Daemon 注入镜像」）→ 停工修卡。
+> 3. 需真实模型调用、注入任何密钥、打开容器出站或兑现 `EXPLICIT_TARGETS` → 停工报审。
+> 4. 卡外测试受影响（任何既有测试需改断言或桩）→ 停工报审；超过 2 个文件即视为大面积，不自行扩面。
+> 5. writable 外文件要动，或发现报告 §5 其余项必须一并处理 → 停工修卡，剩余面挂账另卡。
+>
+> **开放问题（有默认，Tina 可改）**：
+> - **Q1 超时取值**：默认**统一为 900_000 ms（15 分钟）**，与适配器设计意图和注释一致；改选「保留 60 秒、只改注释」则 P136-P3 只动注释。
+> - **Q2 镜像钉死落点**：默认**改 `DockerContainerHost` 缺省值**（`server.ts` 零 diff，注册探测宿主同步钉死）；改选「仅 Daemon 注入」需动 `server.ts`，触停工点 2。
+> - **Q3 `-i` / `-b` 默认值**：默认**不纳入本卡**（指令 DoD (c) 只点名超时；DENY 出站下预算参数无实际计费面），继续挂账。
+> - **Q4 `known_limitations` 文字修正**：默认**纳入**（仅声明文字，不是派工逻辑；两行互相矛盾属诚实口径问题）；改选不纳入则只修历史报告追记。
+>
+> **审批边界（逐字写入）**：本审批不是代码合并批准，也不是 P0 风险解除声明；立卡 ≠ 开工。施工须另获 Tina 点名授权，施工 PR 全绿后报授权合并，不自行合入。
+
+<a id="task-p1.36"></a>
+
+#### 【Task P1.36】`SANDBOX_ENFORCED` + OpenHands 派工修证 `[NEW_TASK]`
+
+```yaml task-card
+id: TASK-P1.36
+status: NEW_TASK
+contract:
+  intent:
+    title: "SANDBOX_ENFORCED + OpenHands Dispatch Remediation"
+    description: >-
+      依据 P-434 评估报告 §4 缺口与 §5 修证建议及 main 59cc4130 源码直读，
+      （a）runWorker 在适配器登记为 SANDBOX_ENFORCED 时不构造需 OPENAI_API_KEY 的 OpenAiWorkerClient，改用失败关闭占位客户端，使缺托管密钥不再阻止进入容器围栏；
+      （b）DockerContainerHost 缺省镜像由 :latest 改为 OPENHANDS_IMAGE 摘要引用；
+      （c）官方工厂显式传入 OPENHANDS_DEFAULT_TIMEOUT_MS，注释与实现一致；
+      （d）W.5c-iii 报告 §4 追记现状注，known_limitations 两行矛盾表述修正；
+      （e）负向与回归测试；（f）专项报告落 docs/ledger/。
+      明确排除：不改 OpenHands 适配器核心派工逻辑、不改 SANDBOX_ENFORCED 判定语义本身、不做带模型额度的真实派工、
+      不改跨平台支持、不加容器内第二层 seccomp/AppArmor、不改合同 schema 既有字段。
+      施工型卡；立卡 ≠ 开工。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P136-P1
+      check: auto
+      text: >-
+        options.modelClient 未注入且适配器登记为 SANDBOX_ENFORCED 时不构造 OpenAiWorkerClient，改用调用即抛错的失败关闭占位客户端；
+        其余档位原样构造，缺钥报错文本与先后顺序不变；WorkerDispatchContext 接口不改。
+    - id: P136-P2
+      check: auto
+      text: >-
+        DockerContainerHost 缺省镜像等于 OPENHANDS_IMAGE 摘要引用；显式传 image 的调用方不受影响；server.ts 零 diff。
+    - id: P136-P3
+      check: auto
+      text: >-
+        适配器导出 OPENHANDS_DEFAULT_TIMEOUT_MS 并由官方工厂显式传入；适配器超时注释与实现一致；run() / buildArgv() 零 diff。
+    - id: P136-P4
+      check: auto
+      text: >-
+        W.5c-iii 报告 §4 追记现状注（.git 分模式、Key 已改 secret 文件），原文逐字保留；known_limitations 不再同时出现「均不挂载」与「随根目录挂载」，secret 一行不动。
+    - id: P136-P5
+      check: auto
+      text: >-
+        负向与回归：无 OPENAI_API_KEY / LLM_API_KEY 时 OpenHands 沙箱合同 runWorker 到达桩宿主 run，secretFiles 为空、DENY、timeoutMs=900000；
+        占位客户端调用即抛错；内置 GATEWAY_ENFORCED 合同缺钥仍抛原文；宿主不可用仍 E_ADAPTER_SANDBOX_LOCKED；
+        openhands-sandbox、container-cli-secret-injection、docker-container-host-mounts、adapter-registry-dispatch、p0-3a、p0-3b 既有测试原样通过，卡外测试零 diff。
+    - id: P136-P6
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-36-sandbox-dispatch-remediation.md 落盘并在 docs/ledger/README.md 登记，P-434 开放项按交付项转记，
+        未纳入项继续挂账；判定语义、适配器核心派工逻辑与合同 schema 未改，未做真实模型调用，五项事实边界保留，P0 风险未宣称解除。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - daemon/pipeline/orchestrator.ts
+      - daemon/worker/cli-host/docker-container-host.ts
+      - daemon/worker/cli-host/openhands-adapter.ts
+      - daemon/worker/default-worker-registry.ts
+      - docs/reports/w5c-iii-real-container-test-2026-11-02.md
+      - tests/daemon/p1-36-sandbox-dispatch-remediation.test.ts
+      - docs/ledger/p1-36-sandbox-dispatch-remediation.md
+      - docs/ledger/README.md
+    readonly_paths:
+      - daemon/worker/openai-client.ts
+      - daemon/worker/worker-dispatch.ts
+      - daemon/worker/adapter-registry.ts
+      - daemon/worker/ai-worker.ts
+      - daemon/worker/worker-adapter.interface.ts
+      - daemon/worker/sandbox/container-host.ts
+      - daemon/worker/verify/worker-registration-service.ts
+      - daemon/http/contract-routes.ts
+      - src/lib/contract.schema.ts
+      - tests/unit/openhands-sandbox.test.ts
+      - tests/unit/container-cli-secret-injection.test.ts
+      - tests/unit/docker-container-host-mounts.test.ts
+      - tests/unit/adapter-registry-dispatch.test.ts
+      - tests/daemon/p0-3a-container-wiring-and-witness.test.ts
+      - tests/daemon/p0-3b-container-scope-fail-closed.test.ts
+      - tests/e2e/openhands-isolation.real.test.ts
+      - docs/ledger/p434-sandbox-enforced-openhands-dispatch-eval.md
+    strictly_forbidden_paths:
+      - daemon/server.ts
+      - src/lib/daemon-api.ts
+      - src/routes/index.tsx
+      - tests/daemon/p1-35-*.test.ts
+      - tests/ui/p1-35-*.test.tsx
+      - docs/ledger/p1-35-*.md
+      - .stagent/**
+      - /Users/tina/IDE/**
+      - docs/ledger/p*-official-playtest-*.md
+  verification:
+    commands:
+      - { alias: sandbox-dispatch-focused, executable: npx, args: [vitest, run, tests/daemon/p1-36-sandbox-dispatch-remediation.test.ts] }
+      - { alias: sandbox-regression, executable: npx, args: [vitest, run, tests/unit/openhands-sandbox.test.ts, tests/unit/container-cli-secret-injection.test.ts, tests/unit/docker-container-host-mounts.test.ts, tests/unit/adapter-registry-dispatch.test.ts, tests/daemon/p0-3a-container-wiring-and-witness.test.ts, tests/daemon/p0-3b-container-scope-fail-closed.test.ts] }
+      - { alias: unit-all, executable: npm, args: [test] }
+      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
+      - { alias: typecheck, executable: npx, args: [tsc, --noEmit] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    1) orchestrator.ts：L1868-1870 改为 options.modelClient ?? (registry 登记档位为 SANDBOX_ENFORCED ? 失败关闭占位客户端 : new OpenAiWorkerClient(...))；
+       registry 取值提前到此处，requireControlledDispatch 位置与参数不变；两段式与单段沿用同一变量。
+    2) docker-container-host.ts：L193 缺省镜像改为 import 的 OPENHANDS_IMAGE；其余零 diff。
+    3) openhands-adapter.ts：新增导出 OPENHANDS_DEFAULT_TIMEOUT_MS = 900_000；L118 注释改为「工厂显式传入」；known_limitations L86 / L94 改为一致的分模式表述。
+    4) default-worker-registry.ts：openhandsSandboxDispatchFactory 构造适配器时新增 timeoutMs: OPENHANDS_DEFAULT_TIMEOUT_MS 一项。
+    5) W.5c-iii 报告 §4 追记现状注，不改原文。
+    6) 修证膨胀（需改 readonly / forbidden / 停工点所列）则停工修卡，剩余面挂账另卡。
+  touches:
+    - { path: daemon/pipeline/orchestrator.ts, change: modify, why: "沙箱档不构造托管模型客户端", symbols: [] }
+    - { path: daemon/worker/cli-host/docker-container-host.ts, change: modify, why: "缺省镜像改摘要钉死", symbols: [DockerContainerHost] }
+    - { path: daemon/worker/cli-host/openhands-adapter.ts, change: modify, why: "超时常量、注释与 known_limitations 文字", symbols: [OPENHANDS_CAPABILITY] }
+    - { path: daemon/worker/default-worker-registry.ts, change: modify, why: "官方工厂显式传超时", symbols: [openhandsSandboxDispatchFactory] }
+    - { path: docs/reports/w5c-iii-real-container-test-2026-11-02.md, change: modify, why: "§4 现状追记", symbols: [] }
+    - { path: tests/daemon/p1-36-sandbox-dispatch-remediation.test.ts, change: create, why: "负向与回归测试", symbols: [] }
+    - { path: docs/ledger/p1-36-sandbox-dispatch-remediation.md, change: create, why: "专项报告", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "登记专项报告并转记 P-434 开放项", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P136-P1, test_path: tests/daemon/p1-36-sandbox-dispatch-remediation.test.ts, level: integration, case: "无托管密钥时 OpenHands 沙箱合同 runWorker 到达桩宿主 run；占位客户端调用即抛错；内置档缺钥仍抛原文" }
+    - { acceptance_id: P136-P2, test_path: tests/daemon/p1-36-sandbox-dispatch-remediation.test.ts, level: unit, case: "DockerContainerHost 缺省镜像等于 OPENHANDS_IMAGE" }
+    - { acceptance_id: P136-P3, test_path: tests/daemon/p1-36-sandbox-dispatch-remediation.test.ts, level: integration, case: "官方工厂派工 timeoutMs=900000" }
+    - { acceptance_id: P136-P4, test_path: tests/daemon/p1-36-sandbox-dispatch-remediation.test.ts, level: unit, case: "known_limitations 无矛盾表述" }
+    - { acceptance_id: P136-P5, test_path: tests/daemon/p1-36-sandbox-dispatch-remediation.test.ts, level: integration, case: "宿主不可用仍 E_ADAPTER_SANDBOX_LOCKED；secretFiles 为空且 DENY" }
+    - { acceptance_id: P136-P6, test_path: tests/unit/docs-check.test.ts, level: unit, case: "ledger 登记与 changelog 同步" }
+  knowledge_delta:
+    modules_upsert: []
+    decisions_add: []
+    overview_changed: false
+governance:
+  spec_refs:
+    - docs/ledger/p434-sandbox-enforced-openhands-dispatch-eval.md
+  depends_on: []
+  code_facts:
+    - { ref: daemon/pipeline/orchestrator.ts:1868-1870, note: "runWorkerInternal 无条件构造 OpenAiWorkerClient" }
+    - { ref: daemon/pipeline/orchestrator.ts:1880-1884, note: "requireControlledDispatch 在构造之后" }
+    - { ref: daemon/pipeline/orchestrator.ts:1914-1922, note: "单段 WorkerDispatchContext 带 modelClient" }
+    - { ref: daemon/pipeline/orchestrator.ts:2077-2086, note: "两段式 WorkerDispatchContext 带 modelClient" }
+    - { ref: daemon/worker/openai-client.ts:86-93, note: "缺 OPENAI_API_KEY 构造即抛（readonly）" }
+    - { ref: daemon/worker/default-worker-registry.ts:64-76, note: "仅托管工厂消费 context.modelClient" }
+    - { ref: daemon/worker/default-worker-registry.ts:183-239, note: "OpenHands 沙箱工厂不读 modelClient，自取 LLM_API_KEY（L198），不传 timeoutMs" }
+    - { ref: daemon/worker/adapter-registry.ts:180, note: "registry.get 可取登记档位（readonly）" }
+    - { ref: daemon/worker/worker-dispatch.ts:193-211, note: "SANDBOX_ENFORCED 宿主缺失或不可用即 E_ADAPTER_SANDBOX_LOCKED（readonly）" }
+    - { ref: daemon/worker/cli-host/openhands-adapter.ts:41-45, note: "OPENHANDS_IMAGE 摘要常量与 :latest 可读标签" }
+    - { ref: daemon/worker/cli-host/openhands-adapter.ts:86, note: "known_limitations 写 .git 均不挂载" }
+    - { ref: daemon/worker/cli-host/openhands-adapter.ts:94, note: "known_limitations 写 .git 随根目录挂载，与 L86 矛盾" }
+    - { ref: daemon/worker/cli-host/openhands-adapter.ts:118-119, note: "注释称默认 900_000，实现无此默认" }
+    - { ref: daemon/worker/cli-host/openhands-adapter.ts:205-240, note: "缺钥时 secretFiles 为空仍进入 runInSandbox" }
+    - { ref: daemon/worker/cli-host/docker-container-host.ts:193, note: "缺省镜像 :latest" }
+    - { ref: daemon/worker/cli-host/docker-container-host.ts:348, note: "拒绝以 -e 传密钥，须 secretFiles" }
+    - { ref: daemon/worker/cli-host/docker-container-host.ts:470, note: "超时缺省 60_000" }
+    - { ref: daemon/server.ts:700-717, note: "缺省 new DockerContainerHost() 不传镜像（forbidden，零 diff）" }
+    - { ref: daemon/worker/verify/worker-registration-service.ts:183, note: "注册探测宿主无参构造，随缺省值一并钉死（readonly）" }
+    - { ref: daemon/http/contract-routes.ts:693-726, note: "run-worker 经 sendActionError 回 400 原文，非静默拒绝（readonly，P1.35 施工面）" }
+    - { ref: docs/reports/w5c-iii-real-container-test-2026-11-02.md:148-157, note: "§4 第 1 条 .git 与第 2 条环境变量注入已过时" }
+  non_goals:
+    - "不改 OpenHands 适配器核心派工逻辑（run / buildArgv / containerEnv / secretFilesForKey / runInSandbox / 工厂除 timeoutMs 外的装配）"
+    - "不改 SANDBOX_ENFORCED 判定语义（openhandsControlMode / OPENHANDS_VERIFIED_ON / requireControlledDispatch / resolveEvidenceControlMode / Nonce 签发条件）"
+    - "不做带模型额度的真实派工，不注入密钥，不打开出站，不兑现 EXPLICIT_TARGETS"
+    - "不改跨平台支持与平台矩阵"
+    - "不加容器内第二层 seccomp/AppArmor"
+    - "不改合同 schema 既有字段"
+    - "不处理 P-434 §5 第 2 / 3 / 6 项与第 5 项的 -i / -b 默认值（继续挂账）"
+    - "不触碰 TASK-P1.35 施工面、试玩目录、各 Daemon、评估用临时目录、.stagent/、/Users/tina/IDE 或密钥"
+    - "不声明 P0 风险解除"
+  fail:
+    - "SANDBOX_ENFORCED 路径仍因缺 OPENAI_API_KEY 在进入宿主前失败"
+    - "GATEWAY_ENFORCED 内置路径缺钥报错文本或顺序变化，或占位客户端发出任何请求"
+    - "宿主缺失或不可用时不再 E_ADAPTER_SANDBOX_LOCKED，或出现本地执行降级"
+    - "适配器核心派工逻辑、判定语义、合同 schema、contract-routes.ts 或 server.ts 被改动"
+    - "卡外测试受影响，或超出 writable_paths、修改 readonly / forbidden 文件"
+  adr_revisions: []
+  defaults:
+    - "Q1 默认：超时统一为 900_000 ms"
+    - "Q2 默认：改 DockerContainerHost 缺省镜像，server.ts 零 diff"
+    - "Q3 默认：-i / -b 不纳入本卡，继续挂账"
+    - "Q4 默认：known_limitations 两行矛盾文字纳入修正"
+  open_questions:
+    - "Q1：超时取值？默认 900_000 ms；改选保留 60 秒只改注释。"
+    - "Q2：镜像钉死落点？默认改 DockerContainerHost 缺省值；改选 Daemon 注入需动 server.ts（停工点 2）。"
+    - "Q3：-i / -b 默认值是否纳入？默认否，继续挂账。"
+    - "Q4：known_limitations 文字是否纳入？默认纳入；改选不纳入只修历史报告追记。"
+  estimate: M
+  invariants:
+    auth: "unchanged"
+    demo_origin: "unchanged"
+    illumination: "unchanged"
+    gateway_write_scope: "unchanged"
+```
