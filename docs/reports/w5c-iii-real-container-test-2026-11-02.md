@@ -156,6 +156,12 @@ $ npx vitest run tests/unit/openhands-sandbox.test.ts
    唯一挂载点 + `runInSandbox` 唯一执行路径」共同保证，不是内核级强制；不宣称「绝对受控」。
 4. **仅 darwin-arm64 + Docker Desktop 实测**，其他平台未实测，未写入平台矩阵。
 
+> **现状注（2026-12-04 · TASK-P1.36 追记；上文 §4 原文逐字保留，作为 2026-11-02 实测时点记录）**
+>
+> - 第 1 条（`.git` 随根目录挂进容器）现已按挂载模式区分：合同有 `writable_paths`（scoped）或 `readonly_enforced` 时，`/work/.git` 以 tmpfs 遮蔽（TASK-P0.3b-2，`daemon/worker/sandbox/container-host.ts` `resolveScopedMounts`），指针文件不可读；仅未指定范围的兼容全量挂载仍随根目录进入容器。
+> - 第 2 条（Key 经容器环境变量注入）已过时：W.9f 起模型 API Key 改为只读 secret 文件挂载（`/run/secrets/LLM_API_KEY`，以 `LLM_API_KEY_FILE` 指向），`DockerContainerHost` 拒绝以 `-e` 传密钥；打开该文件的容器进程仍可读明文，不宣称绝对不可读。
+> - 第 3、4 条现状不变。本注不改变本报告的实测结论与覆盖范围。
+
 ---
 
 ## 5. 未完成项（本卡范围内外）

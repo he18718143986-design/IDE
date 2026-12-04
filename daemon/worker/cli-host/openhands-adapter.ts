@@ -41,6 +41,13 @@ export const OPENHANDS_ADAPTER_ID = "stagent.openhands.sandbox.v0" as const;
 export const OPENHANDS_IMAGE =
   "ghcr.io/all-hands-ai/openhands@sha256:00968de77a7b36546413e1f3b5c6b4e2c387d19ade54de7926e10f5b3d265fa6";
 
+/**
+ * TASK-P1.36（P136-P3）：OpenHands 单次执行超时缺省值（15 分钟：Agent 循环较慢，避免假超时）。
+ * 由官方工厂 `openhandsSandboxDispatchFactory` 显式传入；适配器本身不内置缺省，
+ * 未传时由容器宿主自身缺省值决定。
+ */
+export const OPENHANDS_DEFAULT_TIMEOUT_MS = 900_000;
+
 /** 同上的可读标签（`docker pull` 用；登记/证据用上面的摘要式引用） */
 export const OPENHANDS_IMAGE_TAG = "ghcr.io/all-hands-ai/openhands:latest";
 
@@ -83,7 +90,7 @@ export const OPENHANDS_CAPABILITY: AdapterCapabilityDeclaration = {
   network_requirements: "EXPLICIT_ONLY",
   platform_support: [...OPENHANDS_PLATFORM_SUPPORT],
   known_limitations: [
-    "容器内文件读写不经过 ScopedWorktreeGateway，隔离边界是容器挂载：只有任务 Worktree 挂进 /work，宿主根 / .git / .stagent 均不挂载",
+    "容器内文件读写不经过 ScopedWorktreeGateway，隔离边界是容器挂载：只有任务 Worktree 挂进 /work，宿主根与主仓 .git / .stagent 不挂载（任务 Worktree 自身 .git 指针文件的处理按挂载模式区分，见下条）",
     "容器内工具调用不经 Gateway，本进程无法逐次拦截审计，故不得记为 GATEWAY_ENFORCED",
     "仅兑现网络策略 DENY（--network none）；EXPLICIT_TARGETS / USER_APPROVED 无法在 docker run 层逐目标限制出站，一律拒绝而非降级放行",
     "因出站被 DENY，容器内无法调用模型 API：本适配器可启动 headless CLI 并完成隔离负例，但「模型驱动的端到端改动」未实测，verified_on 不覆盖该场景",
@@ -91,7 +98,7 @@ export const OPENHANDS_CAPABILITY: AdapterCapabilityDeclaration = {
     "usage 按字符数粗估（LOCAL_ESTIMATE），非 provider 回传计量，不能用于账单对账",
     "模型 API Key 经只读 secret 文件挂载注入（约定路径 /run/secrets/LLM_API_KEY，并以 LLM_API_KEY_FILE 指向该路径；不以普通 Env 明文直通）；打开该文件的容器进程仍可读明文，docker inspect Env 不再承载该键值——不宣称绝对不可读",
     "镜像 /app 属 uid 42420 且 entrypoint.sh 为 0770，全量 cap-drop 会让容器起不来；故保留 DAC_OVERRIDE 一项（容器内 CapEff=0x2），NET_ADMIN / SYS_ADMIN / SYS_PTRACE 等仍全无",
-    "任务 Worktree 的 .git 随根目录挂载进入容器（git worktree 指针文件内含宿主主仓路径字符串）；容器内该路径不可达，但路径信息可读",
+    "任务 Worktree 的 .git 指针文件按挂载模式区分：合同有 writable_paths（scoped）或 readonly_enforced 时 /work/.git 以 tmpfs 遮蔽，不可读；未指定范围的兼容全量挂载下随根目录进入容器（内含宿主主仓路径字符串，容器内该路径不可达，但路径信息可读）",
     "仅在 darwin-arm64 + Docker Desktop 实测；其他平台未实测，不写入平台矩阵",
     "会话级恢复未实现：中断后需以新任务重跑，不复用容器内会话状态",
   ],
@@ -115,7 +122,10 @@ export interface OpenHandsAdapterOptions {
   host: ContainerHostPort;
   /** 容器内 Worktree 工作目录，须与宿主的 `containerWorkRoot` 一致（默认 /work） */
   containerWorkDir?: string;
-  /** 单次执行超时毫秒，默认 900_000（15 分钟：Agent 循环较慢，避免假超时） */
+  /**
+   * 单次执行超时毫秒。适配器不内置缺省：官方工厂显式传入
+   * `OPENHANDS_DEFAULT_TIMEOUT_MS`（900_000）；未传时由容器宿主缺省值决定。
+   */
   timeoutMs?: number;
   /** 网络策略，默认 DENY */
   networkPolicy?: NetworkPolicy;
