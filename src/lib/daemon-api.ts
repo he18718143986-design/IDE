@@ -463,6 +463,31 @@ export async function listContracts(
   return body.contracts;
 }
 
+/**
+ * TASK-P1.34：合同列表 + MERGED 合同的权威归档结论旁路映射。
+ * 映射里没有的合同表示「无法确认」，调用方不得当作已归档；
+ * 旧 Daemon 不返回映射时按空映射处理。
+ */
+export async function listContractsWithArchive(
+  conn: DaemonConnection,
+): Promise<{
+  contracts: SoftwareContract[];
+  archive_ok_by_contract: Record<string, boolean>;
+}> {
+  const body = await request<{
+    contracts: SoftwareContract[];
+    archive_ok_by_contract?: unknown;
+  }>(conn, "/api/contracts");
+  const archive_ok_by_contract: Record<string, boolean> = {};
+  const raw = body.archive_ok_by_contract;
+  if (typeof raw === "object" && raw !== null && !Array.isArray(raw)) {
+    for (const [id, value] of Object.entries(raw as Record<string, unknown>)) {
+      if (typeof value === "boolean") archive_ok_by_contract[id] = value;
+    }
+  }
+  return { contracts: body.contracts, archive_ok_by_contract };
+}
+
 export async function createContract(
   conn: DaemonConnection,
   contract: SoftwareContract,
@@ -1668,6 +1693,8 @@ export interface PresentationStateRecordView {
   approval_status: string;
   message: string;
   updated_at: string;
+  /** TASK-P1.34：MERGED 的权威归档结论；缺省即无法确认 */
+  archive_ok?: boolean;
 }
 
 export interface PresentationStateSnapshotView {
