@@ -1,3 +1,13 @@
+## P-444 · 2026-12-05 · docs: TASK-P1.38 完工回写（`.git` 文件 vs tmpfs 遮蔽冲突修证）
+
+- **背景与授权**：依 Tina 本轮指令授权合并 #591 并执行完工回写。操作者由我执行。纯 docs 变更，不改产品代码。施工 PR [#591](https://github.com/he18718143986-design/IDE/pull/591)（head `4f881667b86d4416fc196c349c3171985ac35890`）squash **`5de29c82ae9a2c491a86ec7fbdb7c1237aebc7f9`** 于 2026-12-05 03:39:33 Asia/Hong_Kong（提交 03:39:32）合入 main（父提交 `b7ddaa535a61a3ec9c37bc9b2f0b978793414cdc` / [#589](https://github.com/he18718143986-design/IDE/pull/589) P-442）；不用 `--admin`。现场核对最新落地流水 P-443（版本头第 427 条 / 可见编号 `258.`）、P-442（第 426 条 / 可见 `257.`）、P-441（第 425 条 / 可见 `256.`）。P-444 曾为「派工到中栏交付说明全链路实测」预占、实测从未开工，按 Tina t1598u/t1599u **预占作废、不得留空号**；本条使用 **P-444**（版本头第 **428** 条，可见编号 **`259.`**）；**P-285 未占用、不改号**。
+- **交付锚点**：main `5de29c82ae9a2c491a86ec7fbdb7c1237aebc7f9`；方案 (i) 落地（文件场景跳过 tmpfs + 降级字段；目录/缺省仍遮蔽；`docker-container-host.ts` 零 diff；未改挂真实 gitdir）。CI run `47407602879`：必需面 12 SUCCESS；Windows Unit job `145302312664` 存量 26 vs 基线 `145291940555` 0 新增 0 消失（UNSTABLE 不挡）；Bugbot NEUTRAL **服务侧异常**（usage/spend limit，Request ID `6e1a9e16-24af-4175-a8c5-3d175b2435b4`）未实际审查。
+- **卡面迁档**：`TASK-P1.38` `NEW_TASK` → `COMPLETED`；active §3.4ea 仅留迁出注记；详细卡迁入 completed §3.4ea；`delivered` 锚定 #591 / `5de29c82ae9a2c491a86ec7fbdb7c1237aebc7f9`；Q1 已决；`open_questions: []`；test_plan 改为实际用例标题。
+- **诚实口径**：**`.git` 为文件时跳过 `/work/.git` tmpfs 属如实降级（该路径下 `.git` 不再被遮蔽，隔离边界弱于目录场景，已记录）；未改挂真实 gitdir；容器内运行态隔离仍未实测；Bugbot 服务侧异常未审查**。
+- **ledger**：L150 核销（P-444 / #591 / `5de29c82ae9a2c491a86ec7fbdb7c1237aebc7f9`）；L149 更正描述（含「P-1.38」笔误→P1.38）、**不予整行核销**。全链路实测仍暂缓（「实测待 P1.38 修证落地，避免重复消耗」）。
+- **Sprint**：当前主线顺延为 P-444；L1193「并行 #589 仍开放」旧句更正为 #589 已合入（P-442 立卡 on main `b7ddaa535a61a3ec9c37bc9b2f0b978793414cdc`）。
+- **状态维持**：合同 `MERGED`；端到端闭环第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c47c6b78ee171b1db70f9ff6f7c806f04a` / tip `94882522aad9549af5d120c1767000c056e13230`）；不推翻 P-392；不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427。P0/P1 收敛口径维持。CI.2 Hold（P-245）。活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED。R23 暂缓。Console 拆分与第二批未立卡。J.53–J.62 关闭。J.16 COMPLETED。J.22 无可开工对象。#344 不动。SDK 剩余面挂账未动。不正式关闭 P-441 / P-406 / P-416 / TASK-P1.28 / TASK-P1.32 / P-427 挂账。本线无其他 active 施工卡。
+
 ## P-443 · 2026-12-05 · docs: 跨平台验收（收窄版 · macOS 真机对照 + Windows CI 分类 + 真机缺口挂账）
 
 - **背景与授权**：依 Tina 本轮指令点名跨平台验收（收窄版，评估型，估算 M）。操作者由我执行。纯 docs 变更，不改产品代码，**不立施工卡**。基线 official main `92bc393ed1252041ce27964aa1f5be807e89c5be`（P-441 / [#588](https://github.com/he18718143986-design/IDE/pull/588) squash；父提交 `314a76109e5869046a640d268a3dbdcc0cf86057`）。现场核对最新落地流水 P-441（版本头第 425 条 / 可见编号 `256.`）。并行开放 [#589](https://github.com/he18718143986-design/IDE/pull/589)（P-442）预占第 **426** 条 / 可见 **`257.`**；本条按预占结算使用 **P-443**（版本头第 **427** 条，可见编号 **`258.`**），后合入方 rebase 一次。**P-285 未占用、不改号**。不碰 #589 分支与 TASK-P1.38 施工面；不代写 P-442。
