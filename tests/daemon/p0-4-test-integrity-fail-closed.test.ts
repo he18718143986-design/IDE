@@ -2,6 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import { writeRepoTrustRecord } from "../../daemon/worker/threat-guard";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ContractStore } from "../../daemon/pipeline/contract-store";
 import { ContractOrchestrator } from "../../daemon/pipeline/orchestrator";
@@ -20,11 +21,20 @@ import {
 } from "../../src/lib/evidence.schema";
 
 function git(cwd: string, args: string[]): string {
-  return execFileSync("git", args, {
+  const out = execFileSync("git", args, {
     cwd,
     encoding: "utf-8",
     stdio: ["ignore", "pipe", "pipe"],
   });
+  // TASK-P1.31（P-428）：`.git` 不再等同信任；夹具仓库 init 后写显式信任记录
+  if (args[0] === "init") {
+    writeRepoTrustRecord({
+      repoRoot: cwd,
+      confirmedBy: "test-fixture",
+      source: "cli:stagent-trust",
+    });
+  }
+  return out;
 }
 
 function safeRmSync(targetPath: string): void {

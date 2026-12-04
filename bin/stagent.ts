@@ -344,25 +344,23 @@ async function runOpenOrStart(
   // TASK-H.4：无 .git 时友好自动 init（已有仓幂等跳过，绝不破坏历史）
   const gitInfo = inspectGitRepo(options.repo);
   if (!gitInfo.hasGit) {
-    const initResult = ensureGitInit(options.repo, { confirm: true });
+    const initResult = ensureGitInit(options.repo, {
+      confirm: true,
+      trustConfirmedBy: resolveTrustConfirmer(),
+    });
     if (!initResult.ok) {
       console.error(`[stagent] ${initResult.message}`);
       if (initResult.error) console.error(`  详情: ${initResult.error}`);
       process.exit(1);
     }
     console.log(`  Git: ${initResult.message}`);
-    // TASK-P1.31 Q2：Stagent 自身绿场初始化的仓库，创建时自动写显式信任记录
+    // TASK-P1.31 绿场方案一：信任记录由 ensureGitInit 成功新建仓库后写入（与 Daemon 入口同落点）
     if (initResult.initialized) {
-      try {
-        writeRepoTrustRecord({
-          repoRoot: options.repo,
-          confirmedBy: resolveTrustConfirmer(),
-          source: "greenfield-init",
-        });
+      if (initResult.trust_recorded) {
         console.log(`  信任: 新建仓库已自动写入信任记录`);
-      } catch (err) {
+      } else {
         console.error(
-          `[stagent] 新建仓库写入信任记录失败：${(err as Error).message}；可稍后运行 stagent trust 确认`,
+          `[stagent] 新建仓库写入信任记录失败：${initResult.trust_error ?? "未知原因"}；可稍后运行 stagent trust 确认`,
         );
       }
     }

@@ -7,6 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import { writeRepoTrustRecord } from "../worker/threat-guard";
 
 export const E_GIT_INIT_FAILED = "E_GIT_INIT_FAILED" as const;
 export const E_GIT_INIT_UNCONFIRMED = "E_GIT_INIT_UNCONFIRMED" as const;
@@ -51,6 +52,11 @@ export interface EnsureGitInitOptions {
   confirm: boolean;
   /** 测试可注入 runner */
   runGitInit?: (cwd: string) => void;
+  /**
+   * TASK-P1.31 绿场方案一：本次新建仓库后写显式信任记录时的确认者。
+   * 缺省为 `stagent:greenfield-init`（Daemon 入口不传参即走缺省，`server.ts` 零 diff）。
+   */
+  trustConfirmedBy?: string;
 }
 
 export interface EnsureGitInitResult {
@@ -62,6 +68,32 @@ export interface EnsureGitInitResult {
   error?: string;
   code?: typeof E_GIT_INIT_FAILED | typeof E_GIT_INIT_UNCONFIRMED;
   main_created?: boolean;
+  /**
+   * TASK-P1.31 绿场方案一：仅 `initialized=true` 时出现。true=已写显式信任记录；
+   * false=写入失败（仓库保持未信任，执行前仍被拦截，失败关闭），原因见 `trust_error`。
+   */
+  trust_recorded?: boolean;
+  trust_error?: string;
+}
+
+/** 绿场方案一：`ensureGitInit` 成功新建仓库之后写显式信任记录；失败不吞掉，如实回报 */
+function recordGreenfieldTrust(
+  repoRoot: string,
+  confirmedBy: string | undefined,
+): Pick<EnsureGitInitResult, "trust_recorded" | "trust_error"> {
+  try {
+    writeRepoTrustRecord({
+      repoRoot,
+      confirmedBy: confirmedBy?.trim() || "stagent:greenfield-init",
+      source: "greenfield-init",
+    });
+    return { trust_recorded: true };
+  } catch (err) {
+    return {
+      trust_recorded: false,
+      trust_error: err instanceof Error ? err.message : String(err),
+    };
+  }
 }
 /**
  * 确保仓库存在可用的 main ref（供 worktree 基于 main 建立施工分支）。
@@ -199,6 +231,7 @@ export function ensureGitInit(
       };
     }
     const mainCreated = ensureUsableMainRefSync(info.repoRoot);
+    const trust = recordGreenfieldTrust(info.repoRoot, options.trustConfirmedBy);
     return {
       ok: true,
       initialized: true,
@@ -208,6 +241,7 @@ export function ensureGitInit(
         ? "已为空白文件夹初始化 Git，可以继续基线与合同。"
         : "已初始化 Git 仓库，可以继续基线与合同。",
       ...(mainCreated ? { main_created: true } : {}),
+      ...trust,
     };
   } catch (err) {
     return {

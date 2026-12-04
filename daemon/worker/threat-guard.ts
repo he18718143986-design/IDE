@@ -262,7 +262,25 @@ export function writeRepoTrustRecord(params: {
   const tmp = `${marker}.${process.pid}.tmp`;
   fs.writeFileSync(tmp, `${JSON.stringify(record, null, 2)}\n`, { mode: 0o600 });
   fs.renameSync(tmp, marker);
+  ensureTrustRecordExcluded(repoRoot);
   return record;
+}
+
+/**
+ * P131-P1（P-428 修卡）：信任记录写入后把 `.stagent/` 幂等登记进主仓库 `.git/info/exclude`，
+ * 使 `.stagent/trust.json` 不出现在 `git status`、不被 `git add -A` 提交。
+ * 与 `worktree-manager.ts` 的 `ensureStagentExcluded` 同口径（同一判定与同一追加内容），
+ * 不改受跟踪的 `.gitignore`；`.git/info` 不存在时（非标准仓库）静默跳过，不影响信任判定。
+ */
+export function ensureTrustRecordExcluded(repoRoot: string): void {
+  const excludePath = path.join(repoRoot, ".git", "info", "exclude");
+  if (!fs.existsSync(path.dirname(excludePath))) return;
+  const content = fs.existsSync(excludePath)
+    ? fs.readFileSync(excludePath, "utf-8")
+    : "";
+  if (!content.includes(".stagent")) {
+    fs.appendFileSync(excludePath, "\n# Stagent runtime\n.stagent/\n", "utf-8");
+  }
 }
 
 function normalizeExecutable(executable: string): string {
