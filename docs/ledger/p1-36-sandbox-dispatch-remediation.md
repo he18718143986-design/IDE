@@ -37,7 +37,25 @@ Q1～Q4 按卡面默认执行：超时 900_000 ms；镜像钉死改宿主缺省�
 
 ## 4. 全量同机比对
 
-（施工 PR 开出前补齐：施工分支与 main `f275a3d2` 基线同机先后全量运行，比对失败集合，0 新增才开 PR。）
+同一 Linux 沙箱（root 用户，无 Docker）先后运行 `npx vitest run --reporter=json`：先施工分支工作树，再 main `f275a3d26a76b9ef6e00c90867b43312e0904acd` 干净检出（共用同一 `node_modules`）。两轮退出码均为 1（两侧均有既有失败）。
+
+| 运行 | 测试文件 | 用例 | 通过 | 失败 | 跳过 |
+| --- | --- | --- | --- | --- | --- |
+| main `f275a3d2` 基线 | 411 | 3852 | 3809 | 8 | 35 |
+| 施工分支 | 412 | 3860 | 3817 | 8 | 35 |
+
+差值恰为本卡新增专项文件 1 个、用例 8 个（全部通过）。按「文件 + 用例全名」比对失败集合：**新增失败 0**，基线独有失败 0，两侧共同失败 8 条：
+
+1. `tests/daemon/approve-acknowledge-dirty.test.ts` — rejects approve on dirty main without acknowledgeDirty
+2. `tests/daemon/baseline-c14.test.ts` — TASK-C.14c inspectWorkspaceDirty 在脏仓可读
+3. `tests/daemon/baseline-c14d.test.ts` — TASK-C.14d Dirty Check 产出 dirty_exclusions 物理清单
+4. `tests/daemon/deps-reuse.test.ts` — mount host node_modules into worktree via zero-copy symlink in under 500ms
+5. `tests/daemon/write-protection.test.ts` — 探测能证明写保护，且不残留探针目录
+6. `tests/unit/app-preview-runner.test.ts` — 不监听端口时 timeoutMs:3000 失败且含 stderr 尾部
+7. `tests/unit/app-preview-runner.test.ts` — 不监听时外来 HTTP 监听不得判为 ready
+8. `tests/unit/task-h6-dirty-guidance.test.ts` — 确认后脏路径出现在排除/禁写集合
+
+上述 8 条与本卡改动面无交集（均不涉及编排器派工、容器宿主或 OpenHands 适配器），且在 main 基线同样失败。失败原因未逐条诊断；**推断**为本沙箱环境性因素（root 用户使写保护探测失效、计时阈值、脏仓 / 端口探测环境差异），不作为已验证结论。CI 结论以施工 PR 的检查结果为准。
 
 ## 5. P-434 开放项转记
 
