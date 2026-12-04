@@ -305,6 +305,38 @@ export function consoleArchiveCompensationVisible(
 }
 
 /**
+ * TASK-P1.37：任务图页签日常不可达（C.10c / C.18 设计如此），交付说明迁到方案工作台
+ * 中栏。仅在合同已合入、SDK 交付说明非空、且 P1.35 补偿横幅未显示时返回文案（Q3 互斥：
+ * archive_ok === false 由补偿横幅展示同一句交付说明，不重复）。文案原样取 SDK，不改写。
+ */
+export function consoleSchemeDeliveryNote(
+  contract: { lifecycle_state?: string | null | undefined } | null | undefined,
+  archiveOk: boolean | undefined,
+): string | null {
+  if (contract?.lifecycle_state !== "MERGED") return null;
+  if (consoleArchiveCompensationVisible(contract, archiveOk)) return null;
+  return (
+    projectContractState(consoleDeliverySource(contract, archiveOk)).ui_copy
+      .deliveryNote ?? null
+  );
+}
+
+/**
+ * TASK-P1.37：方案工作台顶部的只读交付说明（archive_ok 为 true / 缺失时可见）。
+ */
+export function SchemeDeliveryNoteBanner({ note }: { note: string }) {
+  return (
+    <div
+      data-testid="scheme-delivery-note"
+      role="status"
+      className="border-b border-border bg-muted/40 px-3 py-1 text-xs text-muted-foreground"
+    >
+      <p>{note}</p>
+    </div>
+  );
+}
+
+/**
  * TASK-P1.35：方案工作台顶部的交付说明 + 「重新归档」入口（偏离已批准：任务图页签
  * 日常打不开，入口不放任务图交付说明处）。点击只发起补偿请求，不本地改写交付态；
  * 交付结论等 Daemon 推送的 STATE_CHANGED.archive_ok 收敛。
@@ -4046,6 +4078,15 @@ function Console() {
                   }}
                 />
               ) : null}
+              {(() => {
+                const schemeDeliveryNote = consoleSchemeDeliveryNote(
+                  selected,
+                  resolveConsoleArchiveOk(selectedId, presentationByContract),
+                );
+                return schemeDeliveryNote ? (
+                  <SchemeDeliveryNoteBanner note={schemeDeliveryNote} />
+                ) : null;
+              })()}
               <CompilerStatusBanner
                 text={compilerBannerText}
                 testId="middle-compiler-status-banner"
