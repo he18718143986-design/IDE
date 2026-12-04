@@ -1,3 +1,16 @@
+## P-430 · 2026-12-04 · docs: TASK-P1.31 完工回写（授权来源可信度修证）
+
+- **背景与授权**：依 Tina 本轮指令授权合并 #572 并执行完工回写。操作者由我执行。纯 docs 变更，不改产品代码。施工 PR [#572](https://github.com/he18718143986-design/IDE/pull/572)（head `06788f803279b7b940e354295c7806fc56f15fb3`）squash **`0af7c6b6a76163c80095a8b6d491825f61c15bb7`** 于 2026-12-04 17:05:35（香港时间，UTC+8）合入 main（父提交 `5fcc8a819ecba1f9fb47e76d70a3bc2f84e118b7` / [#571](https://github.com/he18718143986-design/IDE/pull/571) P-429）。现场核对最新流水 P-429、版本头第 413 条（可见编号 `244.`），open PR 中无其他 P 号预占；本条使用预占号 **P-430**（版本头第 414 条，可见编号 `245.`），与实际序号一致；**P-285 未占用、不改号**。
+- **状态变更**：`TASK-P1.31` 由 `[NEW_TASK]` → **`[COMPLETED]`**，卡正文迁入 `development-tasks-completed.md` §3.4dt，active 留迁出注记；`governance.delivered` 锚定 PR 572 / squash SHA；Q1 / Q2 转入 defaults 已决。
+- **合入检查与基线口径**：必需面 12 项全绿（三平台 Lint / Typecheck + Ubuntu / macOS Unit + Detect / Docs / Knowledge / Perf 均 SUCCESS，无 CANCELLED）；Cursor Bugbot neutral 不挡；`mergeable_state=unstable` 仅由非必需 Windows Unit 存量失败导致——26 failed / 3751 passed / 36 skipped，与 main `5fcc8a81` 基线（26 failed / 3741 passed / 36 skipped）按测试名逐条完全一致（26 = 26，0 新增、0 消失），按先例不挡。首轮 CI（head `4d06137acf91a645290a85aeecc83c338c38df80`）Lint×3 因 6 文件 13 处 `prettier/prettier` 格式错误失败，以纯格式提交（去空白逐文件比对内容一致、零语义改动）修正后通过；此前「改动文件 ESLint 无报错」的口头表述不准确，以本条为准。本地同机全量基线：分支 7 例失败与 main `5fcc8a81` 普通 clone 7 例按测试名严格一致（7 = 7）。
+- **施工落点**：26 文件 +1248/−51，与卡面 26 条 writable 逐条一致；8 条 readonly 零 diff；`daemon/server.ts`（strictly_forbidden）与 `daemon/supervisor/journey/draft-contract-id.ts` 零 diff。三级信任（`.git` 不再等于信任、Worktree 解析回主仓库根、信任记录须带一致 `repo_root`、拷入信任文件无效）、`creation_mode` 服务端判定 + 写一次锁、`LEGACY_DIRECT` 降人工批准留痕（Q1）、`stagent trust` + `ensureGitInit` 绿场自动信任（Q2 双轨）、exclude 登记、卡外 10 测试文件夹具修正 + `p0-4` 断言 + h5 / creation-mode 回归。
+- **诚实口径**：三级信任与 `creation_mode` 准入分流已交付；FAST_PATH 落 `LEGACY_DIRECT` 多一次批准点击（源码直读未 UI 实测）如实挂账；夹具标 `SEALED_SPEC` 绕过真实快照路径已标注；五项事实边界保留，P0 风险未宣称解除。
+- **专项报告补记**：报告元信息补交付锚点；§2 补记首轮 CI 13 处 prettier 格式错误与纯格式提交修正，不保留「改动文件 ESLint 无报错」旧口径（报告正文原无该句，该表述出自施工汇报，此处一并更正）。
+- **P-428「。；」排版**：现场直读 main 核对，P-428 卡状态段「。；」已在 P-429 修正；`docs/` 内其余「。；」均为试玩台账逐字记录的界面原文（completed L7882-7887、`playtest-self-check.md` L736-741），按逐字归档原则不改；本条无需额外改动。
+- **同步**：版本头第 414 条（可见编号 `245.`）、§1.1 矩阵标记 COMPLETED、索引更新为 COMPLETED 并指向 completed §3.4dt 与专项报告、active 留迁出注记、ledger 开放项更新（P1.31 核销；FAST_PATH 多一次批准点击另列挂账）、Sprint 主线状态顺延为 P-430、本 changelog P-430。合同 `MERGED`、端到端闭环走通一次口径不变（第六次独立证据）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；SDK 剩余面挂账未动；本线无 active 施工卡。
+
+---
+
 ## P-429 · 2026-12-04 · docs: TASK-P1.31 第二次修卡（Q1 回归量化 + writable 15→26 + 旅程侧推断修正）
 
 - **背景与授权**：依 Tina 本轮指令（拍板方案 1）点名出 TASK-P1.31 修卡 PR（纯 docs）；全绿后报授权，不自行合入。操作者由我执行。纯 docs 卡修订，不改产品代码。
