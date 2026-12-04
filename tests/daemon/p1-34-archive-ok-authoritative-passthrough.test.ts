@@ -102,13 +102,13 @@ describe("TASK-P1.34 archive_ok 权威透传（Daemon）", () => {
       expect(readArchiveSignal(repo, "c-corrupt")).toBeUndefined();
     });
 
-    it("manifest contract_id 不一致 → undefined", () => {
+    it("manifest contract_id 不一致 → false（与 Outbox 防重同口径）", () => {
       writeAuditManifest(repo, { contract_id: "c-other", snapshot: {} });
       const src = auditManifestPath(repo, "c-other");
       const dst = auditManifestPath(repo, "c-mismatch");
       fs.mkdirSync(path.dirname(dst), { recursive: true });
       fs.copyFileSync(src, dst);
-      expect(readArchiveSignal(repo, "c-mismatch")).toBeUndefined();
+      expect(readArchiveSignal(repo, "c-mismatch")).toBe(false);
     });
 
     it("只读：派生前后 records 目录内容不变", () => {

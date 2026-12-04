@@ -298,8 +298,9 @@ export function readLatestEvidenceSignal(
  * 权威依据是 `audit-manifest.json`：它在 records 归档的最后一步写入，
  * 也是 DELIVERED 门禁（assertRecordsReadyForDelivered）与 Outbox 防重的判据。
  * - 文件存在、可解析且 `contract_id` 一致 → `true`；
- * - 文件不存在 → `false`（归档未完成，含历史上未归档的合同）；
- * - 读取 / 解析异常或 `contract_id` 不一致 → `undefined`（无法确认，不猜）。
+ * - 文件不存在，或可解析但 `contract_id` 不一致 → `false`（归档未完成；与 Outbox
+ *   防重「manifest 存在且 contract_id 匹配才算已完成」同口径）；
+ * - 读取 / 解析异常 → `undefined`（无法确认，不猜）。
  * 本函数只读，不写、不补偿、不改归档执行逻辑。
  */
 export function readArchiveSignal(
@@ -321,7 +322,7 @@ export function readArchiveSignal(
     const parsed: unknown = JSON.parse(fs.readFileSync(target, "utf8"));
     if (typeof parsed !== "object" || parsed === null) return undefined;
     const id = (parsed as { contract_id?: unknown }).contract_id;
-    return id === contractId ? true : undefined;
+    return id === contractId;
   } catch {
     return undefined;
   }
