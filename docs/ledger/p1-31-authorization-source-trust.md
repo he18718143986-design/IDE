@@ -3,7 +3,7 @@
 > **报告元信息**
 >
 > - **任务编号**：[`TASK-P1.31`](../specs/development-tasks-active.md#task-p1.31)（估算 M · 优先级 P1 · 施工型 · 立卡 P-422 / 修卡 P-428 / 二次修卡 P-429）
-> - **授权**：Tina 点名开工 TASK-P1.31，并在 P-429 修卡合入后授权按新卡面（26 writable / 8 readonly）继续施工。本报告随施工 PR 落盘；施工时卡面仍为 `NEW_TASK`，完工回写另出 docs PR。
+> - **授权**：Tina 点名开工 TASK-P1.31，并在 P-429 修卡合入后授权按新卡面（26 writable / 8 readonly）继续施工。本报告随施工 PR 落盘；施工时卡面为 `NEW_TASK`。**交付锚点（P-430 完工回写补记）**：施工 PR [#572](https://github.com/he18718143986-design/IDE/pull/572)（head `06788f803279b7b940e354295c7806fc56f15fb3`）squash `0af7c6b6a76163c80095a8b6d491825f61c15bb7` 合入 main，卡状态 `COMPLETED`。
 > - **基线主线**：`5fcc8a819ecba1f9fb47e76d70a3bc2f84e118b7`（P-429 / [#571](https://github.com/he18718143986-design/IDE/pull/571) squash）。施工分支 `feat/p1.31-authorization-source-trust`。
 > - **操作者**：由我执行。
 > - **施工时间**：2026-12-04，时间均标注 Asia/Hong_Kong（UTC+8）。
@@ -44,6 +44,8 @@
 
 - 卡面验证命令：`trust-and-creation-focused`、`scheme-confirm-regression`、`creation-mode-approval-regression`、`typecheck`、`docs-check-tests` 均通过；P-429 扩面 12 个目标文件 74/74 通过。
 - 全量 Vitest（`unit-all`）按测试名逐条与同机 main 基线对齐，见 §3。
+- **CI 格式门禁（P-430 回写如实补记）**：首轮 CI（head `4d06137acf91a645290a85aeecc83c338c38df80`）Lint×3 失败，原因是 6 个文件（`ensure-git-repo.ts`、`contract-store.ts`、`orchestrator.ts`、`threat-guard.ts`、`tests/helpers/git.ts`、`threat-guard-runtime-check.test.ts`）共 13 处 `prettier/prettier` 格式错误；施工时本地未跑全量格式校验，「改动文件 ESLint 无报错」的说法不准确。以纯格式提交修正（去空白逐文件比对内容一致、零语义改动），最终 head `06788f80` Lint×3 通过。
+- **CI 最终结论**：必需面 12 项 SUCCESS，Cursor Bugbot neutral；Windows Unit 26 failed 与 main `5fcc8a81` 基线按测试名完全一致（26 = 26，0 新增），按先例记 UNSTABLE。
 
 ## 3. 全量回归比对（同机实测，不沿用旧数）
 
