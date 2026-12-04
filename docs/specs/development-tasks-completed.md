@@ -21640,7 +21640,6 @@ governance:
 >
 > **审批边界（逐字写入）**：本审批不是代码合并批准，也不是 P0 风险解除声明；立卡 ≠ 开工。施工须另获 Tina 点名授权，施工 PR 全绿后报授权合并，不自行合入。
 
-<a id="task-p1.38"></a>
 
 #### 【Task P1.38】`.git` 文件 vs tmpfs 遮蔽冲突修证 `[COMPLETED]`
 
@@ -21741,7 +21740,7 @@ design:
     - { path: docs/ledger/README.md, change: modify, why: "登记专项报告；L149 不予整行核销；更新本卡开放项", symbols: [] }
   interfaces: []
   test_plan:
-    - { acceptance_id: P138-P1, test_path: docs/ledger/p1-38-git-file-tmpfs-remediation.md, level: docs, case: "专项报告 §1 直读挂载构造链路（生成点 resolveScopedMounts / 消费方 docker-container-host / 判定缺失）" }
+    - { acceptance_id: P138-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "专项报告 §1 直读挂载构造链路属文档交付，已随 #591 交付、完工回写 P-444 同步；门禁为 npm run check:docs，不写成产品行为 it()" }
     - { acceptance_id: P138-P2, test_path: tests/unit/p1-38-git-file-tmpfs.test.ts, level: unit, case: "scoped: .git file → no /work/.git tmpfs; downgrade recorded" }
     - { acceptance_id: P138-P2, test_path: tests/unit/p1-38-git-file-tmpfs.test.ts, level: unit, case: "readonly_enforced: .git file → no /work/.git tmpfs; downgrade recorded" }
     - { acceptance_id: P138-P2, test_path: tests/unit/p1-38-git-file-tmpfs.test.ts, level: unit, case: "injectable hostGitEntryKind=file skips without touching disk .git" }
@@ -21750,15 +21749,15 @@ design:
     - { acceptance_id: P138-P3, test_path: tests/unit/p1-38-git-file-tmpfs.test.ts, level: unit, case: "scoped: .git absent → tmpfs still present (legacy fixture behavior)" }
     - { acceptance_id: P138-P3, test_path: tests/unit/p1-38-git-file-tmpfs.test.ts, level: unit, case: "readonly_enforced: .git directory → tmpfs still present, no :rw binds" }
     - { acceptance_id: P138-P3, test_path: tests/unit/p1-38-git-file-tmpfs.test.ts, level: unit, case: "buildArgs scoped with .git directory still emits --tmpfs (regression)" }
-    - { acceptance_id: P138-P3, test_path: tests/unit/container-mount-scope.test.ts, level: unit, case: "正确生成 scoped 模式挂载规格：根目录 :ro + 授权路径逐项 :rw + .git 遮蔽（断言 gitTmpfsSkippedDueToGitFile === false）" }
-    - { acceptance_id: P138-P3, test_path: tests/unit/docker-container-host-mounts.test.ts, level: unit, case: "P03B2-P1: buildArgs 在 scoped 模式生成根 :ro、.git tmpfs 遮蔽与独立 :rw 挂载（无 .git 文件 → 默认仍遮蔽）" }
-    - { acceptance_id: P138-P4, test_path: docs/ledger/README.md, level: docs, case: "L150 核销本卡；L149 更正描述、不予整行核销；专项报告已登记" }
+    - { acceptance_id: P138-P3, test_path: tests/unit/container-mount-scope.test.ts, level: unit, case: "正确生成 scoped 模式挂载规格：根目录 :ro + 授权路径逐项 :rw + .git 遮蔽" }
+    - { acceptance_id: P138-P3, test_path: tests/unit/docker-container-host-mounts.test.ts, level: unit, case: "P03B2-P1: buildArgs 在 scoped 模式生成根 :ro、.git tmpfs 遮蔽与独立 :rw 挂载" }
+    - { acceptance_id: P138-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "ledger L150 核销与 L149 更正描述、专项报告登记属文档交付，已随 #591 交付、完工回写 P-444 同步；门禁为 npm run check:docs，不写成产品行为 it()" }
   knowledge_delta:
     modules_upsert: []
     decisions_add: []
     overview_changed: false
-  delivered: { pr: 591, commit: 5de29c82ae9a2c491a86ec7fbdb7c1237aebc7f9 }
 governance:
+  delivered: { pr: 591, commit: 5de29c82ae9a2c491a86ec7fbdb7c1237aebc7f9 }
   spec_refs:
     - docs/ledger/p440-sandbox-enforced-openhands-post-p136-eval.md
     - docs/ledger/p1-36-sandbox-dispatch-remediation.md
