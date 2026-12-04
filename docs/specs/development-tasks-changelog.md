@@ -1,3 +1,15 @@
+## P-428 · 2026-12-04 · docs: TASK-P1.31 修卡（量化停工数据 + writable 11→15 + 信任记录 exclude 登记）
+
+- **背景与授权**：依 Tina 本轮指令点名出 TASK-P1.31 修卡 PR（纯 docs）；全绿后报授权，不自行合入。操作者由我执行。纯 docs 卡修订，不改产品代码。
+- **基线与流水**：official main `5eb80a111d41a7953eb2348dbffa04bd669aa860`（P-427 补记 / [#569](https://github.com/he18718143986-design/IDE/pull/569) squash）。现场核对最新流水 P-427、版本头第 411 条（可见编号 `242.`）仍为最新；第 412 条 / 可见 `243.` 空闲，预占号 **P-428** 沿用；**P-285 未占用、不改号**。
+- **停工量化（双数并记）**：WIP `4525cf6`（P131-P1 三级信任）取消「`.git` 即信任」后净新增失败——本地现场数据 30 文件 / 101 例 / 卡外 29 文件；沙箱复核数 29 文件 / 99 例 / 卡外 28 文件（全量 3803 例，基线 `c45abab8` 确定性存量 11 例 / 8 文件先行扣除，两轮独立复核一致）。差异原因不下结论。
+- **共享夹具实测**：`tests/helpers/git.ts` 在 `git init` 后写信任记录 + exclude 登记，全量失败 18 例 / 11 文件 = 基线存量 11 例（无一转绿）+ 净新增 7 例（卡内 `threat-guard-runtime-check` 1、`p0-3a` 3、`p0-4` 3）；readonly `golden-slice.test.ts` 零 diff 转绿；两个性能门禁超阈值判为负载计时抖动（后续全量通过、单独重跑 7/7）。
+- **副作用与处置**：信任记录 `.stagent/trust.json` 未登记 exclude 时以未跟踪文件出现在 `git status`，并可被 `git add -A` 提交（73 个测试文件使用；源码推断，无用例因此失败）；脏树判断不受影响（`dirty-check.ts:25`）。Tina 拍板：`writeRepoTrustRecord` 写完后幂等登记 `.git/info/exclude`（同 `ensureStagentExcluded` 口径，不改 `.gitignore`），写入 P131-P1。
+- **卡面修订**：writable 11 → 15（`tests/helpers/git.ts` 共享夹具；`daemon/git/ensure-git-repo.ts` 绿场方案一，`ensureGitInit` 成功后写信任、`server.ts` 零 diff；`tests/daemon/p0-3a-container-wiring-and-witness.test.ts`、`tests/daemon/p0-4-test-integrity-fail-closed.test.ts` 各自本地 `execFileSync("git")` 不经共享夹具）；readonly 8 条不变；`server.ts` 维持 strictly_forbidden。卡状态仍为 `NEW_TASK`。
+- **同步**：版本头第 412 条（可见编号 `243.`）、active §3.4dt 修卡说明与 yaml（writable / touches / P131-P1 / design / code_facts / Q2）、索引、§1.1 矩阵、Sprint 主线状态顺延为 P-428、ledger README、本 changelog P-428。第 411 条 / P-427 及更早条目原文逐字未改。合同 `MERGED`、端到端闭环走通一次口径不变（第六次独立证据）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；SDK 剩余面挂账未动；本线 active 施工卡仅 TASK-P1.31（修卡中）。本修卡不是代码合并批准，不是 P0 风险解除声明。
+
+---
+
 ## P-427 · 2026-12-03 · docs: 2026-12-03 官方真实试玩台账（P1.33 超时重试通道与旅程协同验证）
 
 - **背景与授权**：依 Tina 本轮指令点名新一轮官方真实试玩，验证 P1.33 超时重试通道与旅程协同（P-419 缺口场景直接复测），并写台账 docs PR；报告后待授权再合入，不自行合入。操作者由我执行。纯 docs 变更，不改产品代码。
