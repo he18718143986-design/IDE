@@ -1,3 +1,24 @@
+## P-434 — SANDBOX_ENFORCED + OpenHands 官方派工评估（代码直读 + 一次最小实测，0 次模型调用）
+
+- **时间**：2026-12-04（Asia/Hong_Kong）
+- **操作者**：由我执行
+- **性质**：纯 docs 评估落盘。不改产品代码；不为修证建议立施工卡；不开工 TASK-P1.35（保持 `NEW_TASK`）。
+- **基线**：official main `181579b732019257e817cce948a0ed73530c4cc2`（P-431 / [#578](https://github.com/he18718143986-design/IDE/pull/578)，2026-12-04 19:29:06 Asia/Hong_Kong squash）；父提交 `b8f734a732721457e68b094876bed1aabfa2f821`（P-435 / [#577](https://github.com/he18718143986-design/IDE/pull/577)）。实测与代码直读发生在 P-431 合入前，产品代码与该 tip 相同。预占号 **P-434 不回写**。P-435 已占用第 418 条 / 可见 `249.`，本条为版本头第 **419** 条 / 可见 **`250.`**。**P-285 未占用、不改号**。
+- **审查原文**：2026-12-03 外部工程架构审查报告原文未入库（ledger 仍为待提供原文）。本报告标注「审查原文未提供、按代码现状评估」。
+- **代码直读结论**（产品路径此前从未在真实 Daemon 合同上把 OpenHands 沙箱派工跑进容器，「声明了隔离边界但未验证」定性成立）：注册表把 `stagent.openhands.sandbox.v0` 标为 `SANDBOX_ENFORCED`；缺容器宿主报 `E_ADAPTER_SANDBOX_LOCKED`、不降级本地执行；Nonce 仅合同 `control_mode=SANDBOX_ENFORCED` 才签发；官方施工派工入口是 `POST /api/contracts/:id/run-worker`（`/execute` 只做验证与证据）。
+- **实测记录**（Tina 本机 `3188b222-8519-4d8d-bf85-1f8c0c6e9054`，Darwin arm64，Docker Desktop 29.6.1；临时目录 `/tmp/stagent-p434-sandbox-eval-20261204`；临时 Daemon 端口 **3020** / pid **11927**；试玩 3002/3003/3005–3012 未动；未拉取或重置 `/Users/tina/IDE`；未注入模型 Key）：
+  - 官方派工次数（到达 `POST /run-worker` 的尝试）：**1**（外加一次同入口诊断复读）。响应 **400**（2026-12-04 19:25:16–19:25:18 Asia/Hong_Kong，服务端 3 ms）：`OPENAI_API_KEY is not configured; set it via the console settings or the Daemon environment.`（`openai-client.ts` L88-93；`orchestrator.ts` L1868-1870 在派工前无条件构造 `OpenAiWorkerClient`）。
+  - 容器启动次数：**0**。未能在容器内实测宿主路径不可达、`CapEff`、出站 `BLOCKED`、Nonce 签发、沙箱见证。这些项标为未练到。
+  - 镜像拉取：已拉取 `ghcr.io/all-hands-ai/openhands:latest`；当场 `RepoDigest` **`sha256:00968de77a7b36546413e1f3b5c6b4e2c387d19ade54de7926e10f5b3d265fa6`**，与代码钉死摘要及 2026-11-02 实测一致。本轮 `:latest` 未漂移，不构成长期保证。
+  - 合同 `contract_1796383386188_f9hz1`：请求体同时写 `adapter_id=stagent.openhands.sandbox.v0`、`control_mode=SANDBOX_ENFORCED`、`runtime_kind=EXTERNAL_CLI`、字面可写路径 `src`、`network_policy=DENY`；服务端保存一致。`creation_mode=LEGACY_DIRECT`。首次批准因 Daemon 探测文件走 `E_WORKTREE_DIRTY`，按提示 `acknowledge_dirty=true` 后进入 `EXECUTING`。
+  - 误走 `POST /execute`（验证路径，不是派工）：200 / 247 ms，证据 `evi_1796383421042_73rd0` 记 `worker_control_mode=UNCONTROLLED_EXTERNAL`，`npm test` 退出 254（无 package.json），无容器。
+  - 额度消耗：**0** 次模型调用。临时 Daemon 与监视进程已停，无残留测试容器。未跑可选隔离 e2e（不能单独关闭「官方派工未做」缺口）。
+- **本轮已确认的高优先级缺口**：`runWorker` 在进入 OpenHands 容器之前强制要求 `OPENAI_API_KEY`，使 0 次模型调用约束下无法进入围栏。控制台同步 `control_mode`、glob 字面量、`:latest` 漂移、工厂超时/`-i`/`-b`、`EXPLICIT_TARGETS` 无法兑现等仍为代码直读或未练到项，见专项报告。
+- **修证建议**：只挂建议、不立卡。优先考虑沙箱路径不要因缺失托管 AI 密钥而阻断进入围栏；其余见 [`docs/ledger/p434-sandbox-enforced-openhands-dispatch-eval.md`](../ledger/p434-sandbox-enforced-openhands-dispatch-eval.md) §5。未授权前不得为「打通派工」注入密钥或打开出站。
+- **同步**：版本头第 419 条（可见编号 `250.`）、ledger 文件清单与开放项新增/更新、Sprint 主线状态顺延为 P-434、本 changelog P-434。第 418 条及更早条目原文逐字未改。合同 `MERGED`、端到端闭环走通一次口径为**第七次独立证据**（试玩合同 `contract_1796382160293_2ujcu`、项目 main `f82781c47c6b78ee171b1db70f9ff6f7c806f04a`、试玩 tip `94882522aad9549af5d120c1767000c056e13230`；已随 P-431 / #578 落入 official main）。不推翻 P-392，不宣称产品验收或端到端闭环已稳定。第六次仍是 P-427 `contract_1796312298346_4qock`。P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）。CI.2 继续 Hold（P-245）。活发送、§3.3、D.1e、S.3 维持 Hold / DEFERRED。R23 暂缓。Console 拆分与第二批未立卡。J.53–J.62 保持关闭。J.16 已 COMPLETED。J.22 无可开工对象。#344 遗留分支不动。SDK 剩余面挂账未动。TASK-P1.35 保持 `NEW_TASK` 待点名。本条仅 docs 落盘，零产品代码改动。
+
+---
+
 ## P-435 · 2026-12-04 · docs: 立卡 TASK-P1.35（archive_ok 未覆盖面修证）
 
 - **背景与授权**：依 Tina 本轮指令点名立卡 TASK-P1.35。操作者由我执行。纯 docs 变更，不改产品代码，**施工型卡，立卡 ≠ 开工**。基线 official main `1a46f25e6c85996f8053ce6b9dfa6c7ba4be01b7`（P-433 / [#576](https://github.com/he18718143986-design/IDE/pull/576) squash）。现场核对最新流水 P-433（第 417 条 / 可见编号 `248.`）；试玩台账（预占 P-431）与派工评估（预占 P-434）在另一会话并行、均未落地 main；本卡使用预占号 **P-435**（版本头第 **418** 条，可见编号 **`249.`**），撞号按预占结算、后合入者 rebase 一次，预占号不回写；**P-285 未占用、不改号**。
