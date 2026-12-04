@@ -52,6 +52,17 @@
 
 ---
 
+## P-431 · 2026-12-04 · docs: 2026-12-04 官方真实试玩台账（P1.31 信任分级与 creation_mode 准入分流验证）
+
+- **背景与授权**：依 Tina 本轮指令（t1568u）锁定第七次独立证据并授权开纯 docs 试玩台账 PR；全绿且 CLEAN 后报授权普通 squash，不自行合入、不用 `--admin`。操作者由我执行。纯 docs 变更，不改产品代码。截图不进本 PR。
+- **基线**：试玩源码按 Tina 点名 tip 前缀 `94882522` 检出完整 SHA `94882522aad9549af5d120c1767000c056e13230`（P-430 / [#573](https://github.com/he18718143986-design/IDE/pull/573) squash；含 P1.31 施工 `0af7c6b6a76163c80095a8b6d491825f61c15bb7`）。开 PR 前 official main 为 `b8f734a732721457e68b094876bed1aabfa2f821`（P-435 / [#577](https://github.com/he18718143986-design/IDE/pull/577) squash，2026-12-04 19:12:28 Asia/Hong_Kong；父提交 `1a46f25e6c85996f8053ce6b9dfa6c7ba4be01b7` / P-433 / [#576](https://github.com/he18718143986-design/IDE/pull/576)）。Tina 原点名基线前缀 `1a46f25e`，并已告知 #577 / P-435 落地；本 PR 以当时实际 official main `b8f734a7…` 为基线。现场核对最新流水 P-435（版本头第 418 条 / 可见编号 `249.`）与 P-433（第 417 条 / `248.`）原文不改；第 415 条 / 可见 `246.` 空闲，预占号 **P-431** 沿用；**P-285 未占用、不改号**。派工评估预占 P-434 在另一会话并行、尚未落地 main。
+- **试玩事实**：新绿场 `/Users/tina/Downloads/stagent-p131-playtest-20261204`，官方 Daemon 3012（launcher pid 9230 / tsx 9245 / daemon 9246）。T1 意图「出门前口袋检查清单」，`turn_text_sha256=03a6c79492150141da97502d9b93e00bec85163dad12df6e18ba2c72831920fe`。首次编译是 schema 失败（`elapsed_ms=15544`，不是 30s 模型超时）；同 T1 `POST /api/supervisor/intent/retry` accepted，随后 `compiler_applied`，中栏可用。未发 journey。官方路径走到冻结、确认开工（`acknowledgeDirty=true`）、执行、`REPLAY_ON_CURRENT_BASELINE` 后合入 **`MERGED`**。开工合同 `contract_1796382160293_2ujcu`，`creation_mode=SEALED_SPEC` 保持到合入，项目 main `f82781c47c6b78ee171b1db70f9ff6f7c806f04a`。记为第七次独立证据；第六次仍是 P-427 `contract_1796312298346_4qock`。不推翻 P-392，不宣称产品验收或端到端闭环已稳定。
+- **三项观察**：(a) 信任分级通过（UNKNOWN→REVIEW_REQUIRED→TRUSTED 三级实测；`UNTRUSTED_REPO` 拒绝验证命令；绿场自动信任仅在旁路目录观察到，本目录因先手工 `git init` 未触发）；(b) `creation_mode` 部分通过（`SEALED_SPEC` 保持到 MERGED；`LEGACY_DIRECT` 未练到；脏树 `AUTO_APPROVAL_FAILED` 不是 `LEGACY_DIRECT` 降级）；(c) FAST_PATH 未练到（`acknowledgeDirty` 不算核销）。P1.33 显式重试走通，30s 超时场景未练到。P1.23 微重试未自愈。P-406：项 2、3 复现；项 4 走到 covered=6 / uncovered=1；项 5 未复现（摘要非空）；项 1 为一次 schema 失败后被显式重试打通；项 6 观察不完整；项 7 Worker 未写 tsconfig/vitest 与 `tests/**`，9 条验证仍 PASSED，不宣称 P1.20 豁免路径已验证。
+- **新缺口只记录、不立卡**：无钥匙打开 3012 时底栏显示 `http://127.0.0.1:3001`（P-427 缺口复现）；任务图有「落实：tests/**」节点，实际未写测试文件。不正式关闭 P-419 / P-416 / TASK-P1.28 / P-406 / P-427；TASK-P1.35 保持 `NEW_TASK`。
+- **同步**：版本头第 415 条（可见编号 `246.`）、ledger README 登记、Sprint 主线状态顺延为 P-431、本 changelog P-431、台账 [`p431-official-playtest-20261204.md`](../ledger/p431-official-playtest-20261204.md)。第 418 条（P-435 / `249.`）、第 417 条（P-433 / `248.`）、第 416 条（P-432 / `247.`）及更早条目原文逐字未改。合同 `MERGED`、端到端闭环走通一次口径更新为第七次独立证据。P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；SDK 剩余面挂账未动；TASK-P1.35 保持 `NEW_TASK` 待点名；派工评估预占 P-434 在另一会话；本线无其他 active 施工卡。纯 docs 台账，零产品代码改动。
+
+---
+
 ## P-430 · 2026-12-04 · docs: TASK-P1.31 完工回写（授权来源可信度修证）
 
 - **背景与授权**：依 Tina 本轮指令授权合并 #572 并执行完工回写。操作者由我执行。纯 docs 变更，不改产品代码。施工 PR [#572](https://github.com/he18718143986-design/IDE/pull/572)（head `06788f803279b7b940e354295c7806fc56f15fb3`）squash **`0af7c6b6a76163c80095a8b6d491825f61c15bb7`** 于 2026-12-04 17:05:35（香港时间，UTC+8）合入 main（父提交 `5fcc8a819ecba1f9fb47e76d70a3bc2f84e118b7` / [#571](https://github.com/he18718143986-design/IDE/pull/571) P-429）。现场核对最新流水 P-429、版本头第 413 条（可见编号 `244.`），open PR 中无其他 P 号预占；本条使用预占号 **P-430**（版本头第 414 条，可见编号 `245.`），与实际序号一致；**P-285 未占用、不改号**。
