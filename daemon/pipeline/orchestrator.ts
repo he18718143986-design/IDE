@@ -1865,15 +1865,21 @@ export class ContractOrchestrator {
         };
       }
 
-      const modelClient =
-        options.modelClient ??
-        new OpenAiWorkerClient({ repoRoot: this.repoRoot });
-      const userHooks = options.twoPhase ?? {};
-
       // TASK-W.6：派工门禁——按合同 worker_spec.adapter_id 经 Registry 解析受控派工工厂。
       // 缺注册 / UNCONTROLLED_EXTERNAL / 未挂工厂均抛带 code 的 WorkerDispatchError，
       // 绝不静默降级到「无网关执行」或写死 AiWorker。
       const registry = options.registry ?? this.workerRegistry;
+      // TASK-P1.36（P136-P1）：适配器登记为 SANDBOX_ENFORCED 时模型调用发生在容器内，
+      // 托管模型客户端不会被沙箱工厂消费；此处不再为装配上下文而构造需 OPENAI_API_KEY
+      // 的 OpenAiWorkerClient，改用调用即抛错的失败关闭占位客户端。其余档位（含未登记）
+      // 原样构造，缺钥报错文本与先后顺序不变；派工门禁位置与参数不变。
+      const modelClient =
+        options.modelClient ??
+        (registry.get(current.worker_spec.adapter_id)?.control_mode ===
+        "SANDBOX_ENFORCED"
+          ? createSandboxModelClientPlaceholder(current.worker_spec.adapter_id)
+          : new OpenAiWorkerClient({ repoRoot: this.repoRoot }));
+      const userHooks = options.twoPhase ?? {};
       // TASK-W.5c-ii：容器宿主经编排器注入（`SANDBOX_ENFORCED` 门禁按宿主可用性
       // 判定放行；未注入即拒绝，不静默降级）。真实宿主绑定归 W.5c-iii。
       const containerHost = options.containerHost ?? this.containerHost;
@@ -3145,4 +3151,28 @@ function filesChangedFromRangeFacts(facts: {
   leftover.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
   rows.push(...leftover);
   return rows;
+}
+
+/** TASK-P1.36：沙箱档占位模型客户端的报错码（调用即抛，绝不发出任何请求）。 */
+export const E_SANDBOX_MODEL_CLIENT_PLACEHOLDER =
+  "E_SANDBOX_MODEL_CLIENT_PLACEHOLDER" as const;
+
+/**
+ * TASK-P1.36（P136-P1）：`SANDBOX_ENFORCED` 派工的失败关闭占位模型客户端。
+ *
+ * 沙箱档的模型调用发生在容器内，宿主侧托管客户端不应被消费；万一被调用，
+ * 立即抛错（失败关闭），不做任何网络请求，也不降级到托管模型执行。
+ */
+export function createSandboxModelClientPlaceholder(
+  adapterId: string,
+): WorkerModelClient {
+  return {
+    generateChanges: async () => {
+      const error = new Error(
+        `适配器 ${adapterId} 登记为 SANDBOX_ENFORCED，模型调用只在容器内发生；宿主侧托管模型客户端是失败关闭占位，拒绝调用（不降级为托管模型执行）`,
+      ) as Error & { code: string };
+      error.code = E_SANDBOX_MODEL_CLIENT_PLACEHOLDER;
+      throw error;
+    },
+  };
 }

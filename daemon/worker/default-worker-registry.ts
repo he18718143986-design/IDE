@@ -14,6 +14,7 @@ import {
 import {
   OPENHANDS_ADAPTER_ID,
   OPENHANDS_CAPABILITY,
+  OPENHANDS_DEFAULT_TIMEOUT_MS,
   OPENHANDS_VERIFIED_ON,
   OpenHandsSandboxAdapter,
 } from "./cli-host/openhands-adapter";
@@ -195,6 +196,8 @@ export const openhandsSandboxDispatchFactory: WorkerDispatchFactory = (
     const adapter = new OpenHandsSandboxAdapter({
       host,
       verifiedOn: OPENHANDS_VERIFIED_ON,
+      // TASK-P1.36（P136-P3）：显式传入超时，注释与实现一致（不再落到宿主 60 秒缺省）
+      timeoutMs: OPENHANDS_DEFAULT_TIMEOUT_MS,
       apiKey: () => process.env["LLM_API_KEY"],
     });
     const instruction = buildWorkerTaskInstruction({

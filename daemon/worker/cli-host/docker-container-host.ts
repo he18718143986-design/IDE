@@ -18,6 +18,7 @@ import {
   type ScopedMountSpec,
 } from "../sandbox/container-host";
 import { spawnManaged, type ManagedProcess } from "./process-host";
+import { OPENHANDS_IMAGE } from "./openhands-adapter";
 
 /**
  * TASK-W.5c-iii：`ContainerHostPort` 的真实实现——Docker 容器宿主。
@@ -190,7 +191,8 @@ export class DockerContainerHost implements ContainerHostPort {
   private readonly containerWorkRoot: string;
 
   constructor(private readonly opts: DockerContainerHostOptions = {}) {
-    this.image = opts.image ?? "ghcr.io/all-hands-ai/openhands:latest";
+    // TASK-P1.36（P136-P2）：缺省镜像钉死为实测摘要引用，避免 `:latest` 漂移
+    this.image = opts.image ?? OPENHANDS_IMAGE;
     this.containerWorkRoot = path.posix.normalize(
       opts.containerWorkRoot ?? "/work",
     );
