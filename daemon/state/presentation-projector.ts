@@ -19,6 +19,8 @@ import {
   type JourneyStageInput,
   type JourneyWarning,
 } from "../../src/lib/state/journey-stage";
+import { publicDeliveryCopy } from "../../src/lib/state/terminal-delivery-closure";
+import { auditManifestPath } from "../guard/audit-manifest";
 
 /**
  * TASK-D.3（续）：把合同 + 运行时判据投影成可持久化/可广播的记录。
@@ -51,6 +53,11 @@ export interface DaemonRuntimeSignals {
   readonly real_preview_running?: boolean | undefined;
   /** supervisor §16.2：规划密封后整理项目地图（PREPARING → PROJECT_MAPPING） */
   readonly project_mapping?: boolean | undefined;
+  /**
+   * TASK-P1.34：MERGED 合同的权威归档结论（只读派生自 audit-manifest，见 readArchiveSignal）。
+   * true 已归档 / false 归档未完成 / 缺省 无法确认；只影响 MERGED 文案与载荷，不参与展示态映射。
+   */
+  readonly archive_ok?: boolean | undefined;
 }
 
 /** §6.3.1 的白话文案：前端不做任何状态到文案的映射 */
@@ -142,14 +149,37 @@ export function projectContract(
 
   if (!result.ok) return null;
 
+  // TASK-P1.34：MERGED 文案不再无条件「已交付归档」，按权威归档信号经 SDK 取；
+  // PRESENTATION_MESSAGES 表本身不改（humanMessageFor 既有语义保留）。
+  const isMerged = contract.lifecycle_state === "MERGED";
+  const archiveOk = isMerged ? signals.archive_ok : undefined;
+  const message = isMerged
+    ? withTitle(
+        publicDeliveryCopy({
+          lifecycle_state: "MERGED",
+          ...(archiveOk !== undefined ? { archive_ok: archiveOk } : {}),
+        }).label,
+        contract,
+      )
+    : humanMessageFor(result.presentation_state, contract);
+
   return {
     contract_id: contract.contract_id,
     presentation_state: result.presentation_state,
     lifecycle_state: contract.lifecycle_state,
     approval_status: contract.approval.status,
-    message: humanMessageFor(result.presentation_state, contract),
+    message,
     updated_at: now().toISOString(),
+    ...(archiveOk !== undefined ? { archive_ok: archiveOk } : {}),
   };
+}
+
+function withTitle(
+  base: string,
+  contract?: { intent?: { title?: string } },
+): string {
+  const title = contract?.intent?.title?.trim();
+  return title ? `${title}：${base}` : base;
 }
 
 /** 把持久化记录转成 `STATE_CHANGED` 载荷（字段一一对应，避免两处漂移） */
@@ -212,6 +242,10 @@ export function toStateChangedPayload(
     journey_stage: journey.stage,
     journey_substate: journey.substate,
     journey_archived: journey.archived,
+    // TASK-P1.34：仅在有权威值时下发；缺省即「无法确认」，前端走 SDK 保守分支
+    ...(record.archive_ok !== undefined
+      ? { archive_ok: record.archive_ok }
+      : {}),
   };
 }
 
@@ -256,4 +290,40 @@ export function readLatestEvidenceSignal(
     }
   }
   return undefined;
+}
+
+/**
+ * TASK-P1.34：只读派生 MERGED 合同的权威归档结论。
+ *
+ * 权威依据是 `audit-manifest.json`：它在 records 归档的最后一步写入，
+ * 也是 DELIVERED 门禁（assertRecordsReadyForDelivered）与 Outbox 防重的判据。
+ * - 文件存在、可解析且 `contract_id` 一致 → `true`；
+ * - 文件不存在，或可解析但 `contract_id` 不一致 → `false`（归档未完成；与 Outbox
+ *   防重「manifest 存在且 contract_id 匹配才算已完成」同口径）；
+ * - 读取 / 解析异常 → `undefined`（无法确认，不猜）。
+ * 本函数只读，不写、不补偿、不改归档执行逻辑。
+ */
+export function readArchiveSignal(
+  repoRoot: string,
+  contractId: string,
+): boolean | undefined {
+  let target: string;
+  try {
+    target = auditManifestPath(repoRoot, contractId);
+  } catch {
+    return undefined;
+  }
+  try {
+    if (!fs.existsSync(target)) return false;
+  } catch {
+    return undefined;
+  }
+  try {
+    const parsed: unknown = JSON.parse(fs.readFileSync(target, "utf8"));
+    if (typeof parsed !== "object" || parsed === null) return undefined;
+    const id = (parsed as { contract_id?: unknown }).contract_id;
+    return id === contractId;
+  } catch {
+    return undefined;
+  }
 }

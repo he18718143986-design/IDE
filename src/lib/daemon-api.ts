@@ -1668,6 +1668,8 @@ export interface PresentationStateRecordView {
   approval_status: string;
   message: string;
   updated_at: string;
+  /** TASK-P1.34：MERGED 的权威归档结论；缺省即无法确认 */
+  archive_ok?: boolean;
 }
 
 export interface PresentationStateSnapshotView {

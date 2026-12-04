@@ -267,6 +267,7 @@ import {
 import {
   projectContract,
   readLatestEvidenceSignal,
+  readArchiveSignal,
   toStateChangedPayload,
   type DaemonRuntimeSignals,
 } from "./state/presentation-projector";
@@ -858,6 +859,17 @@ export class StagentDaemon {
       } catch (err) {
         fail("archive_self_healing", err);
       }
+      // TASK-P1.34：自愈后重投影 MERGED 合同并落盘 / 广播，使补偿成功收敛到「已交付归档」，
+      // 并把旧快照里无条件的「已交付归档」按权威归档信号更正；重连回放读到的是同一份事实。
+      try {
+        for (const contract of this.orchestrator.getStore().list()) {
+          if (contract.lifecycle_state === "MERGED") {
+            this.publishPresentationState(contract);
+          }
+        }
+      } catch (err) {
+        fail("archive_presentation_refresh", err);
+      }
     }
     try {
       report.archiveRetryGc = pruneArchiveRetryQueue(this.repoRoot);
@@ -1396,14 +1408,23 @@ export class StagentDaemon {
       this.deadlock.unwatchResume(contractId);
     }
 
+    const baseSignals: DaemonRuntimeSignals = signals ?? {
+      stopping_requested: this.stoppingContracts.has(contractId),
+      evidence: readLatestEvidenceSignal(this.repoRoot, contractId),
+      target_branch_ahead: this.targetAdvancedContracts.has(contractId),
+      real_preview_running: this.isRealPreviewRunning(contractId),
+    };
+    // TASK-P1.34：MERGED 一律在此统一注入权威归档信号（只读 audit-manifest），
+    // 覆盖默认组装与真机试玩启停两处显式组装；调用方显式给出时以调用方为准。
     const record = projectContract(
       contract,
-      signals ?? {
-        stopping_requested: this.stoppingContracts.has(contractId),
-        evidence: readLatestEvidenceSignal(this.repoRoot, contractId),
-        target_branch_ahead: this.targetAdvancedContracts.has(contractId),
-        real_preview_running: this.isRealPreviewRunning(contractId),
-      },
+      contract.lifecycle_state === "MERGED" &&
+        baseSignals.archive_ok === undefined
+        ? {
+            ...baseSignals,
+            archive_ok: readArchiveSignal(this.repoRoot, contractId),
+          }
+        : baseSignals,
     );
     if (!record) return 0;
 

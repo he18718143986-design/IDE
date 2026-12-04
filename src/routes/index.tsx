@@ -248,22 +248,48 @@ import type {
 import type { PresentationState } from "@/lib/state/presentation-state";
 import { PRESENTATION_STATES } from "@/lib/state/presentation-state";
 
-/** 控制台现网启发式：Daemon 尚未普遍透传 archive_ok 时，MERGED 缺省按已归档处理。不是权威字段。 */
-function consoleDeliverySource(
+/**
+ * TASK-P1.34：控制台交付判据只取 Daemon 权威归档值（STATE_CHANGED / 展示快照），
+ * 不再「MERGED 缺省按已归档」。缺省即无法确认：
+ * 经 SDK 走保守分支（「已合入项目」，delivery_complete=false），不误报已交付。
+ */
+export function consoleDeliverySource(
   contract:
     | {
         lifecycle_state?: string | null | undefined;
-        archive_ok?: boolean | null | undefined;
       }
     | null
     | undefined,
+  archiveOk?: boolean | null | undefined,
 ) {
   return {
     lifecycle_state: contract?.lifecycle_state,
-    archive_ok:
-      contract?.archive_ok ??
-      (contract?.lifecycle_state === "MERGED" ? true : undefined),
+    archive_ok: typeof archiveOk === "boolean" ? archiveOk : undefined,
   };
+}
+
+/**
+ * TASK-P1.34 Q2 默认：真机试玩是否挂合入成品预览仍按 lifecycle MERGED 判定，
+ * 保持现网挂载行为；与交付文案（archive_ok）解耦，本卡不收紧挂载判据。
+ */
+export function consoleMergedPreviewMount(
+  contract: { lifecycle_state?: string | null | undefined } | null | undefined,
+): boolean {
+  return contract?.lifecycle_state === "MERGED";
+}
+
+/**
+ * TASK-P1.34：权威归档值只取 Daemon 推送 / 展示快照（启动时 Daemon 已重投影全部
+ * MERGED，重连回放自带信号）。GET /api/contracts 的旁路映射由 Daemon 提供，控制台
+ * 暂不消费；缺省即无法确认。
+ */
+export function resolveConsoleArchiveOk(
+  contractId: string | null | undefined,
+  presentation: Record<string, { archive_ok?: boolean }>,
+): boolean | undefined {
+  if (!contractId) return undefined;
+  const pushed = presentation[contractId]?.archive_ok;
+  return typeof pushed === "boolean" ? pushed : undefined;
 }
 
 /** TASK-P1.33：登记后首次读取编译状态的延迟（防抖 1.2s 之后）。 */
@@ -409,6 +435,8 @@ function Console() {
         journey_stage?: string;
         journey_substate?: string;
         journey_archived?: boolean;
+        /** TASK-P1.34：Daemon 权威归档结论（仅 MERGED 且可确认时存在） */
+        archive_ok?: boolean;
       }
     >
   >({});
@@ -1057,7 +1085,7 @@ function Console() {
         .then((snap) => {
           const next: Record<
             string,
-            { state: PresentationState; message: string }
+            { state: PresentationState; message: string; archive_ok?: boolean }
           > = {};
           for (const [id, rec] of Object.entries(snap.contracts)) {
             if (
@@ -1068,6 +1096,10 @@ function Console() {
               next[id] = {
                 state: rec.presentation_state as PresentationState,
                 message: rec.message?.trim() || "",
+                // TASK-P1.34：快照带权威归档结论时一并保留
+                ...(typeof rec.archive_ok === "boolean"
+                  ? { archive_ok: rec.archive_ok }
+                  : {}),
               };
             }
           }
@@ -2130,12 +2162,8 @@ function Console() {
     setRealPlaytestBusy(true);
     setRealPlaytestError(null);
     try {
-      const delivery = projectContractState(
-        consoleDeliverySource(
-          selected as { lifecycle_state?: string; archive_ok?: boolean } | null,
-        ),
-      ).delivery;
-      const delivered = delivery.delivery_complete;
+      // TASK-P1.34 Q2 默认：挂载判据按 lifecycle MERGED，保持现网行为
+      const delivered = consoleMergedPreviewMount(selected);
       const preview = await startRealPlaytest(conn, {
         contract_id: playtestContractId,
         title: selected?.intent.title ?? "真机试玩",
@@ -2533,6 +2561,10 @@ function Console() {
           ...(p.journey_archived !== undefined
             ? { journey_archived: p.journey_archived }
             : {}),
+          // TASK-P1.34：Daemon 权威归档结论（缺省不写，不当作已归档）
+          ...(typeof p.archive_ok === "boolean"
+            ? { archive_ok: p.archive_ok }
+            : {}),
         },
       }));
     },
@@ -2694,14 +2726,10 @@ function Console() {
     if (!connected || !conn || !selectedId || !selectedLifecycle) return;
     let cancelled = false;
     void (async () => {
-      const delivery = projectContractState(
-        consoleDeliverySource({
-          lifecycle_state: selectedLifecycle,
-          archive_ok: (selected as { archive_ok?: boolean } | undefined)
-            ?.archive_ok,
-        }),
-      ).delivery;
-      const delivered = delivery.delivery_complete;
+      // TASK-P1.34 Q2 默认：挂载判据按 lifecycle MERGED，保持现网行为
+      const delivered = consoleMergedPreviewMount({
+        lifecycle_state: selectedLifecycle,
+      });
       if (delivered) {
         try {
           const preview = await startRealPlaytest(conn, {
@@ -3822,10 +3850,8 @@ function Console() {
               deliveryNote={
                 projectContractState(
                   consoleDeliverySource(
-                    selected as {
-                      lifecycle_state?: string;
-                      archive_ok?: boolean;
-                    } | null,
+                    selected,
+                    resolveConsoleArchiveOk(selectedId, presentationByContract),
                   ),
                 ).ui_copy.deliveryNote
               }

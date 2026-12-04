@@ -34,6 +34,7 @@ import {
 } from "../guard/gateway-violation-store";
 import { projectDeliveryState } from "../../src/lib/state/delivery-state";
 import { IllegalContractTransitionError } from "../pipeline/contract-store";
+import { readArchiveSignal } from "../state/presentation-projector";
 import {
   loadEvidenceSnapshot,
   loadLatestEvidenceSnapshot,
@@ -96,7 +97,23 @@ export async function handleContractRoutes(
   const store = server.orchestrator.getStore();
 
   if (method === "GET" && pathname === "/api/contracts") {
-    server.sendJson(res, 200, { contracts: store.list() });
+    const contracts = store.list();
+    // TASK-P1.34：MERGED 合同的权威归档结论旁路映射（合同本体不加字段）；
+    // 无法确认的合同不进映射；映射为空时不输出该字段（与旧响应形状一致）。
+    // 控制台当前只消费 STATE_CHANGED 推送的 archive_ok，本映射供其他调用方读取。
+    const archive_ok_by_contract: Record<string, boolean> = {};
+    for (const c of contracts) {
+      if (c.lifecycle_state !== "MERGED") continue;
+      const ok = readArchiveSignal(server.repoRoot, c.contract_id);
+      if (ok !== undefined) archive_ok_by_contract[c.contract_id] = ok;
+    }
+    server.sendJson(
+      res,
+      200,
+      Object.keys(archive_ok_by_contract).length > 0
+        ? { contracts, archive_ok_by_contract }
+        : { contracts },
+    );
     return;
   }
 

@@ -144,6 +144,11 @@ export interface StateChangedPayload {
   journey_substate?: string;
   /** 「已合入」幕的「已归档」小标记 */
   journey_archived?: boolean;
+  /**
+   * TASK-P1.34：MERGED 合同的权威归档结论（Daemon 只读派生自 audit-manifest）。
+   * 缺省表示无法确认，前端不得把缺省当作已归档。
+   */
+  archive_ok?: boolean;
 }
 
 export interface ScopeAlertPayload {

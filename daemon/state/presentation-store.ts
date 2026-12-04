@@ -32,6 +32,8 @@ export interface PersistedPresentationRecord {
   /** 面向非技术用户的白话提示（STATE_CHANGED 与快照共用同一文案） */
   readonly message: string;
   readonly updated_at: string;
+  /** TASK-P1.34：MERGED 的权威归档结论；旧快照无此字段时按缺省（无法确认）读取 */
+  readonly archive_ok?: boolean;
 }
 
 export interface PresentationStateSnapshot {
@@ -66,7 +68,10 @@ function isPersistedRecord(
     typeof value["lifecycle_state"] === "string" &&
     typeof value["approval_status"] === "string" &&
     typeof value["message"] === "string" &&
-    typeof value["updated_at"] === "string"
+    typeof value["updated_at"] === "string" &&
+    // TASK-P1.34：可选字段；存在时必须是布尔，缺省兼容旧快照
+    (value["archive_ok"] === undefined ||
+      typeof value["archive_ok"] === "boolean")
   );
 }
 
