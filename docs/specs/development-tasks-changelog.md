@@ -1,3 +1,22 @@
+## P-435 · 2026-12-04 · docs: 立卡 TASK-P1.35（archive_ok 未覆盖面修证）
+
+- **背景与授权**：依 Tina 本轮指令点名立卡 TASK-P1.35。操作者由我执行。纯 docs 变更，不改产品代码，**施工型卡，立卡 ≠ 开工**。基线 official main `1a46f25e6c85996f8053ce6b9dfa6c7ba4be01b7`（P-433 / [#576](https://github.com/he18718143986-design/IDE/pull/576) squash）。现场核对最新流水 P-433（第 417 条 / 可见编号 `248.`）；试玩台账（预占 P-431）与派工评估（预占 P-434）在另一会话并行、均未落地 main；本卡使用预占号 **P-435**（版本头第 **418** 条，可见编号 **`249.`**），撞号按预占结算、后合入者 rebase 一次，预占号不回写；**P-285 未占用、不改号**。
+- **立卡来源**：TASK-P1.34 完工回写 ledger L138「`archive_ok` 修证未覆盖面」挂账四项与专项报告 [`p1-34-archive-ok-authoritative-passthrough.md`](../ledger/p1-34-archive-ok-authoritative-passthrough.md) §5。
+- **直读修正**：
+  1. **DELIVERED 链路运行期不可达**：`lifecycleStateSchema`（`contract.schema.ts` L83-93）无 DELIVERED，`delivery-state.ts` L221-222 分支不可达，`transitionMergedToDelivered`（`sign-gc.ts` L125-200）仅测试调用；MERGED 合同 `journey_archived` 恒 false 属少报不误报。挂账「DELIVERED 链路未动」措辞修正为「现网无此链路」。
+  2. **`deliveryTerminal` 为合入回执**：`merger.ts` L1405-1433 产生、合并接口 L780 入响应体；展示态由 `emitContractUpdate`（`server.ts` L1381-1390）→ `readArchiveSignal` 同源得出；前端 `MergeResult` 未声明该字段，合入提示不宣称已交付。
+  3. **补偿路径为真实缺口（补充运行期影响）**：归档自愈只在启动分支（`server.ts` L853-871），定时分支（L1058-1062）不跑；`DEFAULT_ARCHIVE_MAX_RETRIES = 10`（`records-archive.ts` L468）耗尽后不再补偿、超 14 天被 GC（L715 起）；`compensateMergeRecordsArchive`（`merger.ts` L1539-1600）无生产调用方，用户无出路。补偿函数本身已落权威 manifest，无需改 `merger.ts`。
+  4. **GET 旁路映射仓内无消费方**：`listContracts`（`daemon-api.ts` L456-464）只取 `contracts`，`server.ts` L6803 仅鉴权；控制台经 STATE_CHANGED 与启动重投影不误报。
+- **DoD 要点（P135-P1～P135-P4）**：(a) 四项直读入专项报告 §1；(b) 逐项定性与处置——DELIVERED、`deliveryTerminal`、GET 映射如实记录不改代码；补偿出路按 Q3 默认新增 `POST /api/contracts/:id/compensate-archive`（仅 MERGED 且 `readArchiveSignal === false` 时调用既有补偿，其余 409），完成后 `emitContractUpdate` 重新广播，控制台 `archive_ok === false` 时给出重新归档入口、只等推送；(c) 负向与回归测试（补偿成功收敛 / 失败不误报 / 非法情形 409 / 幂等；`deliveryTerminal` 与 STATE_CHANGED 一致；MERGED `journey_archived=false`；入口显隐；P1.34 / P0.16 / C.15c / presentation-persistence / contract-api / supervisor-draft-api 原样通过）；(d) 专项报告 `docs/ledger/p1-35-archive-ok-uncovered-surfaces.md` 与 ledger 登记。
+- **明确排除（逐字）**：不改 P1.34 已交付的透传链路语义、不改 `PRESENTATION_MESSAGES` 表、不改 `merger.ts` 归档执行逻辑、不改 `delivery_complete` 挂载行为面（Q2 默认维持）、不扩展到其他状态透传面。（「Q2 默认维持」指 TASK-P1.34 的 Q2；本卡开放问题另行编号 Q1～Q4。）
+- **停工点**：需改 merger / records-archive / sign-gc / audit-manifest 或 Outbox 重试 / GC 策略；需改 presentation-projector / presentation-store / frames / server.ts（含 Q3 改选 B）；需改 SDK 判定文案或合同 schema（含 Q1 / Q2 改选）；卡外测试受影响或需改 GET 响应形状（含 Q4 改选）；发现其他透传面同类问题或 writable 外文件要动——任一触发即停工报审 / 修卡。
+- **开放问题**：Q1 DELIVERED 残留代码去留（默认不移除）；Q2 `journey_archived` 是否跟随 `archive_ok`（默认否）；Q3 补偿出路形态（默认 A 显式接口 + 控制台入口；B 定时自愈需改 server.ts；C 仅记录）；Q4 GET 映射（默认保留不消费；消费 / 移除须修卡）。
+- **范围**：writable 7（`daemon/http/contract-routes.ts` 限新增补偿动作、`src/lib/daemon-api.ts` 限补偿调用与 `MergeResult` 可选类型、`src/routes/index.tsx` 限重新归档入口、两份新建测试、专项报告新建、`docs/ledger/README.md`）；readonly 20（`merger.ts`、`records-archive.ts`、`sign-gc.ts`、`audit-manifest.ts`、`presentation-projector.ts`（含 `PRESENTATION_MESSAGES`）、`presentation-store.ts`、`server.ts`、`frames.ts`、`contract.schema.ts`、`terminal-delivery-closure.ts`、`contract-state-projection.ts`、`journey-stage.ts`、`delivery-state.ts`、P1.34 两份测试、P0.16 补偿测试、C.15c sign-gc 测试、`presentation-persistence`、`contract-api`、`supervisor-draft-api`）。
+- **审批边界（逐字）**：本审批不是代码合并批准，也不是 P0 风险解除声明；立卡 ≠ 开工。
+- **同步**：版本头第 418 条（可见编号 `249.`）、§1.1 矩阵新增、索引登记 `NEW_TASK`、active §3.4dx 详细卡、ledger L138 由「如实挂账（未立卡）」转「立卡待开工（P-435）」、Sprint 主线状态顺延为 P-435、本 changelog P-435。第 417 条及更早条目原文逐字未改。合同 `MERGED`、端到端闭环走通一次口径不变（第六次独立证据；并行试玩若走通更新为第七次）；P0/P1 收敛口径维持；其余 Hold / DEFERRED / 挂账 / 关闭项不变。
+
+---
+
 ## P-433 · 2026-12-04 · docs: TASK-P1.34 完工回写（archive_ok 权威透传修证）
 
 - **背景与授权**：依 Tina 本轮指令授权合并 #575 并执行完工回写。操作者由我执行。纯 docs 变更，不改产品代码。施工 PR [#575](https://github.com/he18718143986-design/IDE/pull/575)（head `1c2d5a60f8588ce473726b9a071ee64ae6f67076`）squash **`08024b32ee0c31bc522a24e42f0d3f07ab86194b`** 于 2026-12-04 18:43:09（香港时间，UTC+8） 合入 main（父提交 `4ad0c1d97f053a0e60ee40943a81938ada37648e` / [#574](https://github.com/he18718143986-design/IDE/pull/574) P-432）。现场核对最新流水 P-432、版本头第 416 条（可见编号 `247.`）；试玩台账预占 P-431 尚未落地 main；本条使用预占号 **P-433**（版本头第 417 条，可见编号 `248.`）；**P-285 未占用、不改号**。
