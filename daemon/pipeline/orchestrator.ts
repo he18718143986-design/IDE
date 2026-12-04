@@ -792,8 +792,7 @@ export class ContractOrchestrator {
       return {
         decision: "NEEDS_APPROVAL",
         contract: current,
-        reason:
-          "这份合同不是经确认方案签署的，需要你人工批准后才会开工",
+        reason: "这份合同不是经确认方案签署的，需要你人工批准后才会开工",
         protectedFiles: verdict.files,
         entryNames: verdict.entryNames,
       };

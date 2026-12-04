@@ -29,7 +29,9 @@ export const E_CREATION_MODE_IMMUTABLE = "E_CREATION_MODE_IMMUTABLE";
  */
 export class CreationModeImmutableError extends Error {
   readonly code: typeof E_CREATION_MODE_IMMUTABLE = E_CREATION_MODE_IMMUTABLE;
-  constructor(message = "creation_mode 签署后不可改，且已签署的存量合同不得事后写入") {
+  constructor(
+    message = "creation_mode 签署后不可改，且已签署的存量合同不得事后写入",
+  ) {
     super(`[${E_CREATION_MODE_IMMUTABLE}] ${message}`);
     this.name = "CreationModeImmutableError";
   }
@@ -148,12 +150,16 @@ export class ContractStore {
         creation_mode?: unknown;
         lifecycle_state?: unknown;
       };
-      const parsedMode = contractCreationModeSchema.safeParse(raw?.creation_mode);
+      const parsedMode = contractCreationModeSchema.safeParse(
+        raw?.creation_mode,
+      );
       return {
         fileExists: true,
         mode: parsedMode.success ? parsedMode.data : undefined,
         lifecycle:
-          typeof raw?.lifecycle_state === "string" ? raw.lifecycle_state : undefined,
+          typeof raw?.lifecycle_state === "string"
+            ? raw.lifecycle_state
+            : undefined,
       };
     } catch {
       return { fileExists: true, mode: undefined, lifecycle: undefined };

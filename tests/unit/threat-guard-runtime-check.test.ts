@@ -137,7 +137,9 @@ describe("W.4 威胁守卫：命令启动前校验", () => {
   });
 
   it("信任记录 repo_root 与当前目录不一致（随仓库拷入）视为无效", () => {
-    const other = fs.mkdtempSync(path.join(os.tmpdir(), "stagent-threat-other-"));
+    const other = fs.mkdtempSync(
+      path.join(os.tmpdir(), "stagent-threat-other-"),
+    );
     try {
       fs.mkdirSync(path.join(other, ".git"), { recursive: true });
       writeRepoTrustRecord({

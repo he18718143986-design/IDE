@@ -231,7 +231,10 @@ export function ensureGitInit(
       };
     }
     const mainCreated = ensureUsableMainRefSync(info.repoRoot);
-    const trust = recordGreenfieldTrust(info.repoRoot, options.trustConfirmedBy);
+    const trust = recordGreenfieldTrust(
+      info.repoRoot,
+      options.trustConfirmedBy,
+    );
     return {
       ok: true,
       initialized: true,

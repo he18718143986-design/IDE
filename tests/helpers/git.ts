@@ -20,7 +20,11 @@ export function git(cwd: string, args: string[]): string {
   const out = execFileSync("git", args, { cwd, encoding: "utf8" });
   // TASK-P1.31（P-428）：`.git` 不再等同信任；夹具仓库 init 后写显式信任记录（同时登记 .git/info/exclude）
   if (args[0] === "init") {
-    writeRepoTrustRecord({ repoRoot: cwd, confirmedBy: "test-fixture", source: "cli:stagent-trust" });
+    writeRepoTrustRecord({
+      repoRoot: cwd,
+      confirmedBy: "test-fixture",
+      source: "cli:stagent-trust",
+    });
   }
   return out;
 }

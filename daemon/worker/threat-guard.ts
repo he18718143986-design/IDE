@@ -168,12 +168,15 @@ export function resolveMainRepoRoot(repoOrWorktreeRoot: string): string {
     const gitDir = path.resolve(root, (m[1] as string).trim());
     let commonDir = gitDir;
     try {
-      const rel = fs.readFileSync(path.join(gitDir, "commondir"), "utf-8").trim();
+      const rel = fs
+        .readFileSync(path.join(gitDir, "commondir"), "utf-8")
+        .trim();
       if (rel) commonDir = path.resolve(gitDir, rel);
     } catch {
       // 无 commondir：按 <主仓库>/.git/worktrees/<name> 约定回退两级
       const parent = path.dirname(gitDir);
-      if (path.basename(parent) === "worktrees") commonDir = path.dirname(parent);
+      if (path.basename(parent) === "worktrees")
+        commonDir = path.dirname(parent);
     }
     if (path.basename(commonDir) !== ".git") return root;
     return realpathOr(path.dirname(commonDir));
@@ -190,13 +193,19 @@ function readTrustRecord(markerPath: string): unknown {
   }
 }
 
-function isValidTrustRecord(raw: unknown, repoRoot: string): raw is RepoTrustRecord {
+function isValidTrustRecord(
+  raw: unknown,
+  repoRoot: string,
+): raw is RepoTrustRecord {
   if (raw === null || typeof raw !== "object") return false;
   const r = raw as Record<string, unknown>;
   if (r["trusted"] !== true || r["level"] !== "TRUSTED") return false;
   if (typeof r["confirmed_at"] !== "string" || !r["confirmed_at"]) return false;
   if (Number.isNaN(Date.parse(r["confirmed_at"] as string))) return false;
-  if (typeof r["confirmed_by"] !== "string" || !(r["confirmed_by"] as string).trim()) {
+  if (
+    typeof r["confirmed_by"] !== "string" ||
+    !(r["confirmed_by"] as string).trim()
+  ) {
     return false;
   }
   if (typeof r["repo_root"] !== "string") return false;
@@ -204,7 +213,9 @@ function isValidTrustRecord(raw: unknown, repoRoot: string): raw is RepoTrustRec
 }
 
 /** 三级信任判定（P131-P1）；纯文件读取，不产生子进程 */
-export function resolveRepoTrust(repoOrWorktreeRoot: string): RepoTrustResolution {
+export function resolveRepoTrust(
+  repoOrWorktreeRoot: string,
+): RepoTrustResolution {
   const repoRoot = resolveMainRepoRoot(repoOrWorktreeRoot);
   const markerPath = trustMarkerPath(repoRoot);
   const raw = readTrustRecord(markerPath);
@@ -260,7 +271,9 @@ export function writeRepoTrustRecord(params: {
   const marker = trustMarkerPath(repoRoot);
   fs.mkdirSync(path.dirname(marker), { recursive: true });
   const tmp = `${marker}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, `${JSON.stringify(record, null, 2)}\n`, { mode: 0o600 });
+  fs.writeFileSync(tmp, `${JSON.stringify(record, null, 2)}\n`, {
+    mode: 0o600,
+  });
   fs.renameSync(tmp, marker);
   ensureTrustRecordExcluded(repoRoot);
   return record;
