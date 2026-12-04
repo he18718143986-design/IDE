@@ -69,3 +69,8 @@
 ## 6. 边界声明
 
 归档执行逻辑、合并门禁、Outbox 重试策略、合同 schema、SDK 判定与文案（`terminal-delivery-closure.ts` / `contract-state-projection.ts`）均未改；13 条 readonly 零 diff、卡外测试零 diff；附加停工点「卡外测试大面积受影响」曾触发并按拍板方案 1 在 writable 内消解，五个卡面停工点未触发；五项事实边界保留，**P0 风险未宣称解除**。本报告不是合并批准。
+
+
+## 追记（TASK-P1.37 · 2026-12-04，原文以上逐字保留）
+
+> 本报告所述交付说明 `deliveryNote` 只注入 `TaskGraphPane`；任务图页签自 C.10c / C.18 起日常不可达（设计如此），故交付说明在 `archive_ok` 为 `true` / 缺失时日常不可见。TASK-P1.37 已在方案工作台中栏 `middleBanner` 新增只读交付说明（MERGED 且补偿横幅未显示时，文案原样取 SDK），`TaskGraphPane` 传参保持不动。交付判定语义与 SDK 未改。详见 [`p1-37-task-graph-tab-delivery-note.md`](./p1-37-task-graph-tab-delivery-note.md)。

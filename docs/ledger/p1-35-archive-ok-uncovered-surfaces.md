@@ -44,3 +44,8 @@
 3. 无 Outbox 任务时（已被 `pruneArchiveRetryQueue` GC）补偿以 `commit_sha=null` 写交付摘要，与启动自愈缺省口径一致，如实记录。
 4. lint：`src/routes/index.tsx` 新增 1 条 `react-refresh/only-export-components` warning（导出纯函数，与 P1.34 既有导出同类），0 error。
 5. 未发现其他状态透传面同类问题；五个停工点均未触发。
+
+
+## 追记（TASK-P1.37 · 2026-12-04，原文以上逐字保留）
+
+> §5 第 2 条「`true` / 缺失时方案工作台仍不展示交付说明，未覆盖」已由 TASK-P1.37 覆盖：方案工作台中栏 `middleBanner` 在补偿横幅之后新增只读交付说明，与本卡补偿横幅互斥（`archive_ok === false` 仍由补偿横幅展示交付说明）。补偿入口、判据与处理函数未改。详见 [`p1-37-task-graph-tab-delivery-note.md`](./p1-37-task-graph-tab-delivery-note.md)。
