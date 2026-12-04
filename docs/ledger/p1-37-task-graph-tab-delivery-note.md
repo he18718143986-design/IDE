@@ -1,8 +1,10 @@
 # TASK-P1.37 · 任务图页签日常打不开修证（施工专项报告）
 
-> 卡面：[`development-tasks-active.md` §3.4dz](../specs/development-tasks-active.md#task-p1.37)（立卡 P-439 / [#585](https://github.com/he18718143986-design/IDE/pull/585)）。施工基线 official main `f0c787d19f147d5ede7b062b699933b0a6019e71`（P-439 squash，父 `f6fe3aed`）。操作者：由我执行。
+> 状态：已交付（`COMPLETED`，完工回写 P-441）。卡面 [`development-tasks-completed.md` §3.4dz](../specs/development-tasks-completed.md#task-p1.37)（立卡 P-439 / [#585](https://github.com/he18718143986-design/IDE/pull/585)）。施工基线 official main `f0c787d19f147d5ede7b062b699933b0a6019e71`（P-439 squash，父 `f6fe3aed`）。操作者：由我执行。
 >
-> **诚实口径**：本报告只记录本卡的直读、定性、处置与测试证据；不宣称产品验收或端到端闭环已稳定，P0 风险未宣称解除，五项事实边界保留。未做本会话 UI 实机试玩（不触碰试玩目录、Daemon、`.stagent/`），可见性结论来自源码直读与 jsdom 单测。施工 PR 合入与完工回写另出 docs PR，本报告不标 COMPLETED。
+> **交付锚点（P-441 完工回写补记）**：施工 PR [#587](https://github.com/he18718143986-design/IDE/pull/587)（head `cd8b2e9bc176013aab7651d1a61f0c3f83e69181`）squash **`93f017cf5ebc14564bbb300024fa826fc52da620`** 于 2026-12-04 23:08:50（香港时间，UTC+8） 合入 main，卡状态 `COMPLETED`。CI：必需面 12 项全绿（三平台 Lint / Typecheck + Ubuntu / macOS Unit + Detect / Docs / Knowledge / Perf 均 SUCCESS，macOS 当场跑完无排队无重跑）；Cursor Bugbot neutral——**Bugbot 未运行、无审查结论**（检查输出为 "Bugbot failed to run"，Request ID `39596043-f0e3-436a-a9c7-cc1a0d049925`，工具自身故障；施工阶段汇报曾写「本次有运行」，经直读检查输出更正），按先例不挡合并，不视为审查通过，未补跑；`mergeable_state=unstable` 仅由非必需 Windows Unit 存量失败导致——PR 作业 job 145131604133 共 25 例失败，与 main `f0c787d1` 同名作业 job 145102258776 的 26 例按「文件 › 用例全名」逐条比对 0 新增、PR 失败集合为基线子集（main 多出 1 条 `pre-merge-fingerprint-fallback` 计时抖动），本卡新增测试文件 Windows 全过（8/8），按先例不挡。
+>
+> **诚实口径**：本报告只记录本卡的直读、定性、处置与测试证据；不宣称产品验收或端到端闭环已稳定，P0 风险未宣称解除，五项事实边界保留。未做本会话 UI 实机试玩（不触碰试玩目录、Daemon、`.stagent/`），可见性结论来自源码直读与 jsdom 单测。施工 PR 已合入（#587），完工回写 P-441 另出 docs PR。
 
 ## §1 直读与定性（P137-P1，main `f0c787d1`）
 
@@ -47,7 +49,7 @@
 
 - 新增 `tests/ui/p1-37-scheme-delivery-note.test.tsx`：8/8 通过——`true` 显示已交付归档 SDK 原文；缺失显示已合入项目 SDK 原文且不含「已交付归档」；`false` 返回 `null` 且补偿横幅可见（互斥）；非 MERGED（AUDITED / PROPOSED / ABORTED / 空 / 缺失）与无合同不显示；三态「恰好一处可见」；渲染为只读状态条无按钮；接线顺序（补偿横幅 → 交付说明 → CompilerStatusBanner）、`TaskGraphPane` 传参未改为新判据；helper 只取 SDK `ui_copy.deliveryNote`、不在控制台拼写文案。
 - 卡面回归 7 份原样通过（零 diff）：`p1-34-console-archive-ok-delivery`（7）、`p1-35-console-archive-compensation`（5）、`index-route`（6）、`studio-lens-shell`、`task-graph-illumination`、`task-graph-delivery-projection`、`contract-state-projection`；连同新测试 8 文件 75/75。
-- 全量同机比对：FULL_RUN_PLACEHOLDER
+- 全量同机比对（Linux 沙箱，两边 lockfile 一致、各自 `npm ci` 后顺序全量运行，本轮重跑不采信旧证据）：main `f0c787d1` 3860 用例 / 3815 passed / 10 failed / 35 skipped vs 施工分支 `cd8b2e9b` 3868 / 3824 passed / 9 failed / 35 skipped；**新增失败 0**；9 条共同失败为沙箱环境基线（git 脏仓 / 写保护 / 依赖软链计时类）；main 多出的 1 条为 `app-preview-runner` `timeoutMs:3000` 计时抖动、分支通过；新增 8 条 P1.37 用例 8/8 通过。（P-441 完工回写更正：施工 PR 合入时此行误留未替换的占位符 `FULL_RUN_PLACEHOLDER`，现以实测数字替换。）
 - typecheck 0 error；lint 0 error / 23 warning（main `f0c787d1` 为 0 error / 22 warning，新增 1 条 `react-refresh/only-export-components`）；prettier 通过。
 - **测试边界如实标注**：可见性由 jsdom 单测（纯函数 + 组件渲染）与源码接线断言锁定；未在整页 `index.tsx` 渲染中注入 `STATE_CHANGED.archive_ok` 端到端断言状态条出现（卡外 `index-route` 桩不改，避开停工点 3）；未做真机 UI 试玩。
 
@@ -62,3 +64,8 @@
 ## §6 边界声明
 
 交付判定语义（`archive_ok` / `delivery_complete` / `merged_ok` 取值与 lifecycle 判定）、`daemon/server.ts`、SDK（含文案）、导航面（`WorkspaceLayout` / `StudioViewportShell` / `viewport-routing` / ActivityBar）、`TaskGraphPane` 及其传参、P1.34 / P1.35 透传与补偿逻辑均未改；22 条 readonly 零 diff、卡外测试零 diff；不恢复页签可达性；五项事实边界保留，**P0 风险未宣称解除**。本报告不是合并批准。
+
+## §7 完工回写补记（P-441）
+
+- 代码审查：施工 PR #587 的 Cursor Bugbot **未运行**（"Bugbot failed to run"，Request ID `39596043-f0e3-436a-a9c7-cc1a0d049925`），**无审查结论**；不视为审查通过，未补跑。
+- 挂账维持不立卡：「下方施工图」文案失配（Q2）、任务图内按钮日常不可达（只记录）。
