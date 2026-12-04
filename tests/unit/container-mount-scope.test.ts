@@ -61,6 +61,8 @@ describe("TASK-P0.3b-1: 容器文件系统 Scope 挂载规格纯函数与合法�
       });
 
       // 2. .git tmpfs 遮蔽
+      expect(spec.gitTmpfsSkippedDueToGitFile).toBe(false);
+      expect(spec.gitTmpfsSkipReason).toBeUndefined();
       expect(spec.entries[1]).toEqual({
         type: "tmpfs",
         target: "/work/.git",

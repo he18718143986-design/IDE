@@ -632,13 +632,26 @@ export interface ScopedMountSpec {
   readonly containerWorkRoot: string;
   /** 规范化后的授权可写相对路径列表（仅 scoped 模式有值；readonly_enforced 模式为空） */
   readonly writablePaths: readonly string[];
-  /** 挂载项清单（顺序保真：根只读 -> .git tmpfs 遮蔽 -> 各 writable_paths 读写） */
+  /** 挂载项清单（顺序保真：根只读 -> .git tmpfs 遮蔽（若未跳过）-> 各 writable_paths 读写） */
   readonly entries: readonly MountEntry[];
   /** 需要在宿主侧预创建 0 字节空占位文件的相对路径清单 */
   readonly placeholderPaths: readonly string[];
   /** 预生成的 docker run 挂载参数片段（`-v` 与 `--tmpfs` 参数列表） */
   readonly dockerArgs: readonly string[];
+  /**
+   * TASK-P1.38：宿主 worktree 的 `.git` 为文件时跳过 `/work/.git` tmpfs。
+   * `true` 表示已如实降级（根 `:ro` 下该 `.git` 文件仍可见；其 `gitdir:` 指向的真实
+   * gitdir 通常不在 `/work` 内，本卡不改挂、不把 git 元数据以可写方式暴露）。
+   */
+  readonly gitTmpfsSkippedDueToGitFile: boolean;
+  /**
+   * TASK-P1.38：跳过原因说明；未跳过时为 `undefined`。
+   */
+  readonly gitTmpfsSkipReason?: string;
 }
+
+/** TASK-P1.38：宿主 `${worktreeRoot}/.git` 的形态（供单测注入，生产路径走真实 lstat） */
+export type HostGitEntryKind = "file" | "directory" | "absent";
 
 export interface ResolveScopedMountsOptions {
   /** 容器内工作区根路径，缺省 `/work` */
@@ -651,6 +664,11 @@ export interface ResolveScopedMountsOptions {
    * 若未传入，默认在宿主文件系统上通过 fs.existsSync 进行检测。
    */
   fileExists?: (relPath: string) => boolean;
+  /**
+   * TASK-P1.38：可选的宿主 `.git` 形态探测（单测注入）。
+   * 未传入时对 `${worktreeRoot}/.git` 做 `lstat`：文件 → `file`，目录 → `directory`，不存在 → `absent`。
+   */
+  hostGitEntryKind?: (worktreeRoot: string) => HostGitEntryKind;
 }
 
 export interface PreparePlaceholdersResult {
@@ -686,6 +704,7 @@ function hasForbiddenPathChars(str: string): boolean {
  * 生成规格：
  * - 根挂载：worktreeRoot -> containerWorkRoot:ro
  * - .git 遮蔽：tmpfs -> containerWorkRoot/.git (rw,noexec,nosuid)
+ *   （TASK-P1.38：若宿主 `.git` 为文件则跳过该 tmpfs，并在规格中记录降级；目录或缺省仍遮蔽）
  * - 授权路径：worktreeRoot/path -> containerWorkRoot/path:rw (仅 scoped 模式)
  *
  * @throws SandboxRejectedError (code: MOUNT_SCOPE_INVALID) 当且仅当校验失败时
@@ -845,22 +864,42 @@ export function resolveScopedMounts(
     readonly: true,
   };
 
-  // 2. /work/.git tmpfs 隔离遮蔽
+  // 2. /work/.git tmpfs 隔离遮蔽（TASK-P1.38：`.git` 为文件时跳过）
   const gitTmpfsTarget = path.posix.join(containerWorkRoot, ".git");
-  const gitTmpfsEntry: MountEntry = {
-    type: "tmpfs",
-    target: gitTmpfsTarget,
-    readonly: false,
-  };
+  const detectHostGitEntryKind =
+    options?.hostGitEntryKind ??
+    ((root: string): HostGitEntryKind => {
+      try {
+        const st = fs.lstatSync(path.join(root, ".git"));
+        if (st.isFile()) return "file";
+        if (st.isDirectory()) return "directory";
+        // 非文件非目录（极少见）：按「非文件」处理，保留既有 tmpfs 遮蔽
+        return "directory";
+      } catch {
+        return "absent";
+      }
+    });
+  const hostGitKind = detectHostGitEntryKind(normalizedRoot);
+  const skipGitTmpfs = hostGitKind === "file";
+  const gitTmpfsSkippedDueToGitFile = skipGitTmpfs;
+  const gitTmpfsSkipReason = skipGitTmpfs
+    ? "host worktree .git is a file (typical gitdir pointer); skipping containerWorkRoot/.git tmpfs to avoid runc 'not a directory' / exit=125; root remains :ro (honest downgrade; real gitdir not remounted)"
+    : undefined;
 
-  // 挂载项与 dockerArgs 初始化
-  const entries: MountEntry[] = [rootEntry, gitTmpfsEntry];
+  const entries: MountEntry[] = [rootEntry];
   const dockerArgs: string[] = [
     "-v",
     `${normalizedRoot}:${containerWorkRoot}:ro`,
-    "--tmpfs",
-    `${gitTmpfsTarget}:rw,noexec,nosuid`,
   ];
+
+  if (!skipGitTmpfs) {
+    entries.push({
+      type: "tmpfs",
+      target: gitTmpfsTarget,
+      readonly: false,
+    });
+    dockerArgs.push("--tmpfs", `${gitTmpfsTarget}:rw,noexec,nosuid`);
+  }
 
   // 验收只读模式：严禁生成任何 :rw 挂载
   if (mode === "readonly_enforced") {
@@ -872,6 +911,8 @@ export function resolveScopedMounts(
       entries,
       placeholderPaths: [],
       dockerArgs,
+      gitTmpfsSkippedDueToGitFile,
+      ...(gitTmpfsSkipReason !== undefined ? { gitTmpfsSkipReason } : {}),
     };
   }
 
@@ -913,6 +954,8 @@ export function resolveScopedMounts(
     entries,
     placeholderPaths,
     dockerArgs,
+    gitTmpfsSkippedDueToGitFile,
+    ...(gitTmpfsSkipReason !== undefined ? { gitTmpfsSkipReason } : {}),
   };
 }
 
