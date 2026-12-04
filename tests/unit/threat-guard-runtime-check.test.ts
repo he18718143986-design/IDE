@@ -10,6 +10,8 @@ import {
   assessCommandThreat,
   assertCommandSafe,
   isRepoTrusted,
+  resolveRepoTrust,
+  writeRepoTrustRecord,
 } from "../../daemon/worker/threat-guard";
 import {
   RuntimeInterceptor,
@@ -98,14 +100,64 @@ describe("W.4 威胁守卫：命令启动前校验", () => {
     }
   });
 
-  it("信任标记：trust.json 或 .git 存在才算已信任", () => {
+  it("信任标记（TASK-P1.31 三级）：.git 存在不再等同信任，仅有效显式信任记录放行", () => {
+    // 非 Git 目录、无记录 → UNKNOWN
+    expect(resolveRepoTrust(worktree).level).toBe("UNKNOWN");
     expect(isRepoTrusted(worktree)).toBe(false);
+    // 仅 .git 存在 → REVIEW_REQUIRED，仍不信任
+    fs.mkdirSync(path.join(worktree, ".git", "info"), { recursive: true });
+    expect(resolveRepoTrust(worktree).level).toBe("REVIEW_REQUIRED");
+    expect(isRepoTrusted(worktree)).toBe(false);
+    // 旧式 { trusted: true } 缺字段记录无效
     fs.mkdirSync(path.join(worktree, ".stagent"), { recursive: true });
     fs.writeFileSync(
       path.join(worktree, ".stagent", "trust.json"),
       JSON.stringify({ trusted: true }),
     );
+    expect(resolveRepoTrust(worktree).level).toBe("REVIEW_REQUIRED");
+    expect(isRepoTrusted(worktree)).toBe(false);
+    // 显式信任记录 → TRUSTED，并幂等登记 .git/info/exclude
+    writeRepoTrustRecord({
+      repoRoot: worktree,
+      confirmedBy: "cli:tina",
+      source: "cli:stagent-trust",
+    });
+    expect(resolveRepoTrust(worktree).level).toBe("TRUSTED");
     expect(isRepoTrusted(worktree)).toBe(true);
+    writeRepoTrustRecord({
+      repoRoot: worktree,
+      confirmedBy: "cli:tina",
+      source: "cli:stagent-trust",
+    });
+    const exclude = fs.readFileSync(
+      path.join(worktree, ".git", "info", "exclude"),
+      "utf-8",
+    );
+    expect(exclude.match(/^\.stagent\/$/gm)?.length).toBe(1);
+  });
+
+  it("信任记录 repo_root 与当前目录不一致（随仓库拷入）视为无效", () => {
+    const other = fs.mkdtempSync(
+      path.join(os.tmpdir(), "stagent-threat-other-"),
+    );
+    try {
+      fs.mkdirSync(path.join(other, ".git"), { recursive: true });
+      writeRepoTrustRecord({
+        repoRoot: other,
+        confirmedBy: "cli:tina",
+        source: "cli:stagent-trust",
+      });
+      fs.mkdirSync(path.join(worktree, ".git"), { recursive: true });
+      fs.mkdirSync(path.join(worktree, ".stagent"), { recursive: true });
+      fs.copyFileSync(
+        path.join(other, ".stagent", "trust.json"),
+        path.join(worktree, ".stagent", "trust.json"),
+      );
+      expect(resolveRepoTrust(worktree).level).toBe("REVIEW_REQUIRED");
+      expect(isRepoTrusted(worktree)).toBe(false);
+    } finally {
+      safeRmSync(other);
+    }
   });
 
   it("未信任仓库直接拒绝", () => {

@@ -56,6 +56,11 @@ import {
   tryReuseRunningDaemon,
 } from "../daemon/core/open-workspace";
 import { ensureGitInit, inspectGitRepo } from "../daemon/git/ensure-git-repo";
+import os from "node:os";
+import {
+  resolveRepoTrust,
+  writeRepoTrustRecord,
+} from "../daemon/worker/threat-guard";
 import { evaluatePlaytestGuard } from "../daemon/supervisor/preview/playtest-guard";
 import {
   isBaselineGateAlias,
@@ -72,7 +77,14 @@ export {
 };
 
 export type CliCommand =
-  "open" | "start" | "status" | "help" | "version" | "check" | "export-card";
+  | "open"
+  | "start"
+  | "status"
+  | "help"
+  | "version"
+  | "check"
+  | "export-card"
+  | "trust";
 
 export interface CliOptions {
   command: CliCommand;
@@ -99,7 +111,8 @@ export function parseArgs(argv: string[]): CliOptions {
     rawCommand === "help" ||
     rawCommand === "version" ||
     rawCommand === "check" ||
-    rawCommand === "export-card"
+    rawCommand === "export-card" ||
+    rawCommand === "trust"
   ) {
     command = rawCommand;
     cursor = 1;
@@ -197,6 +210,7 @@ function printHelp(): void {
   stagent start [--repo <path>] [--port <n>] [--ui-url <url>] [--no-browser]
                                    启动本地 Daemon（仅绑定 127.0.0.1，端口 3001~3010）
   stagent status [--repo <path>]   查看当前仓库 Daemon 状态
+  stagent trust [路径]             确认信任该 Git 仓库（写入显式信任记录；未信任仓库不执行验证命令）
   stagent check obligations --report <path> [--phase t|i]
                                    读运行报告分类；无 --phase 时 0=green；
                                    --phase t 期望 red；--phase i 期望 green
@@ -330,13 +344,26 @@ async function runOpenOrStart(
   // TASK-H.4：无 .git 时友好自动 init（已有仓幂等跳过，绝不破坏历史）
   const gitInfo = inspectGitRepo(options.repo);
   if (!gitInfo.hasGit) {
-    const initResult = ensureGitInit(options.repo, { confirm: true });
+    const initResult = ensureGitInit(options.repo, {
+      confirm: true,
+      trustConfirmedBy: resolveTrustConfirmer(),
+    });
     if (!initResult.ok) {
       console.error(`[stagent] ${initResult.message}`);
       if (initResult.error) console.error(`  详情: ${initResult.error}`);
       process.exit(1);
     }
     console.log(`  Git: ${initResult.message}`);
+    // TASK-P1.31 绿场方案一：信任记录由 ensureGitInit 成功新建仓库后写入（与 Daemon 入口同落点）
+    if (initResult.initialized) {
+      if (initResult.trust_recorded) {
+        console.log(`  信任: 新建仓库已自动写入信任记录`);
+      } else {
+        console.error(
+          `[stagent] 新建仓库写入信任记录失败：${initResult.trust_error ?? "未知原因"}；可稍后运行 stagent trust 确认`,
+        );
+      }
+    }
   }
 
   let daemon;
@@ -742,8 +769,66 @@ export function runCheckCommand(checkArgv: readonly string[]): {
   return { exitCode: 1, stdout };
 }
 
+/** 信任确认者：本机登录用户名（带 cli: 前缀，便于审计区分来源） */
+export function resolveTrustConfirmer(): string {
+  let name = process.env["USER"] ?? process.env["USERNAME"] ?? "";
+  if (!name) {
+    try {
+      name = os.userInfo().username;
+    } catch {
+      name = "";
+    }
+  }
+  return `cli:${name.trim() || "unknown"}`;
+}
+
+/**
+ * TASK-P1.31（P131-P1 / Q2）：`stagent trust` —— 存量仓库一次性手动显式确认信任。
+ * 只接受 Git 仓库（主仓库根或任务 Worktree，后者解析回主仓库），只写主仓库根 `.stagent/trust.json`。
+ */
+export function runTrustCommand(
+  repo: string,
+  opts: { confirmedBy?: string; now?: Date } = {},
+): { exitCode: number; stdout: string } {
+  const before = resolveRepoTrust(repo);
+  if (before.level === "UNKNOWN") {
+    return {
+      exitCode: 1,
+      stdout: `[stagent] 不能确认信任：${before.repoRoot} 不是 Git 仓库。先运行 stagent open 初始化，或换到仓库目录再试。`,
+    };
+  }
+  if (before.level === "TRUSTED") {
+    return {
+      exitCode: 0,
+      stdout: `仓库已是已信任状态：${before.repoRoot}（记录：${before.markerPath}）`,
+    };
+  }
+  const record = writeRepoTrustRecord({
+    repoRoot: before.repoRoot,
+    confirmedBy: opts.confirmedBy ?? resolveTrustConfirmer(),
+    source: "cli:stagent-trust",
+    ...(opts.now === undefined ? {} : { now: opts.now }),
+  });
+  return {
+    exitCode: 0,
+    stdout: [
+      `已确认信任仓库：${record.repo_root}`,
+      `  确认者: ${record.confirmed_by}`,
+      `  时间:   ${record.confirmed_at}`,
+      `  记录:   ${before.markerPath}`,
+    ].join("\n"),
+  };
+}
+
 async function main(): Promise<void> {
   const options = parseArgs(process.argv.slice(2));
+
+  if (options.command === "trust") {
+    const result = runTrustCommand(options.repo);
+    console.log(result.stdout);
+    process.exitCode = result.exitCode;
+    return;
+  }
 
   if (options.command === "help") {
     printHelp();

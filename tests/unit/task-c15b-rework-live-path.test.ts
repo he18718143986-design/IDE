@@ -226,11 +226,33 @@ describe("TASK-C.15b live path / HTTP API", () => {
     });
     expect(created.status).toBe(201);
     const createdBody = (await created.json()) as {
-      contract: { contract_id: string; lifecycle_state: string };
+      contract: {
+        contract_id: string;
+        lifecycle_state: string;
+        creation_mode?: string;
+        approval: { approved_by?: string };
+      };
+      admission: { decision: string } | null;
     };
-    // 无保护清单 → 自动批准，应已 seed
-    expect(createdBody.contract.lifecycle_state).toBe("EXECUTING");
+    // TASK-P1.31（Q1 / P-429）：直签（无 confirmation_id）由服务端判定为 LEGACY_DIRECT，
+    // 取消「无交集零点击自动批准」、降为人工批准并留痕；显式批准后才进入 EXECUTING。
+    expect(createdBody.contract.lifecycle_state).toBe("PENDING_APPROVAL");
+    expect(createdBody.contract.creation_mode).toBe("LEGACY_DIRECT");
+    expect(createdBody.admission?.decision).toBe("NEEDS_APPROVAL");
+    expect(createdBody.contract.approval.approved_by).not.toBe("stagent-auto");
     const cid = createdBody.contract.contract_id;
+    const approvedRes = await fetch(`${base}/api/contracts/${cid}/approve`, {
+      method: "POST",
+      headers: auth(),
+      body: JSON.stringify({ reviewer: "tina" }),
+    });
+    expect(approvedRes.status).toBe(200);
+    const approvedBody = (await approvedRes.json()) as {
+      contract: { lifecycle_state: string; approval: { approved_by?: string } };
+    };
+    // 显式批准签署后应已 seed
+    expect(approvedBody.contract.lifecycle_state).toBe("EXECUTING");
+    expect(approvedBody.contract.approval.approved_by).toBe("tina");
     const id = assertionIdFromText("按钮可点");
 
     const get1 = await fetch(`${base}/api/contracts/${cid}/rework`, {

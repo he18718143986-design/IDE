@@ -4,6 +4,7 @@ import path from "node:path";
 import {
   createContractDraft,
   softwareContractSchema,
+  type ContractCreationMode,
   type SoftwareContract,
 } from "../../src/lib/contract.schema";
 import { git } from "./git";
@@ -86,6 +87,11 @@ export function pendingContract(params: {
   commands?: ReturnType<typeof cmd>[];
   maxVerificationRetries?: number;
   maxFileModifications?: number;
+  /**
+   * TASK-P1.31（P-429）：可选合同来源标记。缺省不写（服务端语义 = LEGACY_DIRECT，降人工批准）；
+   * 测试夹具显式传 `SEALED_SPEC` 表示「经确认方案签署」，绕过真实快照路径，仅限测试。
+   */
+  creationMode?: ContractCreationMode;
 }): SoftwareContract {
   const draft = createContractDraft({
     title: params.title,
@@ -104,5 +110,8 @@ export function pendingContract(params: {
     ...draft,
     lifecycle_state: "PENDING_APPROVAL",
     approval: { status: "PENDING_REVIEW" },
+    ...(params.creationMode === undefined
+      ? {}
+      : { creation_mode: params.creationMode }),
   });
 }

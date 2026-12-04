@@ -58,6 +58,9 @@ function pendingContract(writablePaths: string[]): SoftwareContract {
     ...draft,
     lifecycle_state: "PENDING_APPROVAL",
     approval: { status: "PENDING_REVIEW" },
+    // TASK-P1.31（P-429 design 4c）：本用例语义为「经确认方案签署」的合同，夹具显式标 creation_mode: SEALED_SPEC，
+    // 以保留原自动批准断言；该标记绕过真实 confirmation_id 快照路径（仅测试夹具，如实标注）。
+    creation_mode: "SEALED_SPEC",
   });
 }
 
@@ -84,6 +87,48 @@ describe("TASK-D.2 合同 Scope × 保护清单 审批准入", () => {
 
   afterEach(() => {
     safeRmSync(repo);
+  });
+
+  it("TASK-P1.31 Q1：直签 LEGACY_DIRECT（缺字段存量语义）无交集也降为人工批准、留痕，显式批准后继续", async () => {
+    const legacy = pendingContract(["src/ui/**"]);
+    delete (legacy as { creation_mode?: string }).creation_mode;
+    const contract = store.save(legacy);
+
+    const result = await orchestrator.admit(contract.contract_id);
+
+    expect(result.decision).toBe("NEEDS_APPROVAL");
+    expect(result.contract.lifecycle_state).toBe("PENDING_APPROVAL");
+    expect(result.contract.approval.approved_by).toBeUndefined();
+    expect(fs.existsSync(getWorktreePath(repo, contract.contract_id))).toBe(
+      false,
+    );
+    const records = silentRecords(repo);
+    expect(
+      records.filter((r) => r["kind"] === "contract_auto_approved"),
+    ).toHaveLength(0);
+    const manual = records.filter(
+      (r) => r["kind"] === "contract_pending_manual_legacy_direct",
+    );
+    expect(manual).toHaveLength(1);
+    expect(manual[0]!["contract_id"]).toBe(contract.contract_id);
+    expect(manual[0]!["creation_mode"]).toBe("LEGACY_DIRECT");
+
+    const approved = await orchestrator.approve(contract.contract_id, "tina");
+    expect(approved.lifecycle_state).toBe("EXECUTING");
+    expect(approved.approval.approved_by).toBe("tina");
+    expect(fs.existsSync(getWorktreePath(repo, contract.contract_id))).toBe(
+      true,
+    );
+  });
+
+  it("TASK-P1.31：SEALED_SPEC 自动批准的准入记录携带 creation_mode", async () => {
+    const contract = store.save(pendingContract(["src/ui/**"]));
+    const result = await orchestrator.admit(contract.contract_id);
+    expect(result.decision).toBe("AUTO_APPROVED");
+    const auto = silentRecords(repo).find(
+      (r) => r["kind"] === "contract_auto_approved",
+    );
+    expect(auto?.["creation_mode"]).toBe("SEALED_SPEC");
   });
 
   it("清单为空（自由模式）→ 自动批准并写入静默备案，零待审批卡", async () => {

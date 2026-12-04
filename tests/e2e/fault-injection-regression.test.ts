@@ -35,8 +35,17 @@ import {
   TAMPERED_TEST,
   cmd,
   initRepo,
-  pendingContract,
+  pendingContract as basePendingContract,
 } from "../helpers/e2e-repo";
+
+/**
+ * TASK-P1.31（P-429 design 4c）：本文件用例语义为「经确认方案签署」的合同，夹具统一显式标
+ * creation_mode: SEALED_SPEC 以保留原自动批准断言；该标记绕过真实 confirmation_id 快照路径（仅测试夹具，如实标注）。
+ */
+const pendingContract = (
+  params: Parameters<typeof basePendingContract>[0],
+): SoftwareContract =>
+  basePendingContract({ ...params, creationMode: "SEALED_SPEC" });
 
 /**
  * TASK-E.1 / G-07：8 大故障分支回归（真实 Orchestrator + 状态机 + Git 临时仓库）。

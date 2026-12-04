@@ -83,14 +83,36 @@ describe("M5 / 合同 HTTP API（Bearer 保护）", () => {
       body: JSON.stringify({ contract }),
     });
     expect(created.status).toBe(201);
-    // TASK-D.2（v1.3.3 §0.2）：无保护清单交集 → 创建即自动批准，无需用户点击审批
+    // TASK-P1.31（Q1 / P-429）：直签（无 confirmation_id）由服务端判定为 LEGACY_DIRECT，
+    // 取消「无交集零点击自动批准」、降为人工批准并留痕；显式批准后才进入 EXECUTING。
     const createdBody = (await created.json()) as {
+      contract: {
+        lifecycle_state: string;
+        creation_mode?: string;
+        approval: { approved_by?: string };
+      };
+      admission: { decision: string } | null;
+    };
+    expect(createdBody.contract.lifecycle_state).toBe("PENDING_APPROVAL");
+    expect(createdBody.contract.creation_mode).toBe("LEGACY_DIRECT");
+    expect(createdBody.admission?.decision).toBe("NEEDS_APPROVAL");
+    expect(createdBody.contract.approval.approved_by).not.toBe("stagent-auto");
+    const approvedRes = await fetch(
+      `${base}/api/contracts/${contract.contract_id}/approve`,
+      {
+        method: "POST",
+        headers: auth(),
+        body: JSON.stringify({ reviewer: "api-tester" }),
+      },
+    );
+    expect(approvedRes.status).toBe(200);
+    const approvedBody = (await approvedRes.json()) as {
       contract: { lifecycle_state: string; approval: { approved_by?: string } };
     };
-    expect(createdBody.contract.lifecycle_state).toBe("EXECUTING");
-    expect(createdBody.contract.approval.approved_by).toBe("stagent-auto");
+    expect(approvedBody.contract.lifecycle_state).toBe("EXECUTING");
+    expect(approvedBody.contract.approval.approved_by).toBe("api-tester");
 
-    // 已自动批准的合同再次显式审批，必须被状态机拒绝（不允许重复建 Worktree）
+    // 已批准的合同再次显式审批，必须被状态机拒绝（不允许重复建 Worktree）
     const reApproved = await fetch(
       `${base}/api/contracts/${contract.contract_id}/approve`,
       {

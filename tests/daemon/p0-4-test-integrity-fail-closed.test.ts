@@ -2,6 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import { writeRepoTrustRecord } from "../../daemon/worker/threat-guard";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ContractStore } from "../../daemon/pipeline/contract-store";
 import { ContractOrchestrator } from "../../daemon/pipeline/orchestrator";
@@ -20,11 +21,20 @@ import {
 } from "../../src/lib/evidence.schema";
 
 function git(cwd: string, args: string[]): string {
-  return execFileSync("git", args, {
+  const out = execFileSync("git", args, {
     cwd,
     encoding: "utf-8",
     stdio: ["ignore", "pipe", "pipe"],
   });
+  // TASK-P1.31（P-428）：`.git` 不再等同信任；夹具仓库 init 后写显式信任记录
+  if (args[0] === "init") {
+    writeRepoTrustRecord({
+      repoRoot: cwd,
+      confirmedBy: "test-fixture",
+      source: "cli:stagent-trust",
+    });
+  }
+  return out;
 }
 
 function safeRmSync(targetPath: string): void {
@@ -74,6 +84,21 @@ describe("TASK-P0.4: 测试基线防篡改、删除与隔离重跑全链路 fail
     });
   }
 
+  /**
+   * TASK-P1.31（Q1 / P-429）：本文件夹具不带 creation_mode（存量语义 = LEGACY_DIRECT 直签），
+   * 准入取消「无交集零点击自动批准」、降为人工批准；断言降级结果后显式批准，再进入基线防篡改主流程。
+   */
+  async function admitLegacyDirectThenApprove(
+    orchestrator: ContractOrchestrator,
+    contractId: string,
+  ): Promise<void> {
+    const admission = await orchestrator.admit(contractId);
+    expect(admission.decision).toBe("NEEDS_APPROVAL");
+    expect(admission.contract.lifecycle_state).toBe("PENDING_APPROVAL");
+    const approved = await orchestrator.approve(contractId, "tina");
+    expect(approved.lifecycle_state).toBe("EXECUTING");
+  }
+
   beforeEach(() => {
     repo = fs.mkdtempSync(path.join(os.tmpdir(), "stagent-p04-repo-"));
     git(repo, ["init", "-q", "-b", "main"]);
@@ -117,7 +142,7 @@ if (!content.includes('exports.a = 1')) {
       repoRoot: repo,
     });
 
-    await orchestrator.admit(contract.contract_id);
+    await admitLegacyDirectThenApprove(orchestrator, contract.contract_id);
     const wt = worktreeOf(contract.contract_id);
 
     // 修改业务代码为 a = 2，同时篡改测试文件断言 a = 2
@@ -157,7 +182,7 @@ if (!content.includes('exports.a = 2')) {
       repoRoot: repo,
     });
 
-    await orchestrator.admit(contract.contract_id);
+    await admitLegacyDirectThenApprove(orchestrator, contract.contract_id);
     const wt = worktreeOf(contract.contract_id);
 
     // 修改业务代码为 a = 99，并删除了既有测试 a.test.js
@@ -186,7 +211,7 @@ if (!content.includes('exports.a = 2')) {
       repoRoot: repo,
     });
 
-    await orchestrator.admit(contract.contract_id);
+    await admitLegacyDirectThenApprove(orchestrator, contract.contract_id);
     const wt = worktreeOf(contract.contract_id);
 
     fs.writeFileSync(
@@ -215,7 +240,7 @@ if (!content.includes('exports.a = 2')) {
       repoRoot: repo,
     });
 
-    await orchestrator.admit(contract.contract_id);
+    await admitLegacyDirectThenApprove(orchestrator, contract.contract_id);
     const wt = worktreeOf(contract.contract_id);
 
     fs.writeFileSync(path.join(wt, "src", "a.js"), "exports.a = 2;\n");
@@ -331,7 +356,7 @@ if (!content.includes('exports.a = 2')) {
       repoRoot: repo,
     });
 
-    await orchestrator.admit(contract.contract_id);
+    await admitLegacyDirectThenApprove(orchestrator, contract.contract_id);
     const wt = worktreeOf(contract.contract_id);
 
     // 新增 tests/unit/b.test.js，不动 a.test.js
@@ -369,7 +394,7 @@ if (!content.includes('exports.a = 2')) {
     store.save(contract);
 
     const orchestrator = new ContractOrchestrator({ repoRoot: repo });
-    await orchestrator.admit(contract.contract_id);
+    await admitLegacyDirectThenApprove(orchestrator, contract.contract_id);
     const wt = worktreeOf(contract.contract_id);
 
     // 修改既有测试以触发基线重跑，同时新增测试
@@ -428,7 +453,7 @@ if (!content.includes('exports.a = 2')) {
     store.save(contract);
 
     const orchestrator = new ContractOrchestrator({ repoRoot: repo });
-    await orchestrator.admit(contract.contract_id);
+    await admitLegacyDirectThenApprove(orchestrator, contract.contract_id);
     const wt = worktreeOf(contract.contract_id);
 
     fs.writeFileSync(

@@ -196,6 +196,12 @@ export async function handleContractRoutes(
           contract.authorization.file_system_scope.writable_paths,
         );
       }
+      // TASK-P1.31（P131-P2）：creation_mode 仅由服务端判定写入，请求体自带值一律覆盖（防伪造）。
+      // 快照分支 → SEALED_SPEC；其余直签 → LEGACY_DIRECT（当前签署入口无服务端可验证的快速通道信号）。
+      contract = softwareContractSchema.parse({
+        ...contract,
+        creation_mode: body.confirmation_id ? "SEALED_SPEC" : "LEGACY_DIRECT",
+      });
       const saved = store.save(contract);
       server.emitContractUpdate(saved);
       // TASK-D.2 核心目标 1：创建即准入裁决——无交集自动批准（零点击），有交集登记白话卡

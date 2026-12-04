@@ -100,6 +100,18 @@ describe("D-4：目标分支前进的合并门禁与二选一决策（HTTP 接�
 
     const created = await postJson(`${base}/api/contracts`, { contract });
     expect(created.status).toBe(201);
+    // TASK-P1.31（Q1 / P-429）：直签（无 confirmation_id）由服务端判定为 LEGACY_DIRECT，
+    // 降为人工批准；显式批准后才建任务 Worktree 并进入 EXECUTING。
+    const createdBody = (await created.json()) as {
+      contract: { lifecycle_state: string; creation_mode?: string };
+    };
+    expect(createdBody.contract.lifecycle_state).toBe("PENDING_APPROVAL");
+    expect(createdBody.contract.creation_mode).toBe("LEGACY_DIRECT");
+    const approvedRes = await postJson(
+      `${base}/api/contracts/${contract.contract_id}/approve`,
+      { reviewer: "d4-tester" },
+    );
+    expect(approvedRes.status).toBe(200);
 
     // Worker 的真实改动：落在任务 Worktree 里，由 execute 提交
     const worktree = path.join(

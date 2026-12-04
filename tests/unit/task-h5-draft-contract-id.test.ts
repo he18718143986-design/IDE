@@ -6,7 +6,10 @@ import { safeRmSync } from "../helpers/tmp";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { ContractStore } from "../../daemon/pipeline/contract-store";
+import {
+  ContractStore,
+  E_CREATION_MODE_IMMUTABLE,
+} from "../../daemon/pipeline/contract-store";
 import {
   E_DRAFT_CONTRACT_ID_MISSING,
   DraftContractIdError,
@@ -135,5 +138,72 @@ describe("TASK-H.5 draft contract_id", () => {
     expect(result.code).toBe(E_DRAFT_CONTRACT_ID_MISSING);
     expect(result.draft).toBeUndefined();
     expect(store.list()).toHaveLength(0);
+  });
+});
+
+/**
+ * TASK-P1.31（P-429）：旅程草案阶段无快照绑定信息，不写 creation_mode；来源统一在签署入口
+ * （POST /api/contracts）由服务端判定。写一次锁仅允许「未签署 DRAFT 首次赋值」，预标值与签署判定冲突即失败关闭。
+ */
+describe("TASK-P1.31 旅程草案 creation_mode（P-429 回归）", () => {
+  function sign(
+    store: ContractStore,
+    contractId: string,
+    mode: "SEALED_SPEC" | "LEGACY_DIRECT",
+  ) {
+    const current = store.get(contractId)!;
+    return store.save(
+      softwareContractSchema.parse({
+        ...current,
+        lifecycle_state: "PENDING_APPROVAL",
+        approval: { status: "PENDING_REVIEW" },
+        creation_mode: mode,
+      }),
+    );
+  }
+
+  it("旅程草案不带 creation_mode 落盘（DRAFT）", () => {
+    const store = new ContractStore(tmp());
+    const persisted = persistJourneyDraft(store, makeDraft());
+    const stored = store.get(persisted.contract_id)!;
+    expect(stored.lifecycle_state).toBe("DRAFT");
+    expect(stored.creation_mode).toBeUndefined();
+  });
+
+  it("未签署 DRAFT 签署时首次赋值 SEALED_SPEC 放行，签署后不可改写", () => {
+    const store = new ContractStore(tmp());
+    const persisted = persistJourneyDraft(store, makeDraft());
+    const signed = sign(store, persisted.contract_id, "SEALED_SPEC");
+    expect(signed.creation_mode).toBe("SEALED_SPEC");
+    expect(store.get(persisted.contract_id)?.creation_mode).toBe("SEALED_SPEC");
+    expect(() => sign(store, persisted.contract_id, "LEGACY_DIRECT")).toThrow(
+      E_CREATION_MODE_IMMUTABLE,
+    );
+  });
+
+  it("草案预标值与签署入口判定冲突 → E_CREATION_MODE_IMMUTABLE 失败关闭（双向）", () => {
+    for (const [pre, signedAs] of [
+      ["LEGACY_DIRECT", "SEALED_SPEC"],
+      ["SEALED_SPEC", "LEGACY_DIRECT"],
+    ] as const) {
+      const store = new ContractStore(tmp());
+      const draft = makeDraft();
+      const preMarked: ContractDraftGenerated = {
+        ...draft,
+        contract: softwareContractSchema.parse({
+          ...draft.contract,
+          creation_mode: pre,
+        }),
+      };
+      const persisted = persistJourneyDraft(store, preMarked);
+      expect(store.get(persisted.contract_id)?.creation_mode).toBe(pre);
+      expect(() => sign(store, persisted.contract_id, signedAs)).toThrow(
+        E_CREATION_MODE_IMMUTABLE,
+      );
+      // 失败关闭：落盘合同保持原 DRAFT 与预标值，不被部分改写
+      const after = store.get(persisted.contract_id)!;
+      expect(after.lifecycle_state).toBe("DRAFT");
+      expect(after.creation_mode).toBe(pre);
+    }
   });
 });

@@ -5,7 +5,7 @@ import path from "node:path";
  * TASK-W.4：执行前威胁守卫（G-01 / G-20）。
  *
  * 在**任何子进程创建之前**校验：
- * 1. 仓库信任标记（`.stagent/trust.json` 或 git worktree 的 `.git`）；
+ * 1. 仓库信任（P1.31 三级：仅主仓库根显式信任记录达 TRUSTED，`.git` 存在不再等同信任）；
  * 2. 特权/系统管理命令（sudo/chown/mount/insmod…）；
  * 3. 访问 Worktree 之外的主机路径（绝对路径、`~`、`..` 逃逸）；
  * 4. 无法限制子进程的命令（nohup/setsid/daemon/tmux…）。
@@ -95,20 +95,205 @@ function isWithin(root: string, target: string): boolean {
   return rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel));
 }
 
-/** 仓库信任标记：显式 trust.json，或 git worktree 的 .git */
+/**
+ * TASK-P1.31（P131-P1）：仓库信任三级。
+ *
+ * - `UNKNOWN`：目录不是 Git 仓库，也没有有效的显式信任记录；
+ * - `REVIEW_REQUIRED`：是 Git 仓库（`.git` 目录或 worktree 指针存在），但没有有效的显式信任记录——
+ *   `.git` 存在**不再**等同信任，只把 `UNKNOWN` 提升为待审查；
+ * - `TRUSTED`：主仓库根下有显式信任记录（`stagent trust` 或绿场初始化写入）。
+ *
+ * 判定一律锚定**主仓库根**：任务 Worktree 的 `.git` 是指针文件，经 `gitdir` / `commondir`
+ * 解析回主仓库根后再读信任记录，因此任务 Worktree 不会因 `.git` 指针恒判已信任。
+ */
+export type RepoTrustLevel = "UNKNOWN" | "REVIEW_REQUIRED" | "TRUSTED";
+
+export const REPO_TRUST_RECORD_VERSION = 1 as const;
+
+/** 显式信任记录（写在主仓库根 `.stagent/trust.json`） */
+export interface RepoTrustRecord {
+  version: typeof REPO_TRUST_RECORD_VERSION;
+  trusted: true;
+  level: "TRUSTED";
+  /** 主仓库根的规范化绝对路径；与当前判定根不一致即视为无效（防随仓库拷入的信任文件） */
+  repo_root: string;
+  confirmed_at: string;
+  confirmed_by: string;
+  /** 记录来源：手动 `stagent trust` 或 Stagent 绿场初始化 */
+  source: "cli:stagent-trust" | "greenfield-init";
+}
+
+export interface RepoTrustResolution {
+  level: RepoTrustLevel;
+  /** 解析后的主仓库根（Worktree 已解析回主仓库） */
+  repoRoot: string;
+  /** 实际读取的信任记录路径 */
+  markerPath: string;
+  /** 非 TRUSTED 时的白话原因 */
+  reason: string;
+}
+
+/** 信任记录文件位置：主仓库根下 `.stagent/trust.json` */
 export function trustMarkerPath(repoRoot: string): string {
   return path.join(repoRoot, ".stagent", "trust.json");
 }
 
-export function isRepoTrusted(repoRoot: string): boolean {
+function realpathOr(p: string): string {
   try {
-    const raw = fs.readFileSync(trustMarkerPath(repoRoot), "utf-8");
-    const parsed = JSON.parse(raw) as { trusted?: unknown };
-    if (parsed.trusted === true) return true;
+    return fs.realpathSync.native(p);
   } catch {
-    // 没有显式标记时回退到 git 仓库标记
+    return path.resolve(p);
   }
-  return fs.existsSync(path.join(repoRoot, ".git"));
+}
+
+/**
+ * 把任意路径（主仓库根或任务 Worktree）解析为主仓库根；纯文件读取，不产生子进程。
+ * 解析失败时返回规范化的输入路径本身。
+ */
+export function resolveMainRepoRoot(repoOrWorktreeRoot: string): string {
+  const root = realpathOr(repoOrWorktreeRoot);
+  const dotGit = path.join(root, ".git");
+  let stat: fs.Stats;
+  try {
+    stat = fs.statSync(dotGit);
+  } catch {
+    return root;
+  }
+  if (stat.isDirectory()) return root;
+  // Worktree：`.git` 为指针文件 `gitdir: <主仓库>/.git/worktrees/<name>`
+  try {
+    const pointer = fs.readFileSync(dotGit, "utf-8");
+    const m = /^gitdir:\s*(.+)\s*$/m.exec(pointer);
+    if (!m) return root;
+    const gitDir = path.resolve(root, (m[1] as string).trim());
+    let commonDir = gitDir;
+    try {
+      const rel = fs
+        .readFileSync(path.join(gitDir, "commondir"), "utf-8")
+        .trim();
+      if (rel) commonDir = path.resolve(gitDir, rel);
+    } catch {
+      // 无 commondir：按 <主仓库>/.git/worktrees/<name> 约定回退两级
+      const parent = path.dirname(gitDir);
+      if (path.basename(parent) === "worktrees")
+        commonDir = path.dirname(parent);
+    }
+    if (path.basename(commonDir) !== ".git") return root;
+    return realpathOr(path.dirname(commonDir));
+  } catch {
+    return root;
+  }
+}
+
+function readTrustRecord(markerPath: string): unknown {
+  try {
+    return JSON.parse(fs.readFileSync(markerPath, "utf-8")) as unknown;
+  } catch {
+    return undefined;
+  }
+}
+
+function isValidTrustRecord(
+  raw: unknown,
+  repoRoot: string,
+): raw is RepoTrustRecord {
+  if (raw === null || typeof raw !== "object") return false;
+  const r = raw as Record<string, unknown>;
+  if (r["trusted"] !== true || r["level"] !== "TRUSTED") return false;
+  if (typeof r["confirmed_at"] !== "string" || !r["confirmed_at"]) return false;
+  if (Number.isNaN(Date.parse(r["confirmed_at"] as string))) return false;
+  if (
+    typeof r["confirmed_by"] !== "string" ||
+    !(r["confirmed_by"] as string).trim()
+  ) {
+    return false;
+  }
+  if (typeof r["repo_root"] !== "string") return false;
+  return realpathOr(r["repo_root"] as string) === repoRoot;
+}
+
+/** 三级信任判定（P131-P1）；纯文件读取，不产生子进程 */
+export function resolveRepoTrust(
+  repoOrWorktreeRoot: string,
+): RepoTrustResolution {
+  const repoRoot = resolveMainRepoRoot(repoOrWorktreeRoot);
+  const markerPath = trustMarkerPath(repoRoot);
+  const raw = readTrustRecord(markerPath);
+  if (raw !== undefined && isValidTrustRecord(raw, repoRoot)) {
+    return { level: "TRUSTED", repoRoot, markerPath, reason: "" };
+  }
+  const hasGit = fs.existsSync(path.join(repoRoot, ".git"));
+  const invalidRecord = raw !== undefined;
+  if (hasGit) {
+    return {
+      level: "REVIEW_REQUIRED",
+      repoRoot,
+      markerPath,
+      reason: invalidRecord
+        ? "这个仓库的信任记录无效（缺字段或不属于当前目录），需要重新确认信任：在仓库目录运行 `stagent trust`"
+        : "这个仓库还没确认信任：确认代码来源可靠后，在仓库目录运行 `stagent trust` 再执行验证命令",
+    };
+  }
+  return {
+    level: "UNKNOWN",
+    repoRoot,
+    markerPath,
+    reason: "这个目录不是可识别的 Git 仓库，也没有信任记录，不能执行验证命令",
+  };
+}
+
+/** 布尔签名保留：仅 `TRUSTED` 返回 true（`.git` 存在不再等同信任） */
+export function isRepoTrusted(repoRoot: string): boolean {
+  return resolveRepoTrust(repoRoot).level === "TRUSTED";
+}
+
+/**
+ * 写显式信任记录（`stagent trust` 与绿场初始化共用）。只写主仓库根 `.stagent/trust.json`。
+ */
+export function writeRepoTrustRecord(params: {
+  repoRoot: string;
+  confirmedBy: string;
+  source: RepoTrustRecord["source"];
+  now?: Date;
+}): RepoTrustRecord {
+  const repoRoot = resolveMainRepoRoot(params.repoRoot);
+  const confirmedBy = params.confirmedBy.trim();
+  if (!confirmedBy) throw new Error("信任确认者不能为空");
+  const record: RepoTrustRecord = {
+    version: REPO_TRUST_RECORD_VERSION,
+    trusted: true,
+    level: "TRUSTED",
+    repo_root: repoRoot,
+    confirmed_at: (params.now ?? new Date()).toISOString(),
+    confirmed_by: confirmedBy,
+    source: params.source,
+  };
+  const marker = trustMarkerPath(repoRoot);
+  fs.mkdirSync(path.dirname(marker), { recursive: true });
+  const tmp = `${marker}.${process.pid}.tmp`;
+  fs.writeFileSync(tmp, `${JSON.stringify(record, null, 2)}\n`, {
+    mode: 0o600,
+  });
+  fs.renameSync(tmp, marker);
+  ensureTrustRecordExcluded(repoRoot);
+  return record;
+}
+
+/**
+ * P131-P1（P-428 修卡）：信任记录写入后把 `.stagent/` 幂等登记进主仓库 `.git/info/exclude`，
+ * 使 `.stagent/trust.json` 不出现在 `git status`、不被 `git add -A` 提交。
+ * 与 `worktree-manager.ts` 的 `ensureStagentExcluded` 同口径（同一判定与同一追加内容），
+ * 不改受跟踪的 `.gitignore`；`.git/info` 不存在时（非标准仓库）静默跳过，不影响信任判定。
+ */
+export function ensureTrustRecordExcluded(repoRoot: string): void {
+  const excludePath = path.join(repoRoot, ".git", "info", "exclude");
+  if (!fs.existsSync(path.dirname(excludePath))) return;
+  const content = fs.existsSync(excludePath)
+    ? fs.readFileSync(excludePath, "utf-8")
+    : "";
+  if (!content.includes(".stagent")) {
+    fs.appendFileSync(excludePath, "\n# Stagent runtime\n.stagent/\n", "utf-8");
+  }
 }
 
 function normalizeExecutable(executable: string): string {
@@ -226,7 +411,7 @@ export function assessCommandThreat(params: {
       allowed: false,
       category: "UNTRUSTED_REPO",
       reason:
-        "仓库缺少信任标记：请先在 Stagent 中确认信任该仓库，再允许执行验证命令",
+        "仓库还没确认信任（UNTRUSTED_REPO）：确认代码来源可靠后，在仓库目录运行 `stagent trust`，再允许执行验证命令",
     };
   }
 

@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { assertSafeGitCwd } from "../../daemon/git/worktree-manager";
+import { writeRepoTrustRecord } from "../../daemon/worker/threat-guard";
 
 /**
  * 测试专用 `git` 辅助：**先过宿主仓库隔离守卫，再执行**。
@@ -16,5 +17,14 @@ import { assertSafeGitCwd } from "../../daemon/git/worktree-manager";
  */
 export function git(cwd: string, args: string[]): string {
   assertSafeGitCwd(args, cwd);
-  return execFileSync("git", args, { cwd, encoding: "utf8" });
+  const out = execFileSync("git", args, { cwd, encoding: "utf8" });
+  // TASK-P1.31（P-428）：`.git` 不再等同信任；夹具仓库 init 后写显式信任记录（同时登记 .git/info/exclude）
+  if (args[0] === "init") {
+    writeRepoTrustRecord({
+      repoRoot: cwd,
+      confirmedBy: "test-fixture",
+      source: "cli:stagent-trust",
+    });
+  }
+  return out;
 }

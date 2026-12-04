@@ -85,8 +85,8 @@ describe("M8 / Resume 与 Abort 动作端点（Bearer 保护）", () => {
   }
 
   /**
-   * TASK-D.2（v1.3.3 §0.2）：合同与保护清单无交集时，创建即自动批准并推进到 EXECUTING。
-   * 因此这里不再调用 /approve（对已推进的合同会返回 409），而是校验自动批准结果。
+   * TASK-P1.31（Q1 / P-429）：直签（无 confirmation_id）由服务端判定为 LEGACY_DIRECT，
+   * 取消「无交集零点击自动批准」、降为人工批准；这里校验降级结果后显式调用 /approve 推进到 EXECUTING。
    */
   async function createAndApprove(contract: SoftwareContract): Promise<void> {
     const created = await fetch(`${base}/api/contracts`, {
@@ -96,10 +96,31 @@ describe("M8 / Resume 与 Abort 动作端点（Bearer 保护）", () => {
     });
     expect(created.status).toBe(201);
     const body = (await created.json()) as {
+      contract: {
+        lifecycle_state: string;
+        creation_mode?: string;
+        approval: { approved_by?: string };
+      };
+      admission: { decision: string } | null;
+    };
+    expect(body.contract.lifecycle_state).toBe("PENDING_APPROVAL");
+    expect(body.contract.creation_mode).toBe("LEGACY_DIRECT");
+    expect(body.admission?.decision).toBe("NEEDS_APPROVAL");
+    expect(body.contract.approval.approved_by).not.toBe("stagent-auto");
+    const approvedRes = await fetch(
+      `${base}/api/contracts/${contract.contract_id}/approve`,
+      {
+        method: "POST",
+        headers: auth(),
+        body: JSON.stringify({ reviewer: "reviewer-1" }),
+      },
+    );
+    expect(approvedRes.status).toBe(200);
+    const approvedBody = (await approvedRes.json()) as {
       contract: { lifecycle_state: string; approval: { approved_by?: string } };
     };
-    expect(body.contract.lifecycle_state).toBe("EXECUTING");
-    expect(body.contract.approval.approved_by).toBe("stagent-auto");
+    expect(approvedBody.contract.lifecycle_state).toBe("EXECUTING");
+    expect(approvedBody.contract.approval.approved_by).toBe("reviewer-1");
   }
 
   /** 直接把合同落盘状态改写为 PENDING_RESUME（模拟熔断/崩溃自愈后的挂起态） */
