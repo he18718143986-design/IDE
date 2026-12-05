@@ -21601,6 +21601,164 @@ governance:
 - **继续挂账（不立卡）**：SDK 交付说明「下方施工图」文案失配（Q2 默认不改 SDK）；`TaskGraphPane` 内「确认原型并实施」「开工 / 核验节点」「运行 Worker」「接受 / 重扫基线」按钮随任务图日常不可达（只记录，是否另有可达入口未核实）。
 - **状态维持**：合同 `MERGED`、端到端闭环走通一次口径为第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c4` / tip `94882522`；不推翻 P-392，不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；#586（P-440）属另一会话、已由其自行合入，本线未碰；SDK 剩余面挂账未动；本线无其他 active 施工卡。
 
+### 3.4ee spawn ENOENT 修证：裸名 npm/npx Windows 正确解析（TASK-P1.42 · COMPLETED）
+
+<a id="task-p1.42"></a>
+
+> **立卡说明（2026-12-05 · P-456）**：依 Tina t1660u / pt1660u 点名立卡 TASK-P1.42。操作者由我执行。纯 docs 变更，不改产品代码与测试，**施工型卡，立卡 ≠ 开工**。基线 official main `a7d1820e5bd4bee97f6c1f31f5aabc846fabc96b`（[#607](https://github.com/he18718143986-design/IDE/pull/607) / P-455；父 `456633a5dd4293d2c48a8dac4991426f86d75a12` / #606）。预占 **P-456**（版本头第 **440** 条，可见 **`271.`**）；**P-285 未占用、不改号**。本条不开工本卡，不预建施工专项报告文件，不改产品/测试源文件。
+>
+> **完工说明（2026-12-05 · P-457）**：依 Tina t1663u 点名开工、t1665u 授权合入施工 [#609](https://github.com/he18718143986-design/IDE/pull/609)。操作者由我执行。施工预合入 head `b45703a04e9ac2191d19d203163cdee5d5aa7828` squash **`b38484b6ee2f1df4abc44996e8767933a6764647`** 于 2026-12-05 20:24:28 Asia/Hong_Kong（提交 20:24:27）合入 main（父 `760271663e634447303e8fee9aa331500a958661` / #608 / P-456）；无 `--admin`。`delivered` 锚定 #609 / `b38484b6ee2f1df4abc44996e8767933a6764647`。DoD P142-P1～P5 已交付：直读落盘；L163 EINVAL 根因查清（`npm.cmd`+`shell:false`→EINVAL）；选定 J.62 风格 `resolveNpmLikeLauncher`（非 naive `.cmd`、未走 `shell:true`）；负向/回归；专项报告 [`p1-42-spawn-enoent-remediation.md`](../ledger/p1-42-spawn-enoent-remediation.md)；ledger L162 **改挂预览 400**（execute/验证侧 ENOENT 已修证核销；#6 整例不整行核销）。Windows job `145666531140`：ENOENT 0 次；dump `AUDITED`/`PASSED`；仍挂 `golden-slice.test.ts:621` 预览 400。诚实口径：**不宣称 #6 已修好**；不升格独立证据；不推翻 P-392。
+>
+> **立卡来源**：P-455 归因报告 [`p1-42-spawn-enoent-attribution.md`](../ledger/p1-42-spawn-enoent-attribution.md)——产品缺陷已定性：裸名 `npm`/`npx` + `shell:false` → Windows ENOENT；与 L163 `npm.cmd`+`EINVAL` 同族 cousin、不同 errno。
+>
+> **专项报告**：[`p1-42-spawn-enoent-remediation.md`](../ledger/p1-42-spawn-enoent-remediation.md)。
+
+```yaml task-card
+id: TASK-P1.42
+status: COMPLETED
+contract:
+  intent:
+    title: "Spawn npm/npx ENOENT Remediation"
+    description: >-
+      P-455 归因结论为产品缺陷：合同验证把 typecheck/test 写成裸名 npm、
+      obligation-tests 写成裸名 npx，经 command-runner 恒 shell:false spawn；
+      Windows 上 Node 不查 PATHEXT，确定性 spawn npm/npx ENOENT。本卡修证
+      Windows 对裸名 npm/npx 的正确解析。落地：command-runner resolveNpmLikeLauncher
+      （win32 → process.execPath + *-cli.js，继续 shell:false）；禁止 naive
+      npm.cmd+shell:false（L163 EINVAL）。不改 orchestrator/app-runner/gateway。
+      execute/验证侧 ENOENT 已消失；#6 整例仍挂预览 400，不宣称 #6 已修好。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P142-P1
+      check: auto
+      text: >-
+        直读四处命令构造点与 spawn 链路（rules-l0.ts L33-44、scope-plan-builder.ts
+        L330-347、obligations.ts L130-138、command-runner 原 L454-457），落盘直读结论到
+        施工专项报告。已交付。
+    - id: P142-P2
+      check: auto
+      text: >-
+        修证：Q1 先直读 L163 EINVAL 根因（npm.cmd+shell:false → ERROR_BAD_EXE_FORMAT→EINVAL）；
+        选定 J.62 风格 resolveNpmLikeLauncher（win32 裸名 npm/npx → process.execPath +
+        npm-cli.js/npx-cli.js，继续 shell:false）；禁止 naive npm.cmd+shell:false；
+        未走 Q2 shell:true。三处命令构造点保持裸名。已交付。
+    - id: P142-P3
+      check: auto
+      text: >-
+        负向与回归测试：Windows 解析路径生效；POSIX 不受影响；卡外测试受影响 0 文件。已交付。
+    - id: P142-P4
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-42-spawn-enoent-remediation.md 落盘（#609 创建）。已交付。
+    - id: P142-P5
+      check: auto
+      text: >-
+        ledger L162：execute/验证侧 ENOENT 已修证核销；#6 整例改挂预览 400（app-runner.ts
+        L163 cousin 另案）；不整行完全核销；不宣称 #6 已修好。已交付（P-457 回写）。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - daemon/supervisor/rules-l0.ts
+      - daemon/supervisor/scope-plan-builder.ts
+      - src/lib/verification/obligations.ts
+      - daemon/runner/command-runner.ts
+      - tests/unit/spawn-whitelist.test.ts
+      - tests/unit/test-obligations.test.ts
+      - docs/ledger/p1-42-spawn-enoent-remediation.md
+      - docs/ledger/README.md
+      - docs/specs/development-tasks-changelog.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+    readonly_paths:
+      - daemon/pipeline/orchestrator.ts
+      - src/lib/evidence.schema.ts
+      - daemon/http/contract-routes.ts
+      - daemon/mcp/gateway.ts
+      - daemon/supervisor/preview/app-runner.ts
+      - docs/ledger/p1-42-spawn-enoent-attribution.md
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: unit-related, executable: npx, args: [vitest, run, tests/unit] }
+      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    1) 直读四处命令构造与 spawn 链路，落盘直读结论；与 P-455 无冲突。
+    2) Q1：直读 L163 EINVAL 根因后，采用 J.62 对齐方案（node+cli.js，继续 shell:false）；
+       确认 naive npm.cmd+shell:false 不可行；未转 shell:true。
+    3) Q2：未选 shell:true，无需注入面分析。
+    4) Q3：只修 command-runner 解析；三处构造点保持裸名；app-runner.ts 另案。
+    5) 负向/回归 + 专项报告；L162 按 Windows CI 结果改挂预览 400（ENOENT 侧已修证核销）。
+  touches:
+    - { path: daemon/runner/command-runner.ts, change: modify, why: "resolveNpmLikeLauncher + spawn 前挂接", symbols: [resolveNpmLikeLauncher] }
+    - { path: tests/unit/spawn-whitelist.test.ts, change: modify, why: "win32/POSIX 解析单测", symbols: [] }
+    - { path: tests/unit/test-obligations.test.ts, change: modify, why: "义务/默认命令构造面 + 解析回归", symbols: [] }
+    - { path: docs/ledger/p1-42-spawn-enoent-remediation.md, change: create, why: "施工专项报告", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P142-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "直读结论属专项报告文档交付；门禁 npm run check:docs" }
+    - { acceptance_id: P142-P2, test_path: tests/unit/spawn-whitelist.test.ts, level: unit, debt: "resolveNpmLikeLauncher win32/POSIX 单测已补" }
+    - { acceptance_id: P142-P3, test_path: tests/unit/test-obligations.test.ts, level: unit, debt: "义务/默认命令 + 解析回归已补" }
+    - { acceptance_id: P142-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "专项报告文档交付；门禁 npm run check:docs" }
+    - { acceptance_id: P142-P5, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "ledger L162 回写属文档交付（改挂预览 400、不整行核销）；门禁 npm run check:docs" }
+  knowledge_delta:
+    modules_upsert: []
+    decisions_add: []
+    overview_changed: false
+governance:
+  delivered: { pr: 609, commit: b38484b6ee2f1df4abc44996e8767933a6764647 }
+  spec_refs:
+    - docs/ledger/p1-42-spawn-enoent-attribution.md
+    - docs/ledger/p1-42-spawn-enoent-remediation.md
+  depends_on: []
+  code_facts:
+    - { ref: "docs/ledger/p1-42-spawn-enoent-attribution.md:1-40", note: "P-455 归因：产品缺陷；裸名 npm/npx + shell:false → Windows ENOENT" }
+    - { ref: "daemon/runner/command-runner.ts:41-90", note: "resolveNpmLikeLauncher：win32 裸名→node+cli.js；POSIX 不改写" }
+    - { ref: "daemon/runner/command-runner.ts:536-551", note: "白名单后解析再 spawn(shell:false)" }
+    - { ref: "daemon/supervisor/preview/app-runner.ts:82-83", note: "L163 cousin：npm.cmd+shell:false → EINVAL（只读参考，本卡未改）" }
+    - { ref: "docs/ledger/README.md:162", note: "ENOENT 侧已修证核销；#6 改挂预览 400；不整行核销；不宣称 #6 已修好" }
+  non_goals:
+    - "不改 orchestrator.ts"
+    - "不改 app-runner.ts（EINVAL cousin / 预览 400 另案）"
+    - "不改 gateway.ts"
+    - "不宣称 #6 已修好（整例仍挂预览 400）"
+    - "不整行完全核销 ledger L162"
+    - "不升格独立证据（第七次仍 P1.31；第六次仍 P-427；不推翻 P-392）"
+    - "不得走 naive npm.cmd+shell:false（L163 EINVAL 路径）"
+  fail:
+    - "未授权即改产品代码或测试"
+    - "改了 orchestrator.ts / gateway.ts / app-runner.ts 或其他 readonly"
+    - "走 naive npm.cmd+shell:false 未先查清 EINVAL 根因"
+    - "改 shell:false 全局策略却未报审"
+    - "整行核销 L162，或宣称 #6 已修好"
+    - "卡外测试受影响超 2 个文件却未报审"
+  adr_revisions: []
+  defaults:
+    - "Q1 已决：直读 L163 EINVAL 根因后采用 J.62 风格 node+cli.js（继续 shell:false）；禁止 naive npm.cmd+shell:false；未转 shell:true"
+    - "Q2 已决：未选 shell:true，无需注入面分析"
+    - "Q3 已决：只修 command-runner 解析；三处构造点保持裸名；app-runner.ts EINVAL cousin / 预览 400 另案"
+  open_questions: []
+  estimate: M
+  invariants:
+    auth: "unchanged"
+    demo_origin: "unchanged"
+    illumination: "unchanged"
+    gateway_write_scope: "unchanged"
+```
+
+> **DoD 判定（正文对照）**：(a) 直读四处命令构造点与 spawn 链路已落盘；(b) 修证已落地——`resolveNpmLikeLauncher`（win32 `npm`/`npx`→`node`+`*-cli.js`，继续 `shell:false`；禁止 naive `npm.cmd`+`shell:false`）；(c) 负向与回归已补；(d) 专项报告已落盘；(e) ledger L162 按结果**改挂预览 400**（execute/验证侧 ENOENT 已修证核销；#6 整例不整行核销；不宣称 #6 已修好）。
+>
+> **writable 实绩**：`daemon/runner/command-runner.ts`、`tests/unit/spawn-whitelist.test.ts`、`tests/unit/test-obligations.test.ts`、专项报告（施工 #609）；本回写 docs 面。`rules-l0.ts` / `scope-plan-builder.ts` / `obligations.ts` 有意保持裸名未改。
+>
+> **readonly 零 diff**：`orchestrator.ts`、`evidence.schema.ts`、`contract-routes.ts`、`gateway.ts`、`app-runner.ts`、归因报告。
+>
+> **明确排除（再确认）**：不改 `orchestrator.ts` / `app-runner.ts`；不宣称 #6 已修好；不升格独立证据。
+
 ### 3.4ed golden-slice 测试侧 Evidence dump 修证（TASK-P1.41 · COMPLETED）
 
 <a id="task-p1.41"></a>
