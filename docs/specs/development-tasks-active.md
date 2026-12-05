@@ -2443,3 +2443,143 @@ governance:
 
 > **迁出注记**：`TASK-P1.40` 已于 P-451 完工回写（施工 [#601](https://github.com/he18718143986-design/IDE/pull/601) → main `72e8f87a845abbbef5f1dcfe3fe3349a47aa50dc`；立卡 P-450 · 完工回写 P-451），详细卡正文已迁入 [`development-tasks-completed.md#task-p1.40`](./development-tasks-completed.md#task-p1.40) §3.4ec。DoD P140-P1～P5 已交付（直读、日志+见证、14 例、专项报告、ledger L155 核销）。不宣称运行态隔离已完全验证；不升格独立证据；不宣称与目录场景等价。
 
+
+### 3.4ed golden-slice 测试侧 Evidence dump 修证（TASK-P1.41 · NEW_TASK）
+
+#### 【Task P1.41】golden-slice 测试侧 Evidence dump 修证 `[NEW_TASK]`
+
+<a id="task-p1.41"></a>
+
+> **立卡说明（2026-12-05 · P-453）**：依 Tina t1647u / pt1647u 点名立卡 TASK-P1.41。操作者由我执行。纯 docs 变更，不改产品代码与测试，**施工型卡，立卡 ≠ 开工**。基线 official main `5a79148b299b695b12ebbdfda189097b5a291de8`（[#603](https://github.com/he18718143986-design/IDE/pull/603) / P-452；父 `7f10132833f00ecef8aac9b36c310ec1942e4ee5` / #602）。预占 **P-453**（版本头第 **437** 条，可见 **`268.`**）；**P-285 未占用、不改号**。本条不开工本卡，不预建施工专项报告文件，不改 `golden-slice.test.ts`。
+>
+> **立卡来源**：P-452 归因报告 [`p1-41-golden-slice-audited-attribution.md`](../ledger/p1-41-golden-slice-audited-attribution.md)（**live 权威路径**；开单时转述名 `p452-golden-slice-executing-audited-attribution-20261205.md` **未落盘、本卡不创建/不改名**）——#6 `EXECUTING`→`AUDITED` **仍无法定性**；缺的证据是 CI 未打印 `evidence.verdict` / 失败 alias：`golden-slice.test.ts` L549 先断言 `lifecycle_state`，失败即停，L550+ verdict 断言走不到。
+>
+> **施工专项报告路径（立卡只定名，不预建）**：`docs/ledger/p1-41-golden-slice-evidence-dump.md`（与归因报告 [`p1-41-golden-slice-audited-attribution.md`](../ledger/p1-41-golden-slice-audited-attribution.md) 不同文件；本立卡不创建施工报告文件）。
+
+```yaml task-card
+id: TASK-P1.41
+status: NEW_TASK
+contract:
+  intent:
+    title: "Golden-slice Evidence Dump Remediation"
+    description: >-
+      P-452 归因结论为「仍无法定性」：execute HTTP 200 + lifecycle EXECUTING 已证实
+      allPassed=false，但 CI 日志无 evidence.verdict / 失败 alias。根因之一是
+      tests/e2e/golden-slice.test.ts L549 先断言 lifecycle_state，失败即停，
+      L550+ verdict / verification_results 断言走不到。本卡仅做测试侧 Evidence dump
+      （console.log 序列化），使下次 Windows CI 失败自带归因字段；不改产品/状态机，
+      不宣称 #6 已定性，不核销 ledger L162。
+    risk_level: LOW
+  acceptance:
+    - id: P141-P1
+      check: auto
+      text: >-
+        直读 tests/e2e/golden-slice.test.ts L537-560 断言顺序与 execute 响应 shape
+        （status / contract.lifecycle_state / evidence.verdict / verification_results），
+        落盘直读结论到施工专项报告。
+    - id: P141-P2
+      check: auto
+      text: >-
+        修证：在 L549 lifecycle 断言之前 dump evidence.verdict、失败 alias、
+        verification_results（含义务命令结果等归因字段）；默认用 console.log 序列化，
+        不改既有 expect 消息、不改等待/轮询逻辑。
+    - id: P141-P3
+      check: auto
+      text: >-
+        回归或本地验证：dump 输出格式可读；既有断言路径（L548 status、L549 lifecycle、
+        L550+ verdict/aliases）不被改写语义；不得掩盖真实失败。
+    - id: P141-P4
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-41-golden-slice-evidence-dump.md 落盘（施工阶段创建；
+        立卡阶段只定路径、不预建）。
+    - id: P141-P5
+      check: auto
+      text: >-
+        ledger L162 #6 行：立卡阶段仅转卡注明、不提前核销；dump 落地 ≠ #6 已定性，
+        需等下次失败拿到 Evidence 后再归因。不宣称 #6 已修好。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - tests/e2e/golden-slice.test.ts
+      - docs/ledger/p1-41-golden-slice-evidence-dump.md
+      - docs/ledger/README.md
+      - docs/specs/development-tasks-changelog.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+    readonly_paths:
+      - daemon/pipeline/orchestrator.ts
+      - src/lib/evidence.schema.ts
+      - daemon/http/contract-routes.ts
+      - daemon/runner/command-runner.ts
+      - daemon/mcp/gateway.ts
+      - daemon/supervisor/scope-plan-builder.ts
+      - src/lib/verification/obligations.ts
+      - docs/ledger/p1-41-golden-slice-audited-attribution.md
+      - docs/ledger/p1-39-windows-ci-failures-remediation.md
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: golden-slice-e2e, executable: npx, args: [vitest, run, tests/e2e/golden-slice.test.ts] }
+      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    1) 直读 golden-slice.test.ts L537-560：L548 status→L549 lifecycle→L550+ verdict；
+       失败时 L550+ 不可达；execute 响应 shape 含 evidence.verdict。
+    2) Q1：在 L549 之前 console.log 序列化 dump（verdict、失败 alias、verification_results），
+       不改 expect 消息。
+    3) Q2：只加 dump，不改等待/轮询，不掩盖失败。
+    4) 专项报告落盘；L162 仅转卡注明，核销留待拿到下次失败证据之后。
+  touches:
+    - { path: tests/e2e/golden-slice.test.ts, change: modify, why: "L549 前 Evidence dump（console.log）", symbols: [] }
+    - { path: docs/ledger/p1-41-golden-slice-evidence-dump.md, change: create, why: "施工专项报告（立卡不预建）", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P141-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "直读结论属专项报告文档交付；门禁 npm run check:docs" }
+    - { acceptance_id: P141-P2, test_path: tests/e2e/golden-slice.test.ts, level: e2e, debt: "施工时加 dump；立卡阶段不改测试文件" }
+    - { acceptance_id: P141-P3, test_path: tests/e2e/golden-slice.test.ts, level: e2e, debt: "施工时验证 dump 不影响既有断言路径" }
+    - { acceptance_id: P141-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "专项报告文档交付；门禁 npm run check:docs" }
+    - { acceptance_id: P141-P5, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "ledger L162 转卡注明属文档交付；门禁 npm run check:docs" }
+  knowledge_delta:
+    modules_upsert: []
+    decisions_add: []
+    overview_changed: false
+governance:
+  spec_refs:
+    - docs/ledger/p1-41-golden-slice-audited-attribution.md
+  depends_on: []
+  code_facts:
+    - { ref: "docs/ledger/p1-41-golden-slice-audited-attribution.md:1-20", note: "P-452 归因：仍无法定性；缺 Evidence/失败 alias；live 权威路径" }
+    - { ref: "tests/e2e/golden-slice.test.ts:537-560", note: "L548 status→L549 lifecycle→L550+ verdict；失败时 L550+ 不可达" }
+    - { ref: "docs/ledger/README.md:162", note: "本立卡仅转卡注明、不提前核销" }
+  non_goals:
+    - "不改产品代码与状态机（orchestrator / evidence.schema 等）"
+    - "不改等待/轮询逻辑、不掩盖真实失败"
+    - "不宣称 #6 已定性或已修好"
+    - "不提前核销 ledger L162"
+    - "不立卡即开工"
+  fail:
+    - "未授权即改 golden-slice.test.ts 或产品代码"
+    - "改了 orchestrator.ts / evidence.schema.ts 或其他 readonly"
+    - "dump 需新增 schema 字段却未报审"
+    - "提前核销 L162，或宣称 #6 已定性"
+    - "改断言顺序影响其他用例却未报审"
+  adr_revisions: []
+  defaults:
+    - "Q1 默认：dump 用 console.log 序列化，不改既有 expect 消息"
+    - "Q2 默认：只加 dump，不改等待/轮询逻辑"
+    - "Q3 默认：若直读发现 execute 响应无 verdict 字段需另取来源，报审不擅自扩大 writable"
+  open_questions: []
+  estimate: S
+  invariants:
+    auth: "unchanged"
+    demo_origin: "unchanged"
+    illumination: "unchanged"
+    gateway_write_scope: "unchanged"
+```
+
