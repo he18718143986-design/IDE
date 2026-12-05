@@ -1,0 +1,36 @@
+{
+  "CapEff": {
+    "raw": "0000000000000002",
+    "bits": [
+      1
+    ],
+    "names": [
+      "CAP_DAC_OVERRIDE"
+    ]
+  },
+  "CapBnd": {
+    "raw": "0000000000000002",
+    "bits": [
+      1
+    ],
+    "names": [
+      "CAP_DAC_OVERRIDE"
+    ]
+  },
+  "CapPrm": {
+    "raw": "0000000000000002",
+    "bits": [
+      1
+    ],
+    "names": [
+      "CAP_DAC_OVERRIDE"
+    ]
+  },
+  "CapInh": {
+    "raw": "0000000000000000"
+  },
+  "capsh": {
+    "available": false,
+    "note": "alpine image has no capsh; used manual bit decode"
+  }
+}

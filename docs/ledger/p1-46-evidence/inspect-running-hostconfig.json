@@ -1,0 +1,19 @@
+{
+  "name": "stagent-sbx-p146c-mxaubkm6",
+  "Id": "249c9df7e4ba685dc8ca4758443cf5cdffe8575833ab0b9268066d72c602da50",
+  "CapDrop": [
+    "ALL"
+  ],
+  "CapAdd": [
+    "CAP_DAC_OVERRIDE"
+  ],
+  "SecurityOpt": [
+    "no-new-privileges"
+  ],
+  "NetworkMode": "none",
+  "Privileged": false,
+  "AutoRemove": true,
+  "Tmpfs": {
+    "/work/.git": "rw,noexec,nosuid"
+  }
+}

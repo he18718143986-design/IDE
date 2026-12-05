@@ -1,0 +1,8 @@
+{
+  "ok": true,
+  "scenario": "proc-capeff",
+  "cap_eff": "0000000000000002",
+  "expected": "0000000000000002",
+  "dangerous_present": [],
+  "finished_at_hkt": "2026/12/6 04:03:38"
+}
