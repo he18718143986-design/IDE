@@ -1,3 +1,14 @@
+## P-451 · 2026-12-05 · docs: TASK-P1.40 完工回写（gitTmpfsSkipped 降级落日志/见证）
+
+- **背景与授权**：依 Tina t1641u / pt1641u 授权：#601 已由父代理普通 squash 合入，本条仅做完工回写 docs PR，不自行合入、不用 `--admin`、不给 Tina 发信。操作者由我执行。纯 docs 变更，不改产品代码与测试。施工 [#601](https://github.com/he18718143986-design/IDE/pull/601)（预合入 head `a20f32eee04606bff585d0d7ee503b682367058c`）squash **`72e8f87a845abbbef5f1dcfe3fe3349a47aa50dc`** 于 2026-12-05 16:58:22 Asia/Hong_Kong（提交 16:58:20）合入 main（父 `7ee32cb38a3235ccd84225cfb6df9425aa0ddbba` / [#600](https://github.com/he18718143986-design/IDE/pull/600) P-450）；分支 `fix/p140-git-tmpfs-skip-witness` 已删；无 `--admin`。现场核对最新落地流水 P-450（版本头第 434 条 / 可见编号 `265.`）、P-449（第 433 条 / 可见 `264.`）。预占 **P-451** 仍空闲，本条使用 **P-451**（版本头第 **435** 条，可见编号 **`266.`**）；**P-285 未占用、不改号**。编号当场核对：changelog 首条原为 P-450；版本头可见 `265.` 存在、`266.` 不存在；「第 N 条」按既有口径 visible+169（P-450=434/265 → P-451=435/266）。
+- **交付锚点**：施工 → main `72e8f87a845abbbef5f1dcfe3fe3349a47aa50dc`；`governance.delivered` 锚定 #601 / `72e8f87a845abbbef5f1dcfe3fe3349a47aa50dc`。扩权（Tina t1640u）：`src/lib/evidence.schema.ts` 可选字段、`docker-container-host.ts` 接 `appendDaemonLog`；`container-host.ts` 同步 `SandboxWitness`/`sandboxWitness()`/`repoRoot` 反推。本机全量 0 新增失败；CI 必需面 12 项全绿，Windows Unit 仅 golden-slice #6 存量失败（本卡 14/14 通过）按先例不挡。
+- **卡面迁档**：`TASK-P1.40` `NEW_TASK` → `COMPLETED`；active §3.4ec 仅留迁出注记；详细卡迁入 completed §3.4ec；Q1～Q3 转入 defaults 已决，`open_questions: []`。
+- **DoD 判定**：P140-P1～P5 已交付——直读落盘；运行期日志 + 派工见证（schema 同步后不剥字段）；负向/回归 14 例；专项报告 [`p1-40-git-tmpfs-skip-witness.md`](../ledger/p1-40-git-tmpfs-skip-witness.md)；ledger L155 转卡行核销。
+- **诚实口径**：**不宣称运行态隔离已完全验证**；**不升格独立证据**；**不宣称与目录 `.git` + tmpfs 场景等价**；不改降级判定；不推翻 P-392；L153 容器内隔离行仍不予整行完全核销。
+- **ledger**：当场实读后 **L155**「`gitTmpfsSkipped*` 降级未落盘」**已核销（P-451）**（#601 → `72e8f87a845abbbef5f1dcfe3fe3349a47aa50dc`）；不改 L160 P-443 跨平台行原文；不移动行。**顺手更正**：P-449 changelog / completed code_facts / Sprint 前序仍按更正时的 L160–L162 引用——权威现为 **L161** 部分核销 / **L162** #6 / **L163** 产品挂账（#600 插入 L155 后 +1）；本 PR 就地更正，不另开 PR。
+- **Sprint**：当前主线顺延为 P-451（TASK-P1.40 完工回写）；本线无其他 active 施工卡。
+- **状态维持**：合同 `MERGED`；端到端闭环第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c47c6b78ee171b1db70f9ff6f7c806f04a` / tip `94882522aad9549af5d120c1767000c056e13230`）；不推翻 P-392；不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427。P0/P1 收敛口径维持。CI.2 Hold（P-245）。活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED。R23 暂缓。Console 拆分与第二批未立卡。J.53–J.62 关闭。J.16 COMPLETED。J.22 无可开工对象。#344 不动。SDK 剩余面挂账未动。
+
 ## P-450 · 2026-12-05 · docs: 立卡 TASK-P1.40（gitTmpfsSkipped 降级落日志/见证修证）
 
 - **背景与授权**：依 Tina t1633u / pt1633u 点名立卡 TASK-P1.40。操作者由我执行。纯 docs 变更，不改产品代码，**施工型卡，立卡 ≠ 开工**。基线 official main `313e3a5758c5ac6a8827077b1f96547f7ad44c0c`（[#599](https://github.com/he18718143986-design/IDE/pull/599) / P-449；父提交 `63bc7b8cb6bba4bb8524eb504a0d9543854634b5` / #598）。现场核对：P-449 = 第 433 条 / 可见 `264.`，P-448 = 432 / `263.`；预占 **P-450** 仍空闲，本条使用 **P-450**（版本头第 **434** 条，可见编号 **`265.`**）；**P-285 未占用、不改号**。本条不开工本卡，不改降级判定逻辑，不预建专项报告文件。
@@ -19,7 +30,7 @@
 - **卡面迁档**：`TASK-P1.39` `NEW_TASK` → `COMPLETED`；active §3.4eb 仅留迁出注记；详细卡迁入 completed §3.4eb；Q1～Q4 转入 defaults 已决，`open_questions: []`；test_plan 改为实际用例/文档债务说明。
 - **DoD 判定**：引 P139-P5 原文「ledger『Windows CI 28 例』按修证进度更新（部分核销或整行核销）」——**允许部分核销**；P139-P1 允许未定性。故标 COMPLETED，**#6 golden-slice 单列未定性挂账**（本卡不处理；深挖可能碰 readonly `orchestrator.ts`，需另行报审）。产品 npm.cmd #8–#11、无系统 zip #26、`/tmp` 探测硬编码挂账（测试侧已处置）；#24 400ms 链 TASK-CI.2。
 - **诚实口径**：**不宣称 Windows 真机验收通过**（CI 绿 ≠ 真机验收）；不升格独立证据；不推翻 P-392；不动 `SANDBOX_ENFORCED`/`DENY`/适配器。
-- **ledger**：L160「Windows CI 28 例」**部分核销**（P-449 / #597+#598）；新增 #6 golden-slice 未定性挂账行；产品 npm.cmd / 无系统 zip 挂账行；专项报告 [`p1-39-windows-ci-failures-remediation.md`](../ledger/p1-39-windows-ci-failures-remediation.md) 定稿并登记。跨平台真机验收行（Windows 真机未练到）不在本卡核销范围。
+- **ledger**：权威行号（#600 插入 L155 转卡行后当场实读）：**L161**「Windows CI 28 例」**部分核销**（P-449 / #597+#598）；**L162** #6 golden-slice 未定性挂账；**L163** 产品 npm.cmd / 无系统 zip 挂账；专项报告 [`p1-39-windows-ci-failures-remediation.md`](../ledger/p1-39-windows-ci-failures-remediation.md) 定稿并登记。跨平台真机验收行（Windows 真机未练到）不在本卡核销范围。
 - **Sprint**：当前主线顺延为 P-449（TASK-P1.39 完工回写）；本线无其他 active 施工卡。
 - **状态维持**：合同 `MERGED`；端到端闭环第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c47c6b78ee171b1db70f9ff6f7c806f04a` / tip `94882522aad9549af5d120c1767000c056e13230`）；不推翻 P-392；不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427。P0/P1 收敛口径维持。CI.2 Hold（P-245）。活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED。R23 暂缓。Console 拆分与第二批未立卡。J.53–J.62 关闭。J.16 COMPLETED。J.22 无可开工对象。#344 不动。SDK 剩余面挂账未动。不正式关闭 P-441 / P-406 / P-416 / TASK-P1.28 / TASK-P1.32 / P-427 挂账。不「修正」预存 `check:docs` `[card-test-debt]` 警告。
 
