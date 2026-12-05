@@ -3,13 +3,18 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { appendDaemonLog } from "../../core/debug-log";
 import {
   CONTAINER_SECRET_ENV_KEYS,
+  GIT_TMPFS_SKIP_LOG_KIND,
   SandboxRejectedError,
+  emitGitTmpfsSkipLog,
+  inferDaemonRepoRootFromWorktree,
   prepareHostPlaceholders,
   resolveScopedMounts,
   validateSandboxInput,
   type ContainerHostPort,
+  type GitTmpfsSkipLogDetail,
   type SandboxMount,
   type SandboxMountMode,
   type SandboxRunInput,
@@ -89,6 +94,16 @@ export interface DockerContainerHostOptions {
    * 容器客户端被 SIGKILL 时容器本身不会随之消失，必须显式清理，避免孤儿容器。
    */
   cleanup?: (name: string) => void;
+  /**
+   * TASK-P1.40：daemon 仓库根（写入 `.stagent/logs/daemon.jsonl`）。
+   * 缺省时从 worktree 路径反推 `<repo>/.stagent/worktrees/...`；
+   * 仍无法判定则回退 `emitGitTmpfsSkipLog`（stderr 结构化一行）。
+   */
+  repoRoot?: string;
+  /**
+   * TASK-P1.40：测试可替换 daemon 日志写入（默认 `appendDaemonLog`）。
+   */
+  appendDaemonLog?: typeof appendDaemonLog;
 }
 
 /** 允许透传给 **docker 客户端** 的宿主环境变量（不含任何模型/服务凭据） */
@@ -428,6 +443,10 @@ export class DockerContainerHost implements ContainerHostPort {
           {
             containerWorkRoot: this.containerWorkRoot,
             mode,
+            // TASK-P1.40：降级日志走 appendDaemonLog（同 daemon.jsonl 通道）
+            gitTmpfsSkipLogSink: (detail) => {
+              this.logGitTmpfsSkip(hostRoot, detail);
+            },
           },
         );
 
@@ -496,6 +515,8 @@ export class DockerContainerHost implements ContainerHostPort {
         ? mountSpec.mode
         : "legacy_full_rw";
       const outcomeMountCount = mountSpec ? mountSpec.entries.length : 1;
+      const skippedDueToGitFile =
+        mountSpec?.gitTmpfsSkippedDueToGitFile === true;
 
       return {
         exitCode: code,
@@ -505,10 +526,53 @@ export class DockerContainerHost implements ContainerHostPort {
         durationMs: Date.now() - started,
         mountMode: outcomeMountMode,
         mountCount: outcomeMountCount,
+        ...(skippedDueToGitFile
+          ? {
+              gitTmpfsSkippedDueToGitFile: true as const,
+              ...(typeof mountSpec?.gitTmpfsSkipReason === "string" &&
+              mountSpec.gitTmpfsSkipReason.trim() !== ""
+                ? { gitTmpfsSkipReason: mountSpec.gitTmpfsSkipReason }
+                : {}),
+            }
+          : {}),
       };
     } finally {
       cleanupMaterializedSecrets(materialized);
     }
+  }
+
+  /**
+   * TASK-P1.40：把 gitTmpfsSkipped* 降级写入 daemon.jsonl（appendDaemonLog）。
+   * repoRoot：opts.repoRoot → 从 worktree 反推 → 仍无则回退 emitGitTmpfsSkipLog。
+   */
+  private logGitTmpfsSkip(
+    worktreeRoot: string,
+    detail: GitTmpfsSkipLogDetail,
+  ): void {
+    const repoRoot =
+      (typeof this.opts.repoRoot === "string" &&
+      this.opts.repoRoot.trim() !== ""
+        ? path.resolve(this.opts.repoRoot)
+        : undefined) ?? inferDaemonRepoRootFromWorktree(worktreeRoot);
+    if (repoRoot !== undefined) {
+      try {
+        const writeLog = this.opts.appendDaemonLog ?? appendDaemonLog;
+        writeLog(repoRoot, {
+          level: "info",
+          kind: GIT_TMPFS_SKIP_LOG_KIND,
+          detail: {
+            gitTmpfsSkippedDueToGitFile: detail.gitTmpfsSkippedDueToGitFile,
+            gitTmpfsSkipReason: detail.gitTmpfsSkipReason,
+            worktreeRoot: detail.worktreeRoot,
+            containerWorkRoot: detail.containerWorkRoot,
+          },
+        });
+        return;
+      } catch {
+        // 可观测性失败不得阻断容器启动
+      }
+    }
+    emitGitTmpfsSkipLog(detail);
   }
 
   private cleanupContainer(name: string): void {

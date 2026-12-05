@@ -149,6 +149,13 @@ export interface SandboxRunOutcome {
   mountMode?: SandboxMountMode | undefined;
   /** TASK-P0.3b-2: 实际生效挂载项总数 */
   mountCount?: number | undefined;
+  /**
+   * TASK-P1.40：宿主实际跳过 `/work/.git` tmpfs 时由容器宿主写入；
+   * 仅在降级发生时出现（true）；目录/缺省场景不得冒充写入。
+   */
+  gitTmpfsSkippedDueToGitFile?: boolean | undefined;
+  /** TASK-P1.40：与上字段同时出现；字段名沿用不改名 */
+  gitTmpfsSkipReason?: string | undefined;
 }
 
 /**
@@ -196,6 +203,12 @@ export interface SandboxWitness {
   readonly contract_id?: string | undefined;
   readonly contract_revision?: number | undefined;
   readonly session_id?: string | undefined;
+  /**
+   * TASK-P1.40：`.git` 为文件时跳过 tmpfs 的诚实降级（可选；仅降级发生时写入）。
+   * 字段名沿用 P1.38，不改名。
+   */
+  readonly gitTmpfsSkippedDueToGitFile?: boolean | undefined;
+  readonly gitTmpfsSkipReason?: string | undefined;
 }
 
 export interface VerifySandboxWitnessOptions {
@@ -215,6 +228,7 @@ export function sandboxWitness(
 ): SandboxWitness {
   const mountMode = outcome.mountMode ?? input.mountMode;
   const mountCount = outcome.mountCount;
+  const skipped = outcome.gitTmpfsSkippedDueToGitFile === true;
   return {
     host_kind: host.kind ?? "unknown",
     via: outcome.via,
@@ -223,6 +237,15 @@ export function sandboxWitness(
     worktree_root: input.worktreeRoot,
     ...(mountMode !== undefined ? { mount_mode: mountMode } : {}),
     ...(mountCount !== undefined ? { mount_count: mountCount } : {}),
+    ...(skipped
+      ? {
+          gitTmpfsSkippedDueToGitFile: true as const,
+          ...(typeof outcome.gitTmpfsSkipReason === "string" &&
+          outcome.gitTmpfsSkipReason.trim() !== ""
+            ? { gitTmpfsSkipReason: outcome.gitTmpfsSkipReason }
+            : {}),
+        }
+      : {}),
   };
 }
 
@@ -653,6 +676,69 @@ export interface ScopedMountSpec {
 /** TASK-P1.38：宿主 `${worktreeRoot}/.git` 的形态（供单测注入，生产路径走真实 lstat） */
 export type HostGitEntryKind = "file" | "directory" | "absent";
 
+/** TASK-P1.40：降级运行期日志 kind（结构化一行；默认走 stderr） */
+export const GIT_TMPFS_SKIP_LOG_KIND = "sandbox.git_tmpfs_skipped";
+
+/** TASK-P1.40：降级跳过 `/work/.git` tmpfs 时的日志明细（字段名沿用 P1.38，不改名） */
+export interface GitTmpfsSkipLogDetail {
+  gitTmpfsSkippedDueToGitFile: true;
+  gitTmpfsSkipReason: string;
+  worktreeRoot: string;
+  containerWorkRoot: string;
+}
+
+export type GitTmpfsSkipLogSink = (detail: GitTmpfsSkipLogDetail) => void;
+
+let defaultGitTmpfsSkipLogSink: GitTmpfsSkipLogSink | undefined;
+
+/**
+ * TASK-P1.40：覆盖模块默认降级日志 sink（单测注入；生产可接到 appendDaemonLog）。
+ * 传入 `undefined` 恢复默认 `console.info` 结构化一行。
+ */
+export function setGitTmpfsSkipLogSink(
+  sink: GitTmpfsSkipLogSink | undefined,
+): void {
+  defaultGitTmpfsSkipLogSink = sink;
+}
+
+/** TASK-P1.40：写出降级运行期日志（与容器启动同进程可见；daemon.jsonl 接线见专项报告停工点） */
+export function emitGitTmpfsSkipLog(detail: GitTmpfsSkipLogDetail): void {
+  const sink = defaultGitTmpfsSkipLogSink;
+  if (sink !== undefined) {
+    sink(detail);
+    return;
+  }
+  console.info(
+    JSON.stringify({
+      ts: new Date().toISOString(),
+      level: "info",
+      kind: GIT_TMPFS_SKIP_LOG_KIND,
+      detail,
+    }),
+  );
+}
+
+/** TASK-P1.38/P1.40：`.git` 为文件时跳过 tmpfs 的固定说明（字段名不改） */
+export const GIT_TMPFS_SKIP_REASON_GIT_FILE =
+  "host worktree .git is a file (typical gitdir pointer); skipping containerWorkRoot/.git tmpfs to avoid runc 'not a directory' / exit=125; root remains :ro (honest downgrade; real gitdir not remounted)";
+
+/**
+ * TASK-P1.40：从任务 worktree 路径反推 daemon repoRoot。
+ * 约定：`<repoRoot>/.stagent/worktrees/task-{contractId}`（见 getWorktreePath）。
+ * 无法判定时返回 undefined（调用方再回退 opts.repoRoot / 默认 sink）。
+ */
+export function inferDaemonRepoRootFromWorktree(
+  worktreeRoot: string,
+): string | undefined {
+  const normalized = path.resolve(worktreeRoot);
+  // 兼容 POSIX / Windows 分隔符（CI windows-latest 上 path.sep 为 `\`）
+  const match = /[\\/]\.stagent[\\/]worktrees[\\/]/.exec(normalized);
+  if (!match || match.index === undefined || match.index <= 0) {
+    return undefined;
+  }
+  return normalized.slice(0, match.index);
+}
+
 export interface ResolveScopedMountsOptions {
   /** 容器内工作区根路径，缺省 `/work` */
   containerWorkRoot?: string;
@@ -669,6 +755,11 @@ export interface ResolveScopedMountsOptions {
    * 未传入时对 `${worktreeRoot}/.git` 做 `lstat`：文件 → `file`，目录 → `directory`，不存在 → `absent`。
    */
   hostGitEntryKind?: (worktreeRoot: string) => HostGitEntryKind;
+  /**
+   * TASK-P1.40：可选；降级发生时写入运行期日志。
+   * 未传则走模块默认 sink（`setGitTmpfsSkipLogSink` / `console.info`）。
+   */
+  gitTmpfsSkipLogSink?: GitTmpfsSkipLogSink;
 }
 
 export interface PreparePlaceholdersResult {
@@ -883,8 +974,21 @@ export function resolveScopedMounts(
   const skipGitTmpfs = hostGitKind === "file";
   const gitTmpfsSkippedDueToGitFile = skipGitTmpfs;
   const gitTmpfsSkipReason = skipGitTmpfs
-    ? "host worktree .git is a file (typical gitdir pointer); skipping containerWorkRoot/.git tmpfs to avoid runc 'not a directory' / exit=125; root remains :ro (honest downgrade; real gitdir not remounted)"
+    ? GIT_TMPFS_SKIP_REASON_GIT_FILE
     : undefined;
+
+  // TASK-P1.40：降级发生时写运行期日志（判定逻辑本身不改；见证落盘见停工报审）
+  if (skipGitTmpfs && gitTmpfsSkipReason !== undefined) {
+    const detail: GitTmpfsSkipLogDetail = {
+      gitTmpfsSkippedDueToGitFile: true,
+      gitTmpfsSkipReason,
+      worktreeRoot: normalizedRoot,
+      containerWorkRoot,
+    };
+    const sink = options?.gitTmpfsSkipLogSink;
+    if (sink !== undefined) sink(detail);
+    else emitGitTmpfsSkipLog(detail);
+  }
 
   const entries: MountEntry[] = [rootEntry];
   const dockerArgs: string[] = [
