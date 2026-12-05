@@ -57,9 +57,9 @@ describe("TASK-H.8 records export + cleanup", () => {
     expect(result.entries.some((e) => e.includes("manifest.json"))).toBe(true);
 
     const zipBuf = fs.readFileSync(outZip);
-    expect(zipBuf.subarray(0, 4).equals(Buffer.from([0x50, 0x4b, 0x03, 0x04]))).toBe(
-      true,
-    );
+    expect(
+      zipBuf.subarray(0, 4).equals(Buffer.from([0x50, 0x4b, 0x03, 0x04])),
+    ).toBe(true);
     const entries = readZipEntries(zipBuf);
     const exported = entries["contracts/manifest.json"]?.toString("utf8") ?? "";
     expect(exported).not.toContain("sk-secret-should-redact");

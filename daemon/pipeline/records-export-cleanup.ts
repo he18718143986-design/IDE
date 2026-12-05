@@ -106,7 +106,7 @@ function crc32(buf: Buffer): number {
       c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
     }
   }
-  return (~c) >>> 0;
+  return ~c >>> 0;
 }
 
 function u16le(n: number): Buffer {
@@ -192,11 +192,13 @@ export function createZipBuffer(
 /**
  * 从 createZipBuffer 产物读出条目（测试/自检用；不依赖系统 unzip）。
  */
-export function readZipEntries(
-  zipBuf: Buffer,
-): Record<string, Buffer> {
+export function readZipEntries(zipBuf: Buffer): Record<string, Buffer> {
   let eocd = -1;
-  for (let i = Math.max(0, zipBuf.length - 22 - 65536); i <= zipBuf.length - 22; i++) {
+  for (
+    let i = Math.max(0, zipBuf.length - 22 - 65536);
+    i <= zipBuf.length - 22;
+    i++
+  ) {
     if (zipBuf.readUInt32LE(i) === 0x06054b50) eocd = i;
   }
   if (eocd < 0) {
