@@ -29,8 +29,13 @@ afterEach(() => {
   }
 });
 
+function hasZipBin(): boolean {
+  const r = spawnSync("zip", ["-v"], { encoding: "utf8" });
+  return r.error === undefined && (r.status === 0 || r.status === 1);
+}
+
 describe("TASK-H.8 records export + cleanup", () => {
-  it("导出 zip 可解开且抽样无未脱敏密钥样式字段", () => {
+  it.skipIf(!hasZipBin())("导出 zip 可解开且抽样无未脱敏密钥样式字段", () => {
     const root = tmp();
     const records = path.join(root, RECORDS_ROOT, "contracts");
     fs.mkdirSync(records, { recursive: true });
@@ -71,6 +76,20 @@ describe("TASK-H.8 records export + cleanup", () => {
     expect(fs.readFileSync(path.join(root, "README.md"), "utf8")).toContain(
       "keep me",
     );
+  });
+
+  it("无 zip 命令时导出返回 ok:false（不抛）", () => {
+    if (hasZipBin()) return; // 有 zip 的环境由上一例覆盖成功路径
+    const root = tmp();
+    const records = path.join(root, RECORDS_ROOT, "contracts");
+    fs.mkdirSync(records, { recursive: true });
+    fs.writeFileSync(path.join(records, "manifest.json"), "{}", "utf8");
+    const result = exportRedactedRecordsZip({
+      repoRoot: root,
+      outPath: path.join(root, "out-redacted.zip"),
+    });
+    expect(result.ok).toBe(false);
+    expect(String(result.error ?? "")).toMatch(/zip|ENOENT|not found|失败/i);
   });
 
   it("清理后 records 不存在且二次清理幂等；源码保留", () => {

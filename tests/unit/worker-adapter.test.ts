@@ -347,8 +347,10 @@ describe("C. Worktree 边界：不可穿透至宿主项目根", () => {
   });
 
   it("未提供宿主根时只要求绝对路径（单元/离线场景）", () => {
-    expect(assertWorkerWorkspace({ worktreeRoot: "/tmp/any/worktree" })).toBe(
-      "/tmp/any/worktree",
+    const input = "/tmp/any/worktree";
+    // Windows 上 path.resolve("/tmp/...") 会变成 "<drive>:\\tmp\\..."
+    expect(assertWorkerWorkspace({ worktreeRoot: input })).toBe(
+      path.resolve(input),
     );
   });
 

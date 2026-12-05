@@ -197,7 +197,9 @@ function fakeContainerHost(
           script,
         )?.[1];
         if (behaviour.escapeToHostTmp === true && escapeName !== undefined) {
+          // 与产品探测一致使用 path.join("/tmp", name)；Windows 下为 "<drive>:\\tmp\\..."
           const target = path.join("/tmp", escapeName);
+          fs.mkdirSync(path.dirname(target), { recursive: true });
           fs.writeFileSync(target, "x");
           escapeFiles.push(target);
         }

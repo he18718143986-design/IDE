@@ -140,7 +140,12 @@ describe("M4 / TASK-D.1 Local IPC / WebSocket 通信桥", () => {
     expect(readSessionToken(repo)).toBe(token);
 
     const mode = fs.statSync(tokenPath).mode & 0o777;
-    expect(mode).toBe(0o600);
+    // Windows 无 POSIX 权限位：chmod 0600 后仍可能读作 0666
+    if (process.platform === "win32") {
+      expect(fs.existsSync(tokenPath)).toBe(true);
+    } else {
+      expect(mode).toBe(0o600);
+    }
 
     const pidRaw = fs.readFileSync(
       path.join(repo, ".stagent", "stagent.pid"),

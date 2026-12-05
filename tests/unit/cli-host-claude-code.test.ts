@@ -25,11 +25,45 @@ afterEach(() => safeRmSync(tmp));
 
 /** 假 claude：忽略参数，按 stream-json 吐行；FAKE_IGNORE_SIGINT=1 时不理 SIGINT */
 function fakeCli(script: string): string {
-  const f = path.join(tmp, "fake-claude.mjs");
-  fs.writeFileSync(f, `#!${process.execPath}\n${script}`);
-  fs.chmodSync(f, 0o755);
+  // 返回脚本路径；调用方必须以 process.execPath 为 command、本路径为 args[0]
+  // （Windows 上 shebang/.mjs 直接 spawn → EFTYPE；见 process-host shell:false）
+  const f = path.join(tmp, `fake-claude-${fakeCliSeq++}.mjs`);
+  fs.writeFileSync(f, script);
   return f;
 }
+let fakeCliSeq = 0;
+
+function adapterWithFakeCli(
+  script: string,
+  extra: ConstructorParameters<typeof ClaudeCodeAdapter>[0] = {},
+) {
+  const f = fakeCli(script);
+  return new ClaudeCodeAdapter({
+    ...extra,
+    command: process.execPath,
+    spawn: (opts) =>
+      spawnManaged({
+        ...opts,
+        command: process.execPath,
+        args: [f, ...opts.args],
+      }),
+  });
+}
+
+function spawnFakeCli(
+  script: string,
+  opts: Omit<Parameters<typeof spawnManaged>[0], "command" | "args"> & {
+    args?: string[];
+  },
+) {
+  const f = fakeCli(script);
+  return spawnManaged({
+    ...opts,
+    command: process.execPath,
+    args: [f, ...(opts.args ?? [])],
+  });
+}
+
 const STREAMING = `
 const out = (o) => process.stdout.write(JSON.stringify(o) + "\\n");
 if (process.env.FAKE_IGNORE_SIGINT) process.on("SIGINT", () => {});
@@ -558,8 +592,7 @@ describe("TASK-J.1 hook：partner 角色只放行读类工具（第二重保险�
 
 describe("TASK-W.5a cli-host 进程托管与打断 ≤2s（假 CLI）", () => {
   it("适配器跑通假 CLI：session / tool_call / tool_result / delta", async () => {
-    const cmd = fakeCli(STREAMING);
-    const a = new ClaudeCodeAdapter({ apiKey: () => KEY, command: cmd });
+    const a = adapterWithFakeCli(STREAMING, { apiKey: () => KEY });
     const ev = await collect(
       a.run({
         prompt: "p",
@@ -579,38 +612,41 @@ describe("TASK-W.5a cli-host 进程托管与打断 ≤2s（假 CLI）", () => {
       "session",
     ]);
   });
-  it("打断：听 SIGINT 的 CLI 在 SIGINT 阶段停", async () => {
-    const p = spawnManaged({
-      command: fakeCli(STREAMING),
-      args: [],
-      cwd: tmp,
-      env: { ...process.env, FAKE_TOKENS: "10000" },
-    });
-    await new Promise((r) => setTimeout(r, 150));
-    const r = await p.stop();
-    expect(r.via).toBe("SIGINT");
-    expect(r.ms).toBeLessThan(2000);
-  });
-  it("打断：不理 SIGINT 的 CLI 被升级到 SIGTERM，总耗时 <2s", async () => {
-    const p = spawnManaged({
-      command: fakeCli(STREAMING),
-      args: [],
-      cwd: tmp,
-      env: { ...process.env, FAKE_TOKENS: "10000", FAKE_IGNORE_SIGINT: "1" },
-    });
-    // 等假 CLI 吐出第一行（此时它已装好忽略 SIGINT 的处理器），避免固定等待在慢机器上偶发失败
-    const it0 = p.lines[Symbol.asyncIterator]();
-    await it0.next();
-    const r = await p.stop();
-    expect(["SIGTERM", "SIGKILL"]).toContain(r.via);
-    expect(r.ms).toBeLessThan(2000);
-  });
+  it.skipIf(process.platform === "win32")(
+    "打断：听 SIGINT 的 CLI 在 SIGINT 阶段停",
+    async () => {
+      // Windows 无 POSIX 进程组/SIGINT 语义；spawn 已用 execPath 覆盖 EFTYPE，信号阶梯另挂
+      const p = spawnFakeCli(STREAMING, {
+        args: [],
+        cwd: tmp,
+        env: { ...process.env, FAKE_TOKENS: "10000" },
+      });
+      await new Promise((r) => setTimeout(r, 150));
+      const r = await p.stop();
+      expect(r.via).toBe("SIGINT");
+      expect(r.ms).toBeLessThan(2000);
+    },
+  );
+  it.skipIf(process.platform === "win32")(
+    "打断：不理 SIGINT 的 CLI 被升级到 SIGTERM，总耗时 <2s",
+    async () => {
+      // 同上：Windows 信号模型与 Unix 不同
+      const p = spawnFakeCli(STREAMING, {
+        args: [],
+        cwd: tmp,
+        env: { ...process.env, FAKE_TOKENS: "10000", FAKE_IGNORE_SIGINT: "1" },
+      });
+      // 等假 CLI 吐出第一行（此时它已装好忽略 SIGINT 的处理器），避免固定等待在慢机器上偶发失败
+      const it0 = p.lines[Symbol.asyncIterator]();
+      await it0.next();
+      const r = await p.stop();
+      expect(["SIGTERM", "SIGKILL"]).toContain(r.via);
+      expect(r.ms).toBeLessThan(2000);
+    },
+  );
   it("通过 AbortSignal 打断适配器：2s 内迭代结束", async () => {
     const ac = new AbortController();
-    const a = new ClaudeCodeAdapter({
-      apiKey: () => KEY,
-      command: fakeCli(STREAMING),
-    });
+    const a = adapterWithFakeCli(STREAMING, { apiKey: () => KEY });
     process.env["FAKE_TOKENS"] = "10000"; // 适配器最小化 env，此值不会传入 → 用 3 token 版也可
     const run = collect(
       a.run({
@@ -629,10 +665,10 @@ describe("TASK-W.5a cli-host 进程托管与打断 ≤2s（假 CLI）", () => {
     delete process.env["FAKE_TOKENS"];
   });
   it("CLI 失败时错误信息里的 Key 被抹掉", async () => {
-    const cmd = fakeCli(
+    const a = adapterWithFakeCli(
       `process.stderr.write("auth failed for " + process.env.ANTHROPIC_API_KEY); process.exit(1);`,
+      { apiKey: () => KEY },
     );
-    const a = new ClaudeCodeAdapter({ apiKey: () => KEY, command: cmd });
     await expect(
       collect(
         a.run({
@@ -790,11 +826,19 @@ describe("TASK-W.5a 专用 CLAUDE_CONFIG_DIR 与实测记录", () => {
     });
     const l = a.buildLaunch({ prompt: "x", cwd: root, nativeSessionId: null });
     expect(l.env["CLAUDE_CONFIG_DIR"]).toBe(dir);
-    expect(fs.statSync(dir).mode & 0o777).toBe(0o700);
+    if (process.platform === "win32") {
+      expect(fs.existsSync(dir)).toBe(true);
+    } else {
+      expect(fs.statSync(dir).mode & 0o777).toBe(0o700);
+    }
     // 已存在但权限过宽的目录会被收紧
     fs.chmodSync(dir, 0o755);
     a.buildLaunch({ prompt: "x", cwd: root, nativeSessionId: null });
-    expect(fs.statSync(dir).mode & 0o777).toBe(0o700);
+    if (process.platform === "win32") {
+      expect(fs.existsSync(dir)).toBe(true);
+    } else {
+      expect(fs.statSync(dir).mode & 0o777).toBe(0o700);
+    }
     const settings = JSON.parse(fs.readFileSync(l.settingsPath, "utf8"));
     expect(settings.permissions.deny).toEqual(
       expect.arrayContaining([
