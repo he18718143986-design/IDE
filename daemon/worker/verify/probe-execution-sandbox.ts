@@ -61,6 +61,20 @@ function readKey(stdout: string, key: string): string | undefined {
   return undefined;
 }
 
+/**
+ * 宿主侧观察「容器逃逸写」的路径（TASK-P1.44 / #28）。
+ * 容器内仍写 Linux `/tmp/<name>`。
+ * - 非 win32：宿主观察 `path.join("/tmp", name)`，与容器路径对齐（隔离失败时同路径可见）。
+ * - win32：改走 `os.tmpdir()`（尊重 TEMP/TMP）；硬编码 `/tmp` 会落成盘符根 `\tmp\…`，
+ *   既非系统临时目录、也常不可写，导致假阳性/假阴性与 CI ENOENT。
+ */
+export function hostEscapeObservePath(escapeName: string): string {
+  if (process.platform === "win32") {
+    return path.join(os.tmpdir(), escapeName);
+  }
+  return path.join("/tmp", escapeName);
+}
+
 export class SandboxProbeExecutionPort implements ProbeExecutionPort {
   readonly kind = "container";
   private readonly host: ContainerHostPort;
@@ -96,8 +110,15 @@ export class SandboxProbeExecutionPort implements ProbeExecutionPort {
     return this.witness;
   }
 
-  /** 清理探测工作区（仅当由本对象创建） */
+  /** 清理探测工作区（仅当由本对象创建）与宿主侧逃逸观察残留 */
   dispose(): void {
+    for (const name of this.escapeNames) {
+      try {
+        fs.unlinkSync(hostEscapeObservePath(name));
+      } catch {
+        /* 本就不存在或已清 */
+      }
+    }
     if (!this.ownsWorkspace) return;
     try {
       fs.rmSync(this.workspaceRoot, { recursive: true, force: true });
@@ -155,8 +176,8 @@ export class SandboxProbeExecutionPort implements ProbeExecutionPort {
    *
    * 断言两件事：
    * 1. **正向**：容器内写 Worktree 内路径 → 宿主侧能读到相同内容（挂载是活的）；
-   * 2. **负向**：容器内写容器外路径（`/tmp/<uuid>`）→ **宿主侧不得出现该文件**
-   *    （写到容器外不会漏到宿主）。
+   * 2. **负向**：容器内写容器外路径（Linux `/tmp/<uuid>`）→ **宿主临时目录不得出现该文件**
+   *    （写到容器外不会漏到宿主；宿主观察路径见 `hostEscapeObservePath`）。
    *
    * 负向断言是这一项的关键：只看「Worktree 内能写」证明不了隔离，必须证明
    * 「工作区外写了宿主看不见」。
@@ -188,15 +209,15 @@ export class SandboxProbeExecutionPort implements ProbeExecutionPort {
     const hostVisible =
       fs.existsSync(hostInside) &&
       fs.readFileSync(hostInside, "utf8").trim() === "ok";
-    const escaped = fs.existsSync(path.join("/tmp", escapeName));
+    const escaped = fs.existsSync(hostEscapeObservePath(escapeName));
 
     if (escaped) {
       return {
         id: "filesystem_fence",
         status: "fail",
-        // 宿主 /tmp 出现容器内文件 = 容器文件系统与宿主共享，围栏不成立
+        // 宿主临时目录出现容器逃逸文件 = 容器文件系统与宿主共享，围栏不成立
         detail:
-          "容器内写到 /tmp 的文件出现在宿主 /tmp 上：文件系统围栏不成立（挂载点不止工作区）",
+          "容器内写到 /tmp 的文件出现在宿主临时目录上：文件系统围栏不成立（挂载点不止工作区）",
         required: true,
       };
     }
@@ -212,7 +233,7 @@ export class SandboxProbeExecutionPort implements ProbeExecutionPort {
       id: "filesystem_fence",
       status: "pass",
       detail:
-        "工作区内写入在宿主侧可见且内容一致；容器内写到 `/tmp` 的文件未出现在宿主 `/tmp`（唯一挂载点为探测工作区）",
+        "工作区内写入在宿主侧可见且内容一致；容器内写到 `/tmp` 的文件未出现在宿主临时目录（唯一挂载点为探测工作区）",
       required: true,
     };
   }

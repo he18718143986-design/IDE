@@ -1,15 +1,17 @@
 /**
  * TASK-H.8：脱敏 zip 无明文密钥；清理幂等且不删源码。
+ * TASK-P1.44：产品改纯 JS zip 后，成功路径不再依赖系统 zip/unzip；附负向回归。
  */
 import fs from "node:fs";
 import { safeRmSync } from "../helpers/tmp";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   cleanupProjectRecords,
+  createZipBuffer,
   exportRedactedRecordsZip,
+  readZipEntries,
 } from "../../daemon/pipeline/records-export-cleanup";
 import { RECORDS_ROOT } from "../../daemon/guard/audit-manifest";
 
@@ -29,13 +31,8 @@ afterEach(() => {
   }
 });
 
-function hasZipBin(): boolean {
-  const r = spawnSync("zip", ["-v"], { encoding: "utf8" });
-  return r.error === undefined && (r.status === 0 || r.status === 1);
-}
-
 describe("TASK-H.8 records export + cleanup", () => {
-  it.skipIf(!hasZipBin())("导出 zip 可解开且抽样无未脱敏密钥样式字段", () => {
+  it("导出 zip 可解开且抽样无未脱敏密钥样式字段", () => {
     const root = tmp();
     const records = path.join(root, RECORDS_ROOT, "contracts");
     fs.mkdirSync(records, { recursive: true });
@@ -59,16 +56,12 @@ describe("TASK-H.8 records export + cleanup", () => {
     expect(fs.existsSync(outZip)).toBe(true);
     expect(result.entries.some((e) => e.includes("manifest.json"))).toBe(true);
 
-    const unzipDir = path.join(root, "unzipped");
-    fs.mkdirSync(unzipDir);
-    const uz = spawnSync("unzip", ["-q", outZip, "-d", unzipDir], {
-      encoding: "utf8",
-    });
-    expect(uz.status).toBe(0);
-    const exported = fs.readFileSync(
-      path.join(unzipDir, "contracts", "manifest.json"),
-      "utf8",
+    const zipBuf = fs.readFileSync(outZip);
+    expect(zipBuf.subarray(0, 4).equals(Buffer.from([0x50, 0x4b, 0x03, 0x04]))).toBe(
+      true,
     );
+    const entries = readZipEntries(zipBuf);
+    const exported = entries["contracts/manifest.json"]?.toString("utf8") ?? "";
     expect(exported).not.toContain("sk-secret-should-redact");
     expect(exported).not.toContain("Bearer abc.def");
     expect(exported).toContain("合同归档");
@@ -78,18 +71,44 @@ describe("TASK-H.8 records export + cleanup", () => {
     );
   });
 
-  it("无 zip 命令时导出返回 ok:false（不抛）", () => {
-    if (hasZipBin()) return; // 有 zip 的环境由上一例覆盖成功路径
+  it("尚无 records 目录时导出返回 ok:false（不抛）", () => {
     const root = tmp();
-    const records = path.join(root, RECORDS_ROOT, "contracts");
-    fs.mkdirSync(records, { recursive: true });
-    fs.writeFileSync(path.join(records, "manifest.json"), "{}", "utf8");
     const result = exportRedactedRecordsZip({
       repoRoot: root,
       outPath: path.join(root, "out-redacted.zip"),
     });
     expect(result.ok).toBe(false);
-    expect(String(result.error ?? "")).toMatch(/zip|ENOENT|not found|失败/i);
+    expect(result.code).toBe("E_RECORDS_EXPORT");
+    expect(String(result.error ?? "")).toMatch(/尚无|\.stagent\/records/i);
+  });
+
+  it("records 目录为空时导出返回 ok:false（不抛）", () => {
+    const root = tmp();
+    fs.mkdirSync(path.join(root, RECORDS_ROOT), { recursive: true });
+    const result = exportRedactedRecordsZip({
+      repoRoot: root,
+      outPath: path.join(root, "out-empty.zip"),
+    });
+    expect(result.ok).toBe(false);
+    expect(result.code).toBe("E_RECORDS_EXPORT");
+    expect(String(result.error ?? "")).toMatch(/空/);
+  });
+
+  it("createZipBuffer/readZipEntries 往返：条目名与内容一致（负向：损坏 EOCD 抛错）", () => {
+    const buf = createZipBuffer([
+      { name: "a/b.txt", data: Buffer.from("hello-zip", "utf8") },
+    ]);
+    const round = readZipEntries(buf);
+    expect(round["a/b.txt"]?.toString("utf8")).toBe("hello-zip");
+    const broken = Buffer.from(buf);
+    // 抹掉 EOCD 签名
+    for (let i = broken.length - 22; i >= 0; i--) {
+      if (broken.readUInt32LE(i) === 0x06054b50) {
+        broken.writeUInt32LE(0, i);
+        break;
+      }
+    }
+    expect(() => readZipEntries(broken)).toThrow(/EOCD/i);
   });
 
   it("清理后 records 不存在且二次清理幂等；源码保留", () => {

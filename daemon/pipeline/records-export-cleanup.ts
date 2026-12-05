@@ -1,11 +1,13 @@
 /**
  * TASK-H.8：`.stagent/records/` 一键脱敏 zip 导出 + 单项目彻底清理（EO-03/EO-05）。
  * 不上云；清理不得触碰源码工作树业务文件。
+ *
+ * TASK-P1.44：导出改纯 JS zip（zlib），不再依赖系统 `zip` 二进制（Windows CI 无 zip）。
  */
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
+import zlib from "node:zlib";
 import { redactDeep } from "../../src/lib/ipc/redaction";
 import { RECORDS_ROOT } from "../guard/audit-manifest";
 
@@ -96,9 +98,142 @@ function stageRedactedRecords(
   return { entries, redacted_files };
 }
 
+function crc32(buf: Buffer): number {
+  let c = ~0;
+  for (let i = 0; i < buf.length; i++) {
+    c ^= buf[i]!;
+    for (let k = 0; k < 8; k++) {
+      c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
+    }
+  }
+  return (~c) >>> 0;
+}
+
+function u16le(n: number): Buffer {
+  const b = Buffer.alloc(2);
+  b.writeUInt16LE(n & 0xffff, 0);
+  return b;
+}
+
+function u32le(n: number): Buffer {
+  const b = Buffer.alloc(4);
+  b.writeUInt32LE(n >>> 0, 0);
+  return b;
+}
+
+/**
+ * 纯 JS 写 zip（DEFLATE），不调用系统 `zip`。
+ * 条目名统一用 POSIX `/`，与 Info-ZIP 习惯一致。
+ */
+export function createZipBuffer(
+  files: ReadonlyArray<{ name: string; data: Buffer }>,
+): Buffer {
+  const locals: Buffer[] = [];
+  const centrals: Buffer[] = [];
+  let offset = 0;
+  for (const file of files) {
+    const name = Buffer.from(file.name.replace(/\\/g, "/"), "utf8");
+    const raw = file.data;
+    const compressed = zlib.deflateRawSync(raw);
+    const crc = crc32(raw);
+    const local = Buffer.concat([
+      u32le(0x04034b50),
+      u16le(20),
+      u16le(0),
+      u16le(8),
+      u16le(0),
+      u16le(0),
+      u32le(crc),
+      u32le(compressed.length),
+      u32le(raw.length),
+      u16le(name.length),
+      u16le(0),
+      name,
+      compressed,
+    ]);
+    const central = Buffer.concat([
+      u32le(0x02014b50),
+      u16le(20),
+      u16le(20),
+      u16le(0),
+      u16le(8),
+      u16le(0),
+      u16le(0),
+      u32le(crc),
+      u32le(compressed.length),
+      u32le(raw.length),
+      u16le(name.length),
+      u16le(0),
+      u16le(0),
+      u16le(0),
+      u16le(0),
+      u32le(0),
+      u32le(offset),
+      name,
+    ]);
+    locals.push(local);
+    centrals.push(central);
+    offset += local.length;
+  }
+  const centralDir = Buffer.concat(centrals);
+  const end = Buffer.concat([
+    u32le(0x06054b50),
+    u16le(0),
+    u16le(0),
+    u16le(files.length),
+    u16le(files.length),
+    u32le(centralDir.length),
+    u32le(offset),
+    u16le(0),
+  ]);
+  return Buffer.concat([...locals, centralDir, end]);
+}
+
+/**
+ * 从 createZipBuffer 产物读出条目（测试/自检用；不依赖系统 unzip）。
+ */
+export function readZipEntries(
+  zipBuf: Buffer,
+): Record<string, Buffer> {
+  let eocd = -1;
+  for (let i = Math.max(0, zipBuf.length - 22 - 65536); i <= zipBuf.length - 22; i++) {
+    if (zipBuf.readUInt32LE(i) === 0x06054b50) eocd = i;
+  }
+  if (eocd < 0) {
+    throw new Error("zip: EOCD not found");
+  }
+  const entryCount = zipBuf.readUInt16LE(eocd + 8);
+  let off = zipBuf.readUInt32LE(eocd + 16);
+  const out: Record<string, Buffer> = {};
+  for (let n = 0; n < entryCount; n++) {
+    if (zipBuf.readUInt32LE(off) !== 0x02014b50) {
+      throw new Error("zip: bad central directory signature");
+    }
+    const method = zipBuf.readUInt16LE(off + 10);
+    const compSize = zipBuf.readUInt32LE(off + 20);
+    const nameLen = zipBuf.readUInt16LE(off + 28);
+    const extraLen = zipBuf.readUInt16LE(off + 30);
+    const commentLen = zipBuf.readUInt16LE(off + 32);
+    const localOff = zipBuf.readUInt32LE(off + 42);
+    const name = zipBuf.subarray(off + 46, off + 46 + nameLen).toString("utf8");
+    if (zipBuf.readUInt32LE(localOff) !== 0x04034b50) {
+      throw new Error(`zip: bad local header for ${name}`);
+    }
+    const lNameLen = zipBuf.readUInt16LE(localOff + 26);
+    const lExtra = zipBuf.readUInt16LE(localOff + 28);
+    const dataStart = localOff + 30 + lNameLen + lExtra;
+    const compressed = zipBuf.subarray(dataStart, dataStart + compSize);
+    const raw =
+      method === 0 ? Buffer.from(compressed) : zlib.inflateRawSync(compressed);
+    out[name] = raw;
+    off += 46 + nameLen + extraLen + commentLen;
+  }
+  return out;
+}
+
 /**
  * 导出脱敏 zip。默认写到 os.tmpdir()/stagent-records-export-*.zip
- * 依赖系统 `zip`（macOS/Linux 常见）；失败返回 ok:false。
+ * 纯 JS 打包，不依赖系统 `zip`（Windows / 无 Info-ZIP 环境可导出）。
  */
 export function exportRedactedRecordsZip(input: {
   repoRoot: string;
@@ -139,20 +274,14 @@ export function exportRedactedRecordsZip(input: {
     }
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
     if (fs.existsSync(outPath)) fs.rmSync(outPath, { force: true });
-    const zip = spawnSync("zip", ["-r", "-q", outPath, "."], {
-      cwd: staging,
-      encoding: "utf8",
-    });
-    if (zip.status !== 0) {
-      return {
-        ok: false,
-        zip_path: outPath,
-        entries,
-        redacted_files,
-        error: zip.stderr || zip.stdout || "zip 命令失败",
-        code: E_RECORDS_EXPORT,
-      };
-    }
+
+    const files = entries.map((rel) => ({
+      name: rel.split(path.sep).join("/"),
+      data: fs.readFileSync(path.join(staging, rel)),
+    }));
+    const zipBuf = createZipBuffer(files);
+    fs.writeFileSync(outPath, zipBuf);
+
     return { ok: true, zip_path: outPath, entries, redacted_files };
   } catch (err) {
     return {
