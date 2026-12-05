@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { safeRmSync } from "../helpers/tmp";
 import path from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { softwareContractSchema } from "../../src/lib/contract.schema";
 import {
   E_MIGRATION_REQUIRES_EXPLICIT_APPLY,
@@ -256,6 +256,64 @@ describe("文件级迁移：必须显式 apply 且必须备份", () => {
       : [];
     // 第二次不新增备份目录
     expect(entries).toHaveLength(1);
+  });
+
+  it("备份 fsync 抛 EPERM 时仍完成迁移并保留备份（Windows CI 回归）", () => {
+    const { file } = fixtureRepo();
+    const before = JSON.parse(fs.readFileSync(file, "utf-8")) as {
+      schema_version: string;
+    };
+    // 只让「备份」那一次 fsync 失败；后续 writeJsonAtomic 的 fsync 走真实实现
+    // （state-machine 不在本卡 writable，不可一并改）
+    const original = fs.fsyncSync.bind(fs);
+    let calls = 0;
+    const spy = vi.spyOn(fs, "fsyncSync").mockImplementation(((fd: number) => {
+      calls += 1;
+      if (calls === 1) {
+        const err = new Error(
+          "EPERM: operation not permitted, fsync",
+        ) as NodeJS.ErrnoException;
+        err.code = "EPERM";
+        throw err;
+      }
+      return original(fd);
+    }) as typeof fs.fsyncSync);
+    try {
+      const result = migrateContractFile(file, { apply: true });
+      expect(result).not.toBeNull();
+      expect(result?.backupPath).toBeDefined();
+      expect(fs.existsSync(result!.backupPath!)).toBe(true);
+      expect(JSON.parse(fs.readFileSync(result!.backupPath!, "utf-8"))).toEqual(
+        before,
+      );
+      const after = JSON.parse(fs.readFileSync(file, "utf-8")) as {
+        schema_version: string;
+      };
+      expect(after.schema_version).toBe("1.2.0");
+      expect(softwareContractSchema.safeParse(after).success).toBe(true);
+      expect(calls).toBeGreaterThanOrEqual(1);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("备份 fsync 抛非 EPERM 错误时仍失败（负向：不吞掉真实 I/O 错误）", () => {
+    const { file } = fixtureRepo();
+    const spy = vi.spyOn(fs, "fsyncSync").mockImplementation(() => {
+      const err = new Error("EIO: i/o error, fsync") as NodeJS.ErrnoException;
+      err.code = "EIO";
+      throw err;
+    });
+    try {
+      expect(() => migrateContractFile(file, { apply: true })).toThrow(/EIO/);
+      // 原文件未升级
+      const raw = JSON.parse(fs.readFileSync(file, "utf-8")) as {
+        schema_version: string;
+      };
+      expect(raw.schema_version).toBe("1.1.3");
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it("目录批量迁移只处理需要迁移的文件", () => {

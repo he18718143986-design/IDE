@@ -2525,6 +2525,7 @@ contract:
       - tests/unit/task-h8-records-export-cleanup.test.ts
       - tests/unit/worker-adapter.test.ts
       - tests/unit/worker-self-serve-verify.test.ts
+      - src/lib/migration.ts
       - docs/ledger/p1-39-windows-ci-failures-remediation.md
       - docs/ledger/README.md
       - docs/specs/development-tasks-changelog.md
