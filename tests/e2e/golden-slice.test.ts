@@ -617,7 +617,18 @@ describe("TASK-L.6 黄金切片 E2E（一句需求 → 合入）", () => {
       preview_url?: string;
       stub?: boolean;
       mode?: string;
+      error?: string;
+      code?: string;
+      plain_summary?: string;
     }>("POST", "/api/preview/real/start", { contract_id: contractId });
+    // TASK-P1.43 Q3：L621 前 dump 400 body（P1.41 模式：console.log 序列化，不改 expect 消息）
+    console.log(
+      "[TASK-P1.43 preview-start-dump]",
+      JSON.stringify({
+        http_status: previewStart.status,
+        body: previewStart.body ?? null,
+      }),
+    );
     expect(previewStart.status).toBe(200);
     expect(previewStart.body.stub).not.toBe(true);
     const previewUrl =

@@ -11,6 +11,7 @@ import {
   findStaticPreviewRoot,
   NO_PREVIEW_PLAIN_MESSAGE,
   pickPreviewCommand,
+  resolvePreviewNpmLauncher,
   startAppPreview,
   stopAppPreview,
   waitReady,
@@ -138,7 +139,12 @@ afterEach(async () => {
   }
 });
 
-/** Windows CI：npm.cmd + spawnManaged(shell:false) → spawn EINVAL；单测直接 node 夹具验证 waitReady/stop。 */
+/**
+ * Windows CI 历史：旧 npm.cmd + spawnManaged(shell:false) → spawn EINVAL（P-455/P-458）。
+ * TASK-P1.43 后 pickPreviewCommand 恒返回裸名 npm，startAppPreview 经
+ * resolvePreviewNpmLauncher 在 win32 改写为 node+cli.js；本夹具仍直接用 node
+ * 启动 server.cjs，独立验证 waitReady/stop（不依赖本机 npm）。
+ */
 function nodeServerCommand(
   dir: string,
   script: "dev" | "start" | "preview" = "dev",
@@ -158,6 +164,9 @@ describe("app-preview-runner（TASK-L.5）", () => {
       const picked = pickPreviewCommand(dir);
       expect(picked?.script).toBe("dev");
       expect(picked?.args).toEqual(["run", "dev"]);
+      // TASK-P1.43：恒裸名 npm，不再返回 npm.cmd
+      expect(picked?.command).toBe("npm");
+      expect(picked?.command.toLowerCase().endsWith(".cmd")).toBe(false);
     });
 
     it("只有 start 时取 start", () => {
@@ -182,6 +191,134 @@ describe("app-preview-runner（TASK-L.5）", () => {
     it("无 package.json 返回 null", () => {
       const dir = newRepo();
       expect(pickPreviewCommand(dir)).toBeNull();
+    });
+  });
+
+  describe("resolvePreviewNpmLauncher（TASK-P1.43）", () => {
+    const fakeExec = "C:\\Program Files\\nodejs\\node.exe";
+    const fakeCli = path.win32.join(
+      "C:\\Program Files\\nodejs",
+      "node_modules",
+      "npm",
+      "bin",
+      "npm-cli.js",
+    );
+    const fakeNpxCli = path.win32.join(
+      "C:\\Program Files\\nodejs",
+      "node_modules",
+      "npm",
+      "bin",
+      "npx-cli.js",
+    );
+
+    it("win32：裸名 npm → node + npm-cli.js（不返回 npm.cmd）", () => {
+      const exists = (p: string) => p === fakeCli;
+      const out = resolvePreviewNpmLauncher({
+        executable: "npm",
+        args: ["run", "dev"],
+        platform: "win32",
+        execPath: fakeExec,
+        envPath: "",
+        existsSync: exists,
+      });
+      expect(out.resolved).toBe(true);
+      expect(out.executable).toBe(fakeExec);
+      expect(out.args).toEqual([fakeCli, "run", "dev"]);
+      expect(out.cliJs).toBe(fakeCli);
+      expect(out.executable.toLowerCase().endsWith(".cmd")).toBe(false);
+      expect(out.args.some((a) => a.toLowerCase().endsWith("npm.cmd"))).toBe(
+        false,
+      );
+    });
+
+    it("win32：裸名 npx → node + npx-cli.js", () => {
+      const exists = (p: string) => p === fakeNpxCli;
+      const out = resolvePreviewNpmLauncher({
+        executable: "npx",
+        args: ["serve", "."],
+        platform: "win32",
+        execPath: fakeExec,
+        envPath: "",
+        existsSync: exists,
+      });
+      expect(out.resolved).toBe(true);
+      expect(out.executable).toBe(fakeExec);
+      expect(out.args[0]).toBe(fakeNpxCli);
+      expect(out.args.slice(1)).toEqual(["serve", "."]);
+    });
+
+    it("win32：也可从 PATH 目录旁的 node_modules/npm/bin 解析", () => {
+      const pathDir = "D:\\tools\\nodejs";
+      const viaPath = path.win32.join(
+        pathDir,
+        "node_modules",
+        "npm",
+        "bin",
+        "npm-cli.js",
+      );
+      const out = resolvePreviewNpmLauncher({
+        executable: "npm",
+        args: ["run", "start"],
+        platform: "win32",
+        execPath: "C:\\other\\node.exe",
+        envPath: pathDir,
+        pathSep: ";",
+        existsSync: (p) => p === viaPath,
+      });
+      expect(out.resolved).toBe(true);
+      expect(out.cliJs).toBe(viaPath);
+      expect(out.args[0]).toBe(viaPath);
+    });
+
+    it("POSIX：裸名 npm/npx 不改写（回归）", () => {
+      for (const exe of ["npm", "npx"] as const) {
+        const out = resolvePreviewNpmLauncher({
+          executable: exe,
+          args: ["run", "dev"],
+          platform: "linux",
+          execPath: "/usr/bin/node",
+          existsSync: () => true,
+        });
+        expect(out.resolved).toBe(false);
+        expect(out.executable).toBe(exe);
+        expect(out.args).toEqual(["run", "dev"]);
+      }
+    });
+
+    it("非 npm/npx 可执行名不改写（含 npm.cmd 也不在此 naive 放行）", () => {
+      const outBare = resolvePreviewNpmLauncher({
+        executable: "node",
+        args: ["server.cjs"],
+        platform: "win32",
+        existsSync: () => true,
+      });
+      expect(outBare.resolved).toBe(false);
+      expect(outBare.executable).toBe("node");
+
+      // 若上游误传 npm.cmd：本解析器不认，避免变成「npm.cmd + shell:false」的 L163 路径。
+      const outCmd = resolvePreviewNpmLauncher({
+        executable: "npm.cmd",
+        args: ["run", "dev"],
+        platform: "win32",
+        execPath: fakeExec,
+        existsSync: () => true,
+      });
+      expect(outCmd.resolved).toBe(false);
+      expect(outCmd.executable).toBe("npm.cmd");
+    });
+
+    it("win32：找不到 *-cli.js 时保持裸名（不发明新失败码）", () => {
+      const out = resolvePreviewNpmLauncher({
+        executable: "npm",
+        args: ["run", "dev"],
+        platform: "win32",
+        execPath: fakeExec,
+        envPath: "",
+        existsSync: () => false,
+      });
+      expect(out.resolved).toBe(false);
+      expect(out.executable).toBe("npm");
+      expect(out.args).toEqual(["run", "dev"]);
     });
   });
 
