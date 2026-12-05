@@ -538,14 +538,48 @@ describe("TASK-L.6 黄金切片 E2E（一句需求 → 合入）", () => {
       contract: { lifecycle_state: string };
       evidence: {
         evidence_id: string;
-        verdict: { status: string; can_merge: boolean };
+        verdict: {
+          status: string;
+          can_merge: boolean;
+          summary?: string;
+          reason_code?: string;
+          verification_retry_count?: number;
+        };
         verification_results?: Array<{
           command_alias: string;
           passed: boolean;
+          exit_code?: number;
+          stdout_tail?: string;
+          stderr_tail?: string;
+          duration_ms?: number;
         }>;
       };
     }>("POST", `/api/contracts/${contractId}/execute`);
     expect(executed.status).toBe(200);
+    // TASK-P1.41：L549 lifecycle 断言前 dump Evidence，使下次 CI 失败自带归因字段。
+    // Q1：console.log 序列化；不改既有 expect 消息。Q2：只加 dump，不改等待/轮询。
+    {
+      const evidence = executed.body?.evidence;
+      const results = evidence?.verification_results ?? [];
+      const failed = results.filter((r) => r && r.passed === false);
+      console.log(
+        "[TASK-P1.41 evidence-dump]",
+        JSON.stringify({
+          http_status: executed.status,
+          lifecycle_state: executed.body?.contract?.lifecycle_state ?? null,
+          verdict: evidence?.verdict ?? null,
+          failed_aliases: failed.map((r) => r.command_alias),
+          verification_results: results.map((r) => ({
+            command_alias: r.command_alias,
+            passed: r.passed,
+            exit_code: r.exit_code ?? null,
+            duration_ms: r.duration_ms ?? null,
+            stderr_tail: r.stderr_tail ?? null,
+            stdout_tail: r.stdout_tail ?? null,
+          })),
+        }),
+      );
+    }
     expect(executed.body.contract.lifecycle_state).toBe("AUDITED");
     expect(executed.body.evidence.verdict).toMatchObject({
       status: "PASSED",
