@@ -4,7 +4,7 @@
 > 施工分支：`fix/p1-44-zip-tmp-remediation`  
 > 操作者：由我执行  
 > 日期：2026-12-06（Asia/Hong_Kong）  
-> 口径：#26/#28 产品侧修证；**不**改 `SANDBOX_ENFORCED`/`DENY`；**不**动适配器派工；**不**宣称 Windows 真机验收；**不**升格独立证据；**不**在本施工 PR 整行核销 ledger L163（核销待 Windows CI 复跑 + 完工回写 docs PR）；第七次独立证据口径不变（`contract_1796382160293_2ujcu` / 项目 main `f82781c47c6b78ee171b1db70f9ff6f7c806f04a` / tip `94882522aad9549af5d120c1767000c056e13230`；第六次仍是 P-427；不推翻 P-392）。  
+> 口径：#26/#28 产品侧修证；**不**改 `SANDBOX_ENFORCED`/`DENY`；**不**动适配器派工；**不**宣称 Windows 真机验收；**不**升格独立证据；施工 PR 未核销 L163；**完工回写 P-462 已整行核销**（Windows CI 已全绿）；第七次独立证据口径不变（`contract_1796382160293_2ujcu` / 项目 main `f82781c47c6b78ee171b1db70f9ff6f7c806f04a` / tip `94882522aad9549af5d120c1767000c056e13230`；第六次仍是 P-427；不推翻 P-392）。  
 > 辅助输入（只读）：[`p1-39-windows-ci-failures-remediation.md`](./p1-39-windows-ci-failures-remediation.md)（P-449）、[`p443-cross-platform-acceptance-20261205.md`](./p443-cross-platform-acceptance-20261205.md) §4。
 
 ## 0. 本 PR 范围（对齐 P1.43 / #613 施工先例）
@@ -102,9 +102,10 @@ npx vitest run tests/unit/task-h8-records-export-cleanup.test.ts tests/unit/work
 
 ## 5. 状态维持（本条不改口径）
 
-合同 `MERGED`；端到端闭环第七次独立证据口径不变；CI.2 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 关闭；J.16 COMPLETED；J.22 无可开工对象；#344 不动；SDK 剩余面挂账未动；本线 active 施工卡仅 TASK-P1.44；不自行合入、不用 `--admin`。
+合同 `MERGED`；端到端闭环第七次独立证据口径不变；CI.2 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 关闭；J.16 COMPLETED；J.22 无可开工对象；#344 不动；SDK 剩余面挂账未动；本线 TASK-P1.44 已完工回写（P-462）；不自行合入、不用 `--admin`。
 
-## 6. 落地回写（待 P-462 docs PR）
+## 6. 落地回写（P-462）
 
-- 施工合入 SHA / Windows Unit job 与 #26/#28 转绿证据：合入后由回写 PR 填写。
-- L163 核销或改挂：合入 + CI 结论后由回写 PR 填写。
+- 施工 [#616](https://github.com/he18718143986-design/IDE/pull/616) squash 合入 official main **`eb5a9a9f97c9abda0e3642ed781bc412b1094c4e`**（2026-12-06 02:07:24 Asia/Hong_Kong；预合入 head `52af7a56576f0214e6cdc966d9abd91af8348284`；父 `d2575d757327276c2e08c93cb6c07aaab249b25c` / #615 / P-461）。
+- 授权合入所依据 CI：run `47550626896` / Windows Unit job `145769319349`——**3874 passed / 38 skipped / 0 failed**；`task-h8-records-export-cleanup.test.ts` **5/5**、`worker-self-serve-verify.test.ts` **36/36** 转绿。
+- ledger **L163 于 P-462 整行核销**（#8–#11 随 P-460/#613；#26/#28 随本卡/#616）。不宣称 Windows 真机验收通过；不宣称产品验收或端到端闭环已稳定；不升格独立证据。

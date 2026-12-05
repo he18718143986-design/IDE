@@ -21601,6 +21601,159 @@ governance:
 - **继续挂账（不立卡）**：SDK 交付说明「下方施工图」文案失配（Q2 默认不改 SDK）；`TaskGraphPane` 内「确认原型并实施」「开工 / 核验节点」「运行 Worker」「接受 / 重扫基线」按钮随任务图日常不可达（只记录，是否另有可达入口未核实）。
 - **状态维持**：合同 `MERGED`、端到端闭环走通一次口径为第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c4` / tip `94882522`；不推翻 P-392，不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；#586（P-440）属另一会话、已由其自行合入，本线未碰；SDK 剩余面挂账未动；本线无其他 active 施工卡。
 
+### 3.4eg L163 剩余挂账修证：#26 无系统 zip、#28 `/tmp` 硬编码（TASK-P1.44 · COMPLETED）
+
+#### 【Task P1.44】L163 剩余挂账修证：#26 无系统 zip、#28 `/tmp` 硬编码 `[COMPLETED]`
+
+<a id="task-p1.44"></a>
+
+> **立卡说明（2026-12-05 · P-461）**：依 Tina t1681u / pt1681u 点名立卡 TASK-P1.44。操作者由我执行。纯 docs 变更，不改产品代码与测试，**施工型卡，立卡 ≠ 开工**。基线 official main `94e651255ef6995d95ebe2c6cd1dd7fb1de2076c`（父 `92ea2a6d4fdbcb5e12011f5ce18d00bfc836dee9` / [#614](https://github.com/he18718143986-design/IDE/pull/614) / P-460）。预占 **P-461**（版本头第 **445** 条，可见 **`276.`**）；**P-285 未占用、不改号**。本条不开工本卡，不预建施工专项报告文件，不改产品/测试源文件。
+>
+> **完工说明（2026-12-06 · P-462）**：依 Tina t1685u 点名开工、t1686u 授权合入施工 [#616](https://github.com/he18718143986-design/IDE/pull/616)。操作者由我执行。施工预合入 head `52af7a56576f0214e6cdc966d9abd91af8348284` squash **`eb5a9a9f97c9abda0e3642ed781bc412b1094c4e`** 于 2026-12-06 02:07:24 Asia/Hong_Kong（提交 02:07:23）合入 main（父 `d2575d757327276c2e08c93cb6c07aaab249b25c` / #615 / P-461）；无 `--admin`。分支 `fix/p1-44-zip-tmp-remediation` 已删。`delivered` 锚定 #616 / `eb5a9a9f97c9abda0e3642ed781bc412b1094c4e`。DoD P144-P1～P5 已交付：直读归因与 P-449/P-443 无冲突；#26 产品改纯 JS zip（Node `zlib`+CRC32，未改 `package.json`；去掉系统 zip/unzip）；#28 `hostEscapeObservePath`（win32→`os.tmpdir()` 尊重 TEMP/TMP；非 win32 仍 `/tmp` 与容器对齐）；每批负向/回归；专项报告 [`p1-44-zip-tmp-remediation.md`](../ledger/p1-44-zip-tmp-remediation.md)；ledger **L163 整行核销**（#8–#11 随 P-460/#613；#26/#28 随本卡）。Windows job `145769319349`（run `47550626896`）：3874 passed / 38 skipped / 0 failed；`task-h8-records-export-cleanup.test.ts` 5/5、`worker-self-serve-verify.test.ts` 36/36。诚实口径：**不宣称 Windows 真机验收通过**（CI 单测 ≠ 真机验收）；不宣称产品验收或端到端闭环已稳定；不升格独立证据；不推翻 P-392。
+
+```yaml task-card
+id: TASK-P1.44
+status: COMPLETED
+contract:
+  intent:
+    title: "Zip /tmp Hardcoding Remediation · L163 Remaining Hangs"
+    description: >-
+      ledger L163 经 P-460 部分处理后仍挂两类：#26 records-export-cleanup.ts 依赖系统
+      zip（产品 spawnSync("zip")）；#28 probe-execution-sandbox.ts 产品探测硬编码
+      path.join("/tmp",…)。本卡打包一张、归因后按类分批修证。直读结论两类均为产品真缺陷：
+      #26 改纯 JS zip（Node zlib+CRC32，未改 package.json）；#28 导出 hostEscapeObservePath
+      （win32→os.tmpdir()，非 win32 仍 /tmp）。施工 #616 已合入；Windows CI 0 failed；
+      L163 于 P-462 整行核销。不宣称 Windows 真机验收通过。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P144-P1
+      check: auto
+      text: >-
+        直读 #26/#28 失败现场与产品/测试落点，落盘归因表到施工专项报告：#26 无系统 zip 时
+        产品归档/解压路径如何失败（测试假设 vs 产品调用外部 zip）；#28 `/tmp` 硬编码在
+        测试还是产品、Windows 应走 os.tmpdir() 还是环境变量。对照 P-449/P-443，冲突则停工报审。已交付。
+    - id: P144-P2
+      check: auto
+      text: >-
+        按归因分批修证：#26/#28 均为产品真缺陷 → 修产品；测试跟随契约更新。Q1 同 PR 两批落地未拆卡。已交付。
+    - id: P144-P3
+      check: auto
+      text: >-
+        每批附负向与回归测试（#26：尚无/空 records、损坏 EOCD；#28：win32 观察路径≠硬编码 /tmp）；
+        卡外测试受影响 0 文件。已交付。
+    - id: P144-P4
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-44-zip-tmp-remediation.md 已于施工 #616 入主干；P-462 补落地 SHA/核销依据。已交付。
+    - id: P144-P5
+      check: auto
+      text: >-
+        ledger L163 于 P-462 整行核销（#8–#11 随 P-460/#613；#26/#28 随本卡/#616；
+        Windows job 145769319349：3874 passed / 0 failed）。不宣称 Windows 真机验收通过。已交付。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - daemon/pipeline/records-export-cleanup.ts
+      - daemon/worker/verify/probe-execution-sandbox.ts
+      - tests/unit/task-h8-records-export-cleanup.test.ts
+      - tests/unit/worker-self-serve-verify.test.ts
+      - docs/ledger/p1-44-zip-tmp-remediation.md
+      - docs/ledger/README.md
+      - docs/specs/development-tasks-changelog.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+    readonly_paths:
+      - daemon/pipeline/orchestrator.ts
+      - src/lib/evidence.schema.ts
+      - daemon/http/contract-routes.ts
+      - daemon/runner/command-runner.ts
+      - daemon/mcp/gateway.ts
+      - daemon/supervisor/preview/app-runner.ts
+      - daemon/worker/cli-host/process-host.ts
+      - daemon/worker/sandbox/container-host.ts
+      - docs/ledger/p1-39-windows-ci-failures-remediation.md
+      - docs/ledger/p443-cross-platform-acceptance-20261205.md
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: unit-h8, executable: npx, args: [vitest, run, tests/unit/task-h8-records-export-cleanup.test.ts] }
+      - { alias: unit-probe, executable: npx, args: [vitest, run, tests/unit/worker-self-serve-verify.test.ts] }
+      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    1) 直读 #26/#28 产品与测试落点，落盘归因表；对照 P-449/P-443，无冲突。
+    2) Q1：两类均产品真缺陷、范围可控 → 同一施工 PR 两批一并落地，不报审拆卡。
+    3) Q2：产品真缺陷 → 修产品；测试跟随（去掉 hasZipBin skip / 同步 hostEscapeObservePath）。
+    4) Q3：开工 main 仍为 d2575d75…，未换基线。
+    5) #26 createZipBuffer/readZipEntries（Node zlib）；#28 hostEscapeObservePath；
+       L163 整行核销留待 Windows CI 全绿后的回写 PR（本条）。
+  touches:
+    - { path: daemon/pipeline/records-export-cleanup.ts, change: modify, why: "#26 去掉 spawnSync(zip)，改纯 JS zip", symbols: ["createZipBuffer", "readZipEntries", "exportRedactedRecordsZip"] }
+    - { path: daemon/worker/verify/probe-execution-sandbox.ts, change: modify, why: "#28 宿主观察路径平台分支", symbols: ["hostEscapeObservePath"] }
+    - { path: tests/unit/task-h8-records-export-cleanup.test.ts, change: modify, why: "#26 去掉系统 zip/unzip；负向回归", symbols: [] }
+    - { path: tests/unit/worker-self-serve-verify.test.ts, change: modify, why: "#28 测试走 hostEscapeObservePath", symbols: [] }
+    - { path: docs/ledger/p1-44-zip-tmp-remediation.md, change: create, why: "施工专项报告", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P144-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "归因表属专项报告文档交付；门禁 npm run check:docs" }
+    - { acceptance_id: P144-P2, test_path: tests/unit/task-h8-records-export-cleanup.test.ts, level: unit, debt: "已按归因改产品+测试；Windows CI 5/5" }
+    - { acceptance_id: P144-P3, test_path: tests/unit/worker-self-serve-verify.test.ts, level: unit, debt: "负向/回归已附；Windows CI 36/36" }
+    - { acceptance_id: P144-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "专项报告已落盘；门禁 npm run check:docs" }
+    - { acceptance_id: P144-P5, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "L163 于 P-462 整行核销；依据 job 145769319349" }
+  knowledge_delta:
+    modules_upsert: []
+    decisions_add: []
+    overview_changed: false
+governance:
+  delivered: { pr: 616, commit: eb5a9a9f97c9abda0e3642ed781bc412b1094c4e }
+  spec_refs:
+    - docs/ledger/README.md
+    - docs/ledger/p1-44-zip-tmp-remediation.md
+    - docs/ledger/p1-39-windows-ci-failures-remediation.md
+    - docs/ledger/p443-cross-platform-acceptance-20261205.md
+  depends_on: []
+  code_facts:
+    - { ref: "docs/ledger/README.md:163", note: "P-462 整行核销（#8–#11+#26+#28）" }
+    - { ref: "daemon/pipeline/records-export-cleanup.ts:128-240", note: "createZipBuffer / readZipEntries / exportRedactedRecordsZip 纯 JS zip" }
+    - { ref: "daemon/worker/verify/probe-execution-sandbox.ts:71-86", note: "hostEscapeObservePath：win32→os.tmpdir()" }
+    - { ref: "tests/unit/task-h8-records-export-cleanup.test.ts:1-120", note: "5/5 Windows CI 转绿；去掉系统 zip/unzip" }
+    - { ref: "tests/unit/worker-self-serve-verify.test.ts:200-480", note: "36/36 Windows CI 转绿；hostEscapeObservePath 断言" }
+    - { ref: "docs/ledger/p1-44-zip-tmp-remediation.md:1-120", note: "专项报告；§6 落地回写 P-462" }
+    - { ref: "docs/ledger/p1-39-windows-ci-failures-remediation.md:40-42", note: "P-449 归因（只读）" }
+    - { ref: "docs/ledger/p443-cross-platform-acceptance-20261205.md:94-96", note: "P-443 §4（只读）" }
+  non_goals:
+    - "不改 SANDBOX_ENFORCED / DENY 语义"
+    - "不动适配器派工路径"
+    - "不宣称 Windows 真机验收通过（CI 绿 ≠ 真机验收）"
+    - "不升格独立证据（第七次仍 P1.31；第六次仍 P-427；不推翻 P-392）"
+    - "不改 orchestrator.ts / evidence.schema.ts / contract-routes.ts / command-runner.ts / gateway.ts / app-runner.ts / process-host.ts / container-host.ts"
+  fail:
+    - "改了 readonly 列表中的文件"
+    - "宣称 Windows 真机验收通过，或宣称产品验收/端到端闭环已稳定"
+    - "与 P-449 / P-443 既有归因冲突却未停工报审"
+  adr_revisions: []
+  defaults:
+    - "Q1 默认：打包一张卡、归因后按类分批；本卡两类均产品缺陷 → 同 PR 两批落地"
+    - "Q2 默认：产品真缺陷则修产品；测试跟随契约"
+    - "Q3 默认：修证期间 Windows CI 基线再变则按当时基线重新比对"
+  open_questions: []
+  estimate: M
+  invariants:
+    auth: "unchanged"
+    demo_origin: "unchanged"
+    illumination: "unchanged"
+    gateway_write_scope: "unchanged"
+```
+
+> **DoD 对照（完工）**：(a) 归因表已落盘专项报告，与 P-449/P-443 无冲突；(b) #26/#28 均为产品真缺陷，同 PR 两批修产品；(c) 负向/回归已附，Windows CI 两测试文件全绿；(d) 专项报告已入主干；(e) ledger L163 整行核销（两类全关闭）。
+>
+> **明确排除（维持）**：不改 `SANDBOX_ENFORCED`/`DENY`；不动适配器派工；**不宣称 Windows 真机验收通过**；不升格独立证据。
+
 ### 3.4ef 预览 400 修证：app-runner.ts npm.cmd 平台感知解析（TASK-P1.43 · COMPLETED）
 
 #### 【Task P1.43】预览 400 修证：app-runner.ts npm.cmd 平台感知解析 `[COMPLETED]`
