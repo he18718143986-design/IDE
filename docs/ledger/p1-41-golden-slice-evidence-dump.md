@@ -142,5 +142,62 @@
 
 ## 9. 本地/CI 验证记录
 
-（推送后由 CI 实跑补齐；此处预留。）
+### 9.1 本地
+
+工作树无 `node_modules`，未在本机跑完整 golden-slice e2e；依赖 CI Unit 实跑。
+
+### 9.2 施工 tip CI（head `53611115b5b0a6dedcb79ae0d5632e3212fa63d2`）
+
+| 项 | 值 |
+| --- | --- |
+| PR | [#605](https://github.com/he18718143986-design/IDE/pull/605) |
+| run | `47508312756` |
+| 时间 | 2026-12-05 **18:14:13–18:20:09** Asia/Hong_Kong |
+| Detect | `decision: code=true (1 non-docs file(s))` → Unit **实跑**（非 docs-only 跳过） |
+| Docs | 真跑 `check:docs` → **error 0 · warn 228**（卡头 126 张，含 TASK-P1.41）；未「修」存量 `[card-test-debt]` |
+| Knowledge / Perf | SUCCESS |
+| Lint ×3 / Typecheck ×3 | SUCCESS（实跑） |
+| Unit ubuntu / macOS | SUCCESS（实跑）；macOS **0** 排队取消、**0** 重跑 |
+| Unit Windows | job `145637626841` **FAILURE**：**1 failed / 3853 passed / 39 skipped**；仍仅 #6 golden-slice（修改后 L583 lifecycle） |
+| Cursor Bugbot | NEUTRAL，不挡 |
+| mergeable / mergeStateStatus | `MERGEABLE` / `UNSTABLE`（Windows Unit 存量失败） |
+
+### 9.3 Windows 基线比对（0 新增失败）
+
+| 来源 | Tests 汇总 | 失败用例 |
+| --- | --- | --- |
+| #602 → main `7f101328…` job `145622185489` | 1 failed / 3853 passed / 39 skipped | 仅 #6 `EXECUTING`≠`AUDITED` |
+| #604 → main `8b86b464…` job `145634698999` | 1 failed / 3853 passed / 39 skipped | 同上 |
+| 本 tip #605 job `145637626841` | 1 failed / 3853 passed / 39 skipped | 同上（断言行因 dump 前插变为 L583） |
+
+**结论**：相对官方 main 基线 **0 新增失败**；Windows Unit 报 **UNSTABLE**（存量 #6）；本卡 **不修 #6**。
+
+### 9.4 dump 观测（本卡交付验证；非正式归因定论）
+
+Windows job `145637626841` 失败前 stdout 已打印：
+
+```
+[TASK-P1.41 evidence-dump] {
+  "http_status": 200,
+  "lifecycle_state": "EXECUTING",
+  "verdict": {
+    "status": "FAILED",
+    "can_merge": false,
+    "summary": "Verification failed (3 command(s))",
+    "reason_code": "UNSAFE_EXECUTION",
+    "verification_retry_count": 3
+  },
+  "failed_aliases": ["typecheck", "test", "obligation-tests"],
+  "verification_results": [
+    {"command_alias":"typecheck","passed":false,"exit_code":1,"stderr_tail":"spawn npm ENOENT", ...},
+    {"command_alias":"test","passed":false,"exit_code":1,"stderr_tail":"spawn npm ENOENT", ...},
+    {"command_alias":"obligation-tests","passed":false,"exit_code":1,"stderr_tail":"spawn npx ENOENT", ...},
+    {"command_alias":"check-obligations","passed":true, ...},
+    {"command_alias":"check-test-integrity","passed":true, ...},
+    … baseline-safety / baseline-rollback / baseline-path* 均 passed …
+  ]
+}
+```
+
+**诚实口径**：dump 已兑现「下次失败自带归因字段」。上述 `spawn npm/npx ENOENT` 是 **dump 打出的观测**，可作后续产品侧义务命令/spawn 深挖的输入；**本卡不扩大 writable、不改产品、不宣称 #6 已正式定性/已修好、不核销 L162**。正式归因与是否立产品修证卡另待 Tina 点名。
 
