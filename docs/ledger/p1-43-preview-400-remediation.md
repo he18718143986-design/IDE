@@ -119,3 +119,10 @@
 ## 6. 状态维持（本条不改）
 
 合同 `MERGED`；端到端闭环第七次独立证据口径不变（`contract_1796382160293_2ujcu` / 项目 main `f82781c4` / tip `94882522`；不推翻 P-392；第六次仍是 P-427）；CI.2 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 关闭；J.16 COMPLETED；J.22 无可开工对象；#344 不动；SDK 剩余面挂账未动；本线 active 施工卡仅 TASK-P1.43；不自行合入、不用 `--admin`。
+
+## 7. 落地回写（P-460）
+
+- 施工 [#613](https://github.com/he18718143986-design/IDE/pull/613) squash 合入 official main **`92ea2a6d4fdbcb5e12011f5ce18d00bfc836dee9`**（2026-12-05 23:10:05 Asia/Hong_Kong；父 `f59c1d4318aeda68d98b26fc0935fc67d65d2063`）。
+- 授权合入所依据 CI：run `47533552172` / Windows Unit job `145715930143`——**#6 整例转绿**；Q3 dump `http_status=200` / `status=RUNNING` / `url=http://127.0.0.1:4200/`。
+- ledger **L162 于 P-460 整行核销**；不宣称产品验收或端到端闭环已稳定；不升格独立证据。
+
