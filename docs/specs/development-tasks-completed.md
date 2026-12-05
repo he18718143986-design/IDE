@@ -21692,8 +21692,10 @@ design:
   interfaces: []
   test_plan:
     - { acceptance_id: P140-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "直读结论属专项报告文档交付；门禁 npm run check:docs" }
-    - { acceptance_id: P140-P2, test_path: tests/unit/p1-40-git-tmpfs-skip-witness.test.ts, level: unit, case: "DockerContainerHost appendDaemonLog wiring / sandboxWitness + schema round-trip" }
-    - { acceptance_id: P140-P3, test_path: tests/unit/p1-40-git-tmpfs-skip-witness.test.ts, level: unit, case: ".git file emits fields; directory/absent do not" }
+    - { acceptance_id: P140-P2, test_path: tests/unit/p1-40-git-tmpfs-skip-witness.test.ts, level: unit, case: "run scoped + .git file → appendDaemonLog receives skip record; outcome/witness carry fields" }
+    - { acceptance_id: P140-P2, test_path: tests/unit/p1-40-git-tmpfs-skip-witness.test.ts, level: unit, case: "evidence sandboxWitnessSchema keeps optional downgrade fields (no strip)" }
+    - { acceptance_id: P140-P3, test_path: tests/unit/p1-40-git-tmpfs-skip-witness.test.ts, level: unit, case: "scoped: emits gitTmpfsSkippedDueToGitFile + gitTmpfsSkipReason once" }
+    - { acceptance_id: P140-P3, test_path: tests/unit/p1-40-git-tmpfs-skip-witness.test.ts, level: unit, case: "directory: no log; tmpfs still present" }
     - { acceptance_id: P140-P3, test_path: tests/unit/p1-38-git-file-tmpfs.test.ts, level: unit, debt: "P1.38 挂载规格回归不削弱" }
     - { acceptance_id: P140-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "专项报告文档交付；门禁 npm run check:docs" }
     - { acceptance_id: P140-P5, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "ledger L155 核销属文档交付；门禁 npm run check:docs" }
@@ -21713,7 +21715,7 @@ governance:
     - { ref: "docs/ledger/README.md:155", note: "转卡行已核销（P-451 / #601 → main 72e8f87a845a…）" }
     - { ref: "docs/ledger/README.md:161-163", note: "顺手更正权威行号：L161 Windows CI 28 部分核销；L162 #6 挂账；L163 产品挂账（#600 插 L155 后漂移）" }
     - { ref: "src/lib/evidence.schema.ts:166-190", note: "sandboxWitnessSchema 可选 gitTmpfsSkippedDueToGitFile / gitTmpfsSkipReason" }
-    - { ref: "daemon/worker/cli-host/docker-container-host.ts", note: "appendDaemonLog 接线；outcome 透传降级字段" }
+    - { ref: "daemon/worker/cli-host/docker-container-host.ts:548-577", note: "appendDaemonLog 接线；outcome 透传降级字段" }
   non_goals:
     - "不改降级判定逻辑本身（P1.38 已交付）"
     - "不改挂真实 gitdir"
