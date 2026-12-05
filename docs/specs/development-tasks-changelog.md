@@ -1,3 +1,17 @@
+## P-453 · 2026-12-05 · docs: 立卡 TASK-P1.41（golden-slice 测试侧 Evidence dump 修证）
+
+- **背景与授权**：依 Tina t1647u / pt1647u 点名立卡 TASK-P1.41。操作者由我执行。纯 docs 变更，不改产品代码与测试，**施工型卡，立卡 ≠ 开工**。基线 official main `5a79148b299b695b12ebbdfda189097b5a291de8`（[#603](https://github.com/he18718143986-design/IDE/pull/603) / P-452；父 `7f10132833f00ecef8aac9b36c310ec1942e4ee5` / #602）。现场核对：P-452 = 第 436 条 / 可见 `267.`，P-451 = 435 / `266.`；预占 **P-453** 仍空闲，本条使用 **P-453**（版本头第 **437** 条，可见编号 **`268.`**）；**P-285 未占用、不改号**。本条不开工本卡，不预建施工专项报告，不改 `golden-slice.test.ts`。
+- **立卡来源**：P-452 归因报告 [`docs/ledger/p1-41-golden-slice-audited-attribution.md`](../ledger/p1-41-golden-slice-audited-attribution.md)（**live 权威路径**；开单转述名 `docs/ledger/p452-golden-slice-executing-audited-attribution-20261205.md` **未落盘**，本卡不创建/不改名）。结论：**仍无法定性**；缺 CI `evidence.verdict` / 失败 alias——`tests/e2e/golden-slice.test.ts` L549 先断言 `lifecycle_state`，失败即停，L550+ 走不到。
+- **DoD 预估（P141-P1～P141-P5）**：(a) 直读 L537-560 断言顺序与 execute 响应 shape，落盘直读结论；(b) L549 前 dump verdict / 失败 alias / verification_results（默认 `console.log` 序列化）；(c) 回归：dump 不影响既有断言路径；(d) 专项报告 `docs/ledger/p1-41-golden-slice-evidence-dump.md`（立卡只定路径，不预建）；(e) ledger L162 只转卡注明，**不提前核销**。
+- **writable 预估**：`tests/e2e/golden-slice.test.ts`、施工专项报告、ledger/changelog/版本头/索引/active（completed 仅完工回写时）。**readonly**：`orchestrator.ts`、`evidence.schema.ts`、其余产品代码、其他测试文件。
+- **停工点**：需改 readonly；dump 需新增 schema 字段；断言顺序调整影响其他用例——任一先推 WIP 再停工报审。
+- **开放问题默认**：Q1 `console.log` 序列化、不改 expect 消息；Q2 只加 dump、不改等待/轮询；Q3 若无 verdict 字段需另取来源则报审。
+- **明确排除**：不改产品代码、不改状态机、不宣称 #6 已定性、不核销 L162。
+- **ledger**：当场实读后 **L162** 就地改为转卡注明（`TASK-P1.41` / P-453）、**不提前核销**；不改 L160/L161/L163/L155 原文与行序。
+- **审批边界**：本审批不是代码合并批准，也不是 P0 风险解除声明；立卡 ≠ 开工。施工须另获 Tina 点名授权。
+- **状态维持**：合同 `MERGED`；第七次独立证据仍 P1.31（`contract_1796382160293_2ujcu` / `f82781c47c6b78ee171b1db70f9ff6f7c806f04a` / tip `94882522aad9549af5d120c1767000c056e13230`）；第六次仍 P-427；不推翻 P-392。CI.2 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 关闭；J.16 COMPLETED；J.22 无可开工；#344 不动；SDK 剩余面挂账。本线 active 施工卡仅新立 TASK-P1.41（`NEW_TASK`）。
+- **同步**：版本头第 437 条（可见 `268.`）、§1.1 矩阵 `[NEW_TASK]`、索引、active §3.4ed、ledger 转卡注明、Sprint、本 changelog。
+
 ## P-452 · 2026-12-05 · docs: #6 golden-slice EXECUTING→AUDITED 未定性归因
 
 - **背景与授权**：依 Tina t1644u / pt1644u：对 Windows CI #6（`golden-slice` `EXECUTING`→`AUDITED`）做**只读归因**；纯 docs；不改产品/测试；即使结论为测试问题也不在本 PR 修证；不立 `TASK-P1.41`；不自行合入、不用 `--admin`。操作者由我执行。基线 official main `7f10132833f00ecef8aac9b36c310ec1942e4ee5`（父 `72e8f87a845abbbef5f1dcfe3fe3349a47aa50dc` / #601；#602 / P-451 已落）。
