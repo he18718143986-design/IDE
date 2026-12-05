@@ -2600,8 +2600,8 @@ governance:
   code_facts:
     - { ref: "docs/ledger/README.md:153", note: "本立卡仅转卡注明、不提前核销；900s 与目录场景仍挂；P-447 部分实测" }
     - { ref: "docs/ledger/p447-sandbox-enforced-runtime-e2e-20261205.md:7", note: "台账诚实口径：900s 墙钟超时本轮未练到" }
-    - { ref: "docs/ledger/p447-sandbox-enforced-runtime-e2e-20261205.md:§7", note: "缺口清单：900s 未练到；目录场景 /work/.git tmpfs 未练到" }
-    - { ref: "daemon/worker/sandbox/container-host.ts", note: "readonly · 超时与 tmpfs 挂载链路直读落点（以实测开工直读为准）" }
+    - { ref: "docs/ledger/p447-sandbox-enforced-runtime-e2e-20261205.md:99-100", note: "缺口清单：900s 未练到；目录场景 /work/.git tmpfs 未练到" }
+    - { ref: "daemon/worker/sandbox/container-host.ts::resolveScopedMounts", note: "readonly · tmpfs 挂载/跳过链路直读落点（以实测开工直读为准）" }
   non_goals:
     - "不改产品代码（除非实测发现缺陷另行报审）"
     - "不动现场 Daemon / 试玩目录 / /Users/tina/IDE"
