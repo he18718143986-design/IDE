@@ -21754,7 +21754,7 @@ governance:
   code_facts:
     - { ref: "docs/ledger/p443-cross-platform-acceptance-20261205.md:60-98", note: "§4 Windows CI 28 例按文件›用例全名列表与只读分类；实数 28 非 26；macOS 真机 0 复现" }
     - { ref: "docs/ledger/p1-39-windows-ci-failures-remediation.md:1-120", note: "专项报告定稿：归因表、Batch A/B 修证记录、DoD 对照；#6 未定性挂账" }
-    - { ref: "docs/ledger/README.md:159-160", note: "Windows CI 28 例部分核销；#6 golden-slice 单列挂账；产品 npm.cmd/zip 挂账" }
+    - { ref: "docs/ledger/README.md:160-162", note: "Windows CI 28 例部分核销（L160）；#6 golden-slice 单列挂账（L161）；产品 npm.cmd/zip 挂账（L162）" }
     - { ref: "src/lib/migration.ts:202-220", note: "Batch B：备份 fsync 对 EPERM/ENOTSUP/EINVAL 尽力而为；其它错误仍抛出" }
   non_goals:
     - "不改 SANDBOX_ENFORCED / DENY 语义"
