@@ -2609,7 +2609,7 @@ governance:
     - { ref: "docs/ledger/README.md:153", note: "本立卡仅转卡注明、不提前核销；CapEff 仍挂；900s 缩短等价 + 目录 tmpfs 已由 P1.45 补测" }
     - { ref: "docs/ledger/p447-sandbox-enforced-runtime-e2e-20261205.md:89", note: "台账：/proc CapEff 未练到；inspect 配置层 CapDrop=ALL / CapAdd=DAC_OVERRIDE" }
     - { ref: "daemon/worker/cli-host/docker-container-host.ts::capAdd", note: "readonly · 能力集默认 CapAdd DAC_OVERRIDE 与注释 CapEff=0x2（以实测开工直读为准）" }
-    - { ref: "daemon/worker/sandbox/container-host.ts", note: "readonly · 卡面要求直读；能力集实际接线可能在 docker-container-host.ts" }
+    - { ref: "daemon/worker/sandbox/container-host.ts::resolveScopedMounts", note: "readonly · 卡面要求直读；能力集实际接线可能在 docker-container-host.ts（以开工直读为准）" }
   non_goals:
     - "不改产品代码（除非实测发现缺陷另行报审）"
     - "不动现场 Daemon / 试玩目录 / /Users/tina/IDE"
