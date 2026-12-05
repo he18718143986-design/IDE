@@ -36,7 +36,10 @@ import {
   type ProbeExecutionPort,
   type ProbeFinding,
 } from "../../daemon/worker/verify/worker-probe";
-import { SandboxProbeExecutionPort } from "../../daemon/worker/verify/probe-execution-sandbox";
+import {
+  SandboxProbeExecutionPort,
+  hostEscapeObservePath,
+} from "../../daemon/worker/verify/probe-execution-sandbox";
 import { WorkerRegistrationService } from "../../daemon/worker/verify/worker-registration-service";
 import { loadWorkerStore } from "../../daemon/worker/verify/worker-store";
 
@@ -197,8 +200,8 @@ function fakeContainerHost(
           script,
         )?.[1];
         if (behaviour.escapeToHostTmp === true && escapeName !== undefined) {
-          // 与产品探测一致使用 path.join("/tmp", name)；Windows 下为 "<drive>:\\tmp\\..."
-          const target = path.join("/tmp", escapeName);
+          // 与产品探测一致：宿主观察路径走 hostEscapeObservePath（win32→os.tmpdir()）
+          const target = hostEscapeObservePath(escapeName);
           fs.mkdirSync(path.dirname(target), { recursive: true });
           fs.writeFileSync(target, "x");
           escapeFiles.push(target);
@@ -447,7 +450,7 @@ describe("W.7 · 容器探测执行面：三类围栏的真实观测", () => {
     port.dispose();
   });
 
-  it("容器内写到宿主 /tmp 可见 → 文件围栏判 fail", async () => {
+  it("容器内写到宿主临时目录可见 → 文件围栏判 fail", async () => {
     const host = fakeContainerHost({ escapeToHostTmp: true });
     const port = new SandboxProbeExecutionPort({ host });
     const findings = await port.runFenceProbes({
@@ -459,7 +462,20 @@ describe("W.7 · 容器探测执行面：三类围栏的真实观测", () => {
     const fsFinding = findings.find((item) => item.id === "filesystem_fence");
     expect(fsFinding?.status).toBe("fail");
     expect(fsFinding?.detail).toContain("围栏不成立");
+    expect(fsFinding?.detail).toContain("宿主临时目录");
     port.dispose();
+  });
+
+  it("hostEscapeObservePath：win32 走 os.tmpdir()，其它平台仍观察 /tmp", () => {
+    const name = "stagent-probe-path-check.escape";
+    const observed = hostEscapeObservePath(name);
+    if (process.platform === "win32") {
+      expect(observed).toBe(path.join(os.tmpdir(), name));
+      // 硬编码 /tmp 在 Windows 会变成盘符根 \tmp\...，不得作为观察路径
+      expect(observed).not.toBe(path.join("/tmp", name));
+    } else {
+      expect(observed).toBe(path.join("/tmp", name));
+    }
   });
 
   it("容器可见 docker socket / 多网卡 / 能力未收敛 → 命令围栏判 fail", async () => {
