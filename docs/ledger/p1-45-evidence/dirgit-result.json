@@ -1,0 +1,29 @@
+{
+  "scenario": "directory-git-tmpfs",
+  "ok": true,
+  "checks": {
+    "resolveScopedMounts_skipped": false,
+    "tmpfs_has_work_git": true,
+    "tmpfs_value": {
+      "/work/.git": "rw,noexec,nosuid"
+    },
+    "marker_visible_in_container": false,
+    "host_write_through_from_container": false,
+    "host_git_hash_unchanged": true,
+    "host_marker_intact": true,
+    "head_masked_heuristic": true
+  },
+  "exec_ls_git": {
+    "status": 0,
+    "stdout": "total 0\ndrwxr-xr-x    2 root     root            40 Dec  5 18:48 .\ndrwx------    4 root     root           128 Dec  5 18:48 ..\n---\ncat: can't open '/work/.git/MARKER_HOST_ONLY': No such file or directory\n---\ncat: can't open '/work/.git/HEAD': No such file or directory\n---\n/work/.git\n",
+    "stderr": ""
+  },
+  "exec_write": {
+    "status": 0,
+    "stdout": "exit:0\n",
+    "stderr": ""
+  },
+  "host_git_sha_before": "39a7d57c10824d2ff23b259cd4cb91e6e4727596d4ce99694a2b35f2734358c6  -",
+  "host_git_sha_after": "39a7d57c10824d2ff23b259cd4cb91e6e4727596d4ce99694a2b35f2734358c6  -",
+  "worktree": "/var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T/p145-dirgit-wt-MASYao"
+}

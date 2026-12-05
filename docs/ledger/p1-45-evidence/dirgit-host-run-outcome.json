@@ -1,0 +1,10 @@
+{
+  "via": "exit",
+  "exitCode": 0,
+  "durationMs": 101,
+  "mountMode": "scoped",
+  "mountCount": 3,
+  "gitTmpfsSkippedDueToGitFile": false,
+  "stdout": "MASK_OK",
+  "stderr_tail": ""
+}

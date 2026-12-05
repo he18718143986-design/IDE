@@ -1,0 +1,16 @@
+{
+  "meta": {
+    "started_at_hkt": "2026/12/6 02:47:56",
+    "tip": "433b61f871829a50790756fe2b803dc9a5b69ce0",
+    "cwd": "/private/tmp/ide-worktrees/p145-timeout-tmpfs-20261206",
+    "image": "alpine:3.20",
+    "short_timeout_ms": 5000,
+    "product_default_timeout_ms": 900000,
+    "evidence_dir": "/private/tmp/p145-measure-evidence-20261206",
+    "note": "Isolated measurement; does not touch Daemons 3002-3012 or /Users/tina/IDE"
+  },
+  "timeout_via": "timeout",
+  "timeout_ok": true,
+  "dirgit_ok": true,
+  "finished_at_hkt": "2026/12/6 02:48:04"
+}

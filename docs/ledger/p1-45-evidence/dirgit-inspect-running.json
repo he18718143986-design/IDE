@@ -1,0 +1,30 @@
+{
+  "name": "stagent-sbx-p145g-mxarmekv",
+  "Id": "ff8bd569982c4ca3b441f590d07d075612bc9988d938658a58568ce81f61a3bb",
+  "Tmpfs": {
+    "/work/.git": "rw,noexec,nosuid"
+  },
+  "Mounts": [
+    {
+      "Type": "bind",
+      "Source": "/var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T/p145-dirgit-wt-MASYao",
+      "Destination": "/work",
+      "Mode": "ro",
+      "RW": false,
+      "Propagation": "rprivate"
+    },
+    {
+      "Type": "bind",
+      "Source": "/var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T/p145-dirgit-wt-MASYao/src",
+      "Destination": "/work/src",
+      "Mode": "rw",
+      "RW": true,
+      "Propagation": "rprivate"
+    }
+  ],
+  "NetworkMode": "none",
+  "CapDrop": [
+    "ALL"
+  ],
+  "AutoRemove": true
+}
