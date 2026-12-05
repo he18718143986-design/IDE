@@ -382,7 +382,6 @@ describe("进程启动白名单（TASK-P.1 / C.5 加固）", () => {
   });
 });
 
-
 describe("TASK-P1.42 resolveNpmLikeLauncher（spawn ENOENT 修证）", () => {
   const fakeExec = "C:\\Program Files\\nodejs\\node.exe";
   const fakeCli = path.win32.join(

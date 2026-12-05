@@ -7,7 +7,6 @@ import { type EnvSanitizerOptions } from "./env-filter";
 import { killProcessTree, type ProcessTreeKillResult } from "./process-tree";
 import { getActiveVault } from "../vault";
 
-
 /**
  * TASK-P1.42：把 Windows 上裸名 `npm` / `npx` 解析成 `node` + `*-cli.js`。
  *
@@ -69,12 +68,11 @@ export function resolveNpmLikeLauncher(
       cliFile,
     ),
   ];
-  const envPath = input.envPath ?? process.env.PATH ?? process.env.Path ?? "";
+  const envPath =
+    input.envPath ?? process.env["PATH"] ?? process.env["Path"] ?? "";
   for (const dir of envPath.split(delim)) {
     if (!dir) continue;
-    candidates.push(
-      pathMod.join(dir, "node_modules", "npm", "bin", cliFile),
-    );
+    candidates.push(pathMod.join(dir, "node_modules", "npm", "bin", cliFile));
   }
 
   for (const candidate of candidates) {

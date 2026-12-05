@@ -397,7 +397,6 @@ describe("TASK-L.3 stagent check obligations 退出码", () => {
   });
 });
 
-
 describe("TASK-P1.42 命令构造面 + Windows 解析 / POSIX 回归", () => {
   it("obligationCommand(vitest/jest) 仍构造裸名 npx（构造点不改成 npm.cmd）", () => {
     const vitest = obligationCommand(
@@ -409,10 +408,9 @@ describe("TASK-P1.42 命令构造面 + Windows 解析 / POSIX 回归", () => {
     expect(vitest!.args[0]).toBe("vitest");
     expect(vitest!.executable.endsWith(".cmd")).toBe(false);
 
-    const jest = obligationCommand(
-      { kind: "jest", reportArgs: ["--json"] },
-      ["tests/stagent/b.test.ts"],
-    );
+    const jest = obligationCommand({ kind: "jest", reportArgs: ["--json"] }, [
+      "tests/stagent/b.test.ts",
+    ]);
     expect(jest).not.toBeNull();
     expect(jest!.executable).toBe("npx");
     expect(jest!.executable.endsWith(".cmd")).toBe(false);
@@ -492,7 +490,9 @@ describe("TASK-P1.42 命令构造面 + Windows 解析 / POSIX 回归", () => {
     expect(npxResolved.args[0]).toBe(npxCli);
     expect(npxResolved.args.slice(1)).toEqual(vitest.args);
 
-    const typecheck = DEFAULT_DRAFT_COMMANDS.find((c) => c.alias === "typecheck")!;
+    const typecheck = DEFAULT_DRAFT_COMMANDS.find(
+      (c) => c.alias === "typecheck",
+    )!;
     const npmResolved = resolveNpmLikeLauncher({
       executable: typecheck.executable,
       args: typecheck.args,
