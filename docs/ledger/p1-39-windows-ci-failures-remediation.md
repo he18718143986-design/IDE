@@ -28,7 +28,7 @@
 | 12–16 | `cli-host-claude-code` › 假 CLI×5 | **进程孵化（shebang .mjs → spawn EFTYPE）** | CI：`spawn EFTYPE`；`fakeCli` 写 shebang 文件并作 `command` @ `cli-host-claude-code.test.ts:27-30,583+` | 修测试：`command=process.execPath` + `args=[script]` | |
 | 17 | `cli-host` › CONFIG_DIR 0700 | **文件锁 / 权限位** | CI：mode `438` vs `448` @ L793 | 修测试：win32 平台条件 | |
 | 18 | `git-cwd-isolation` › `/usr` | **路径分隔 / 平台路径假设** | CI：`NOT_A_DIRECTORY` vs `OUTSIDE_ISOLATED_ROOTS`；Windows 上 `/usr` → `D:\usr` 不存在 @ `test-isolation.ts:122-128` 先查目录 | 修测试：选用平台上**存在**且在隔离根外的目录 | |
-| 19–21 | `migration-v113` › apply/幂等/批量 | **文件锁（fsync EPERM）** | CI：`EPERM: fsync`；`src/lib/migration.ts:204` `fs.fsyncSync` | **产品缺陷**：应对 EPERM 降级（参照 state-machine 目录 fsync）；`src/lib/migration.ts` **不在 writable** → **停工点** | 不硬 mock 掩盖 |
+| 19–21 | `migration-v113` › apply/幂等/批量 | **文件锁（fsync EPERM）** | CI：`EPERM: fsync`；`src/lib/migration.ts` 备份 fd fsync | **Batch B（Tina t1627u 授权扩大 writable）**：产品对 EPERM/ENOTSUP/EINVAL 尽力而为，不阻断迁移；附 EPERM 回归 + 非 EPERM 负向 | 仅改 fsync 根因 |
 | 22–23 | `multi-worktree-cross-talk` › STALE×2 | **计时抖动** | P-443 job 失败；**当前 tip job 145455008003 已消失** | Q2/Q3：不改产品；记录为基线消失；不另放宽除非复现 | |
 | 24 | `pre-merge-fingerprint` › ≤80ms | **计时抖动** | CI：中位数 ~258 > 80 @ L137 | Q2：win32 放宽平台阈值（不改产品逻辑） | |
 | 25 | `protection-silent-contract` › 撤销整轮 | **git 行为（CRLF）** | CI：`// login\r\n` vs `\n` | 修测试：EOL 规范化 | |
@@ -53,7 +53,7 @@
 ## 2. 分批修证计划
 
 - **Batch A（本提交，writable 内测试）**：#1–5, #7–18, #24–25, #27–28, #26（skipIf no zip）；预览单测绕开 npm.cmd
-- **Batch B（需扩大 writable / 产品）**：#19–21 `src/lib/migration.ts` fsync EPERM；可选 `app-runner.ts` npm.cmd、`records-export-cleanup.ts` JS zip、`probe-execution-sandbox.ts` tmp 根
+- **Batch B（已施工，待 PR）**：#19–21 `src/lib/migration.ts` fsync EPERM（Tina t1627u 授权仅该文件）；npm.cmd / zip / `/tmp` 探测仍挂账不改
 - **Batch C**：#6 golden-slice 复测；若仍失败再报审（可能碰 readonly orchestrator）
 
 ## 3. 修证记录（随施工追加）
@@ -76,9 +76,17 @@
 | `tests/unit/worker-adapter.test.ts` | #27 | 测试：期望 `path.resolve` 结果 | 相对路径拒绝保留 |
 | `tests/unit/worker-self-serve-verify.test.ts` | #28 | 测试：escape 目标 mkdir 后写入 | 围栏 fail 断言保留 |
 
+
+### Batch B（`src/lib/migration.ts` · Tina t1627u 授权仅该产品文件）
+
+- 改动：备份文件 `fsyncSync` 捕获 `EPERM`/`ENOTSUP`/`EINVAL` 后继续；其它错误仍抛出
+- 测试：`tests/unit/migration-v113.test.ts` 新增 EPERM 回归 + EIO 负向（不得削弱 macOS/Ubuntu 原断言）
+- 卡面 yaml `writable_paths` 增补 `src/lib/migration.ts`
+- **仍挂**：#6 golden-slice；npm.cmd；无系统 zip；不宣称 Windows 真机验收通过
+
 **未改（停工/挂账）**
 
-- #19–21：需 `src/lib/migration.ts` fsync EPERM 降级 → **writable 外，停工点**
+- #19–21：Batch B 已修（见上）
 - #6：golden-slice EXECUTING→AUDITED 未定性；可能涉 readonly orchestrator
 - #22–23：当前 tip 基线已消失（计时抖动）
 - 产品侧 npm.cmd / 系统 zip / 探测硬编码 `/tmp`：挂账，待扩大 writable

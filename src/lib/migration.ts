@@ -198,10 +198,20 @@ export function migrateContractFile(
   fs.mkdirSync(backupDir, { recursive: true });
   const backupPath = path.join(backupDir, path.basename(filePath));
   fs.copyFileSync(filePath, backupPath);
-  // 备份也必须落盘完成后再覆盖原文件
+  // 备份也必须落盘完成后再覆盖原文件。
+  // Windows CI：对只读打开的备份 fd 调用 fsync 可能抛 EPERM（job 145455008003 /
+  // 145465715920）；与 writeJsonAtomic 目录 fsync「尽力而为」同口径——
+  // 耐久性尽力，EPERM/ENOTSUP/EINVAL 不阻断迁移。
   const fd = fs.openSync(backupPath, "r");
   try {
-    fs.fsyncSync(fd);
+    try {
+      fs.fsyncSync(fd);
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException).code;
+      if (code !== "EPERM" && code !== "ENOTSUP" && code !== "EINVAL") {
+        throw err;
+      }
+    }
   } finally {
     fs.closeSync(fd);
   }
