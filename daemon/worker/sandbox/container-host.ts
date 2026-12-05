@@ -731,10 +731,12 @@ export function inferDaemonRepoRootFromWorktree(
   worktreeRoot: string,
 ): string | undefined {
   const normalized = path.resolve(worktreeRoot);
-  const needle = `${path.sep}.stagent${path.sep}worktrees${path.sep}`;
-  const idx = normalized.indexOf(needle);
-  if (idx <= 0) return undefined;
-  return normalized.slice(0, idx);
+  // 兼容 POSIX / Windows 分隔符（CI windows-latest 上 path.sep 为 `\`）
+  const match = /[\\/]\.stagent[\\/]worktrees[\\/]/.exec(normalized);
+  if (!match || match.index === undefined || match.index <= 0) {
+    return undefined;
+  }
+  return normalized.slice(0, match.index);
 }
 
 export interface ResolveScopedMountsOptions {

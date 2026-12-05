@@ -168,9 +168,13 @@ describe("TASK-P1.40: gitTmpfsSkipped downgrade runtime log", () => {
 
 describe("TASK-P1.40: witness + evidence schema sync", () => {
   it("sandboxWitness copies downgrade fields from outcome when skipped", () => {
-    const host = { kind: "docker/test", isAvailable: () => true, run: async () => {
-      throw new Error("unused");
-    } };
+    const host = {
+      kind: "docker/test",
+      isAvailable: () => true,
+      run: async () => {
+        throw new Error("unused");
+      },
+    };
     const witness = sandboxWitness(
       host,
       { worktreeRoot: "/tmp/wt", argv: ["true"], mountMode: "scoped" },
@@ -191,9 +195,13 @@ describe("TASK-P1.40: witness + evidence schema sync", () => {
   });
 
   it("sandboxWitness omits downgrade fields when not skipped", () => {
-    const host = { kind: "docker/test", isAvailable: () => true, run: async () => {
-      throw new Error("unused");
-    } };
+    const host = {
+      kind: "docker/test",
+      isAvailable: () => true,
+      run: async () => {
+        throw new Error("unused");
+      },
+    };
     const witness = sandboxWitness(
       host,
       { worktreeRoot: "/tmp/wt", argv: ["true"], mountMode: "scoped" },
@@ -271,7 +279,10 @@ describe("TASK-P1.40: DockerContainerHost appendDaemonLog wiring", () => {
       );
     } else {
       fs.mkdirSync(path.join(worktree, ".git"), { recursive: true });
-      fs.writeFileSync(path.join(worktree, ".git", "HEAD"), "ref: refs/heads/main\n");
+      fs.writeFileSync(
+        path.join(worktree, ".git", "HEAD"),
+        "ref: refs/heads/main\n",
+      );
     }
     return { repoRoot, worktree };
   }
@@ -375,9 +386,9 @@ describe("TASK-P1.40: DockerContainerHost appendDaemonLog wiring", () => {
 
     expect(outcome.gitTmpfsSkippedDueToGitFile).toBeUndefined();
     expect(outcome.gitTmpfsSkipReason).toBeUndefined();
-    expect(logCalls.filter((c) => c.kind === GIT_TMPFS_SKIP_LOG_KIND)).toHaveLength(
-      0,
-    );
+    expect(
+      logCalls.filter((c) => c.kind === GIT_TMPFS_SKIP_LOG_KIND),
+    ).toHaveLength(0);
 
     const witness = sandboxWitness(
       host,
@@ -393,9 +404,11 @@ describe("TASK-P1.40: DockerContainerHost appendDaemonLog wiring", () => {
   });
 
   it("inferDaemonRepoRootFromWorktree extracts repo from .stagent/worktrees path", () => {
-    const repo = "/data/proj";
-    const wt = `${repo}/.stagent/worktrees/task-abc`;
+    const repo = path.resolve(path.join(tmpDir, "infer-repo"));
+    const wt = path.join(repo, ".stagent", "worktrees", "task-abc");
     expect(inferDaemonRepoRootFromWorktree(wt)).toBe(repo);
-    expect(inferDaemonRepoRootFromWorktree("/tmp/orphan-wt")).toBeUndefined();
+    expect(
+      inferDaemonRepoRootFromWorktree(path.join(tmpDir, "orphan-wt")),
+    ).toBeUndefined();
   });
 });
