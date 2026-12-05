@@ -1,0 +1,27 @@
+{
+  "derivation": "From DockerContainerHost.buildArgs: --cap-drop ALL then --cap-add <capAdd??DAC_OVERRIDE>; Linux capability bit index for each CapAdd name → CapEff mask. CapDrop ALL clears all before CapAdd.",
+  "cap_drop_argv": [
+    "ALL"
+  ],
+  "cap_add_argv": [
+    "DAC_OVERRIDE"
+  ],
+  "security_opt_argv": [
+    "no-new-privileges"
+  ],
+  "expected_cap_bits": [
+    1
+  ],
+  "expected_cap_names": [
+    "CAP_DAC_OVERRIDE"
+  ],
+  "expected_cap_eff_hex": "0000000000000002",
+  "expected_cap_eff_comment_in_source": "docker-container-host.ts L77 documents CapEff=0x2 after this config; value re-derived here from CapAdd names, not hard-coded as the sole oracle.",
+  "dangerous_must_be_absent": [
+    "CAP_NET_ADMIN",
+    "CAP_SYS_ADMIN",
+    "CAP_SYS_PTRACE",
+    "CAP_NET_RAW",
+    "CAP_SYS_MODULE"
+  ]
+}

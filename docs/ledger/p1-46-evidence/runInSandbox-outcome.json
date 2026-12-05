@@ -1,0 +1,15 @@
+{
+  "via": "exit",
+  "exitCode": 0,
+  "durationMs": 117,
+  "mountMode": "scoped",
+  "mountCount": 3,
+  "stdout": "CAPPRM=0000000000000002\nCAPEFF=0000000000000002\nCAPBND=0000000000000002",
+  "stderr_tail": "",
+  "witness": {
+    "host_kind": "docker/29.6.1",
+    "via": "exit",
+    "exit_code": 0,
+    "mount_mode": "scoped"
+  }
+}

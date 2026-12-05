@@ -1,0 +1,4 @@
+{
+  "kind": "docker/29.6.1",
+  "image": "alpine:3.20"
+}

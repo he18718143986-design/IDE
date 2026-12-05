@@ -1,0 +1,38 @@
+{
+  "scenario": "proc-capeff",
+  "ok": true,
+  "tip": "6796ba95feba9c5e7ffac699b5ec28f403af6569",
+  "image": "alpine:3.20",
+  "checks": {
+    "cap_eff_raw": "0000000000000002",
+    "cap_eff_decoded_names": [
+      "CAP_DAC_OVERRIDE"
+    ],
+    "expected_cap_eff_hex": "0000000000000002",
+    "expected_cap_names": [
+      "CAP_DAC_OVERRIDE"
+    ],
+    "cap_eff_matches_expected_hex": true,
+    "only_expected_caps": true,
+    "dangerous_present": [],
+    "cap_bnd_raw": "0000000000000002",
+    "cap_bnd_decoded_names": [
+      "CAP_DAC_OVERRIDE"
+    ],
+    "hostconfig_capdrop": [
+      "ALL"
+    ],
+    "hostconfig_capadd": [
+      "CAP_DAC_OVERRIDE"
+    ],
+    "hostconfig_securityopt": [
+      "no-new-privileges"
+    ],
+    "hostconfig_matches_config": true,
+    "leftover_p146_containers": [],
+    "runInSandbox_via": "exit",
+    "runInSandbox_exitCode": 0,
+    "runInSandbox_stdout": "CAPPRM=0000000000000002\nCAPEFF=0000000000000002\nCAPBND=0000000000000002"
+  },
+  "note": "Q2: expected CapEff derived from CapAdd names → Linux bit indices; not a hard-coded oracle. Source comment CapEff=0x2 is consistent with CapAdd=[DAC_OVERRIDE] only."
+}

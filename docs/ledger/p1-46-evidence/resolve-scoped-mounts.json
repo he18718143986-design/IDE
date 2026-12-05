@@ -1,0 +1,30 @@
+{
+  "gitTmpfsSkippedDueToGitFile": false,
+  "dockerArgs": [
+    "-v",
+    "/var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T/p146-capeff-wt-C3qYM5:/work:ro",
+    "--tmpfs",
+    "/work/.git:rw,noexec,nosuid",
+    "-v",
+    "/var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T/p146-capeff-wt-C3qYM5/src:/work/src:rw"
+  ],
+  "entries": [
+    {
+      "type": "bind",
+      "source": "/var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T/p146-capeff-wt-C3qYM5",
+      "target": "/work",
+      "readonly": true
+    },
+    {
+      "type": "tmpfs",
+      "target": "/work/.git",
+      "readonly": false
+    },
+    {
+      "type": "bind",
+      "source": "/var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T/p146-capeff-wt-C3qYM5/src",
+      "target": "/work/src",
+      "readonly": false
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "status": 0,
+  "stdout": "=== /proc/self/status (capability lines) ===\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000002\nCapEff:\t0000000000000002\nCapBnd:\t0000000000000002\nCapAmb:\t0000000000000000\n=== /proc/1/status (capability lines) ===\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000002\nCapEff:\t0000000000000002\nCapBnd:\t0000000000000002\nCapAmb:\t0000000000000000\n=== id ===\nuid=0(root) gid=0(root) groups=0(root),0(root),1(bin),2(daemon),3(sys),4(adm),6(disk),10(wheel),11(floppy),20(dialout),26(tape),27(video)\n=== which capsh ===\ncapsh:not_found\n",
+  "stderr": ""
+}
