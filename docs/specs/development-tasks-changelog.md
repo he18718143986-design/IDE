@@ -1,3 +1,16 @@
+## P-467 · 2026-12-06 · docs: 立卡 TASK-P1.47（独立 Verification Worker 可行性评估）
+
+- **背景与授权**：依 Tina t1714u / pt1714u 点名立卡 TASK-P1.47，并归档外部《Stagent 工程架构审查报告》。操作者由我执行。纯 docs 变更，不改产品代码与测试，**评估型卡，立卡 ≠ 开工**。基线 official main `a10095322af3ba49c798a74f452a5bb37a7dadd9`（父 `dbc9f0f8063bddf6698486a0a36fb259b1c8619b` / [#622](https://github.com/he18718143986-design/IDE/pull/622)；其上 [#623](https://github.com/he18718143986-design/IDE/pull/623) / P-466 完工回写即本基线）。现场核对：P-466 = 第 450 条 / 可见 `281.`；预占 **P-467** 仍空闲，本条使用 **P-467**（版本头第 **451** 条，可见编号 **`282.`**）；**P-285 未占用、不改号**。编号当场核对：changelog 首条原为 P-466；版本头可见 `281.` 存在、`282.` 不存在；「第 N 条」按既有口径 visible+169（P-466=450/281 → P-467=451/282）。本条不开工本卡，**不预建**评估专项报告 `docs/ledger/p1-47-verification-worker-eval.md`，不改产品/测试源文件。
+- **立卡来源**：外部审查报告 P1 建议「独立 Verification Worker」——同一候选 SHA 在独立、只读、可重复环境中重新验证并生成独立报告；这是比现有「跨平台真机验收部分核销」更进一步的信任模型变更（谁生成 Evidence、谁裁决）。归档路径 [`docs/ledger/external-arch-review-20261206.md`](../ledger/external-arch-review-20261206.md)（外部输入、非本仓产出；审查基线 `a1009532…`；文首归档标注含与代码事实一致点 / 需修正点）。
+- **DoD 预估（P147-P1～P147-P4）**：(a) 直读 Evidence 生成链（`evidence-signer.ts` / `orchestrator.ts` / `merger.ts` / `contract-routes.ts`）与现有验证执行点，落盘现状信任模型图（谁签名、谁裁决、谁可触达私钥）；(b) 设计选项——独立 Verification Worker 的候选形态（独立进程 / 独立容器 / 独立宿主），各自的信任边界、私钥隔离、可重复性保证与工程量分级；(c) 与现有挂账的关系（`finish()` journal 待设计、容器内 OS 级二次沙盒、跨平台真机验收部分核销）——是合并、取代还是并列；(d) 专项评估报告 `docs/ledger/p1-47-verification-worker-eval.md`，建议项只挂账不立施工卡。**立卡只定名，不预建评估报告**。
+- **writable 预估**：docs 面（专项报告 + ledger / changelog / 版本头 / 索引 / active / completed）——**不改任何产品/测试代码**。
+- **readonly 预估**：`evidence-signer.ts` / `orchestrator.ts` / `merger.ts` / `contract-routes.ts` / `command-runner.ts` / `gateway.ts` / `container-host.ts` / `docker-container-host.ts` / `contract.schema.ts` / `state-machine.ts` 及 P-447 / P-434 台账原文。
+- **停工点**：评估结论要求改产品代码 / 需碰 readonly / 与既有台账结论冲突——任一先推 WIP 再停工报审。
+- **开放问题默认**：Q1 评估只出设计选项与工程量分级，不选定实现方案（选定待 Tina 拍板）；Q2 若结论为「现阶段不值得做」，如实写不勉强立施工卡；Q3 报告 P2（信任根分层）/ P3（Conformance Matrix）建议只登记挂账，不并入本卡范围。
+- **明确排除**：不改任何产品/测试代码、不实现 Verification Worker、不宣称独立验收已建立、不升格独立证据、不提前核销任何 ledger 行。
+- **状态维持**：合同 `MERGED`；端到端闭环口径为第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c47c6b78ee171b1db70f9ff6f7c806f04a` / tip `94882522aad9549af5d120c1767000c056e13230`；不推翻 P-392；不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427）；CI.2 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 关闭；J.16 COMPLETED；J.22 无可开工；#344 不动；SDK 剩余面挂账；L153 已核销（P-466）口径不变；900s 仍为缩短等价非满跑；不宣称运行态隔离已完全验证。本线无其他 active 施工卡；本卡为唯一 active 评估卡（`NEW_TASK`）。
+- **同步**：版本头第 451 条（可见 `282.`）、§1.1 矩阵 `[NEW_TASK]`、索引、active §3.4ej、ledger 文件索引指针 + 转立卡注明、Sprint、本 changelog、归档 [`external-arch-review-20261206.md`](../ledger/external-arch-review-20261206.md)。
+
 ## P-466 · 2026-12-06 · docs: TASK-P1.46 完工回写（`/proc` CapEff 能力集验证）
 
 - **背景与授权**：依 Tina t1706u 点名开工、t1708u 授权 squash 合入施工 [#622](https://github.com/he18718143986-design/IDE/pull/622)，并出本完工回写 docs PR；不自行合入、不用 `--admin`。操作者由我执行。纯 docs 变更，不改产品代码与测试。施工 [#622](https://github.com/he18718143986-design/IDE/pull/622) 预合入 head `c1a52d39298dbd3ea7f36ba54e06bf849e208207` squash **`dbc9f0f8063bddf6698486a0a36fb259b1c8619b`**（父 `6796ba95feba9c5e7ffac699b5ec28f403af6569` / [#621](https://github.com/he18718143986-design/IDE/pull/621) / P-465）于 2026-12-06 04:17:44 Asia/Hong_Kong 合入 main；树与预合入 tip 一致 `122c272bf782cf63b50c871e3f0d4316f2fe3c44`。

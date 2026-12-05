@@ -2500,3 +2500,162 @@ governance:
 
 > **迁出注记**：`TASK-P1.46` 已于 P-466 完工回写（施工 [#622](https://github.com/he18718143986-design/IDE/pull/622) → main `dbc9f0f8063bddf6698486a0a36fb259b1c8619b`；立卡 P-465 · 完工回写 P-466），详细卡正文已迁入 [`development-tasks-completed.md#task-p1.46`](./development-tasks-completed.md#task-p1.46) §3.4ei。DoD P146-P1～P4 已交付（直读 CapDrop/CapAdd/SecurityOpt、`SANDBOX_ENFORCED` 下 CapEff/CapBnd=`0000000000000002` 仅 `CAP_DAC_OVERRIDE` 与配置逐项匹配、专项报告/证据、L153 整行核销）。900s 仍按 P1.45 **缩短等价、非墙钟满跑**。**不宣称运行态隔离已完全验证**；不升格独立证据（第七次仍是 P1.31）；P-447 §7 挂建议（`gitTmpfsSkipped*` 未落盘、DENY 模型驱动改文件、AutoRemove stderr）保留诚实说明、不立卡。
 
+### 3.4ej 独立 Verification Worker 可行性评估（TASK-P1.47 · NEW_TASK）
+
+#### 【Task P1.47】独立 Verification Worker 可行性评估 `[NEW_TASK]`
+
+<a id="task-p1.47"></a>
+
+> **立卡说明（2026-12-06 · P-467）**：依 Tina t1714u / pt1714u 点名立卡 TASK-P1.47，并归档外部《Stagent 工程架构审查报告》。操作者由我执行。纯 docs 变更，不改产品代码与测试，**评估型卡，立卡 ≠ 开工**。基线 official main `a10095322af3ba49c798a74f452a5bb37a7dadd9`（父 `dbc9f0f8063bddf6698486a0a36fb259b1c8619b` / [#622](https://github.com/he18718143986-design/IDE/pull/622)；[#623](https://github.com/he18718143986-design/IDE/pull/623) / P-466 已合入为本基线）。预占 **P-467**（版本头第 **451** 条，可见 **`282.`**）；**P-285 未占用、不改号**。本条不开工本卡，**不预建**评估专项报告，不改产品/测试源文件。
+>
+> **立卡来源**：外部审查报告 P1 建议「独立 Verification Worker」——同一候选 SHA 在独立、只读、可重复环境中重新验证并生成独立报告；这是比现有「跨平台真机验收部分核销」更进一步的信任模型变更（谁生成 Evidence、谁裁决）。归档路径 [`docs/ledger/external-arch-review-20261206.md`](../ledger/external-arch-review-20261206.md)（外部输入、非本仓产出；审查基线 `a1009532…`；文首归档标注含与代码事实一致点 / 需修正点：cap 实际在 `docker-container-host.ts` L314–L321；「独立验收」为部分核销非完全缺失）。
+>
+> **评估专项报告路径（立卡只定名，不预建）**：`docs/ledger/p1-47-verification-worker-eval.md`。
+
+```yaml task-card
+id: TASK-P1.47
+status: NEW_TASK
+contract:
+  intent:
+    title: "Independent Verification Worker Feasibility Evaluation"
+    description: >-
+      外部审查报告 P1 建议：建立独立 Verification Worker，使同一候选 SHA 在独立、只读、可重复环境中
+      重新验证并生成独立报告。本卡为纯评估型：直读 Evidence 生成链与裁决点，落盘现状信任模型图；
+      给出独立进程/独立容器/独立宿主等候选形态的信任边界、私钥隔离、可重复性与工程量分级；
+      厘清与 finish() journal / 容器内 OS 级二次沙盒 / 跨平台真机验收部分核销的关系（合并/取代/并列）；
+      专项评估报告落盘后建议项只挂账、不立施工卡。立卡 ≠ 开工；不实现 Worker；不宣称独立验收已建立；
+      不升格独立证据；不提前核销任何 ledger 行。
+    risk_level: LOW
+  acceptance:
+    - id: P147-P1
+      check: auto
+      text: >-
+        直读 Evidence 生成链（evidence-signer.ts / orchestrator.ts / merger.ts /
+        contract-routes.ts）与现有验证执行点，落盘现状信任模型图（谁签名、谁裁决、谁可触达私钥）。
+    - id: P147-P2
+      check: auto
+      text: >-
+        设计选项：独立 Verification Worker 的候选形态（独立进程 / 独立容器 / 独立宿主），
+        各自的信任边界、私钥隔离、可重复性保证与工程量分级；本卡不选定实现方案。
+    - id: P147-P3
+      check: auto
+      text: >-
+        与现有挂账的关系（finish() journal 待设计、容器内 OS 级二次沙盒、跨平台真机验收部分核销）
+        ——明确是合并、取代还是并列；报告 P2（信任根分层）/ P3（Conformance Matrix）只登记挂账，不并入本卡范围。
+    - id: P147-P4
+      check: auto
+      text: >-
+        专项评估报告 docs/ledger/p1-47-verification-worker-eval.md 落盘；建议项只挂账不立施工卡；
+        若结论为「现阶段不值得做」，如实写不勉强立施工卡。立卡阶段不预建该报告。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - docs/ledger/p1-47-verification-worker-eval.md
+      - docs/ledger/external-arch-review-20261206.md
+      - docs/ledger/README.md
+      - docs/specs/development-tasks-changelog.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+    readonly_paths:
+      - daemon/pipeline/evidence-signer.ts
+      - daemon/pipeline/orchestrator.ts
+      - daemon/pipeline/merger.ts
+      - daemon/http/contract-routes.ts
+      - daemon/runner/command-runner.ts
+      - daemon/mcp/gateway.ts
+      - daemon/worker/sandbox/container-host.ts
+      - daemon/worker/cli-host/docker-container-host.ts
+      - src/lib/contract.schema.ts
+      - src/lib/state-machine.ts
+      - docs/ledger/p447-sandbox-enforced-runtime-e2e-20261205.md
+      - docs/ledger/p434-sandbox-enforced-openhands-dispatch-eval.md
+      - docs/ledger/external-arch-review-20261206.md
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    纯评估型任务卡，不改产品代码：
+    1) 直读 evidence-signer.ts / orchestrator.ts / merger.ts / contract-routes.ts
+       与验证执行点，落盘现状信任模型图（谁签名、谁裁决、谁可触达私钥）。
+    2) Q1：只出设计选项与工程量分级（独立进程/独立容器/独立宿主），不选定实现方案（选定待 Tina 拍板）。
+    3) Q2：若结论为「现阶段不值得做」，如实写、不勉强立施工卡。
+    4) Q3：报告 P2（信任根分层）/ P3（Conformance Matrix）建议只登记挂账，不并入本卡范围。
+    5) 厘清与 finish() journal 待设计、容器内 OS 级二次沙盒、跨平台真机验收部分核销的关系（合并/取代/并列）。
+    6) 专项报告落盘；建议项只挂账；不实现 Verification Worker；不宣称独立验收已建立；不提前核销。
+  touches:
+    - { path: docs/ledger/p1-47-verification-worker-eval.md, change: create, why: "专项评估报告（立卡不预建）", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "转立卡注明 / 评估结论登记（不提前核销）", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P147-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "立卡未开工；纯评估型卡，门禁仍为 npm run check:docs，不新增 vitest 文件" }
+    - { acceptance_id: P147-P2, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "立卡未开工；纯评估型卡，门禁仍为 npm run check:docs" }
+    - { acceptance_id: P147-P3, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "立卡未开工；纯评估型卡，门禁仍为 npm run check:docs" }
+    - { acceptance_id: P147-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "立卡未开工；报告落盘 docs/ledger/p1-47-verification-worker-eval.md，门禁仍为 npm run check:docs；零产品代码改动" }
+  knowledge_delta:
+    modules_upsert: []
+    decisions_add: []
+    overview_changed: false
+governance:
+  spec_refs:
+    - docs/ledger/external-arch-review-20261206.md
+    - docs/ledger/README.md
+    - docs/ledger/p447-sandbox-enforced-runtime-e2e-20261205.md
+    - docs/ledger/p434-sandbox-enforced-openhands-dispatch-eval.md
+  depends_on: []
+  code_facts:
+    - { ref: "daemon/pipeline/evidence-signer.ts::signEvidencePayload", note: "readonly · Ed25519 Evidence 签名入口（评估直读信任模型）" }
+    - { ref: "daemon/pipeline/merger.ts::MergeGateError", note: "readonly · Merger 确定性 Fail-Closed 裁决（不重跑完整业务测试套件）" }
+    - { ref: "daemon/pipeline/orchestrator.ts::ContractOrchestrator", note: "readonly · Evidence 生成与验证命令执行编排（评估直读）" }
+    - { ref: "daemon/http/contract-routes.ts::handleContractRoutes", note: "readonly · 合同/交付相关 HTTP 面（评估直读）" }
+    - { ref: "daemon/worker/cli-host/docker-container-host.ts:314-321", note: "readonly · CapDrop ALL + CapAdd DAC_OVERRIDE + no-new-privileges（归档标注已核对；本卡不测 CapEff）" }
+    - { ref: "daemon/worker/sandbox/container-host.ts::verifySandboxWitness", note: "readonly · 不接线 cap 配置；与报告文件列表易混点（归档标注已修正）" }
+    - { ref: "docs/ledger/external-arch-review-20261206.md:1-40", note: "外部输入归档；P1 Verification Worker 建议为本卡来源；文首归档标注" }
+  non_goals:
+    - "不改任何产品/测试代码"
+    - "不实现 Verification Worker"
+    - "不宣称独立验收已建立"
+    - "不升格独立证据（第七次仍 P1.31；第六次仍 P-427；不推翻 P-392）"
+    - "不提前核销任何 ledger 行（含 L153/L161/L162/L163）"
+    - "不立卡即开工"
+    - "不选定实现方案（Q1：只出选项与工程量分级）"
+    - "不把报告 P2/P3 建议并入本卡范围（只挂账）"
+    - "不动现场 Daemon / 试玩目录 / /Users/tina/IDE"
+  fail:
+    - "未授权即改产品代码或开工评估施工"
+    - "立卡 PR 改了产品 / 测试（立卡 ≠ 开工）"
+    - "改了 readonly 列表中的文件"
+    - "宣称独立验收已建立，或升格独立证据，或提前核销 ledger 行"
+    - "预建并写入评估结论文件冒充已开工评估"
+    - "动现场 Daemon / 试玩目录 / /Users/tina/IDE"
+  adr_revisions: []
+  defaults:
+    - "Q1 默认：评估只出设计选项与工程量分级，不选定实现方案（选定待 Tina 拍板）"
+    - "Q2 默认：若结论为「现阶段不值得做」，如实写不勉强立施工卡"
+    - "Q3 默认：报告 P2（信任根分层）/ P3（Conformance Matrix）建议只登记挂账，不并入本卡范围"
+  open_questions: []
+  estimate: M
+  invariants:
+    auth: "unchanged"
+    demo_origin: "unchanged"
+    illumination: "unchanged"
+    gateway_write_scope: "unchanged"
+```
+
+> **DoD 预估（正文对照）**：(a) 直读 Evidence 生成链（`evidence-signer.ts` / `orchestrator.ts` / `merger.ts` / `contract-routes.ts`）与现有验证执行点，落盘现状信任模型图（谁签名、谁裁决、谁可触达私钥）；(b) 设计选项——独立 Verification Worker 的候选形态（独立进程 / 独立容器 / 独立宿主），各自的信任边界、私钥隔离、可重复性保证与工程量分级；(c) 与现有挂账的关系（`finish()` journal 待设计、容器内 OS 级二次沙盒、跨平台真机验收部分核销）——是合并、取代还是并列；(d) 专项评估报告 `docs/ledger/p1-47-verification-worker-eval.md`，建议项只挂账不立施工卡。**立卡只定名，不预建评估报告**。
+>
+> **writable 预估**：docs 面（专项报告 + ledger / changelog / 版本头 / 索引 / active / completed）——**不改任何产品/测试代码**。
+>
+> **readonly**：`evidence-signer.ts` / `orchestrator.ts` / `merger.ts` / `contract-routes.ts` / `command-runner.ts` / `gateway.ts` / `container-host.ts` / `docker-container-host.ts` / `contract.schema.ts` / `state-machine.ts` 及 P-447 / P-434 台账原文。
+>
+> **停工点**：评估结论要求改产品代码 / 需碰 readonly / 与既有台账结论冲突——任一先推 WIP 再停工报审。
+>
+> **开放问题默认**：Q1 评估只出设计选项与工程量分级，不选定实现方案（选定待 Tina 拍板）；Q2 若结论为「现阶段不值得做」，如实写不勉强立施工卡；Q3 报告 P2（信任根分层）/ P3（Conformance Matrix）建议只登记挂账，不并入本卡范围。
+>
+> **明确排除**：不改任何产品/测试代码、不实现 Verification Worker、不宣称独立验收已建立、不升格独立证据、不提前核销任何 ledger 行。
