@@ -2513,6 +2513,8 @@ contract:
       - daemon/supervisor/scope-plan-builder.ts
       - src/lib/verification/obligations.ts
       - daemon/runner/command-runner.ts
+      - tests/unit/spawn-whitelist.test.ts
+      - tests/unit/test-obligations.test.ts
       - docs/ledger/p1-42-spawn-enoent-remediation.md
       - docs/ledger/README.md
       - docs/specs/development-tasks-changelog.md
@@ -2555,8 +2557,8 @@ design:
   interfaces: []
   test_plan:
     - { acceptance_id: P142-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "直读结论属专项报告文档交付；门禁 npm run check:docs" }
-    - { acceptance_id: P142-P2, test_path: tests/unit, level: unit, debt: "施工时补平台解析或 shell:true 相关单测；立卡阶段不改测试文件" }
-    - { acceptance_id: P142-P3, test_path: tests/unit, level: unit, debt: "施工时补 Windows 负向 + POSIX 回归；卡外测试受影响超 2 文件须报审" }
+    - { acceptance_id: P142-P2, test_path: tests/unit/spawn-whitelist.test.ts, level: unit, debt: "施工时补平台解析或 shell:true 相关单测（可扩至邻近相关测试，合计卡外受影响超 2 文件须报审）；立卡阶段不改测试文件" }
+    - { acceptance_id: P142-P3, test_path: tests/unit/test-obligations.test.ts, level: unit, debt: "施工时补 Windows 负向 + POSIX 回归；卡外测试受影响超 2 文件须报审；立卡阶段不改测试文件" }
     - { acceptance_id: P142-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "专项报告文档交付；门禁 npm run check:docs" }
     - { acceptance_id: P142-P5, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "ledger L162 转卡注明属文档交付；门禁 npm run check:docs" }
   knowledge_delta:
