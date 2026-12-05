@@ -21601,6 +21601,197 @@ governance:
 - **继续挂账（不立卡）**：SDK 交付说明「下方施工图」文案失配（Q2 默认不改 SDK）；`TaskGraphPane` 内「确认原型并实施」「开工 / 核验节点」「运行 Worker」「接受 / 重扫基线」按钮随任务图日常不可达（只记录，是否另有可达入口未核实）。
 - **状态维持**：合同 `MERGED`、端到端闭环走通一次口径为第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c4` / tip `94882522`；不推翻 P-392，不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；#586（P-440）属另一会话、已由其自行合入，本线未碰；SDK 剩余面挂账未动；本线无其他 active 施工卡。
 
+### 3.4eb Windows CI 28 例存量失败修证（TASK-P1.39 · COMPLETED）
+
+<a id="task-p1.39"></a>
+
+> **立卡说明（2026-12-05 · P-448）**：依 Tina t1621u 点名立卡 TASK-P1.39。操作者由我执行。纯 docs 变更，不改产品代码，**施工型卡，立卡 ≠ 开工**。基线 official main `7972b290962d7fdd98cf660289f81b740374ae6d`（[#595](https://github.com/he18718143986-design/IDE/pull/595) / P-447；父提交 `6c19d24310f3356c84b8ce32d54f4da7f15b545a` / [#594](https://github.com/he18718143986-design/IDE/pull/594)）。现场核对：P-447 = 第 431 条 / 可见 `262.`，P-446 = 430 / `261.`，P-445 = 429 / `260.`；预占 **P-448** 仍空闲，本卡使用 **P-448**（版本头第 **432** 条，可见编号 **`263.`**）；**P-285 未占用、不改号**。本条不开工本卡，不修 28 例测试或产品代码，不预建专项报告文件。
+>
+> **完工说明（2026-12-05 · P-449）**：依 Tina t1630u / pt1630u 授权：#598 已由父代理合入，本条仅做完工回写 docs PR，不自行合入、不用 `--admin`。操作者由我执行。纯 docs 完工回写，不改产品代码与测试。施工 Batch A [#597](https://github.com/he18718143986-design/IDE/pull/597)（预合入 head `71285d57d64a13f86ede228a4a10ecb85b70b446`）squash **`751347ce689cd39f0a36888468533ae7d2599b3f`** 于 2026-12-05 08:40:48 Asia/Hong_Kong（提交 08:40:46）合入 main（父 `e8f4724121913da6a9a79d7647a469aa534df157` / #596）；Batch B [#598](https://github.com/he18718143986-design/IDE/pull/598)（预合入 head `54f328bc62fab168344783d48d582188b15ae7f8`）squash **`63bc7b8cb6bba4bb8524eb504a0d9543854634b5`** 于 2026-12-05 08:59:22 Asia/Hong_Kong（提交 08:59:20）合入 main（父 `751347ce689cd39f0a36888468533ae7d2599b3f`）；无 `--admin`。`delivered` 锚定 #598 / `63bc7b8cb6bba4bb8524eb504a0d9543854634b5`（Batch A 见上）。进度：立卡基线 28 例；开工 tip 实跑 26 例（job `145455008003` / run `47451728635`），2 例 STALE 消失按 Q3 记计时抖动；Batch A 转绿约 22、仍失败 4；Batch B #19–#21 转绿、migration-v113 13/13、仍失败仅 #6（run `47456260133` / job `145470425933`：1 failed / 3839 passed / 39 skipped）。**DoD 判定**：P139-P5 原文允许「部分核销或整行核销」；P139-P1 允许未定性 → 卡面 **`COMPLETED`**，#6 单列未定性挂账（本卡不处理；深挖可能碰 readonly `orchestrator.ts`，需另行报审）；产品 npm.cmd #8–#11、无系统 zip #26、`/tmp` 探测硬编码挂账（测试侧已处置）；#24 链 TASK-CI.2。不宣称 Windows 真机验收通过；不升格独立证据；不推翻 P-392。
+>
+> **立卡来源**：P-443 收窄版跨平台验收台账 [`p443-cross-platform-acceptance-20261205.md`](../ledger/p443-cross-platform-acceptance-20261205.md) §4。来源 job：Windows Unit **`145179812425`**（run [`47372748974`](https://github.com/he18718143986-design/IDE/actions/runs/47372748974)）。存量失败实数 **28** 例。macOS 真机对照 0 复现。**明确：CI 环境，非真机**；CI 绿 ≠ Windows 真机验收。
+>
+> **专项报告**：[`p1-39-windows-ci-failures-remediation.md`](../ledger/p1-39-windows-ci-failures-remediation.md)（归因表 + 分批修证记录 + DoD 对照定稿）。
+
+```yaml task-card
+id: TASK-P1.39
+status: COMPLETED
+contract:
+  intent:
+    title: "Windows CI 28 Residual Failures Remediation"
+    description: >-
+      依据 P-443 台账 docs/ledger/p443-cross-platform-acceptance-20261205.md §4：
+      Windows Unit job 145179812425（run 47372748974）存量失败实数 28 例（非 26，如实更正），
+      已按「文件 › 用例全名」列出只读分类；macOS 真机对照 0 复现，属 Windows 环境特有。
+      本卡 (a) 直读 28 例逐条归因并落盘归因表（归入路径分隔 / git 行为 / 端口占用 / 文件锁 /
+      计时抖动 / worktree .git 形态六类之一或新增类别；P-443 只读分类含未定性等，不视为已完成归因）；
+      (b) 按归因分批修证（测试环境假设错误则修测试，产品真缺陷则修产品，计时抖动类按 Q2 默认
+      放宽阈值或标记 flaky）；(c) 每批附负向与回归测试；(d) 专项报告落盘
+      docs/ledger/p1-39-windows-ci-failures-remediation.md（立卡阶段不预建）；
+      (e) ledger「Windows CI 28 例」按修证进度更新。本立卡 PR 只转卡注明，不提前核销。
+      明确排除：不改 SANDBOX_ENFORCED/DENY 语义、不动适配器派工路径、不宣称 Windows 真机验收通过
+      （CI 绿 ≠ 真机验收）、不升格独立证据。施工型卡；立卡 ≠ 开工。
+    risk_level: LOW
+  acceptance:
+    - id: P139-P1
+      check: auto
+      text: >-
+        对 P-443 表 28 例逐条复核失败日志与相关代码，把每条真实根因归入六类之一或新增类别，
+        落盘归因表；分类变更须写明理由。
+    - id: P139-P2
+      check: auto
+      text: >-
+        按归因分批修证：测试环境假设错误的修测试，产品代码真缺陷的修产品；计时抖动类按 Q2
+        默认评估放宽阈值或标记 flaky、不改产品逻辑。
+    - id: P139-P3
+      check: auto
+      text: >-
+        每批修证附负向与回归测试；不得为刷绿削弱既有 macOS / Ubuntu 断言。
+    - id: P139-P4
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-39-windows-ci-failures-remediation.md 落盘并在
+        docs/ledger/README.md 登记；立卡阶段不预建该文件。
+    - id: P139-P5
+      check: auto
+      text: >-
+        ledger「Windows CI 28 例」按修证进度更新（部分核销或整行核销）；跨平台真机验收行
+        （Windows 真机未练到）不在本卡核销范围；不宣称 Windows 真机验收通过；
+        不改 SANDBOX_ENFORCED/DENY 语义，不动适配器派工路径；不升格独立证据。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - tests/daemon/deps-reuse.test.ts
+      - tests/daemon/diff-files.test.ts
+      - tests/daemon/merger.test.ts
+      - tests/daemon/worktree-manager.test.ts
+      - tests/e2e/golden-slice.test.ts
+      - tests/integration/ipc-stream.test.ts
+      - tests/unit/app-preview-runner.test.ts
+      - tests/unit/cli-host-claude-code.test.ts
+      - tests/unit/git-cwd-isolation.test.ts
+      - tests/unit/migration-v113.test.ts
+      - tests/unit/multi-worktree-cross-talk.test.ts
+      - tests/unit/pre-merge-fingerprint-fallback.test.ts
+      - tests/unit/protection-silent-contract.test.ts
+      - tests/unit/task-h8-records-export-cleanup.test.ts
+      - tests/unit/worker-adapter.test.ts
+      - tests/unit/worker-self-serve-verify.test.ts
+      - src/lib/migration.ts
+      - docs/ledger/p1-39-windows-ci-failures-remediation.md
+      - docs/ledger/README.md
+      - docs/specs/development-tasks-changelog.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+    readonly_paths:
+      - daemon/server.ts
+      - src/lib/contract.schema.ts
+      - src/lib/state/contract-state-projection.ts
+      - daemon/pipeline/orchestrator.ts
+      - daemon/worker/cli-host/openhands-adapter.ts
+      - docs/ledger/p443-cross-platform-acceptance-20261205.md
+      - docs/ledger/p*-official-playtest-*.md
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: batch-b-migration, executable: npx, args: [vitest, run, tests/unit/migration-v113.test.ts] }
+      - { alias: batch-a-sample, executable: npx, args: [vitest, run, tests/daemon/deps-reuse.test.ts, tests/unit/app-preview-runner.test.ts, tests/unit/pre-merge-fingerprint-fallback.test.ts, tests/unit/worker-adapter.test.ts] }
+      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    1) 对照 P-443 §4 表与当时 Windows CI 失败日志，逐条归因到六类之一或新增类别并落盘归因表。
+    2) 按归因分批修证：测试环境假设错误则修测试，产品真缺陷则修产品；计时抖动类按 Q2
+       默认放宽阈值或标记 flaky，不改产品逻辑。
+    3) 每批附负向与回归，不得削弱既有 macOS / Ubuntu 断言。
+    4) 专项报告落盘并更新 ledger；本立卡阶段不预建报告、不开工修 28 例。
+    5) 若需改 server.ts / SDK / 适配器派工，或卡外测试受影响超 2 个文件，或超出 writable，先推 WIP 再停工报审。
+  touches:
+    - { path: tests/daemon/deps-reuse.test.ts, change: modify, why: "P-443 #1；按归因修测试或配合产品修证", symbols: [] }
+    - { path: tests/daemon/diff-files.test.ts, change: modify, why: "P-443 #2 路径分隔", symbols: [] }
+    - { path: tests/daemon/merger.test.ts, change: modify, why: "P-443 #3/#4 git 行为 CRLF", symbols: [] }
+    - { path: tests/daemon/worktree-manager.test.ts, change: modify, why: "P-443 #5 路径分隔", symbols: [] }
+    - { path: tests/e2e/golden-slice.test.ts, change: modify, why: "P-443 #6 未定性 EXECUTING", symbols: [] }
+    - { path: tests/integration/ipc-stream.test.ts, change: modify, why: "P-443 #7 权限位", symbols: [] }
+    - { path: tests/unit/app-preview-runner.test.ts, change: modify, why: "P-443 #8-11 spawn EINVAL", symbols: [] }
+    - { path: tests/unit/cli-host-claude-code.test.ts, change: modify, why: "P-443 #12-17 进程孵化/权限位", symbols: [] }
+    - { path: tests/unit/git-cwd-isolation.test.ts, change: modify, why: "P-443 #18 路径分隔/未定性", symbols: [] }
+    - { path: tests/unit/migration-v113.test.ts, change: modify, why: "P-443 #19-21 文件锁 fsync", symbols: [] }
+    - { path: tests/unit/multi-worktree-cross-talk.test.ts, change: modify, why: "P-443 #22-23 计时抖动", symbols: [] }
+    - { path: tests/unit/pre-merge-fingerprint-fallback.test.ts, change: modify, why: "P-443 #24 计时抖动", symbols: [] }
+    - { path: tests/unit/protection-silent-contract.test.ts, change: modify, why: "P-443 #25 git 行为 CRLF", symbols: [] }
+    - { path: tests/unit/task-h8-records-export-cleanup.test.ts, change: modify, why: "P-443 #26 未定性", symbols: [] }
+    - { path: tests/unit/worker-adapter.test.ts, change: modify, why: "P-443 #27 路径分隔", symbols: [] }
+    - { path: tests/unit/worker-self-serve-verify.test.ts, change: modify, why: "P-443 #28 路径分隔/未定性", symbols: [] }
+    - { path: src/lib/migration.ts, change: modify, why: "Batch B：备份 fsync EPERM/ENOTSUP/EINVAL 尽力而为（Tina t1627u 授权）", symbols: [] }
+    - { path: docs/ledger/p1-39-windows-ci-failures-remediation.md, change: modify, why: "专项报告定稿（归因表 + Batch A/B 修证记录 + DoD 对照）", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "按修证进度更新转卡行；不提前核销", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P139-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "归因表属专项报告文档交付，已随 #597/#598 交付、完工回写 P-449 定稿；门禁 npm run check:docs，不写成产品行为 it()" }
+    - { acceptance_id: P139-P2, test_path: tests/unit/migration-v113.test.ts, level: unit, case: "备份 fsync 抛 EPERM 时仍完成迁移并保留备份（Windows CI 回归）" }
+    - { acceptance_id: P139-P2, test_path: tests/unit/migration-v113.test.ts, level: unit, case: "备份 fsync 抛非 EPERM 错误时仍失败（负向：不吞掉真实 I/O 错误）" }
+    - { acceptance_id: P139-P2, test_path: tests/daemon/deps-reuse.test.ts, level: unit, case: "should mount host node_modules into worktree via zero-copy symlink in under 500ms" }
+    - { acceptance_id: P139-P2, test_path: tests/unit/app-preview-runner.test.ts, level: unit, case: "启动后 waitReady 成功，GET 得到 200；端口落在 4200～4210" }
+    - { acceptance_id: P139-P2, test_path: tests/unit/pre-merge-fingerprint-fallback.test.ts, level: unit, case: "性能门禁③：合并前全量指纹复核耗时中位数 ≤ 80ms（5次采样取中位数；TASK-CI.1 macOS 实测 ~53ms）" }
+    - { acceptance_id: P139-P3, test_path: tests/unit/migration-v113.test.ts, level: unit, case: "备份 fsync 抛非 EPERM 错误时仍失败（负向：不吞掉真实 I/O 错误）" }
+    - { acceptance_id: P139-P3, test_path: tests/unit/worker-adapter.test.ts, level: unit, case: "未提供宿主根时只要求绝对路径（单元/离线场景）" }
+    - { acceptance_id: P139-P3, test_path: tests/unit/worker-adapter.test.ts, level: unit, case: "相对路径 → 拒绝（工作目录必须绝对）" }
+    - { acceptance_id: P139-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "专项报告定稿与 ledger 登记属文档交付，已随完工回写 P-449 同步；门禁 npm run check:docs" }
+    - { acceptance_id: P139-P5, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "ledger 部分核销与 #6 单列挂账属文档交付，已随完工回写 P-449 同步；门禁 npm run check:docs" }
+  knowledge_delta:
+    modules_upsert: []
+    decisions_add: []
+    overview_changed: false
+governance:
+  delivered: { pr: 598, commit: 63bc7b8cb6bba4bb8524eb504a0d9543854634b5 }
+  spec_refs:
+    - docs/ledger/p443-cross-platform-acceptance-20261205.md
+  depends_on: []
+  code_facts:
+    - { ref: "docs/ledger/p443-cross-platform-acceptance-20261205.md:60-98", note: "§4 Windows CI 28 例按文件›用例全名列表与只读分类；实数 28 非 26；macOS 真机 0 复现" }
+    - { ref: "docs/ledger/p1-39-windows-ci-failures-remediation.md:1-120", note: "专项报告定稿：归因表、Batch A/B 修证记录、DoD 对照；#6 未定性挂账" }
+    - { ref: "docs/ledger/README.md:159-160", note: "Windows CI 28 例部分核销；#6 golden-slice 单列挂账；产品 npm.cmd/zip 挂账" }
+    - { ref: "src/lib/migration.ts:202-220", note: "Batch B：备份 fsync 对 EPERM/ENOTSUP/EINVAL 尽力而为；其它错误仍抛出" }
+  non_goals:
+    - "不改 SANDBOX_ENFORCED / DENY 语义"
+    - "不动适配器派工路径"
+    - "不宣称 Windows 真机验收通过（CI 绿 ≠ 真机验收）"
+    - "不升格独立证据"
+    - "不把 #6 golden-slice 写成已核销，不宣称 Windows 真机验收通过"
+  fail:
+    - "把 P-443 只读分类当作已完成归因而不落盘逐条归因表"
+    - "为刷绿削弱既有 macOS / Ubuntu 断言"
+    - "改了 SANDBOX_ENFORCED/DENY 语义或适配器派工路径"
+    - "宣称 Windows 真机验收通过，或升格独立证据"
+    - "未授权即开工修 28 例，或提前整行核销 ledger 转卡行"
+    - "卡外测试受影响超过 2 个文件，或超出 writable_paths、修改 readonly / forbidden 文件"
+  adr_revisions: []
+  defaults:
+    - "Q1 默认：打包一张卡、分批施工；归因表落盘后若某类根因复杂再报审分立"
+    - "Q1 已决（P-449 完工回写）：打包一张卡、分批施工（Batch A #597 测试面 + Batch B #598 migration.ts）；未分立"
+    - "Q2 默认：计时抖动类放宽阈值或标记 flaky，不改产品逻辑"
+    - "Q2 已决（P-449）：#24 win32 阈值放宽至 400ms（链 TASK-CI.2）；#22–#23 开工 tip 已消失按 Q3 记录，不改产品"
+    - "Q3 默认：修证期间 Windows CI 基线若再变，按当时基线重新比对"
+    - "Q3 已决（P-449）：立卡基线 28 → 开工 tip 实跑 26（#22–#23 STALE 消失归计时抖动）；Batch A 后 4 失败；Batch B 后仅 #6"
+    - "Q4 默认：归因表与修证同卡完成，不另立卡"
+    - "Q4 已决（P-449）：归因与 Batch A/B 同卡完成；#6 未定性挂账不另立卡（深挖需另行报审）"
+  open_questions: []
+  estimate: L
+  invariants:
+    auth: "unchanged"
+    demo_origin: "unchanged"
+    illumination: "unchanged"
+    gateway_write_scope: "unchanged"
+```
+
+- **TASK-P1.39 writable_paths**：16 份测试文件 + `src/lib/migration.ts`（Batch B）+ 专项报告/ledger/changelog/版本头/矩阵/索引/active（以 yaml 实读为准）。
+- **TASK-P1.39 readonly_paths**：零 diff；`orchestrator.ts` / `server.ts` / SDK / `openhands-adapter.ts` / P-443 台账未动。
+- `TASK-P1.39` 状态变更为 **`[COMPLETED]`**（Batch A [#597](https://github.com/he18718143986-design/IDE/pull/597) → `751347ce689cd39f0a36888468533ae7d2599b3f`；Batch B [#598](https://github.com/he18718143986-design/IDE/pull/598) → `63bc7b8cb6bba4bb8524eb504a0d9543854634b5`；立卡 P-448 · 完工回写 P-449）。估算 L，P1，施工型。诚实口径：**主体完成、#6 未定性挂账**；产品 npm.cmd / 无系统 zip / `/tmp` 探测硬编码挂账；不宣称 Windows 真机验收通过；不升格独立证据（第七次仍是 P1.31）；不推翻 P-392。
+
 ### 3.4ea `.git` 文件 vs tmpfs 遮蔽冲突修证（TASK-P1.38 · COMPLETED）
 
 <a id="task-p1.38"></a>
