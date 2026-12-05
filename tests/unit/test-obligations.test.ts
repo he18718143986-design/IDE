@@ -16,8 +16,11 @@ import {
   classifyRun,
   deriveObligations,
   detectRunner,
+  obligationCommand,
   type DetectedRunner,
 } from "../../src/lib/verification/obligations";
+import { resolveNpmLikeLauncher } from "../../daemon/runner/command-runner";
+import { DEFAULT_DRAFT_COMMANDS } from "../../daemon/supervisor/rules-l0";
 import {
   scopePlanDigest,
   scopePlanToContractScope,
@@ -391,5 +394,116 @@ describe("TASK-L.3 stagent check obligations 退出码", () => {
     ]);
     expect(invalid.exitCode).toBe(1);
     expect(JSON.parse(invalid.stdout).classification).toBe("red_invalid");
+  });
+});
+
+describe("TASK-P1.42 命令构造面 + Windows 解析 / POSIX 回归", () => {
+  it("obligationCommand(vitest/jest) 仍构造裸名 npx（构造点不改成 npm.cmd）", () => {
+    const vitest = obligationCommand(
+      { kind: "vitest", reportArgs: ["--reporter=json"] },
+      ["tests/stagent/a.test.ts"],
+    );
+    expect(vitest).not.toBeNull();
+    expect(vitest!.executable).toBe("npx");
+    expect(vitest!.args[0]).toBe("vitest");
+    expect(vitest!.executable.endsWith(".cmd")).toBe(false);
+
+    const jest = obligationCommand({ kind: "jest", reportArgs: ["--json"] }, [
+      "tests/stagent/b.test.ts",
+    ]);
+    expect(jest).not.toBeNull();
+    expect(jest!.executable).toBe("npx");
+    expect(jest!.executable.endsWith(".cmd")).toBe(false);
+  });
+
+  it("rules-l0 默认 typecheck/test 仍为裸名 npm", () => {
+    const aliases = DEFAULT_DRAFT_COMMANDS.map((c) => c.alias);
+    expect(aliases).toContain("typecheck");
+    expect(aliases).toContain("test");
+    for (const c of DEFAULT_DRAFT_COMMANDS) {
+      if (c.alias === "typecheck" || c.alias === "test") {
+        expect(c.executable).toBe("npm");
+        expect(c.executable.endsWith(".cmd")).toBe(false);
+      }
+    }
+  });
+
+  it("POSIX：resolveNpmLikeLauncher 不改写义务/默认命令裸名（回归）", () => {
+    const vitest = obligationCommand(
+      { kind: "vitest", reportArgs: ["--reporter=json"] },
+      ["tests/stagent/a.test.ts"],
+    )!;
+    const out = resolveNpmLikeLauncher({
+      executable: vitest.executable,
+      args: vitest.args,
+      platform: "linux",
+      existsSync: () => true,
+    });
+    expect(out.resolved).toBe(false);
+    expect(out.executable).toBe("npx");
+    expect(out.args).toEqual(vitest.args);
+
+    for (const c of DEFAULT_DRAFT_COMMANDS) {
+      const r = resolveNpmLikeLauncher({
+        executable: c.executable,
+        args: c.args,
+        platform: "darwin",
+        existsSync: () => true,
+      });
+      expect(r.resolved).toBe(false);
+      expect(r.executable).toBe(c.executable);
+    }
+  });
+
+  it("win32：义务 npx / 默认 npm 经 resolveNpmLikeLauncher 变为 node+cli.js", () => {
+    const fakeExec = "C:\\nodejs\\node.exe";
+    const npmCli = path.win32.join(
+      "C:\\nodejs",
+      "node_modules",
+      "npm",
+      "bin",
+      "npm-cli.js",
+    );
+    const npxCli = path.win32.join(
+      "C:\\nodejs",
+      "node_modules",
+      "npm",
+      "bin",
+      "npx-cli.js",
+    );
+    const exists = (p: string) => p === npmCli || p === npxCli;
+
+    const vitest = obligationCommand(
+      { kind: "vitest", reportArgs: ["--reporter=json"] },
+      ["tests/stagent/a.test.ts"],
+    )!;
+    const npxResolved = resolveNpmLikeLauncher({
+      executable: vitest.executable,
+      args: vitest.args,
+      platform: "win32",
+      execPath: fakeExec,
+      envPath: "",
+      existsSync: exists,
+    });
+    expect(npxResolved.resolved).toBe(true);
+    expect(npxResolved.executable).toBe(fakeExec);
+    expect(npxResolved.args[0]).toBe(npxCli);
+    expect(npxResolved.args.slice(1)).toEqual(vitest.args);
+
+    const typecheck = DEFAULT_DRAFT_COMMANDS.find(
+      (c) => c.alias === "typecheck",
+    )!;
+    const npmResolved = resolveNpmLikeLauncher({
+      executable: typecheck.executable,
+      args: typecheck.args,
+      platform: "win32",
+      execPath: fakeExec,
+      envPath: "",
+      existsSync: exists,
+    });
+    expect(npmResolved.resolved).toBe(true);
+    expect(npmResolved.executable).toBe(fakeExec);
+    expect(npmResolved.args[0]).toBe(npmCli);
+    expect(npmResolved.args.slice(1)).toEqual([...typecheck.args]);
   });
 });
