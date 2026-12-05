@@ -2548,7 +2548,7 @@ contract:
       - daemon/mcp/gateway.ts
       - daemon/supervisor/preview/app-runner.ts
       - daemon/worker/cli-host/process-host.ts
-      - daemon/worker/cli-host/container-host.ts
+      - daemon/worker/sandbox/container-host.ts
       - docs/ledger/p1-39-windows-ci-failures-remediation.md
       - docs/ledger/p443-cross-platform-acceptance-20261205.md
     strictly_forbidden_paths:
