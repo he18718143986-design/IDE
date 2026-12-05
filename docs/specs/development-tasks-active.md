@@ -2461,3 +2461,178 @@ governance:
 
 > **迁出注记**：`TASK-P1.42` 已于 P-457 完工回写（施工 [#609](https://github.com/he18718143986-design/IDE/pull/609) → main `b38484b6ee2f1df4abc44996e8767933a6764647`；立卡 P-456 · 完工回写 P-457），详细卡正文已迁入 [`development-tasks-completed.md#task-p1.42`](./development-tasks-completed.md#task-p1.42) §3.4ee。DoD P142-P1～P5 已交付（直读、`resolveNpmLikeLauncher`、负向/回归、专项报告、ledger L162 改挂预览 400）。**execute/验证侧 ENOENT 已修证核销**；**不宣称 #6 已修好**（整例仍挂预览 400，`app-runner.ts` cousin 另案）；不升格独立证据。
 
+
+
+### 3.4ef 预览 400 修证：app-runner.ts npm.cmd 平台感知解析（TASK-P1.43 · NEW_TASK）
+
+#### 【Task P1.43】预览 400 修证：app-runner.ts npm.cmd 平台感知解析 `[NEW_TASK]`
+
+<a id="task-p1.43"></a>
+
+> **立卡说明（2026-12-05 · P-459）**：依 Tina t1672u / pt1672u 点名立卡 TASK-P1.43。操作者由我执行。纯 docs 变更，不改产品代码与测试，**施工型卡，立卡 ≠ 开工**。基线 official main `788ed1a4a7138cea7d05c0679237075eb173b539`（父 `7b48e50b0c634305c783701b14800f0a3ab46a9d` / [#611](https://github.com/he18718143986-design/IDE/pull/611) / P-458）。预占 **P-459**（版本头第 **443** 条，可见 **`274.`**）；**P-285 未占用、不改号**。本条不开工本卡，不预建施工专项报告文件，不改产品/测试源文件。`app-runner.ts` 为本卡授权扩权对象，但**立卡 PR 本身零 diff 于该文件**。
+>
+> **立卡来源**：P-458 归因报告 [`p1-43-preview-400-attribution.md`](../ledger/p1-43-preview-400-attribution.md)——产品缺陷·同族：`daemon/supervisor/preview/app-runner.ts` L82–83 `npmExecutable()` win32 返回 `npm.cmd` → `pickPreviewCommand` L131 → `startAppPreview` L189–198 `spawnManaged` → `daemon/worker/cli-host/process-host.ts` L46–49 `shell:false`；`.cmd` 非 PE → CreateProcess `ERROR_BAD_EXE_FORMAT`(193) → Node `EINVAL`（P-455 / L163 已定性）。HTTP 400：`daemon/server.ts` L4383 软 ERROR 恒 200；观测 400 只能走 L4388–4389 `catch` → `sendActionError`（L2537–2548）；最吻合抛错点 `startAppPreview` L200–204 `managed.pid === undefined` → `E_APP_PREVIEW_SPAWN_FAILED`。**400 响应体仍不可得，不得把 400 写成 EINVAL**。`resolveNpmLikeLauncher`（P-457 / TASK-P1.42 COMPLETED）不覆盖预览路径（`app-runner.ts` 无导入；P-457 明确排除）。
+>
+> **施工专项报告路径（立卡只定名，不预建）**：`docs/ledger/p1-43-preview-400-remediation.md`（与归因报告 [`p1-43-preview-400-attribution.md`](../ledger/p1-43-preview-400-attribution.md) 不同文件；本立卡不创建施工报告文件）。
+
+```yaml task-card
+id: TASK-P1.43
+status: NEW_TASK
+contract:
+  intent:
+    title: "Preview 400 Remediation · npm.cmd Platform-Aware Resolve"
+    description: >-
+      P-458 归因结论为产品缺陷·同族：真预览启动在 win32 上经 npmExecutable() 返回 npm.cmd，
+      再经 spawnManaged(shell:false) 孵化；.cmd 非 PE，确定性 EINVAL 同族（P-455/L163）。
+      观测 HTTP 400 只能走抛错→sendActionError；最吻合 E_APP_PREVIEW_SPAWN_FAILED。
+      400 响应体仍不可得，不得把 400 写成 EINVAL。本卡修证对齐 P-457：win32 裸名 npm/npx
+      解析为 process.execPath + npm-cli.js / npx-cli.js，继续 shell:false；禁止 naive
+      npm.cmd+shell:false。本卡授权碰 app-runner.ts（原 readonly 扩权）。立卡 ≠ 开工；
+      修证落地 ≠ #6 已修好；核销待 Windows CI 复跑。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P143-P1
+      check: auto
+      text: >-
+        直读 app-runner.ts npmExecutable / pickPreviewCommand / startAppPreview 与
+        process-host.ts spawnManaged 链路，落盘直读结论到施工专项报告；对照 P-458，
+        冲突则停工报审。
+    - id: P143-P2
+      check: auto
+      text: >-
+        修证对齐 P-457：win32 裸名 npm/npx → process.execPath +
+        node_modules/npm/bin/{npm,npx}-cli.js，继续 shell:false；禁止 naive
+        npm.cmd+shell:false；解析失败保持裸名如实降级。
+    - id: P143-P3
+      check: auto
+      text: >-
+        负向与回归测试：win32 解析路径；POSIX 不受影响；找不到 npm-cli.js 时保持裸名；
+        卡外测试受影响不超过 2 个文件。
+    - id: P143-P4
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-43-preview-400-remediation.md 落盘（施工阶段创建；
+        立卡阶段只定路径、不预建）。
+    - id: P143-P5
+      check: auto
+      text: >-
+        ledger L162：立卡阶段仅转卡注明、不提前核销；修证落地后按结果核销或修正描述；
+        修证后 #6 有望整例转绿核销（希望非宣称）；核销待 Windows CI 复跑。不得把 400
+        写成 EINVAL；不宣称 #6 已修好。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - daemon/supervisor/preview/app-runner.ts
+      - daemon/worker/cli-host/process-host.ts
+      - tests/unit/app-preview-runner.test.ts
+      - tests/e2e/golden-slice.test.ts
+      - docs/ledger/p1-43-preview-400-remediation.md
+      - docs/ledger/README.md
+      - docs/specs/development-tasks-changelog.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+    readonly_paths:
+      - daemon/pipeline/orchestrator.ts
+      - src/lib/evidence.schema.ts
+      - daemon/http/contract-routes.ts
+      - daemon/mcp/gateway.ts
+      - daemon/runner/command-runner.ts
+      - daemon/supervisor/rules-l0.ts
+      - daemon/supervisor/scope-plan-builder.ts
+      - src/lib/verification/obligations.ts
+      - docs/ledger/p1-43-preview-400-attribution.md
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: unit-related, executable: npx, args: [vitest, run, tests/unit/app-preview-runner.test.ts] }
+      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    1) 直读 app-runner.ts npmExecutable/pickPreviewCommand/startAppPreview 与
+       process-host.ts spawnManaged，落盘直读结论；对照 P-458，冲突则停工报审。
+    2) Q1：对齐 P-457——win32 用 process.execPath + *-cli.js，继续 shell:false；
+       解析失败保持裸名。若该路径在 app-runner 上下文不可行则报审。禁止 naive
+       npm.cmd+shell:false。
+    3) Q2：默认一并处理 L163 同源（同一 npmExecutable）；若涉及面超预估则报审分立。
+    4) Q3：默认在 golden-slice.test.ts L621 前 dump 400 响应体（P1.41 模式）。
+    5) 负向/回归 + 专项报告；L162 仅转卡注明；#6 核销留待 Windows CI 复跑之后。
+  touches:
+    - { path: daemon/supervisor/preview/app-runner.ts, change: modify, why: "npmExecutable/pickPreviewCommand 平台感知解析（本卡授权扩权）", symbols: ["npmExecutable", "pickPreviewCommand", "startAppPreview"] }
+    - { path: daemon/worker/cli-host/process-host.ts, change: modify, why: "仅当 spawnManaged 适配需要；不得改 shell:false 策略", symbols: ["spawnManaged"] }
+    - { path: tests/unit/app-preview-runner.test.ts, change: modify, why: "win32 解析 / POSIX / 缺 cli 降级单测", symbols: [] }
+    - { path: tests/e2e/golden-slice.test.ts, change: modify, why: "Q3 默认 L621 前 dump 400 body", symbols: [] }
+    - { path: docs/ledger/p1-43-preview-400-remediation.md, change: create, why: "施工专项报告（立卡不预建）", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P143-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "直读结论属专项报告文档交付；门禁 npm run check:docs" }
+    - { acceptance_id: P143-P2, test_path: tests/unit/app-preview-runner.test.ts, level: unit, debt: "施工时补 win32 解析路径单测（可新建邻近测试文件；卡外受影响超 2 文件须报审）；立卡阶段不改测试文件" }
+    - { acceptance_id: P143-P3, test_path: tests/unit/app-preview-runner.test.ts, level: unit, debt: "施工时补 POSIX 回归与缺 cli 保持裸名；卡外测试受影响超 2 文件须报审；立卡阶段不改测试文件" }
+    - { acceptance_id: P143-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "专项报告文档交付；门禁 npm run check:docs" }
+    - { acceptance_id: P143-P5, test_path: tests/e2e/golden-slice.test.ts, level: e2e, debt: "Q3 默认 dump 400 body；L162 核销/修正属文档+CI 复跑；立卡阶段不改测试文件" }
+  knowledge_delta:
+    modules_upsert: []
+    decisions_add: []
+    overview_changed: false
+governance:
+  spec_refs:
+    - docs/ledger/p1-43-preview-400-attribution.md
+    - docs/ledger/p1-42-spawn-enoent-remediation.md
+  depends_on: []
+  code_facts:
+    - { ref: "docs/ledger/p1-43-preview-400-attribution.md:1-40", note: "P-458 归因：产品缺陷·同族；400 响应体不可得→不得写 400=EINVAL" }
+    - { ref: "daemon/supervisor/preview/app-runner.ts:82-83", note: "npmExecutable() win32 → npm.cmd（本卡扩权修证点）" }
+    - { ref: "daemon/supervisor/preview/app-runner.ts:131", note: "pickPreviewCommand 使用 npmExecutable()" }
+    - { ref: "daemon/supervisor/preview/app-runner.ts:189-204", note: "startAppPreview spawnManaged；pid===undefined → E_APP_PREVIEW_SPAWN_FAILED" }
+    - { ref: "daemon/worker/cli-host/process-host.ts:46-49", note: "spawnManaged shell:false（策略不改）" }
+    - { ref: "daemon/server.ts:4383-4389", note: "软 ERROR 恒 200；catch → sendActionError → 400" }
+    - { ref: "daemon/server.ts:2537-2548", note: "sendActionError 非冲突码一律 400" }
+    - { ref: "tests/e2e/golden-slice.test.ts:615-621", note: "预览启动断言；Q3 默认 dump body" }
+    - { ref: "daemon/runner/command-runner.ts:41-81", note: "resolveNpmLikeLauncher（P-457 只读参考；不覆盖预览）" }
+    - { ref: "docs/ledger/README.md:162", note: "本立卡仅转卡注明、不提前核销" }
+  non_goals:
+    - "不改 orchestrator.ts"
+    - "不改 process-host.ts / orchestrator 的 shell:false 策略"
+    - "不宣称 #6 已修好（核销待 Windows CI 复跑）"
+    - "不提前核销 ledger L162"
+    - "不得把 400 写成 EINVAL（响应体仍不可得）"
+    - "不升格独立证据（第七次仍 P1.31；第六次仍 P-427；不推翻 P-392）"
+    - "不立卡即开工"
+    - "不得走 naive npm.cmd+shell:false"
+  fail:
+    - "未授权即改产品代码或测试"
+    - "立卡 PR 改了 app-runner.ts / 产品 / 测试（立卡 ≠ 开工）"
+    - "改了 orchestrator.ts / gateway.ts / command-runner.ts 或其他 readonly"
+    - "走 naive npm.cmd+shell:false"
+    - "改 shell:false 全局策略却未报审"
+    - "提前核销 L162，或宣称 #6 已修好，或把 400 写成 EINVAL"
+    - "卡外测试受影响超 2 个文件却未报审"
+  adr_revisions: []
+  defaults:
+    - "Q1 默认：对齐 P-457（process.execPath+npm-cli.js，继续 shell:false）；若 app-runner 上下文不可行则报审"
+    - "Q2 默认：一并处理 L163 npm.cmd+EINVAL 同源（同一 npmExecutable）；超预估则报审分立"
+    - "Q3 默认：golden-slice.test.ts L621 前 dump 400 body（P1.41 模式）"
+  open_questions: []
+  estimate: M
+  invariants:
+    auth: "unchanged"
+    demo_origin: "unchanged"
+    illumination: "unchanged"
+    gateway_write_scope: "unchanged"
+```
+
+> **DoD 预估（正文对照）**：(a) 直读 `app-runner.ts` `npmExecutable` / `pickPreviewCommand` / `startAppPreview` 与 `process-host.ts` `spawnManaged` 链路，落盘直读结论；(b) 修证——对齐 P-457：win32 裸名 `npm`/`npx` 解析为 `process.execPath`+`node_modules/npm/bin/{npm,npx}-cli.js`，继续 `shell:false`，**禁止 naive `npm.cmd`+`shell:false`**；解析失败保持裸名如实降级；(c) 负向与回归测试（win32 解析路径、POSIX 不受影响、找不到 `npm-cli.js` 保持裸名）；(d) 专项报告 `docs/ledger/p1-43-preview-400-remediation.md`；(e) ledger L162 按结果核销或修正描述（修证后 #6 有望整例转绿核销——希望非宣称；核销待 Windows CI 复跑）。
+>
+> **writable 预估**：`daemon/supervisor/preview/app-runner.ts`（**必碰原先 readonly，本卡授权扩权**；立卡 PR 不改）、`daemon/worker/cli-host/process-host.ts`（如需）、`tests/unit/app-preview-runner.test.ts` 或新建相关单测、`tests/e2e/golden-slice.test.ts`（Q3 dump）、专项报告、ledger/changelog/版本头/索引/active。
+>
+> **readonly**：`orchestrator.ts`、`evidence.schema.ts`、`contract-routes.ts`、`gateway.ts`、`command-runner.ts`（P-457 已修证，只读参考）、`rules-l0.ts` / `scope-plan-builder.ts` / `obligations.ts`（P-457 已修证，只读参考）、P-458 归因报告。
+>
+> **停工点**：与 P-458 结论冲突；需动 writable 以外文件；需改全局 `shell:false` 策略；卡外测试受影响超 2 个文件——任一先推 WIP 再停工报审。
+>
+> **开放问题默认**：Q1 方案对齐 P-457（`process.execPath`+`npm-cli.js`，继续 `shell:false`）；若直读发现该路径在 `app-runner.ts` 上下文不可行则报审。Q2 L163 同源是否一并处理——**默认一并处理**（同一 `npmExecutable`）；超预估则报审分立。Q3 L621 前 dump 400 body——**默认一并做**（P1.41 模式）。
+>
+> **明确排除**：不改 `orchestrator.ts` / `process-host.ts` 的 `shell:false` 策略；不宣称 #6 已修好（核销待 Windows CI 复跑验证）；不升格独立证据；不把 400 写成 EINVAL；不提前核销 L162。
