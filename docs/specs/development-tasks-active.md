@@ -2492,4 +2492,164 @@ governance:
 
 > **迁出注记**：`TASK-P1.45` 已于 P-464 完工回写（施工 [#619](https://github.com/he18718143986-design/IDE/pull/619) → main `3ba69c7f798d6bc1abbf24afdfbb4b4ce1707851`；立卡 P-463 · 完工回写 P-464），详细卡正文已迁入 [`development-tasks-completed.md#task-p1.45`](./development-tasks-completed.md#task-p1.45) §3.4eh。DoD P145-P1～P5 已交付（直读超时/tmpfs 链路、`timeoutMs=5000` 等价超时回收、目录 `.git` tmpfs 遮蔽、专项报告/证据、L153 部分实测补记）。900s **等价验证、非墙钟满跑**；目录 `.git` 时 `Tmpfs` 含 `/work/.git`、容器内遮蔽、宿主未写穿。#619 Windows Unit `RadarGraph.perf` 16ms 边界曾失败一次、单 job 重跑转绿，按 **CI 抖动**记录、不立卡。**不宣称运行态隔离已完全验证**；不升格独立证据（第七次仍是 P1.31）；L153 **不予整行完全核销**（CapEff 仍未练到）。
 
+### 3.4ei P-447 补测：`/proc` CapEff 能力集验证（TASK-P1.46 · NEW_TASK）
 
+#### 【Task P1.46】P-447 补测：`/proc` CapEff 能力集验证 `[NEW_TASK]`
+
+<a id="task-p1.46"></a>
+
+> **立卡说明（2026-12-06 · P-465）**：依 Tina t1702u / pt1702u 点名立卡 TASK-P1.46。操作者由我执行。纯 docs 变更，不改产品代码与测试，**实测型卡，立卡 ≠ 开工**。基线 official main `30312ce64b47041f4020cfecbff2f24eb377dd24`（父 `3ba69c7f798d6bc1abbf24afdfbb4b4ce1707851` / [#619](https://github.com/he18718143986-design/IDE/pull/619)；#620 已合入为本基线）。预占 **P-465**（版本头第 **449** 条，可见 **`280.`**）；**P-285 未占用、不改号**。本条不开工本卡，不预建实测专项报告 / 证据目录，不改产品/测试源文件。
+>
+> **立卡来源**：P-447 实测台账 [`p447-sandbox-enforced-runtime-e2e-20261205.md`](../ledger/p447-sandbox-enforced-runtime-e2e-20261205.md) 剩余缺口（开写前直读确认）——**`/proc` CapEff（容器内进程有效能力集）未实测**（台账表：Running 窗口未读 `/proc/1/status CapEff`；inspect 配置层曾见 `CapDrop=["ALL"]`、`CapAdd=["CAP_DAC_OVERRIDE"]`）。P-464 / [#619](https://github.com/he18718143986-design/IDE/pull/619) 已补 900s 超时等价验证与目录 `.git` tmpfs 遮蔽；本项为 ledger **L153**「部分实测」**剩余未练到项**，跑完且台账无其他未练到项时有望整行核销。属诚实口径缺口：未练到项不能写成已验证。ledger **L153** 当场实读为「部分实测、不予整行完全核销」；本立卡仅转立卡注明、不提前核销。
+>
+> **实测专项报告路径（立卡只定名，不预建）**：`docs/ledger/p1-46-proc-capeff.md`；证据快照 `docs/ledger/p1-46-evidence/`。
+
+```yaml task-card
+id: TASK-P1.46
+status: NEW_TASK
+contract:
+  intent:
+    title: "/proc CapEff Capability Set Verification · P-447 Remaining Gap"
+    description: >-
+      P-447 台账剩余缺口补测：SANDBOX_ENFORCED 下容器内 /proc CapEff（有效能力集）未实测。
+      P-464/#619 已补 900s 超时等价验证与目录 .git tmpfs 遮蔽；本卡为 L153「部分实测」剩余未练到项。
+      本卡实测型：直读 CapDrop/CapAdd/SecurityOpt 配置后，在隔离环境读 /proc CapEff/CapBnd 并与预期比对。
+      立卡 ≠ 开工；产品代码原则上不改；实测通过且无其他缺口才可整行核销 L153；不提前核销；
+      不宣称运行态隔离已完全验证（除非本项跑完后台账无剩余缺口）。
+    risk_level: LOW
+  acceptance:
+    - id: P146-P1
+      check: auto
+      text: >-
+        直读 daemon/worker/sandbox/container-host.ts 与实际能力集配置所在
+        （可能还涉及 daemon/worker/cli-host/docker-container-host.ts）的
+        CapDrop / CapAdd / SecurityOpt 等，落盘直读结论——预期 CapEff 应为何值、
+        哪些能力被 drop。
+    - id: P146-P2
+      check: auto
+      text: >-
+        实测：SANDBOX_ENFORCED 下容器内读 /proc/self/status（或 /proc/1/status）的
+        CapEff / CapBnd，与直读预期比对（可用 capsh --decode 或手工解码），
+        落盘实测证据。
+    - id: P146-P3
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-46-proc-capeff.md 落盘（证据快照
+        docs/ledger/p1-46-evidence/）；立卡阶段不预建。
+    - id: P146-P4
+      check: auto
+      text: >-
+        ledger L153：立卡阶段仅转卡注明、不提前核销；若 CapEff 实测符合预期且
+        P-447 台账无其他未练到项，可整行核销；若仍有缺口则维持部分实测。
+        不宣称运行态隔离已完全验证（除非跑完无剩余缺口）；不升格独立证据。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - scripts/manual/p146-proc-capeff-measure.mts
+      - docs/ledger/p1-46-proc-capeff.md
+      - docs/ledger/p1-46-evidence/
+      - docs/ledger/p447-sandbox-enforced-runtime-e2e-20261205.md
+      - docs/ledger/README.md
+      - docs/specs/development-tasks-changelog.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+    readonly_paths:
+      - daemon/worker/sandbox/container-host.ts
+      - daemon/worker/cli-host/docker-container-host.ts
+      - daemon/pipeline/orchestrator.ts
+      - src/lib/evidence.schema.ts
+      - daemon/http/contract-routes.ts
+      - daemon/runner/command-runner.ts
+      - daemon/mcp/gateway.ts
+      - daemon/supervisor/preview/app-runner.ts
+      - daemon/worker/cli-host/process-host.ts
+      - docs/ledger/p447-sandbox-enforced-runtime-e2e-20261205.md
+      - docs/ledger/p1-45-sandbox-timeout-tmpfs-mask.md
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    1) 直读 container-host.ts / docker-container-host.ts 的 CapDrop / CapAdd /
+       SecurityOpt（及注释中对 CapEff 期望），落盘直读结论；对照 P-447 inspect
+       配置层记录，冲突则停工报审。
+    2) Q1：实测环境沿用 P-464 隔离环境（Tina 本机 Docker），不动现场 Daemon
+       （3002/3003/3005–3012）。
+    3) Q2：CapEff 断言口径与配置逐项比对，不预设数值。
+    4) Q3：若实测发现能力泄漏，如实记录、不擅自修证；先推 WIP 再停工报审。
+    5) 产品代码原则上不改；若需改产品代码，先停工报审。
+    6) 专项报告与证据落盘；L153 仅转卡注明；通过且无其他缺口才可整行核销。
+  touches:
+    - { path: docs/ledger/p1-46-proc-capeff.md, change: create, why: "实测专项报告（立卡不预建）", symbols: [] }
+    - { path: docs/ledger/p1-46-evidence/, change: create, why: "证据快照目录（立卡不预建）", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "L153 转立卡注明 / 实测后补记或核销", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P146-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "直读结论属专项报告文档交付；门禁 npm run check:docs" }
+    - { acceptance_id: P146-P2, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "CapEff 实测属隔离环境手工/脚本观测；立卡阶段不改产品；能力泄漏须报审" }
+    - { acceptance_id: P146-P3, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "专项报告文档交付；门禁 npm run check:docs" }
+    - { acceptance_id: P146-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "L153 核销/补记属文档；立卡阶段仅转卡注明；通过且无其他缺口才可整行核销" }
+  knowledge_delta:
+    modules_upsert: []
+    decisions_add: []
+    overview_changed: false
+governance:
+  spec_refs:
+    - docs/ledger/README.md
+    - docs/ledger/p447-sandbox-enforced-runtime-e2e-20261205.md
+    - docs/ledger/p1-45-sandbox-timeout-tmpfs-mask.md
+  depends_on: []
+  code_facts:
+    - { ref: "docs/ledger/README.md:153", note: "本立卡仅转卡注明、不提前核销；CapEff 仍挂；900s 缩短等价 + 目录 tmpfs 已由 P1.45 补测" }
+    - { ref: "docs/ledger/p447-sandbox-enforced-runtime-e2e-20261205.md:89", note: "台账：/proc CapEff 未练到；inspect 配置层 CapDrop=ALL / CapAdd=DAC_OVERRIDE" }
+    - { ref: "daemon/worker/cli-host/docker-container-host.ts::capAdd", note: "readonly · 能力集默认 CapAdd DAC_OVERRIDE 与注释 CapEff=0x2（以实测开工直读为准）" }
+    - { ref: "daemon/worker/sandbox/container-host.ts::resolveScopedMounts", note: "readonly · 卡面要求直读；能力集实际接线可能在 docker-container-host.ts（以开工直读为准）" }
+  non_goals:
+    - "不改产品代码（除非实测发现缺陷另行报审）"
+    - "不动现场 Daemon / 试玩目录 / /Users/tina/IDE"
+    - "不宣称运行态隔离已完全验证（除非本项跑完后台账无剩余缺口）"
+    - "不提前核销 ledger L153"
+    - "不升格独立证据（第七次仍 P1.31；第六次仍 P-427；不推翻 P-392）"
+    - "不立卡即开工"
+    - "不改 orchestrator.ts / evidence.schema.ts / contract-routes.ts / command-runner.ts / gateway.ts / app-runner.ts / process-host.ts（readonly）"
+    - "能力泄漏时不擅自修证"
+  fail:
+    - "未授权即改产品代码或开工实测"
+    - "立卡 PR 改了产品 / 测试（立卡 ≠ 开工）"
+    - "改了 readonly 列表中的文件"
+    - "提前核销 L153，或宣称 CapEff 已验证，或在台账仍有缺口时宣称运行态隔离已完全验证"
+    - "动现场 Daemon / 试玩目录 / /Users/tina/IDE"
+    - "实测发现能力泄漏却未停工报审 / 擅自修证"
+  adr_revisions: []
+  defaults:
+    - "Q1 默认：实测环境沿用 P-464 隔离环境（Tina 本机 Docker），不动现场 Daemon"
+    - "Q2 默认：CapEff 断言口径与 container-host.ts / docker-container-host.ts 配置逐项比对，不预设数值"
+    - "Q3 默认：若实测发现能力泄漏，如实记录不擅自修证"
+  open_questions: []
+  estimate: S
+  invariants:
+    auth: "unchanged"
+    demo_origin: "unchanged"
+    illumination: "unchanged"
+    gateway_write_scope: "unchanged"
+```
+
+> **DoD 预估（正文对照）**：(a) 直读 `container-host.ts` / `docker-container-host.ts` 能力集配置（`CapDrop` / `CapAdd` / `SecurityOpt` 等），落盘直读结论——预期 CapEff 应为何值、哪些能力被 drop；(b) 实测——`SANDBOX_ENFORCED` 下容器内读 `/proc/self/status` 的 `CapEff` / `CapBnd`，与预期比对（可用 `capsh --decode` 或手工解码），落盘实测证据；(c) 专项报告 `docs/ledger/p1-46-proc-capeff.md`（证据快照 `docs/ledger/p1-46-evidence/`）——立卡只定名，不预建；(d) ledger L153 按结果补记或核销——若 CapEff 实测符合预期且 P-447 台账无其他未练到项，可整行核销；若仍有缺口则维持部分实测。**立卡本身只转立卡注明、不提前核销**。
+>
+> **writable 预估**：测试脚本/实测用临时目录 + docs 面（专项报告、证据、ledger、changelog、版本头、索引、active、completed）——**产品代码原则上不改**；若实测发现缺陷需改产品代码，先停工报审。
+>
+> **readonly**：`container-host.ts` / `docker-container-host.ts` / `orchestrator.ts` / `evidence.schema.ts` / `contract-routes.ts` / `command-runner.ts` / `gateway.ts` / `app-runner.ts` / `process-host.ts` 及 P-447 / P-464 台账原文。
+>
+> **停工点**：实测发现 CapEff 与预期不符（能力泄漏）/ 需动产品代码 / 需动 readonly——任一先推 WIP 再停工报审。
+>
+> **开放问题默认**：Q1 实测环境沿用 P-464 隔离环境（Tina 本机 Docker），不动现场 Daemon；Q2 CapEff 断言口径——与 `container-host.ts` / `docker-container-host.ts` 配置逐项比对，不预设数值；Q3 若实测发现能力泄漏，如实记录不擅自修证。
+>
+> **明确排除**：不改产品代码；不动现场 Daemon / 试玩目录 / `/Users/tina/IDE`；不宣称运行态隔离已完全验证（除非本项跑完后台账无剩余缺口）；不升格独立证据；不提前核销。
+>
+> **诚实口径**：不推翻 P-392；不宣称产品验收或端到端闭环已稳定；不升格独立证据（第七次仍是 P1.31 / `contract_1796382160293_2ujcu` / 项目 main `f82781c47c6b78ee171b1db70f9ff6f7c806f04a` / tip `94882522aad9549af5d120c1767000c056e13230`；第六次仍是 P-427）；#619 `RadarGraph.perf` 16ms 按 CI 抖动、不立卡不核销为缺陷；不把历史 HTTP 400 写成 EINVAL；不宣称 Windows 真机验收。
