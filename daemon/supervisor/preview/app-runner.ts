@@ -79,8 +79,99 @@ export type WaitReadyResult =
   | { readonly ready: true }
   | { readonly ready: false; readonly stderrTail: string };
 
+/**
+ * TASK-P1.43：预览路径的 npm/npx 启动器解析（与 P-457 `command-runner.ts`
+ * `resolveNpmLikeLauncher` 同构；本文件内复制小助手，不 import readonly 的
+ * command-runner，也不为抽取共用而改 readonly）。
+ *
+ * 根因对照（P-458 / P-455）：
+ * - 旧 `npmExecutable()` win32 返回 `npm.cmd` → spawnManaged(shell:false)
+ *   → `.cmd` 非 PE → CreateProcess ERROR_BAD_EXE_FORMAT(193) → Node EINVAL
+ * - 裸名 + shell:false → CreateProcess 不查 PATHEXT → ENOENT
+ * 因此禁止 naive `npm.cmd`+shell:false；继续 shell:false，直接孵化
+ * `process.execPath` + npm/npx 的 JS CLI。
+ *
+ * POSIX：shebang 脚本可被 shell:false 直接 exec → 不改写。
+ * 解析失败保持裸名（诚实降级，不静默吞错、不发明新失败码）。
+ * 本解析器不接受 `npm.cmd`（误传时保持原样，避免滑向 L163 路径）。
+ */
+export type ResolvePreviewNpmLauncherInput = {
+  executable: string;
+  args: readonly string[];
+  platform?: NodeJS.Platform;
+  execPath?: string;
+  envPath?: string;
+  pathSep?: string;
+  existsSync?: (p: string) => boolean;
+};
+
+export type ResolvePreviewNpmLauncherResult = {
+  executable: string;
+  args: string[];
+  /** true = 已改写为 node + *-cli.js */
+  resolved: boolean;
+  cliJs?: string;
+};
+
+export function resolvePreviewNpmLauncher(
+  input: ResolvePreviewNpmLauncherInput,
+): ResolvePreviewNpmLauncherResult {
+  const platform = input.platform ?? process.platform;
+  const executable = input.executable;
+  const args = [...input.args];
+
+  if (platform !== "win32") {
+    return { executable, args, resolved: false };
+  }
+  if (executable !== "npm" && executable !== "npx") {
+    return { executable, args, resolved: false };
+  }
+
+  const exists = input.existsSync ?? fs.existsSync;
+  const execPath = input.execPath ?? process.execPath;
+  // 测试在 POSIX 上模拟 win32 时也必须用 win32 路径语义（dirname/join/delimiter）。
+  const pathMod = platform === "win32" ? path.win32 : path;
+  const delim = input.pathSep ?? pathMod.delimiter;
+  const cliFile = executable === "npm" ? "npm-cli.js" : "npx-cli.js";
+
+  const candidates: string[] = [
+    pathMod.join(
+      pathMod.dirname(execPath),
+      "node_modules",
+      "npm",
+      "bin",
+      cliFile,
+    ),
+  ];
+  const envPath =
+    input.envPath ?? process.env["PATH"] ?? process.env["Path"] ?? "";
+  for (const dir of envPath.split(delim)) {
+    if (!dir) continue;
+    candidates.push(pathMod.join(dir, "node_modules", "npm", "bin", cliFile));
+  }
+
+  for (const candidate of candidates) {
+    if (exists(candidate)) {
+      return {
+        executable: execPath,
+        args: [candidate, ...args],
+        resolved: true,
+        cliJs: candidate,
+      };
+    }
+  }
+
+  // 解析失败时保持裸名：行为与修证前一致，不发明新失败码。
+  return { executable, args, resolved: false };
+}
+
+/**
+ * 预览脚本启动器可执行名：恒返回裸名 `npm`。
+ * TASK-P1.43：不再在 win32 返回 `npm.cmd`（禁止 naive `npm.cmd`+shell:false）。
+ * 实际 spawn 前由 `resolvePreviewNpmLauncher` 在 win32 改写为 node+cli.js。
+ */
 function npmExecutable(): string {
-  return process.platform === "win32" ? "npm.cmd" : "npm";
+  return "npm";
 }
 
 function readPackageScripts(
@@ -186,9 +277,15 @@ export async function startAppPreview(
   });
 
   // TASK-P1.11: 预览进程显式注入受控环境变量
+  // TASK-P1.43: win32 裸名 npm/npx → process.execPath + *-cli.js，继续 shell:false
+  // （与 P-457 同构；禁止 naive npm.cmd+shell:false）
+  const resolved = resolvePreviewNpmLauncher({
+    executable: picked.command,
+    args: picked.args,
+  });
   const managed = spawnManaged({
-    command: picked.command,
-    args: [...picked.args],
+    command: resolved.executable,
+    args: [...resolved.args],
     cwd: worktreeDir,
     env,
     // 预览回收走 process-tree：SIGTERM → 3s → SIGKILL；此处缩短 spawnManaged
