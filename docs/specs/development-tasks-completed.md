@@ -21601,6 +21601,172 @@ governance:
 - **继续挂账（不立卡）**：SDK 交付说明「下方施工图」文案失配（Q2 默认不改 SDK）；`TaskGraphPane` 内「确认原型并实施」「开工 / 核验节点」「运行 Worker」「接受 / 重扫基线」按钮随任务图日常不可达（只记录，是否另有可达入口未核实）。
 - **状态维持**：合同 `MERGED`、端到端闭环走通一次口径为第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c4` / tip `94882522`；不推翻 P-392，不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；#586（P-440）属另一会话、已由其自行合入，本线未碰；SDK 剩余面挂账未动；本线无其他 active 施工卡。
 
+### 3.4eh P-447 补测：900s 超时路径与 `.git` 目录 tmpfs 遮蔽（TASK-P1.45 · COMPLETED）
+
+#### 【Task P1.45】P-447 补测：`SANDBOX_ENFORCED` 下 900s 超时路径与 `.git` 为目录时 tmpfs 遮蔽 `[COMPLETED]`
+
+<a id="task-p1.45"></a>
+
+> **立卡说明（2026-12-06 · P-463）**：依 Tina t1690u / pt1690u 点名立卡 TASK-P1.45。操作者由我执行。纯 docs 变更，不改产品代码与测试，**实测型卡，立卡 ≠ 开工**。基线 official main `dca969058b3c87567400b550f0750155950c10b0`（父 `eb5a9a9f97c9abda0e3642ed781bc412b1094c4e` / [#617](https://github.com/he18718143986-design/IDE/pull/617) / P-462）。预占 **P-463**（版本头第 **447** 条，可见 **`278.`**）；**P-285 未占用、不改号**。本条不开工本卡，不预建实测专项报告文件，不改产品/测试源文件。
+>
+> **立卡来源**：P-447 实测台账 [`p447-sandbox-enforced-runtime-e2e-20261205.md`](../ledger/p447-sandbox-enforced-runtime-e2e-20261205.md) 缺口清单（开写前直读确认）——**`SANDBOX_ENFORCED` 下 900s 超时路径未练到**；**`.git` 为目录时 `/work/.git` tmpfs 遮蔽行为未实测**（P1.38 方案 (i) 只验证了 `.git` 为文件时的降级分支，目录场景未跑）。属诚实口径缺口：台账只声明了已练到项，未练到项不能写成已验证。ledger **L153**（容器内隔离边界 / P-447 运行态补测）当场实读为「部分实测、不予整行完全核销」；本立卡仅转立卡注明、不提前核销。
+>
+> **实测专项报告路径（立卡只定名，不预建）**：`docs/ledger/p1-45-sandbox-timeout-tmpfs-mask.md`（或并入 P-447 台账补记，卡面定；默认独立专项报告）。
+
+> **完工说明（2026-12-06 · P-464）**：依 Tina t1694u 点名开工、t1697u 授权 Windows Unit 单 job 重跑一次、t1698u 授权合入施工 [#619](https://github.com/he18718143986-design/IDE/pull/619)。操作者由我执行。施工预合入 head `b67edc36f9586147af3d41d03f9474784165808d` squash **`3ba69c7f798d6bc1abbf24afdfbb4b4ce1707851`**（父 `433b61f871829a50790756fe2b803dc9a5b69ce0` / #618）。11 文件纯测试脚本+专项报告+证据快照，产品/readonly 零 diff。DoD：直读 `container-host.ts`/`docker-container-host.ts` 超时与 tmpfs 链路；`timeoutMs=5000` 等价验证超时回收（`via=timeout`/`durationMs=6485`/无悬挂；默认仍 `900_000`，**未墙钟满跑**）；目录 `.git` 时 `HostConfig.Tmpfs={"/work/.git":"rw,noexec,nosuid"}`、容器内不可见宿主 marker、宿主未写穿；专项报告 [`p1-45-sandbox-timeout-tmpfs-mask.md`](../ledger/p1-45-sandbox-timeout-tmpfs-mask.md) + `p1-45-evidence/`；ledger L153 **部分实测补记、不予整行完全核销**（CapEff 仍未练到；不宣称运行态隔离已完全验证）。#619 Windows Unit attempt 1 job `145786267683`：`RadarGraph.perf.test.tsx` 16.725ms > 16ms 失败；t1697u 授权单 job 重跑 → job `145793293207` SUCCESS（0 failed / 3874 passed）；按 CI 抖动记录、不立卡、不核销为缺陷。
+
+
+```yaml task-card
+id: TASK-P1.45
+status: COMPLETED
+contract:
+  intent:
+    title: "Sandbox Timeout & Directory .git tmpfs Mask Re-measure · P-447 Gaps"
+    description: >-
+      P-447 台账缺口补测已交付：SANDBOX_ENFORCED 超时回收路径按 Q1 用 timeoutMs=5000
+      等价验证（via=timeout / durationMs=6485 / 无悬挂；默认仍 900_000，未墙钟满跑）；
+      .git 为目录时 /work/.git tmpfs 遮蔽已实测（Tmpfs 含 /work/.git，容器内遮蔽，宿主未写穿）。
+      专项报告与证据快照已落盘；L153 部分实测补记、不予整行完全核销（CapEff 仍未练到）。
+      不宣称运行态隔离已完全验证；不升格独立证据。施工 #619 已合入。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P145-P1
+      check: auto
+      text: >-
+        直读 container-host.ts 超时与 tmpfs 挂载链路（900s 超时如何触发、.git 为目录时
+        --tmpfs /work/.git 是否挂载、挂载后容器内 .git 是否被遮蔽为空 tmpfs），
+        落盘直读结论到专项报告。 已交付。
+    - id: P145-P2
+      check: auto
+      text: >-
+        实测 900s 超时路径：SANDBOX_ENFORCED 下构造超时场景（优先缩短超时；不支持则
+        长任务真实等待并报审），验证超时后容器被回收、状态/日志/见证如实记录、无悬挂进程。 已交付。
+    - id: P145-P3
+      check: auto
+      text: >-
+        实测 .git 为目录时 tmpfs 遮蔽：构造 .git 为真实目录的派工；docker inspect 确认
+        HostConfig.Tmpfs 含 /work/.git；容器内验证 .git 被遮蔽（git 不可见宿主 .git 内容）；
+        宿主 .git 未被写穿。 已交付。
+    - id: P145-P4
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-45-sandbox-timeout-tmpfs-mask.md 落盘（立卡阶段不预建；
+        或并入 P-447 台账补记，卡面定）。 已交付。
+    - id: P145-P5
+      check: auto
+      text: >-
+        ledger L153：立卡阶段仅转卡注明、不提前核销；实测通过才可写成已验证并按结果
+        补记或核销；未通过如实挂账。不宣称运行态隔离已完全验证；不升格独立证据。 已交付。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - scripts/manual/p145-sandbox-timeout-tmpfs-measure.mts
+      - docs/ledger/p1-45-sandbox-timeout-tmpfs-mask.md
+      - docs/ledger/p1-45-evidence/
+      - docs/ledger/p447-sandbox-enforced-runtime-e2e-20261205.md
+      - docs/ledger/README.md
+      - docs/specs/development-tasks-changelog.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+    readonly_paths:
+      - daemon/worker/sandbox/container-host.ts
+      - daemon/pipeline/orchestrator.ts
+      - src/lib/evidence.schema.ts
+      - daemon/http/contract-routes.ts
+      - daemon/runner/command-runner.ts
+      - daemon/mcp/gateway.ts
+      - daemon/supervisor/preview/app-runner.ts
+      - daemon/worker/cli-host/process-host.ts
+      - docs/ledger/p447-sandbox-enforced-runtime-e2e-20261205.md
+      - docs/ledger/p1-39-windows-ci-failures-remediation.md
+      - docs/ledger/p1-38-git-file-tmpfs-remediation.md
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    1) 直读 container-host.ts 超时（900s）与 resolveScopedMounts / tmpfs 挂载链路，
+       落盘直读结论；对照 P-447 / P1.38，冲突则停工报审。
+    2) Q1：超时场景优先用缩短超时构造（若产品支持配置）；不支持则长任务真实等待
+       （需额度，报审确认）。
+    3) Q2：.git 目录场景用临时目录构造，不动试玩目录与 /Users/tina/IDE。
+    4) Q3：实测在隔离环境跑，不动现场 Daemon（3002/3003/3005–3012）。
+    5) 产品代码原则上不改；若实测发现缺陷需改产品代码，先停工报审。
+    6) 专项报告落盘；L153 仅转卡注明；实测通过才可写成已验证。
+  touches:
+    - { path: docs/ledger/p1-45-sandbox-timeout-tmpfs-mask.md, change: modify, why: "实测专项报告已随 #619 落盘；本回写仅引用", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "L153 转立卡注明 / 实测后补记或核销", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P145-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "直读结论属专项报告文档交付；门禁 npm run check:docs" }
+    - { acceptance_id: P145-P2, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "超时等价实测已由 scripts/manual + 专项报告交付；门禁 npm run check:docs" }
+    - { acceptance_id: P145-P3, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "目录 tmpfs 实测已由 scripts/manual + 专项报告交付；门禁 npm run check:docs" }
+    - { acceptance_id: P145-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "专项报告文档交付；门禁 npm run check:docs" }
+    - { acceptance_id: P145-P5, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "L153 于 P-464 部分实测补记、不予整行完全核销；门禁 npm run check:docs" }
+  knowledge_delta:
+    modules_upsert: []
+    decisions_add: []
+    overview_changed: false
+governance:
+  delivered: { pr: 619, commit: 3ba69c7f798d6bc1abbf24afdfbb4b4ce1707851 }
+  spec_refs:
+    - docs/ledger/README.md
+    - docs/ledger/p447-sandbox-enforced-runtime-e2e-20261205.md
+    - docs/ledger/p1-38-git-file-tmpfs-remediation.md
+  depends_on: []
+  code_facts:
+    - { ref: "docs/ledger/README.md:153", note: "P-464 部分实测补记：900s 缩短等价 + 目录 tmpfs 已补；CapEff 仍未练；不予整行完全核销" }
+    - { ref: "docs/ledger/p447-sandbox-enforced-runtime-e2e-20261205.md:7", note: "P-447 原口径 900s 未练到；P1.45 以 timeoutMs=5000 等价补测，非满跑" }
+    - { ref: "docs/ledger/p1-45-sandbox-timeout-tmpfs-mask.md:1-80", note: "P1.45 专项报告：等价超时回收 + 目录 tmpfs 遮蔽证据" }
+    - { ref: "daemon/worker/sandbox/container-host.ts::resolveScopedMounts", note: "readonly · tmpfs 挂载/跳过链路直读落点（以实测开工直读为准）" }
+  non_goals:
+    - "不改产品代码（除非实测发现缺陷另行报审）"
+    - "不动现场 Daemon / 试玩目录 / /Users/tina/IDE"
+    - "不宣称运行态隔离已完全验证（只补 900s 与目录 tmpfs 两项）"
+    - "不提前核销 ledger L153"
+    - "不升格独立证据（第七次仍 P1.31；第六次仍 P-427；不推翻 P-392）"
+    - "不立卡即开工"
+    - "不改 orchestrator.ts / evidence.schema.ts / contract-routes.ts / command-runner.ts / gateway.ts / app-runner.ts / process-host.ts（readonly）"
+  fail:
+    - "未授权即改产品代码或开工实测"
+    - "立卡 PR 改了产品 / 测试（立卡 ≠ 开工）"
+    - "改了 readonly 列表中的文件"
+    - "提前核销 L153，或宣称 900s / 目录 tmpfs 已验证，或宣称运行态隔离已完全验证"
+    - "动现场 Daemon / 试玩目录 / /Users/tina/IDE"
+    - "超时场景无法构造或实测影响现场却未停工报审"
+  adr_revisions: []
+  defaults:
+    - "Q1 默认：超时场景优先用缩短超时构造（若产品支持配置）；不支持则长任务真实等待（需额度，报审确认）"
+    - "Q2 默认：.git 目录场景用临时目录构造，不动试玩目录与 /Users/tina/IDE"
+    - "Q3 默认：实测在隔离环境跑，不动现场 Daemon"
+  open_questions: []
+  estimate: M
+  invariants:
+    auth: "unchanged"
+    demo_origin: "unchanged"
+    illumination: "unchanged"
+    gateway_write_scope: "unchanged"
+```
+
+> **DoD 预估（正文对照）**：(a) 直读 `container-host.ts` 超时与 tmpfs 挂载链路（900s 超时如何触发、`.git` 为目录时 `--tmpfs /work/.git` 是否挂载、挂载后容器内 `.git` 是否被遮蔽为空 tmpfs），落盘直读结论；(b) 实测 900s 超时路径——`SANDBOX_ENFORCED` 下构造超时场景（可用缩短超时或长任务），验证超时后容器被回收、状态/日志/见证如实记录、无悬挂进程；(c) 实测 `.git` 为目录时 tmpfs 遮蔽——构造 `.git` 为真实目录的派工，`docker inspect` 确认 `HostConfig.Tmpfs` 含 `/work/.git`，容器内验证 `.git` 被遮蔽（`git` 命令在容器内不可见宿主 `.git` 内容）、宿主 `.git` 未被写穿；(d) 专项报告 `docs/ledger/p1-45-sandbox-timeout-tmpfs-mask.md`（或并入 P-447 台账补记，卡面定）；(e) ledger 按结果补记或核销——**实测通过才可写成已验证，未通过如实挂账**。
+>
+> **writable 预估**：测试脚本/实测用临时目录 + docs 面（专项报告、ledger、changelog、版本头、索引、active、completed）——**产品代码原则上不改**；若实测发现缺陷需改产品代码，先停工报审。
+>
+> **readonly**：`container-host.ts` / `orchestrator.ts` / `evidence.schema.ts` / `contract-routes.ts` / `command-runner.ts` / `gateway.ts` / `app-runner.ts` / `process-host.ts` 及 P-447 / P-449 台账原文。
+>
+> **停工点**：实测发现产品缺陷需改代码 / 需动 readonly / 超时场景无法构造 / 实测影响现场 Daemon 或试玩目录——任一先推 WIP 再停工报审。
+>
+> **开放问题默认**：Q1 超时场景优先用缩短超时构造（若产品支持配置），不支持则长任务真实等待（需额度，报审确认）；Q2 `.git` 目录场景用临时目录构造，不动试玩目录与 `/Users/tina/IDE`；Q3 实测在隔离环境跑，不动现场 Daemon。
+>
+> **明确排除**：不改产品代码（除非实测发现缺陷另行报审）；不动现场 Daemon / 试玩目录 / `/Users/tina/IDE`；不宣称运行态隔离已完全验证（只补这两项）；不升格独立证据；不提前核销。
+
+
 ### 3.4eg L163 剩余挂账修证：#26 无系统 zip、#28 `/tmp` 硬编码（TASK-P1.44 · COMPLETED）
 
 #### 【Task P1.44】L163 剩余挂账修证：#26 无系统 zip、#28 `/tmp` 硬编码 `[COMPLETED]`
