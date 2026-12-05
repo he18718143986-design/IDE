@@ -1,3 +1,13 @@
+## P-452 · 2026-12-05 · docs: #6 golden-slice EXECUTING→AUDITED 未定性归因
+
+- **背景与授权**：依 Tina t1644u / pt1644u：对 Windows CI #6（`golden-slice` `EXECUTING`→`AUDITED`）做**只读归因**；纯 docs；不改产品/测试；即使结论为测试问题也不在本 PR 修证；不立 `TASK-P1.41`；不自行合入、不用 `--admin`。操作者由我执行。基线 official main `7f10132833f00ecef8aac9b36c310ec1942e4ee5`（父 `72e8f87a845abbbef5f1dcfe3fe3349a47aa50dc` / #601；#602 / P-451 已落）。
+- **编号**：现场核对最新落地流水 P-451（版本头第 435 条 / 可见 `266.`）。预占 **P-452** 仍空闲，本条使用 **P-452**（版本头第 **436** 条，可见编号 **`267.`**）；**P-285 未占用、不改号**。
+- **归因结论（三选一）**：**仍无法定性**。已排除「等待/轮询不足」（L537-549 单次同步读 execute 响应）。已证实 execute HTTP 200 且下一态按 `allPassed=false` 回 `EXECUTING`（`orchestrator.ts` L1582-1598），非「迁移未发生」。Windows 独有；ubuntu/mac 同 tip 通过。CI 日志无 `verification_results`/verdict 细节，无法点名失败 alias，故不升格「产品缺陷=状态机坏了」或「测试问题=等待」。
+- **日志锚点**：job `145502045220`/run `47465754741`（#601）；`145470425933`/`47456260133`（P1.39）；main 推送后 Windows Unit 仍失败：`145617276522`/`47501786920`（`72e8f87a…`）、`145622185489`/`47503376969`（`7f101328…`）。#602 docs-only 跳过单测不作绿证。
+- **ledger**：当场实读后 **L162**（#6 挂账行）就地更新为 P-452 归因结论并维持挂账；不改 L160/L161/L163/L155 原文与行序。
+- **专项报告**：[`docs/ledger/p1-41-golden-slice-audited-attribution.md`](../ledger/p1-41-golden-slice-audited-attribution.md)。
+- **同步**：版本头第 436 条（可见 `267.`）、Sprint 当前主线状态（P-452）、本 changelog。不改 index/matrix（不立卡）。不宣称 #6 已修好；不宣称 Windows 真机验收；不升格独立证据（第七次仍 P1.31）；不推翻 P-392。本线无 active 施工卡。
+
 ## P-451 · 2026-12-05 · docs: TASK-P1.40 完工回写（gitTmpfsSkipped 降级落日志/见证）
 
 - **背景与授权**：依 Tina t1641u / pt1641u 授权：#601 已由父代理普通 squash 合入，本条仅做完工回写 docs PR，不自行合入、不用 `--admin`、不给 Tina 发信。操作者由我执行。纯 docs 变更，不改产品代码与测试。施工 [#601](https://github.com/he18718143986-design/IDE/pull/601)（预合入 head `a20f32eee04606bff585d0d7ee503b682367058c`）squash **`72e8f87a845abbbef5f1dcfe3fe3349a47aa50dc`** 于 2026-12-05 16:58:22 Asia/Hong_Kong（提交 16:58:20）合入 main（父 `7ee32cb38a3235ccd84225cfb6df9425aa0ddbba` / [#600](https://github.com/he18718143986-design/IDE/pull/600) P-450）；分支 `fix/p140-git-tmpfs-skip-witness` 已删；无 `--admin`。现场核对最新落地流水 P-450（版本头第 434 条 / 可见编号 `265.`）、P-449（第 433 条 / 可见 `264.`）。预占 **P-451** 仍空闲，本条使用 **P-451**（版本头第 **435** 条，可见编号 **`266.`**）；**P-285 未占用、不改号**。编号当场核对：changelog 首条原为 P-450；版本头可见 `265.` 存在、`266.` 不存在；「第 N 条」按既有口径 visible+169（P-450=434/265 → P-451=435/266）。
