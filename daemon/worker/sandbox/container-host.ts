@@ -149,6 +149,13 @@ export interface SandboxRunOutcome {
   mountMode?: SandboxMountMode | undefined;
   /** TASK-P0.3b-2: 实际生效挂载项总数 */
   mountCount?: number | undefined;
+  /**
+   * TASK-P1.40：宿主实际跳过 `/work/.git` tmpfs 时由容器宿主写入；
+   * 仅在降级发生时出现（true）；目录/缺省场景不得冒充写入。
+   */
+  gitTmpfsSkippedDueToGitFile?: boolean | undefined;
+  /** TASK-P1.40：与上字段同时出现；字段名沿用不改名 */
+  gitTmpfsSkipReason?: string | undefined;
 }
 
 /**
@@ -196,6 +203,12 @@ export interface SandboxWitness {
   readonly contract_id?: string | undefined;
   readonly contract_revision?: number | undefined;
   readonly session_id?: string | undefined;
+  /**
+   * TASK-P1.40：`.git` 为文件时跳过 tmpfs 的诚实降级（可选；仅降级发生时写入）。
+   * 字段名沿用 P1.38，不改名。
+   */
+  readonly gitTmpfsSkippedDueToGitFile?: boolean | undefined;
+  readonly gitTmpfsSkipReason?: string | undefined;
 }
 
 export interface VerifySandboxWitnessOptions {
@@ -215,6 +228,7 @@ export function sandboxWitness(
 ): SandboxWitness {
   const mountMode = outcome.mountMode ?? input.mountMode;
   const mountCount = outcome.mountCount;
+  const skipped = outcome.gitTmpfsSkippedDueToGitFile === true;
   return {
     host_kind: host.kind ?? "unknown",
     via: outcome.via,
@@ -223,6 +237,15 @@ export function sandboxWitness(
     worktree_root: input.worktreeRoot,
     ...(mountMode !== undefined ? { mount_mode: mountMode } : {}),
     ...(mountCount !== undefined ? { mount_count: mountCount } : {}),
+    ...(skipped
+      ? {
+          gitTmpfsSkippedDueToGitFile: true as const,
+          ...(typeof outcome.gitTmpfsSkipReason === "string" &&
+          outcome.gitTmpfsSkipReason.trim() !== ""
+            ? { gitTmpfsSkipReason: outcome.gitTmpfsSkipReason }
+            : {}),
+        }
+      : {}),
   };
 }
 
@@ -698,6 +721,21 @@ export function emitGitTmpfsSkipLog(detail: GitTmpfsSkipLogDetail): void {
 /** TASK-P1.38/P1.40：`.git` 为文件时跳过 tmpfs 的固定说明（字段名不改） */
 export const GIT_TMPFS_SKIP_REASON_GIT_FILE =
   "host worktree .git is a file (typical gitdir pointer); skipping containerWorkRoot/.git tmpfs to avoid runc 'not a directory' / exit=125; root remains :ro (honest downgrade; real gitdir not remounted)";
+
+/**
+ * TASK-P1.40：从任务 worktree 路径反推 daemon repoRoot。
+ * 约定：`<repoRoot>/.stagent/worktrees/task-{contractId}`（见 getWorktreePath）。
+ * 无法判定时返回 undefined（调用方再回退 opts.repoRoot / 默认 sink）。
+ */
+export function inferDaemonRepoRootFromWorktree(
+  worktreeRoot: string,
+): string | undefined {
+  const normalized = path.resolve(worktreeRoot);
+  const needle = `${path.sep}.stagent${path.sep}worktrees${path.sep}`;
+  const idx = normalized.indexOf(needle);
+  if (idx <= 0) return undefined;
+  return normalized.slice(0, idx);
+}
 
 export interface ResolveScopedMountsOptions {
   /** 容器内工作区根路径，缺省 `/work` */

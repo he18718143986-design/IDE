@@ -178,6 +178,12 @@ export const sandboxWitnessSchema = z.object({
   contract_id: z.string().min(1).optional(),
   contract_revision: z.number().int().min(1).optional(),
   session_id: z.string().min(1).optional(),
+  /**
+   * TASK-P1.40：`.git` 为文件时跳过 `/work/.git` tmpfs 的诚实降级留痕（可选；旧见证无此字段仍合法）。
+   * 字段名沿用 P1.38，不改名。
+   */
+  gitTmpfsSkippedDueToGitFile: z.boolean().optional(),
+  gitTmpfsSkipReason: z.string().min(1).optional(),
 });
 export type SandboxWitness = z.infer<typeof sandboxWitnessSchema>;
 

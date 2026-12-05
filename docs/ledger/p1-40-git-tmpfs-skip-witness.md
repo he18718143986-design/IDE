@@ -67,7 +67,7 @@
 2. **daemon.jsonl 同通道接线**：要在容器启动路径写 `appendDaemonLog`，需改 readonly `docker-container-host.ts`（或 readonly `orchestrator.ts`/`server.ts`）并持有 daemon `repoRoot` → 停工报审扩权。
 3. **不可在未改 schema 时先改 in-memory `SandboxWitness`**：orchestrator 先 `signEvidencePayload(bundle)` 再 `parse`；多出来的键被 strip 后会导致签名与落盘不一致。
 
-**本 PR 因此只交付日志侧（Q1 回退）+ 直读报告 + 测试；见证落盘与 daemon.jsonl 接线待扩权后继续。**
+**初版（de46a69）曾按 Q1 只交付日志侧并停工报审；t1640u 扩权后已在同 PR 续完见证 schema 与 appendDaemonLog 接线（见 §7）。**
 
 ## 3. 本 PR 已做（writable 内）
 
@@ -109,3 +109,33 @@ readonly 路径预期 **零 diff**。
 - 不升格独立证据  
 - 不宣称与目录 `.git` + tmpfs 遮蔽场景等价  
 - 不推翻 P-392；端到端闭环口径仍为第七次独立证据（P1.31）
+
+## 7. 扩权续工（Tina t1640u · 2026-12-05）
+
+### 7.1 批准纳入 writable
+- `src/lib/evidence.schema.ts`：`sandboxWitnessSchema` 增加可选  
+  `gitTmpfsSkippedDueToGitFile` / `gitTmpfsSkipReason`（不改名、optional）。
+- `daemon/worker/cli-host/docker-container-host.ts`：`appendDaemonLog` 接线 + outcome 透传。
+- `container-host.ts` 内 `SandboxWitness` / `SandboxRunOutcome` / `sandboxWitness()` 同步（本已 writable）。
+
+### 7.2 最终接线
+1. **先扩 schema**，再写入 in-memory 见证，避免 `evidenceBundleSchema.parse` strip。
+2. `DockerContainerHost.run` 在 `resolveScopedMounts` 时注入 `gitTmpfsSkipLogSink` → `logGitTmpfsSkip`：  
+   `opts.repoRoot` → `inferDaemonRepoRootFromWorktree(worktree)`（`<repo>/.stagent/worktrees/...`）→ `appendDaemonLog(repoRoot, { kind: sandbox.git_tmpfs_skipped, detail })`；仍无 repoRoot 则回退 `emitGitTmpfsSkipLog`。  
+   **不改** readonly `server.ts`：生产路径可靠 worktree 约定反推 repoRoot。
+3. outcome 在降级时带 `gitTmpfsSkippedDueToGitFile`/`gitTmpfsSkipReason`；`sandboxWitness()` 原样拷入见证；目录/缺省场景不写入这些字段。
+
+### 7.3 停工点解除情况
+- 见证 schema：已扩权并落地。  
+- daemon.jsonl：已在 `docker-container-host.ts` 接线（授权文件）。  
+- 未再请求其它 readonly；`orchestrator.ts` 零 diff（消费侧透传 raw witness，无需改）。
+
+### 7.4 验收对照（扩权后）
+| DoD | 状态 |
+| --- | --- |
+| P140-P1 直读 | ✅ |
+| P140-P2 日志 | ✅ `appendDaemonLog` / daemon.jsonl 通道（可注入测） |
+| P140-P2 见证/evidence | ✅ schema + witness + outcome 同步；parse 不剥字段 |
+| P140-P3 负向/回归 | ✅ 单测覆盖 |
+| P140-P4 专项报告 | ✅ 本文件（含扩权经过） |
+| P140-P5 ledger 核销 | ⛔ 另出 docs 回写 PR |
