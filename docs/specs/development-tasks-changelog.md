@@ -1,3 +1,16 @@
+## P-454 · 2026-12-05 · docs: TASK-P1.41 完工回写（golden-slice 测试侧 Evidence dump）
+
+- **背景与授权**：依 Tina t1651u / pt1651u 授权：#605 已由父代理普通 squash 合入，本条仅做完工回写 docs PR，不自行合入、不用 `--admin`、不给 Tina 发信。操作者由我执行。纯 docs 变更，不改产品代码与测试。施工 [#605](https://github.com/he18718143986-design/IDE/pull/605)（预合入 head `bf4ad8efd6fd168e44d0e6254c6315d4abc9dc0d`）squash **`160ea4fefde8f946a8f830ac1ee9b0d662288398`** 于 2026-12-05 18:38:02 Asia/Hong_Kong（提交 18:38:00）合入 main（父 `8b86b464ab159541ac886b2d8b391a6185ba98a8` / [#604](https://github.com/he18718143986-design/IDE/pull/604) P-453）；分支 `fix/p141-golden-slice-evidence-dump` 已删；无 `--admin`。现场核对最新落地流水 P-453（版本头第 437 条 / 可见编号 `268.`）、P-452（第 436 条 / 可见 `267.`）、P-451（第 435 条 / 可见 `266.`）。预占 **P-454** 仍空闲，本条使用 **P-454**（版本头第 **438** 条，可见编号 **`269.`**）；**P-285 未占用、不改号**。编号当场核对：changelog 首条原为 P-453；版本头可见 `268.` 存在、`269.` 不存在；「第 N 条」按既有口径 visible+169（P-453=437/268 → P-454=438/269）。
+- **交付锚点**：施工 → main `160ea4fefde8f946a8f830ac1ee9b0d662288398`；`governance.delivered` 锚定 #605 / `160ea4fefde8f946a8f830ac1ee9b0d662288398`。测试侧 dump：`golden-slice.test.ts` L558 status → L559–582 `console.log` → L583 lifecycle；专项报告 [`p1-41-golden-slice-evidence-dump.md`](../ledger/p1-41-golden-slice-evidence-dump.md) 已随 #605 落盘。CI 必需面 12 项全绿；Windows Unit 仅存量 #6（1 failed / 3853 passed / 39 skipped；job `145640429295`）相对 #604 后基线 0 新增失败，按先例不挡。
+- **卡面迁档**：`TASK-P1.41` `NEW_TASK` → `COMPLETED`；active §3.4ed 仅留迁出注记；详细卡迁入 completed §3.4ed；Q1～Q3 转入 defaults 已决，`open_questions: []`。
+- **DoD 判定**：P141-P1～P5 已交付——直读落盘；L549（现 L583）前 dump `evidence.verdict` / 失败 alias / `verification_results`；回归不改断言语义、不掩盖失败；专项报告落盘；ledger L162 按结果更新但仍**不核销**。
+- **dump 观测（非正式归因）**：Windows job `145640429295` 失败前 stdout 已打印 `verdict.status=FAILED`、`reason_code=UNSAFE_EXECUTION`、`verification_retry_count=3`、`failed_aliases=["typecheck","test","obligation-tests"]`、stderr `spawn npm ENOENT` / `spawn npm ENOENT` / `spawn npx ENOENT`；`check-obligations` 与 `check-test-integrity` 为 passed。与 P-452 `npx`+`shell:false` 假说吻合，**仅作后续产品侧 spawn 深挖输入**；**不**升格为 #6 已定性。
+- **诚实口径**：**dump 落地 ≠ #6 已定性**；不宣称 #6 已修好；不改产品代码与状态机；不升格独立证据；不推翻 P-392。
+- **ledger**：当场实读后 **L162** 就地更新为 dump 已落地注明（#605 → `160ea4fefde8f946a8f830ac1ee9b0d662288398`），并记录 spawn ENOENT 观测；**仍不核销**；不改 L160/L161/L163 原文与行序。
+- **Sprint**：当前主线顺延为 P-454（TASK-P1.41 完工回写）；本线无其他 active 施工卡。
+- **状态维持**：合同 `MERGED`；端到端闭环第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c47c6b78ee171b1db70f9ff6f7c806f04a` / tip `94882522aad9549af5d120c1767000c056e13230`）；不推翻 P-392；不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427。P0/P1 收敛口径维持。CI.2 Hold（P-245）。活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED。R23 暂缓。Console 拆分与第二批未立卡。J.53–J.62 关闭。J.16 COMPLETED。J.22 无可开工对象。#344 不动。SDK 剩余面挂账未动。
+- **同步**：版本头第 438 条（可见 `269.`）、§1.1 矩阵 `[COMPLETED]`、索引、active 迁出注记、completed §3.4ed、ledger L162 更新（不核销）、Sprint、本 changelog。
+
 ## P-453 · 2026-12-05 · docs: 立卡 TASK-P1.41（golden-slice 测试侧 Evidence dump 修证）
 
 - **背景与授权**：依 Tina t1647u / pt1647u 点名立卡 TASK-P1.41。操作者由我执行。纯 docs 变更，不改产品代码与测试，**施工型卡，立卡 ≠ 开工**。基线 official main `5a79148b299b695b12ebbdfda189097b5a291de8`（[#603](https://github.com/he18718143986-design/IDE/pull/603) / P-452；父 `7f10132833f00ecef8aac9b36c310ec1942e4ee5` / #602）。现场核对：P-452 = 第 436 条 / 可见 `267.`，P-451 = 435 / `266.`；预占 **P-453** 仍空闲，本条使用 **P-453**（版本头第 **437** 条，可见编号 **`268.`**）；**P-285 未占用、不改号**。本条不开工本卡，不预建施工专项报告，不改 `golden-slice.test.ts`。
