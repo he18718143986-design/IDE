@@ -35,7 +35,6 @@ function hasZipBin(): boolean {
 }
 
 describe("TASK-H.8 records export + cleanup", () => {
-
   it.skipIf(!hasZipBin())("导出 zip 可解开且抽样无未脱敏密钥样式字段", () => {
     const root = tmp();
     const records = path.join(root, RECORDS_ROOT, "contracts");
@@ -78,7 +77,6 @@ describe("TASK-H.8 records export + cleanup", () => {
       "keep me",
     );
   });
-
 
   it("无 zip 命令时导出返回 ok:false（不抛）", () => {
     if (hasZipBin()) return; // 有 zip 的环境由上一例覆盖成功路径

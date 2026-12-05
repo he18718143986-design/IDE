@@ -7,6 +7,10 @@ import { readDiffFiles, isInsideWorktree } from "../../daemon/diff/diff-files";
 import { git } from "../helpers/git";
 
 /** TASK-C.5：双栏 Diff 的 before/after 必须来自真实 git，而不是前端拼的。 */
+function normSymlinkTarget(target: string | undefined): string {
+  return (target ?? "").replace(/\\/g, "/").replace(/^[A-Za-z]:/, "");
+}
+
 describe("TASK-C.5 文件级 Diff 数据（真实 git）", () => {
   let repo: string;
 
@@ -77,12 +81,12 @@ describe("TASK-C.5 文件级 Diff 数据（真实 git）", () => {
     const byPath = new Map(files.map((f) => [f.path, f]));
 
     const linkIn = byPath.get("link-in.ts");
-    expect(linkIn?.symlinkTarget?.replace(/\\/g, "/")).toBe("src/a.ts");
+    expect(normSymlinkTarget(linkIn?.symlinkTarget)).toBe("src/a.ts");
     expect(linkIn?.before).toBe("");
     expect(linkIn?.after).toBe("");
 
     const linkOut = byPath.get("link-out");
-    expect(linkOut?.symlinkTarget).toBe("/etc/passwd");
+    expect(normSymlinkTarget(linkOut?.symlinkTarget)).toBe("/etc/passwd");
     expect(linkOut?.after).toBe("");
 
     const untracked = byPath.get("src/new.ts");

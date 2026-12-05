@@ -251,7 +251,9 @@ describe("TASK-P.1 Auto-Checkpoint 与整轮撤销", () => {
     ).toBe("// login\n");
     // 用户手改也被撤回（v0.1 定稿：整轮回退）
     expect(
-      fs.readFileSync(path.join(repo, "README.md"), "utf8").replace(/\r\n/g, "\n"),
+      fs
+        .readFileSync(path.join(repo, "README.md"), "utf8")
+        .replace(/\r\n/g, "\n"),
     ).toBe("# demo\n");
     expect(fs.existsSync(path.join(repo, "new-page.tsx"))).toBe(false);
     expect(result.deletedFiles).toContain("new-page.tsx");

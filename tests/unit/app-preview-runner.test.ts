@@ -208,7 +208,11 @@ describe("app-preview-runner（TASK-L.5）", () => {
       expect(port).toBeGreaterThanOrEqual(4200);
       expect(port).toBeLessThanOrEqual(4210);
 
-      const handle = await startAppPreview({ worktreeDir: dir, port, command: nodeServerCommand(dir) });
+      const handle = await startAppPreview({
+        worktreeDir: dir,
+        port,
+        command: nodeServerCommand(dir),
+      });
       running.push(handle);
 
       const ready = await waitReady(port, {
@@ -241,7 +245,11 @@ describe("app-preview-runner（TASK-L.5）", () => {
       writePkg(dir, { start: "node server.cjs" }, HANGING_SERVER);
       const port = await allocatePreviewPort();
 
-      const handle = await startAppPreview({ worktreeDir: dir, port, command: nodeServerCommand(dir) });
+      const handle = await startAppPreview({
+        worktreeDir: dir,
+        port,
+        command: nodeServerCommand(dir),
+      });
       running.push(handle);
 
       const ready = await waitReady(port, {
@@ -271,7 +279,11 @@ describe("app-preview-runner（TASK-L.5）", () => {
       });
 
       try {
-        const handle = await startAppPreview({ worktreeDir: dir, port, command: nodeServerCommand(dir) });
+        const handle = await startAppPreview({
+          worktreeDir: dir,
+          port,
+          command: nodeServerCommand(dir),
+        });
         running.push(handle);
 
         const ready = await waitReady(port, {
@@ -300,7 +312,11 @@ describe("app-preview-runner（TASK-L.5）", () => {
       );
       const port = await allocatePreviewPort();
 
-      const handle = await startAppPreview({ worktreeDir: dir, port, command: nodeServerCommand(dir) });
+      const handle = await startAppPreview({
+        worktreeDir: dir,
+        port,
+        command: nodeServerCommand(dir),
+      });
       const ready = await waitReady(port, {
         timeoutMs: 30_000,
         getStderr: () => handle.stderr(),

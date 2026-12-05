@@ -135,6 +135,7 @@ describe("TASK-B.2 合并前快照指纹复核兜底与算法收敛测试", () =
     );
 
     // Q2：Windows CI 中位数约 258ms（job 145179812425 / 145455008003）；放宽平台阈值，不改产品逻辑
+    // TASK-CI.2 cited: Windows platform budget only (TASK-P1.39 Q2); product logic unchanged.
     const budgetMs = process.platform === "win32" ? 400 : 80;
     expect(medDuration).toBeLessThanOrEqual(budgetMs);
   });

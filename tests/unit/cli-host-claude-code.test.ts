@@ -33,8 +33,10 @@ function fakeCli(script: string): string {
 }
 let fakeCliSeq = 0;
 
-
-function adapterWithFakeCli(script: string, extra: ConstructorParameters<typeof ClaudeCodeAdapter>[0] = {}) {
+function adapterWithFakeCli(
+  script: string,
+  extra: ConstructorParameters<typeof ClaudeCodeAdapter>[0] = {},
+) {
   const f = fakeCli(script);
   return new ClaudeCodeAdapter({
     ...extra,
@@ -610,32 +612,38 @@ describe("TASK-W.5a cli-host 进程托管与打断 ≤2s（假 CLI）", () => {
       "session",
     ]);
   });
-  it.skipIf(process.platform === "win32")("打断：听 SIGINT 的 CLI 在 SIGINT 阶段停", async () => {
-    // Windows 无 POSIX 进程组/SIGINT 语义；spawn 已用 execPath 覆盖 EFTYPE，信号阶梯另挂
-    const p = spawnFakeCli(STREAMING, {
-      args: [],
-      cwd: tmp,
-      env: { ...process.env, FAKE_TOKENS: "10000" },
-    });
-    await new Promise((r) => setTimeout(r, 150));
-    const r = await p.stop();
-    expect(r.via).toBe("SIGINT");
-    expect(r.ms).toBeLessThan(2000);
-  });
-  it.skipIf(process.platform === "win32")("打断：不理 SIGINT 的 CLI 被升级到 SIGTERM，总耗时 <2s", async () => {
-    // 同上：Windows 信号模型与 Unix 不同
-    const p = spawnFakeCli(STREAMING, {
-      args: [],
-      cwd: tmp,
-      env: { ...process.env, FAKE_TOKENS: "10000", FAKE_IGNORE_SIGINT: "1" },
-    });
-    // 等假 CLI 吐出第一行（此时它已装好忽略 SIGINT 的处理器），避免固定等待在慢机器上偶发失败
-    const it0 = p.lines[Symbol.asyncIterator]();
-    await it0.next();
-    const r = await p.stop();
-    expect(["SIGTERM", "SIGKILL"]).toContain(r.via);
-    expect(r.ms).toBeLessThan(2000);
-  });
+  it.skipIf(process.platform === "win32")(
+    "打断：听 SIGINT 的 CLI 在 SIGINT 阶段停",
+    async () => {
+      // Windows 无 POSIX 进程组/SIGINT 语义；spawn 已用 execPath 覆盖 EFTYPE，信号阶梯另挂
+      const p = spawnFakeCli(STREAMING, {
+        args: [],
+        cwd: tmp,
+        env: { ...process.env, FAKE_TOKENS: "10000" },
+      });
+      await new Promise((r) => setTimeout(r, 150));
+      const r = await p.stop();
+      expect(r.via).toBe("SIGINT");
+      expect(r.ms).toBeLessThan(2000);
+    },
+  );
+  it.skipIf(process.platform === "win32")(
+    "打断：不理 SIGINT 的 CLI 被升级到 SIGTERM，总耗时 <2s",
+    async () => {
+      // 同上：Windows 信号模型与 Unix 不同
+      const p = spawnFakeCli(STREAMING, {
+        args: [],
+        cwd: tmp,
+        env: { ...process.env, FAKE_TOKENS: "10000", FAKE_IGNORE_SIGINT: "1" },
+      });
+      // 等假 CLI 吐出第一行（此时它已装好忽略 SIGINT 的处理器），避免固定等待在慢机器上偶发失败
+      const it0 = p.lines[Symbol.asyncIterator]();
+      await it0.next();
+      const r = await p.stop();
+      expect(["SIGTERM", "SIGKILL"]).toContain(r.via);
+      expect(r.ms).toBeLessThan(2000);
+    },
+  );
   it("通过 AbortSignal 打断适配器：2s 内迭代结束", async () => {
     const ac = new AbortController();
     const a = adapterWithFakeCli(STREAMING, { apiKey: () => KEY });

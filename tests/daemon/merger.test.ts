@@ -574,7 +574,9 @@ describe("M8 / TASK-D.2 Squash-Merge 与 Git Trailer", () => {
     // 没有产生新提交，主分支内容 = 用户版本
     expect(git(repo, ["rev-parse", "HEAD"]).trim()).toBe(headBefore);
     const content = fs.readFileSync(path.join(repo, "src", "a.ts"), "utf8");
-    expect(content.replace(/\r\n/g, "\n")).toBe("export const a = 3; // user\n");
+    expect(content.replace(/\r\n/g, "\n")).toBe(
+      "export const a = 3; // user\n",
+    );
     expect(content).not.toContain("<<<<<<<");
     expect(git(repo, ["status", "--porcelain"]).trim()).toBe("");
     // 合同仍在 AUDITED，Worktree 保留供 AI 基于最新代码重做
