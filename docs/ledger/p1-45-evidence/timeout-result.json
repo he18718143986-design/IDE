@@ -1,0 +1,28 @@
+{
+  "scenario": "shortened-timeout-recycle",
+  "product_default_timeout_ms": 900000,
+  "shortened_timeout_ms": 5000,
+  "equivalence_note": "Same DockerContainerHost race(timeoutMs) → via=timeout → proc.stop → cleanupContainer path used by OpenHands factory when timeoutMs=OPENHANDS_DEFAULT_TIMEOUT_MS (900000). Wall-clock 900s not waited.",
+  "host_kind": "docker/29.6.1",
+  "outcome": {
+    "via": "timeout",
+    "exitCode": null,
+    "durationMs": 6485,
+    "mountMode": "scoped",
+    "mountCount": 3,
+    "stderr_tail": "\ngot 3 SIGTERM/SIGINTs, forcefully exiting\n",
+    "stdout_tail": ""
+  },
+  "wall_elapsed_ms": 6485,
+  "leftover_p145_containers": [],
+  "running_sandbox_containers": "",
+  "witness": {
+    "host_kind": "docker/29.6.1",
+    "via": "timeout",
+    "exit_code": null,
+    "duration_ms": 6485,
+    "mount_mode": "scoped",
+    "mount_count": 3
+  },
+  "worktree": "/var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T/p145-timeout-wt-SU7VQG"
+}

@@ -1,0 +1,32 @@
+{
+  "gitTmpfsSkippedDueToGitFile": false,
+  "gitTmpfsSkipReason": null,
+  "dockerArgs": [
+    "-v",
+    "/var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T/p145-dirgit-wt-MASYao:/work:ro",
+    "--tmpfs",
+    "/work/.git:rw,noexec,nosuid",
+    "-v",
+    "/var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T/p145-dirgit-wt-MASYao/src:/work/src:rw"
+  ],
+  "entries": [
+    {
+      "type": "bind",
+      "source": "/var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T/p145-dirgit-wt-MASYao",
+      "target": "/work",
+      "readonly": true
+    },
+    {
+      "type": "tmpfs",
+      "target": "/work/.git",
+      "readonly": false
+    },
+    {
+      "type": "bind",
+      "source": "/var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T/p145-dirgit-wt-MASYao/src",
+      "target": "/work/src",
+      "readonly": false
+    }
+  ],
+  "hostGitKind_expected": "directory"
+}
