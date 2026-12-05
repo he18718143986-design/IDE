@@ -21601,6 +21601,144 @@ governance:
 - **继续挂账（不立卡）**：SDK 交付说明「下方施工图」文案失配（Q2 默认不改 SDK）；`TaskGraphPane` 内「确认原型并实施」「开工 / 核验节点」「运行 Worker」「接受 / 重扫基线」按钮随任务图日常不可达（只记录，是否另有可达入口未核实）。
 - **状态维持**：合同 `MERGED`、端到端闭环走通一次口径为第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c4` / tip `94882522`；不推翻 P-392，不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；#586（P-440）属另一会话、已由其自行合入，本线未碰；SDK 剩余面挂账未动；本线无其他 active 施工卡。
 
+### 3.4ec gitTmpfsSkipped 降级落日志/见证修证（TASK-P1.40 · COMPLETED）
+
+<a id="task-p1.40"></a>
+
+> **立卡说明（2026-12-05 · P-450）**：依 Tina t1633u / pt1633u 点名立卡 TASK-P1.40。操作者由我执行。纯 docs 变更，不改产品代码，**施工型卡，立卡 ≠ 开工**。基线 official main `313e3a5758c5ac6a8827077b1f96547f7ad44c0c`（[#599](https://github.com/he18718143986-design/IDE/pull/599) / P-449）。预占 **P-450**（版本头第 **434** 条，可见 **`265.`**）；**P-285 未占用、不改号**。
+>
+> **完工说明（2026-12-05 · P-451）**：依 Tina t1641u / pt1641u 授权：#601 已由父代理合入，本条仅做完工回写 docs PR。操作者由我执行。纯 docs，不改产品/测试。施工 [#601](https://github.com/he18718143986-design/IDE/pull/601)（预合入 head `a20f32eee04606bff585d0d7ee503b682367058c`）squash **`72e8f87a845abbbef5f1dcfe3fe3349a47aa50dc`** 于 2026-12-05 16:58:22 Asia/Hong_Kong（提交 16:58:20）合入 main（父 `7ee32cb38a3235ccd84225cfb6df9425aa0ddbba` / #600）；无 `--admin`。`delivered` 锚定 #601 / `72e8f87a845abbbef5f1dcfe3fe3349a47aa50dc`。Tina t1640u 扩权：`evidence.schema.ts` 可选字段、`docker-container-host.ts` 接 `appendDaemonLog`。DoD P140-P1～P5 已交付。诚实口径：不宣称运行态隔离已完全验证；不升格独立证据；不宣称与目录场景等价；不推翻 P-392；L153 不予整行完全核销。
+>
+> **立卡来源**：P-447 台账 [`p447-sandbox-enforced-runtime-e2e-20261205.md`](../ledger/p447-sandbox-enforced-runtime-e2e-20261205.md) §5 L72 / §7 L101 缺口第 3 条。
+>
+> **专项报告**：[`p1-40-git-tmpfs-skip-witness.md`](../ledger/p1-40-git-tmpfs-skip-witness.md)。
+
+```yaml task-card
+id: TASK-P1.40
+status: COMPLETED
+contract:
+  intent:
+    title: "gitTmpfsSkipped Downgrade Log/Witness Remediation"
+    description: >-
+      依据 P-447 台账：P1.38 方案 (i) 在宿主 .git 为文件时跳过 /work/.git tmpfs，但降级原先
+      只在 docker inspect HostConfig.Tmpfs=null 反证可见。本卡将 gitTmpfsSkippedDueToGitFile /
+      gitTmpfsSkipReason 写入运行期日志（appendDaemonLog）与派工见证（SandboxWitness /
+      sandboxWitnessSchema 可选字段），使事后审计可见。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P140-P1
+      check: auto
+      text: >-
+        直读 container-host.ts 降级判定链路与 sandboxWitness 写入点，落盘直读结论（专项报告）。
+    - id: P140-P2
+      check: auto
+      text: >-
+        gitTmpfsSkippedDueToGitFile / gitTmpfsSkipReason 写入运行期日志（appendDaemonLog，
+        kind=sandbox.git_tmpfs_skipped）并落入派工见证；evidence schema 可选字段同步，parse 不剥。
+    - id: P140-P3
+      check: auto
+      text: >-
+        负向与回归：.git 为文件时日志/见证含降级字段；目录或缺省时不含；不削弱 P1.38 挂载规格断言。
+    - id: P140-P4
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-40-git-tmpfs-skip-witness.md 落盘（含扩权经过）。
+    - id: P140-P5
+      check: auto
+      text: >-
+        ledger「gitTmpfsSkipped* 降级未落盘」转卡行已核销；不宣称运行态隔离已完全验证；不升格独立证据；
+        不宣称与目录场景等价。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - daemon/worker/sandbox/container-host.ts
+      - daemon/worker/cli-host/docker-container-host.ts
+      - src/lib/evidence.schema.ts
+      - tests/unit/p1-38-git-file-tmpfs.test.ts
+      - tests/unit/p1-40-git-tmpfs-skip-witness.test.ts
+      - docs/ledger/p1-40-git-tmpfs-skip-witness.md
+      - docs/ledger/README.md
+      - docs/specs/development-tasks-changelog.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+    readonly_paths:
+      - daemon/pipeline/orchestrator.ts
+      - daemon/server.ts
+      - src/lib/contract.schema.ts
+      - daemon/worker/cli-host/openhands-adapter.ts
+      - docs/ledger/p447-sandbox-enforced-runtime-e2e-20261205.md
+      - docs/ledger/p1-38-git-file-tmpfs-remediation.md
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: p140-unit, executable: npx, args: [vitest, run, tests/unit/p1-40-git-tmpfs-skip-witness.test.ts, tests/unit/p1-38-git-file-tmpfs.test.ts] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    1) 直读降级判定与 sandboxWitness / 日志通道并落盘。
+    2) Q1：日志 + 见证都写；t1640u 扩权后 schema 与 docker-container-host 接线落地。
+    3) 负向与回归锁定文件含字段、目录/缺省不含。
+    4) 专项报告落盘；ledger 转卡行核销于完工回写。
+  touches:
+    - { path: daemon/worker/sandbox/container-host.ts, change: modify, why: "运行期日志 API + SandboxWitness/outcome 同步 + repoRoot 反推", symbols: ["resolveScopedMounts", "sandboxWitness", "emitGitTmpfsSkipLog"] }
+    - { path: daemon/worker/cli-host/docker-container-host.ts, change: modify, why: "appendDaemonLog 接线与 outcome 透传", symbols: ["logGitTmpfsSkip"] }
+    - { path: src/lib/evidence.schema.ts, change: modify, why: "sandboxWitnessSchema 可选降级字段", symbols: ["sandboxWitnessSchema"] }
+    - { path: tests/unit/p1-40-git-tmpfs-skip-witness.test.ts, change: create, why: "日志/见证/schema/接线 14 例", symbols: [] }
+    - { path: docs/ledger/p1-40-git-tmpfs-skip-witness.md, change: create, why: "专项报告（含扩权经过）", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P140-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "直读结论属专项报告文档交付；门禁 npm run check:docs" }
+    - { acceptance_id: P140-P2, test_path: tests/unit/p1-40-git-tmpfs-skip-witness.test.ts, level: unit, case: "DockerContainerHost appendDaemonLog wiring / sandboxWitness + schema round-trip" }
+    - { acceptance_id: P140-P3, test_path: tests/unit/p1-40-git-tmpfs-skip-witness.test.ts, level: unit, case: ".git file emits fields; directory/absent do not" }
+    - { acceptance_id: P140-P3, test_path: tests/unit/p1-38-git-file-tmpfs.test.ts, level: unit, debt: "P1.38 挂载规格回归不削弱" }
+    - { acceptance_id: P140-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "专项报告文档交付；门禁 npm run check:docs" }
+    - { acceptance_id: P140-P5, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "ledger L155 核销属文档交付；门禁 npm run check:docs" }
+  knowledge_delta:
+    modules_upsert: []
+    decisions_add: []
+    overview_changed: false
+governance:
+  delivered: { pr: 601, commit: 72e8f87a845abbbef5f1dcfe3fe3349a47aa50dc }
+  spec_refs:
+    - docs/ledger/p447-sandbox-enforced-runtime-e2e-20261205.md
+    - docs/ledger/p1-40-git-tmpfs-skip-witness.md
+  depends_on: []
+  code_facts:
+    - { ref: "docs/ledger/p447-sandbox-enforced-runtime-e2e-20261205.md:72-75", note: "§5：gitTmpfsSkipped* 原未落盘" }
+    - { ref: "docs/ledger/p447-sandbox-enforced-runtime-e2e-20261205.md:101-101", note: "§7 缺口第 3 条" }
+    - { ref: "docs/ledger/README.md:155", note: "转卡行已核销（P-451 / #601 → main 72e8f87a845a…）" }
+    - { ref: "docs/ledger/README.md:161-163", note: "顺手更正权威行号：L161 Windows CI 28 部分核销；L162 #6 挂账；L163 产品挂账（#600 插 L155 后漂移）" }
+    - { ref: "src/lib/evidence.schema.ts:166-190", note: "sandboxWitnessSchema 可选 gitTmpfsSkippedDueToGitFile / gitTmpfsSkipReason" }
+    - { ref: "daemon/worker/cli-host/docker-container-host.ts", note: "appendDaemonLog 接线；outcome 透传降级字段" }
+  non_goals:
+    - "不改降级判定逻辑本身（P1.38 已交付）"
+    - "不改挂真实 gitdir"
+    - "不动 SANDBOX_ENFORCED / DENY 语义"
+    - "不宣称与目录场景等价"
+    - "不宣称运行态隔离已完全验证、不升格独立证据"
+  fail:
+    - "改了降级判定逻辑或改挂真实 gitdir"
+    - "改了 SANDBOX_ENFORCED/DENY 语义或适配器派工路径"
+    - "宣称与目录场景等价，或宣称运行态隔离已完全验证，或升格独立证据"
+    - "未授权即开工，或提前整行核销 ledger 转卡行"
+  adr_revisions: []
+  defaults:
+    - "Q1 默认：运行期日志与派工见证都写；t1640u 扩权后 schema+宿主接线已落地"
+    - "Q2 默认：字段名沿用 gitTmpfsSkippedDueToGitFile / gitTmpfsSkipReason，不改名"
+    - "Q3 默认：不宣称运行态隔离已完全验证、不升格独立证据"
+  open_questions: []
+  estimate: S
+  invariants:
+    auth: "unchanged"
+    demo_origin: "unchanged"
+    illumination: "unchanged"
+    gateway_write_scope: "unchanged"
+```
+
 ### 3.4eb Windows CI 28 例存量失败修证（TASK-P1.39 · COMPLETED）
 
 <a id="task-p1.39"></a>
@@ -21754,7 +21892,7 @@ governance:
   code_facts:
     - { ref: "docs/ledger/p443-cross-platform-acceptance-20261205.md:60-98", note: "§4 Windows CI 28 例按文件›用例全名列表与只读分类；实数 28 非 26；macOS 真机 0 复现" }
     - { ref: "docs/ledger/p1-39-windows-ci-failures-remediation.md:1-120", note: "专项报告定稿：归因表、Batch A/B 修证记录、DoD 对照；#6 未定性挂账" }
-    - { ref: "docs/ledger/README.md:160-162", note: "Windows CI 28 例部分核销（L160）；#6 golden-slice 单列挂账（L161）；产品 npm.cmd/zip 挂账（L162）" }
+    - { ref: "docs/ledger/README.md:161-163", note: "Windows CI 28 例部分核销（L161）；#6 golden-slice 单列挂账（L162）；产品 npm.cmd/zip 挂账（L163）；#600 插入 L155 后权威行号 +1" }
     - { ref: "src/lib/migration.ts:202-220", note: "Batch B：备份 fsync 对 EPERM/ENOTSUP/EINVAL 尽力而为；其它错误仍抛出" }
   non_goals:
     - "不改 SANDBOX_ENFORCED / DENY 语义"
