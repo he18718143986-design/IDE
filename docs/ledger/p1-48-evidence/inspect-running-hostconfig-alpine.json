@@ -1,0 +1,15 @@
+{
+  "name": "stagent-sbx-p148-alpine-mxaz9a7m",
+  "Id": "cb7f09ba944e1f03c40a92c65d2455f92fb3b465e0d390791fa06ebbf1ae10aa",
+  "NetworkMode": "none",
+  "CapDrop": [
+    "ALL"
+  ],
+  "CapAdd": [
+    "CAP_DAC_OVERRIDE"
+  ],
+  "SecurityOpt": [
+    "no-new-privileges"
+  ],
+  "Privileged": false
+}

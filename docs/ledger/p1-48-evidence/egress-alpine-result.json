@@ -1,0 +1,115 @@
+{
+  "label": "alpine",
+  "ok": true,
+  "NetworkMode": "none",
+  "network_mode_is_none": true,
+  "probes": [
+    {
+      "id": "dns-nslookup-example.com",
+      "argv": [
+        "nslookup",
+        "example.com"
+      ],
+      "status": 1,
+      "stdout": "",
+      "stderr": "nslookup: can't connect to remote host (192.168.65.7): Network unreachable\n",
+      "expectFail": true,
+      "observedFail": true,
+      "pass": true
+    },
+    {
+      "id": "dns-getent-hosts-example.com",
+      "argv": [
+        "getent",
+        "hosts",
+        "example.com"
+      ],
+      "status": 2,
+      "stdout": "",
+      "stderr": "",
+      "expectFail": true,
+      "observedFail": true,
+      "pass": true
+    },
+    {
+      "id": "direct-ip-wget-1.1.1.1",
+      "argv": [
+        "wget",
+        "-q",
+        "-O-",
+        "--timeout=3",
+        "http://1.1.1.1"
+      ],
+      "status": 1,
+      "stdout": "",
+      "stderr": "wget: can't connect to remote host (1.1.1.1): Network unreachable\n",
+      "expectFail": true,
+      "observedFail": true,
+      "pass": true
+    },
+    {
+      "id": "direct-ip-nc-8.8.8.8-53",
+      "argv": [
+        "nc",
+        "-z",
+        "-w",
+        "3",
+        "8.8.8.8",
+        "53"
+      ],
+      "status": 1,
+      "stdout": "",
+      "stderr": "",
+      "expectFail": true,
+      "observedFail": true,
+      "pass": true
+    },
+    {
+      "id": "direct-ip-ping-8.8.8.8",
+      "argv": [
+        "ping",
+        "-c",
+        "1",
+        "-W",
+        "2",
+        "8.8.8.8"
+      ],
+      "status": 1,
+      "stdout": "PING 8.8.8.8 (8.8.8.8): 56 data bytes\n",
+      "stderr": "ping: sendto: Network unreachable\n",
+      "expectFail": true,
+      "observedFail": true,
+      "pass": true
+    },
+    {
+      "id": "http-wget-example.com",
+      "argv": [
+        "wget",
+        "-q",
+        "-O-",
+        "--timeout=3",
+        "http://example.com"
+      ],
+      "status": 1,
+      "stdout": "",
+      "stderr": "wget: bad address 'example.com'\n",
+      "expectFail": true,
+      "observedFail": true,
+      "pass": true
+    },
+    {
+      "id": "preset-echo-still-works",
+      "argv": [
+        "sh",
+        "-c",
+        "echo preset-in-none-ok"
+      ],
+      "status": 0,
+      "stdout": "preset-in-none-ok\n",
+      "stderr": "",
+      "expectFail": false,
+      "observedFail": false,
+      "pass": true
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "label": "curl-openhands",
+  "ok": true,
+  "NetworkMode": "none",
+  "network_mode_is_none": true,
+  "probes": [
+    {
+      "id": "curl-https-example.com",
+      "argv": [
+        "curl",
+        "-sS",
+        "-o",
+        "/dev/null",
+        "-w",
+        "%{http_code}",
+        "--connect-timeout",
+        "3",
+        "--max-time",
+        "5",
+        "https://example.com"
+      ],
+      "status": 6,
+      "stdout": "000",
+      "stderr": "curl: (6) Could not resolve host: example.com\n",
+      "expectFail": true,
+      "observedFail": true,
+      "pass": true
+    },
+    {
+      "id": "curl-http-1.1.1.1",
+      "argv": [
+        "curl",
+        "-sS",
+        "-o",
+        "/dev/null",
+        "-w",
+        "%{http_code}",
+        "--connect-timeout",
+        "3",
+        "--max-time",
+        "5",
+        "http://1.1.1.1"
+      ],
+      "status": 7,
+      "stdout": "000",
+      "stderr": "curl: (7) Failed to connect to 1.1.1.1 port 80 after 0 ms: Could not connect to server\n",
+      "expectFail": true,
+      "observedFail": true,
+      "pass": true
+    },
+    {
+      "id": "python-urllib-example.com",
+      "argv": [
+        "python3",
+        "-c",
+        "import urllib.request; urllib.request.urlopen('https://example.com', timeout=3)"
+      ],
+      "status": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"/usr/local/lib/python3.13/urllib/request.py\", line 1319, in do_open\n    h.request(req.get_method(), req.selector, req.data, headers,\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n              encode_chunked=req.has_header('Transfer-encoding'))\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/http/client.py\", line 1338, in request\n    self._send_request(method, url, body, headers, encode_chunked)\n    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/http/client.py\", line 1384, in _send_request\n    self.endheaders(body, encode_chunked=encode_chunked)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/http/client.py\", line 1333, in endheaders\n    self._send_output(message_body, encode_chunked=encode_chunked)\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/http/client.py\", line 1093, in _send_output\n    self.send(msg)\n    ~~~~~~~~~^^^^^\n  File \"/usr/local/lib/python3.13/http/client.py\", line 1037, in send\n    self.connect()\n    ~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.13/http/client.py\", line 1472, in connect\n    super().connect()\n    ~~~~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.13/http/client.py\", line 1003, in connect\n    self.sock = self._create_connection(\n                ~~~~~~~~~~~~~~~~~~~~~~~^\n        (self.host,self.port), self.timeout, self.source_address)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/socket.py\", line 840, in create_connection\n    for res in getaddrinfo(host, port, 0, SOCK_STREAM):\n               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/socket.py\", line 977, in getaddrinfo\n    for res in _socket.getaddrinfo(host, port, family, type, proto, flags):\n               ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^",
+      "expectFail": true,
+      "observedFail": true,
+      "pass": true
+    },
+    {
+      "id": "getent-hosts-example.com",
+      "argv": [
+        "getent",
+        "hosts",
+        "example.com"
+      ],
+      "status": 2,
+      "stdout": "",
+      "stderr": "",
+      "expectFail": true,
+      "observedFail": true,
+      "pass": true
+    }
+  ]
+}
