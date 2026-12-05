@@ -1,3 +1,15 @@
+## P-455 · 2026-12-05 · docs: spawn npm/npx ENOENT 归因（#6 · 产品缺陷）
+
+- **背景与授权**：依 Tina t1655u / pt1655u 点名：产品侧 spawn 深挖，评估型、先直读归因、**不动代码**；即使结论为产品缺陷也不在本 PR 修证 / 不立施工卡；不自行合入、不用 `--admin`、不给 Tina 发信。操作者由我执行。纯 docs 变更，产品 / 测试 / readonly 源文件零 diff。
+- **基线**：official main `456633a5dd4293d2c48a8dac4991426f86d75a12`（父 `160ea4fefde8f946a8f830ac1ee9b0d662288398` / [#605](https://github.com/he18718143986-design/IDE/pull/605)；[#606](https://github.com/he18718143986-design/IDE/pull/606) P-454 已落）。现场核对：P-454 = 第 438 条 / 可见 `269.`，P-453 = 437 / `268.`，P-452 = 436 / `267.`；预占 **P-455** 仍空闲，本条使用 **P-455**（版本头第 **439** 条，可见编号 **`270.`**）；**P-285 未占用、不改号**。编号当场核对：changelog 首条原为 P-454；版本头可见 `269.` 存在、`270.` 不存在；「第 N 条」按既有口径 visible+169（P-454=438/269 → P-455=439/270）。
+- **结论**：**产品缺陷**——Windows 上 `typecheck`/`test` 写裸名 `npm`、`obligation-tests` 写裸名 `npx`，经 `stagent_exec_command` → `runCommand` → `spawn(..., { shell: false })`；Node 不查 PATHEXT → `spawn npm ENOENT` / `spawn npx ENOENT`。与 P-454 dump（job `145640429295`）逐字吻合。非 CI PATH 缺 npm；同 job 数千 Vitest 用例仍过。
+- **与 L163**：同族 cousin（Windows npm 启动器解析/孵化缺口），**不是**同一 errno——L163 为 `npm.cmd`+`shell:false`→`EINVAL`；本条为裸名→`ENOENT`。切勿只改成 `npm.cmd` 仍 `shell:false`。
+- **`verification_retry_count=3`**：evidence 字段 = 本轮失败命令条数（orchestrator L2900–2902），恰为 3 条失败 alias；不是 `max_verification_retries` 耗尽。
+- **专项报告**：[`docs/ledger/p1-42-spawn-enoent-attribution.md`](../ledger/p1-42-spawn-enoent-attribution.md)（文件名 `p1-42-…` 仅为台账命名；**不立** `TASK-P1.42`）。
+- **ledger**：当场实读后 **L162** 就地更新为「归因已落盘（产品缺陷）、仍不核销」；不改 L160/L161/L163 原文与行序。
+- **修证**：只挂建议（resolve-to-node-script 对齐 J.62 / 或受控 win32 启动器策略；并审计 `app-runner.ts` L163 路径）；**待 Tina 点名立卡**，本 PR 不施工。
+- **同步**：版本头第 439 条（可见 `270.`）、Sprint 当前主线状态（P-455）、本 changelog。不改 index/matrix（不立卡）。不宣称 #6 已修好；不宣称 Windows 真机验收；不升格独立证据（第七次仍 P1.31）；不推翻 P-392。本线无 active 施工卡。
+
 ## P-454 · 2026-12-05 · docs: TASK-P1.41 完工回写（golden-slice 测试侧 Evidence dump）
 
 - **背景与授权**：依 Tina t1651u / pt1651u 授权：#605 已由父代理普通 squash 合入，本条仅做完工回写 docs PR，不自行合入、不用 `--admin`、不给 Tina 发信。操作者由我执行。纯 docs 变更，不改产品代码与测试。施工 [#605](https://github.com/he18718143986-design/IDE/pull/605)（预合入 head `bf4ad8efd6fd168e44d0e6254c6315d4abc9dc0d`）squash **`160ea4fefde8f946a8f830ac1ee9b0d662288398`** 于 2026-12-05 18:38:02 Asia/Hong_Kong（提交 18:38:00）合入 main（父 `8b86b464ab159541ac886b2d8b391a6185ba98a8` / [#604](https://github.com/he18718143986-design/IDE/pull/604) P-453）；分支 `fix/p141-golden-slice-evidence-dump` 已删；无 `--admin`。现场核对最新落地流水 P-453（版本头第 437 条 / 可见编号 `268.`）、P-452（第 436 条 / 可见 `267.`）、P-451（第 435 条 / 可见 `266.`）。预占 **P-454** 仍空闲，本条使用 **P-454**（版本头第 **438** 条，可见编号 **`269.`**）；**P-285 未占用、不改号**。编号当场核对：changelog 首条原为 P-453；版本头可见 `268.` 存在、`269.` 不存在；「第 N 条」按既有口径 visible+169（P-453=437/268 → P-454=438/269）。
