@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
+import { resolveNpmLikeLauncher } from "../../daemon/runner/command-runner";
 
 /**
  * TASK-P.1/C.5 静态闸门（用户要求，C.5 验收后加固）：
@@ -378,5 +379,139 @@ describe("进程启动白名单（TASK-P.1 / C.5 加固）", () => {
     for (const f of files) {
       expect(scanContent(f.rel, f.content)).toEqual([]);
     }
+  });
+});
+
+
+describe("TASK-P1.42 resolveNpmLikeLauncher（spawn ENOENT 修证）", () => {
+  const fakeExec = "C:\\Program Files\\nodejs\\node.exe";
+  const fakeCli = path.win32.join(
+    "C:\\Program Files\\nodejs",
+    "node_modules",
+    "npm",
+    "bin",
+    "npm-cli.js",
+  );
+  const fakeNpxCli = path.win32.join(
+    "C:\\Program Files\\nodejs",
+    "node_modules",
+    "npm",
+    "bin",
+    "npx-cli.js",
+  );
+
+  it("win32：裸名 npm → node + npm-cli.js（不返回 npm.cmd）", () => {
+    const exists = (p: string) => p === fakeCli;
+    const out = resolveNpmLikeLauncher({
+      executable: "npm",
+      args: ["run", "typecheck"],
+      platform: "win32",
+      execPath: fakeExec,
+      envPath: "",
+      existsSync: exists,
+    });
+    expect(out.resolved).toBe(true);
+    expect(out.executable).toBe(fakeExec);
+    expect(out.args).toEqual([fakeCli, "run", "typecheck"]);
+    expect(out.cliJs).toBe(fakeCli);
+    expect(out.executable.toLowerCase().endsWith(".cmd")).toBe(false);
+    expect(out.args.some((a) => a.toLowerCase().endsWith("npm.cmd"))).toBe(
+      false,
+    );
+  });
+
+  it("win32：裸名 npx → node + npx-cli.js", () => {
+    const exists = (p: string) => p === fakeNpxCli;
+    const out = resolveNpmLikeLauncher({
+      executable: "npx",
+      args: ["vitest", "run", "tests/stagent/a.test.ts"],
+      platform: "win32",
+      execPath: fakeExec,
+      envPath: "",
+      existsSync: exists,
+    });
+    expect(out.resolved).toBe(true);
+    expect(out.executable).toBe(fakeExec);
+    expect(out.args[0]).toBe(fakeNpxCli);
+    expect(out.args.slice(1)).toEqual([
+      "vitest",
+      "run",
+      "tests/stagent/a.test.ts",
+    ]);
+  });
+
+  it("win32：也可从 PATH 目录旁的 node_modules/npm/bin 解析", () => {
+    const pathDir = "D:\\tools\\nodejs";
+    const viaPath = path.win32.join(
+      pathDir,
+      "node_modules",
+      "npm",
+      "bin",
+      "npm-cli.js",
+    );
+    const out = resolveNpmLikeLauncher({
+      executable: "npm",
+      args: ["test"],
+      platform: "win32",
+      execPath: "C:\\other\\node.exe",
+      envPath: pathDir,
+      pathSep: ";",
+      existsSync: (p) => p === viaPath,
+    });
+    expect(out.resolved).toBe(true);
+    expect(out.cliJs).toBe(viaPath);
+    expect(out.args[0]).toBe(viaPath);
+  });
+
+  it("POSIX：裸名 npm/npx 不改写（回归）", () => {
+    for (const exe of ["npm", "npx"] as const) {
+      const out = resolveNpmLikeLauncher({
+        executable: exe,
+        args: ["run", "typecheck"],
+        platform: "linux",
+        execPath: "/usr/bin/node",
+        existsSync: () => true,
+      });
+      expect(out.resolved).toBe(false);
+      expect(out.executable).toBe(exe);
+      expect(out.args).toEqual(["run", "typecheck"]);
+    }
+  });
+
+  it("非 npm/npx 可执行名不改写（含 npm.cmd 也不在此 naive 放行）", () => {
+    const outBare = resolveNpmLikeLauncher({
+      executable: "stagent",
+      args: ["check", "obligations"],
+      platform: "win32",
+      existsSync: () => true,
+    });
+    expect(outBare.resolved).toBe(false);
+    expect(outBare.executable).toBe("stagent");
+
+    // 若上游误传 npm.cmd：本解析器不认，避免变成「npm.cmd + shell:false」的 L163 路径。
+    // （真正修证入口是裸名 npm → node+cli.js；app-runner 的 npm.cmd 另案。）
+    const outCmd = resolveNpmLikeLauncher({
+      executable: "npm.cmd",
+      args: ["run", "dev"],
+      platform: "win32",
+      execPath: fakeExec,
+      existsSync: () => true,
+    });
+    expect(outCmd.resolved).toBe(false);
+    expect(outCmd.executable).toBe("npm.cmd");
+  });
+
+  it("win32：找不到 *-cli.js 时保持裸名（不发明新失败码）", () => {
+    const out = resolveNpmLikeLauncher({
+      executable: "npm",
+      args: ["test"],
+      platform: "win32",
+      execPath: fakeExec,
+      envPath: "",
+      existsSync: () => false,
+    });
+    expect(out.resolved).toBe(false);
+    expect(out.executable).toBe("npm");
+    expect(out.args).toEqual(["test"]);
   });
 });

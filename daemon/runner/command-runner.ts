@@ -1,9 +1,96 @@
 import { spawn } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
 import { StringDecoder } from "node:string_decoder";
 import { resolveEnvironment } from "../worker/policy-guard";
 import { type EnvSanitizerOptions } from "./env-filter";
 import { killProcessTree, type ProcessTreeKillResult } from "./process-tree";
 import { getActiveVault } from "../vault";
+
+
+/**
+ * TASK-P1.42：把 Windows 上裸名 `npm` / `npx` 解析成 `node` + `*-cli.js`。
+ *
+ * 根因对照（只读参考，本函数不碰 app-runner）：
+ * - 裸名 + shell:false → CreateProcess 不查 PATHEXT → ENOENT（本卡 #6）
+ * - 写成 `npm.cmd` + shell:false → `.cmd` 非 PE，CreateProcess 得
+ *   ERROR_BAD_EXE_FORMAT，Node 映射为 EINVAL（L163 cousin）
+ * 因此禁止 naive `npm.cmd`+shell:false；对齐 J.62，继续 shell:false，
+ * 直接孵化 `process.execPath` + npm/npx 的 JS CLI。
+ *
+ * POSIX：shebang 脚本可被 shell:false 直接 exec → 不改写（回归不受影响）。
+ * 白名单仍按原始 `npm …` / `npx …` 精确匹配；本解析发生在校验之后、spawn 之前。
+ */
+export type ResolveNpmLikeLauncherInput = {
+  executable: string;
+  args: readonly string[];
+  platform?: NodeJS.Platform;
+  execPath?: string;
+  envPath?: string;
+  pathSep?: string;
+  existsSync?: (p: string) => boolean;
+};
+
+export type ResolveNpmLikeLauncherResult = {
+  executable: string;
+  args: string[];
+  /** true = 已改写为 node + *-cli.js */
+  resolved: boolean;
+  cliJs?: string;
+};
+
+export function resolveNpmLikeLauncher(
+  input: ResolveNpmLikeLauncherInput,
+): ResolveNpmLikeLauncherResult {
+  const platform = input.platform ?? process.platform;
+  const executable = input.executable;
+  const args = [...input.args];
+
+  if (platform !== "win32") {
+    return { executable, args, resolved: false };
+  }
+  if (executable !== "npm" && executable !== "npx") {
+    return { executable, args, resolved: false };
+  }
+
+  const exists = input.existsSync ?? fs.existsSync;
+  const execPath = input.execPath ?? process.execPath;
+  // 测试在 POSIX 上模拟 win32 时也必须用 win32 路径语义（dirname/join/delimiter）。
+  const pathMod = platform === "win32" ? path.win32 : path;
+  const delim = input.pathSep ?? pathMod.delimiter;
+  const cliFile = executable === "npm" ? "npm-cli.js" : "npx-cli.js";
+
+  const candidates: string[] = [
+    pathMod.join(
+      pathMod.dirname(execPath),
+      "node_modules",
+      "npm",
+      "bin",
+      cliFile,
+    ),
+  ];
+  const envPath = input.envPath ?? process.env.PATH ?? process.env.Path ?? "";
+  for (const dir of envPath.split(delim)) {
+    if (!dir) continue;
+    candidates.push(
+      pathMod.join(dir, "node_modules", "npm", "bin", cliFile),
+    );
+  }
+
+  for (const candidate of candidates) {
+    if (exists(candidate)) {
+      return {
+        executable: execPath,
+        args: [candidate, ...args],
+        resolved: true,
+        cliJs: candidate,
+      };
+    }
+  }
+
+  // 解析失败时保持裸名：行为与修证前一致（仍会 ENOENT），不发明新失败码。
+  return { executable, args, resolved: false };
+}
 
 export const E_COMMAND_REJECTED = "E_COMMAND_REJECTED";
 export const E_COMMAND_TIMEOUT = "E_COMMAND_TIMEOUT";
@@ -432,11 +519,11 @@ export async function runCommand(
     );
   }
 
-  const executable = structured ? structured.executable : parts[0];
-  if (!executable) {
+  const rawExecutable = structured ? structured.executable : parts[0];
+  if (!rawExecutable) {
     throw new CommandSecurityError("Executable missing in command", trimmedCmd);
   }
-  const args = structured
+  const rawArgs = structured
     ? structured.args
     : parts.slice(1).map((arg) => {
         if (
@@ -447,6 +534,15 @@ export async function runCommand(
         }
         return arg;
       });
+
+  // TASK-P1.42：白名单已按原始裸名校验；此处仅在 win32 把 npm/npx
+  // 解析成 node + *-cli.js，继续 shell:false（禁止 naive npm.cmd）。
+  const resolvedLauncher = resolveNpmLikeLauncher({
+    executable: rawExecutable,
+    args: rawArgs,
+  });
+  const executable = resolvedLauncher.executable;
+  const args = resolvedLauncher.args;
 
   return new Promise<CommandResult>((resolve, reject) => {
     let child: ReturnType<typeof spawn>;
