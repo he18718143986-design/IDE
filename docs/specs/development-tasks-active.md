@@ -2452,3 +2452,169 @@ governance:
 
 > **迁出注记**：`TASK-P1.41` 已于 P-454 完工回写（施工 [#605](https://github.com/he18718143986-design/IDE/pull/605) → main `160ea4fefde8f946a8f830ac1ee9b0d662288398`；立卡 P-453 · 完工回写 P-454），详细卡正文已迁入 [`development-tasks-completed.md#task-p1.41`](./development-tasks-completed.md#task-p1.41) §3.4ed。DoD P141-P1～P5 已交付（直读、L549 前 Evidence dump、回归不掩盖失败、专项报告、ledger L162 更新但仍不核销）。**dump 落地 ≠ #6 已定性**；不宣称 #6 已修好；不升格独立证据。
 
+
+### 3.4ee spawn ENOENT 修证：裸名 npm/npx Windows 正确解析（TASK-P1.42 · NEW_TASK）
+
+#### 【Task P1.42】spawn ENOENT 修证：裸名 npm/npx Windows 正确解析 `[NEW_TASK]`
+
+<a id="task-p1.42"></a>
+
+> **立卡说明（2026-12-05 · P-456）**：依 Tina t1660u / pt1660u 点名立卡 TASK-P1.42。操作者由我执行。纯 docs 变更，不改产品代码与测试，**施工型卡，立卡 ≠ 开工**。基线 official main `a7d1820e5bd4bee97f6c1f31f5aabc846fabc96b`（[#607](https://github.com/he18718143986-design/IDE/pull/607) / P-455；父 `456633a5dd4293d2c48a8dac4991426f86d75a12` / #606）。预占 **P-456**（版本头第 **440** 条，可见 **`271.`**）；**P-285 未占用、不改号**。本条不开工本卡，不预建施工专项报告文件，不改产品/测试源文件。
+>
+> **立卡来源**：P-455 归因报告 [`p1-42-spawn-enoent-attribution.md`](../ledger/p1-42-spawn-enoent-attribution.md)——产品缺陷已定性：`typecheck`/`test` 裸名 `npm`（`daemon/supervisor/rules-l0.ts` L33–44、`daemon/supervisor/scope-plan-builder.ts` L330–347），`obligation-tests` 裸名 `npx`（`src/lib/verification/obligations.ts` L130–138），经 `daemon/runner/command-runner.ts` L454–457 恒 `shell: false` spawn，Node 不查 PATHEXT → 确定性 `spawn npm ENOENT` / `spawn npx ENOENT`；与 L163 `npm.cmd`+`EINVAL`（`daemon/supervisor/preview/app-runner.ts` L82–83）同族 cousin、不同 errno。点名路径 `daemon/worker/obligations.ts` / `command-runner.ts` / `gateway.ts` 在仓库中不存在，卡面以 live 路径为准。
+>
+> **施工专项报告路径（立卡只定名，不预建）**：`docs/ledger/p1-42-spawn-enoent-remediation.md`（与归因报告 [`p1-42-spawn-enoent-attribution.md`](../ledger/p1-42-spawn-enoent-attribution.md) 不同文件；本立卡不创建施工报告文件）。
+
+```yaml task-card
+id: TASK-P1.42
+status: NEW_TASK
+contract:
+  intent:
+    title: "Spawn npm/npx ENOENT Remediation"
+    description: >-
+      P-455 归因结论为产品缺陷：合同验证把 typecheck/test 写成裸名 npm、
+      obligation-tests 写成裸名 npx，经 command-runner 恒 shell:false spawn；
+      Windows 上 Node 不查 PATHEXT，确定性 spawn npm/npx ENOENT。本卡修证
+      Windows 对裸名 npm/npx 的正确解析（平台感知或 shell:true），禁止 naive
+      npm.cmd+shell:false（L163 EINVAL 路径）。不改 orchestrator/app-runner；
+      修证落地 ≠ #6 已修好；#6 核销待 Windows CI 复跑。立卡 ≠ 开工。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P142-P1
+      check: auto
+      text: >-
+        直读四处命令构造点与 spawn 链路（rules-l0.ts L33-44、scope-plan-builder.ts
+        L330-347、obligations.ts L130-138、command-runner.ts L454-457），落盘直读结论到
+        施工专项报告。
+    - id: P142-P2
+      check: auto
+      text: >-
+        修证方案二选一或组合：(1) 平台感知命令解析（Windows 上 npm→npm.cmd /
+        npx→npx.cmd），但不得走 naive npm.cmd+shell:false 的 L163 EINVAL 路径，须先查清
+        EINVAL 根因再定方案；(2) shell:true（须评估注入面与既有 shell:false 设计意图）。
+    - id: P142-P3
+      check: auto
+      text: >-
+        负向与回归测试：覆盖 Windows 解析路径；POSIX 不受影响；卡外测试受影响不超过 2 个文件。
+    - id: P142-P4
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-42-spawn-enoent-remediation.md 落盘（施工阶段创建；
+        立卡阶段只定路径、不预建）。
+    - id: P142-P5
+      check: auto
+      text: >-
+        ledger L162：立卡阶段仅转卡注明、不提前核销；修证落地后按结果核销或修正描述；
+        修证落地 ≠ #6 已修好，#6 核销待 Windows CI 复跑验证。不宣称 #6 已修好。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - daemon/supervisor/rules-l0.ts
+      - daemon/supervisor/scope-plan-builder.ts
+      - src/lib/verification/obligations.ts
+      - daemon/runner/command-runner.ts
+      - tests/unit/spawn-whitelist.test.ts
+      - tests/unit/test-obligations.test.ts
+      - docs/ledger/p1-42-spawn-enoent-remediation.md
+      - docs/ledger/README.md
+      - docs/specs/development-tasks-changelog.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+    readonly_paths:
+      - daemon/pipeline/orchestrator.ts
+      - src/lib/evidence.schema.ts
+      - daemon/http/contract-routes.ts
+      - daemon/mcp/gateway.ts
+      - daemon/supervisor/preview/app-runner.ts
+      - docs/ledger/p1-42-spawn-enoent-attribution.md
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: unit-related, executable: npx, args: [vitest, run, tests/unit] }
+      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    1) 直读 rules-l0 / scope-plan-builder / obligations / command-runner 四处与 spawn 链路，
+       落盘直读结论；对照 P-455 归因，冲突则停工报审。
+    2) Q1：优先平台感知解析（npm.cmd/npx.cmd），但必须先直读 L163 EINVAL 根因
+       （app-runner.ts L82-83 为何 npm.cmd+shell:false 得 EINVAL 而非 ENOENT）；
+       若 .cmd 路径不可行则转 shell:true 并报审。禁止 naive npm.cmd+shell:false。
+    3) Q2：若选 shell:true，须落盘注入面分析与既有 shell:false 设计意图评估。
+    4) Q3：只修合同验证三处命令构造点；app-runner.ts EINVAL cousin 不属本卡。
+    5) 负向/回归：Windows 解析路径 + POSIX 不受影响；专项报告落盘；L162 仅转卡注明，
+       #6 核销留待 Windows CI 复跑之后。
+  touches:
+    - { path: daemon/supervisor/rules-l0.ts, change: modify, why: "typecheck/test 裸名 npm 构造点", symbols: [] }
+    - { path: daemon/supervisor/scope-plan-builder.ts, change: modify, why: "typecheck/test 与 obligation-tests 装配", symbols: [] }
+    - { path: src/lib/verification/obligations.ts, change: modify, why: "obligation-tests 裸名 npx 构造点", symbols: [] }
+    - { path: daemon/runner/command-runner.ts, change: modify, why: "spawn shell 选项 / 平台解析", symbols: [] }
+    - { path: docs/ledger/p1-42-spawn-enoent-remediation.md, change: create, why: "施工专项报告（立卡不预建）", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P142-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "直读结论属专项报告文档交付；门禁 npm run check:docs" }
+    - { acceptance_id: P142-P2, test_path: tests/unit/spawn-whitelist.test.ts, level: unit, debt: "施工时补平台解析或 shell:true 相关单测（可扩至邻近相关测试，合计卡外受影响超 2 文件须报审）；立卡阶段不改测试文件" }
+    - { acceptance_id: P142-P3, test_path: tests/unit/test-obligations.test.ts, level: unit, debt: "施工时补 Windows 负向 + POSIX 回归；卡外测试受影响超 2 文件须报审；立卡阶段不改测试文件" }
+    - { acceptance_id: P142-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "专项报告文档交付；门禁 npm run check:docs" }
+    - { acceptance_id: P142-P5, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "ledger L162 转卡注明属文档交付；门禁 npm run check:docs" }
+  knowledge_delta:
+    modules_upsert: []
+    decisions_add: []
+    overview_changed: false
+governance:
+  spec_refs:
+    - docs/ledger/p1-42-spawn-enoent-attribution.md
+  depends_on: []
+  code_facts:
+    - { ref: "docs/ledger/p1-42-spawn-enoent-attribution.md:1-40", note: "P-455 归因：产品缺陷；裸名 npm/npx + shell:false → Windows ENOENT" }
+    - { ref: "daemon/supervisor/rules-l0.ts:33-44", note: "typecheck/test executable: npm" }
+    - { ref: "daemon/supervisor/scope-plan-builder.ts:330-347", note: "package.json 脚本仍写裸名 npm" }
+    - { ref: "src/lib/verification/obligations.ts:130-138", note: "obligation-tests executable: npx" }
+    - { ref: "daemon/runner/command-runner.ts:454-457", note: "恒 shell: false" }
+    - { ref: "daemon/supervisor/preview/app-runner.ts:82-83", note: "L163 cousin：npm.cmd+shell:false → EINVAL（只读参考，本卡不改）" }
+    - { ref: "docs/ledger/README.md:162", note: "本立卡仅转卡注明、不提前核销" }
+  non_goals:
+    - "不改 orchestrator.ts"
+    - "不改 app-runner.ts（EINVAL cousin 另案）"
+    - "不宣称 #6 已修好（核销待 Windows CI 复跑）"
+    - "不提前核销 ledger L162"
+    - "不升格独立证据（第七次仍 P1.31；第六次仍 P-427；不推翻 P-392）"
+    - "不立卡即开工"
+    - "不得走 naive npm.cmd+shell:false（L163 EINVAL 路径）"
+  fail:
+    - "未授权即改产品代码或测试"
+    - "改了 orchestrator.ts / gateway.ts / app-runner.ts 或其他 readonly"
+    - "走 naive npm.cmd+shell:false 未先查清 EINVAL 根因"
+    - "改 shell:false 全局策略却未报审"
+    - "提前核销 L162，或宣称 #6 已修好"
+    - "卡外测试受影响超 2 个文件却未报审"
+  adr_revisions: []
+  defaults:
+    - "Q1 默认：优先平台感知解析（npm.cmd/npx.cmd），但必须先直读 L163 EINVAL 根因；若 .cmd 路径不可行则转 shell:true 并报审"
+    - "Q2 默认：若选 shell:true，须落盘注入面分析与既有 shell:false 设计意图评估"
+    - "Q3 默认：只修合同验证三处命令构造点；app-runner.ts EINVAL cousin 不属本卡"
+  open_questions: []
+  estimate: M
+  invariants:
+    auth: "unchanged"
+    demo_origin: "unchanged"
+    illumination: "unchanged"
+    gateway_write_scope: "unchanged"
+```
+
+> **DoD 预估（正文对照）**：(a) 直读四处命令构造点与 spawn 链路，落盘直读结论；(b) 修证方案二选一或组合——平台感知命令解析（Windows 上 `npm`→`npm.cmd` / `npx`→`npx.cmd`，**不得走 naive `npm.cmd`+`shell:false` 的 L163 EINVAL 路径**，须先查清 EINVAL 根因再定方案），或 `shell:true`（须评估注入面与既有 `shell:false` 设计意图）；(c) 负向与回归测试（Windows 解析路径 + POSIX 不受影响）；(d) 专项报告 `docs/ledger/p1-42-spawn-enoent-remediation.md`；(e) ledger L162 按结果核销或修正描述（修证落地 ≠ #6 已修好，#6 核销待 Windows CI 复跑验证）。
+>
+> **writable 预估**：`daemon/supervisor/rules-l0.ts`、`daemon/supervisor/scope-plan-builder.ts`、`src/lib/verification/obligations.ts`、`daemon/runner/command-runner.ts`、相关测试文件、专项报告、ledger/changelog/版本头/索引/active。
+>
+> **readonly**：`orchestrator.ts`、`evidence.schema.ts`、`contract-routes.ts`、`gateway.ts`、`app-runner.ts`（L163 EINVAL 现场只读参考）、归因报告、其余 docs。
+>
+> **停工点**：归因与 P-455 结论冲突；需动 readonly；需改 `shell:false` 全局策略；卡外测试受影响超 2 个文件——任一先推 WIP 再停工报审。
+>
+> **开放问题默认**：Q1 方案选择——优先平台感知解析，但必须先直读 L163 EINVAL 根因；若 `.cmd` 不可行则转 `shell:true` 并报审。Q2 `shell:true` 注入面评估——若选此方案须落盘注入面分析。Q3 修证范围——只修合同验证三处命令构造点，`app-runner.ts` 的 EINVAL cousin 不属本卡。
+>
+> **明确排除**：不改 `orchestrator.ts`；不改 `app-runner.ts`（EINVAL cousin 另案）；不宣称 #6 已修好（核销待 Windows CI 复跑验证）；不升格独立证据。
+

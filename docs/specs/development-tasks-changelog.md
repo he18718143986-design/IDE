@@ -1,3 +1,17 @@
+## P-456 · 2026-12-05 · docs: 立卡 TASK-P1.42（spawn ENOENT 修证：裸名 npm/npx Windows 正确解析）
+
+- **背景与授权**：依 Tina t1660u / pt1660u 点名立卡 TASK-P1.42。操作者由我执行。纯 docs 变更，不改产品代码与测试，**施工型卡，立卡 ≠ 开工**。基线 official main `a7d1820e5bd4bee97f6c1f31f5aabc846fabc96b`（[#607](https://github.com/he18718143986-design/IDE/pull/607) / P-455；父 `456633a5dd4293d2c48a8dac4991426f86d75a12` / #606）。现场核对：P-455 = 第 439 条 / 可见 `270.`，P-454 = 438 / `269.`；预占 **P-456** 仍空闲，本条使用 **P-456**（版本头第 **440** 条，可见编号 **`271.`**）；**P-285 未占用、不改号**。本条不开工本卡，不预建施工专项报告，不改产品/测试源文件。
+- **立卡来源**：P-455 归因报告 [`docs/ledger/p1-42-spawn-enoent-attribution.md`](../ledger/p1-42-spawn-enoent-attribution.md)——结论 **产品缺陷**：`typecheck`/`test` 裸名 `npm`（`daemon/supervisor/rules-l0.ts` L33–44、`daemon/supervisor/scope-plan-builder.ts` L330–347），`obligation-tests` 裸名 `npx`（`src/lib/verification/obligations.ts` L130–138），经 `daemon/runner/command-runner.ts` L454–457 恒 `shell: false` spawn，Node 不查 PATHEXT → 确定性 `spawn npm/npx ENOENT`；与 L163 `npm.cmd`+`EINVAL`（`daemon/supervisor/preview/app-runner.ts` L82–83）同族 cousin、不同 errno。点名路径 `daemon/worker/obligations.ts` 等不存在，卡面以 live 路径为准。
+- **DoD 预估（P142-P1～P142-P5）**：(a) 直读四处命令构造点与 spawn 链路，落盘直读结论；(b) 修证方案二选一或组合——平台感知解析（Windows `npm`→`npm.cmd` / `npx`→`npx.cmd`，**不得走 naive `npm.cmd`+`shell:false` 的 L163 EINVAL 路径**，须先查清 EINVAL 根因），或 `shell:true`（须评估注入面与既有 `shell:false` 设计意图）；(c) 负向与回归测试（Windows 解析路径 + POSIX 不受影响）；(d) 专项报告 `docs/ledger/p1-42-spawn-enoent-remediation.md`（立卡只定路径，不预建）；(e) ledger L162 按结果核销或修正描述（修证落地 ≠ #6 已修好，#6 核销待 Windows CI 复跑验证）。
+- **writable 预估**：`daemon/supervisor/rules-l0.ts`、`daemon/supervisor/scope-plan-builder.ts`、`src/lib/verification/obligations.ts`、`daemon/runner/command-runner.ts`、相关测试文件、施工专项报告、ledger/changelog/版本头/索引/active（completed 仅完工回写时）。**readonly**：`orchestrator.ts`、`evidence.schema.ts`、`contract-routes.ts`、`gateway.ts`、`app-runner.ts`（L163 EINVAL 现场只读参考）、归因报告、其余 docs。
+- **停工点**：归因与 P-455 结论冲突；需动 readonly；需改 `shell:false` 全局策略；卡外测试受影响超 2 个文件——任一先推 WIP 再停工报审。
+- **开放问题默认**：Q1 优先平台感知解析（`npm.cmd`/`npx.cmd`），但必须先直读 L163 EINVAL 根因（`app-runner.ts` L82–83 为何 `npm.cmd`+`shell:false` 得 EINVAL 而非 ENOENT）；若 `.cmd` 路径不可行则转 `shell:true` 并报审。Q2 若选 `shell:true` 须落盘注入面分析。Q3 只修合同验证三处命令构造点；`app-runner.ts` EINVAL cousin 不属本卡。
+- **明确排除**：不改 `orchestrator.ts`；不改 `app-runner.ts`（EINVAL cousin 另案）；不宣称 #6 已修好（核销待 Windows CI 复跑）；不升格独立证据。
+- **ledger**：当场实读后 **L162** 就地改为转卡注明（`TASK-P1.42` / P-456）、**不提前核销**；不改 L160/L161/L163 原文与行序。
+- **审批边界**：本审批不是代码合并批准，也不是 P0 风险解除声明；立卡 ≠ 开工。施工须另获 Tina 点名授权。
+- **状态维持**：合同 `MERGED`；第七次独立证据仍 P1.31（`contract_1796382160293_2ujcu` / `f82781c47c6b78ee171b1db70f9ff6f7c806f04a` / tip `94882522aad9549af5d120c1767000c056e13230`）；第六次仍 P-427；不推翻 P-392。CI.2 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 关闭；J.16 COMPLETED；J.22 无可开工；#344 不动；SDK 剩余面挂账。本线 active 施工卡仅新立 TASK-P1.42（`NEW_TASK`）。
+- **同步**：版本头第 440 条（可见 `271.`）、§1.1 矩阵 `[NEW_TASK]`、索引、active §3.4ee、ledger 转卡注明、Sprint、本 changelog。
+
 ## P-455 · 2026-12-05 · docs: spawn npm/npx ENOENT 归因（#6 · 产品缺陷）
 
 - **背景与授权**：依 Tina t1655u / pt1655u 点名：产品侧 spawn 深挖，评估型、先直读归因、**不动代码**；即使结论为产品缺陷也不在本 PR 修证 / 不立施工卡；不自行合入、不用 `--admin`、不给 Tina 发信。操作者由我执行。纯 docs 变更，产品 / 测试 / readonly 源文件零 diff。
