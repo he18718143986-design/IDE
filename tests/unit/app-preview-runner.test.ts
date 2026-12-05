@@ -138,6 +138,18 @@ afterEach(async () => {
   }
 });
 
+/** Windows CI：npm.cmd + spawnManaged(shell:false) → spawn EINVAL；单测直接 node 夹具验证 waitReady/stop。 */
+function nodeServerCommand(
+  dir: string,
+  script: "dev" | "start" | "preview" = "dev",
+): { script: typeof script; command: string; args: string[] } {
+  return {
+    script,
+    command: process.execPath,
+    args: [path.join(dir, "server.cjs")],
+  };
+}
+
 describe("app-preview-runner（TASK-L.5）", () => {
   describe("pickPreviewCommand", () => {
     it("有 dev 时取 dev", () => {
@@ -196,7 +208,7 @@ describe("app-preview-runner（TASK-L.5）", () => {
       expect(port).toBeGreaterThanOrEqual(4200);
       expect(port).toBeLessThanOrEqual(4210);
 
-      const handle = await startAppPreview({ worktreeDir: dir, port });
+      const handle = await startAppPreview({ worktreeDir: dir, port, command: nodeServerCommand(dir) });
       running.push(handle);
 
       const ready = await waitReady(port, {
@@ -229,7 +241,7 @@ describe("app-preview-runner（TASK-L.5）", () => {
       writePkg(dir, { start: "node server.cjs" }, HANGING_SERVER);
       const port = await allocatePreviewPort();
 
-      const handle = await startAppPreview({ worktreeDir: dir, port });
+      const handle = await startAppPreview({ worktreeDir: dir, port, command: nodeServerCommand(dir) });
       running.push(handle);
 
       const ready = await waitReady(port, {
@@ -259,7 +271,7 @@ describe("app-preview-runner（TASK-L.5）", () => {
       });
 
       try {
-        const handle = await startAppPreview({ worktreeDir: dir, port });
+        const handle = await startAppPreview({ worktreeDir: dir, port, command: nodeServerCommand(dir) });
         running.push(handle);
 
         const ready = await waitReady(port, {
@@ -288,7 +300,7 @@ describe("app-preview-runner（TASK-L.5）", () => {
       );
       const port = await allocatePreviewPort();
 
-      const handle = await startAppPreview({ worktreeDir: dir, port });
+      const handle = await startAppPreview({ worktreeDir: dir, port, command: nodeServerCommand(dir) });
       const ready = await waitReady(port, {
         timeoutMs: 30_000,
         getStderr: () => handle.stderr(),

@@ -128,8 +128,14 @@ describe("assertIsolatedGitCwd：拒绝一切可疑 cwd", () => {
   });
 
   it("系统其它目录（非临时、非仓库）→ 抛错", () => {
+    // Windows 上 "/usr" 会落到 "<drive>:\\usr" 且常常不存在 → NOT_A_DIRECTORY；
+    // 选用平台上确定存在、且不在隔离根内的目录。
+    const outsider =
+      process.platform === "win32"
+        ? path.parse(os.homedir()).root || "C:\\"
+        : "/usr";
     expectIsolationError(
-      () => assertIsolatedGitCwd("/usr"),
+      () => assertIsolatedGitCwd(outsider),
       "OUTSIDE_ISOLATED_ROOTS",
     );
   });

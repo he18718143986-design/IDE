@@ -77,7 +77,7 @@ describe("TASK-C.5 文件级 Diff 数据（真实 git）", () => {
     const byPath = new Map(files.map((f) => [f.path, f]));
 
     const linkIn = byPath.get("link-in.ts");
-    expect(linkIn?.symlinkTarget).toBe("src/a.ts");
+    expect(linkIn?.symlinkTarget?.replace(/\\/g, "/")).toBe("src/a.ts");
     expect(linkIn?.before).toBe("");
     expect(linkIn?.after).toBe("");
 

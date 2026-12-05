@@ -245,12 +245,14 @@ describe("TASK-P.1 Auto-Checkpoint 与整轮撤销", () => {
     const result = await undoLatestCheckpoint(repo);
     expect(result.undone).toBe(true);
     expect(
-      fs.readFileSync(path.join(repo, "src", "auth", "login.ts"), "utf8"),
+      fs
+        .readFileSync(path.join(repo, "src", "auth", "login.ts"), "utf8")
+        .replace(/\r\n/g, "\n"),
     ).toBe("// login\n");
     // 用户手改也被撤回（v0.1 定稿：整轮回退）
-    expect(fs.readFileSync(path.join(repo, "README.md"), "utf8")).toBe(
-      "# demo\n",
-    );
+    expect(
+      fs.readFileSync(path.join(repo, "README.md"), "utf8").replace(/\r\n/g, "\n"),
+    ).toBe("# demo\n");
     expect(fs.existsSync(path.join(repo, "new-page.tsx"))).toBe(false);
     expect(result.deletedFiles).toContain("new-page.tsx");
   });

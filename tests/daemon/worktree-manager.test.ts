@@ -119,7 +119,9 @@ describe("Task 1.2: Git Worktree Manager Lifecycle", () => {
 
     const taskEntry = list.find((e) => e.branch?.includes("task/contract-003"));
     expect(taskEntry).toBeDefined();
-    expect(taskEntry?.worktree).toBe(getWorktreePath(tempRepo, contractId));
+    expect(path.normalize(taskEntry?.worktree ?? "")).toBe(
+      path.normalize(getWorktreePath(tempRepo, contractId)),
+    );
   });
 
   it("should remove task worktree and clean up git administrative references", async () => {
