@@ -9,7 +9,7 @@
  *   stagent check obligations --report <path> [--phase t|i]
  *   stagent check test-integrity --base <path> --candidate <path> [--lang <lang>]
  *   stagent check knowledge --base <sha> --candidate <sha> --contract-id <id> [--all]
- *   stagent check baseline-gate --id <alias> [--sample clean|violating] [--exit <code>]
+ *   stagent check baseline-gate --id <alias> [--sample clean|violating|self-check] [--layer self-test|real] [--exit <code>]
  *
  * 安全约定（A §6.1 / B TASK-D.1 / D.1b）：
  * - Daemon 仅绑定 127.0.0.1，动态端口 3001~3010；
@@ -65,6 +65,7 @@ import { evaluatePlaytestGuard } from "../daemon/supervisor/preview/playtest-gua
 import {
   isBaselineGateAlias,
   runBaselineGateBody,
+  type BaselineGateLayer,
   type BaselineGateSample,
 } from "../daemon/guard/baseline-gates";
 
@@ -221,7 +222,7 @@ function printHelp(): void {
   stagent check playtest --contract-id <id> [--repo <path>]
                                    试玩认可门禁：证据完整性 + release_id 与当前 LIVE 匹配
                                    （不匹配 STALE_VERSION 重置认可；退出码 0=认可有效）
-  stagent check baseline-gate --id <alias> [--sample clean|violating] [--exit <code>]
+  stagent check baseline-gate --id <alias> [--sample clean|violating|self-check] [--layer self-test|real] [--exit <code>]
                                    固定底线清单桩命令（TASK-J.28）；检查体留给 TASK-J.29
                                    默认退出码 0；--exit 仅供测试强制非 0
   stagent export-card --contract-id <id> [--repo <path>]
@@ -724,6 +725,19 @@ export function runCheckCommand(checkArgv: readonly string[]): {
       });
       return { exitCode: 1, stdout };
     }
+    const layerRaw = parseCheckFlag(checkArgv, "--layer");
+    if (
+      layerRaw !== undefined &&
+      layerRaw !== "self-test" &&
+      layerRaw !== "real"
+    ) {
+      const stdout = JSON.stringify({
+        ok: false,
+        error: 'invalid --layer; use "self-test" or "real"',
+        id,
+      });
+      return { exitCode: 1, stdout };
+    }
     const exitRaw = parseCheckFlag(checkArgv, "--exit");
     if (exitRaw !== undefined) {
       const parsed = Number(exitRaw);
@@ -741,14 +755,23 @@ export function runCheckCommand(checkArgv: readonly string[]): {
         body: "forced",
         id,
         mode: "forced",
+        // TASK-P1.52：强制退出码仅供测试 fail-closed，不属于自检也不属于真实检查。
+        semantic: "FORCED",
+        validates_current_contract: false,
       });
       return { exitCode: parsed, stdout };
     }
+    const options: { sample?: BaselineGateSample; layer?: BaselineGateLayer } =
+      {};
+    if (sampleRaw !== undefined) {
+      options.sample = sampleRaw as BaselineGateSample;
+    }
+    if (layerRaw !== undefined) {
+      options.layer = layerRaw as BaselineGateLayer;
+    }
     const body = runBaselineGateBody(
       id,
-      sampleRaw === undefined
-        ? undefined
-        : { sample: sampleRaw as BaselineGateSample },
+      Object.keys(options).length === 0 ? undefined : options,
     );
     const stdout = JSON.stringify({
       ok: body.ok,
@@ -756,6 +779,9 @@ export function runCheckCommand(checkArgv: readonly string[]): {
       body: body.body,
       id: body.id,
       mode: body.mode,
+      semantic: body.semantic,
+      verdict: body.verdict,
+      validates_current_contract: body.validates_current_contract,
       ...(body.reason === undefined ? {} : { reason: body.reason }),
     });
     return { exitCode: body.exitCode, stdout };

@@ -8,6 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import { runCheckCommand } from "../../bin/stagent";
 import {
+  BASELINE_GATE_BLOCKED_EXIT_CODE,
   BASELINE_GATE_PLAIN,
   BASELINE_SECRETS_ALIAS,
   DESTUBBED_BASELINE_GATE_ALIASES,
@@ -446,5 +447,111 @@ describe("TASK-J.29 八项检查体", () => {
       expect(body.ok, id).toBe(true);
     }
     expect(deriveCanMerge.length).toBe(1);
+  });
+});
+
+describe("TASK-P1.52 Baseline Gate 三层语义：自检 ≠ 真实检查 ≠ BLOCKED", () => {
+  it("P152-P2/P3：默认与三种固定样本均为自检层，通过结论是 SELF_TEST_PASSED 而非 GATE_PASSED", () => {
+    for (const id of DESTUBBED_BASELINE_GATE_ALIASES) {
+      const def = runBaselineGateBody(id);
+      expect(def.semantic, id).toBe("SELF_TEST");
+      expect(def.verdict, id).toBe("SELF_TEST_PASSED");
+      expect(def.verdict, id).not.toBe("GATE_PASSED");
+      expect(def.validates_current_contract, id).toBe(false);
+      // 本卡不改合并门禁：自检通过的退出码语义保持 0
+      expect(def.exitCode, id).toBe(0);
+
+      const clean = runBaselineGateBody(id, { sample: "clean" });
+      expect(clean.semantic, id).toBe("SELF_TEST");
+      expect(clean.verdict, id).toBe("SELF_TEST_PASSED");
+      expect(clean.validates_current_contract, id).toBe(false);
+
+      const violating = runBaselineGateBody(id, { sample: "violating" });
+      expect(violating.semantic, id).toBe("SELF_TEST");
+      expect(violating.verdict, id).toBe("SELF_TEST_FAILED");
+      expect(violating.validates_current_contract, id).toBe(false);
+    }
+  });
+
+  it("P152-P2/P3：真实检查层无可执行检查体时一律 BLOCKED，不降级为固定样本通过", () => {
+    for (const id of DESTUBBED_BASELINE_GATE_ALIASES) {
+      const real = runBaselineGateBody(id, { layer: "real" });
+      expect(real.semantic, id).toBe("REAL_CHECK");
+      expect(real.verdict, id).toBe("BLOCKED");
+      expect(real.ok, id).toBe(false);
+      expect(real.exitCode, id).toBe(BASELINE_GATE_BLOCKED_EXIT_CODE);
+      expect(real.exitCode, id).not.toBe(0);
+      expect(real.validates_current_contract, id).toBe(false);
+      expect(real.reason, id).toBe("E_BASELINE_REAL_CHECK_UNAVAILABLE");
+      // 即便同时给了 clean 样本，也不得回退到自检通过
+      const mixed = runBaselineGateBody(id, { layer: "real", sample: "clean" });
+      expect(mixed.verdict, id).toBe("BLOCKED");
+      expect(mixed.exitCode, id).not.toBe(0);
+    }
+  });
+
+  it("P152-P3：BLOCKED 退出码非 0，进入既有 fail-closed 聚合时不得通过", () => {
+    const results = REQUIRED_BASELINE_GATES.map((gate) => {
+      const body = runBaselineGateBody(gate.alias, { layer: "real" });
+      return { alias: gate.alias, exitCode: body.exitCode, passed: body.ok };
+    });
+    expect(evaluateBaselineGateResults(results).ok).toBe(false);
+  });
+
+  it("P152-P3：CLI 输出携带 semantic / verdict / validates_current_contract，--layer real 返回 BLOCKED", () => {
+    const id = REQUIRED_BASELINE_GATES[0]!.alias;
+    const def = runCheckCommand(["baseline-gate", "--id", id]);
+    expect(def.exitCode).toBe(0);
+    const defBody = JSON.parse(def.stdout) as {
+      ok: boolean;
+      semantic: string;
+      verdict: string;
+      validates_current_contract: boolean;
+    };
+    expect(defBody.semantic).toBe("SELF_TEST");
+    expect(defBody.verdict).toBe("SELF_TEST_PASSED");
+    expect(defBody.validates_current_contract).toBe(false);
+
+    const real = runCheckCommand([
+      "baseline-gate",
+      "--id",
+      id,
+      "--layer",
+      "real",
+    ]);
+    expect(real.exitCode).toBe(BASELINE_GATE_BLOCKED_EXIT_CODE);
+    const realBody = JSON.parse(real.stdout) as {
+      ok: boolean;
+      semantic: string;
+      verdict: string;
+      validates_current_contract: boolean;
+    };
+    expect(realBody.ok).toBe(false);
+    expect(realBody.semantic).toBe("REAL_CHECK");
+    expect(realBody.verdict).toBe("BLOCKED");
+    expect(realBody.validates_current_contract).toBe(false);
+
+    const selfTest = runCheckCommand([
+      "baseline-gate",
+      "--id",
+      id,
+      "--layer",
+      "self-test",
+    ]);
+    expect(selfTest.exitCode).toBe(0);
+    expect(JSON.parse(selfTest.stdout).verdict).toBe("SELF_TEST_PASSED");
+
+    const bad = runCheckCommand(["baseline-gate", "--id", id, "--layer", "x"]);
+    expect(bad.exitCode).toBe(1);
+
+    const forced = runCheckCommand([
+      "baseline-gate",
+      "--id",
+      id,
+      "--exit",
+      "0",
+    ]);
+    expect(JSON.parse(forced.stdout).semantic).toBe("FORCED");
+    expect(JSON.parse(forced.stdout).validates_current_contract).toBe(false);
   });
 });

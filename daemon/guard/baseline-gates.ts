@@ -6,6 +6,8 @@
  * 用固定样本做机制自检（干净样本须通过、违规样本须失败），默认同时跑双向才退出 0。
  * J.30 把 baseline-safety-secrets 去桩：用同一断言函数跑固定样本，不做全仓库扫描。
  * can_merge 仍只经 deriveCanMerge 派生，本模块不写、不改其签名。
+ * TASK-P1.52：固定样本结果标注为自检层（SELF_TEST），与真实检查层（REAL_CHECK）
+ * 及无法执行（BLOCKED）分开；自检通过不代表当前合同 / Worktree / Evidence 已验证。
  */
 
 import fs from "node:fs";
@@ -171,13 +173,39 @@ export const DESTUBBED_BASELINE_GATE_ALIASES: readonly string[] =
 
 export type BaselineGateSample = "clean" | "violating" | "self-check";
 
+/**
+ * TASK-P1.52：三层语义。
+ * - `SELF_TEST`：固定样本（clean / violating / self-check），只证明检查器逻辑本身可运行，
+ *   **不读取**当前合同、Worktree 或 Evidence；结论只能是 `SELF_TEST_PASSED` / `SELF_TEST_FAILED`。
+ * - `REAL_CHECK`：针对当前合同 / Worktree / Evidence 的真实检查；结论 `GATE_PASSED` / `GATE_FAILED`。
+ * - 无法执行（缺前置或真实检查体未实现）：一律 `BLOCKED`，不得降级为固定样本的通过结论。
+ * `validates_current_contract` 只有 `REAL_CHECK` 且真实执行时才可能为 true。
+ */
+export type BaselineGateLayer = "self-test" | "real";
+export type BaselineGateSemantic = "SELF_TEST" | "REAL_CHECK" | "FORCED";
+export type BaselineGateVerdict =
+  | "SELF_TEST_PASSED"
+  | "SELF_TEST_FAILED"
+  | "GATE_PASSED"
+  | "GATE_FAILED"
+  | "BLOCKED";
+
+/** BLOCKED 专用退出码：与断言失败（1）区分，非 0 故仍 fail-closed。 */
+export const BASELINE_GATE_BLOCKED_EXIT_CODE = 2;
+
 export type BaselineGateBodyResult = {
   ok: boolean;
   exitCode: number;
   stub: boolean;
   body: "TASK-J.29" | "TASK-J.30";
   id: string;
-  mode: BaselineGateSample | "forced";
+  mode: BaselineGateSample | "forced" | "real";
+  /** TASK-P1.52：本结果属于哪一层语义。 */
+  semantic: BaselineGateSemantic;
+  /** TASK-P1.52：分层结论；自检通过是 SELF_TEST_PASSED，绝不是 GATE_PASSED。 */
+  verdict: BaselineGateVerdict;
+  /** TASK-P1.52：是否针对当前合同 / Worktree / Evidence 做过验证。 */
+  validates_current_contract: boolean;
   reason?: string;
 };
 
@@ -222,7 +250,33 @@ function bodyResult(
     body,
     id: alias,
     mode,
+    // 固定样本路径：一律自检层，不代表当前合同已验证。
+    semantic: "SELF_TEST",
+    verdict: ok ? "SELF_TEST_PASSED" : "SELF_TEST_FAILED",
+    validates_current_contract: false,
     ...(reason === undefined ? {} : { reason }),
+  };
+}
+
+/**
+ * TASK-P1.52：真实检查层入口。当前九项均未实现「读取当前合同 / Worktree / Evidence」的真实检查体，
+ * 检查命令也不携带合同上下文，因此一律 fail-closed 返回 BLOCKED，绝不回退到固定样本结论。
+ */
+function realCheckBlocked(
+  alias: string,
+  body: BaselineGateBodyResult["body"],
+): BaselineGateBodyResult {
+  return {
+    ok: false,
+    exitCode: BASELINE_GATE_BLOCKED_EXIT_CODE,
+    stub: false,
+    body,
+    id: alias,
+    mode: "real",
+    semantic: "REAL_CHECK",
+    verdict: "BLOCKED",
+    validates_current_contract: false,
+    reason: "E_BASELINE_REAL_CHECK_UNAVAILABLE",
   };
 }
 
@@ -390,12 +444,24 @@ function evaluateSecrets(text: string): { ok: boolean; reason?: string } {
 /**
  * 九项检查体：调用既有函数，用固定样本给出 0 / 非 0。
  * `baseline-safety-secrets` 用同一断言函数跑固定样本（body: TASK-J.30）。
+ *
+ * TASK-P1.52：默认（`layer` 缺省或 `"self-test"`）是**自检层**——结果标注
+ * `semantic: "SELF_TEST"`、`verdict: "SELF_TEST_PASSED" | "SELF_TEST_FAILED"`、
+ * `validates_current_contract: false`；退出码语义与 J.29/J.30 一致（本卡不改合并门禁）。
+ * `layer: "real"` 进入真实检查层；无可执行的真实检查体时返回 BLOCKED。
  */
 export function runBaselineGateBody(
   alias: string,
-  options?: { sample?: BaselineGateSample },
+  options?: { sample?: BaselineGateSample; layer?: BaselineGateLayer },
 ): BaselineGateBodyResult {
   const mode: BaselineGateSample = options?.sample ?? "self-check";
+
+  if (options?.layer === "real" && isBaselineGateAlias(alias)) {
+    return realCheckBlocked(
+      alias,
+      alias === BASELINE_SECRETS_ALIAS ? "TASK-J.30" : "TASK-J.29",
+    );
+  }
 
   switch (alias) {
     case "baseline-safety-secrets":
@@ -512,6 +578,9 @@ export function runBaselineGateBody(
         body: "TASK-J.29",
         id: alias,
         mode,
+        semantic: options?.layer === "real" ? "REAL_CHECK" : "SELF_TEST",
+        verdict: "BLOCKED",
+        validates_current_contract: false,
         reason: "unknown_alias",
       };
   }
