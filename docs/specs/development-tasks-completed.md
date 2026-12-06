@@ -21601,6 +21601,172 @@ governance:
 - **继续挂账（不立卡）**：SDK 交付说明「下方施工图」文案失配（Q2 默认不改 SDK）；`TaskGraphPane` 内「确认原型并实施」「开工 / 核验节点」「运行 Worker」「接受 / 重扫基线」按钮随任务图日常不可达（只记录，是否另有可达入口未核实）。
 - **状态维持**：合同 `MERGED`、端到端闭环走通一次口径为第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c4` / tip `94882522`；不推翻 P-392，不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；#586（P-440）属另一会话、已由其自行合入，本线未碰；SDK 剩余面挂账未动；本线无其他 active 施工卡。
 
+### 3.4ep G2 IPC 修复可行性评估（TASK-P1.53 · COMPLETED）
+
+#### 【Task P1.53】G2 IPC 修复可行性评估 `[COMPLETED]`
+
+<a id="task-p1.53"></a>
+
+> **立卡说明（2026-12-06 · P-480）**：依 Tina 点名立卡 TASK-P1.53（与 P-479 TASK-P1.51 完工回写同 PR）。操作者由我执行。纯 docs 变更，不改产品代码与测试，**评估型卡（只读直读不施工），立卡 ≠ 开工**。基线 official main `e883aae77f9fac6c97a07fa0bbc399137a813c04`（[#639](https://github.com/he18718143986-design/IDE/pull/639) / P-479 测量报告合入）。预占 **P-480**（版本头第 **464** 条，可见 **`295.`**）；可见序号 `295.` ≠ 历史编号 P-295；**P-285 未占用、不改号**。本条不开工本卡，**不预建**专项报告。
+>
+> **完工说明（2026-12-06 · P-481）**：Tina 点名开工（新会话执行）；只读直读、未跑新实测、未改产品代码。操作者由我执行。评估报告 [#642](https://github.com/he18718143986-design/IDE/pull/642)（head `d703f638e6ffac95f0a6e18cc6a4c122f7feab82`）squash **`30520fbc87586abe3f36722066115d2e18fe32be`** 于 2026-12-06 20:36:47 Asia/Hong_Kong 合入 main（父 `b9bb54875fef9d18b06a6e27fbfd862ca59b0ae1` / [#641](https://github.com/he18718143986-design/IDE/pull/641) / P-479+P-480）；14 项检查 13 项 success，Cursor Bugbot NEUTRAL「Bugbot failed to run」记为未运行、无审查结论、不挡；`mergeable_state=clean`；无 `--admin`。专项报告 [`p1-53-g2-ipc-feasibility.md`](../ledger/p1-53-g2-ipc-feasibility.md)。直读：`model-gateway-proxy.ts` L269–279 unix 档 `unlinkSync`+`listen(socketPath)` 无权限位、L240 默认 `127.0.0.1:0` TCP、L78/L248 `network_mode_effective` 硬编码 `"none"`、L295–311 停止删 socket 致 inode 更换；`docker-container-host.ts` L404–430 bind mount 无 `:ro`、L407 只 `path.resolve` 不 realpath、L490–492 网关档仍 `none`、L493–496 非 DENY 拒绝；`probe()`（L269）/ `cleanupContainer()`（L694）仍 `spawnSync` 各 5 s；装配缺口——Daemon 无任何处实例化 `ModelGatewayProxy`。关键新发现为直读推断、未实测：P1.51 测量脚本把网关起在同进程，容器探针经 `spawnSync docker exec` 同步执行致事件循环阻塞，超时可能为线束假象——「Docker Desktop 下 Node `listen(unix)` 从容器不可达」按现有证据不能算已确认，须另授权实测确认或推翻。候选核对：能保持 agent 容器 `none` 的只有 O0a（修测量脚本，S，另立卡）/ O0b（产品加固，M，另立施工卡）/ O2（sidecar 中继，L）/ O4（stdio 管道，L）；O1 / O3 破坏 `none` 或 C1 不建议；O5 未验证不推荐。建议 A（先立实测卡用 O0a 重跑分清脚本问题 vs 平台缺陷）/ B（网关接 Daemon 时做 O0b 加固）/ C（仅 A 证明跨边界不通才上 O2）只出不选定，待 Tina 拍板。Linux 原生 Docker 未验证。阶段 2 不核销。
+>
+> **立卡来源**：TASK-P1.51 真容器补测 `overall_ok=false`——`NetworkMode=none`、直连失败、容器无凭据、宿主侧网关 200/403 已实证；**容器经挂载 Node unix socket 访问 `ModelGatewayProxy` allow/deny 均超时**。G2 IPC 缺陷定性：Node `listen(unix)` 经 Docker Desktop bind mount 从容器不可达；对照 Python AF_UNIX 可达 200、裸 Node 同样超时（[`ipc-characterization.json`](../ledger/p1-51-evidence/ipc-characterization.json)）；Linux 原生 Docker 未验证。
+>
+> **候选方案（逐项核对 `NetworkMode=none` 约束下可行性；建议只出不选定）**：
+> O0 Node 侧根因定位——socket 创建时序 / inode 替换、权限 umask、宿主文件共享层差异；若可在宿主侧调整则网络拓扑不变；
+> O1 TCP 经 `host.docker.internal`——`NetworkMode=none` 下容器无网络栈，预期与约束冲突；须写明放宽网络档的代价（DENY 默认、任意出站风险）；
+> O2 sidecar 中继容器——agent 容器保持 none，经 Docker VM 内命名卷上的 unix socket 与 sidecar 通信，sidecar 转发至宿主网关；须评估凭据仍只在宿主（C1）、sidecar 出站面、E1 见证变化；
+> O3 网关跑在容器网络命名空间内——`--network container:<gw>` 或网关容器化；须评估是否破坏 none / 无任意出站约束与 C1 凭据隔离；
+> 其他候选如实列出。
+>
+> **专项报告路径（立卡只定名，不预建）**：`docs/ledger/p1-53-g2-ipc-feasibility.md`。
+>
+> **DoD 预估（留给后续评估会话，本立卡 PR 不做）**：
+> (a) 直读 `model-gateway-proxy.ts` listen 路径与 `docker-container-host.ts` socket 挂载接线，对照 P1.51 专项报告与证据，落盘直读结论；
+> (b) 逐项评估候选在 `NetworkMode=none`、C1 / W1 / E1、DENY 默认、Linux 原生 Docker 与 Docker Desktop 差异下的可行性、改动面（含 readonly 命中）、风险与粗估；
+> (c) 专项报告落盘；建议只出不选定；
+> (d) ledger L172 按结果补记（不核销阶段 2）。
+>
+> **writable**：专项报告 + docs 同步面（changelog / 版本头 / 索引 / active / completed / ledger README）。
+>
+> **readonly**：`model-gateway-proxy.ts` / `docker-container-host.ts` / `container-cli-executor.ts` / `orchestrator.ts` / `evidence.schema.ts` / P1.51 专项报告与证据 / 脚本 / P-475 台账原文。
+>
+> **停工点**：结论须改产品代码或须新实测才能成立、命中 readonly、与既有台账冲突——任一先推 WIP 再停工报审。
+>
+> **开放问题默认**：Q1 不跑新实测（真容器对照实验需另授权）；Q2 Linux 原生 Docker 行为未验证则如实标注；Q3 方案选定由 Tina 拍板，施工另立卡。
+>
+> **明确排除**：不施工；不改产品代码；不选定方案；不改 DENY 默认；不实现阶段 3/4；不宣称阶段 2 已核销或 MODEL_GATEWAY 已建立；不升格独立证据；不推翻 P-392；不提前核销。**立卡 ≠ 开工**。
+
+```yaml task-card
+id: TASK-P1.53
+status: COMPLETED
+contract:
+  intent:
+    title: "Phase 2 Remainder · G2 IPC Fix Feasibility Eval"
+    description: >-
+      TASK-P1.51 真容器补测 overall_ok=false：容器经 Docker Desktop bind mount 访问宿主 Node
+      listen(unix) 网关超时（Python AF_UNIX 对照可达）。本卡只读评估 G2 IPC 修复候选（Node 侧根因、
+      host.docker.internal TCP、sidecar 中继、容器网络命名空间网关等）在 NetworkMode=none 约束下的
+      可行性、改动面与风险；建议只出不选定；专项报告落盘；ledger L172 按结果补记。立卡 ≠ 开工；
+      不施工；不改产品代码；不核销阶段 2；不升格独立证据。
+    risk_level: LOW
+  acceptance:
+    - id: P153-P1
+      check: auto
+      text: >-
+        直读 daemon/worker/cli-host/model-gateway-proxy.ts listen 路径与
+        daemon/worker/cli-host/docker-container-host.ts socket 挂载接线，对照 P1.51 专项报告与证据，
+        落盘直读结论至专项报告。
+    - id: P153-P2
+      check: auto
+      text: >-
+        逐项评估候选（O0 Node 侧根因 / O1 host.docker.internal TCP / O2 sidecar 中继 /
+        O3 容器网络命名空间网关 / 其他）在 NetworkMode=none、C1/W1/E1、DENY 默认、Linux 原生 Docker 与
+        Docker Desktop 差异下的可行性、改动面、风险与粗估；建议只出不选定。
+    - id: P153-P3
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-53-g2-ipc-feasibility.md 落盘（立卡阶段不预建）。
+    - id: P153-P4
+      check: auto
+      text: >-
+        ledger L172 按结果补记；不核销阶段 2；施工另立卡由 Tina 点名。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - docs/ledger/p1-53-g2-ipc-feasibility.md
+      - docs/ledger/README.md
+      - docs/specs/development-tasks-changelog.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+    readonly_paths:
+      - daemon/worker/cli-host/model-gateway-proxy.ts
+      - daemon/worker/cli-host/docker-container-host.ts
+      - daemon/worker/sandbox/container-cli-executor.ts
+      - daemon/pipeline/orchestrator.ts
+      - src/lib/evidence.schema.ts
+      - docs/ledger/p1-51-model-gateway-real-container.md
+      - docs/ledger/p1-51-evidence/
+      - scripts/manual/p151-model-gateway-real-container-measure.mts
+      - docs/ledger/p1-50-model-gateway.md
+      - docs/ledger/p1-50-evidence/
+      - docs/ledger/p1-49-model-gateway-eval.md
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    评估型任务卡（只读直读不施工）：
+    1) 直读网关 listen 路径与 socket 挂载接线，对照 P1.51 证据。
+    2) 逐项评估候选在 NetworkMode=none 约束下的可行性、改动面与风险。
+    3) 专项报告落盘；建议只出不选定；ledger L172 按结果补记。
+    4) 若结论须改产品代码或新实测才能成立：先推 WIP，停工报审。
+  touches:
+    - { path: docs/ledger/p1-53-g2-ipc-feasibility.md, change: create, why: "专项报告（立卡不预建）", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "L172 按结果补记（立卡不提前核销）", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P153-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；直读结论写入专项报告 §1（#642）；门禁 npm run check:docs" }
+    - { acceptance_id: P153-P2, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；候选逐项核对写入专项报告 §3，建议只出不选定（§4）；未跑新实测" }
+    - { acceptance_id: P153-P3, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；专项报告随 #642 落盘" }
+    - { acceptance_id: P153-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；ledger L172 于 P-481 按报告 §5 口径补记（阶段 2 不核销）" }
+governance:
+  delivered: { pr: 642, commit: 30520fbc87586abe3f36722066115d2e18fe32be }
+  spec_refs:
+    - docs/specs/development-tasks-active.md#task-p1.53
+    - docs/ledger/p1-51-model-gateway-real-container.md
+    - docs/ledger/p1-50-model-gateway.md
+  depends_on:
+    - { id: TASK-P1.51, kind: hard }
+  code_facts:
+    - { ref: "daemon/worker/cli-host/model-gateway-proxy.ts::ModelGatewayProxy", note: "readonly · G2 宿主代理 Node http.Server.listen(unix)；本卡只直读" }
+    - { ref: "daemon/worker/cli-host/docker-container-host.ts::networkMode", note: "readonly · DENY→none 与 socket 挂载接线；本卡只直读" }
+    - { ref: "daemon/worker/sandbox/container-cli-executor.ts::executeContainerCli", note: "readonly · 对照 DENY 默认与 SAFE env" }
+    - { ref: "docs/ledger/p1-51-model-gateway-real-container.md:70-79", note: "P1.51 IPC 刻画；本卡来源" }
+  non_goals:
+    - "不施工；不改产品代码；不选定方案（建议只出不选定）"
+    - "不跑新实测（对照实验需另授权）"
+    - "不改 DENY 默认；不实现阶段 3/4（含 EXPLICIT_TARGETS 兑现）"
+    - "不宣称阶段 2 已核销或 MODEL_GATEWAY 已建立"
+    - "不升格独立证据（第七次仍 P1.31 contract_1796382160293_2ujcu / 项目 main f82781c47c6b78ee171b1db70f9ff6f7c806f04a / tip 94882522aad9549af5d120c1767000c056e13230；第六次仍 P-427）；不推翻 P-392"
+    - "立卡 ≠ 开工；本 PR 不预建专项报告"
+  fail:
+    - "立卡 PR 预建了 p1-53-g2-ipc-feasibility.md"
+    - "立卡或评估改了产品/测试源文件"
+    - "评估报告选定方案或宣称阶段 2 已核销"
+    - "凭据进入容器或 Evidence"
+  adr_revisions: []
+  defaults:
+    - "Q1：不跑新实测；真容器对照实验需另授权"
+    - "Q2：Linux 原生 Docker 行为未验证则如实标注"
+    - "Q3：方案选定由 Tina 拍板，施工另立卡"
+  open_questions: []
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+* **背景**：TASK-P1.51 真容器补测确认隔离面成立但网关 IPC 不可达；修复涉及 readonly 产品代码与网络拓扑取舍，先做只读可行性评估再由 Tina 选定。
+* **取舍**：只评估不施工；建议只出不选定；不预建报告；施工另立卡。
+* **完工结论（P-481）**：评估完成、建议未选定；关键新发现为直读推断未实测（P1.51 超时可能为测量线束假象）；阶段 2 不核销、继续挂账；不立施工卡（施工另立卡由 Tina 点名）；Linux 原生 Docker 未验证；不升格独立证据；P0 风险未宣称解除。
+
+#### TASK-P1.53 完工范围与状态
+
+- **writable 命中**：`docs/ledger/p1-53-g2-ipc-feasibility.md`（#642 新建）；回写同步 `docs/ledger/README.md` L172、changelog、版本头、索引、active、completed。
+- **readonly**：`model-gateway-proxy.ts` / `docker-container-host.ts` / `container-cli-executor.ts` / `orchestrator.ts` / `evidence.schema.ts` / P1.51 专项报告与证据 / 测量脚本 / P-475 台账原文零 diff。
+- `TASK-P1.53` 状态变更为 **`[COMPLETED]`**（评估报告 [#642](https://github.com/he18718143986-design/IDE/pull/642) squash `30520fbc87586abe3f36722066115d2e18fe32be`；立卡 P-480 · 完工回写 P-481）。
+- **状态维持：合同 `MERGED`、端到端闭环口径为第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c4` / tip `94882522`；不推翻 P-392，不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427）；P0/P1 收敛口径维持；CI.2 继续 Hold（P-245）；活发送/§3.3/D.1e/S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；层 3 缺口/报告 P2/P3/阶段 3/4/「orchestrator 改消费真实检查层」修证建议维持挂账。**
+
 ### 3.4eo Baseline Gate 三层语义拆分（TASK-P1.52 · COMPLETED）
 
 #### 【Task P1.52】Baseline Gate 三层语义拆分 `[COMPLETED]`
