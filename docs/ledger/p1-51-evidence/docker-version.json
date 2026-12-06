@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "Client": {
+    "Version": "29.6.1"
+  },
+  "Server": {
+    "Version": "29.6.1",
+    "Platform": "Docker Desktop 4.80.0"
+  }
+}

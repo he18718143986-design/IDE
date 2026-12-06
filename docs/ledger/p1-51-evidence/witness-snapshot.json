@@ -1,0 +1,11 @@
+{
+  "egress_via": "model_gateway",
+  "network_policy": "DENY",
+  "network_mode_effective": "none",
+  "allowed_targets": [
+    "api.openai.com",
+    "127.0.0.1"
+  ],
+  "egress_allow_count": 1,
+  "egress_deny_count": 1
+}

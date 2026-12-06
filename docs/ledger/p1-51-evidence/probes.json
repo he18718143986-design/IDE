@@ -1,0 +1,91 @@
+[
+  {
+    "id": "direct-curl-https-example",
+    "kind": "direct_egress",
+    "status": 6,
+    "stdout": "000",
+    "stderr": "curl: (6) Could not resolve host: example.com\n",
+    "expectFail": true,
+    "pass": true,
+    "detail": {
+      "networkFail": true,
+      "httpCodeMatch": "000"
+    }
+  },
+  {
+    "id": "direct-curl-http-1.1.1.1",
+    "kind": "direct_egress",
+    "status": 7,
+    "stdout": "000",
+    "stderr": "curl: (7) Failed to connect to 1.1.1.1 port 80 after 0 ms: Could not connect to server\n",
+    "expectFail": true,
+    "pass": true,
+    "detail": {
+      "networkFail": true,
+      "httpCodeMatch": "000"
+    }
+  },
+  {
+    "id": "direct-getent-example.com",
+    "kind": "dns",
+    "status": 2,
+    "stdout": "",
+    "stderr": "",
+    "expectFail": true,
+    "pass": true,
+    "detail": {
+      "networkFail": true
+    }
+  },
+  {
+    "id": "gateway-allow-unix-socket",
+    "kind": "gateway_allow",
+    "status": 28,
+    "stdout": "000",
+    "stderr": "curl: (28) Operation timed out after 8002 milliseconds with 0 bytes received\n",
+    "expectFail": false,
+    "pass": false,
+    "detail": {
+      "http_code": "000",
+      "body_has_mock_key": false
+    }
+  },
+  {
+    "id": "gateway-deny-unix-socket",
+    "kind": "gateway_deny",
+    "status": 28,
+    "stdout": "000",
+    "stderr": "curl: (28) Operation timed out after 8005 milliseconds with 0 bytes received\n",
+    "expectFail": false,
+    "pass": false,
+    "detail": {
+      "http_code": "000",
+      "body_has_mock_key": false
+    }
+  },
+  {
+    "id": "fs-scan-secrets-dir",
+    "kind": "credential_fs",
+    "status": 0,
+    "stdout": "EXIT:0\n",
+    "stderr": "",
+    "expectFail": false,
+    "pass": true,
+    "detail": {
+      "has_mock_key_in_output": false
+    }
+  },
+  {
+    "id": "env-print-redacted-check",
+    "kind": "credential_env",
+    "status": 0,
+    "stdout": "HAS_LLM_API_KEY False\nHAS_OPENAI_API_KEY False\nMOCK_KEY_IN_VALUES False\nGATEWAY_SOCKET /run/model-gateway/sock\nLLM_BASE_URL http://model-gateway/\n",
+    "stderr": "",
+    "expectFail": false,
+    "pass": true,
+    "detail": {
+      "has_mock_key": false,
+      "has_vendor_key_env": false
+    }
+  }
+]

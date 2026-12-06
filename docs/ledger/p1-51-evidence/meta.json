@@ -1,0 +1,16 @@
+{
+  "card": "TASK-P1.51",
+  "baseline_main": "3e5baf7749c30adc96421371537675d86d7cfaf2",
+  "tip_at_measure": "0a3704a74c1df2d1686b62892aeb51cf475e3549",
+  "isolation": "/private/tmp/ide-worktrees/p151-real-container-20261206",
+  "q1_mock": true,
+  "real_vendor_call": false,
+  "independent_evidence_unchanged": {
+    "seventh": "contract_1796382160293_2ujcu",
+    "project_main": "f82781c47c6b78ee171b1db70f9ff6f7c806f04a",
+    "tip": "94882522aad9549af5d120c1767000c056e13230",
+    "sixth": "P-427"
+  },
+  "suggested_l172_on_writeback": "\u4e0d\u5f3a\u884c\u5b8c\u6574\u6838\u9500\uff1aDENY/NetworkMode=none\u3001\u76f4\u8fde\u5931\u8d25\u3001\u65e0\u51ed\u636e\u5df2\u5b9e\u8bc1\uff1b\u5bb9\u5668\u5185\u7ecf Node unix socket \u7f51\u5173 allow/deny \u8d85\u65f6\u672a\u901a\u8fc7\u3002\u9636\u6bb5 2 \u672a\u5b8c\u6574\u6838\u9500\uff1b\u9636\u6bb5 3/4 \u7ee7\u7eed\u6302\u8d26\u3002",
+  "evidence_provenance": "reconstructed_from_session_capture_after_mac_disconnect"
+}
