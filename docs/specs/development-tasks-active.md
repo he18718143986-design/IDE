@@ -2535,3 +2535,178 @@ governance:
 > **迁出注记**：`TASK-P1.50` 已于 P-475 完工回写（施工 [#634](https://github.com/he18718143986-design/IDE/pull/634) → main `b5649e7aef3089afa9dbc96054bca132c02a3210`；立卡 P-474 · 完工回写 P-475），详细卡正文已迁入 [`development-tasks-completed.md#task-p1.50`](./development-tasks-completed.md#task-p1.50) §3.4em。DoD 已交付（G2 宿主代理仅 Node 内置模块；C1 Key 只留宿主；W1 域名精确白名单；E1 `sandbox_witness` 出站策略/网关标识；mock `overall_ok=true`；真容器 NetworkMode/exec 待补测；专项报告 [`p1-50-model-gateway.md`](../ledger/p1-50-model-gateway.md)）。ledger L172：阶段 2 最小切片落地；真容器补测与阶段 3/4 继续挂账。**不宣称 MODEL_GATEWAY 已完全建立**；不改 DENY 默认；不升格独立证据；不并入阶段 3/4。
 
 
+
+### 3.4en 阶段 2 残留：真容器 NetworkMode/exec 补测（TASK-P1.51 · NEW_TASK）
+
+#### 【Task P1.51】阶段 2 残留：真容器 NetworkMode/exec 补测 `[NEW_TASK]`
+
+<a id="task-p1.51"></a>
+
+> **立卡说明（2026-12-06 · P-476）**：依 Tina t1752u / pt1752u 点名立卡 TASK-P1.51。操作者由我执行。纯 docs 变更，不改产品代码与测试，**实测型卡，立卡 ≠ 开工**。基线 official main `a74e6d21ad7b92700c3c9b292416b6a24dd37153`（父 `b5649e7aef3089afa9dbc96054bca132c02a3210` / [#634](https://github.com/he18718143986-design/IDE/pull/634)；[#635](https://github.com/he18718143986-design/IDE/pull/635) / P-475 完工回写已落地）。预占 **P-476**（版本头第 **460** 条，可见 **`291.`**）；可见序号 `291.` ≠ 历史编号 **P-291**（若有）；**P-285 未占用、不改号**。本条不开工本卡，**不预建**专项报告 / 证据目录，不改产品/测试源文件。
+>
+> **立卡来源**：网络出口四阶段规划阶段 2 残留——TASK-P1.50（P-474 立卡 / [#634](https://github.com/he18718143986-design/IDE/pull/634) 施工 → main `b5649e7aef3089afa9dbc96054bca132c02a3210` / P-475 回写 [#635](https://github.com/he18718143986-design/IDE/pull/635) → main `a74e6d21ad7b92700c3c9b292416b6a24dd37153`）已落地 MODEL_GATEWAY 最小切片 **G2+C1+W1+E1**，但施工机无 Docker，真容器 `NetworkMode`/exec 未跑；ledger L172「真容器 `NetworkMode`/exec 补测继续挂账」；Tina 本机 Docker 29.6.1 隔离环境可用（同环境先例 P-464 / P-466）；t1751u：阶段 2 未完整核销直至本补测通过。承接 [`TASK-P1.50`](./development-tasks-completed.md#task-p1.50) 最小切片落地（P-474 立卡 · P-475 回写）。
+>
+> **路径直读（立卡定 DoD 目标，不在本 PR 写实测结论）**：`daemon/worker/cli-host/model-gateway-proxy.ts`（G2 宿主代理）；`daemon/worker/cli-host/docker-container-host.ts`（容器如何拿到网关地址、`networkMode` 在网关档下的取值）；对照 `daemon/worker/sandbox/container-cli-executor.ts` / `daemon/pipeline/orchestrator.ts` / `src/lib/evidence.schema.ts`（readonly，不改）。
+>
+> **专项报告路径（立卡只定名，不预建）**：`docs/ledger/p1-51-model-gateway-real-container.md`；证据快照 `docs/ledger/p1-51-evidence/`。
+>
+> **DoD 预估（留给后续实测会话，本立卡 PR 不做）**：
+> (a) 直读 `model-gateway-proxy.ts` 与 `docker-container-host.ts` 网关接线，落盘直读结论；
+> (b) 真容器实测——`SANDBOX_ENFORCED`+MODEL_GATEWAY 档下起真容器，验证：容器内直连外网失败（`curl`/DNS/直连 IP）、经网关地址可达白名单域名（mock 上游）、非白名单域名 403、容器内无供应商凭据痕迹（env/文件系统核查）；
+> (c) 专项报告 + 证据目录落盘；
+> (d) ledger L172 按结果补记——真容器补测通过则阶段 2 完整核销，阶段 3/4 继续挂账。
+>
+> **writable（后续实测）**：测试脚本/临时目录 + `docs/ledger/` 专项报告与证据目录；产品代码原则上不改（若实测发现缺陷，先推 WIP 停工报审不自行修）。
+>
+> **readonly**：`model-gateway-proxy.ts` / `docker-container-host.ts` / `container-cli-executor.ts` / `orchestrator.ts` / `evidence.schema.ts` 及 P-447 / P-434 / P-475 台账原文。
+>
+> **停工点**：实测发现缺陷需改产品代码、命中 readonly、与既有台账结论冲突——任一先推 WIP 再停工报审。
+>
+> **开放问题默认**：Q1 网关上游默认 mock，真调供应商 API 需另授权；Q2 实测在 Tina 本机 Docker 29.6.1 隔离环境进行，不动现场 Daemon 与 `/Users/tina/IDE`；Q3 若真容器结果与 P-475 mock 结论不一致，如实记录不强行核销。
+>
+> **明确排除**：不实现阶段 3/4；不改 DENY 默认语义；不引入新运行时依赖；凭据不进容器或 Evidence；不宣称 MODEL_GATEWAY 超出最小切片已完全建立；不升格独立证据；不推翻 P-392；不宣称产品验收或端到端闭环已稳定；不提前核销。**立卡 ≠ 开工**。
+
+```yaml task-card
+id: TASK-P1.51
+status: NEW_TASK
+contract:
+  intent:
+    title: "Phase 2 Remainder · Live-Container NetworkMode/exec Measure"
+    description: >-
+      网络出口四阶段规划阶段 2 残留补测：在 TASK-P1.50（P-475）已落地 MODEL_GATEWAY 最小切片
+      G2+C1+W1+E1 之上，于 Tina 本机 Docker 29.6.1 隔离环境补跑真容器 NetworkMode/exec
+      实测。直读 model-gateway-proxy 与 docker-container-host 网关接线并落盘；起真容器验证
+      直连外网失败、经网关白名单可达（mock）、非白名单 403、容器无凭据痕迹；专项报告与证据落盘；
+      ledger L172 按结果补记——通过则阶段 2 完整核销，阶段 3/4 继续挂账。立卡 ≠ 开工；不改产品代码
+      （原则上）；不实现阶段 3/4；不改 DENY 默认；不宣称 MODEL_GATEWAY 超出最小切片；不升格独立证据；
+      不提前核销。
+    risk_level: LOW
+  acceptance:
+    - id: P151-P1
+      check: auto
+      text: >-
+        直读 daemon/worker/cli-host/model-gateway-proxy.ts 与
+        daemon/worker/cli-host/docker-container-host.ts 网关接线（容器如何拿到网关地址、
+        networkMode 在网关档下的取值），落盘直读结论至专项报告。
+    - id: P151-P2
+      check: auto
+      text: >-
+        真容器实测（SANDBOX_ENFORCED + MODEL_GATEWAY）：容器内直连外网失败（curl / DNS /
+        直连 IP）；经网关地址可达白名单域名（mock 上游）；非白名单域名 403；容器内无供应商凭据痕迹
+        （env + 文件系统核查）。
+    - id: P151-P3
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-51-model-gateway-real-container.md +
+        docs/ledger/p1-51-evidence/ 落盘（立卡阶段不预建）。
+    - id: P151-P4
+      check: auto
+      text: >-
+        ledger 按结果补记：真容器补测通过则 L172 阶段 2 完整核销；阶段 3/4 继续挂账。立卡阶段只转立卡注明、
+        不提前核销。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - tests/daemon/
+      - tests/unit/
+      - scripts/manual/
+      - docs/ledger/p1-51-model-gateway-real-container.md
+      - docs/ledger/p1-51-evidence/
+      - docs/ledger/README.md
+      - docs/specs/development-tasks-changelog.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+    readonly_paths:
+      - daemon/worker/cli-host/model-gateway-proxy.ts
+      - daemon/worker/cli-host/docker-container-host.ts
+      - daemon/worker/sandbox/container-cli-executor.ts
+      - daemon/pipeline/orchestrator.ts
+      - src/lib/evidence.schema.ts
+      - docs/ledger/p434-sandbox-enforced-openhands-dispatch-eval.md
+      - docs/ledger/p447-sandbox-enforced-runtime-e2e-20261205.md
+      - docs/ledger/p1-50-model-gateway.md
+      - docs/ledger/p1-50-evidence/
+      - docs/ledger/p1-49-model-gateway-eval.md
+      - docs/ledger/p1-48-offline-no-egress.md
+      - daemon/http/contract-routes.ts
+      - daemon/runner/command-runner.ts
+      - daemon/mcp/gateway.ts
+      - daemon/pipeline/merger.ts
+      - daemon/pipeline/evidence-signer.ts
+      - src/lib/contract.schema.ts
+      - src/lib/state-machine.ts
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    实测型任务卡（产品代码原则上不改）：
+    1) 直读 model-gateway-proxy.ts / docker-container-host.ts 网关接线，落盘直读结论。
+    2) 在 Tina 本机 Docker 29.6.1 隔离环境起真容器（SANDBOX_ENFORCED + MODEL_GATEWAY）。
+    3) 验证：直连外网失败；经网关白名单可达（mock 上游）；非白名单 403；容器无凭据痕迹。
+    4) 专项报告 + 证据；ledger 按结果补记；阶段 3/4 不并入。
+    5) 若实测发现缺陷需改产品代码：先推 WIP，停工报审，不自行修。
+  touches:
+    - { path: docs/ledger/p1-51-model-gateway-real-container.md, change: create, why: "专项报告（立卡不预建）", symbols: [] }
+    - { path: docs/ledger/p1-51-evidence/, change: create, why: "证据快照目录（立卡不预建）", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "转立卡注明；完工后按结果补记/核销（立卡不提前核销）", symbols: [] }
+    - { path: scripts/manual/, change: modify, why: "真容器补测脚本（后续实测会话；立卡不预建）", symbols: [] }
+    - { path: tests/daemon/, change: modify, why: "可选补测用例（后续实测会话；立卡不预建）", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P151-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "立卡未开工；直读结论属专项报告文档交付；门禁 npm run check:docs" }
+    - { acceptance_id: P151-P2, test_path: scripts/manual/p151-model-gateway-real-container-measure.mts, level: integration, debt: "立卡未开工；真容器实测脚本后续会话落盘；默认 mock 上游" }
+    - { acceptance_id: P151-P3, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "立卡未开工；专项报告/证据为文档交付" }
+    - { acceptance_id: P151-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "立卡未开工；ledger 按结果补记属回写会话" }
+governance:
+  spec_refs:
+    - docs/specs/development-tasks-active.md#task-p1.51
+    - docs/ledger/p1-50-model-gateway.md
+    - docs/ledger/p1-49-model-gateway-eval.md
+    - docs/ledger/p1-48-offline-no-egress.md
+  depends_on:
+    - { id: TASK-P1.50, kind: hard }
+  code_facts:
+    - { ref: "daemon/worker/cli-host/model-gateway-proxy.ts", note: "P-475 已落地 G2 宿主代理；本卡 readonly，只直读接线" }
+    - { ref: "daemon/worker/cli-host/docker-container-host.ts", note: "P-475 已接线网关档；本卡 readonly，直读 networkMode / 网关地址如何注入容器" }
+    - { ref: "daemon/worker/sandbox/container-cli-executor.ts", note: "readonly；对照 DENY 默认与 SAFE env" }
+    - { ref: "daemon/pipeline/orchestrator.ts", note: "readonly；对照 createSandboxModelGatewayClient / enrichSandboxWitnessWithModelGateway" }
+    - { ref: "src/lib/evidence.schema.ts", note: "readonly；对照 E1 sandbox_witness egress 字段" }
+  non_goals:
+    - "不实现阶段 3 DEPENDENCY_FETCH / 阶段 4 通用受控出口（含 EXPLICIT_TARGETS 兑现）"
+    - "不改 DENY 默认语义"
+    - "不引入新运行时依赖"
+    - "不把供应商凭据写进容器或 Evidence"
+    - "不宣称 MODEL_GATEWAY 超出 P-475 最小切片已完全建立"
+    - "不升格独立证据（第七次仍 P1.31 contract_1796382160293_2ujcu / 项目 main f82781c47c6b78ee171b1db70f9ff6f7c806f04a / tip 94882522aad9549af5d120c1767000c056e13230；第六次仍 P-427）"
+    - "不推翻 P-392；不宣称产品验收或端到端闭环已稳定"
+    - "不提前核销 / 不提前关闭阶段 2"
+    - "立卡 ≠ 开工；本 PR 不跑实测、不改产品代码、不预建专项报告/证据"
+  fail:
+    - "立卡 PR 预建了 p1-51-model-gateway-real-container.md 或 p1-51-evidence/"
+    - "立卡 PR 改了产品/测试源文件"
+    - "宣称阶段 2 已完整核销或 MODEL_GATEWAY 已完全建立"
+    - "凭据进入容器或 Evidence"
+    - "改动 DENY 默认或实现阶段 3/4"
+  adr_revisions: []
+  defaults:
+    - "Q1：网关上游默认 mock；真调供应商 API 需另授权"
+    - "Q2：实测在 Tina 本机 Docker 29.6.1 隔离环境；不动现场 Daemon 与 /Users/tina/IDE"
+    - "Q3：若真容器结果与 P-475 mock 结论不一致，如实记录不强行核销"
+  open_questions: []
+  estimate: S
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+* **背景**：TASK-P1.50（P-475）已在无 Docker 的施工机上以 mock 落地 G2+C1+W1+E1；真容器 NetworkMode/exec 补测继续挂账。本卡把该残留立为实测型跟进卡，在 Tina 本机 Docker 29.6.1 隔离环境补测；立卡 ≠ 开工。
+* **取舍**：不并入阶段 3/4；不在立卡 PR 预建报告/证据；产品代码原则上不改——缺陷发现后停工报审而非自行修复。
