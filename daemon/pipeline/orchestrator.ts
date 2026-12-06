@@ -67,10 +67,16 @@ import {
   executeBaselineRerun,
 } from "../guard/test-integrity";
 import {
+  BASELINE_REAL_CHECK_SYNTHETIC_ALIAS,
+  BASELINE_GATE_BLOCKED_EXIT_CODE,
+  describeBaselineRealCheckSummary,
   evaluateBaselineGateResults,
+  evaluateBaselineRealChecks,
+  formatBaselineRealCheckOutput,
   injectBaselineGateCommands,
   isBaselineGateAlias,
   type BaselineGateShapeOverride,
+  type BaselineRealCheckReport,
 } from "../guard/baseline-gates";
 import { computeWorktreeFingerprint } from "../guard/evidence-integrity";
 import { collectGitRangeFacts } from "../supervisor/dispute/evidence-triad";
@@ -255,11 +261,16 @@ export function appendBaselineSummaryNotes(
   input: {
     baselineRequired: boolean;
     baselineShapeOverrides: readonly BaselineGateShapeOverride[];
+    /** TASK-P1.58：登记项真实检查结论（仅底线合同提供；零底线合同不进入真实层）。 */
+    baselineRealCheck?: BaselineRealCheckReport | undefined;
   },
 ): string {
   const notes: string[] = [];
   if (!input.baselineRequired) {
     notes.push(BASELINE_EXEMPTION_SUMMARY_NOTE);
+  }
+  if (input.baselineRequired && input.baselineRealCheck !== undefined) {
+    notes.push(describeBaselineRealCheckSummary(input.baselineRealCheck));
   }
   if (input.baselineShapeOverrides.length > 0) {
     const aliases = [
@@ -268,6 +279,72 @@ export function appendBaselineSummaryNotes(
     notes.push(`底线命令同名异形已覆盖为标准形状（${aliases.join(", ")}）`);
   }
   return notes.length === 0 ? summary : `${summary}；${notes.join("；")}`;
+}
+
+/** TASK-L.12 / TASK-P1.58：check-knowledge 命令识别（alias 或 `stagent check knowledge`）。 */
+function isKnowledgeCheckCommand(command: {
+  alias: string;
+  executable: string;
+  args: readonly string[];
+}): boolean {
+  return (
+    command.alias === "check-knowledge" ||
+    (command.executable === "stagent" &&
+      command.args[0] === "check" &&
+      command.args[1] === "knowledge")
+  );
+}
+
+/** TASK-P1.58：知识库「不适用」谓词所读的机器事实路径（与 scope-plan-builder 同一文件）。 */
+export const BASELINE_KNOWLEDGE_MODULES_YAML_PATH = "docs/system/modules.yaml";
+
+/**
+ * TASK-P1.58：候选提交与 Worktree 内 `docs/system/modules.yaml` 存在性（只读机器事实）。
+ * 任一来源显示存在即 present；无存在且任一来源读取失败即 unreadable（→ BLOCKED，P1.55 ⑤）；
+ * 两来源均确认不存在才 absent。审计方可凭 git_info.task_commit_sha 重算（P1.55 ④）。
+ */
+export function readModulesYamlFact(
+  worktreePath: string,
+  candidateSha: string,
+): "present" | "absent" | "unreadable" {
+  let gitFact: "present" | "absent" | "unreadable";
+  if (!/^[0-9a-f]{7,64}$/i.test(candidateSha)) {
+    gitFact = "unreadable";
+  } else {
+    try {
+      const out = execFileSync(
+        "git",
+        [
+          "ls-tree",
+          "--name-only",
+          candidateSha,
+          "--",
+          BASELINE_KNOWLEDGE_MODULES_YAML_PATH,
+        ],
+        {
+          cwd: worktreePath,
+          encoding: "utf-8",
+          stdio: ["ignore", "pipe", "pipe"],
+        },
+      ).trim();
+      gitFact = out === "" ? "absent" : "present";
+    } catch {
+      gitFact = "unreadable";
+    }
+  }
+  let fsFact: "present" | "absent" | "unreadable";
+  try {
+    fs.lstatSync(path.join(worktreePath, BASELINE_KNOWLEDGE_MODULES_YAML_PATH));
+    fsFact = "present";
+  } catch (err) {
+    fsFact =
+      (err as NodeJS.ErrnoException).code === "ENOENT"
+        ? "absent"
+        : "unreadable";
+  }
+  if (gitFact === "present" || fsFact === "present") return "present";
+  if (gitFact === "unreadable" || fsFact === "unreadable") return "unreadable";
+  return "absent";
 }
 
 /** 单条验证命令的执行事实（写入 Evidence 前的中间形态，TASK-W.2b 复用） */
@@ -1193,7 +1270,8 @@ export class ContractOrchestrator {
     // TASK-W.2b / TASK-P0.2：执行前全量候选变更守卫。
     // 必须早于 commitWorktree——`git add -A` 一旦把越界文件做进提交，
     // 它们就变成已跟踪文件，`git diff --name-only` 再也区分不出来。
-    await this.assertCandidateScope({
+    // TASK-P1.58：保留 PRE 结果供写范围真实检查消费（越界在此已抛错）。
+    const preExecutionScope = await this.assertCandidateScope({
       contract: current,
       worktreePath,
       phase: "PRE_EXECUTION",
@@ -1228,12 +1306,7 @@ export class ContractOrchestrator {
 
       // TASK-L.12：check-knowledge 占位符 → 真实 base/candidate/合同号
       let commandArgs = [...command.args];
-      if (
-        command.alias === "check-knowledge" ||
-        (command.executable === "stagent" &&
-          command.args[0] === "check" &&
-          command.args[1] === "knowledge")
-      ) {
+      if (isKnowledgeCheckCommand(command)) {
         const candidateSha =
           this.syncGit(worktreePath, ["rev-parse", "HEAD"]) ?? "HEAD";
         const baseSha =
@@ -1481,10 +1554,18 @@ export class ContractOrchestrator {
         testBaselineFailureReason = testIntegrityEvidence.failure_reason;
       }
     }
+    // zeroCommands 只按真实子进程条目计：TASK-P1.58 合成条目在其后追加，不改变它。
     const zeroCommands = verificationResults.length === 0;
+    const subprocessResultCount = verificationResults.length;
     const baselineRequired = current.verification_spec.commands.some(
       (command) => isBaselineGateAlias(command.alias),
     );
+    const gatewayViolation =
+      loadCurrentGatewayViolation(
+        this.repoRoot,
+        current.contract_id,
+        current.contract_revision,
+      ) !== null;
     // TASK-P1.57：F1 核对命令形状（缺形状按不符）；F3 stdout 为 FORCED 一律不通过。
     const baselineGate = evaluateBaselineGateResults(
       verificationResults.map((result) => ({
@@ -1498,9 +1579,60 @@ export class ContractOrchestrator {
       })),
       { requireCommandShape: true },
     );
+    // TASK-P1.58（O2 + O4）：登记项真实检查——聚合阶段进程内评估（测试完整性之后、
+    // 底线聚合判定之前），只消费主链既有执法结果；零底线合同不进入真实层（B8 同口径）。
+    // 结论以单条合成条目追加到结果末尾（如实标注非子进程），不参与 zeroCommands、
+    // 不进 evaluateBaselineGateResults 形状核对；自检子进程条目保留继续计入（Q4）。
+    let baselineRealCheck: BaselineRealCheckReport | undefined;
+    if (baselineRequired) {
+      const knowledgeAliases = current.verification_spec.commands
+        .filter(isKnowledgeCheckCommand)
+        .map((command) => command.alias);
+      const candidateSha =
+        this.syncGit(worktreePath, ["rev-parse", "HEAD"]) ?? "unknown";
+      baselineRealCheck = evaluateBaselineRealChecks({
+        writableScope: {
+          prePassed: preExecutionScope.passed,
+          postPassed: postVerifyScope.passed,
+          gatewayViolation,
+        },
+        testIntegrity: {
+          failureCode: testBaselineFailureCode,
+          baselineRerunTriggered:
+            testIntegrityEvidence.baseline_rerun_triggered,
+          baselineRerunPassed: testIntegrityEvidence.baseline_rerun_passed,
+        },
+        subprocessResults: verificationResults.map((result) => ({
+          alias: result.alias,
+          exitCode: result.exitCode,
+          passed: result.passed,
+        })),
+        knowledge: {
+          commandAliases: knowledgeAliases,
+          modulesYaml: readModulesYamlFact(worktreePath, candidateSha),
+          candidateSha,
+        },
+      });
+      verificationResults.push({
+        alias: BASELINE_REAL_CHECK_SYNTHETIC_ALIAS,
+        exitCode: baselineRealCheck.ok
+          ? 0
+          : baselineRealCheck.blocking?.verdict === "BLOCKED"
+            ? BASELINE_GATE_BLOCKED_EXIT_CODE
+            : 1,
+        stdout: formatBaselineRealCheckOutput(baselineRealCheck),
+        stderr: "",
+        durationMs: 0,
+        passed: baselineRealCheck.ok,
+      });
+    }
     // 未登记底线命令的合同不走本卡 fail-closed，以免改变零命令 / 既有手写合同语义。
     // TASK-P1.57（B8）：豁免语义不变，只在 verdict.summary 显式标注。
-    const baselineBlocked = baselineRequired && !baselineGate.ok;
+    // TASK-P1.58：登记项真实检查未通过同样阻断（只升不降）。
+    const baselineRealBlocked =
+      baselineRealCheck !== undefined && !baselineRealCheck.ok;
+    const baselineBlocked =
+      baselineRequired && (!baselineGate.ok || baselineRealBlocked);
     // G1 守卫条款：verificationResults 为空时不能取 every 的空真值 true（防假绿）
     const allPassed =
       !zeroCommands &&
@@ -1517,11 +1649,7 @@ export class ContractOrchestrator {
     const interceptorBlocked =
       interceptor.isStopped() ||
       !interceptor.canProduceEvidence() ||
-      loadCurrentGatewayViolation(
-        this.repoRoot,
-        current.contract_id,
-        current.contract_revision,
-      ) !== null;
+      gatewayViolation;
 
     // 零命令合同（兜底语义）：不得判 PASSED，置为非 PASSED 的兜底阻断状态，
     // 直到补齐人工确认记录（对齐 N-⑩ 与 G1 守卫条款）。
@@ -1600,11 +1728,13 @@ export class ContractOrchestrator {
                   : testBaselineBlocked
                     ? `基线测试隔离重跑阻断（${testBaselineFailureCode}: ${testBaselineFailureReason}）`
                     : baselineBlocked
-                      ? `固定底线清单 fail-closed（${!baselineGate.ok ? baselineGate.reason : "unknown"}: ${!baselineGate.ok ? baselineGate.alias : "n/a"}）：缺项、未跑、退出码非 0、命令形状不符或强制退出码，verdict 不得为 PASSED`
+                      ? !baselineGate.ok
+                        ? `固定底线清单 fail-closed（${baselineGate.reason}: ${baselineGate.alias}）：缺项、未跑、退出码非 0、命令形状不符或强制退出码，verdict 不得为 PASSED`
+                        : `底线真实检查未通过（${baselineRealCheck?.blocking?.verdict ?? "unknown"} ${baselineRealCheck?.blocking?.reason ?? "unknown"}: ${baselineRealCheck?.blocking?.alias ?? "n/a"}）：登记项本合同不合规，verdict 不得为 PASSED`
                       : allPassed
-                        ? `All ${verificationResults.length} verification command(s) passed`
+                        ? `All ${subprocessResultCount} verification command(s) passed`
                         : `Verification failed (${verificationResults.filter((r) => !r.passed).length} command(s))`,
-          { baselineRequired, baselineShapeOverrides },
+          { baselineRequired, baselineShapeOverrides, baselineRealCheck },
         ),
         verificationResults,
         // 由 TASK-W.2b 的未跟踪文件审计派生，不再写死 true
