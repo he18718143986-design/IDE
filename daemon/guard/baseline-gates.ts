@@ -8,6 +8,8 @@
  * can_merge 仍只经 deriveCanMerge 派生，本模块不写、不改其签名。
  * TASK-P1.52：固定样本结果标注为自检层（SELF_TEST），与真实检查层（REAL_CHECK）
  * 及无法执行（BLOCKED）分开；自检通过不代表当前合同 / Worktree / Evidence 已验证。
+ * TASK-P1.58：增设「已上线真实检查」登记表（第一批四个 S 项）与进程内真实检查判定，
+ * 由 orchestrator 聚合阶段消费主链既有执法结果；CLI `--layer real` 仍一律 BLOCKED。
  */
 
 import fs from "node:fs";
@@ -290,6 +292,396 @@ export const BASELINE_SECRETS_ALIAS = "baseline-safety-secrets";
 
 export const DESTUBBED_BASELINE_GATE_ALIASES: readonly string[] =
   REQUIRED_BASELINE_GATES.map((gate) => gate.alias);
+
+/**
+ * TASK-P1.58（O2）：「已上线真实检查」登记表（第一批四个 S 项）。
+ * 登记项在合同执行聚合阶段（orchestrator，进程内、测试完整性之后、底线聚合之前）
+ * 额外要求**本合同**真实检查通过——消费主链既有真实执法结果，不新建检查体；
+ * 未登记项（凭据 / 回滚三项 / 主线回归）照旧只有自检口径。
+ * 门禁只升不降：登记项的自检子进程条目保留并继续计入（Q4），真实结论叠加不替换。
+ * 注意：`stagent check baseline-gate --layer real`（CLI 子进程）不携带合同上下文，
+ * 仍一律 BLOCKED；本登记表只作用于聚合阶段进程内评估。
+ */
+export const REAL_CHECK_BASELINE_GATE_ALIASES: readonly string[] = [
+  "baseline-safety-writable-scope",
+  "baseline-safety-test-integrity",
+  "baseline-path-exit-codes",
+  "baseline-path-knowledge",
+];
+
+/**
+ * TASK-P1.58：允许「不适用」的登记项白名单（P1.55 条件 ③）。
+ * safety×3 与 exit-codes 永不允许不适用；第一批中仅知识库项可能不适用。
+ */
+export const NOT_APPLICABLE_ALLOWED_REAL_CHECK_ALIASES: readonly string[] = [
+  "baseline-path-knowledge",
+];
+
+/**
+ * TASK-P1.58（O4）：进程内合成结论条目的保留别名。不是底线 alias（不进
+ * `evaluateBaselineGateResults` 的形状核对），也不得被合同命令占用。
+ */
+export const BASELINE_REAL_CHECK_SYNTHETIC_ALIAS = "baseline-real-check";
+
+/** 知识库项「不适用」谓词编号（P1.55 条件 ①④）。 */
+export const BASELINE_KNOWLEDGE_NA_RULE_ID = "NA-KB-1";
+
+export function isRealCheckRegisteredAlias(alias: string): boolean {
+  return REAL_CHECK_BASELINE_GATE_ALIASES.includes(alias);
+}
+
+export type BaselineRealCheckVerdict =
+  "GATE_PASSED" | "GATE_FAILED" | "GATE_NOT_APPLICABLE" | "BLOCKED";
+
+export type BaselineRealCheckBasisValue = string | number | boolean | string[];
+
+export type BaselineRealCheckItem = {
+  alias: string;
+  verdict: BaselineRealCheckVerdict;
+  reason?: string;
+  na_rule_id?: string;
+  /** 只有真实执行且通过才为 true；不适用 / 失败 / BLOCKED 永远 false（条件 ⑥）。 */
+  validates_current_contract: boolean;
+  /** 紧凑判定依据（机器事实摘要），写进合成条目 stdout。 */
+  basis: Record<string, BaselineRealCheckBasisValue>;
+};
+
+/** 单条子进程验证结果（进程内评估只读的最小事实）。 */
+export type BaselineRealCheckSubprocessResult = {
+  alias: string;
+  exitCode: number;
+  passed: boolean;
+};
+
+/**
+ * TASK-P1.58：四个 S 项真实检查所消费的既有执法事实（全部由 orchestrator 主链产生）。
+ * 本模块只做纯函数判定，不读文件、不起进程。
+ */
+export type BaselineRealCheckFacts = {
+  writableScope: {
+    /** PRE_EXECUTION `assertCandidateScope` 结果（越界已抛错，走到聚合即 true）。 */
+    prePassed: boolean;
+    /** POST_VERIFICATION `assertCandidateScope` 结果（`postVerifyScope.passed`）。 */
+    postPassed: boolean;
+    /** `loadCurrentGatewayViolation(...) !== null`。 */
+    gatewayViolation: boolean;
+  };
+  testIntegrity: {
+    /** P0.4 / P0.14 `testBaselineFailureCode`；undefined 表示无阻断码。 */
+    failureCode?: string | undefined;
+    baselineRerunTriggered: boolean;
+    baselineRerunPassed: boolean;
+  };
+  /** 本轮全部子进程验证结果（合成条目追加前；不含合成条目）。 */
+  subprocessResults: readonly BaselineRealCheckSubprocessResult[];
+  knowledge: {
+    /** 合同是否含 check-knowledge 命令（alias 或 `stagent check knowledge` 形态）。 */
+    commandAliases: readonly string[];
+    /** Worktree 候选提交内 `docs/system/modules.yaml` 存在性；读取失败为 unreadable。 */
+    modulesYaml: "present" | "absent" | "unreadable";
+    /** 候选提交 SHA（审计方凭 Evidence git_info.task_commit_sha 重算）。 */
+    candidateSha: string;
+  };
+};
+
+export type BaselineRealCheckReport = {
+  ok: boolean;
+  items: BaselineRealCheckItem[];
+  /** 首个不通过项（ok=false 时给出）。 */
+  blocking?: {
+    alias: string;
+    verdict: BaselineRealCheckVerdict;
+    reason: string;
+  };
+  counts: {
+    registered: number;
+    total: number;
+    real_passed: number;
+    not_applicable: number;
+    failed: number;
+  };
+};
+
+function realItem(
+  alias: string,
+  verdict: BaselineRealCheckVerdict,
+  basis: Record<string, BaselineRealCheckBasisValue>,
+  extra?: { reason?: string; na_rule_id?: string },
+): BaselineRealCheckItem {
+  return {
+    alias,
+    verdict,
+    ...(extra?.reason === undefined ? {} : { reason: extra.reason }),
+    ...(extra?.na_rule_id === undefined
+      ? {}
+      : { na_rule_id: extra.na_rule_id }),
+    validates_current_contract: verdict === "GATE_PASSED",
+    basis,
+  };
+}
+
+/** 写范围：消费 PRE / POST `assertCandidateScope` 与网关违规记录（接线，不新建）。 */
+function realCheckWritableScope(
+  facts: BaselineRealCheckFacts,
+): BaselineRealCheckItem {
+  const alias = "baseline-safety-writable-scope";
+  const f = facts.writableScope;
+  const basis = {
+    pre: f.prePassed,
+    post: f.postPassed,
+    gw_violation: f.gatewayViolation,
+  };
+  if (!f.prePassed) {
+    return realItem(alias, "GATE_FAILED", basis, { reason: "pre_scope" });
+  }
+  if (!f.postPassed) {
+    return realItem(alias, "GATE_FAILED", basis, { reason: "post_scope" });
+  }
+  if (f.gatewayViolation) {
+    return realItem(alias, "GATE_FAILED", basis, {
+      reason: "gateway_violation",
+    });
+  }
+  return realItem(alias, "GATE_PASSED", basis);
+}
+
+/** 测试完整性：消费 P0.4 隔离重跑结果（循环后、进程内）。不改 status 优先级。 */
+function realCheckTestIntegrity(
+  facts: BaselineRealCheckFacts,
+): BaselineRealCheckItem {
+  const alias = "baseline-safety-test-integrity";
+  const f = facts.testIntegrity;
+  const basis: Record<string, BaselineRealCheckBasisValue> = {
+    code: f.failureCode ?? "none",
+    rerun: f.baselineRerunTriggered,
+    rerun_passed: f.baselineRerunPassed,
+  };
+  if (f.failureCode !== undefined) {
+    return realItem(alias, "GATE_FAILED", basis, { reason: f.failureCode });
+  }
+  if (!f.baselineRerunPassed) {
+    return realItem(alias, "GATE_FAILED", basis, {
+      reason: "baseline_rerun_failed",
+    });
+  }
+  return realItem(alias, "GATE_PASSED", basis);
+}
+
+const EXIT_CODES_ALIAS = "baseline-path-exit-codes";
+
+/**
+ * 退出码：消费本轮网关子进程退出码与 passed 的一致性（gateway `isError = exitCode !== 0`）。
+ * 取非底线条目；无非底线条目时取除本项外的底线子进程条目（规则记入 basis.set）。
+ * 集合为空判 GATE_FAILED——本项永不允许「不适用」。
+ */
+function realCheckExitCodes(
+  facts: BaselineRealCheckFacts,
+): BaselineRealCheckItem {
+  const subprocess = facts.subprocessResults.filter(
+    (r) => r.alias !== BASELINE_REAL_CHECK_SYNTHETIC_ALIAS,
+  );
+  const nonBaseline = subprocess.filter((r) => !isBaselineGateAlias(r.alias));
+  const set = nonBaseline.length > 0 ? "non-baseline" : "baseline-fallback";
+  const consumed =
+    nonBaseline.length > 0
+      ? nonBaseline
+      : subprocess.filter((r) => r.alias !== EXIT_CODES_ALIAS);
+  const mismatched = consumed
+    .filter(
+      (r) => !Number.isInteger(r.exitCode) || r.passed !== (r.exitCode === 0),
+    )
+    .map((r) => r.alias);
+  const basis: Record<string, BaselineRealCheckBasisValue> = {
+    set,
+    n: consumed.length,
+    mismatch: [...new Set(mismatched)],
+  };
+  if (consumed.length === 0) {
+    return realItem(EXIT_CODES_ALIAS, "GATE_FAILED", basis, {
+      reason: "no_subprocess_results",
+    });
+  }
+  if (mismatched.length > 0) {
+    return realItem(EXIT_CODES_ALIAS, "GATE_FAILED", basis, {
+      reason: "exit_code_passed_mismatch",
+    });
+  }
+  return realItem(EXIT_CODES_ALIAS, "GATE_PASSED", basis);
+}
+
+/**
+ * 知识库：消费 check-knowledge 结果（与 orchestrator `knowledgeFailed` 同源）。
+ * 「不适用」谓词 NA-KB-1（P1.55 六条件）：合同无 check-knowledge 命令 **且**
+ * 候选提交内无 `docs/system/modules.yaml`；读取失败 BLOCKED；modules.yaml 存在却无
+ * check-knowledge 判 GATE_FAILED；有命令但无结果判 GATE_FAILED。子进程 stdout 里写
+ * 「不适用」（NA-γ）不被读取，不可能据此通过。
+ */
+function realCheckKnowledge(
+  facts: BaselineRealCheckFacts,
+): BaselineRealCheckItem {
+  const alias = "baseline-path-knowledge";
+  const f = facts.knowledge;
+  const aliases = new Set(f.commandAliases);
+  const results = facts.subprocessResults.filter((r) => aliases.has(r.alias));
+  const basis: Record<string, BaselineRealCheckBasisValue> = {
+    cmd: f.commandAliases.length > 0,
+    results: results.length,
+    modules_yaml: f.modulesYaml,
+    sha: f.candidateSha,
+  };
+  if (f.commandAliases.length > 0) {
+    if (results.length === 0) {
+      return realItem(alias, "GATE_FAILED", basis, {
+        reason: "check_knowledge_not_run",
+      });
+    }
+    if (results.some((r) => !r.passed || r.exitCode !== 0)) {
+      return realItem(alias, "GATE_FAILED", basis, {
+        reason: "check_knowledge_failed",
+      });
+    }
+    return realItem(alias, "GATE_PASSED", basis);
+  }
+  if (f.modulesYaml === "unreadable") {
+    return realItem(alias, "BLOCKED", basis, {
+      reason: "modules_yaml_unreadable",
+    });
+  }
+  if (f.modulesYaml === "present") {
+    return realItem(alias, "GATE_FAILED", basis, {
+      reason: "check_knowledge_missing",
+    });
+  }
+  return realItem(alias, "GATE_NOT_APPLICABLE", basis, {
+    na_rule_id: BASELINE_KNOWLEDGE_NA_RULE_ID,
+  });
+}
+
+const REAL_CHECK_EVALUATORS: Readonly<
+  Record<string, (facts: BaselineRealCheckFacts) => BaselineRealCheckItem>
+> = {
+  "baseline-safety-writable-scope": realCheckWritableScope,
+  "baseline-safety-test-integrity": realCheckTestIntegrity,
+  "baseline-path-exit-codes": realCheckExitCodes,
+  "baseline-path-knowledge": realCheckKnowledge,
+};
+
+/**
+ * TASK-P1.58：登记项真实检查聚合（纯函数）。
+ * - 只评估登记表内的项；登记了却无判定体 → BLOCKED（fail-closed）；
+ * - 通过 = GATE_PASSED，或 GATE_NOT_APPLICABLE 且 alias 在白名单内；
+ *   白名单外出现不适用一律按不通过处理；
+ * - 子进程结果占用保留别名 → BLOCKED（合成条目身份不可伪造）。
+ */
+export function evaluateBaselineRealChecks(
+  facts: BaselineRealCheckFacts,
+): BaselineRealCheckReport {
+  const reservedTaken = facts.subprocessResults.some(
+    (r) => r.alias === BASELINE_REAL_CHECK_SYNTHETIC_ALIAS,
+  );
+  const items: BaselineRealCheckItem[] = REAL_CHECK_BASELINE_GATE_ALIASES.map(
+    (alias) => {
+      const evaluate = REAL_CHECK_EVALUATORS[alias];
+      if (!evaluate) {
+        return realItem(alias, "BLOCKED", {}, { reason: "no_real_check_body" });
+      }
+      const item = evaluate(facts);
+      if (
+        item.verdict === "GATE_NOT_APPLICABLE" &&
+        !NOT_APPLICABLE_ALLOWED_REAL_CHECK_ALIASES.includes(alias)
+      ) {
+        return { ...item, verdict: "BLOCKED", reason: "na_not_allowed" };
+      }
+      return item;
+    },
+  );
+  let blocking: BaselineRealCheckReport["blocking"];
+  if (reservedTaken) {
+    blocking = {
+      alias: BASELINE_REAL_CHECK_SYNTHETIC_ALIAS,
+      verdict: "BLOCKED",
+      reason: "reserved_alias_taken",
+    };
+  }
+  for (const item of items) {
+    if (blocking) break;
+    const passes =
+      item.verdict === "GATE_PASSED" ||
+      (item.verdict === "GATE_NOT_APPLICABLE" &&
+        NOT_APPLICABLE_ALLOWED_REAL_CHECK_ALIASES.includes(item.alias));
+    if (!passes) {
+      blocking = {
+        alias: item.alias,
+        verdict: item.verdict,
+        reason: item.reason ?? item.verdict,
+      };
+    }
+  }
+  const counts = {
+    registered: items.length,
+    total: REQUIRED_BASELINE_GATES.length,
+    real_passed: items.filter((i) => i.verdict === "GATE_PASSED").length,
+    not_applicable: items.filter((i) => i.verdict === "GATE_NOT_APPLICABLE")
+      .length,
+    failed: items.filter(
+      (i) => i.verdict === "GATE_FAILED" || i.verdict === "BLOCKED",
+    ).length,
+  };
+  return {
+    ok: blocking === undefined,
+    items,
+    ...(blocking === undefined ? {} : { blocking }),
+    counts,
+  };
+}
+
+/** 合成条目 stdout 上限（Evidence `stdout_tail` 截 2000 字符，留余量）。 */
+export const BASELINE_REAL_CHECK_OUTPUT_MAX_CHARS = 1_800;
+
+/**
+ * TASK-P1.58（O4）：合成条目 stdout——单行紧凑 JSON，如实标注进程内、非子进程。
+ * 超长时逐步丢弃 basis 细节（保留 alias / verdict / reason / na_rule_id），
+ * 保证不被 Evidence 尾截截断成不可解析。
+ */
+export function formatBaselineRealCheckOutput(
+  report: BaselineRealCheckReport,
+): string {
+  const head = {
+    semantic: "REAL_CHECK",
+    source: "in-process",
+    subprocess: false,
+    stage: "aggregation",
+    task: "TASK-P1.58",
+    ok: report.ok,
+    registered: `${report.counts.registered}/${report.counts.total}`,
+  };
+  const compact = (withBasis: boolean) =>
+    JSON.stringify({
+      ...head,
+      items: report.items.map((i) => ({
+        id: i.alias,
+        v: i.verdict,
+        ...(i.reason === undefined ? {} : { r: i.reason }),
+        ...(i.na_rule_id === undefined ? {} : { na: i.na_rule_id }),
+        vc: i.validates_current_contract,
+        ...(withBasis ? { b: i.basis } : {}),
+      })),
+      ...(report.blocking === undefined ? {} : { blocking: report.blocking }),
+    });
+  const full = compact(true);
+  if (full.length <= BASELINE_REAL_CHECK_OUTPUT_MAX_CHARS) return full;
+  return compact(false);
+}
+
+/**
+ * TASK-P1.58：verdict.summary 标注——如实写「已登记 X/9 项真实」与各结论计数。
+ */
+export function describeBaselineRealCheckSummary(
+  report: BaselineRealCheckReport,
+): string {
+  const c = report.counts;
+  return `底线真实检查层（聚合阶段进程内评估、非子进程）：已登记 ${c.registered}/${c.total} 项真实（通过 ${c.real_passed}、不适用 ${c.not_applicable}、未通过 ${c.failed}），其余 ${c.total - c.registered} 项仍为自检口径`;
+}
 
 export type BaselineGateSample = "clean" | "violating" | "self-check";
 
