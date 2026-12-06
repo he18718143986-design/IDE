@@ -2637,18 +2637,18 @@ governance:
     - docs/ledger/p447-sandbox-enforced-runtime-e2e-20261205.md
     - docs/ledger/README.md
   depends_on:
-    - TASK-P1.48
+    - { id: TASK-P1.48, kind: hard }
   code_facts:
     - { ref: "daemon/worker/sandbox/container-cli-executor.ts::allowedTargets", note: "readonly · 官方 Docker 派工 executor 真实路径（非 cli-host/）；透传 networkPolicy/allowedTargets" }
     - { ref: "daemon/worker/cli-host/docker-container-host.ts::networkMode", note: "readonly · 仅兑现 DENY→NetworkMode=none；非 DENY 拒绝而非静默降级；EXPLICIT_TARGETS 未兑现" }
     - { ref: "daemon/pipeline/orchestrator.ts::createSandboxModelClientPlaceholder", note: "readonly · SANDBOX_ENFORCED 下占位客户端；调用即抛 E_SANDBOX_MODEL_CLIENT_PLACEHOLDER" }
     - { ref: "daemon/pipeline/orchestrator.ts::E_SANDBOX_MODEL_CLIENT_PLACEHOLDER", note: "readonly · 占位错误码；不发请求、不降级" }
     - { ref: "src/lib/evidence.schema.ts::sandbox_witness", note: "readonly · Evidence 沙箱见证面（评估 egress 策略/请求记录如何进入）" }
-    - { ref: "daemon/http/contract-routes.ts", note: "readonly · 合同/交付相关 HTTP 面（评估直读）" }
-    - { ref: "daemon/runner/command-runner.ts", note: "readonly · 命令执行面（评估直读）" }
-    - { ref: "daemon/mcp/gateway.ts", note: "readonly · MCP gateway（评估直读；非 MODEL_GATEWAY 实现）" }
-    - { ref: "docs/ledger/p1-48-offline-no-egress.md", note: "阶段 1 基线核销专项报告（P-470）；本卡评估之上层" }
-    - { ref: "docs/ledger/p434-sandbox-enforced-openhands-dispatch-eval.md", note: "§5-6 EXPLICIT_TARGETS 无兑现出站实现挂账来源" }
+    - { ref: "daemon/http/contract-routes.ts::handleContractRoutes", note: "readonly · 合同/交付相关 HTTP 面（评估直读）" }
+    - { ref: "daemon/runner/command-runner.ts::runCommand", note: "readonly · 命令执行面（评估直读）" }
+    - { ref: "daemon/mcp/gateway.ts::resolveCommandTimeoutTiers", note: "readonly · MCP gateway（评估直读；非 MODEL_GATEWAY 实现）" }
+    - { ref: "docs/ledger/p1-48-offline-no-egress.md:1-40", note: "阶段 1 基线核销专项报告（P-470）；本卡评估之上层" }
+    - { ref: "docs/ledger/p434-sandbox-enforced-openhands-dispatch-eval.md:1-40", note: "§5-6 EXPLICIT_TARGETS 无兑现出站实现挂账来源" }
   non_goals:
     - "不改任何产品/测试代码"
     - "不实现网关"
