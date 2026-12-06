@@ -2661,7 +2661,7 @@ design:
   interfaces: []
   test_plan:
     - { acceptance_id: P151-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "立卡未开工；直读结论属专项报告文档交付；门禁 npm run check:docs" }
-    - { acceptance_id: P151-P2, test_path: scripts/manual/p151-model-gateway-real-container-measure.mts, level: integration, debt: "立卡未开工；真容器实测脚本后续会话落盘；默认 mock 上游" }
+    - { acceptance_id: P151-P2, test_path: tests/daemon/p1-50-model-gateway.test.ts, level: integration, debt: "立卡未开工；真容器实测后续会话可扩既有 p1-50 用例或新文件 tests/daemon/p1-51-*.test.ts；默认 mock 上游；scripts/manual 仅作辅助不入 test_path" }
     - { acceptance_id: P151-P3, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "立卡未开工；专项报告/证据为文档交付" }
     - { acceptance_id: P151-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "立卡未开工；ledger 按结果补记属回写会话" }
 governance:
@@ -2673,11 +2673,12 @@ governance:
   depends_on:
     - { id: TASK-P1.50, kind: hard }
   code_facts:
-    - { ref: "daemon/worker/cli-host/model-gateway-proxy.ts", note: "P-475 已落地 G2 宿主代理；本卡 readonly，只直读接线" }
-    - { ref: "daemon/worker/cli-host/docker-container-host.ts", note: "P-475 已接线网关档；本卡 readonly，直读 networkMode / 网关地址如何注入容器" }
-    - { ref: "daemon/worker/sandbox/container-cli-executor.ts", note: "readonly；对照 DENY 默认与 SAFE env" }
-    - { ref: "daemon/pipeline/orchestrator.ts", note: "readonly；对照 createSandboxModelGatewayClient / enrichSandboxWitnessWithModelGateway" }
-    - { ref: "src/lib/evidence.schema.ts", note: "readonly；对照 E1 sandbox_witness egress 字段" }
+    - { ref: "daemon/worker/cli-host/model-gateway-proxy.ts::ModelGatewayProxy", note: "readonly · P-475 已落地 G2 宿主代理；本卡只直读接线" }
+    - { ref: "daemon/worker/cli-host/docker-container-host.ts::networkMode", note: "readonly · P-475 已接线网关档；直读 networkMode / 网关地址如何注入容器" }
+    - { ref: "daemon/worker/sandbox/container-cli-executor.ts::executeContainerCli", note: "readonly · 对照 DENY 默认与 SAFE env" }
+    - { ref: "daemon/pipeline/orchestrator.ts::createSandboxModelGatewayClient", note: "readonly · 对照网关客户端 / enrichSandboxWitnessWithModelGateway" }
+    - { ref: "src/lib/evidence.schema.ts::sandbox_witness", note: "readonly · 对照 E1 sandbox_witness egress 字段" }
+    - { ref: "docs/ledger/p1-50-model-gateway.md:1-40", note: "P-475 最小切片专项报告；本卡补测残留来源" }
   non_goals:
     - "不实现阶段 3 DEPENDENCY_FETCH / 阶段 4 通用受控出口（含 EXPLICIT_TARGETS 兑现）"
     - "不改 DENY 默认语义"
