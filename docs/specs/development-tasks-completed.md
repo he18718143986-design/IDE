@@ -21601,6 +21601,176 @@ governance:
 - **继续挂账（不立卡）**：SDK 交付说明「下方施工图」文案失配（Q2 默认不改 SDK）；`TaskGraphPane` 内「确认原型并实施」「开工 / 核验节点」「运行 Worker」「接受 / 重扫基线」按钮随任务图日常不可达（只记录，是否另有可达入口未核实）。
 - **状态维持**：合同 `MERGED`、端到端闭环走通一次口径为第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c4` / tip `94882522`；不推翻 P-392，不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；#586（P-440）属另一会话、已由其自行合入，本线未碰；SDK 剩余面挂账未动；本线无其他 active 施工卡。
 
+### 3.4eo Baseline Gate 三层语义拆分（TASK-P1.52 · COMPLETED）
+
+#### 【Task P1.52】Baseline Gate 三层语义拆分 `[COMPLETED]`
+
+<a id="task-p1.52"></a>
+
+> **立卡说明（2026-12-06 · P-477）**：依 Tina t1755u / pt1755u 点名立卡 TASK-P1.52，并归档外部《Stagent 工程架构审查报告（修正版 v2）》。操作者由我执行。纯 docs + 归档，不改产品代码与测试，**施工型卡，立卡 ≠ 开工**。基线 official main `3217967add203f1b34c22b40a85904d821154a3d`（父 `a74e6d21ad7b92700c3c9b292416b6a24dd37153` / [#636](https://github.com/he18718143986-design/IDE/pull/636) / P-476）。预占 **P-477**（版本头第 **461** 条，可见 **`292.`**）；可见序号 `292.` ≠ 历史编号 **P-292**（若有）；**P-285 未占用、不改号**。本条不开工本卡，**不预建**专项报告，不改产品/测试源文件。不开工 TASK-P1.51。
+>
+> **完工说明（2026-12-06 · P-478）**：Tina 点名开工；直读触发停工点（自检 exit 0 经只读 orchestrator 进入 Evidence `PASSED` 与 `deriveCanMerge`）后先推 WIP `a92f5a04` 停工报审，Tina 拍板 **选 A**；授权合入施工 [#638](https://github.com/he18718143986-design/IDE/pull/638)。操作者由我执行。施工预合入 head `2c45e3f3a86ebfb26696f9010cd8388fdd442df1` squash **`a4eff5dd480eed14f44597c006a492f0b4597d95`** 于 2026-12-06 19:42:51 Asia/Hong_Kong 合入 main（父 `3e5baf7749c30adc96421371537675d86d7cfaf2` / [#637](https://github.com/he18718143986-design/IDE/pull/637) / P-477）；无 `--admin`；分支已删。范围 4 文件 +318/−7（`daemon/guard/baseline-gates.ts` +71/−2、`bin/stagent.ts` +31/−5、`tests/unit/baseline-gates.test.ts` +107、专项报告新建 +109），全在 writable；readonly 十条零 diff，`scope-plan-builder.ts` 未动，合并门禁逻辑未改。直读定性：**九条底线检查目前全是固定样本自检，Evidence 的 `PASSED` 不代表对当前合同做过底线验证，且该结果经退出码进入合并判定**。三层语义：自检（默认 / `--sample` / `--layer self-test`）→ `semantic=SELF_TEST`、`SELF_TEST_PASSED`/`SELF_TEST_FAILED`、`validates_current_contract=false`、退出码 0/1 不变（合并行为不变）；真实检查（`--layer real`）的 `GATE_PASSED`/`GATE_FAILED` 只留给真实检查体（九项均未实现）；无法执行 → `--layer real` 一律 `BLOCKED`、退出码 2、`E_BASELINE_REAL_CHECK_UNAVAILABLE`，带 `--sample clean` 也不回退；`--exit` 标 `FORCED`。测试：新增 4 例；`baseline-gates` 16/16、相关 5 文件 69/69；本地全量 6 失败中 5 个 main 同机复跑同样失败（dirty 树 / gVisor 写保护基线存量）、1 个满载性能抖动（`pre-merge-fingerprint-fallback` 80.80ms > 80ms，单跑 3/3）→ **0 新增失败**；main 侧全量比对中途被停止，只复跑这 6 个文件，**不写成全量比对完成**。CI：14/14 跑完：13 success（含 Windows Unit 真跑 success，无 UNSTABLE/失败/取消，未重跑），Cursor Bugbot NEUTRAL（标题 Error，按先例记未运行、无审查结论）；`mergeable_state=clean`。「orchestrator 改消费真实检查层」修证建议挂账（须先补九项真实检查体或设计过渡档；直接切换会让所有带底线命令的合同 `BLOCKED`；不立卡、不提前核销）。不宣称独立验收已建立；不升格独立证据；P0 风险未宣称解除。
+>
+> **立卡来源**：外部架构审查修正版（2026-12-06 v2，基线 `a74e6d21`）唯一新发现 P1——Baseline Gate 自检语义混淆：自检用固定样本跑通后与真实项目验收共用语义出口，易被误读为「当前合同/Worktree/Evidence 已验证」。原文归档 [`external-arch-review-20261206-v2.md`](../ledger/external-arch-review-20261206-v2.md)。
+>
+> **路径直读（立卡定 DoD，不在本 PR 写施工结论）**：报告写 `daemon/pipeline/baseline-gates.ts`——**该路径不存在**；官方实现为 **`daemon/guard/baseline-gates.ts`**。当场直读：`BaselineGateSample` 含 `"self-check"`（约 L172）；固定样本源约 L188–198；`pickSample` self-check 约 L229–260；`runBaselineGateBody` 默认 `self-check`（约 L394–398）；CLI 消费于 `bin/stagent.ts`；orchestrator 经 `evaluateBaselineGateResults` 参与 `baselineBlocked`/`allPassed`（约 L1438–1460）。`merger.ts` 本卡 readonly。
+>
+> **专项报告路径（立卡只定名，不预建）**：`docs/ledger/p1-52-baseline-gate-semantics.md`。
+>
+> **DoD 预估（留给后续施工会话，本立卡 PR 不做）**：
+> (a) 直读 `baseline-gates.ts` 自检路径（L188-194 固定样本、L394-421 出口）与全部调用方/消费方，落盘直读结论——自检结果当前被谁消费、是否进入验收或合并门禁语义；
+> (b) 拆分三层语义——**自检**（固定样本，证明检查器本身可运行）、**真实检查**（读当前合同/Worktree/Evidence）、**不可执行**（环境缺前置时返回 `BLOCKED` 而非固定样本 `PASSED`）；自检保留但改名/改标注，不得与真实验收共用 `PASSED` 语义；
+> (c) 测试覆盖三层语义区分；
+> (d) 专项报告落盘（立卡不预建）；
+> (e) ledger 按结果补记。
+>
+> **writable**：`daemon/guard/baseline-gates.ts` 及其调用方接线、测试、docs 面（以直读命中为准）。
+>
+> **readonly**：`daemon/pipeline/merger.ts` / `daemon/pipeline/evidence-signer.ts` / `daemon/pipeline/orchestrator.ts` / `daemon/http/contract-routes.ts` / `daemon/runner/command-runner.ts` / `src/lib/evidence.schema.ts` 及 P-447 / P-434 / P-475 台账原文。
+>
+> **停工点**：命中 readonly、自检结果被合并门禁消费需改 `merger.ts`、与既有台账冲突——任一先推 WIP 再停工报审。
+>
+> **开放问题默认**：Q1 三层命名按直读现状定，不强行新造术语；Q2 真实检查无法执行时一律 `BLOCKED` 不降级为 `PASSED`；Q3 `worktree-seal` §10.1 L331 spec 漂移不并入本卡（挂 Conformance Matrix 账）。
+>
+> **明确排除**：不改合并门禁逻辑、不动 Ruleset/人工审查治理项、不实现 Conformance Matrix、不做 OS 沙箱 fail-closed（另挂账）、不宣称独立验收已建立、不升格独立证据、不提前核销。**立卡 ≠ 开工**。
+
+```yaml task-card
+id: TASK-P1.52
+status: COMPLETED
+contract:
+  intent:
+    title: "Baseline Gate Semantics Split · Self-check / Real Check / BLOCKED"
+    description: >-
+      外部审查修正版 v2 新发现 P1：daemon/guard/baseline-gates.ts 自检语义混淆。拆分三层语义——
+      自检（固定样本，证明检查器可运行）、真实检查（读当前合同/Worktree/Evidence）、不可执行
+      （缺前置返回 BLOCKED 而非固定样本 PASSED）。自检保留但改名/标注，不得与真实验收共用 PASSED。
+      直读自检路径与调用方并落盘；测试覆盖三层区分；专项报告与 ledger 按结果补记。立卡 ≠ 开工；
+      不改合并门禁；不宣称独立验收已建立；不升格独立证据；不提前核销。
+    risk_level: LOW
+  acceptance:
+    - id: P152-P1
+      check: auto
+      text: >-
+        直读 daemon/guard/baseline-gates.ts 自检路径（约 L188-194 固定样本、L394-421 出口）与全部
+        调用方/消费方，落盘直读结论——自检结果当前被谁消费、是否进入验收或合并门禁语义。
+    - id: P152-P2
+      check: auto
+      text: >-
+        拆分三层语义：自检（固定样本）/ 真实检查（当前合同·Worktree·Evidence）/ 不可执行→BLOCKED；
+        自检保留但改名或标注，不得与真实验收共用 PASSED 语义。
+    - id: P152-P3
+      check: auto
+      text: >-
+        测试覆盖三层语义区分（自检 ≠ 真实检查 ≠ BLOCKED）。
+    - id: P152-P4
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-52-baseline-gate-semantics.md 落盘（立卡阶段不预建）。
+    - id: P152-P5
+      check: auto
+      text: >-
+        ledger 按结果补记；立卡阶段只转立卡注明、不提前核销。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - daemon/guard/baseline-gates.ts
+      - bin/stagent.ts
+      - tests/unit/baseline-gates.test.ts
+      - tests/unit/
+      - tests/daemon/
+      - docs/ledger/p1-52-baseline-gate-semantics.md
+      - docs/ledger/external-arch-review-20261206-v2.md
+      - docs/ledger/README.md
+      - docs/specs/development-tasks-changelog.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+    readonly_paths:
+      - daemon/pipeline/merger.ts
+      - daemon/pipeline/evidence-signer.ts
+      - daemon/pipeline/orchestrator.ts
+      - daemon/http/contract-routes.ts
+      - daemon/runner/command-runner.ts
+      - src/lib/evidence.schema.ts
+      - docs/ledger/p447-sandbox-enforced-runtime-e2e-20261205.md
+      - docs/ledger/p434-sandbox-enforced-openhands-dispatch-eval.md
+      - docs/ledger/p1-50-model-gateway.md
+      - docs/ledger/external-arch-review-20261206.md
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    施工型任务卡（立卡未开工）：
+    1) 直读 daemon/guard/baseline-gates.ts 自检路径与 bin/stagent.ts、orchestrator 消费方，落盘结论。
+    2) 拆分三层：自检（固定样本，改名/标注）/ 真实检查 / 不可执行→BLOCKED。
+    3) 测试覆盖三层区分；专项报告+ledger 补记。
+    4) 若自检结果被 merger 合并门禁消费需改 merger.ts → 停工报审（readonly）。
+  touches:
+    - { path: daemon/guard/baseline-gates.ts, change: modify, why: "三层语义拆分主实现（立卡未改；以直读为准）", symbols: ["runBaselineGateBody", "BaselineGateSample", "evaluateBaselineGateResults"] }
+    - { path: bin/stagent.ts, change: modify, why: "CLI 消费 runBaselineGateBody：--layer self-test|real 解析与 semantic/verdict/validates_current_contract 输出（调用方，不声明该符号）", symbols: [] }
+    - { path: tests/unit/baseline-gates.test.ts, change: modify, why: "三层语义区分测试覆盖", symbols: [] }
+    - { path: docs/ledger/p1-52-baseline-gate-semantics.md, change: modify, why: "专项报告（施工 #638 新建；回写只引用）", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "转立卡注明；完工后按结果补记（立卡不提前核销）", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P152-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；直读结论写入专项报告 §1；门禁 npm run check:docs" }
+    - { acceptance_id: P152-P2, test_path: tests/unit/baseline-gates.test.ts, level: unit, debt: "已交付；semantic/verdict/validates_current_contract 三字段 + --layer real BLOCKED（退出码 2）" }
+    - { acceptance_id: P152-P3, test_path: tests/unit/baseline-gates.test.ts, level: unit, debt: "已交付；tests/unit/baseline-gates.test.ts 新增 4 例（16/16）" }
+    - { acceptance_id: P152-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；p1-52-baseline-gate-semantics.md 随施工 #638 新建" }
+    - { acceptance_id: P152-P5, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；ledger Baseline Gate 行于 P-478 按结果补记（orchestrator 修证建议挂账，不核销）" }
+governance:
+  delivered: { pr: 638, commit: a4eff5dd480eed14f44597c006a492f0b4597d95 }
+  spec_refs:
+    - docs/specs/development-tasks-active.md#task-p1.52
+    - docs/ledger/external-arch-review-20261206-v2.md
+    - docs/ledger/external-arch-review-20261206.md
+  depends_on: []
+  code_facts:
+    - { ref: "daemon/guard/baseline-gates.ts::runBaselineGateBody", note: "writable 候选 · 默认 sample=self-check；固定样本出口（约 L394-421）" }
+    - { ref: "daemon/guard/baseline-gates.ts::BaselineGateSample", note: "writable 候选 · clean|violating|self-check（约 L172）" }
+    - { ref: "daemon/guard/baseline-gates.ts::evaluateBaselineGateResults", note: "writable 候选对照 · 聚合退出码语义" }
+    - { ref: "daemon/guard/baseline-gates.ts:188-194", note: "writable 对照 · CLEAN_TEST_SOURCE 等固定样本源（报告引述带）" }
+    - { ref: "bin/stagent.ts:747-770", note: "writable 候选 · CLI 调用 runBaselineGateBody 并输出 ok/exitCode" }
+    - { ref: "daemon/pipeline/orchestrator.ts::evaluateBaselineGateResults", note: "readonly · 消费 verification 结果 → baselineBlocked/allPassed；本卡不改 orchestrator" }
+    - { ref: "daemon/pipeline/merger.ts::MergeGateError", note: "readonly · 若自检进入合并门禁需改此处则停工报审" }
+    - { ref: "docs/ledger/external-arch-review-20261206-v2.md:1-40", note: "外部审查修正版 v2 归档；本卡来源" }
+  non_goals:
+    - "不改合并门禁逻辑（merger.ts readonly）"
+    - "不动 Ruleset / 人工审查治理项（L170 既有挂账）"
+    - "不实现 Conformance Matrix；worktree-seal §10.1 L331 不并入"
+    - "不做 OS 沙箱 fail-closed（另挂账）"
+    - "不宣称独立验收已建立；不升格独立证据（第七次仍 P1.31；第六次仍 P-427；不推翻 P-392）"
+    - "不提前核销；不改 TASK-P1.51 NEW_TASK；不把 L172 写成阶段 2 完整核销"
+    - "立卡 ≠ 开工；本 PR 不改产品代码、不预建专项报告"
+  fail:
+    - "立卡 PR 预建了 p1-52-baseline-gate-semantics.md"
+    - "立卡 PR 改了产品/测试源文件"
+    - "宣称独立验收已建立或自检 PASSED 等同真实验收"
+    - "改动 merger 合并门禁而未停工报审"
+    - "为 Ruleset/Windows/worktree-seal/OS fail-closed/server.ts 在本卡内施工"
+  adr_revisions: []
+  defaults:
+    - "Q1：三层命名按直读现状定，不强行新造术语"
+    - "Q2：真实检查无法执行时一律 BLOCKED，不降级为 PASSED"
+    - "Q3：worktree-seal §10.1 L331 spec 漂移不并入本卡（挂 Conformance Matrix 账）"
+  open_questions: []
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+* **背景**：外部审查修正版 v2 将 Baseline Gate 自检语义混淆定为唯一新发现 P1；与 Ruleset/Windows/worktree-seal/OS 沙箱等项分流追踪，避免 backlog 重复。
+* **取舍**：立卡只定名专项报告不预建；路径以直读 `daemon/guard/` 为准纠正报告 `daemon/pipeline/`；merger 保持 readonly，命中则停工报审。
+
 ### 3.4em 阶段 2：MODEL_GATEWAY 施工——最小切片 G2+C1+W1+E1（TASK-P1.50 · COMPLETED）
 
 #### 【Task P1.50】阶段 2：MODEL_GATEWAY 施工——最小切片 G2+C1+W1+E1 `[COMPLETED]`
