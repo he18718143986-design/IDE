@@ -2525,3 +2525,214 @@ governance:
 
 > **迁出注记**：`TASK-P1.49` 已于 P-473 完工回写（评估报告 [#631](https://github.com/he18718143986-design/IDE/pull/631) → main `0084e034d2870f941a06a04af4f27c749a654e50`；立卡 P-471 · 报告合入正式条 P-472 · 完工回写 P-473），详细卡正文已迁入 [`development-tasks-completed.md#task-p1.49`](./development-tasks-completed.md#task-p1.49) §3.4el。DoD P149-P1～P5 已交付（直读网络档位接线与占位客户端/`sandbox_witness` 见证面；设计选项 C1/C2·W1/W2/W3·G1/G2/G3·E1/E2/E3 只出不选定；威胁模型；专项报告 [`p1-49-model-gateway-eval.md`](../ledger/p1-49-model-gateway-eval.md)；ledger L172 按结果补记）。**Q2：现阶段不立施工卡**（选项未选定；选定后值得立，估算 L 起）；**Q3：阶段 3/4 只挂账**。**不宣称 MODEL_GATEWAY 已建立**；不实现网关；不升格独立证据；不提前核销他行；不并入阶段 3/4。
 
+
+### 3.4em 阶段 2：MODEL_GATEWAY 施工——最小切片 G2+C1+W1+E1（TASK-P1.50 · NEW_TASK）
+
+#### 【Task P1.50】阶段 2：MODEL_GATEWAY 施工——最小切片 G2+C1+W1+E1 `[NEW_TASK]`
+
+<a id="task-p1.50"></a>
+
+> **立卡说明（2026-12-06 · P-474）**：依 Tina t1738u / pt1738u 点名立卡 TASK-P1.50。操作者由我执行。纯 docs 变更，不改产品代码与测试，**施工+实测型卡，立卡 ≠ 开工**。基线 official main `5124c21b0f287ab7123405b2b7c3e2f0ef9fb1e3`（父 `0084e034d2870f941a06a04af4f27c749a654e50` / [#631](https://github.com/he18718143986-design/IDE/pull/631)；[#632](https://github.com/he18718143986-design/IDE/pull/632) / P-473 完工回写已落地）。预占 **P-474**（版本头第 **458** 条，可见 **`289.`**）；可见序号 `289.` ≠ 历史编号 **P-289**（changelog 无 `## P-289`）；**P-285 未占用、不改号**。本条不开工本卡，**不预建**专项报告 / 证据目录，不改产品/测试源文件。
+>
+> **立卡来源**：网络出口四阶段规划阶段 2（OFFLINE→MODEL_GATEWAY→DEPENDENCY_FETCH→通用受控出口）；TASK-P1.49 评估报告 [`p1-49-model-gateway-eval.md`](../ledger/p1-49-model-gateway-eval.md)（P-472 / [#631](https://github.com/he18718143986-design/IDE/pull/631) 合入；P-473 / [#632](https://github.com/he18718143986-design/IDE/pull/632) 回写）后 Tina t1738u **已选定**最小切片——**G2 Daemon 宿主代理 + C1 网关持 Key + W1 域名白名单 + E1 扩展 `sandbox_witness`**；阶段 1 基线已核销（P-470 / [#628](https://github.com/he18718143986-design/IDE/pull/628)：`SANDBOX_ENFORCED`+OFFLINE 无 Key 可进容器、`NetworkMode=none` 无出站实证）；ledger L172「评估完成 · 选项未选定 · 继续挂账（转施工待点名）（P-473）」转本卡立卡注明。
+>
+> **路径直读（立卡定 DoD 目标，不在本 PR 写施工结论）**：官方 Docker 派工 executor 真实路径为 `daemon/worker/sandbox/container-cli-executor.ts`（**不是** `daemon/worker/cli-host/container-cli-executor.ts`——该路径不存在）；`docker-container-host.ts` 在 `daemon/worker/cli-host/`；占位客户端在 `daemon/pipeline/orchestrator.ts`（`createSandboxModelClientPlaceholder` / `E_SANDBOX_MODEL_CLIENT_PLACEHOLDER`）；见证面在 `src/lib/evidence.schema.ts`（`sandbox_witness`）。
+>
+> **专项报告路径（立卡只定名，不预建）**：`docs/ledger/p1-50-model-gateway.md`；证据快照 `docs/ledger/p1-50-evidence/`。
+
+```yaml task-card
+id: TASK-P1.50
+status: NEW_TASK
+contract:
+  intent:
+    title: "Phase 2 MODEL_GATEWAY Construction · Minimal Slice G2+C1+W1+E1"
+    description: >-
+      网络出口四阶段规划阶段 2 施工（最小切片）：在阶段 1 OFFLINE/NetworkMode=none 断网可证基线与
+      TASK-P1.49 评估选定之上，实现 G2 Daemon 宿主侧模型代理 + C1 网关持供应商凭据（不进容器）+
+      W1 域名白名单 + E1 扩展 sandbox_witness。直读网络档位接线与占位客户端并落盘；容器经宿主
+      代理访问模型 API，容器内 agent 只见网关地址；代理只放行合同授权域名；见证面记录 egress
+      策略（白名单、命中/拒绝计数、网关地址）但不记请求/响应体与凭据；隔离实测（或 mock）验证
+      经网关可达、非白名单拒绝、容器无凭据、无任意出站；专项报告与证据落盘；ledger 按结果补记。
+      立卡 ≠ 开工；不实现阶段 3/4；不实现未选选项；不改 DENY 默认；不宣称 MODEL_GATEWAY 已完全建立；
+      不升格独立证据；不提前核销。
+    risk_level: LOW
+  acceptance:
+    - id: P150-P1
+      check: auto
+      text: >-
+        直读 daemon/worker/sandbox/container-cli-executor.ts 与
+        daemon/worker/cli-host/docker-container-host.ts 的网络档位接线，以及
+        daemon/pipeline/orchestrator.ts 占位客户端（createSandboxModelClientPlaceholder /
+        E_SANDBOX_MODEL_CLIENT_PLACEHOLDER），落盘直读结论。
+    - id: P150-P2
+      check: auto
+      text: >-
+        实现 Daemon 宿主侧模型代理（G2）：容器经宿主代理访问模型 API；供应商凭据只存于宿主侧、
+        不进容器（C1）；容器内 agent 只见网关地址。
+    - id: P150-P3
+      check: auto
+      text: >-
+        域名白名单（W1）：代理只放行合同授权的模型供应商域名；其余目标拒绝并留见证。
+    - id: P150-P4
+      check: auto
+      text: >-
+        扩展 sandbox_witness（E1）：见证面记录 egress 策略（白名单、命中/拒绝计数、网关地址）；
+        不记录请求/响应体与凭据。
+    - id: P150-P5
+      check: auto
+      text: >-
+        实测（隔离环境）：容器内可经网关调通模型端点（或等价 mock 端点）；非白名单目标被拒；
+        容器内无凭据；无任意出站（对照阶段 1 NetworkMode=none 基线，本阶段为「仅网关可达」）。
+    - id: P150-P6
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-50-model-gateway.md + docs/ledger/p1-50-evidence/ 落盘
+        （立卡阶段不预建）。
+    - id: P150-P7
+      check: auto
+      text: >-
+        ledger 按结果补记：L172 阶段 2 核销或部分核销；阶段 3/4 继续挂账。立卡阶段只转立卡注明、
+        不提前核销。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - daemon/worker/cli-host/model-gateway-proxy.ts
+      - daemon/worker/sandbox/container-cli-executor.ts
+      - daemon/worker/cli-host/docker-container-host.ts
+      - daemon/pipeline/orchestrator.ts
+      - src/lib/evidence.schema.ts
+      - tests/daemon/
+      - tests/unit/
+      - scripts/manual/
+      - docs/ledger/p1-50-model-gateway.md
+      - docs/ledger/p1-50-evidence/
+      - docs/ledger/README.md
+      - docs/specs/development-tasks-changelog.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+    readonly_paths:
+      - daemon/http/contract-routes.ts
+      - daemon/runner/command-runner.ts
+      - daemon/mcp/gateway.ts
+      - daemon/pipeline/merger.ts
+      - daemon/pipeline/evidence-signer.ts
+      - docs/ledger/p434-sandbox-enforced-openhands-dispatch-eval.md
+      - docs/ledger/p447-sandbox-enforced-runtime-e2e-20261205.md
+      - docs/ledger/p1-39-windows-ci-failures-remediation.md
+      - docs/ledger/p1-49-model-gateway-eval.md
+      - docs/ledger/p1-48-offline-no-egress.md
+      - src/lib/contract.schema.ts
+      - src/lib/state-machine.ts
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    施工+实测型任务卡（最小切片已选定）：
+    1) 直读 container-cli-executor / docker-container-host 网络档位接线与 orchestrator
+       占位客户端，落盘直读结论（对照 P1.49 评估）。
+    2) G2：在 Daemon 宿主侧实现模型代理；容器只连网关地址。
+    3) C1：供应商凭据只存宿主（环境变量/配置文件默认），绝不进容器、不进 Evidence。
+    4) W1：域名级精确匹配白名单；路径/方法级（W2/W3）不实现、挂账。
+    5) E1：扩展 sandbox_witness 记 egress 策略元数据（白名单、命中/拒绝计数、网关地址），
+       不记请求/响应体与凭据。
+    6) Q3：默认 mock 端点等价验证；真实模型调用需另授权。
+    7) 实测对照阶段 1 NetworkMode=none：本阶段目标为「仅网关可达」、非任意出站。
+    8) 专项报告+证据；ledger 按结果补记；阶段 3/4 不并入。
+  touches:
+    - { path: daemon/worker/cli-host/model-gateway-proxy.ts, change: create, why: "G2 宿主侧模型代理实现新文件（立卡预估路径，以直读命中为准；可改名）", symbols: [] }
+    - { path: daemon/worker/sandbox/container-cli-executor.ts, change: modify, why: "网络档位接线（以直读为准）", symbols: ["executeContainerCli", "ContainerCliAdapter"] }
+    - { path: daemon/worker/cli-host/docker-container-host.ts, change: modify, why: "网络档位接线 / 仅网关可达（以直读为准；命中冲突先停工报审）", symbols: ["DockerContainerHost", "networkMode"] }
+    - { path: daemon/pipeline/orchestrator.ts, change: modify, why: "占位客户端替换为网关客户端（C1 凭据不进容器）", symbols: ["createSandboxModelClientPlaceholder", "runWorker"] }
+    - { path: src/lib/evidence.schema.ts, change: modify, why: "E1 扩展 sandbox_witness egress 策略字段", symbols: ["sandbox_witness"] }
+    - { path: docs/ledger/p1-50-model-gateway.md, change: create, why: "专项报告（立卡不预建）", symbols: [] }
+    - { path: docs/ledger/p1-50-evidence/, change: create, why: "证据快照目录（立卡不预建）", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "转立卡注明；完工后按结果补记/核销（立卡不提前核销）", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P150-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "立卡未开工；直读结论属专项报告文档交付；门禁 npm run check:docs" }
+    - { acceptance_id: P150-P2, test_path: tests/daemon/p1-36-sandbox-dispatch-remediation.test.ts, level: integration, debt: "立卡未开工；G2/C1 实现后须覆盖宿主代理与凭据不进容器；可扩既有沙箱派工用例或新文件" }
+    - { acceptance_id: P150-P3, test_path: tests/daemon/p1-36-sandbox-dispatch-remediation.test.ts, level: integration, debt: "立卡未开工；W1 白名单放行/拒绝用例；可扩既有沙箱派工用例或新文件" }
+    - { acceptance_id: P150-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "立卡未开工；sandbox_witness schema/字段回归；可新单测文件" }
+    - { acceptance_id: P150-P5, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "立卡未开工；隔离实测/mock 属手工或脚本 + 证据落盘；无 Docker/无额度则如实未练到（真调另授权）" }
+    - { acceptance_id: P150-P6, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "立卡未开工；专项报告/证据文档交付；门禁 npm run check:docs" }
+    - { acceptance_id: P150-P7, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "立卡未开工；ledger 补记属文档；立卡阶段仅转卡注明、不提前核销" }
+  knowledge_delta:
+    modules_upsert: []
+    decisions_add: []
+    overview_changed: false
+governance:
+  spec_refs:
+    - docs/ledger/p1-49-model-gateway-eval.md
+    - docs/ledger/p1-48-offline-no-egress.md
+    - docs/ledger/p434-sandbox-enforced-openhands-dispatch-eval.md
+    - docs/ledger/p447-sandbox-enforced-runtime-e2e-20261205.md
+    - docs/ledger/README.md
+  depends_on:
+    - { id: TASK-P1.49, kind: hard }
+  code_facts:
+    - { ref: "daemon/worker/sandbox/container-cli-executor.ts::executeContainerCli", note: "writable 候选 · 官方 Docker 派工 executor 真实路径（非 cli-host/）；网络档位透传" }
+    - { ref: "daemon/worker/sandbox/container-cli-executor.ts::allowedTargets", note: "writable 候选对照 · networkPolicy/allowedTargets 透传面（P1.49：透传不兑现出站）" }
+    - { ref: "daemon/worker/cli-host/docker-container-host.ts::networkMode", note: "writable 候选 · 仅兑现 DENY→none；非 DENY 拒绝；本卡目标「仅网关可达」须直读后接线" }
+    - { ref: "daemon/pipeline/orchestrator.ts::createSandboxModelClientPlaceholder", note: "writable 候选 · 占位客户端；本卡拟替换为网关客户端" }
+    - { ref: "daemon/pipeline/orchestrator.ts::E_SANDBOX_MODEL_CLIENT_PLACEHOLDER", note: "writable 候选对照 · 占位错误码；占位 ≠ MODEL_GATEWAY" }
+    - { ref: "src/lib/evidence.schema.ts::sandbox_witness", note: "writable 候选 · E1 扩展 egress 策略见证字段（不记体与凭据）" }
+    - { ref: "daemon/http/contract-routes.ts::handleContractRoutes", note: "readonly · 合同/交付相关 HTTP 面" }
+    - { ref: "daemon/runner/command-runner.ts::runCommand", note: "readonly · 命令执行面" }
+    - { ref: "daemon/mcp/gateway.ts::ScopedWorktreeGateway", note: "readonly · MCP gateway（非 MODEL_GATEWAY 实现）" }
+    - { ref: "daemon/pipeline/merger.ts::MergeGateError", note: "readonly · pipeline merger" }
+    - { ref: "daemon/pipeline/evidence-signer.ts::canonicalizeJson", note: "readonly · evidence 签名面" }
+    - { ref: "docs/ledger/p1-49-model-gateway-eval.md:1-40", note: "阶段 2 评估报告（P-472/#631）；本卡选定切片来源" }
+    - { ref: "docs/ledger/p1-48-offline-no-egress.md:1-40", note: "阶段 1 基线核销专项报告（P-470）" }
+  non_goals:
+    - "不实现 DEPENDENCY_FETCH / 通用受控出口（阶段 3/4）"
+    - "不实现 W2/W3/G1/G3/E2/E3 未选项"
+    - "不改 DENY 默认语义"
+    - "不把凭据写进容器或 Evidence"
+    - "不宣称 MODEL_GATEWAY 已完全建立（本卡仅最小切片 G2+C1+W1+E1）"
+    - "不升格独立证据（第七次仍 P1.31；第六次仍 P-427；不推翻 P-392）"
+    - "不提前核销任何 ledger 行（含 L172 阶段 2 施工核销须待完工回写；不改 L171/L153/L161/L162/L163/L169）"
+    - "不立卡即开工"
+    - "不引入未报审的新运行时依赖（代理库）——若必须引入先停工报审"
+    - "不动现场 Daemon / 试玩目录 / /Users/tina/IDE"
+  fail:
+    - "未授权即改产品代码或开工施工"
+    - "立卡 PR 改了产品 / 测试（立卡 ≠ 开工）"
+    - "改了 readonly 列表中的文件而未停工报审"
+    - "凭据进入容器或写入 Evidence"
+    - "实现了阶段 3/4 或未选选项（W2/W3/G1/G3/E2/E3）"
+    - "宣称 MODEL_GATEWAY 已完全建立，或升格独立证据，或提前核销 ledger 行"
+    - "预建并写入施工/实测结论文件冒充已开工"
+    - "动现场 Daemon / 试玩目录 / /Users/tina/IDE"
+  adr_revisions: []
+  defaults:
+    - "Q1 默认：凭据注入方式为宿主环境变量/配置文件；不进容器、不进 Evidence"
+    - "Q2 默认：白名单为域名级精确匹配；不实现路径/方法级（属 W2/W3 挂账）"
+    - "Q3 默认：真实模型调用需额度——用 mock 端点等价验证；真调需另授权"
+    - "Q4 默认：阶段 3/4 只挂账不并入本卡范围"
+  open_questions: []
+  estimate: L
+  invariants:
+    auth: "unchanged"
+    demo_origin: "unchanged"
+    illumination: "unchanged"
+    gateway_write_scope: "unchanged"
+```
+
+> **DoD 预估（正文对照）**：(a) 直读 `daemon/worker/sandbox/container-cli-executor.ts` / `daemon/worker/cli-host/docker-container-host.ts` 网络档位接线与 `orchestrator.ts` 占位客户端（`createSandboxModelClientPlaceholder` / `E_SANDBOX_MODEL_CLIENT_PLACEHOLDER`），落盘直读结论；(b) 实现 Daemon 宿主侧模型代理（G2）——容器经宿主代理访问模型 API，供应商凭据只存于宿主侧、不进容器（C1），容器内 agent 只见网关地址；(c) 域名白名单（W1）——代理只放行合同授权的模型供应商域名，其余目标拒绝并留见证；(d) 扩展 `sandbox_witness`（E1）——见证面记录 egress 策略（白名单、命中/拒绝计数、网关地址），不记录请求/响应体与凭据；(e) 实测——隔离环境验证：容器内可经网关调通模型端点（或等价 mock 端点）、非白名单目标被拒、容器内无凭据、无任意出站（对照阶段 1 `NetworkMode=none` 基线，本阶段为「仅网关可达」）；(f) 专项报告 `docs/ledger/p1-50-model-gateway.md` + `docs/ledger/p1-50-evidence/`，**立卡只定名，不预建**；(g) ledger 按结果补记——L172 阶段 2 核销或部分核销，阶段 3/4 继续挂账。
+>
+> **writable 预估**：`daemon/worker/cli-host/` 网关实现新文件、`container-cli-executor.ts` / `docker-container-host.ts` 网络档位接线、`orchestrator.ts` 占位客户端替换为网关客户端、`src/lib/evidence.schema.ts` `sandbox_witness` 扩展、测试与 docs 面（以直读命中为准；命中 readonly 先停工报审）。
+>
+> **readonly**：`daemon/http/contract-routes.ts` / `daemon/runner/command-runner.ts` / `daemon/mcp/gateway.ts` / `daemon/pipeline/merger.ts` / `daemon/pipeline/evidence-signer.ts` 及 P-447 / P-434 / P-449 台账原文。
+>
+> **停工点**：要改 readonly、要引入新运行时依赖（代理库）、凭据需进容器、白名单需放宽到域名以外（路径/方法级，即 W2/W3）、与既有台账结论冲突——任一先推 WIP 再停工报审。
+>
+> **开放问题默认**：Q1 凭据注入方式默认宿主环境变量/配置文件，不进容器、不进 Evidence；Q2 白名单默认域名级精确匹配（不实现路径/方法级，属 W2/W3 挂账）；Q3 真实模型调用需额度——默认用 mock 端点等价验证，真调需另授权；Q4 阶段 3/4 只挂账不并入。
+>
+> **明确排除**：不实现 DEPENDENCY_FETCH/通用受控出口（阶段 3/4）；不实现 W2/W3/G1/G3/E2/E3 未选项；不改 DENY 默认语义；不把凭据写进容器或 Evidence；不宣称 MODEL_GATEWAY 已完全建立（本卡仅最小切片）；不升格独立证据；不提前核销。
