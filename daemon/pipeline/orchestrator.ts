@@ -1628,16 +1628,19 @@ export class ContractOrchestrator {
     }
     // 未登记底线命令的合同不走本卡 fail-closed，以免改变零命令 / 既有手写合同语义。
     // TASK-P1.57（B8）：豁免语义不变，只在 verdict.summary 显式标注。
-    // TASK-P1.58：登记项真实检查未通过同样阻断（只升不降）。
+    const baselineBlocked = baselineRequired && !baselineGate.ok;
+    // TASK-P1.58：登记项真实检查未通过 → allPassed 为假，verdict 不得为 PASSED（只升不降）。
+    // 不并入 baselineBlocked、不新增 status 分支：既有 status / reasonCode 优先级不变
+    // （测试基线阻断仍先于底线阻断；check-knowledge 失败仍归 KNOWLEDGE_DRIFT，
+    // 重试上限 / 预算触发仍归 BLOCKED），真实层只在原本会 PASSED 的轮次上收紧。
     const baselineRealBlocked =
       baselineRealCheck !== undefined && !baselineRealCheck.ok;
-    const baselineBlocked =
-      baselineRequired && (!baselineGate.ok || baselineRealBlocked);
     // G1 守卫条款：verificationResults 为空时不能取 every 的空真值 true（防假绿）
     const allPassed =
       !zeroCommands &&
       verificationResults.every((r) => r.passed) &&
-      !baselineBlocked;
+      !baselineBlocked &&
+      !baselineRealBlocked;
     const tripped = loopGuard.isTripped() || costMonitor.isTripped();
     // 只有「除端口冲突外没有别的失败」时，才把整轮归因为端口冲突；
     // 若同时存在断言失败，仍按 FAILED/UNSAFE_EXECUTION 处理。
@@ -1728,12 +1731,12 @@ export class ContractOrchestrator {
                   : testBaselineBlocked
                     ? `基线测试隔离重跑阻断（${testBaselineFailureCode}: ${testBaselineFailureReason}）`
                     : baselineBlocked
-                      ? !baselineGate.ok
-                        ? `固定底线清单 fail-closed（${baselineGate.reason}: ${baselineGate.alias}）：缺项、未跑、退出码非 0、命令形状不符或强制退出码，verdict 不得为 PASSED`
-                        : `底线真实检查未通过（${baselineRealCheck?.blocking?.verdict ?? "unknown"} ${baselineRealCheck?.blocking?.reason ?? "unknown"}: ${baselineRealCheck?.blocking?.alias ?? "n/a"}）：登记项本合同不合规，verdict 不得为 PASSED`
-                      : allPassed
-                        ? `All ${subprocessResultCount} verification command(s) passed`
-                        : `Verification failed (${verificationResults.filter((r) => !r.passed).length} command(s))`,
+                      ? `固定底线清单 fail-closed（${!baselineGate.ok ? baselineGate.reason : "unknown"}: ${!baselineGate.ok ? baselineGate.alias : "n/a"}）：缺项、未跑、退出码非 0、命令形状不符或强制退出码，verdict 不得为 PASSED`
+                      : baselineRealBlocked
+                        ? `底线真实检查未通过（${baselineRealCheck?.blocking?.verdict ?? "unknown"} ${baselineRealCheck?.blocking?.reason ?? "unknown"}: ${baselineRealCheck?.blocking?.alias ?? "n/a"}）：登记项本合同不合规，verdict 不得为 PASSED`
+                        : allPassed
+                          ? `All ${subprocessResultCount} verification command(s) passed`
+                          : `Verification failed (${verificationResults.filter((r) => !r.passed).length} command(s))`,
           { baselineRequired, baselineShapeOverrides, baselineRealCheck },
         ),
         verificationResults,

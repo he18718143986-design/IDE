@@ -683,7 +683,9 @@ describe("TASK-P1.58 合同执行集成（orchestrator 聚合阶段）", () => {
     expect(last.command_alias).toBe(BASELINE_REAL_CHECK_SYNTHETIC_ALIAS);
     expect(last.passed).toBe(false);
     expect(last.exit_code).toBe(1);
+    // 不新增 status 分支：真实层失败经 allPassed 落入既有 FAILED / UNSAFE_EXECUTION 路径
     expect(outcome.evidence.verdict.status).toBe("FAILED");
+    expect(outcome.evidence.verdict.reason_code).toBe("UNSAFE_EXECUTION");
     expect(outcome.evidence.verdict.can_merge).toBe(false);
     expect(outcome.evidence.verdict.summary).toContain("底线真实检查未通过");
     expect(outcome.evidence.verdict.summary).toContain(
