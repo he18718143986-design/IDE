@@ -21601,6 +21601,171 @@ governance:
 - **继续挂账（不立卡）**：SDK 交付说明「下方施工图」文案失配（Q2 默认不改 SDK）；`TaskGraphPane` 内「确认原型并实施」「开工 / 核验节点」「运行 Worker」「接受 / 重扫基线」按钮随任务图日常不可达（只记录，是否另有可达入口未核实）。
 - **状态维持**：合同 `MERGED`、端到端闭环走通一次口径为第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c4` / tip `94882522`；不推翻 P-392，不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；#586（P-440）属另一会话、已由其自行合入，本线未碰；SDK 剩余面挂账未动；本线无其他 active 施工卡。
 
+### 3.4es Baseline Gate 聚合判定「alias 匹配即算数」旁路评估（TASK-P1.56 · COMPLETED）
+
+#### 【Task P1.56】Baseline Gate 聚合判定「alias 匹配即算数」旁路评估 `[COMPLETED]`
+
+<a id="task-p1.56"></a>
+
+> **立卡说明（2026-12-06 · P-486）**：依 Tina 点名立卡 TASK-P1.56。操作者由我执行。纯 docs 变更，不改产品代码与测试，**评估型卡（只读直读不施工），立卡 ≠ 开工**。基线 official main `98a3ec3602a31fb4ee34572b0d3944ae06991af2`（[#649](https://github.com/he18718143986-design/IDE/pull/649) / P-485 TASK-P1.55 完工回写）。预占 **P-486**（版本头第 **470** 条，可见 **`301.`**）；可见序号 `301.` ≠ 历史编号 P-301；**P-285 未占用、不改号**。本条不开工本卡，**不预建**专项报告。
+>
+> **完工说明（2026-12-06 · P-487）**：Tina 点名开工；只读直读、未跑新实测、未真调、未改产品代码。操作者由我执行。评估报告 [#651](https://github.com/he18718143986-design/IDE/pull/651)（head `d62ea4b4e660222ac96ca3f3ec44ceb78d9c4de2`）squash **`18d18c2a0d41958cfb569931c895778519aa2bbd`**（14/14 跑完、13 success，Unit 三平台为纯 docs 路径过滤跳过实跑；Cursor Bugbot neutral「usage limit reached」记为服务侧异常、未审查、不挡）。专项报告 [`p1-56-alias-bypass-eval.md`](../ledger/p1-56-alias-bypass-eval.md)（基线 main `d5f816c1`）。评估完成、修复方向未选定：直读确认聚合判定（`orchestrator.ts` L1437–1446）只传 alias / exitCode / passed、不核对 executable / args，验证结果本身不记录命令形状（L1255–1262）；`bin/stagent.ts` L741–763 `--exit <n>` 对登记过的底线 alias 直接以该退出码结束（`semantic:"FORCED"`）、不执行检查体、无调用方限制，聚合不读 stdout；`baseline-gates.ts` L129–131 注入按 alias 去重、同名跳过不覆盖。攻击面逐项核实：**已挡 1**（B1 SEALED_SPEC 签署时合同验证命令须与快照 ScopePlan 一字不差）/ **未挡 6**（B3 LEGACY_DIRECT 直签只过 schema、无命令白名单；B5 `--exit 0` 可写进合同；B6 alias 冲突合同自带命令优先；B7 任何 exit 0 命令挂底线 alias 即算通过；B8 直签零底线 alias 则底线判定整体跳过——L1447 注释明示为设计豁免、非旁路，范围比 alias 伪造更大；B9 evidence-signer 不核对命令来源）/ **不确定 4**（B4 直签有人工批准、批准卡是否展示命令差异未核实；B2 快照 ScopePlan 来源未穷尽；B10 网关白名单派生未直读；B11 下游 `deriveCanMerge` 是否读 stdout 未直读）——「未挡」均为直读推断可达性、**未实测**，符合卡面 fail 条。修复方向 F1–F6 **只出不选定**（F1 聚合核对 executable+args / F2 底线 alias 保留 / F3 `--exit` 限测试 / F4 取消零底线豁免——会改变 G1 / N-⑩ 语义、单独列出 / F5 Evidence 记录底线命令形状——触及 Evidence schema、按卡面排除只列方向 / F6 直签批准卡展示差异）；与 P1.54 真实检查层建议 A/B/C 标注为正交独立问题、不并入。不实现修复；不改合并门禁；不改 Evidence schema；不宣称独立验收已建立；不升格独立证据；门禁接线**继续挂账、不核销**。
+>
+> **立卡来源**：P-485 / [#648](https://github.com/he18718143986-design/IDE/pull/648) 定性报告 [`p1-55-baseline-real-check-qualitative.md`](../ledger/p1-55-baseline-real-check-qualitative.md) 附带发现（直读推断，未实测）——`orchestrator.ts` 聚合判定只按 alias 匹配验证命令结果、不核对 executable/args，注入时也按 alias 去重；CLI 另有 `--exit` 强制退出码路径——**疑似假绿通道**：合同若自带一条 `stagent check baseline-gate --id <alias> --exit 0`（或等价命令），聚合判定即视为该项底线通过，比语义混淆更直接威胁合并门禁完整性。Tina 拍板单独立卡。[ledger README](../ledger/README.md)「Baseline Gate 三层语义拆分」行（立卡时 L173）。
+>
+> **立卡直读锚点**：直读（main `98a3ec36`）：`orchestrator.ts` 验证循环 L1124–1268（底线命令按 alias 识别 L1128）、聚合 L1436–1453（`baselineRequired` 按 alias L1437–1438，`evaluateBaselineGateResults` 只传 alias / exitCode / passed L1440–1446）；`baseline-gates.ts` `injectBaselineGateCommands` L123–137 按 alias 去重（合同已有同名 alias 即不注入）、`evaluateBaselineGateResults` L153 起；`scope-plan-builder.ts` L885–887 调用注入；`bin/stagent.ts` `--exit` 解析 L741–760（`--exit 0` → `ok:true`、`semantic:"FORCED"`、退出码 0）。合同生成 / 签署流程是否已挡住该旁路**未核实**，属本卡 DoD (b)。
+>
+> **专项报告路径（立卡只定名，不预建）**：`docs/ledger/p1-56-alias-bypass-eval.md`。
+>
+> **DoD 预估（留给后续评估会话，本立卡 PR 不做）**：
+> (a) 直读 `daemon/pipeline/orchestrator.ts` 验证循环（L1124–1268，含用户指定 L1170–1268）与聚合判定（L1436–1453）的 alias 匹配 / 去重 / `--exit` 处理路径、`daemon/supervisor/scope-plan-builder.ts` L885–891 注入与 `baseline-gates.ts` 去重逻辑、`bin/stagent.ts` `--exit` 解析路径，落盘直读结论；
+> (b) **攻击面盘点**——合同生成 / 签署流程是否已挡住该旁路（合同命令白名单？签署时是否校验验证命令来源？用户手写合同能否注入 `--exit 0` 命令？），逐项给出「已挡 / 未挡 / 不确定」结论与依据；
+> (c) **修复候选方向**（如聚合判定核对 executable+args 而非仅 alias、`--exit` 在合同验证命令中禁用、注入命令带不可伪造标记等）逐项列成本与影响面；
+> (d) 建议只出不选定；
+> (e) 专项报告 `docs/ledger/p1-56-alias-bypass-eval.md` 落盘（立卡不预建）；
+> (f) ledger L173（「Baseline Gate 三层语义拆分」行，当场实读）按结果补记，不提前核销。
+>
+> **writable**：`docs/ledger/` 专项报告（`p1-56-alias-bypass-eval.md`）与 docs 台账；回写会话 docs 同步面（ledger README / changelog / 版本头 / 索引 / active / completed）。
+>
+> **readonly**：`daemon/pipeline/orchestrator.ts` / `daemon/supervisor/scope-plan-builder.ts` / `daemon/guard/baseline-gates.ts` / `bin/stagent.ts` / `daemon/pipeline/evidence-signer.ts` / `daemon/http/contract-routes.ts` / 台账原文（`p1-55-baseline-real-check-qualitative.md`、`p1-54-baseline-real-check-eval.md`、`p1-52-baseline-gate-semantics.md`、`external-arch-review-20261206-v2.md`）。
+>
+> **停工点**：需改 readonly、需跑实测、与既有台账冲突——任一先推 WIP 再停工报审。
+>
+> **开放问题默认**：Q1 不跑新实测、不真调；Q2 建议只出不选定；Q3 与真实检查层施工（P1.54 建议 A/B/C 未选定）的关系如实标注，不并入本卡。
+>
+> **明确排除**：不实现修复；不改合并门禁；不改 Evidence schema；不宣称独立验收已建立；不升格独立证据；不提前核销。**立卡 ≠ 开工**。
+
+```yaml task-card
+id: TASK-P1.56
+status: COMPLETED
+contract:
+  intent:
+    title: "Baseline Gate Aggregation Alias-Match Bypass Eval"
+    description: >-
+      TASK-P1.55 定性报告附带发现：orchestrator 聚合判定只按 alias 匹配验证命令结果、不核对
+      executable/args，注入按 alias 去重，CLI 有 --exit 强制退出码路径；合同若自带
+      stagent check baseline-gate --id <alias> --exit 0 即可能满足该项底线判定（疑似假绿旁路，
+      直读推断未实测）。本卡只读评估：直读相关路径、盘点合同生成 / 签署是否已挡住、列修复候选方向
+      成本与影响面；建议只出不选定。立卡 ≠ 开工；不施工；不改合并门禁；不改 Evidence schema；不提前核销。
+    risk_level: LOW
+  acceptance:
+    - id: P156-P1
+      check: auto
+      text: >-
+        直读 orchestrator.ts 验证循环与聚合判定的 alias 匹配 / 去重 / --exit 处理、scope-plan-builder.ts
+        注入与 baseline-gates.ts 去重、bin/stagent.ts --exit 解析，落盘直读结论至专项报告。
+    - id: P156-P2
+      check: auto
+      text: >-
+        攻击面盘点：合同生成 / 签署流程是否挡住该旁路（命令白名单、签署时验证命令来源校验、用户手写合同
+        能否注入 --exit 0），逐项给出已挡 / 未挡 / 不确定结论与依据。
+    - id: P156-P3
+      check: auto
+      text: >-
+        修复候选方向（聚合核对 executable+args、合同验证命令禁用 --exit、注入命令不可伪造标记等）逐项列
+        成本与影响面；建议只出不选定。
+    - id: P156-P4
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-56-alias-bypass-eval.md 落盘（立卡阶段不预建）；ledger L173 按结果补记，
+        不提前核销。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - docs/ledger/p1-56-alias-bypass-eval.md
+      - docs/ledger/README.md
+      - docs/specs/development-tasks-changelog.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+    readonly_paths:
+      - daemon/pipeline/orchestrator.ts
+      - daemon/supervisor/scope-plan-builder.ts
+      - daemon/guard/baseline-gates.ts
+      - bin/stagent.ts
+      - daemon/pipeline/evidence-signer.ts
+      - daemon/http/contract-routes.ts
+      - docs/ledger/p1-55-baseline-real-check-qualitative.md
+      - docs/ledger/p1-54-baseline-real-check-eval.md
+      - docs/ledger/p1-52-baseline-gate-semantics.md
+      - docs/ledger/external-arch-review-20261206-v2.md
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    评估型任务卡（只读直读不施工）：
+    1) 直读聚合判定 alias 匹配、注入去重、--exit 解析路径。
+    2) 盘点合同生成 / 签署流程对该旁路的拦截情况，逐项已挡 / 未挡 / 不确定。
+    3) 列修复候选方向及成本与影响面；建议只出不选定。
+    4) 专项报告落盘；ledger 按结果补记。若结论须改 readonly 或须新实测才能成立：先推 WIP，停工报审。
+  touches:
+    - { path: docs/ledger/p1-56-alias-bypass-eval.md, change: create, why: "专项报告（立卡不预建）", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "Baseline Gate 行按结果补记（立卡不提前核销）", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P156-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；直读结论写入专项报告 §1（#651）；门禁 npm run check:docs" }
+    - { acceptance_id: P156-P2, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；攻击面 B1–B11 逐项已挡 1 / 未挡 6 / 不确定 4 写入专项报告 §2，「未挡」为直读推断、未跑新实测" }
+    - { acceptance_id: P156-P3, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；完整攻击面清单 §3 与修复方向 F1–F6（成本与影响面）写入 §4，只出不选定、未实现修复" }
+    - { acceptance_id: P156-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；专项报告 #651 落盘；ledger L173 于 P-487 补记（继续挂账、不核销）" }
+governance:
+  delivered: { pr: 651, commit: 18d18c2a0d41958cfb569931c895778519aa2bbd }
+  spec_refs:
+    - docs/specs/development-tasks-active.md#task-p1.56
+    - docs/ledger/p1-55-baseline-real-check-qualitative.md
+    - docs/ledger/p1-54-baseline-real-check-eval.md
+    - docs/ledger/p1-52-baseline-gate-semantics.md
+  depends_on:
+    - { id: TASK-P1.55, kind: hard }
+  code_facts:
+    - { ref: "daemon/pipeline/orchestrator.ts:1124-1268", note: "readonly · 验证循环；底线命令按 alias 识别（L1128 isBaselineGateAlias）" }
+    - { ref: "daemon/pipeline/orchestrator.ts:1436-1453", note: "readonly · baselineRequired 按 alias（L1437–1438）；evaluateBaselineGateResults 仅传 alias / exitCode / passed（L1440–1446）" }
+    - { ref: "daemon/guard/baseline-gates.ts:123-137", note: "readonly · injectBaselineGateCommands 按 alias 去重，合同已有同名 alias 即不注入" }
+    - { ref: "daemon/guard/baseline-gates.ts:153", note: "readonly · evaluateBaselineGateResults 起点" }
+    - { ref: "daemon/supervisor/scope-plan-builder.ts:885-891", note: "readonly · 固定底线清单注入调用" }
+    - { ref: "bin/stagent.ts:741-760", note: "readonly · --exit 解析；--exit 0 → ok:true / semantic FORCED / 退出码 0" }
+  non_goals:
+    - "不施工；不实现修复；不选定方案（建议只出不选定）"
+    - "不跑新实测、不真调"
+    - "不改合并门禁；不改 Evidence schema"
+    - "不宣称独立验收已建立；与真实检查层施工（P1.54 建议 A/B/C 未选定）关系如实标注，不并入本卡"
+    - "不升格独立证据（第七次仍 P1.31 contract_1796382160293_2ujcu / 项目 main f82781c4 / tip 94882522；第六次仍 P-427）；不推翻 P-392"
+    - "立卡 ≠ 开工；本 PR 不预建专项报告；不提前核销"
+  fail:
+    - "立卡 PR 预建了 p1-56-alias-bypass-eval.md"
+    - "立卡或评估会话改了产品 / 测试源文件"
+    - "评估报告选定方案、宣称独立验收已建立或提前核销挂账"
+    - "攻击面结论以推断冒充已核实（「已挡」须有直读依据，依据不足一律标「不确定」）"
+  adr_revisions: []
+  defaults:
+    - "Q1：不跑新实测、不真调"
+    - "Q2：建议只出不选定"
+    - "Q3：与真实检查层施工（P1.54 建议 A/B/C 未选定）的关系如实标注，不并入本卡"
+  open_questions: []
+  estimate: S
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+* **背景**：P1.55 定性时附带发现聚合判定只认 alias、注入按 alias 去重、CLI 可强制退出码 0；若合同生成 / 签署未挡，一条带底线别名的命令即可让该项底线通过，直接威胁合并门禁完整性。
+* **取舍**：只评估不施工；建议只出不选定；不预建报告；修复另立卡待 Tina 点名。
+
+#### TASK-P1.56 完工范围与状态
+
+- **writable 命中**：`docs/ledger/p1-56-alias-bypass-eval.md`（#651 新建，+110/−0）；回写同步 `docs/ledger/README.md` L173、changelog、版本头、索引、active 迁出注记、completed §3.4es、§1.1 矩阵、Sprint。
+- **readonly**：`daemon/pipeline/orchestrator.ts` / `daemon/supervisor/scope-plan-builder.ts` / `daemon/guard/baseline-gates.ts` / `bin/stagent.ts` / `daemon/pipeline/evidence-signer.ts` / `daemon/http/contract-routes.ts` / `p1-55-baseline-real-check-qualitative.md` / `p1-54-baseline-real-check-eval.md` / `p1-52-baseline-gate-semantics.md` / `external-arch-review-20261206-v2.md` 零 diff；停工点未触发。
+- `TASK-P1.56` 状态变更为 **`[COMPLETED]`**（评估报告 [#651](https://github.com/he18718143986-design/IDE/pull/651) squash `18d18c2a0d41958cfb569931c895778519aa2bbd`；立卡 P-486 · 完工回写 P-487）。
+- **事实边界**：所有「未挡」结论均为直读推断可达性、未实测复现，须另授权实测确认或推翻；「已挡」仅 B1 一项且有直读依据，依据不足项一律标「不确定」；修复方向只出不选定；不实现修复；不改合并门禁；不改 Evidence schema；不宣称独立验收已建立；不升格独立证据；门禁接线**继续挂账、不核销**；五项事实边界保留，P0 风险未宣称解除。
+- **状态维持**：合同 `MERGED`、端到端闭环口径为第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c4` / tip `94882522`；不推翻 P-392，不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；层 3 缺口 / 报告 P2/P3 / 阶段 3/4 / G2 IPC 后续（建议 A/B/C 未选定）/ 门禁接线挂账维持。
+
 ### 3.4er Baseline Gate 真实检查层定性（TASK-P1.55 · COMPLETED）
 
 #### 【Task P1.55】Baseline Gate 真实检查层定性——回滚三项 / 主线回归 / 「不适用」结论语义 `[COMPLETED]`
