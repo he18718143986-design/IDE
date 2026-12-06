@@ -104,6 +104,20 @@ args 改写核对：L.12（check-knowledge）与 L.17f（playtest）改写条件
 
 既有 `tests/unit/baseline-gates.test.ts`、`tests/daemon/orchestrator.test.ts` 未改；readonly 对照 `tests/unit/scope-plan.test.ts`、`tests/unit/test-obligations.test.ts` 未改。
 
+### 4.1 本地验证结果（同一沙箱，PR 与干净 main 顺序跑、不并行）
+
+| 项                                                                                                | 结果                                                                                  |
+| :------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------ |
+| 专项 `tests/daemon/p1-57-alias-bypass-fix.test.ts`                                                | 16/16                                                                                 |
+| 相关回归（`baseline-gates` / `orchestrator` / `scope-plan` / `test-obligations` / `j59` / `j62`） | 81/81（含本卡前置修正后复跑 `baseline-gates` 16/16）                                  |
+| `npx tsc --noEmit`                                                                                | 通过                                                                                  |
+| `npx eslint .`                                                                                    | 0 error / 23 warnings，与 main `ccc32f1b` 一致；改动文件 warning 数与 main 同文件一致 |
+| `npm run check:docs`                                                                              | error 0 / warn 304；main 302，多出 2 条为卡面声明新建的报告与测试文件已存在的提示     |
+| `tests/unit/docs-check.test.ts`                                                                   | 34/34                                                                                 |
+| 全量 `npx vitest run`                                                                             | PR 3903 passed / 5 failed / 35 skipped；干净 main 3885 passed / 7 failed / 35 skipped |
+
+全量逐条比对：PR 5 例失败全部在 main 基线失败集合内（`approve-acknowledge-dirty`、`baseline-c14`、`baseline-c14d`、`write-protection`、`task-h6-dirty-guidance`，root 环境存量），**0 新增**；main 独有 2 例为性能计时门禁（`RadarGraph.perf`、`pre-merge-fingerprint-fallback`），属负载波动，不作为 PR 通过证据。PR 总数比 main 多 16 例，即本卡新增用例。
+
 ## 5. 与真实检查层的关系（Q3）
 
 本卡解决「聚合判定是否确认跑的是标准检查体」；真实检查层（P1.54 建议 A/B/C 未选定、Baseline Gate 建议 A O2+O4 待本卡后定）解决「检查体是否验证当前合同」。两者正交，不并入。当前标准检查体默认仍为自检层（SELF_TEST），P1.57 不改变「自检通过 ≠ 当前合同已验证」的口径。
