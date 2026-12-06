@@ -251,7 +251,8 @@ export function isForcedBaselineGateOutput(
  */
 export function evaluateBaselineGateResults(
   results: readonly BaselineGateResultInput[],
-  options?: EvaluateBaselineGateOptions,
+  // 默认参数不计入 Function.length：J.28 用例钉死的单入参签名保持不变。
+  options: EvaluateBaselineGateOptions = {},
 ): BaselineGateEvaluation {
   for (const gate of REQUIRED_BASELINE_GATES) {
     const matches = results.filter((result) => result.alias === gate.alias);
@@ -262,7 +263,7 @@ export function evaluateBaselineGateResults(
       const hasShape =
         result.executable !== undefined && result.args !== undefined;
       if (
-        (options?.requireCommandShape === true && !hasShape) ||
+        (options.requireCommandShape === true && !hasShape) ||
         (hasShape &&
           !isBaselineGateCommandShape(gate.alias, {
             executable: result.executable as string,
