@@ -557,17 +557,41 @@ describe("TASK-P1.52 Baseline Gate 三层语义：自检 ≠ 真实检查 ≠ BL
 });
 
 describe("TASK-P1.58：真实检查登记表与注入面不变", () => {
-  it("登记表为四个 S 项、白名单仅知识库；注入仍只补九条底线命令，不注入合成条目", async () => {
+  it("登记表 ⊇ 第一批四个 S 项 + 第二批回滚三项 / 主线回归（TASK-P1.59）；白名单 ⊇ 知识库 + 第二批；注入仍只补九条底线命令，不注入合成条目", async () => {
     const mod = await import("../../daemon/guard/baseline-gates");
-    expect(mod.REAL_CHECK_BASELINE_GATE_ALIASES).toHaveLength(4);
+    const batch2 = [
+      "baseline-rollback-auto",
+      "baseline-rollback-manual",
+      "baseline-rollback-no-live",
+      "baseline-path-mainline-regression",
+    ];
+    expect([...mod.REAL_CHECK_BASELINE_GATE_ALIASES]).toEqual(
+      expect.arrayContaining([
+        "baseline-safety-writable-scope",
+        "baseline-safety-test-integrity",
+        "baseline-path-exit-codes",
+        "baseline-path-knowledge",
+        ...batch2,
+      ]),
+    );
     expect(
       mod.REAL_CHECK_BASELINE_GATE_ALIASES.every((alias) =>
         isBaselineGateAlias(alias),
       ),
     ).toBe(true);
-    expect([...mod.NOT_APPLICABLE_ALLOWED_REAL_CHECK_ALIASES]).toEqual([
-      "baseline-path-knowledge",
-    ]);
+    expect([...mod.NOT_APPLICABLE_ALLOWED_REAL_CHECK_ALIASES]).toEqual(
+      expect.arrayContaining(["baseline-path-knowledge", ...batch2]),
+    );
+    for (const alias of [
+      "baseline-safety-writable-scope",
+      "baseline-safety-test-integrity",
+      "baseline-safety-secrets",
+      "baseline-path-exit-codes",
+    ]) {
+      expect(mod.NOT_APPLICABLE_ALLOWED_REAL_CHECK_ALIASES).not.toContain(
+        alias,
+      );
+    }
     const injected = injectBaselineGateCommands([]);
     expect(injected).toHaveLength(REQUIRED_BASELINE_GATES.length);
     expect(

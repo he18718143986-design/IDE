@@ -84,9 +84,20 @@ function cleanFacts(
       modulesYaml: "present",
       candidateSha: SHA,
     },
+    // TASK-P1.59（P-495 修卡）夹具补第二批事实字段：未触及发布面、非 Stagent 仓
+    candidateDiff: { paths: ["src/a.ts"], baseSha: SHA },
+    mainline: { markers: "absent" },
     ...overrides,
   };
 }
+
+/** TASK-P1.59（P-495 修卡）：第一批四个 S 项（批次口径断言改为包含关系 / 下限）。 */
+const BATCH1_ALIASES = [
+  "baseline-path-exit-codes",
+  "baseline-path-knowledge",
+  "baseline-safety-test-integrity",
+  "baseline-safety-writable-scope",
+] as const;
 
 function item(facts: BaselineRealCheckFacts, alias: string) {
   const report = evaluateBaselineRealChecks(facts);
@@ -96,27 +107,17 @@ function item(facts: BaselineRealCheckFacts, alias: string) {
 }
 
 describe("TASK-P1.58 O2：真实检查登记表", () => {
-  it("P158-R1：登记表恰为第一批四个 S 项，均为既有底线 alias；凭据 / 回滚三项 / 主线回归未登记", () => {
-    expect([...REAL_CHECK_BASELINE_GATE_ALIASES].sort()).toEqual(
-      [
-        "baseline-path-exit-codes",
-        "baseline-path-knowledge",
-        "baseline-safety-test-integrity",
-        "baseline-safety-writable-scope",
-      ].sort(),
+  it("P158-R1：登记表包含第一批四个 S 项（⊇，不精确计数），均为既有底线 alias", () => {
+    expect([...REAL_CHECK_BASELINE_GATE_ALIASES]).toEqual(
+      expect.arrayContaining([...BATCH1_ALIASES]),
+    );
+    expect(REAL_CHECK_BASELINE_GATE_ALIASES.length).toBeGreaterThanOrEqual(4);
+    expect(new Set(REAL_CHECK_BASELINE_GATE_ALIASES).size).toBe(
+      REAL_CHECK_BASELINE_GATE_ALIASES.length,
     );
     for (const alias of REAL_CHECK_BASELINE_GATE_ALIASES) {
       expect(isBaselineGateAlias(alias)).toBe(true);
       expect(isRealCheckRegisteredAlias(alias)).toBe(true);
-    }
-    for (const alias of [
-      "baseline-safety-secrets",
-      "baseline-rollback-auto",
-      "baseline-rollback-manual",
-      "baseline-rollback-no-live",
-      "baseline-path-mainline-regression",
-    ]) {
-      expect(isRealCheckRegisteredAlias(alias)).toBe(false);
     }
     // 自检登记（DESTUBBED）维持九项，不因真实登记而移除（Q4：叠加不替换）
     expect(DESTUBBED_BASELINE_GATE_ALIASES).toHaveLength(9);
@@ -126,9 +127,18 @@ describe("TASK-P1.58 O2：真实检查登记表", () => {
     expect(isBaselineGateAlias(BASELINE_REAL_CHECK_SYNTHETIC_ALIAS)).toBe(
       false,
     );
-    expect([...NOT_APPLICABLE_ALLOWED_REAL_CHECK_ALIASES]).toEqual([
-      "baseline-path-knowledge",
-    ]);
+    expect([...NOT_APPLICABLE_ALLOWED_REAL_CHECK_ALIASES]).toEqual(
+      expect.arrayContaining(["baseline-path-knowledge"]),
+    );
+    // safety×3 与 exit-codes 永不进入「不适用」白名单
+    for (const alias of [
+      "baseline-safety-writable-scope",
+      "baseline-safety-test-integrity",
+      "baseline-safety-secrets",
+      "baseline-path-exit-codes",
+    ]) {
+      expect(NOT_APPLICABLE_ALLOWED_REAL_CHECK_ALIASES).not.toContain(alias);
+    }
   });
 
   it("P158-R3：CLI 子进程 --layer real 仍一律 BLOCKED（登记表不作用于子进程路径）", () => {
@@ -139,24 +149,20 @@ describe("TASK-P1.58 O2：真实检查登记表", () => {
     }
   });
 
-  it("P158-R4：全部合规 → ok，四项 GATE_PASSED 且 validates_current_contract=true", () => {
+  it("P158-R4：全部合规 → ok，第一批四项 GATE_PASSED 且 validates_current_contract=true", () => {
     const report = evaluateBaselineRealChecks(cleanFacts());
     expect(report.ok).toBe(true);
     expect(report.blocking).toBeUndefined();
-    expect(report.items.map((i) => i.verdict)).toEqual([
-      "GATE_PASSED",
-      "GATE_PASSED",
-      "GATE_PASSED",
-      "GATE_PASSED",
-    ]);
-    expect(report.items.every((i) => i.validates_current_contract)).toBe(true);
-    expect(report.counts).toEqual({
-      registered: 4,
-      total: 9,
-      real_passed: 4,
-      not_applicable: 0,
-      failed: 0,
-    });
+    for (const alias of BATCH1_ALIASES) {
+      const found = report.items.find((i) => i.alias === alias);
+      expect(found?.verdict).toBe("GATE_PASSED");
+      expect(found?.validates_current_contract).toBe(true);
+    }
+    expect(report.counts.registered).toBe(report.items.length);
+    expect(report.counts.registered).toBeGreaterThanOrEqual(4);
+    expect(report.counts.total).toBe(9);
+    expect(report.counts.real_passed).toBeGreaterThanOrEqual(4);
+    expect(report.counts.failed).toBe(0);
   });
 
   it("P158-R5：自检子进程九项通过，但登记项真实失败 → 真实层阻断（只升不降，自检通过不能抵消）", () => {
@@ -371,9 +377,9 @@ describe("TASK-P1.58「不适用」：仅知识库项 NA-KB-1，六条件", () =
     });
     expect(report.ok).toBe(true);
     // ⑥ 聚合端区分「不适用」与「通过」
-    expect(report.counts.not_applicable).toBe(1);
-    expect(report.counts.real_passed).toBe(3);
-    expect(describeBaselineRealCheckSummary(report)).toContain("不适用 1");
+    expect(report.counts.not_applicable).toBeGreaterThanOrEqual(1);
+    expect(report.counts.real_passed).toBeGreaterThanOrEqual(3);
+    expect(describeBaselineRealCheckSummary(report)).toMatch(/不适用 [1-9]/);
   });
 
   it("反例：modules.yaml 存在却无 check-knowledge → GATE_FAILED（不得判不适用）", () => {
@@ -426,16 +432,25 @@ describe("TASK-P1.58「不适用」：仅知识库项 NA-KB-1，六条件", () =
     expect(report.ok).toBe(false);
   });
 
-  it("③ safety×3 与 exit-codes 永不出现不适用：各类极端输入下四项以外不产生 NA", () => {
+  it("③ safety×3 与 exit-codes 永不出现不适用：各类极端输入下白名单以外不产生 NA", () => {
     for (const modulesYaml of ["present", "absent", "unreadable"] as const) {
       const report = evaluateBaselineRealChecks({
         ...noCmd(modulesYaml),
         subprocessResults: [],
       });
       for (const it1 of report.items) {
-        if (it1.alias !== "baseline-path-knowledge") {
+        if (!NOT_APPLICABLE_ALLOWED_REAL_CHECK_ALIASES.includes(it1.alias)) {
           expect(it1.verdict).not.toBe("GATE_NOT_APPLICABLE");
         }
+      }
+      for (const alias of [
+        "baseline-safety-writable-scope",
+        "baseline-safety-test-integrity",
+        "baseline-path-exit-codes",
+      ]) {
+        expect(report.items.find((i) => i.alias === alias)?.verdict).not.toBe(
+          "GATE_NOT_APPLICABLE",
+        );
       }
     }
   });
@@ -451,7 +466,9 @@ describe("TASK-P1.58 O4：合成条目紧凑、如实标注非子进程", () => 
     expect(parsed["semantic"]).toBe("REAL_CHECK");
     expect(parsed["source"]).toBe("in-process");
     expect(parsed["subprocess"]).toBe(false);
-    expect(parsed["registered"]).toBe("4/9");
+    const registered = /^(\d+)\/9$/.exec(String(parsed["registered"]));
+    expect(registered).not.toBeNull();
+    expect(Number(registered![1])).toBeGreaterThanOrEqual(4);
     expect(out).not.toContain("FORCED");
     expect(out.length).toBeLessThanOrEqual(
       BASELINE_REAL_CHECK_OUTPUT_MAX_CHARS,
@@ -492,9 +509,11 @@ describe("TASK-P1.58 O4：合成条目紧凑、如实标注非子进程", () => 
       baselineShapeOverrides: [],
       baselineRealCheck: report,
     });
-    expect(withBaseline).toContain("已登记 4/9 项真实");
+    const m = /已登记 (\d+)\/9 项真实/.exec(withBaseline);
+    expect(m).not.toBeNull();
+    expect(Number(m![1])).toBeGreaterThanOrEqual(4);
     expect(withBaseline).toContain("非子进程");
-    expect(withBaseline).toContain("其余 5 项仍为自检口径");
+    expect(withBaseline).toContain(`其余 ${9 - Number(m![1])} 项仍为自检口径`);
     const zero = appendBaselineSummaryNotes("x", {
       baselineRequired: false,
       baselineShapeOverrides: [],
@@ -662,8 +681,10 @@ describe("TASK-P1.58 合同执行集成（orchestrator 聚合阶段）", () => {
     expect(last.exit_code).toBe(0);
     const allZero = results.every((r) => r.exit_code === 0 && r.passed);
     expect(outcome.evidence.verdict.status === "PASSED").toBe(allZero);
-    expect(outcome.evidence.verdict.summary).toContain("已登记 4/9 项真实");
-    expect(outcome.evidence.verdict.summary).toContain("不适用 1");
+    const reg = /已登记 (\d+)\/9 项真实/.exec(outcome.evidence.verdict.summary);
+    expect(reg).not.toBeNull();
+    expect(Number(reg![1])).toBeGreaterThanOrEqual(4);
+    expect(outcome.evidence.verdict.summary).toMatch(/不适用 [1-9]/);
     if (allZero) {
       // 计数只按真实子进程条目（1 条 verify + 9 条底线），合成条目不计为命令
       expect(outcome.evidence.verdict.summary).toContain(

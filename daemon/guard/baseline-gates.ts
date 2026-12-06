@@ -10,6 +10,8 @@
  * 及无法执行（BLOCKED）分开；自检通过不代表当前合同 / Worktree / Evidence 已验证。
  * TASK-P1.58：增设「已上线真实检查」登记表（第一批四个 S 项）与进程内真实检查判定，
  * 由 orchestrator 聚合阶段消费主链既有执法结果；CLI `--layer real` 仍一律 BLOCKED。
+ * TASK-P1.59：第二批登记回滚三项（R-γ 改动面适用 + R-β 回滚回归跑过）与主线回归（M-α，
+ * 消费 `scripts/mainline-regression.mjs` 实际执行结果；三清单对齐未评估，basis 标 alignment: pending）。
  */
 
 import fs from "node:fs";
@@ -37,6 +39,7 @@ import {
   E_VAULT_SECRET_IN_CONTEXT,
   VaultSecretInContextError,
 } from "../vault/active";
+import { RELEASE_TARGETS_REL } from "../release/targets-store";
 
 export type BaselineGateCategory = "safety" | "rollback" | "critical_path";
 
@@ -297,7 +300,7 @@ export const DESTUBBED_BASELINE_GATE_ALIASES: readonly string[] =
  * TASK-P1.58（O2）：「已上线真实检查」登记表（第一批四个 S 项）。
  * 登记项在合同执行聚合阶段（orchestrator，进程内、测试完整性之后、底线聚合之前）
  * 额外要求**本合同**真实检查通过——消费主链既有真实执法结果，不新建检查体；
- * 未登记项（凭据 / 回滚三项 / 主线回归）照旧只有自检口径。
+ * TASK-P1.59 第二批追加回滚三项与主线回归；未登记项（凭据）照旧只有自检口径。
  * 门禁只升不降：登记项的自检子进程条目保留并继续计入（Q4），真实结论叠加不替换。
  * 注意：`stagent check baseline-gate --layer real`（CLI 子进程）不携带合同上下文，
  * 仍一律 BLOCKED；本登记表只作用于聚合阶段进程内评估。
@@ -307,14 +310,24 @@ export const REAL_CHECK_BASELINE_GATE_ALIASES: readonly string[] = [
   "baseline-safety-test-integrity",
   "baseline-path-exit-codes",
   "baseline-path-knowledge",
+  // TASK-P1.59 第二批
+  "baseline-rollback-auto",
+  "baseline-rollback-manual",
+  "baseline-rollback-no-live",
+  "baseline-path-mainline-regression",
 ];
 
 /**
  * TASK-P1.58：允许「不适用」的登记项白名单（P1.55 条件 ③）。
  * safety×3 与 exit-codes 永不允许不适用；第一批中仅知识库项可能不适用。
+ * TASK-P1.59：回滚三项（NA-RB-1）与主线回归（NA-ML-1）按 P1.55 条件 ③ 加入白名单。
  */
 export const NOT_APPLICABLE_ALLOWED_REAL_CHECK_ALIASES: readonly string[] = [
   "baseline-path-knowledge",
+  "baseline-rollback-auto",
+  "baseline-rollback-manual",
+  "baseline-rollback-no-live",
+  "baseline-path-mainline-regression",
 ];
 
 /**
@@ -325,6 +338,49 @@ export const BASELINE_REAL_CHECK_SYNTHETIC_ALIAS = "baseline-real-check";
 
 /** 知识库项「不适用」谓词编号（P1.55 条件 ①④）。 */
 export const BASELINE_KNOWLEDGE_NA_RULE_ID = "NA-KB-1";
+
+/** TASK-P1.59：回滚三项「不适用」谓词（R-γ：候选 diff ∩ 发布面为空）。 */
+export const BASELINE_ROLLBACK_NA_RULE_ID = "NA-RB-1";
+
+/** TASK-P1.59：主线回归「不适用」谓词（M-α：base 与 candidate 均非 Stagent 仓）。 */
+export const BASELINE_MAINLINE_NA_RULE_ID = "NA-ML-1";
+
+/**
+ * TASK-P1.59（R-γ）：代码登记的发布面。`daemon/release/**`（含 release-manager.ts 的
+ * L608 部署失败恢复 / L881 探活失败回滚 / L1005 手动回滚）、`src/lib/release/**`（发布记录与
+ * 状态机）、发布目标配置（readonly targets-store 既有导出 RELEASE_TARGETS_REL）。
+ */
+export const BASELINE_ROLLBACK_RELEASE_SURFACE: readonly string[] = [
+  "daemon/release/**",
+  "src/lib/release/**",
+  RELEASE_TARGETS_REL,
+];
+
+/**
+ * TASK-P1.59（R-β）：各回滚项登记的回滚回归文件（须以 `npx vitest run <文件>` 形态跑过并通过）。
+ * - auto：RO-02 / RO-03 等自动回滚回归（release-manager.ts L881 / L608 路径）；
+ * - manual / no-live：本卡测试内的手动回滚与无 LIVE 回归（`rollback()` L1005 / E_RELEASE_NO_PREVIOUS）。
+ */
+export const BASELINE_ROLLBACK_REGRESSION_FILES: Readonly<
+  Record<string, readonly string[]>
+> = {
+  "baseline-rollback-auto": ["tests/integration/release-local-process.test.ts"],
+  "baseline-rollback-manual": [
+    "tests/daemon/p1-59-baseline-real-check-batch2.test.ts",
+  ],
+  "baseline-rollback-no-live": [
+    "tests/daemon/p1-59-baseline-real-check-batch2.test.ts",
+  ],
+};
+
+/** TASK-P1.59（M-α）：Stagent 仓判定标识（两者同时存在）。 */
+export const BASELINE_MAINLINE_MARKER_PATHS: readonly string[] = [
+  "scripts/mainline-regression.mjs",
+  "daemon/pipeline/mainline-regression.ts",
+];
+
+/** TASK-P1.59（M-α）：主线回归执行入口；npm 形态另以 package.json 为入口。 */
+export const BASELINE_MAINLINE_ENTRY = "scripts/mainline-regression.mjs";
 
 export function isRealCheckRegisteredAlias(alias: string): boolean {
   return REAL_CHECK_BASELINE_GATE_ALIASES.includes(alias);
@@ -351,6 +407,9 @@ export type BaselineRealCheckSubprocessResult = {
   alias: string;
   exitCode: number;
   passed: boolean;
+  /** TASK-P1.59：命令形状（回滚回归 / 主线回归识别用）；缺省视为不匹配任何形态。 */
+  executable?: string;
+  args?: readonly string[];
 };
 
 /**
@@ -381,6 +440,18 @@ export type BaselineRealCheckFacts = {
     modulesYaml: "present" | "absent" | "unreadable";
     /** 候选提交 SHA（审计方凭 Evidence git_info.task_commit_sha 重算）。 */
     candidateSha: string;
+  };
+  /**
+   * TASK-P1.59：候选 diff 路径集（base..candidate，与 Evidence scope_audit.files_changed 同源，
+   * 并入验证后工作树改动）；读取失败为 null（→ BLOCKED，不得降级为不适用）。
+   */
+  candidateDiff: {
+    paths: readonly string[] | null;
+    baseSha: string;
+  };
+  /** TASK-P1.59：base 或 candidate 提交内是否同时存在主线回归两标识文件。 */
+  mainline: {
+    markers: "present" | "absent" | "unreadable";
   };
 };
 
@@ -557,6 +628,181 @@ function realCheckKnowledge(
   });
 }
 
+function normalizeRepoPath(p: string): string {
+  return p.replace(/\\/g, "/").replace(/^\.\//, "");
+}
+
+/** 发布面匹配：`x/**` 按目录前缀，其余精确匹配。 */
+export function isReleaseSurfacePath(filePath: string): boolean {
+  const p = normalizeRepoPath(filePath);
+  return BASELINE_ROLLBACK_RELEASE_SURFACE.some((entry) =>
+    entry.endsWith("/**") ? p.startsWith(entry.slice(0, -2)) : p === entry,
+  );
+}
+
+/** `npx vitest run … <file> …` 形态且包含指定文件之一。 */
+function isVitestRunOf(
+  r: BaselineRealCheckSubprocessResult,
+  files: readonly string[],
+): boolean {
+  if (r.executable !== "npx" || !r.args) return false;
+  if (r.args[0] !== "vitest" || r.args[1] !== "run") return false;
+  const targets = r.args.slice(2).map(normalizeRepoPath);
+  return files.some((f) => targets.includes(f));
+}
+
+/** 主线回归执行形态：`node scripts/mainline-regression.mjs` 或 `npm run test:mainline`。 */
+function mainlineRunForm(
+  r: BaselineRealCheckSubprocessResult,
+): "node" | "npm" | null {
+  if (!r.args) return null;
+  if (
+    r.executable === "node" &&
+    r.args.length === 1 &&
+    normalizeRepoPath(r.args[0]!) === BASELINE_MAINLINE_ENTRY
+  ) {
+    return "node";
+  }
+  if (
+    r.executable === "npm" &&
+    r.args.length === 2 &&
+    r.args[0] === "run" &&
+    r.args[1] === "test:mainline"
+  ) {
+    return "npm";
+  }
+  return null;
+}
+
+/**
+ * 回滚三项（R-γ + R-β）：
+ * - R-γ 决定是否适用：候选 diff ∩ 发布面为空 → GATE_NOT_APPLICABLE（NA-RB-1）；diff 读不到 → BLOCKED；
+ * - 命中发布面 → R-β：本合同须有子进程结果以 `npx vitest run <登记回归文件>` 跑过且全部通过；
+ *   登记回归文件本身出现在 diff 中 → GATE_FAILED（防改回归自证）。
+ * 门禁时刻结构上不存在本合同的发布记录（发布仅在合并后由用户手动触发），本检查不读取、
+ * 不伪造其可达性，basis.rec 如实写 "none_at_gate"。
+ */
+function makeRollbackEvaluator(alias: string) {
+  return (facts: BaselineRealCheckFacts): BaselineRealCheckItem => {
+    const files = BASELINE_ROLLBACK_REGRESSION_FILES[alias] ?? [];
+    const paths = facts.candidateDiff.paths;
+    if (paths === null) {
+      return realItem(
+        alias,
+        "BLOCKED",
+        { base: facts.candidateDiff.baseSha },
+        { reason: "diff_unreadable" },
+      );
+    }
+    const normalized = paths.map(normalizeRepoPath);
+    const hits = [...new Set(normalized.filter(isReleaseSurfacePath))];
+    if (hits.length === 0) {
+      return realItem(
+        alias,
+        "GATE_NOT_APPLICABLE",
+        { hits: 0, n: normalized.length, base: facts.candidateDiff.baseSha },
+        { na_rule_id: BASELINE_ROLLBACK_NA_RULE_ID },
+      );
+    }
+    const runs = facts.subprocessResults.filter((r) => isVitestRunOf(r, files));
+    const basis: Record<string, BaselineRealCheckBasisValue> = {
+      hits: hits.length,
+      files: [...files],
+      runs: runs.length,
+      rec: "none_at_gate",
+    };
+    if (files.length === 0) {
+      return realItem(alias, "BLOCKED", basis, {
+        reason: "no_regression_registered",
+      });
+    }
+    if (files.some((f) => normalized.includes(f))) {
+      return realItem(alias, "GATE_FAILED", basis, {
+        reason: "rollback_regression_modified",
+      });
+    }
+    if (runs.length === 0) {
+      return realItem(alias, "GATE_FAILED", basis, {
+        reason: "rollback_regression_not_run",
+      });
+    }
+    if (runs.some((r) => !r.passed || r.exitCode !== 0)) {
+      return realItem(alias, "GATE_FAILED", basis, {
+        reason: "rollback_regression_failed",
+      });
+    }
+    return realItem(alias, "GATE_PASSED", basis);
+  };
+}
+
+/**
+ * 主线回归（M-α）：Stagent 仓 = base **或** candidate 同时含两标识文件（取 base 防删标识逃逸）；
+ * 两者都否 → GATE_NOT_APPLICABLE（NA-ML-1）；读不到 → BLOCKED。Stagent 仓须有本合同子进程
+ * 以 `node scripts/mainline-regression.mjs` 或 `npm run test:mainline` 跑过并通过；入口文件
+ * （npm 形态另加 package.json）出现在 diff 中 → GATE_FAILED（防改入口自证）。
+ * 只消费 `.mjs` 入口的实际执行，不依赖三清单对齐结论（basis.alignment = "pending"）。
+ */
+function realCheckMainlineRegression(
+  facts: BaselineRealCheckFacts,
+): BaselineRealCheckItem {
+  const alias = "baseline-path-mainline-regression";
+  const markers = facts.mainline.markers;
+  if (markers === "unreadable") {
+    return realItem(
+      alias,
+      "BLOCKED",
+      { markers, alignment: "pending" },
+      { reason: "mainline_markers_unreadable" },
+    );
+  }
+  if (markers === "absent") {
+    return realItem(
+      alias,
+      "GATE_NOT_APPLICABLE",
+      { markers, alignment: "pending" },
+      { na_rule_id: BASELINE_MAINLINE_NA_RULE_ID },
+    );
+  }
+  const runs = facts.subprocessResults
+    .map((r) => ({ r, form: mainlineRunForm(r) }))
+    .filter(
+      (
+        x,
+      ): x is { r: BaselineRealCheckSubprocessResult; form: "node" | "npm" } =>
+        x.form !== null,
+    );
+  const forms = [...new Set(runs.map((x) => x.form))];
+  const basis: Record<string, BaselineRealCheckBasisValue> = {
+    markers,
+    runs: runs.length,
+    form: forms,
+    alignment: "pending",
+  };
+  const paths = facts.candidateDiff.paths;
+  if (paths === null) {
+    return realItem(alias, "BLOCKED", basis, { reason: "diff_unreadable" });
+  }
+  if (runs.length === 0) {
+    return realItem(alias, "GATE_FAILED", basis, {
+      reason: "mainline_regression_not_run",
+    });
+  }
+  const normalized = paths.map(normalizeRepoPath);
+  const entries = new Set<string>([BASELINE_MAINLINE_ENTRY]);
+  if (forms.includes("npm")) entries.add("package.json");
+  if (normalized.some((p) => entries.has(p))) {
+    return realItem(alias, "GATE_FAILED", basis, {
+      reason: "mainline_entry_modified",
+    });
+  }
+  if (runs.some(({ r }) => !r.passed || r.exitCode !== 0)) {
+    return realItem(alias, "GATE_FAILED", basis, {
+      reason: "mainline_regression_failed",
+    });
+  }
+  return realItem(alias, "GATE_PASSED", basis);
+}
+
 const REAL_CHECK_EVALUATORS: Readonly<
   Record<string, (facts: BaselineRealCheckFacts) => BaselineRealCheckItem>
 > = {
@@ -564,6 +810,12 @@ const REAL_CHECK_EVALUATORS: Readonly<
   "baseline-safety-test-integrity": realCheckTestIntegrity,
   "baseline-path-exit-codes": realCheckExitCodes,
   "baseline-path-knowledge": realCheckKnowledge,
+  "baseline-rollback-auto": makeRollbackEvaluator("baseline-rollback-auto"),
+  "baseline-rollback-manual": makeRollbackEvaluator("baseline-rollback-manual"),
+  "baseline-rollback-no-live": makeRollbackEvaluator(
+    "baseline-rollback-no-live",
+  ),
+  "baseline-path-mainline-regression": realCheckMainlineRegression,
 };
 
 /**
@@ -640,7 +892,8 @@ export const BASELINE_REAL_CHECK_OUTPUT_MAX_CHARS = 1_800;
 
 /**
  * TASK-P1.58（O4）：合成条目 stdout——单行紧凑 JSON，如实标注进程内、非子进程。
- * 超长时逐步丢弃 basis 细节（保留 alias / verdict / reason / na_rule_id），
+ * 超长时逐步丢弃 basis 细节：先丢 GATE_PASSED 项 basis（TASK-P1.59，保留不适用 / 失败项依据），
+ * 再不行全丢（保留 alias / verdict / reason / na_rule_id），
  * 保证不被 Evidence 尾截截断成不可解析。
  */
 export function formatBaselineRealCheckOutput(
@@ -655,7 +908,7 @@ export function formatBaselineRealCheckOutput(
     ok: report.ok,
     registered: `${report.counts.registered}/${report.counts.total}`,
   };
-  const compact = (withBasis: boolean) =>
+  const compact = (withBasis: (i: BaselineRealCheckItem) => boolean) =>
     JSON.stringify({
       ...head,
       items: report.items.map((i) => ({
@@ -664,13 +917,15 @@ export function formatBaselineRealCheckOutput(
         ...(i.reason === undefined ? {} : { r: i.reason }),
         ...(i.na_rule_id === undefined ? {} : { na: i.na_rule_id }),
         vc: i.validates_current_contract,
-        ...(withBasis ? { b: i.basis } : {}),
+        ...(withBasis(i) ? { b: i.basis } : {}),
       })),
       ...(report.blocking === undefined ? {} : { blocking: report.blocking }),
     });
-  const full = compact(true);
+  const full = compact(() => true);
   if (full.length <= BASELINE_REAL_CHECK_OUTPUT_MAX_CHARS) return full;
-  return compact(false);
+  const partial = compact((i) => i.verdict !== "GATE_PASSED");
+  if (partial.length <= BASELINE_REAL_CHECK_OUTPUT_MAX_CHARS) return partial;
+  return compact(() => false);
 }
 
 /**
