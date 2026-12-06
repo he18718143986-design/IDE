@@ -70,6 +70,7 @@ import {
   evaluateBaselineGateResults,
   injectBaselineGateCommands,
   isBaselineGateAlias,
+  type BaselineGateShapeOverride,
 } from "../guard/baseline-gates";
 import { computeWorktreeFingerprint } from "../guard/evidence-integrity";
 import { collectGitRangeFacts } from "../supervisor/dispute/evidence-triad";
@@ -241,6 +242,34 @@ export class ReplayConflictError extends Error {
   }
 }
 
+/** TASK-P1.57（B8）：零底线豁免的显式标注文案（豁免语义不变，只做标注）。 */
+export const BASELINE_EXEMPTION_SUMMARY_NOTE =
+  "本合同无底线命令、底线判定未执行";
+
+/**
+ * TASK-P1.57：在 verdict.summary 末尾追加底线相关标注——
+ * B8 零底线豁免显式标注；F2 同名异形覆盖记录。不改 Evidence schema。
+ */
+export function appendBaselineSummaryNotes(
+  summary: string,
+  input: {
+    baselineRequired: boolean;
+    baselineShapeOverrides: readonly BaselineGateShapeOverride[];
+  },
+): string {
+  const notes: string[] = [];
+  if (!input.baselineRequired) {
+    notes.push(BASELINE_EXEMPTION_SUMMARY_NOTE);
+  }
+  if (input.baselineShapeOverrides.length > 0) {
+    const aliases = [
+      ...new Set(input.baselineShapeOverrides.map((o) => o.alias)),
+    ];
+    notes.push(`底线命令同名异形已覆盖为标准形状（${aliases.join(", ")}）`);
+  }
+  return notes.length === 0 ? summary : `${summary}；${notes.join("；")}`;
+}
+
 /** 单条验证命令的执行事实（写入 Evidence 前的中间形态，TASK-W.2b 复用） */
 interface VerificationResultInput {
   alias: string;
@@ -249,6 +278,12 @@ interface VerificationResultInput {
   stderr: string;
   durationMs: number;
   passed: boolean;
+  /**
+   * TASK-P1.57（F1）：本条实际执行的命令形状（executable + 改写后 args）。
+   * 仅供底线聚合判定核对，**不写入 Evidence**（schema 无此字段，写入即 F5）。
+   */
+  executable?: string;
+  args?: string[];
 }
 
 /** TASK-D.2：审批前的准入裁决（合同 Scope × 保护清单） */
@@ -1123,6 +1158,9 @@ export class ContractOrchestrator {
 
     // TASK-J.28：合同已登记任一条底线命令时，在构建网关前补齐缺项，
     // 使白名单与执行清单一致。空命令合同保持零命令兜底语义（G1 / N-⑩）。
+    // TASK-P1.57（F2）：同名同形幂等跳过（SEALED_SPEC 正常路径不回归）；
+    // 同名异形显式覆盖为标准形状，并记入 verdict.summary。
+    const baselineShapeOverrides: BaselineGateShapeOverride[] = [];
     if (
       current.verification_spec.commands.some((command) =>
         isBaselineGateAlias(command.alias),
@@ -1132,6 +1170,10 @@ export class ContractOrchestrator {
         ...current.verification_spec,
         commands: injectBaselineGateCommands(
           current.verification_spec.commands,
+          {
+            onShapeOverride: (override) =>
+              baselineShapeOverrides.push(override),
+          },
         ),
       };
     }
@@ -1178,6 +1220,8 @@ export class ContractOrchestrator {
           stderr: "运行时复检已降级为 UNCONTROLLED_EXTERNAL，受控执行停止",
           durationMs: 0,
           passed: false,
+          executable: command.executable,
+          args: [...command.args],
         });
         continue;
       }
@@ -1237,6 +1281,8 @@ export class ContractOrchestrator {
           stderr: threat.reason,
           durationMs: 0,
           passed: false,
+          executable: command.executable,
+          args: [...commandArgs],
         });
         continue;
       }
@@ -1265,6 +1311,8 @@ export class ContractOrchestrator {
         stderr: data.stderr ?? (res.error?.message || ""),
         durationMs: data.durationMs ?? 0,
         passed: !res.isError,
+        executable: command.executable,
+        args: [...commandArgs],
       });
     }
 
@@ -1437,14 +1485,21 @@ export class ContractOrchestrator {
     const baselineRequired = current.verification_spec.commands.some(
       (command) => isBaselineGateAlias(command.alias),
     );
+    // TASK-P1.57：F1 核对命令形状（缺形状按不符）；F3 stdout 为 FORCED 一律不通过。
     const baselineGate = evaluateBaselineGateResults(
       verificationResults.map((result) => ({
         alias: result.alias,
         exitCode: result.exitCode,
         passed: result.passed,
+        ...(result.executable !== undefined && result.args !== undefined
+          ? { executable: result.executable, args: result.args }
+          : {}),
+        stdout: result.stdout,
       })),
+      { requireCommandShape: true },
     );
     // 未登记底线命令的合同不走本卡 fail-closed，以免改变零命令 / 既有手写合同语义。
+    // TASK-P1.57（B8）：豁免语义不变，只在 verdict.summary 显式标注。
     const baselineBlocked = baselineRequired && !baselineGate.ok;
     // G1 守卫条款：verificationResults 为空时不能取 every 的空真值 true（防假绿）
     const allPassed =
@@ -1533,21 +1588,24 @@ export class ContractOrchestrator {
         workerControlMode: interceptorBlocked
           ? "UNCONTROLLED_EXTERNAL"
           : current.worker_spec.control_mode,
-        summary: interceptorBlocked
-          ? "运行时复检发现 Adapter 能力漂移或越权通道，已降级为 UNCONTROLLED_EXTERNAL 并停止受控执行"
-          : threatBlocked
-            ? `验证被威胁守卫阻断（${threatBlockedAliases.join(", ")}）：命令可能在受控边界之外，已拒绝执行且未产生子进程`
-            : portConflict
-              ? `验证被端口占用阻断（${portConflictAliases.join(", ")}）：这是环境冲突，不是断言失败。请停止占用端口的进程后重试`
-              : zeroCommandsBlocked
-                ? "零命令合同处于兜底等待人工确认状态，未执行自动化验证"
-                : testBaselineBlocked
-                  ? `基线测试隔离重跑阻断（${testBaselineFailureCode}: ${testBaselineFailureReason}）`
-                  : baselineBlocked
-                    ? `固定底线清单 fail-closed（${!baselineGate.ok ? baselineGate.reason : "unknown"}: ${!baselineGate.ok ? baselineGate.alias : "n/a"}）：缺项、未跑或退出码非 0，verdict 不得为 PASSED`
-                    : allPassed
-                      ? `All ${verificationResults.length} verification command(s) passed`
-                      : `Verification failed (${verificationResults.filter((r) => !r.passed).length} command(s))`,
+        summary: appendBaselineSummaryNotes(
+          interceptorBlocked
+            ? "运行时复检发现 Adapter 能力漂移或越权通道，已降级为 UNCONTROLLED_EXTERNAL 并停止受控执行"
+            : threatBlocked
+              ? `验证被威胁守卫阻断（${threatBlockedAliases.join(", ")}）：命令可能在受控边界之外，已拒绝执行且未产生子进程`
+              : portConflict
+                ? `验证被端口占用阻断（${portConflictAliases.join(", ")}）：这是环境冲突，不是断言失败。请停止占用端口的进程后重试`
+                : zeroCommandsBlocked
+                  ? "零命令合同处于兜底等待人工确认状态，未执行自动化验证"
+                  : testBaselineBlocked
+                    ? `基线测试隔离重跑阻断（${testBaselineFailureCode}: ${testBaselineFailureReason}）`
+                    : baselineBlocked
+                      ? `固定底线清单 fail-closed（${!baselineGate.ok ? baselineGate.reason : "unknown"}: ${!baselineGate.ok ? baselineGate.alias : "n/a"}）：缺项、未跑、退出码非 0、命令形状不符或强制退出码，verdict 不得为 PASSED`
+                      : allPassed
+                        ? `All ${verificationResults.length} verification command(s) passed`
+                        : `Verification failed (${verificationResults.filter((r) => !r.passed).length} command(s))`,
+          { baselineRequired, baselineShapeOverrides },
+        ),
         verificationResults,
         // 由 TASK-W.2b 的未跟踪文件审计派生，不再写死 true
         scopePassed: postVerifyScope.passed,
