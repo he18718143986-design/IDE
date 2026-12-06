@@ -21716,7 +21716,7 @@ design:
     - { acceptance_id: P148-P2, test_path: tests/daemon/p1-36-sandbox-dispatch-remediation.test.ts, level: integration, debt: "已交付；修证后须负向/回归覆盖无 Key 可进围栏且无模型能力；可扩既有 P1.36 用例或新文件" }
     - { acceptance_id: P148-P3, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；无出站实测属隔离环境手工/脚本观测 + 证据落盘；无 Docker 则如实未练到" }
     - { acceptance_id: P148-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；专项报告/证据文档交付；门禁 npm run check:docs" }
-    - { acceptance_id: P148-P5, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；ledger 补记属文档；立卡阶段仅转卡注明、不提前核销" }
+    - { acceptance_id: P148-P5, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；ledger §5-1/§5-6/阶段 2 挂账由 P-470 回写落盘；门禁 npm run check:docs" }
   knowledge_delta:
     modules_upsert: []
     decisions_add: []
