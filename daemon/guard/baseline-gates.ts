@@ -8,6 +8,8 @@
  * can_merge 仍只经 deriveCanMerge 派生，本模块不写、不改其签名。
  * TASK-P1.52：固定样本结果标注为自检层（SELF_TEST），与真实检查层（REAL_CHECK）
  * 及无法执行（BLOCKED）分开；自检通过不代表当前合同 / Worktree / Evidence 已验证。
+ * TASK-P1.58：增设「已上线真实检查」登记表（第一批四个 S 项）与进程内真实检查判定，
+ * 由 orchestrator 聚合阶段消费主链既有执法结果；CLI `--layer real` 仍一律 BLOCKED。
  */
 
 import fs from "node:fs";
