@@ -21601,6 +21601,170 @@ governance:
 - **继续挂账（不立卡）**：SDK 交付说明「下方施工图」文案失配（Q2 默认不改 SDK）；`TaskGraphPane` 内「确认原型并实施」「开工 / 核验节点」「运行 Worker」「接受 / 重扫基线」按钮随任务图日常不可达（只记录，是否另有可达入口未核实）。
 - **状态维持**：合同 `MERGED`、端到端闭环走通一次口径为第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c4` / tip `94882522`；不推翻 P-392，不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；#586（P-440）属另一会话、已由其自行合入，本线未碰；SDK 剩余面挂账未动；本线无其他 active 施工卡。
 
+### 3.4er Baseline Gate 真实检查层定性（TASK-P1.55 · COMPLETED）
+
+#### 【Task P1.55】Baseline Gate 真实检查层定性——回滚三项 / 主线回归 / 「不适用」结论语义 `[COMPLETED]`
+
+<a id="task-p1.55"></a>
+
+> **立卡说明（2026-12-06 · P-484）**：依 Tina 点名立卡 TASK-P1.55。操作者由我执行。纯 docs 变更，不改产品代码与测试，**纯 docs 定性卡（只读直读不施工），立卡 ≠ 开工**。基线 official main `987ca3ad36c94c1b0ac119fcce9dff466508d495`（[#646](https://github.com/he18718143986-design/IDE/pull/646) / P-483 TASK-P1.54 完工回写）。预占 **P-484**（版本头第 **468** 条，可见 **`299.`**）；可见序号 `299.` ≠ 历史编号 P-299；**P-285 未占用、不改号**。本条不开工本卡，**不预建**专项报告。
+>
+> **完工说明（2026-12-06 · P-485）**：Tina 点名开工；只读直读、未跑新实测、未真调、未改产品代码。操作者由我执行。定性报告 [#648](https://github.com/he18718143986-design/IDE/pull/648)（head `84673518bc878e5116d8382d8a9822c4af4c87de`）squash **`e1b7c507274c06d3189cec85c4bcfb1c1b96f5bd`**（14/14 跑完、13 success，Cursor Bugbot neutral「Bugbot run failed」记为服务侧异常、未审查、不挡）。定性完成、建议未选定：①回滚三项——门禁时刻结构上不存在引用当前合同的发布记录（直读推断：发布仅合并后用户手动触发、绑定靠 `Stagent-Contract-ID` trailer），三个自检体本地重写判定、未调 `release-manager.ts` 真实回滚路径；候选 R-α/R-β/R-γ/R-δ，倾向 R-γ（按改动面条件适用）+ R-β（机制回归归 CI）；②主线回归——自检只查 Stagent 包根指纹存在性、不跑测试，漂移实为三份清单互不一致（TS 指纹 8 / `.mjs` 指纹 9 多 golden-slice / `.mjs` 实跑 6 文件），`ci.yml` 未调 `test:mainline`；候选 M-α/M-β/M-γ + 对齐-1/2/3，倾向 M-α + 对齐-1 + 对齐-3；③「不适用」——默认不等于通过，须六条件同时成立（谓词登记 / 机器事实输入 / 仅 rollback×3+mainline+knowledge 可判、safety×3 与 exit-codes 永不可 / 写 Evidence 可凭 `git_info` 重算 / 输入读不到判 BLOCKED / 聚合端可区分且绑定命令身份），候选 NA-α/NA-β/NA-γ，倾向 NA-β，NA-γ 按卡面 fail 条判不可接受；未把「不适用」定性为无条件通过，不触发 fail 条。附带发现（直读推断，未实测）：聚合判定只按 alias 匹配不核对 executable/args + 注入按 alias 去重 + CLI `--exit <n>` 强制退出码路径，疑似假绿旁路；合同生成/签署流程是否挡住未核实；Tina 拍板**单独立卡**（TASK-P1.56 评估型，待本回写合入后出立卡指令，本条不立卡）。
+>
+> **立卡来源**：P-483 / [#645](https://github.com/he18718143986-design/IDE/pull/645) 评估报告 [`p1-54-baseline-real-check-eval.md`](../ledger/p1-54-baseline-real-check-eval.md) 建议 C（§4）——回滚三项与主线回归对普通改码合同检查什么、何时不适用、「不适用」是否等同通过，这三个定性问题无论选建议 A 还是 B 都绕不开，直接上施工卡会在施工中停工报审；[ledger README](../ledger/README.md)「Baseline Gate 三层语义拆分」行（立卡时 L173）「真实检查层评估完成 · 建议未选定 · 门禁接线继续挂账（P-483）」。立卡直读（main `987ca3ad`）：`daemon/guard/baseline-gates.ts` `REQUIRED_BASELINE_GATES` 中回滚三项登记于 L69（`baseline-rollback-auto`「发布探活失败且存在上一个 LIVE 时，自动回滚到上一个 LIVE」）/ L75（`baseline-rollback-manual`「以上一个 LIVE 的 commit_sha 新建一次发布」）/ L81（`baseline-rollback-no-live`「没有上一个 LIVE 时必须失败并告知」），主线回归登记于 L93（`baseline-path-mainline-regression`「主线回归必须跑到」）；自检体 `case` 分支分别在 L489 / L504 / L521 / L545。`daemon/pipeline/orchestrator.ts` 验证循环 L1170 起、底线聚合 L1436–1453（`baselineRequired` → `evaluateBaselineGateResults` → `baselineBlocked` → `allPassed`）。主线回归指纹既有漂移：`daemon/pipeline/mainline-regression.ts` `REGRESSION_FINGERPRINT`（L20 起）8 项，`scripts/mainline-regression.mjs`（L26 起）9 项，多出 `tests/e2e/golden-slice.test.ts`。发布侧回滚机制在 `daemon/release/release-manager.ts`（`rollback_supported` L618 / L883、`rollback()` L1005），供定性参考、不在本卡 readonly 清单内亦只读不改。
+>
+> **专项报告路径（立卡只定名，不预建）**：`docs/ledger/p1-55-baseline-real-check-qualitative.md`。
+>
+> **DoD 预估（留给后续定性会话，本立卡 PR 不做）**：
+> (a) 直读 `daemon/guard/baseline-gates.ts` 回滚三项（rollback×3）与主线回归项的登记与检查体定义、`daemon/pipeline/orchestrator.ts` 验证循环（L1170–1268）与聚合判定（L1436–1453），落盘直读结论；
+> (b) **定性问题一：回滚三项的真实检查语义**——是「本合同可回滚」还是「回滚机制本身有效」，逐项给出候选语义与判定依据；
+> (c) **定性问题二：主线回归项的真实检查对象**——顺带核对评估发现的既有漂移（TS 侧 8 项 vs `.mjs` 侧 9 项对不上），给出对齐口径；
+> (d) **定性问题三：「不适用」结论是否算通过**——判定依据如何机器可判、如何写进 Evidence 而不成为新的假绿通道；
+> (e) 三项定性结论只出不选定（或按开放问题默认给出建议由 Tina 拍板），为后续施工卡（建议 A：O2+O4 先做四个 S 项）铺路；
+> (f) 专项报告 `docs/ledger/p1-55-baseline-real-check-qualitative.md` 落盘（立卡不预建）；
+> (g) ledger「Baseline Gate 三层语义拆分」行按结果补记（定性完成、结论待拍板、门禁接线继续挂账或转施工待点名），不提前核销。
+>
+> **writable**：`docs/ledger/` 专项报告（`p1-55-baseline-real-check-qualitative.md`）与 docs 台账；回写会话 docs 同步面（ledger README / changelog / 版本头 / 索引 / active / completed）。
+>
+> **readonly**：`daemon/guard/baseline-gates.ts` / `daemon/supervisor/scope-plan-builder.ts` / `daemon/pipeline/orchestrator.ts` / `bin/stagent.ts` / `daemon/pipeline/evidence-signer.ts` / `daemon/http/contract-routes.ts` / 台账原文（`p1-54-baseline-real-check-eval.md`、`p1-52-baseline-gate-semantics.md`、`external-arch-review-20261206-v2.md`）。
+>
+> **停工点**：需改 readonly、需跑实测、与既有台账冲突——任一先推 WIP 再停工报审。
+>
+> **开放问题默认**：Q1 不跑新实测、不真调；Q2 定性结论只出不选定（或给建议由 Tina 拍板）；Q3 与 Conformance Matrix（报告 P3）/ 独立审查机制挂账的关系如实标注，不并入本卡。
+>
+> **明确排除**：不实现真实检查体；不改合并门禁逻辑；不改 Evidence schema；不宣称独立验收已建立；不升格独立证据；不提前核销。**立卡 ≠ 开工**。
+
+```yaml task-card
+id: TASK-P1.55
+status: COMPLETED
+contract:
+  intent:
+    title: "Baseline Gate Real-Check Qualitative Semantics (Rollback / Mainline Regression / Not-Applicable)"
+    description: >-
+      TASK-P1.54 评估报告建议 C：回滚三项与主线回归对普通改码合同检查什么、何时不适用、「不适用」
+      是否等同通过，这三个定性问题无论选建议 A 还是 B 都绕不开。本卡只读定性：回滚三项真实检查语义
+      （本合同可回滚 vs 回滚机制本身有效）、主线回归真实检查对象（含 TS 8 项 vs .mjs 9 项指纹漂移对齐
+      口径）、「不适用」结论如何机器可判并写进 Evidence 而不成为假绿通道；结论只出不选定。立卡 ≠ 开工；
+      不施工；不改合并门禁逻辑；不改 Evidence schema；不提前核销。
+    risk_level: LOW
+  acceptance:
+    - id: P155-P1
+      check: auto
+      text: >-
+        直读 daemon/guard/baseline-gates.ts 回滚三项与主线回归项登记与检查体、daemon/pipeline/orchestrator.ts
+        验证循环与聚合判定链路，落盘直读结论至专项报告。
+    - id: P155-P2
+      check: auto
+      text: >-
+        定性问题一：回滚三项真实检查语义（本合同可回滚 vs 回滚机制本身有效），逐项给出候选语义与判定依据。
+    - id: P155-P3
+      check: auto
+      text: >-
+        定性问题二：主线回归项真实检查对象，核对 TS 侧 8 项 vs .mjs 侧 9 项指纹漂移并给出对齐口径。
+    - id: P155-P4
+      check: auto
+      text: >-
+        定性问题三：「不适用」结论是否算通过，判定依据如何机器可判、如何写进 Evidence 而不成为新的假绿通道；
+        三项结论只出不选定（或给建议由 Tina 拍板）；专项报告 docs/ledger/p1-55-baseline-real-check-qualitative.md
+        落盘（立卡阶段不预建）；ledger 按结果补记，不提前核销。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - docs/ledger/p1-55-baseline-real-check-qualitative.md
+      - docs/ledger/README.md
+      - docs/specs/development-tasks-changelog.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+    readonly_paths:
+      - daemon/guard/baseline-gates.ts
+      - daemon/supervisor/scope-plan-builder.ts
+      - daemon/pipeline/orchestrator.ts
+      - bin/stagent.ts
+      - daemon/pipeline/evidence-signer.ts
+      - daemon/http/contract-routes.ts
+      - docs/ledger/p1-54-baseline-real-check-eval.md
+      - docs/ledger/p1-52-baseline-gate-semantics.md
+      - docs/ledger/external-arch-review-20261206-v2.md
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    纯 docs 定性卡（只读直读不施工）：
+    1) 直读回滚三项与主线回归登记与自检体、orchestrator 验证循环与聚合判定链路。
+    2) 回滚三项逐项给出候选语义与判定依据。
+    3) 主线回归给出检查对象与指纹对齐口径。
+    4) 「不适用」结论给出机器可判依据与 Evidence 落点候选，并说明如何防假绿。
+    5) 结论只出不选定；专项报告落盘；ledger 按结果补记。若结论须改 readonly 或须新实测才能成立：先推 WIP，停工报审。
+  touches:
+    - { path: docs/ledger/p1-55-baseline-real-check-qualitative.md, change: create, why: "专项报告（立卡不预建）", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "Baseline Gate 行按结果补记（立卡不提前核销）", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P155-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；直读结论写入专项报告 §1（#648）；门禁 npm run check:docs" }
+    - { acceptance_id: P155-P2, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；回滚三项候选 R-α/β/γ/δ 与逐项判定依据写入专项报告 §2，未跑新实测" }
+    - { acceptance_id: P155-P3, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；主线回归候选 M-α/β/γ 与对齐-1/2/3 写入专项报告 §3（三份清单互不一致），未修漂移" }
+    - { acceptance_id: P155-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；「不适用」六条件与 NA-α/β/γ 写入专项报告 §4，建议 §5 只出不选定；ledger L173 于 P-485 补记（继续挂账、不核销）" }
+governance:
+  delivered: { pr: 648, commit: e1b7c507274c06d3189cec85c4bcfb1c1b96f5bd }
+  spec_refs:
+    - docs/specs/development-tasks-active.md#task-p1.55
+    - docs/ledger/p1-54-baseline-real-check-eval.md
+    - docs/ledger/p1-52-baseline-gate-semantics.md
+    - docs/ledger/external-arch-review-20261206-v2.md
+  depends_on:
+    - { id: TASK-P1.54, kind: hard }
+  code_facts:
+    - { ref: "daemon/guard/baseline-gates.ts::REQUIRED_BASELINE_GATES", note: "readonly · rollback-auto L69 / rollback-manual L75 / rollback-no-live L81 / mainline-regression L93；本卡只直读" }
+    - { ref: "daemon/guard/baseline-gates.ts:489-553", note: "readonly · 回滚三项与主线回归自检体 case 分支（L489 / L504 / L521 / L545）" }
+    - { ref: "daemon/pipeline/orchestrator.ts:1170-1268", note: "readonly · 验证循环（底线命令作为普通子进程真跑）" }
+    - { ref: "daemon/pipeline/orchestrator.ts:1436-1453", note: "readonly · 底线结果聚合 baselineBlocked / allPassed" }
+    - { ref: "daemon/pipeline/mainline-regression.ts::REGRESSION_FINGERPRINT", note: "只读 · 8 项（L20 起）" }
+    - { ref: "scripts/mainline-regression.mjs::REGRESSION_FINGERPRINT", note: "只读 · 9 项（L26 起），多 tests/e2e/golden-slice.test.ts；本卡给对齐口径不修" }
+    - { ref: "daemon/release/release-manager.ts:618-1005", note: "只读参考 · rollback_supported L618 / L883、rollback() L1005" }
+  non_goals:
+    - "不施工；不实现任何真实检查体；不选定定性结论（只出不选定或给建议由 Tina 拍板）"
+    - "不跑新实测、不真调"
+    - "不改合并门禁逻辑；不改 Evidence schema；不修主线回归指纹漂移"
+    - "不宣称独立验收已建立；Conformance Matrix（报告 P3）/ 独立审查机制挂账如实标注关系，不并入本卡"
+    - "不升格独立证据（第七次仍 P1.31 contract_1796382160293_2ujcu / 项目 main f82781c4 / tip 94882522；第六次仍 P-427）；不推翻 P-392"
+    - "立卡 ≠ 开工；本 PR 不预建专项报告；不提前核销"
+  fail:
+    - "立卡 PR 预建了 p1-55-baseline-real-check-qualitative.md"
+    - "立卡或定性会话改了产品 / 测试源文件"
+    - "定性报告选定结论、宣称独立验收已建立或提前核销挂账"
+    - "「不适用」被定性为无条件等同通过且无机器可判依据（新的假绿通道）"
+  adr_revisions: []
+  defaults:
+    - "Q1：不跑新实测、不真调"
+    - "Q2：定性结论只出不选定（或给建议由 Tina 拍板）"
+    - "Q3：与 Conformance Matrix（报告 P3）/ 独立审查机制挂账的关系如实标注，不并入本卡"
+  open_questions: []
+  estimate: S
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+* **背景**：P1.54 评估确认真实检查层多为接线，但回滚三项与主线回归对普通合同的检查对象未定义，「不适用」是否等同通过未定；不先定性，任何施工卡都会在施工中停工报审。
+* **取舍**：只定性不施工；结论只出不选定；不预建报告；施工另立卡。
+
+#### TASK-P1.55 完工范围与状态
+
+- **writable 命中**：`docs/ledger/p1-55-baseline-real-check-qualitative.md`（#648 新建，+186/−0）；回写同步 `docs/ledger/README.md` L173、changelog、版本头、索引、active 迁出注记、completed §3.4er、§1.1 矩阵、Sprint。
+- **readonly**：`daemon/guard/baseline-gates.ts` / `daemon/supervisor/scope-plan-builder.ts` / `daemon/pipeline/orchestrator.ts` / `bin/stagent.ts` / `daemon/pipeline/evidence-signer.ts` / `daemon/http/contract-routes.ts` / `p1-54-baseline-real-check-eval.md` / `p1-52-baseline-gate-semantics.md` / `external-arch-review-20261206-v2.md` 零 diff；停工点未触发。
+- `TASK-P1.55` 状态变更为 **`[COMPLETED]`**（定性报告 [#648](https://github.com/he18718143986-design/IDE/pull/648) squash `e1b7c507274c06d3189cec85c4bcfb1c1b96f5bd`；立卡 P-484 · 完工回写 P-485）。
+- **事实边界**：直读推断项（门禁时刻无本合同发布记录、alias 旁路、主线回归 60 s 超时不足）未实测确认，须另授权实测确认或推翻；不改合并门禁逻辑、不改 Evidence schema；不宣称独立验收已建立；不升格独立证据；不提前核销；五项事实边界保留，P0 风险未宣称解除。
+- **状态维持**：合同 `MERGED`、端到端闭环口径为第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c4` / tip `94882522`；不推翻 P-392，不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；层 3 缺口 / 报告 P2/P3 / 阶段 3/4 / G2 IPC 后续（建议 A/B/C 未选定）/ 门禁接线挂账维持。
+
 ### 3.4eq Baseline Gate 真实检查层评估与设计（TASK-P1.54 · COMPLETED）
 
 #### 【Task P1.54】Baseline Gate 真实检查层评估与设计 `[COMPLETED]`
