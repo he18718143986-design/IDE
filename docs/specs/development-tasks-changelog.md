@@ -1,3 +1,13 @@
+## P-495 · 2026-12-07 · docs: TASK-P1.59 修卡（p1-58 回归测试移入 writable · 仅限批次状态断言与夹具 · 施工设计确认）
+
+- **背景与授权**：TASK-P1.59 本会话开工后，按 P159-P3 登记触发「需改 readonly」停工点，已先推 WIP 再报审；Tina 拍板选 A 出本修卡 PR，全绿后报授权、不自行合入。操作者由我执行。纯 docs 卡修订，不改产品代码与测试。卡状态仍为 `NEW_TASK`（停工待修卡）。
+- **基线与流水**：official main `a9b2f547692bd7e85154263066ddd5efb4e08d31`（[#662](https://github.com/he18718143986-design/IDE/pull/662) / P-494）。当场实读 changelog 首条 `## P-494`、版本头可见 `309.`（第 478 条），无 `## P-495`；本条用 **P-495**（第 **479** 条 / 可见 **`310.`**）；原预留给 P1.59 完工回写的 P-495 由修卡先用，完工回写顺延、届时以 changelog 首条实读为准（预计 P-496）；可见序号 `310.` ≠ 历史编号 P-310；**P-285 未占用、不改号**。
+- **停工事实**：p1-58 把第一批「登记后状态」写成硬断言：R1 L99–123（登记表恰四项、回滚三项 / 主线回归必须未登记）、R2 L125–132（白名单仅 knowledge）、R4 L142–160（`items` 恰 4 条、`registered === 4`）、L358–377 NA ①②④⑥（`real_passed === 3` / `not_applicable === 1`）、L429–442 ③（四项以外不产生 NA）、O4 L445–462（`"4/9"`）、summary L488–505（「已登记 4/9 项真实」「其余 5 项仍为自检口径」）、I1 L612–673（L665「已登记 4/9」）。探针（最好情形）`p1-58` 8 例失败恰为上列 8 处，writable unit 1 例失败，`p1-57` 16/16 通过；探针已还原（还原后 57/57）。WIP `wip/p1-59-rollback-mainline` head `15adedf57749d3d5e79d71b12e24f95afd89a613`，仅停工报审稿。
+- **卡面修订**：`tests/daemon/p1-58-baseline-real-check-batch1.test.ts` readonly → writable（writable 11 → 12，readonly 21 → 20），只允许 (a) 8 处批次状态断言改两批合并口径（4 → 8、`4/9` → `8/9`、白名单加四项、summary 同步）、(b) 夹具补第二批事实字段；反例与失败路径用例不删不弱化（新增 fail 条）。注明第一批把登记后状态当不变量精确断言属设计缺陷，后续批次登记测试应断言「⊇ 已登记集合」（新增 fail 条）。B（另设登记表，summary 口径失真）与 C（只写检查体不登记，门禁不生效）否决。施工设计（回滚 R-γ glob 交集 / `NA-RB-1` / `BLOCKED` / 登记回滚回归文件含 p1-59 新补 manual / no-live 回归；主线回归 base 或 candidate 判定 / `NA-ML-1` / 入口在 diff 判失败 / `alignment: pending`；影响面只升不降）经 Tina 确认写入 design。同步 active §3.4ev 修卡注记与 yaml（writable / readonly / P159-P6 / touches / design / code_facts / fail）、版本头、索引、§1.1 矩阵、Sprint 主线状态、本 changelog；第 478 条 / P-494 及更早条目原文逐字未改。
+- **状态维持**：合同 `MERGED`、第七次独立证据口径不变；CI.2 Hold、各 Hold / DEFERRED / 挂账项不动；TASK-P1.60 已 `COMPLETED`；凭据项施工卡待五件前置事项拍板；主线回归三清单对齐评估卡仍为候选未立；本线 active 施工卡仅 TASK-P1.59（停工待修卡）。本修卡不是代码合并批准，不宣称独立验收已建立，不提前核销。
+
+---
+
 ## P-494 · 2026-12-07 · docs: TASK-P1.60 完工回写（Baseline Gate 凭据项真实检查评估——凭据不出进程问题与候选方案 · 建议未选定）
 
 - **背景与授权**：依 Tina 点名开工 TASK-P1.60（评估型卡，只读直读不施工），并授权 squash 合入评估报告 [#661](https://github.com/he18718143986-design/IDE/pull/661)，出本完工回写。操作者由我执行。纯 docs 变更，不改产品代码与测试，未跑新实测、未真调。评估报告 [#661](https://github.com/he18718143986-design/IDE/pull/661)（head `4089a2528b6f99f6f20f6c4187e40d09473d822e`）squash **`67fbf5899266c03f69bd1c3be24d82c5920e1d96`** 于 2026-12-07 02:52:37 Asia/Hong_Kong（2026-12-06 18:52:37Z）合入 main（父 `3d08040c3500992d32075dec7ea1137608832a3d` / [#660](https://github.com/he18718143986-design/IDE/pull/660) / P-493）。

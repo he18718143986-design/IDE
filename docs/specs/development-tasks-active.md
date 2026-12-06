@@ -2610,6 +2610,8 @@ governance:
 
 > **修卡注记（P-492 同 PR 修订，编号不变）**：依 Tina 修卡指示改三处——(1) **清单按卡面实际**：`tests/unit/baseline-gates.test.ts` 为 writable（既有测试加新用例），`daemon/release/active-live.ts`、`daemon/release/targets-store.ts` 为 readonly，卡面原已如此，本次补齐直读锚点并同步 changelog / 版本头路径边界；另更正不存在的 `daemon/release/release.ts` 引用。(2) **「不适用」出处改正**：删去「按 P-485 条件③永远不允许判不适用」的错误表述，条件③白名单恰为 rollback×3、mainline-regression、knowledge，本卡回滚三项与主线回归正是允许判不适用的项，判定条件按定性报告原文写入 DoD (e) / P159-P5。(3) **三份清单对齐改为评估项**：对齐-1 / 对齐-3 需改的三个文件不在 writable，本卡只登记主线回归真实检查、报告记录漂移与建议，对齐单独立卡，估算维持 M。
 >
+> **修卡注记（2026-12-07 · P-495 · 施工停工后修卡）**：依 Tina 拍板「选 A」出本修卡 PR。操作者由我执行。纯 docs 卡修订，不改产品代码与测试；卡状态仍为 `NEW_TASK`（施工已开工、停工待修卡，修卡合入后续工）。基线 official main `a9b2f547692bd7e85154263066ddd5efb4e08d31`（[#662](https://github.com/he18718143986-design/IDE/pull/662) / P-494）。(1) **停工事实**：施工按 P159-P3 登记时触发「需改 readonly」停工点——p1-58 把第一批「登记后状态」写成硬断言：R1 L99–123（登记表恰四项、回滚三项 / 主线回归必须未登记）、R2 L125–132（白名单仅 knowledge）、R4 L142–160（`items` 恰 4 条、`registered === 4`）、L358–377 NA ①②④⑥（`real_passed === 3` / `not_applicable === 1`）、L429–442 ③（四项以外不产生 NA）、O4 L445–462（`"4/9"`）、summary L488–505（「已登记 4/9 项真实」「其余 5 项仍为自检口径」）、I1 L612–673（L665「已登记 4/9」）。本地探针（main `a9b2f547` 解包，最好情形：四项登记、判定一律返回不适用）`p1-58` **8 例失败**，恰为上列 8 处；writable `tests/unit/baseline-gates.test.ts` 1 例失败（登记表四项 / 白名单仅知识库）；`p1-57` 16/16 通过；探针已还原，还原后 `p1-58` + unit 57/57 通过。WIP `wip/p1-59-rollback-mainline` head `15adedf57749d3d5e79d71b12e24f95afd89a613` 仅含停工报审稿、无产品代码。(2) **设计缺陷注明**：第一批卡面把「登记后状态」当不变量做精确计数断言，后续每一批登记都必然撞上。**后续批次的登记测试应断言「⊇ 已登记集合」（包含关系 / 下限），不得对登记表、白名单、`registered` 计数或 `X/9` 文案做精确断言**；本卡更新 p1-58 时同样按此口径改写，避免第三批再撞。(3) **卡面修订**：`tests/daemon/p1-58-baseline-real-check-batch1.test.ts` 由 readonly 移入 writable（writable 11 → 12，readonly 21 → 20），**只允许两类改动**：(a) 上列 8 处批次状态断言改为两批合并后口径（登记表 4 → 8、`4/9` → `8/9`、不适用白名单加回滚三项与主线回归、summary「已登记 4/9」「其余 5 项」同步），改写时按 (2) 用包含关系 / 下限断言；③ 改为「safety×3 与 exit-codes 在各类极端输入下永不判不适用」，被断言对象不缩小；(b) 夹具（如 `cleanFacts`）补第二批新增事实字段。**反例和失败路径用例一条不删、一条不弱化**，写入 fail 条。(4) **B / C 否决理由**：B（不改 p1-58，第二批另设登记表）致 summary 仍写「4/9」而实际 8 项真实，口径失真；C（只写检查体不登记）门禁不生效——均不接受。(5) **施工设计（Tina 已确认，写入 design）**：回滚三项——候选 diff（与 Evidence `scope_audit` 同源）∩ 发布面 glob（`daemon/release/**`、`src/lib/release/**`、`.stagent/release-targets.json`）为空判不适用（`NA-RB-1`）、diff 读不到判 `BLOCKED`、命中则要求本合同子进程结果以 `npx vitest run` 跑过登记的回滚回归文件且通过，全程不碰本合同发布记录；手动回滚与无 LIVE 回归随新测试 `tests/daemon/p1-59-baseline-real-check-batch2.test.ts` 补（真实 `ReleaseManager` + 桩适配器），登记为 manual / no-live 两项的回归文件——直读 `release-manager.ts` L1005–1040 并检索全仓测试，未见任何用例调用 `rollback()` 或断言 `E_RELEASE_NO_PREVIOUS`（自动回滚仅 `release-local-process.test.ts` RO-02 / RO-03 覆盖；检索仅辅助、以直读为准），本卡顺带补上该覆盖缺口。主线回归（M-α）——base **或** candidate 同时存在 `scripts/mainline-regression.mjs` 与 `daemon/pipeline/mainline-regression.ts` 判 Stagent 仓（取 base 防删标识逃逸）、否则不适用（`NA-ML-1`）、读不到判 `BLOCKED`；Stagent 仓要求本合同跑过 `node scripts/mainline-regression.mjs` 或 `npm run test:mainline` 并通过，入口文件出现在 diff 判 `GATE_FAILED`；只消费入口实际执行、不依赖三清单对齐，basis 标 `alignment: pending`。**影响面**：登记后 Stagent 仓带底线命令的合同须自带主线回归命令、触及发布面的合同须自带回滚回归命令，否则 `GATE_FAILED`（`scope-plan-builder.ts` readonly 不自动注入）——门禁只升不降的预期效果，专项报告写明对既有 / 新合同的实际影响。(6) **编号**：当场实读 changelog 首条 `## P-494`、版本头可见 `309.` / P-494（第 478 条），无 `## P-495`；本修卡用 **P-495**（第 **479** 条 / 可见 **`310.`**），原预留给完工回写的 P-495 顺延，完工回写届时以 changelog 首条实读为准（预计 P-496）；**P-285 未占用、不改号**。文件名维持卡面 `p1-59-baseline-real-check-batch2.{md,test.ts}`，开工指令另一写法以卡面为准。
+>
 > **立卡来源**：(1) P-485 / [#648](https://github.com/he18718143986-design/IDE/pull/648) 定性报告 [`p1-55-baseline-real-check-qualitative.md`](../ledger/p1-55-baseline-real-check-qualitative.md)——回滚三项倾向 R-γ+R-β 定性（「本合同可回滚」按改动面条件适用 +「回滚机制本身有效」机制回归），主线回归倾向 M-α+对齐-1+对齐-3 定性（真实检查对象为 Stagent 自身主线回归执行结果；对齐-1 / 对齐-3 需改 `daemon/pipeline/mainline-regression.ts`、`scripts/mainline-regression.mjs`、h7 单测，不在本卡 writable，本卡只评估记录、单独立卡施工），「不适用」按 [`p1-55-baseline-real-check-qualitative.md`](../ledger/p1-55-baseline-real-check-qualitative.md) §4.1 条件③，回滚三项与主线回归**正是白名单内允许判不适用的项**（白名单为 rollback×3、mainline-regression、knowledge；safety×3 与 exit-codes 永不允许）：回滚三项按 R-γ「本合同未触及发布面则不适用」（§2.1 L81 / §2.2 L88），主线回归按 M-α「非 Stagent 仓走不适用」（§3.1 L102）；建议未选定但定性已清；Tina 已拍板选定回滚三项 + 主线回归登记为第二批施工目标。(2) P-491 / [#657](https://github.com/he18718143986-design/IDE/pull/657) 真实检查层第一批已落地——O2 逐项登记表 `REAL_CHECK_BASELINE_GATE_ALIASES`（L305）、O4 聚合阶段进程内评估合成条目 `baseline-real-check`（L1616–1627）、`allPassed` 接入（L1639–1643）等基础设施已就绪可复用。ledger L173 补记立卡、继续挂账。
 >
 > **立卡直读锚点（main `d4d8e104`，只读核对行号，非施工结论）**：
@@ -2688,6 +2690,8 @@ contract:
       check: auto
       text: >-
         专项测试覆盖四项检查体、登记切换、进程内评估与反例；既有第一批测试与门禁不回归。
+        （P-495 修卡）tests/daemon/p1-58-baseline-real-check-batch1.test.ts 只允许两类改动：8 处批次状态断言改两批
+        合并后口径（用包含关系 / 下限断言，不做精确计数）与夹具补第二批事实字段；反例与失败路径用例不删不弱化。
     - id: P159-P7
       check: auto
       text: >-
@@ -2699,6 +2703,7 @@ contract:
       - daemon/guard/baseline-gates.ts
       - daemon/pipeline/orchestrator.ts
       - tests/unit/baseline-gates.test.ts
+      - tests/daemon/p1-58-baseline-real-check-batch1.test.ts
       - tests/daemon/p1-59-baseline-real-check-batch2.test.ts
       - docs/ledger/p1-59-baseline-real-check-batch2.md
       - docs/ledger/README.md
@@ -2718,7 +2723,6 @@ contract:
       - src/lib/release/release.ts
       - daemon/pipeline/merger.ts
       - bin/stagent.ts
-      - tests/daemon/p1-58-baseline-real-check-batch1.test.ts
       - tests/daemon/p1-57-alias-bypass-fix.test.ts
       - tests/unit/scope-plan.test.ts
       - tests/unit/test-obligations.test.ts
@@ -2743,10 +2747,15 @@ design:
     2) baseline-gates.ts 登记回滚三项与主线回归，orchestrator 聚合阶段进程内评估。
     3) 「不适用」按条件③白名单与 R-γ / M-α 判定条件落地，条件 ①–⑥ 全部满足，输入读不到判 BLOCKED；判定依据写进合成条目。
     4) 专项测试；专项报告落盘；ledger 补记。需改 readonly：先推 WIP，停工报审。
+    5) P-495 修卡（Tina 选 A）：p1-58 测试移入 writable，只改 8 处批次状态断言（改包含关系 / 下限）与夹具；回滚 R-γ 按
+       diff ∩ 发布面 glob（daemon/release/**、src/lib/release/**、.stagent/release-targets.json）判定，命中须 npx vitest run
+       登记回滚回归文件（manual / no-live 回归随 p1-59 新测试补）；主线回归 base 或 candidate 同时有 .mjs + mainline-regression.ts
+       判 Stagent 仓，须跑 node scripts/mainline-regression.mjs 或 npm run test:mainline，入口文件在 diff 判失败，basis 标 alignment: pending。
   touches:
     - { path: daemon/guard/baseline-gates.ts, change: modify, why: "登记表与检查体映射扩充（立卡未改）", symbols: [] }
     - { path: daemon/pipeline/orchestrator.ts, change: modify, why: "聚合阶段评估第二批真实检查（立卡未改）", symbols: [] }
     - { path: tests/unit/baseline-gates.test.ts, change: modify, why: "登记表单测扩充（立卡未改）", symbols: [] }
+    - { path: tests/daemon/p1-58-baseline-real-check-batch1.test.ts, change: modify, why: "P-495 修卡：仅 8 处批次状态断言改两批合并口径 + 夹具补第二批事实字段；反例与失败路径不删不弱化", symbols: [] }
     - { path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, change: create, why: "P1.59 专项测试（立卡不预建）", symbols: [] }
     - { path: docs/ledger/p1-59-baseline-real-check-batch2.md, change: create, why: "专项报告（立卡不预建）", symbols: [] }
     - { path: docs/ledger/README.md, change: modify, why: "Baseline Gate 行按结果补记（立卡不提前核销）", symbols: [] }
@@ -2777,6 +2786,7 @@ governance:
     - { ref: "daemon/release/release-manager.ts:608-665", note: "readonly · 部署失败恢复真实路径" }
     - { ref: "daemon/release/release-manager.ts:1005-1040", note: "readonly · rollback() 手动回滚真实路径" }
     - { ref: "daemon/pipeline/merger.ts:744", note: "readonly · Stagent-Contract-ID trailer 写入" }
+    - { ref: "tests/daemon/p1-58-baseline-real-check-batch1.test.ts:99-673", note: "P-495 修卡移入 writable · 8 处批次状态硬断言（R1 / R2 / R4 / NA①②④⑥ / ③ / O4 4/9 / summary / I1 L665）" }
   non_goals:
     - "不做凭据项真实检查（另立 P1.60 评估卡）"
     - "不施工三份主线回归清单对齐（对齐-1 / 对齐-3 需改 mainline-regression.ts / .mjs / h7 单测，单独立卡）；本卡只在报告记录漂移现状与建议"
@@ -2788,6 +2798,8 @@ governance:
     - "立卡 ≠ 开工；本 PR 不预建专项报告与新测试；不提前核销"
   fail:
     - "立卡 PR 预建了 p1-59-baseline-real-check-batch2.md 或新测试文件，或改了产品 / 测试源文件"
+    - "修改 tests/daemon/p1-58-baseline-real-check-batch1.test.ts 超出两类允许改动（8 处批次状态断言口径更新、夹具补第二批事实字段），或删除 / 弱化任何反例与失败路径用例"
+    - "后续登记相关断言对登记表、不适用白名单、registered 计数或 X/9 文案做精确断言（应断言包含关系 / 下限）"
     - "施工改了 readonly（含 release-manager.ts / release.ts / merger.ts / Evidence schema / scope-plan-builder / bin/stagent.ts）而未停工报审"
     - "回滚检查体伪造了门禁时刻对本合同发布记录的可达性"
     - "回滚三项或主线回归在不满足 R-γ / M-α 判定条件或条件 ①–⑥ 时被判定为不适用（含输入读不到降级为不适用）"
