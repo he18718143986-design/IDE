@@ -21601,6 +21601,185 @@ governance:
 - **继续挂账（不立卡）**：SDK 交付说明「下方施工图」文案失配（Q2 默认不改 SDK）；`TaskGraphPane` 内「确认原型并实施」「开工 / 核验节点」「运行 Worker」「接受 / 重扫基线」按钮随任务图日常不可达（只记录，是否另有可达入口未核实）。
 - **状态维持**：合同 `MERGED`、端到端闭环走通一次口径为第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c4` / tip `94882522`；不推翻 P-392，不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；#586（P-440）属另一会话、已由其自行合入，本线未碰；SDK 剩余面挂账未动；本线无其他 active 施工卡。
 
+### 3.4ek 阶段 1：OFFLINE 真实有效（TASK-P1.48 · COMPLETED）
+
+#### 【Task P1.48】阶段 1：OFFLINE 真实有效——修复官方 Docker 派工路径并证明容器运行时无出站 `[COMPLETED]`
+
+<a id="task-p1.48"></a>
+
+> **立卡说明（2026-12-06 · P-469）**：依 Tina t1722u / pt1722u 点名立卡 TASK-P1.48。操作者由我执行。纯 docs 变更，不改产品代码与测试，**施工+实测型卡，立卡 ≠ 开工**。基线 official main `0dcb23a5798298c3c067cf8931378ee98829f50c`（父 `05ae3ed03133a92b09d71e21e19b2f6b774ef95d` / [#625](https://github.com/he18718143986-design/IDE/pull/625)；[#626](https://github.com/he18718143986-design/IDE/pull/626) / P-468 完工回写已落地）。预占 **P-469**（版本头第 **453** 条，可见 **`284.`**）；**P-285 未占用、不改号**。本条不开工本卡，**不预建**专项报告 / 证据目录，不改产品/测试源文件。
+>
+> **立卡来源**：网络出口四阶段规划阶段 1（OFFLINE→MODEL_GATEWAY→DEPENDENCY_FETCH→通用受控出口）。P-434 评估台账 [`p434-sandbox-enforced-openhands-dispatch-eval.md`](../ledger/p434-sandbox-enforced-openhands-dispatch-eval.md) **§5-1** 挂账（`runWorker` 在 `SANDBOX_ENFORCED` 路径曾强制构造 `OpenAiWorkerClient`，无 `OPENAI_API_KEY` 时连容器都进不去；P1.36 已对 SANDBOX_ENFORCED 改占位客户端，本卡须直读确认 OFFLINE 路径是否仍有残余 Key 门禁，并以运行时实证无出站）与 **§5-6** 挂账（`EXPLICIT_TARGETS` 无兑现出站实现——属后续阶段，本卡不实现）。DENY 拍板：阶段 1 先做「断网可证」基线；阶段 2/3/4 各挂账待依次点名。
+>
+> **专项报告路径（立卡只定名，不预建）**：`docs/ledger/p1-48-offline-no-egress.md`；证据快照 `docs/ledger/p1-48-evidence/`。
+
+
+> **完工说明（2026-12-06 · P-470）**：依 Tina t1726u 点名开工、t1727u 授权合入施工 [#628](https://github.com/he18718143986-design/IDE/pull/628)。操作者由我执行。施工预合入 head `d8159c0c441ed1ce94576dd350165f3fe60f93c7` squash **`901a9ba71fd4423645d581b1f68a0a9e774d06f9`**（父 `f8c9045c1ccdfec5c7c4acffc617468d997bf05a` / #627 / P-469）。16 文件全部新建（测试 1 + 测量脚本 1 + 专项报告 + 13 证据），**产品/测试源码零 diff**（相对合入前）。DoD P148-P1～P5 已交付：直读确认 `orchestrator.ts` L1872–L1881 P1.36 占位客户端已解 Key 门禁、`container-cli-executor.ts` L232 缺省 DENY、`docker-container-host.ts` L384–L390 DENY→none（readonly 未改）；无 Key 可进围栏跑预设命令且占位客户端无隐式模型能力；隔离实测 alpine+OpenHands 两容器 `HostConfig.NetworkMode=none`，curl/DNS/直连 IP 全失败；专项报告 [`p1-48-offline-no-egress.md`](../ledger/p1-48-offline-no-egress.md) + [`p1-48-evidence/`](../ledger/p1-48-evidence/)。ledger L171 §5-1 **修证核销**、§5-6 **阶段 1 部分核销**（`EXPLICIT_TARGETS` 仍属阶段 4 挂账）；阶段 2 MODEL_GATEWAY 预留挂账。**不宣称运行态隔离已完全验证**；不升格独立证据（第七次仍 P1.31；第六次仍 P-427；不推翻 P-392）；不把 900s 写成满跑；不实现阶段 2/3/4；不改 DENY 语义。
+
+```yaml task-card
+id: TASK-P1.48
+status: COMPLETED
+contract:
+  intent:
+    title: "Phase 1 · OFFLINE Real Effectiveness · No-Egress Runtime Proof"
+    description: >-
+      网络出口四阶段之阶段 1 已交付：直读确认 P1.36 占位客户端已解 SANDBOX_ENFORCED Key 门禁
+      （产品零 diff）；无 Key 可进围栏跑预设命令且无隐式模型能力；NetworkMode=none 运行时实证
+      curl/DNS/直连 IP 全失败；专项报告与证据已落盘；P-434 §5-1 修证核销、§5-6 阶段 1 部分核销；
+      阶段 2 MODEL_GATEWAY 已预留挂账。施工 #628 → main 901a9ba71fd4…。不宣称运行态隔离已完全验证；
+      不升格独立证据；不实现阶段 2/3/4；不改 DENY 语义。
+    risk_level: LOW
+  acceptance:
+    - id: P148-P1
+      check: auto
+      text: >-
+        直读 runWorker（orchestrator.ts）/ daemon/worker/sandbox/container-cli-executor.ts /
+        daemon/worker/cli-host/docker-container-host.ts 派工链路，定位 Key 门禁与 OFFLINE 阻断点，
+        落盘直读结论（含与 P1.36 占位客户端现状的关系）。
+    - id: P148-P2
+      check: auto
+      text: >-
+        修证：SANDBOX_ENFORCED+OFFLINE 路径不再强制 OPENAI_API_KEY（解耦 Key 门禁与沙箱档）；
+        无 Key 时 agent 可进容器跑预设命令，但不得隐式获得模型能力。
+    - id: P148-P3
+      check: auto
+      text: >-
+        实测证明无出站：SANDBOX_ENFORCED 下容器内 curl / DNS 解析 / 直连 IP 全部失败并落盘证据
+        （NetworkMode=none 运行时实证，非仅配置断言）。
+    - id: P148-P4
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-48-offline-no-egress.md + docs/ledger/p1-48-evidence/ 落盘
+        （施工 #628 已落盘）。
+    - id: P148-P5
+      check: auto
+      text: >-
+        ledger 按结果补记：P-434 §5-1 修证核销；§5-6 阶段 1 部分核销（EXPLICIT_TARGETS 仍挂阶段 4）；
+        阶段 2 MODEL_GATEWAY 预留挂账注记（P-470 回写已落）。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - daemon/pipeline/orchestrator.ts
+      - daemon/worker/sandbox/container-cli-executor.ts
+      - tests/daemon/
+      - tests/unit/
+      - scripts/manual/
+      - docs/ledger/p1-48-offline-no-egress.md
+      - docs/ledger/p1-48-evidence/
+      - docs/ledger/README.md
+      - docs/specs/development-tasks-changelog.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+    readonly_paths:
+      - src/lib/evidence.schema.ts
+      - daemon/http/contract-routes.ts
+      - daemon/runner/command-runner.ts
+      - daemon/mcp/gateway.ts
+      - daemon/supervisor/preview/app-runner.ts
+      - daemon/worker/cli-host/process-host.ts
+      - daemon/worker/sandbox/container-host.ts
+      - daemon/worker/cli-host/docker-container-host.ts
+      - src/lib/contract.schema.ts
+      - src/lib/state-machine.ts
+      - docs/ledger/p434-sandbox-enforced-openhands-dispatch-eval.md
+      - docs/ledger/p447-sandbox-enforced-runtime-e2e-20261205.md
+      - docs/ledger/p1-36-sandbox-dispatch-remediation.md
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    施工+实测型任务卡：
+    1) 直读 orchestrator.runWorker / container-cli-executor / docker-container-host，
+       定位 OFFLINE/Key 门禁与出站配置；对照 P1.36 已交付的 SANDBOX_ENFORCED 占位客户端。
+    2) Q1：修证对齐「解耦不解安全」——OFFLINE 仍 NetworkMode=none，只解 Key 门禁残余（若有）。
+    3) 无 Key 可进容器跑预设命令，不得隐式获得模型能力。
+    4) 实测：容器内 curl/DNS/直连 IP 全失败并落盘证据（运行时实证）。
+    5) Q2：无 Docker/无额度则如实写未练到，不写成已验证。
+    6) Q3：其他 OFFLINE 阻断点一并记录；超 2 个文件报审。
+    7) 专项报告+证据；ledger 按结果补记；阶段 2/3/4 不实现。
+  touches:
+    - { path: daemon/pipeline/orchestrator.ts, change: modify, why: "runWorker / modelClient 装配；OFFLINE 解耦 Key 门禁（以直读为准）", symbols: ["runWorker", "runWorkerInternal"] }
+    - { path: daemon/worker/sandbox/container-cli-executor.ts, change: modify, why: "容器 CLI 派工桥（以直读命中为准；用户文案曾写 cli-host 路径，实路径为 sandbox/）", symbols: ["executeContainerCli", "ContainerCliAdapter"] }
+    - { path: docs/ledger/p1-48-offline-no-egress.md, change: create, why: "专项报告（立卡不预建）", symbols: [] }
+    - { path: docs/ledger/p1-48-evidence/, change: create, why: "证据快照目录（立卡不预建）", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "转立卡注明；完工后按结果补记/核销（立卡不提前核销）", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P148-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；直读结论写入专项报告；门禁 npm run check:docs" }
+    - { acceptance_id: P148-P2, test_path: tests/daemon/p1-36-sandbox-dispatch-remediation.test.ts, level: integration, debt: "已交付；修证后须负向/回归覆盖无 Key 可进围栏且无模型能力；可扩既有 P1.36 用例或新文件" }
+    - { acceptance_id: P148-P3, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；无出站实测属隔离环境手工/脚本观测 + 证据落盘；无 Docker 则如实未练到" }
+    - { acceptance_id: P148-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；专项报告/证据文档交付；门禁 npm run check:docs" }
+    - { acceptance_id: P148-P5, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；ledger §5-1/§5-6/阶段 2 挂账由 P-470 回写落盘；门禁 npm run check:docs" }
+  knowledge_delta:
+    modules_upsert: []
+    decisions_add: []
+    overview_changed: false
+governance:
+  delivered: { pr: 628, commit: 901a9ba71fd4423645d581b1f68a0a9e774d06f9 }
+  spec_refs:
+    - docs/ledger/p434-sandbox-enforced-openhands-dispatch-eval.md
+    - docs/ledger/p447-sandbox-enforced-runtime-e2e-20261205.md
+    - docs/ledger/p1-36-sandbox-dispatch-remediation.md
+    - docs/ledger/README.md
+  depends_on: []
+  code_facts:
+    - { ref: "daemon/pipeline/orchestrator.ts::runWorker", note: "writable 候选 · 派工入口（L1622 一带）；直读 Key 门禁与 OFFLINE 阻断" }
+    - { ref: "daemon/pipeline/orchestrator.ts:1873-1881", note: "readonly 对照 · P1.36 已对 SANDBOX_ENFORCED 使用占位客户端；本卡须确认 OFFLINE 残余门禁" }
+    - { ref: "daemon/worker/sandbox/container-cli-executor.ts::executeContainerCli", note: "writable 候选 · 容器 CLI 执行桥（实路径 sandbox/，非 cli-host/）" }
+    - { ref: "daemon/worker/cli-host/docker-container-host.ts:314-321", note: "readonly · CapDrop/CapAdd/no-new-privileges；L384-386 DENY→network none；本卡默认不改，需改则停工报审" }
+    - { ref: "daemon/worker/openai-client.ts:91", note: "readonly 对照 · OPENAI_API_KEY 缺失报错原文" }
+    - { ref: "docs/ledger/p434-sandbox-enforced-openhands-dispatch-eval.md:132", note: "§5-1 修证建议（Key 门禁）为本卡来源之一" }
+    - { ref: "docs/ledger/p434-sandbox-enforced-openhands-dispatch-eval.md:137", note: "§5-6 / 建议 6：EXPLICIT_TARGETS 出站属后续阶段，本卡不实现" }
+  non_goals:
+    - "不实现 MODEL_GATEWAY / DEPENDENCY_FETCH / 通用受控出口（阶段 2/3/4 另立卡）"
+    - "不改 SANDBOX_ENFORCED / DENY 语义本身"
+    - "不引入代理或 sidecar"
+    - "不宣称运行态隔离已完全验证"
+    - "不升格独立证据（第七次仍 P1.31；第六次仍 P-427；不推翻 P-392）"
+    - "不提前核销任何 ledger 行（含 L151/L153/L161/L162/L163/L169）"
+    - "不立卡即开工"
+    - "不动现场 Daemon / 试玩目录 / /Users/tina/IDE"
+  fail:
+    - "未授权即改产品代码或开工施工"
+    - "立卡 PR 改了产品 / 测试（立卡 ≠ 开工）"
+    - "改了 readonly 列表中的文件而未停工报审"
+    - "实现了阶段 2/3/4 或引入代理/sidecar"
+    - "宣称运行态隔离已完全验证，或升格独立证据，或提前核销 ledger 行"
+    - "预建并写入实测结论文件冒充已开工"
+    - "动现场 Daemon / 试玩目录 / /Users/tina/IDE"
+  adr_revisions: []
+  defaults:
+    - "Q1 默认：修证方案对齐「解耦不解安全」——OFFLINE 仍 NetworkMode=none，只解 Key 门禁"
+    - "Q2 默认：实测跑不动（无 Docker/无额度）则如实写未练到、不写成已验证"
+    - "Q3 默认：若发现 OFFLINE 路径还有其他阻断点一并记录；超 2 个文件报审"
+  open_questions: []
+  estimate: M
+  invariants:
+    auth: "unchanged"
+    demo_origin: "unchanged"
+    illumination: "unchanged"
+    gateway_write_scope: "unchanged"
+```
+
+> **DoD（正文对照 · 已交付）**：(a) 直读 `runWorker` / `daemon/worker/sandbox/container-cli-executor.ts` / `daemon/worker/cli-host/docker-container-host.ts` 派工链路，定位 Key 门禁与 OFFLINE 阻断点，落盘直读结论；(b) 修证——`SANDBOX_ENFORCED`+OFFLINE 路径不再强制 `OPENAI_API_KEY`（解耦 Key 门禁与沙箱档），无 Key 时 agent 可进容器跑预设命令但不得隐式获得模型能力；(c) 实测证明无出站——`SANDBOX_ENFORCED` 下容器内 `curl`/DNS 解析/直连 IP 全部失败并落盘证据（`NetworkMode=none` 运行时实证，非仅配置断言）；(d) 专项报告 `docs/ledger/p1-48-offline-no-egress.md` + `docs/ledger/p1-48-evidence/`（施工 #628 已落盘）；(e) ledger 按结果补记——P-434 §5-1 修证核销、§5-6 阶段 1 部分核销，并为阶段 2 MODEL_GATEWAY 预留挂账注记（P-470）。
+>
+> **writable 预估**：`daemon/pipeline/orchestrator.ts`（`runWorker` 所在）与 `daemon/worker/sandbox/container-cli-executor.ts`（以直读命中为准；命中其他 readonly 先停工报审）+ 测试脚本/临时目录 + 专项报告与证据 + ledger/changelog/版本头/索引/active/completed。
+>
+> **readonly**：`evidence.schema.ts` / `contract-routes.ts` / `command-runner.ts` / `gateway.ts` / `app-runner.ts` / `process-host.ts` / `container-host.ts` / `docker-container-host.ts`（除非直读证明必须改，先停工报审）及 P-434 / P-447 / P1.36 台账原文。
+>
+> **停工点**：与 P-434 / P-447 既有结论冲突、需动 readonly、需改 `SANDBOX_ENFORCED`/`DENY` 语义本身、需引入代理/网关组件（属阶段 2）——任一先推 WIP 再停工报审。
+>
+> **开放问题默认**：Q1 修证方案对齐「解耦不解安全」——OFFLINE 仍 `NetworkMode=none`，只解 Key 门禁；Q2 实测跑不动（无 Docker/无额度）则如实写未练到、不写成已验证；Q3 若发现 OFFLINE 路径还有其他阻断点一并记录、超 2 个文件报审。
+>
+> **明确排除**：不实现 MODEL_GATEWAY/DEPENDENCY_FETCH/通用受控出口（阶段 2/3/4 另立卡）、不改 `SANDBOX_ENFORCED`/`DENY` 语义、不引入代理或 sidecar、不宣称运行态隔离已完全验证、不升格独立证据、不提前核销。
+
 ### 3.4ej 独立 Verification Worker 可行性评估（TASK-P1.47 · COMPLETED）
 
 #### 【Task P1.47】独立 Verification Worker 可行性评估 `[COMPLETED]`
