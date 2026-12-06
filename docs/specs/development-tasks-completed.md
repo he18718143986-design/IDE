@@ -21842,6 +21842,8 @@ governance:
 >
 > **明确排除**：不做凭据项 / 回滚三项 / 主线回归项真实检查体；不改 Evidence schema；不改合并门禁语义（O2 登记切换只升不降）；不改 `bin/stagent.ts`（`--layer real` CLI 子进程路径维持 BLOCKED）；不宣称独立验收已建立；不升格独立证据；不提前核销；不动 F4 / F5 / F6 挂账。**立卡 ≠ 开工**。
 
+> **锚点同步注记（2026-12-07 · P-496）**：P-496 · 因 P1.59 第二批登记，断言改为 ⊇/下限，标题同步更新。TASK-P1.59 按 P-495 修卡把 `tests/daemon/p1-58-baseline-real-check-batch1.test.ts` 的批次状态断言改为包含关系 / 下限，下方 `test_plan` 中 P158-P2 两条、P158-P4 一条锚点随之改为新测试标题原文（R1「恰为…未登记」→「包含…（⊇，不精确计数）」；baseline-gates 单测「登记表为四个 S 项、白名单仅知识库」→「登记表 ⊇ …；白名单 ⊇ …」；③「四项以外」→「白名单以外」）。P1.58 验收语义与交付结论不变，其余锚点、正文与状态 `COMPLETED` 逐字未改。
+
 ```yaml task-card
 id: TASK-P1.58
 status: COMPLETED
@@ -21948,16 +21950,16 @@ design:
     - { acceptance_id: P158-P1, test_path: tests/daemon/p1-58-baseline-real-check-batch1.test.ts, level: unit, case: "测试完整性：无阻断码且隔离重跑通过 → 通过" }
     - { acceptance_id: P158-P1, test_path: tests/daemon/p1-58-baseline-real-check-batch1.test.ts, level: unit, case: "退出码：本项永不允许不适用——无任何子进程条目 → GATE_FAILED" }
     - { acceptance_id: P158-P1, test_path: tests/daemon/p1-58-baseline-real-check-batch1.test.ts, level: unit, case: "知识库：check-knowledge 失败 → GATE_FAILED；有命令无结果 → GATE_FAILED" }
-    - { acceptance_id: P158-P2, test_path: tests/daemon/p1-58-baseline-real-check-batch1.test.ts, level: unit, case: "P158-R1：登记表恰为第一批四个 S 项，均为既有底线 alias；凭据 / 回滚三项 / 主线回归未登记" }
+    - { acceptance_id: P158-P2, test_path: tests/daemon/p1-58-baseline-real-check-batch1.test.ts, level: unit, case: "P158-R1：登记表包含第一批四个 S 项（⊇，不精确计数），均为既有底线 alias" }
     - { acceptance_id: P158-P2, test_path: tests/daemon/p1-58-baseline-real-check-batch1.test.ts, level: unit, case: "P158-R5：自检子进程九项通过，但登记项真实失败 → 真实层阻断（只升不降，自检通过不能抵消）" }
-    - { acceptance_id: P158-P2, test_path: tests/unit/baseline-gates.test.ts, level: unit, case: "登记表为四个 S 项、白名单仅知识库；注入仍只补九条底线命令，不注入合成条目" }
+    - { acceptance_id: P158-P2, test_path: tests/unit/baseline-gates.test.ts, level: unit, case: "登记表 ⊇ 第一批四个 S 项 + 第二批回滚三项 / 主线回归（TASK-P1.59）；白名单 ⊇ 知识库 + 第二批；注入仍只补九条底线命令，不注入合成条目" }
     - { acceptance_id: P158-P3, test_path: tests/daemon/p1-58-baseline-real-check-batch1.test.ts, level: unit, case: "合成条目 stdout 为单行 JSON：semantic=REAL_CHECK、source=in-process、subprocess=false；不含 FORCED" }
     - { acceptance_id: P158-P3, test_path: tests/daemon/p1-58-baseline-real-check-batch1.test.ts, level: integration, case: "P158-I4：Evidence 只留最后 20 条——命令再多，合成条目追加在末尾仍被保留" }
     - { acceptance_id: P158-P3, test_path: tests/unit/baseline-gates.test.ts, level: unit, case: "evaluateBaselineGateResults 不认识合成别名：合成条目既不能补缺项，也不受形状核对影响" }
     - { acceptance_id: P158-P4, test_path: tests/daemon/p1-58-baseline-real-check-batch1.test.ts, level: unit, case: "反例：modules.yaml 存在却无 check-knowledge → GATE_FAILED（不得判不适用）" }
     - { acceptance_id: P158-P4, test_path: tests/daemon/p1-58-baseline-real-check-batch1.test.ts, level: unit, case: "⑤ 读取失败 → BLOCKED（不得降级为不适用或通过）" }
     - { acceptance_id: P158-P4, test_path: tests/daemon/p1-58-baseline-real-check-batch1.test.ts, level: unit, case: "NA-γ：知识库底线子进程退出 0 且 stdout 写不适用，modules.yaml 存在 → 仍 GATE_FAILED（子进程 stdout 不被读取）" }
-    - { acceptance_id: P158-P4, test_path: tests/daemon/p1-58-baseline-real-check-batch1.test.ts, level: unit, case: "③ safety×3 与 exit-codes 永不出现不适用：各类极端输入下四项以外不产生 NA" }
+    - { acceptance_id: P158-P4, test_path: tests/daemon/p1-58-baseline-real-check-batch1.test.ts, level: unit, case: "③ safety×3 与 exit-codes 永不出现不适用：各类极端输入下白名单以外不产生 NA" }
     - { acceptance_id: P158-P5, test_path: tests/daemon/p1-58-baseline-real-check-batch1.test.ts, level: integration, case: "P158-I2：底线合同、modules.yaml 存在却无 check-knowledge → 登记项真实失败阻断：FAILED、不可合并，自检条目照旧" }
     - { acceptance_id: P158-P5, test_path: tests/daemon/p1-58-baseline-real-check-batch1.test.ts, level: integration, case: "P158-I5：零底线合同（B8）不进入真实层：无合成条目、结果条数不变、summary 只写豁免" }
     - { acceptance_id: P158-P6, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；专项报告随 #657 落盘，ledger L173 于 P-491 补记（部分落地、不整行核销）；门禁 npm run check:docs，不写成产品行为 it()" }
