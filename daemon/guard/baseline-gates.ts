@@ -120,18 +120,72 @@ export function baselineGateCommand(alias: string): VerificationCommand {
   };
 }
 
+/**
+ * TASK-P1.57（F1 / F2）：底线命令「形状」= executable + args。
+ * 只比较这两项；timeout_seconds 等执行参数不属于形状（既有合同可自定超时）。
+ */
+export function isBaselineGateCommandShape(
+  alias: string,
+  shape: { executable: string; args: readonly string[] },
+): boolean {
+  const expected = baselineGateCommand(alias);
+  return (
+    shape.executable === expected.executable &&
+    shape.args.length === expected.args.length &&
+    shape.args.every((arg, index) => arg === expected.args[index])
+  );
+}
+
+/** TASK-P1.57（F2）：同名异形底线命令被标准形状覆盖的记录。 */
+export type BaselineGateShapeOverride = {
+  alias: string;
+  replaced: { executable: string; args: string[] };
+};
+
+export type InjectBaselineGateOptions = {
+  /** 同名异形被覆盖时回调；调用方据此显式记录（不回调也照样覆盖）。 */
+  onShapeOverride?: (override: BaselineGateShapeOverride) => void;
+};
+
+/**
+ * 补齐固定底线清单。TASK-P1.57（F2）去重语义：
+ * - 同名同形（executable + args 与 `baselineGateCommand(alias)` 一致）：幂等跳过，
+ *   保留合同原条目（含其 timeout_seconds），SEALED_SPEC 再注入路径不回归；
+ * - 同名异形：不再静默跳过，改为**显式覆盖**为标准形状，并经 `onShapeOverride`
+ *   记录被替换的命令；同名重复条目只保留一条标准命令。
+ * 选「覆盖」而非「拒绝 / 抛错」：readonly 调用方 scope-plan-builder 不接错误，
+ * 抛错会把行为变化传导到 ScopePlan 生成（停工点）；覆盖不改签名与返回类型。
+ */
 export function injectBaselineGateCommands(
   commands: readonly VerificationCommand[],
+  options?: InjectBaselineGateOptions,
 ): VerificationCommand[] {
-  const next: VerificationCommand[] = commands.map((command) => ({
-    ...command,
-    args: [...command.args],
-  }));
-  const seen = new Set(next.map((command) => command.alias));
+  const next: VerificationCommand[] = [];
+  const kept = new Set<string>();
+  for (const command of commands) {
+    if (!isBaselineGateAlias(command.alias)) {
+      next.push({ ...command, args: [...command.args] });
+      continue;
+    }
+    const conforming = isBaselineGateCommandShape(command.alias, command);
+    if (!conforming) {
+      options?.onShapeOverride?.({
+        alias: command.alias,
+        replaced: { executable: command.executable, args: [...command.args] },
+      });
+    }
+    if (kept.has(command.alias)) continue;
+    kept.add(command.alias);
+    next.push(
+      conforming
+        ? { ...command, args: [...command.args] }
+        : baselineGateCommand(command.alias),
+    );
+  }
   for (const gate of REQUIRED_BASELINE_GATES) {
-    if (seen.has(gate.alias)) continue;
+    if (kept.has(gate.alias)) continue;
     next.push(baselineGateCommand(gate.alias));
-    seen.add(gate.alias);
+    kept.add(gate.alias);
   }
   return next;
 }
@@ -140,27 +194,93 @@ export type BaselineGateResultInput = {
   alias: string;
   exitCode: number;
   passed?: boolean;
+  /**
+   * TASK-P1.57（F1）：实际执行的命令形状（内部中间态，不进 Evidence）。
+   * 提供时必须与 `baselineGateCommand(alias)` 一致，否则该结果不算该项底线已跑。
+   */
+  executable?: string;
+  args?: readonly string[];
+  /** TASK-P1.57（F3）：命令 stdout；携带 `semantic:"FORCED"` 时该项不得通过。 */
+  stdout?: string;
 };
 
 export type BaselineGateEvaluation =
-  { ok: true } | { ok: false; reason: "missing" | "nonzero"; alias: string };
+  | { ok: true }
+  | {
+      ok: false;
+      reason: "missing" | "nonzero" | "shape_mismatch" | "forced";
+      alias: string;
+    };
+
+export type EvaluateBaselineGateOptions = {
+  /**
+   * TASK-P1.57（F1）：要求每条底线结果携带命令形状；缺形状按形状不符处理。
+   * 合同执行聚合（orchestrator）开启；未开启时保持既有只按 alias / 退出码判定。
+   */
+  requireCommandShape?: boolean;
+};
+
+/**
+ * TASK-P1.57（F3）：识别 `stagent check baseline-gate --exit <n>` 的强制退出码输出。
+ * 只认 JSON 对象里的 `semantic === "FORCED"`；解析不了的 stdout 不据此判定。
+ */
+export function isForcedBaselineGateOutput(
+  stdout: string | undefined,
+): boolean {
+  if (!stdout) return false;
+  const lines = stdout.split(/\r?\n/).map((line) => line.trim());
+  for (const line of lines) {
+    if (!line.startsWith("{") || !line.includes("FORCED")) continue;
+    try {
+      const parsed = JSON.parse(line) as { semantic?: unknown };
+      if (parsed && parsed.semantic === "FORCED") return true;
+    } catch {
+      // 非 JSON 行：忽略
+    }
+  }
+  return false;
+}
 
 /**
  * 写证据前的 fail-closed 判定：清单每一项都必须出现在 verification_results，
  * 且退出码为 0。缺项 / 未跑（结果中无该别名）或退出码非 0 / passed===false
  * 均不得视为通过。不接受 LLM 或人工评语作为输入。
+ * TASK-P1.57：同一 alias 的**每条**结果都要过检——
+ * F1 形状不符（或要求形状而缺形状）按缺项 fail-closed（reason `shape_mismatch`，
+ * 即「标准底线检查体未跑」）；F3 stdout 为 `semantic:"FORCED"` 一律不通过。
  */
 export function evaluateBaselineGateResults(
   results: readonly BaselineGateResultInput[],
+  // 默认参数不计入 Function.length：J.28 用例钉死的单入参签名保持不变。
+  options: EvaluateBaselineGateOptions = {},
 ): BaselineGateEvaluation {
-  const byAlias = new Map(results.map((result) => [result.alias, result]));
   for (const gate of REQUIRED_BASELINE_GATES) {
-    const result = byAlias.get(gate.alias);
-    if (!result) {
+    const matches = results.filter((result) => result.alias === gate.alias);
+    if (matches.length === 0) {
       return { ok: false, reason: "missing", alias: gate.alias };
     }
-    if (result.exitCode !== 0 || result.passed === false) {
-      return { ok: false, reason: "nonzero", alias: gate.alias };
+    for (const result of matches) {
+      const hasShape =
+        result.executable !== undefined && result.args !== undefined;
+      if (
+        (options.requireCommandShape === true && !hasShape) ||
+        (hasShape &&
+          !isBaselineGateCommandShape(gate.alias, {
+            executable: result.executable as string,
+            args: result.args as readonly string[],
+          }))
+      ) {
+        return { ok: false, reason: "shape_mismatch", alias: gate.alias };
+      }
+      if (isForcedBaselineGateOutput(result.stdout)) {
+        return { ok: false, reason: "forced", alias: gate.alias };
+      }
+    }
+    const last = matches[matches.length - 1]!;
+    if (
+      matches.some((result) => result.exitCode !== 0 || result.passed === false)
+    ) {
+      return { ok: false, reason: "nonzero", alias: last.alias };
     }
   }
   return { ok: true };
