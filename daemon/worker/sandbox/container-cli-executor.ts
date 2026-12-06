@@ -53,14 +53,32 @@ export const WORKER_EXECUTION_PATH_COMPARISON = {
 } as const;
 
 /** 允许以普通 Env 直通容器的键（W.9f：四类 API key 已移出） */
-const SAFE_CONTAINER_ENV_KEYS = new Set(["PATH", "HOME", "LANG"]);
+const SAFE_CONTAINER_ENV_KEYS = new Set([
+  "PATH",
+  "HOME",
+  "LANG",
+  // TASK-P1.50：网关/模型指针（不是密钥；C1 下供应商 Key 仍走 omit 或 secret 通道）
+  "LLM_BASE_URL",
+  "LLM_MODEL",
+  "STAGENT_MODEL_GATEWAY_SOCKET",
+]);
+
+export interface SplitContainerEnvOptions {
+  /**
+   * TASK-P1.50 / C1：为 true 时，四类 API key **不**进入 secretFiles，也不进 plainEnv
+   *（由宿主 MODEL_GATEWAY 持有）。sensitiveValues 仍收集以便日志红acted。
+   */
+  omitVendorSecrets?: boolean;
+}
 
 /**
  * 把调用方 env 拆成「普通 Env」与「secret 文件挂载」。
- * 四类 API key 只进 secretFiles；其它非白名单键仍拒绝。
+ * 四类 API key 默认只进 secretFiles；其它非白名单键仍拒绝。
+ * MODEL_GATEWAY（C1）可设 `omitVendorSecrets` 使 Key 不进容器。
  */
 export function splitContainerEnvAndSecrets(
   env: Record<string, string> | undefined,
+  options: SplitContainerEnvOptions = {},
 ): {
   plainEnv: Record<string, string> | undefined;
   secretFiles: SandboxSecretFile[];
@@ -69,11 +87,14 @@ export function splitContainerEnvAndSecrets(
   const plainEnv: Record<string, string> = {};
   const secretFiles: SandboxSecretFile[] = [];
   const sensitiveValues: string[] = [];
+  const omitVendorSecrets = options.omitVendorSecrets === true;
   for (const [key, value] of Object.entries(env ?? {})) {
     if (CONTAINER_SECRET_ENV_KEYS.has(key)) {
       if (value.length > 0) {
-        secretFiles.push(containerSecretFile(key, value));
         sensitiveValues.push(value);
+        if (!omitVendorSecrets) {
+          secretFiles.push(containerSecretFile(key, value));
+        }
       }
       continue;
     }
@@ -112,6 +133,11 @@ export interface ContainerCliExecutionInput {
   scope?: SandboxRunInput["scope"] | undefined;
   /** TASK-P0.3b-2: 容器挂载模式 */
   mountMode?: SandboxRunInput["mountMode"] | undefined;
+  /**
+   * TASK-P1.50 / C1：为 true 时不把供应商 API key 物化为容器 secretFiles
+   *（Key 留在宿主 MODEL_GATEWAY）。
+   */
+  omitVendorSecrets?: boolean;
 }
 
 export interface ContainerCliExecutionResult extends AdapterRunOutcome {
@@ -225,7 +251,9 @@ export async function executeContainerCli(
   input: ContainerCliExecutionInput,
 ): Promise<ContainerCliExecutionResult> {
   const { plainEnv, secretFiles, sensitiveValues } =
-    splitContainerEnvAndSecrets(input.env);
+    splitContainerEnvAndSecrets(input.env, {
+      omitVendorSecrets: input.omitVendorSecrets === true,
+    });
   const sandboxInput: SandboxRunInput = {
     worktreeRoot: input.worktreeRoot,
     argv: [...input.argv],

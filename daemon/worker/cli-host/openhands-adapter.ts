@@ -97,6 +97,7 @@ export const OPENHANDS_CAPABILITY: AdapterCapabilityDeclaration = {
     "变更由容器内进程直接写入挂载的 Worktree，适配器不回传逐文件内容，diff 与范围校验由后续网关侧采集",
     "usage 按字符数粗估（LOCAL_ESTIMATE），非 provider 回传计量，不能用于账单对账",
     "模型 API Key 经只读 secret 文件挂载注入（约定路径 /run/secrets/LLM_API_KEY，并以 LLM_API_KEY_FILE 指向该路径；不以普通 Env 明文直通）；打开该文件的容器进程仍可读明文，docker inspect Env 不再承载该键值——不宣称绝对不可读",
+    "TASK-P1.50 MODEL_GATEWAY（C1）启用时：供应商 Key 不进容器（secretFiles 为空）；容器只见 LLM_BASE_URL / STAGENT_MODEL_GATEWAY_SOCKET 等网关指针",
     "镜像 /app 属 uid 42420 且 entrypoint.sh 为 0770，全量 cap-drop 会让容器起不来；故保留 DAC_OVERRIDE 一项（容器内 CapEff=0x2），NET_ADMIN / SYS_ADMIN / SYS_PTRACE 等仍全无",
     "任务 Worktree 的 .git 指针文件按挂载模式区分：合同有 writable_paths（scoped）或 readonly_enforced 时 /work/.git 以 tmpfs 遮蔽，不可读；未指定范围的兼容全量挂载下随根目录进入容器（内含宿主主仓路径字符串，容器内该路径不可达，但路径信息可读）",
     "仅在 darwin-arm64 + Docker Desktop 实测；其他平台未实测，不写入平台矩阵",
@@ -145,6 +146,24 @@ export interface OpenHandsAdapterOptions {
   runSandbox?: typeof runInSandbox;
   /** TASK-P0.3b-2: 挂载模式覆盖（如验收期 readonly_enforced） */
   mountMode?: SandboxMountMode | undefined;
+  /**
+   * TASK-P1.50：MODEL_GATEWAY（C1）模式。
+   * 启用后供应商 Key 不进容器；容器只拿网关地址/socket 指针。
+   */
+  modelGateway?: OpenHandsModelGatewayOptions | undefined;
+}
+
+/** TASK-P1.50：OpenHands 适配器侧的 MODEL_GATEWAY 指针（不含密钥明文）。 */
+export interface OpenHandsModelGatewayOptions {
+  /** 为 true 时启用 C1：不调用 secretFilesForKey 注入供应商 Key */
+  enabled: boolean;
+  /**
+   * 写入容器的 LLM_BASE_URL（网关地址指针，不是供应商 URL、不是 Key）。
+   * 若省略，仍可透传宿主 FORWARD_ENV 中的 LLM_BASE_URL（调用方须保证其指向网关）。
+   */
+  llmBaseUrl?: string;
+  /** 可选：写入 STAGENT_MODEL_GATEWAY_SOCKET */
+  socketPath?: string;
 }
 
 /** 允许从 Daemon 环境透传进容器的模型侧变量（不含其他密钥） */
@@ -200,7 +219,8 @@ export class OpenHandsSandboxAdapter implements CodingWorkerAdapter {
 
   /**
    * 容器内普通环境：只注入模型侧非密钥白名单变量。
-   * LLM_API_KEY 改走 secret 文件挂载（见 `secretFilesForKey`），不进普通 Env。
+   * 默认：LLM_API_KEY 改走 secret 文件挂载（见 `secretFilesForKey`），不进普通 Env。
+   * MODEL_GATEWAY（C1）：可覆写 LLM_BASE_URL / socket 指针；仍不写任何 Key。
    */
   containerEnv(): Record<string, string> {
     const env: Record<string, string> = { ...(this.opts.env ?? {}) };
@@ -208,14 +228,32 @@ export class OpenHandsSandboxAdapter implements CodingWorkerAdapter {
       const value = process.env[name];
       if (value !== undefined && value.length > 0) env[name] = value;
     }
-    // W.9f：故意不写 LLM_API_KEY / 其它 CONTAINER_SECRET_ENV_KEYS
+    const gw = this.opts.modelGateway;
+    if (gw?.enabled === true) {
+      if (gw.llmBaseUrl !== undefined && gw.llmBaseUrl.length > 0) {
+        env.LLM_BASE_URL = gw.llmBaseUrl;
+      }
+      if (gw.socketPath !== undefined && gw.socketPath.length > 0) {
+        env.STAGENT_MODEL_GATEWAY_SOCKET = gw.socketPath;
+      }
+    }
+    // W.9f / C1：故意不写 LLM_API_KEY / 其它 CONTAINER_SECRET_ENV_KEYS
     return env;
   }
 
-  /** API key → 只读 secret 文件描述（无 key 则空） */
+  /**
+   * API key → 只读 secret 文件描述（无 key 则空）。
+   * TASK-P1.50 / C1：MODEL_GATEWAY 启用时恒返回 []（Key 只留宿主网关）。
+   */
   secretFilesForKey(key: string | undefined) {
+    if (this.opts.modelGateway?.enabled === true) return [];
     if (key === undefined || key.length === 0) return [];
     return [containerSecretFile("LLM_API_KEY", key)];
+  }
+
+  /** 是否启用 MODEL_GATEWAY（C1） */
+  isModelGatewayEnabled(): boolean {
+    return this.opts.modelGateway?.enabled === true;
   }
 
   async run(
@@ -225,6 +263,7 @@ export class OpenHandsSandboxAdapter implements CodingWorkerAdapter {
     const key = this.opts.apiKey?.();
     const argv = this.buildArgv(input);
     const runSandbox = this.opts.runSandbox ?? runInSandbox;
+    // C1：gateway 模式下 secretFilesForKey 已返回 []；仍传入 key 仅供日志 redact。
     const secretFiles = this.secretFilesForKey(key);
     const writablePaths =
       input.contract?.authorization?.file_system_scope?.writable_paths;

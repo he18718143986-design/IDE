@@ -1,0 +1,4 @@
+{
+  "status": 403,
+  "body": "{\"error\":\"E_MODEL_GATEWAY_TARGET_DENIED\",\"message\":\"upstream host is not on the exact-domain allowlist (W1)\",\"host\":\"evil.example.com\"}"
+}

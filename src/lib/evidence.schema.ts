@@ -184,6 +184,17 @@ export const sandboxWitnessSchema = z.object({
    */
   gitTmpfsSkippedDueToGitFile: z.boolean().optional(),
   gitTmpfsSkipReason: z.string().min(1).optional(),
+  /**
+   * TASK-P1.50 / E1：MODEL_GATEWAY 出站见证（可选；旧证据无此字段仍合法）。
+   * 只记策略/地址/计数；禁止请求/响应体与凭据。
+   */
+  egress_via: z.enum(["none", "model_gateway"]).optional(),
+  network_policy: z.enum(["DENY", "EXPLICIT_TARGETS", "USER_APPROVED"]).optional(),
+  network_mode_effective: z.string().min(1).optional(),
+  gateway_address: z.string().min(1).optional(),
+  allowed_targets: z.array(z.string().min(1)).optional(),
+  egress_allow_count: z.number().int().nonnegative().optional(),
+  egress_deny_count: z.number().int().nonnegative().optional(),
 });
 export type SandboxWitness = z.infer<typeof sandboxWitnessSchema>;
 
