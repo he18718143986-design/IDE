@@ -21601,6 +21601,224 @@ governance:
 - **继续挂账（不立卡）**：SDK 交付说明「下方施工图」文案失配（Q2 默认不改 SDK）；`TaskGraphPane` 内「确认原型并实施」「开工 / 核验节点」「运行 Worker」「接受 / 重扫基线」按钮随任务图日常不可达（只记录，是否另有可达入口未核实）。
 - **状态维持**：合同 `MERGED`、端到端闭环走通一次口径为第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c4` / tip `94882522`；不推翻 P-392，不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；#586（P-440）属另一会话、已由其自行合入，本线未碰；SDK 剩余面挂账未动；本线无其他 active 施工卡。
 
+### 3.4et Baseline Gate alias 旁路最小修复——F1+F2+F3 + B8 豁免显式标注（TASK-P1.57 · COMPLETED）
+
+#### 【Task P1.57】Baseline Gate alias 旁路最小修复——F1+F2+F3 + B8 豁免显式标注 `[COMPLETED]`
+
+<a id="task-p1.57"></a>
+
+> **立卡说明（2026-12-06 · P-488）**：依 Tina 点名立卡 TASK-P1.57，并拍板选定修复方向 **F1+F2+F3 + B8 豁免显式标注**。操作者由我执行。纯 docs 变更，不改产品代码与测试，**施工型卡，立卡 ≠ 开工**。基线 official main `91d6817600ec3ed2066e1e4fab011ddffb2d85a3`（[#652](https://github.com/he18718143986-design/IDE/pull/652) / P-487 TASK-P1.56 完工回写）。预占 **P-488**（版本头第 **472** 条，可见 **`303.`**）；可见序号 `303.` ≠ 历史编号 P-303；**P-285 未占用、不改号**。本条不开工本卡，**不预建**专项报告。估算 M · 优先级 P1。
+>
+> **完工说明（2026-12-06 · P-489）**：Tina 点名开工并授权合入。操作者由我执行。施工 [#654](https://github.com/he18718143986-design/IDE/pull/654)（head `56694ecad757d60c3f30a236196ef9f615894505`）squash **`ee860b50562e0fbdb4bdc2563be0b56a860097af`**（父 `ccc32f1b1774e10977800a8fec7bfc185d0c9c2d` / [#653](https://github.com/he18718143986-design/IDE/pull/653) / P-488）于 2026-12-06 23:35:25 Asia/Hong_Kong 合入 main；14 项检查跑完（CI run `47666162790` 对 head `56694eca`，attempt 1，2026-12-06 15:19:05–15:26:15Z 结论 success，无重跑）：13 项 SUCCESS——三平台 Lint / Typecheck / Unit 全 SUCCESS（**Unit 本次为实跑**：Ubuntu 3911 passed / 0 failed / 32 skipped、macOS 3911 / 0 / 32 首轮通过无重跑、Windows 3905 / 0 / 38 无失败）、Detect / Docs / Knowledge / Perf SUCCESS；Cursor Bugbot NEUTRAL「Bugbot failed to run」按先例记为服务侧异常、未审查、不挡；`mergeable=true` / `mergeable_state=clean`；无 `--admin`。范围：4 文件全部在 writable：`daemon/guard/baseline-gates.ts` +133/−13、`daemon/pipeline/orchestrator.ts` +73/−15、新建 `tests/daemon/p1-57-alias-bypass-fix.test.ts` +438、新建专项报告 `docs/ledger/p1-57-alias-bypass-fix.md` +135（合计 +779/−28）；`bin/stagent.ts` 在 writable 但未改（F3 选聚合拒收）；`tests/unit/baseline-gates.test.ts` / `tests/daemon/orchestrator.test.ts` 在 writable 但未改；readonly（`evidence-signer.ts` / `contract-routes.ts` / `evidence.schema.ts` / `scope-plan-builder.ts` / `tests/unit/scope-plan.test.ts` / `tests/unit/test-obligations.test.ts` / 四份台账原文）零 diff；五个停工点未触发。结论：F1：`isBaselineGateCommandShape`（`baseline-gates.ts` L127–137）只比 executable + args；`evaluateBaselineGateResults` 同 alias 每条结果都核对，形状不符或要求形状而缺形状返回 `shape_mismatch` fail-closed；默认参数保持 `Function.length` 为 1、J.28 用例不改；形状只存内部 `VerificationResultInput`、不进 Evidence（测试断言 Evidence 结果键集合不变）。F2：同名同形幂等跳过并保留原条目与 timeout；同名异形覆盖为标准形状并经 `onShapeOverride` 记录，`orchestrator.ts` L1163–1180 收集覆盖记录写入 `verdict.summary`；Q2 选「覆盖」——`scope-plan-builder.ts` 不接错误，选抛错须改它（停工点），覆盖不改签名、该文件零 diff；SEALED_SPEC 双注入深相等、B1 不回归；草案自带同名异形在 ScopePlan 生成路径也会被替换但无覆盖留痕（readonly 不改），已如实记入报告。F3：聚合层识别 `semantic:"FORCED"` 拒收（`reason: "forced"`），`bin/stagent.ts` 未改，`--exit` 测试通道保留。B8：零底线合同 `verdict.summary` 末尾追加「本合同无底线命令、底线判定未执行」，`baselineBlocked` 判定与豁免语义不变，批准卡 renderer 未动。测试 16 例：F1×6 / F2×5（含集成：伪造命令未执行、九项标准命令各跑一条）/ F3×3（真实 CLI `--exit 0` 被拒、`--exit 3` 通道可用、非 JSON 不误判）/ B8×2。本地全量比对 0 新增失败：PR 3903 passed / 5 failed vs 干净 main 3885 / 7 failed，PR 的 5 例均在 main 基线失败集合（root 环境 dirty / 写保护类存量），main 独有 2 例为性能计时门禁。B4 / B2 / B10 / B11：B10 网关白名单拦不住伪造命令（已核实）、B11 `deriveCanMerge` 不读 stdout（已核实，现由 F3 拒收）、B2 维持「不确定（已收窄）」、B4 批准卡无形状差异提示维持「不确定」。攻击面：B5 / B6 / B7 封住；B3 / B9 收窄未全封；B8 豁免保留、仅标注；F4 / F5 / F6 继续挂账。「已封」均基于单元 / 集成测试与直读，**未经现场实测**。不实现 F4 / F5 / F6；不改 Evidence schema；不宣称独立验收已建立；不升格独立证据；门禁接线**继续挂账、不核销**。
+>
+> **立卡来源**：P-487 / [#651](https://github.com/he18718143986-design/IDE/pull/651) 旁路评估报告 [`p1-56-alias-bypass-eval.md`](../ledger/p1-56-alias-bypass-eval.md)——攻击面核实已挡 1（B1 SEALED_SPEC 签署时合同验证命令须与快照 ScopePlan 一字不差）/ 未挡 6（B3 直签只过 schema；B5 `--exit 0` 可写进合同；B6 alias 冲突合同自带命令优先；B7 任意 exit 0 命令挂底线 alias 即算通过；B8 零底线豁免；B9 evidence-signer 不核对命令来源）/ 不确定 4（B4 / B2 / B10 / B11），均为直读推断、**未实测**；ledger L173「alias 旁路评估完成 · 修复方向未选定 · 门禁接线继续挂账（P-487）」。Tina 已拍板选定 F1+F2+F3 + B8 豁免显式标注；**F4 / F5 / F6 不选、继续挂账**。
+>
+> **立卡直读锚点（main `91d68176`，只读核对行号，非施工结论）**：
+>
+> - `daemon/pipeline/orchestrator.ts`：L245–252 内部类型 `VerificationResultInput` 仅 `alias / exitCode / stdout / stderr / durationMs / passed`（写入 Evidence 前的中间形态）；L1124–1130 仅当合同已含任一底线 alias 时才补齐注入（零底线保持 G1 / N-⑩）；验证循环 L1124–1268，L1186–1221 对 knowledge / playtest 命令就地改写 args（底线命令当前不改写）；L1261–1268 结果 push 不记命令形状；聚合 L1436–1453（`baselineRequired` 按 alias L1437–1439，`evaluateBaselineGateResults` 只传 alias / exitCode / passed L1440–1446，L1447 注释「未登记底线命令的合同不走本卡 fail-closed」即 B8 豁免）；L1546–1549 `summary` 文案（零底线合同全过时为「All N verification command(s) passed」，无豁免提示）。
+> - `daemon/guard/baseline-gates.ts`：L113–121 `baselineGateCommand(alias)` 标准形状 `stagent check baseline-gate --id <alias>`；L123–137 `injectBaselineGateCommands`，L129–131 同名 alias 跳过不覆盖。
+> - `bin/stagent.ts`：L705–712 `baseline-gate` 子命令校验 `--id` 已登记；L741–763 `--exit <n>` 直接以该退出码结束（`semantic:"FORCED"`、`validates_current_contract:false`），不执行检查体、不限调用方。
+> - `daemon/supervisor/scope-plan-builder.ts`（readonly）：L885–887 ScopePlan 生成路径同样调用 `injectBaselineGateCommands`——**F2 改注入语义会经此 readonly 调用方传导到 ScopePlan 生成**。
+> - `src/lib/evidence.schema.ts`（readonly）：L122–129 `verificationResultSchema` 只有 `command_alias / exit_code / stdout_tail / stderr_tail / duration_ms / passed`，无命令形状字段；L150 `verdict.summary` 为自由字符串。
+> - `tests/unit/baseline-gates.test.ts`：L182–192 现有用例以 `--exit 1` 测 fail-closed——F3 须保留测试 / 人工调试通道。
+>
+> **立卡阶段直读出的施工约束（供开工会话核实，非结论）**：
+>
+> 1. **F1 命令形状只能落内部中间态**：Evidence `verificationResultSchema` 无形状字段且 Evidence schema 为 readonly / 明确排除，F1 的「验证结果记录命令形状」应补在 `orchestrator.ts` 内部 `VerificationResultInput`（或并行结构）供聚合判定使用，**不写入 Evidence**（写入 Evidence 即 F5，另立卡）。核对基准为改写前的合同命令 vs `baselineGateCommand(alias)`，需确认 L1186–1221 的 args 就地改写不波及底线命令。
+> 2. **F2 必须保持幂等**：`orchestrator.ts` L1124–1130 会对已含 ScopePlan 标准注入命令的合同（SEALED_SPEC 正常路径）再次调用注入；F2 只能对「同名**异形**」拒绝 / 覆盖并记录，「同名同形」须继续跳过，否则 B1 正常路径回归。F2 若选「拒绝 / 抛错」，readonly 调用方 `scope-plan-builder.ts` L885–887 是否需要处理该错误须开工时直读确认——**需改该文件即停工点**。
+> 3. **B8 标注不改 Evidence schema**：可用的现成落点为 `verdict.summary`（自由字符串）；Console 批准卡 / Evidence 展示属 renderer，不在本卡 writable，若须改 renderer 才能显式展示，先停工报审。
+>
+> **专项报告路径（立卡只定名，不预建）**：`docs/ledger/p1-57-alias-bypass-fix.md`。
+>
+> **DoD 预估（留给后续施工会话，本立卡 PR 不做）**：
+> (a) **F1 聚合判定核对命令形状**——`orchestrator.ts` 聚合判定 L1436–1453 与验证循环 L1124–1268：底线命令的通过判定除 alias / exitCode 外，核对 executable / args 与注入时的期望形状（`baselineGateCommand(alias)`）一致；验证结果（L1261–1268）补记命令形状（内部中间态，不进 Evidence schema），形状不符按缺项 fail-closed；
+> (b) **F2 注入冲突处理**——`baseline-gates.ts` `injectBaselineGateCommands` L129–131：合同自带命令与底线 alias 同名且形状不同时，改为拒绝 / 报错或显式覆盖并记录，不再静默跳过注入；同名同形保持幂等；
+> (c) **F3 `--exit` 执行路径禁用**——`bin/stagent.ts` L741–763：合同执行上下文中禁用 `--exit` 强制退出码路径（保留测试 / 人工调试用途需显式标志），或聚合层见到 `semantic:"FORCED"` 一律不通过；
+> (d) **B8 豁免显式标注**——直签合同零底线 alias 时，Evidence（`verdict.summary` 等现有字段）/ 批准卡显式标注「本合同无底线命令、底线判定未执行」，**不改变豁免语义本身**（G1 / N-⑩ 不变）；
+> (e) B4 / B2 / B10 / B11 不确定项随施工一并直读核实，逐项如实记录（依据不足维持「不确定」）；
+> (f) 新增 / 更新测试覆盖 F1 / F2 / F3 各路径与 B8 标注（含同名同形幂等、`--exit` 测试通道保留、零底线合同豁免语义不变的回归）；
+> (g) 专项报告 `docs/ledger/p1-57-alias-bypass-fix.md` 落盘（立卡不预建）；
+> (h) ledger L173（「Baseline Gate 三层语义拆分」行，当场实读）按结果补记，不提前核销。
+>
+> **writable**：`daemon/pipeline/orchestrator.ts`、`daemon/guard/baseline-gates.ts`、`bin/stagent.ts`；相关测试（`tests/unit/baseline-gates.test.ts`、`tests/daemon/orchestrator.test.ts`、新增 `tests/daemon/p1-57-alias-bypass-fix.test.ts`）；专项报告 `docs/ledger/p1-57-alias-bypass-fix.md` 与 docs 台账（ledger README / changelog / 版本头 / 索引 / active / completed）。
+>
+> **readonly**：`daemon/pipeline/evidence-signer.ts`、`daemon/http/contract-routes.ts`、Evidence schema `src/lib/evidence.schema.ts`、`daemon/supervisor/scope-plan-builder.ts`（如需改动先停工报审）；回归对照测试 `tests/unit/scope-plan.test.ts`、`tests/unit/test-obligations.test.ts`（断言 ScopePlan 注入行为，需改即说明 readonly 调用方行为变化，先停工报审）；台账原文 `p1-56-alias-bypass-eval.md` / `p1-55-baseline-real-check-qualitative.md` / `p1-54-baseline-real-check-eval.md` / `p1-52-baseline-gate-semantics.md`。**路径注**：点名指令写的 `daemon/evidence/evidence-signer.ts`、`daemon/api/contract-routes.ts` 在 main `91d68176` 不存在，实际路径为 `daemon/pipeline/evidence-signer.ts`、`daemon/http/contract-routes.ts`（与 P1.56 卡面一致），按实际路径登记。
+>
+> **停工点**：需改 readonly（含 `scope-plan-builder.ts` 为承接 F2 而改动）、需改 Evidence schema、发现修复会改变 G1 / N-⑩ 语义以外的合并判定行为、或与既有台账冲突——任一出现先推 WIP 再停工报审。
+>
+> **开放问题默认**：Q1 不真调供应商（单元 / 集成测试除外，不跑新实测以外的真调）；Q2 实现细节（F2 拒绝 vs 覆盖、F3 禁用 vs 拒收 `FORCED`）施工中按最小回归面选定并在专项报告记录理由；Q3 与真实检查层施工（P1.54 建议 A/B/C 未选定、Baseline Gate 建议 A O2+O4 待 P1.57 后定）的关系如实标注，不并入本卡。
+>
+> **明确排除**：不实现 F4（取消零底线豁免——仅做显式标注，豁免语义保留）；不实现 F5（Evidence 签名命令形状，触及 schema 另立卡）；不实现 F6（直签批准卡命令差异展示，挂账待残余风险评估）；不改 Evidence schema；不宣称独立验收已建立；不升格独立证据；不提前核销。**立卡 ≠ 开工**。
+
+```yaml task-card
+id: TASK-P1.57
+status: COMPLETED
+contract:
+  intent:
+    title: "Baseline Gate Alias Bypass Minimal Fix · F1+F2+F3 + B8 Exemption Labeling"
+    description: >-
+      TASK-P1.56 旁路评估（P-487 / #651）未挡 6 项中，Tina 拍板选定最小修复面：F1 聚合判定除 alias /
+      exitCode 外核对底线命令 executable / args 与注入期望形状一致（形状只落内部中间态，不进 Evidence
+      schema）；F2 注入时同名异形不再静默跳过（拒绝 / 报错或显式覆盖并记录，同名同形保持幂等）；F3 合同
+      执行上下文禁用 --exit 强制退出码或聚合拒收 semantic FORCED（保留测试 / 调试通道）；B8 零底线豁免
+      显式标注但不改变豁免语义。立卡 ≠ 开工；不实现 F4 / F5 / F6；不改 Evidence schema；不提前核销。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P157-P1
+      check: auto
+      text: >-
+        F1：orchestrator.ts 聚合判定核对底线命令 executable / args 与 baselineGateCommand(alias) 一致，
+        形状不符按缺项 fail-closed；命令形状补记在内部 VerificationResultInput（不写 Evidence）。
+    - id: P157-P2
+      check: auto
+      text: >-
+        F2：baseline-gates.ts injectBaselineGateCommands 对同名异形底线 alias 拒绝 / 报错或显式覆盖并
+        记录，不再静默跳过；同名同形保持幂等（SEALED_SPEC 正常路径不回归）。
+    - id: P157-P3
+      check: auto
+      text: >-
+        F3：合同执行上下文中 --exit 强制退出码不再能使底线项通过（禁用或聚合拒收 semantic FORCED），
+        测试 / 人工调试通道经显式标志保留。
+    - id: P157-P4
+      check: auto
+      text: >-
+        B8：零底线 alias 合同在 Evidence（verdict.summary 等现有字段）/ 批准卡显式标注「本合同无底线
+        命令、底线判定未执行」；豁免语义与 G1 / N-⑩ 不变。
+    - id: P157-P5
+      check: auto
+      text: >-
+        测试覆盖 F1 / F2 / F3 各路径与 B8 标注，含同名同形幂等、--exit 测试通道保留、零底线豁免语义
+        不变回归；B4 / B2 / B10 / B11 随施工直读核实并如实记录。
+    - id: P157-P6
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-57-alias-bypass-fix.md 落盘（立卡阶段不预建）；ledger L173 按结果补记，
+        不提前核销。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - daemon/pipeline/orchestrator.ts
+      - daemon/guard/baseline-gates.ts
+      - bin/stagent.ts
+      - tests/unit/baseline-gates.test.ts
+      - tests/daemon/orchestrator.test.ts
+      - tests/daemon/p1-57-alias-bypass-fix.test.ts
+      - docs/ledger/p1-57-alias-bypass-fix.md
+      - docs/ledger/README.md
+      - docs/specs/development-tasks-changelog.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+    readonly_paths:
+      - daemon/pipeline/evidence-signer.ts
+      - daemon/http/contract-routes.ts
+      - src/lib/evidence.schema.ts
+      - daemon/supervisor/scope-plan-builder.ts
+      - tests/unit/scope-plan.test.ts
+      - tests/unit/test-obligations.test.ts
+      - docs/ledger/p1-56-alias-bypass-eval.md
+      - docs/ledger/p1-55-baseline-real-check-qualitative.md
+      - docs/ledger/p1-54-baseline-real-check-eval.md
+      - docs/ledger/p1-52-baseline-gate-semantics.md
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: alias-bypass-focused, executable: npx, args: [vitest, run, tests/daemon/p1-57-alias-bypass-fix.test.ts] }
+      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    施工型任务卡（立卡未开工）：
+    1) 直读 orchestrator 验证循环 / 聚合、baseline-gates 注入、bin/stagent --exit 与 readonly 调用方
+       scope-plan-builder 注入调用，确认 F1 / F2 / F3 落点与回归面。
+    2) F1 形状核对（内部中间态，不进 Evidence）；F2 同名异形处理（同名同形幂等）；F3 --exit 执行
+       上下文禁用或聚合拒收 FORCED；B8 现有字段显式标注、豁免语义不变。
+    3) 测试覆盖各路径；B4 / B2 / B10 / B11 随施工直读核实。
+    4) 专项报告落盘；ledger 按结果补记。需改 readonly / Evidence schema、或改变 G1 / N-⑩ 以外合并判定
+       行为：先推 WIP，停工报审。
+  touches:
+    - { path: daemon/pipeline/orchestrator.ts, change: modify, why: "F1 聚合核对命令形状；F3 聚合拒收 FORCED（若选）；B8 summary 标注（立卡未改）", symbols: [] }
+    - { path: daemon/guard/baseline-gates.ts, change: modify, why: "F2 注入同名异形处理；F1 形状比对辅助（立卡未改）", symbols: [] }
+    - { path: bin/stagent.ts, change: modify, why: "F3 --exit 执行上下文禁用（若选）；施工选聚合拒收，本卡未改", symbols: [] }
+    - { path: tests/unit/baseline-gates.test.ts, change: modify, why: "F2 / F3 测试；施工改由 p1-57 专项测试覆盖，本卡未改", symbols: [] }
+    - { path: tests/daemon/orchestrator.test.ts, change: modify, why: "F1 / B8 聚合测试；施工改由 p1-57 专项测试覆盖，本卡未改", symbols: [] }
+    - { path: tests/daemon/p1-57-alias-bypass-fix.test.ts, change: create, why: "P1.57 专项回归测试（立卡不预建）", symbols: [] }
+    - { path: docs/ledger/p1-57-alias-bypass-fix.md, change: create, why: "专项报告（立卡不预建）", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "Baseline Gate 行按结果补记（立卡不提前核销）", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P157-P1, test_path: tests/daemon/p1-57-alias-bypass-fix.test.ts, level: unit, case: "P157-F1-2：alias 匹配但命令形状不符（任意 exit 0 命令挂底线 alias，B7）→ shape_mismatch 不通过" }
+    - { acceptance_id: P157-P1, test_path: tests/daemon/p1-57-alias-bypass-fix.test.ts, level: unit, case: "P157-F1-4：要求形状而结果缺形状 → 按缺项 fail-closed（shape_mismatch）" }
+    - { acceptance_id: P157-P2, test_path: tests/daemon/p1-57-alias-bypass-fix.test.ts, level: unit, case: "P157-F2-2：再注入幂等（SEALED_SPEC：ScopePlan 已注入 → 执行期再注入不变，B1 不回归）" }
+    - { acceptance_id: P157-P2, test_path: tests/daemon/p1-57-alias-bypass-fix.test.ts, level: unit, case: "P157-F2-3：同名异形（任意命令 / --exit 0）不再静默跳过，覆盖为标准形状并记录" }
+    - { acceptance_id: P157-P3, test_path: tests/daemon/p1-57-alias-bypass-fix.test.ts, level: unit, case: "P157-F3-1：标准形状 + 真实 CLI `--exit 0` 输出 → forced 不通过" }
+    - { acceptance_id: P157-P3, test_path: tests/daemon/p1-57-alias-bypass-fix.test.ts, level: unit, case: "P157-F3-2：--exit 非 0 测试 / 调试通道照旧可用" }
+    - { acceptance_id: P157-P4, test_path: tests/daemon/p1-57-alias-bypass-fix.test.ts, level: integration, case: "P157-B8-2：零底线合同仍 PASSED / can_merge（豁免语义不变），summary 含豁免标注；Evidence 不含命令形状字段" }
+    - { acceptance_id: P157-P5, test_path: tests/daemon/p1-57-alias-bypass-fix.test.ts, level: integration, case: "P157-F2-5：直签合同把任意 exit 0 命令挂底线 alias（B6/B7）→ 执行期覆盖为标准底线命令、伪造命令不执行，summary 记录覆盖" }
+    - { acceptance_id: P157-P6, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；专项报告随 #654 落盘，ledger L173 于 P-489 补记（继续挂账、不核销）；门禁 npm run check:docs，不写成产品行为 it()" }
+governance:
+  delivered: { pr: 654, commit: ee860b50562e0fbdb4bdc2563be0b56a860097af }
+  spec_refs:
+    - docs/specs/development-tasks-active.md#task-p1.57
+    - docs/ledger/p1-56-alias-bypass-eval.md
+    - docs/ledger/p1-55-baseline-real-check-qualitative.md
+    - docs/ledger/p1-52-baseline-gate-semantics.md
+  depends_on:
+    - { id: TASK-P1.56, kind: hard }
+  code_facts:
+    - { ref: "daemon/pipeline/orchestrator.ts:245-252", note: "writable · VerificationResultInput 内部中间态，无命令形状字段" }
+    - { ref: "daemon/pipeline/orchestrator.ts:1124-1130", note: "writable · 仅合同已含底线 alias 时补齐注入；零底线保持 G1 / N-⑩" }
+    - { ref: "daemon/pipeline/orchestrator.ts:1436-1453", note: "writable · 聚合只传 alias / exitCode / passed；L1447 零底线豁免注释（B8）" }
+    - { ref: "daemon/guard/baseline-gates.ts:113-137", note: "writable · baselineGateCommand 标准形状；injectBaselineGateCommands L129-131 同名跳过" }
+    - { ref: "bin/stagent.ts:741-763", note: "writable · --exit 强制退出码，semantic FORCED，不执行检查体" }
+    - { ref: "daemon/supervisor/scope-plan-builder.ts:885-887", note: "readonly · ScopePlan 生成路径调用 injectBaselineGateCommands；F2 行为经此传导" }
+    - { ref: "src/lib/evidence.schema.ts:122-129", note: "readonly · verificationResultSchema 无命令形状字段；F1 形状不入 Evidence（F5 排除）" }
+    - { ref: "tests/unit/baseline-gates.test.ts:182-192", note: "writable · 现有 --exit 1 fail-closed 用例；F3 须保留测试通道" }
+  non_goals:
+    - "不实现 F4（取消零底线豁免）；B8 仅显式标注，豁免语义与 G1 / N-⑩ 保留"
+    - "不实现 F5（Evidence 签名命令形状，触及 schema 另立卡）；不改 Evidence schema"
+    - "不实现 F6（直签批准卡命令差异展示，挂账待残余风险评估）"
+    - "不改 evidence-signer / contract-routes / scope-plan-builder（readonly，需改即停工报审）"
+    - "与真实检查层施工（P1.54 建议 A/B/C 未选定、Baseline Gate 建议 A O2+O4 待本卡后定）关系如实标注，不并入本卡"
+    - "不宣称独立验收已建立；不升格独立证据（第七次仍 P1.31 contract_1796382160293_2ujcu / 项目 main f82781c4 / tip 94882522；第六次仍 P-427）；不推翻 P-392"
+    - "立卡 ≠ 开工；本 PR 不预建专项报告与新测试；不提前核销"
+  fail:
+    - "立卡 PR 预建了 p1-57-alias-bypass-fix.md 或新测试文件，或改了产品 / 测试源文件"
+    - "施工改了 readonly（含 scope-plan-builder / evidence-signer / contract-routes）或 Evidence schema 而未停工报审"
+    - "F2 破坏同名同形幂等，导致 SEALED_SPEC 正常路径回归"
+    - "F3 删除测试 / 人工调试用 --exit 通道而无显式替代"
+    - "B8 标注改变零底线豁免语义（即事实上实现了 F4）"
+    - "不确定项以推断冒充已核实（依据不足一律维持「不确定」）"
+    - "宣称独立验收已建立、升格独立证据或提前核销挂账"
+  adr_revisions: []
+  defaults:
+    - "Q1：不真调供应商（单元 / 集成测试除外）"
+    - "Q2：F2 拒绝 vs 覆盖、F3 禁用 vs 拒收 FORCED 按最小回归面选定并在专项报告记录理由"
+    - "Q3：与真实检查层施工（P1.54 建议 A/B/C 未选定）的关系如实标注，不并入本卡"
+  open_questions: []
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+* **背景**：P1.56 评估确认底线判定只认 alias、注入同名静默跳过、`--exit 0` 可直接给出成功退出码；三条拼起来，LEGACY_DIRECT 直签合同可在不跑检查体的情况下让底线项通过。零底线豁免（B8）是设计如此，本卡只把它显式标出来。
+* **取舍**：只做 F1+F2+F3 最小修复面与 B8 标注；F4 / F5 / F6 继续挂账；实现细节按最小回归面选定；不预建报告；施工另需 Tina 点名开工。
+
+#### TASK-P1.57 完工范围与状态
+
+- **writable 命中**：4 文件全部在 writable：`daemon/guard/baseline-gates.ts` +133/−13、`daemon/pipeline/orchestrator.ts` +73/−15、新建 `tests/daemon/p1-57-alias-bypass-fix.test.ts` +438、新建专项报告 `docs/ledger/p1-57-alias-bypass-fix.md` +135（合计 +779/−28）；`bin/stagent.ts` 在 writable 但未改（F3 选聚合拒收）；`tests/unit/baseline-gates.test.ts` / `tests/daemon/orchestrator.test.ts` 在 writable 但未改；回写同步 `docs/ledger/README.md` L173、changelog、版本头、索引、active 迁出注记、completed §3.4et、§1.1 矩阵、Sprint。
+- **readonly**：`daemon/pipeline/evidence-signer.ts` / `daemon/http/contract-routes.ts` / `src/lib/evidence.schema.ts` / `daemon/supervisor/scope-plan-builder.ts` / `tests/unit/scope-plan.test.ts` / `tests/unit/test-obligations.test.ts` / `p1-56-alias-bypass-eval.md` / `p1-55-baseline-real-check-qualitative.md` / `p1-54-baseline-real-check-eval.md` / `p1-52-baseline-gate-semantics.md` 零 diff；五个停工点未触发（F2 选覆盖未触及 `scope-plan-builder.ts`）。
+- `TASK-P1.57` 状态变更为 **`[COMPLETED]`**（施工 [#654](https://github.com/he18718143986-design/IDE/pull/654) squash `ee860b50562e0fbdb4bdc2563be0b56a860097af`；立卡 P-488 · 完工回写 P-489）。
+- **事实边界**：B5 / B6 / B7「已封」与 B3 / B9「收窄」均基于单元 / 集成测试与直读、未经现场实测；B2 / B4 维持「不确定」；B8 豁免语义保留、仅标注（F4 未做）；F5 / F6 未做；不改 Evidence schema；不宣称独立验收已建立；不升格独立证据；门禁接线**继续挂账、不核销**；五项事实边界保留，P0 风险未宣称解除。
+- **继续挂账（不立卡）**：F4 取消零底线豁免；F5 Evidence 签名命令形状（触及 schema）；F6 直签批准卡命令差异展示；ScopePlan 生成路径同名异形覆盖无留痕（readonly 调用方）；与真实检查层（P1.54 建议 A/B/C、Baseline Gate 建议 A O2+O4）正交、不并入。
+- **状态维持**：合同 `MERGED`、端到端闭环口径为第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c4` / tip `94882522`；不推翻 P-392，不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动（#586 属另一会话）；层 3 缺口 / 报告 P2/P3 / 阶段 3/4 / G2 IPC 后续（建议 A/B/C 未选定）/ Baseline Gate 建议 A（O2+O4 待 P1.57 后定）/ F4 / F5 / F6 挂账维持。
+
 ### 3.4es Baseline Gate 聚合判定「alias 匹配即算数」旁路评估（TASK-P1.56 · COMPLETED）
 
 #### 【Task P1.56】Baseline Gate 聚合判定「alias 匹配即算数」旁路评估 `[COMPLETED]`
