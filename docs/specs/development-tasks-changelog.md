@@ -1,3 +1,15 @@
+## P-493 · 2026-12-07 · docs: 立卡 TASK-P1.60（Baseline Gate 凭据项真实检查评估——凭据不出进程问题与候选方案）
+
+- **背景与授权**：依 Tina 点名一并立两张卡，本 PR 立卡 TASK-P1.60（估算 S · 优先级 P1 · **评估型——只读直读不施工**；**立卡 ≠ 开工**）。操作者由我执行。纯 docs 变更，不改产品代码与测试。
+- **编号**：当场 live-check main changelog 首条为 `## P-491`，版本头可见 `306.`（第 475 条）；并行立卡 PR #659 占用 P-492（第 476 条，可见 `307.`）；本卡顺延预占 **P-493**（版本头第 **477** 条，可见 **`308.`**）；可见序号 `308.` ≠ 历史编号 P-308；**P-285 未占用、不改号**。
+- **立卡要点**：`TASK-P1.60` `NEW_TASK`。来源：(1) P-483 / [#645](https://github.com/he18718143986-design/IDE/pull/645) 评估报告 [`p1-54-baseline-real-check-eval.md`](../ledger/p1-54-baseline-real-check-eval.md)（凭据项成本分级为「第二批」、凭据不出进程问题未解）；(2) P-491 第一批落地后凭据项为唯一未登记 S 项；ledger L173 门禁接线挂账。
+- **DoD 预估**：(a) 直读凭据项检查体定义（`baseline-gates.ts` safety 组凭据项）与现有凭据执法路径（gateway / 密钥注入链路——凭据值不出进程的约束边界），落盘直读结论；(b) **凭据不出进程问题逐项分析**——真实检查需要什么输入、凭据值/派生证据能否在不离开进程前提下消费、与 O4 进程内评估的兼容性；(c) **候选方案清单**——逐项核对可行性（如：进程内读取凭据元数据而非值、消费 gateway 层已有校验结果、合成条目携带派生证明等），逐项标注成本与风险；(d) 建议只出不选定；(e) 专项报告 `docs/ledger/p1-60-credential-gate-eval.md`（定名不预建）；(f) ledger L173 按结果补记。
+- **路径边界**：writable：专项报告 `docs/ledger/p1-60-credential-gate-eval.md`、docs 台账；readonly：`daemon/guard/baseline-gates.ts`、`daemon/pipeline/orchestrator.ts`、`daemon/pipeline/evidence-signer.ts`、`daemon/http/contract-routes.ts`、`src/lib/evidence.schema.ts`、gateway / 密钥相关文件（`daemon/vault/active.ts`、`daemon/guard/gateway-violation-store.ts` 等）、台账原文。
+- **停工点**：需改 readonly、需跑实测、需真调凭据/密钥、与既有台账冲突——任一出现先推 WIP 再报审。
+- **开放问题默认**：Q1 不跑新实测不真调（**尤其不得真调供应商或读取真实密钥值**）；Q2 建议只出不选定；Q3 与 P3 / 独立审查挂账关系如实标注不并入。
+- **明确排除**：不实现检查体、不改合并门禁、不改 Evidence schema、不读取/拷贝任何真实凭据值、不宣称独立验收已建立、不升格独立证据、不提前核销。
+- **同步**：版本头第 477 条（可见 `308.`）、§1.1 矩阵 `[NEW_TASK]`、索引 `NEW_TASK`、active §3.4ew、ledger L173 行首追加立卡记录。
+
 ## P-491 · 2026-12-07 · docs: TASK-P1.58 完工回写（Baseline Gate 真实检查层第一批——O2 逐项登记切换 + O4 聚合阶段进程内评估，四个 S 项）
 
 - **背景与授权**：依 Tina 点名开工 TASK-P1.58（施工型），并授权 squash 合入施工 [#657](https://github.com/he18718143986-design/IDE/pull/657)，出本完工回写。操作者由我执行。纯 docs 变更，不改产品代码与测试。施工 [#657](https://github.com/he18718143986-design/IDE/pull/657)（head `a3b18a0e116724144faa2da660726fcd674c1d2b`）squash **`4289c152f992bc59b8c160087a837d755ac08786`**（父 `775d303cc6a7286debb47bf407aee74d442666f5` / [#656](https://github.com/he18718143986-design/IDE/pull/656) / P-490）于 2026-12-07 01:21:46 Asia/Hong_Kong（2026-12-06 17:21:46Z）合入 main。

@@ -2599,3 +2599,167 @@ governance:
 <a id="task-p1.58"></a>
 
 > **迁出注记**：`TASK-P1.58` 已于 P-491 完工回写（施工 [#657](https://github.com/he18718143986-design/IDE/pull/657) → main `4289c152f992bc59b8c160087a837d755ac08786`；立卡 P-490 · 完工回写 P-491），详细卡正文已迁入 [`development-tasks-completed.md#task-p1.58`](./development-tasks-completed.md#task-p1.58) §3.4eu。结论**真实检查层第一批落地**：四个 S 项（写范围 / 测试完整性 / 退出码 / 知识库）接线既有执法并经 O2 登记，O4 聚合阶段进程内评估、合成条目如实标注非子进程，门禁只升不降；「不适用」仅知识库项 NA-KB-1；凭据 / 回滚三项 / 主线回归未登记、继续自检；结论基于测试与直读、未经现场实测；门禁接线部分落地、其余继续挂账，不整行核销。
+
+### 3.4ew Baseline Gate 凭据项真实检查评估——凭据不出进程问题与候选方案（TASK-P1.60 · NEW_TASK）
+
+#### 【Task P1.60】Baseline Gate 凭据项真实检查评估——凭据不出进程问题与候选方案 `[NEW_TASK]`
+
+<a id="task-p1.60"></a>
+
+> **立卡说明（2026-12-07 · P-493）**：依 Tina 点名一并立两张卡，本 PR 立卡 TASK-P1.60。操作者由我执行。纯 docs 变更，不改产品代码与测试，**评估型卡，只读直读不施工，立卡 ≠ 开工**。基线 official main `d4d8e1041b8b6c582f53e3ec6474ca1dc3a50f99`（[#658](https://github.com/he18718143986-design/IDE/pull/658) / P-491 TASK-P1.58 完工回写）。当场 live-check main changelog 首条为 `## P-491`、版本头可见 `306.`（第 475 条）；并行立卡 PR #659 占用 P-492（第 476 条，可见 `307.`）；本条顺延预占 **P-493**（版本头第 **477** 条，可见 **`308.`**）；可见序号 `308.` ≠ 历史编号 P-308；**P-285 未占用、不改号**。本条不开工本卡，**不预建**专项报告。估算 S · 优先级 P1。
+>
+> **立卡来源**：(1) P-483 / [#645](https://github.com/he18718143986-design/IDE/pull/645) 评估报告 [`p1-54-baseline-real-check-eval.md`](../ledger/p1-54-baseline-real-check-eval.md)——凭据项成本分级为「第二批」，指出凭据项缺乏「已核对本合同无凭据泄漏」的持久化记录事实，且存在「凭据不出进程」的安全与架构约束；(2) P-491 / [#657](https://github.com/he18718143986-design/IDE/pull/657) 真实检查层第一批落地后，写范围 / 测试完整性 / 退出码 / 知识库四个 S 项已登记，凭据项成为唯一未登记的 S 项；ledger L173 门禁接线挂账。
+>
+> **立卡直读锚点（main `d4d8e104`，只读核对行号，非施工结论）**：
+>
+> - `daemon/guard/baseline-gates.ts`：L49 `baseline-safety-secrets`（safety 组凭据项）；L1001 既有自检体（仅跑固定样本）；L305 `REAL_CHECK_BASELINE_GATE_ALIASES`（第一批未纳入凭据项）；L316 `NOT_APPLICABLE_ALLOWED_REAL_CHECK_ALIASES`（凭据项永不允许不适用）。
+> - `daemon/vault/active.ts`（readonly）：保险库实现；L178 `assertContextHasNoVaultSecrets` 夹带检测；`currentValues()` 仅读已缓存密钥。
+> - `daemon/guard/gateway-violation-store.ts`（readonly）：网关子进程凭据注入与隔离链路；凭据值不出进程的约束边界。
+> - `daemon/pipeline/orchestrator.ts`（readonly）：L1616–1627 O4 合成条目机制；合成条目 stdout 与 Evidence 绝不能夹带任何真实凭据值。
+> - `src/lib/evidence.schema.ts`（readonly）：Evidence schema 定义；凭据安全断言与派生证据的兼容边界。
+>
+> **DoD 预估（留给后续评估会话，本立卡 PR 不做）**：
+> (a) **直读凭据项检查体定义与现有凭据执法路径**——直读 `baseline-gates.ts` 凭据项自检体、`vault.ts` 夹带检查、`agent-gateway.ts` 密钥注入链路，明确「凭据值不出进程」的硬约束边界，落盘直读结论；
+> (b) **凭据不出进程问题逐项分析**——分析真实检查需要什么输入、凭据值与派生证据能否在不离开进程的前提下被消费、与 O4 聚合阶段进程内评估的兼容性；
+> (c) **候选方案清单**——逐项核对可行性（如：进程内读取凭据元数据而非值、消费 gateway / vault 层已有校验结果、合成条目携带脱敏证明等），逐项标注实现成本与安全风险；
+> (d) **建议只出不选定**——对比候选方案优劣，给出建议但不擅自选定落地路径（由 Tina 拍板）；
+> (e) 专项报告 `docs/ledger/p1-60-credential-gate-eval.md` 落盘（立卡不预建）；
+> (f) ledger L173 按评估结果补记，不提前核销。
+>
+> **writable**：专项报告 `docs/ledger/p1-60-credential-gate-eval.md`、docs 台账（ledger README / changelog / 版本头 / 索引 / active / completed）。
+>
+> **readonly**：`daemon/guard/baseline-gates.ts`、`daemon/pipeline/orchestrator.ts`、`daemon/pipeline/evidence-signer.ts`、`daemon/http/contract-routes.ts`、Evidence schema `src/lib/evidence.schema.ts`、`daemon/vault/active.ts`、`daemon/guard/gateway-violation-store.ts`、`daemon/supervisor/scope-plan-builder.ts`、`bin/stagent.ts`、既有测试文件、台账原文 `p1-54-baseline-real-check-eval.md` / `p1-55-baseline-real-check-qualitative.md` / `p1-56-alias-bypass-eval.md` / `p1-57-alias-bypass-fix.md` / `p1-58-baseline-real-check-batch1.md` / `p1-52-baseline-gate-semantics.md` / `external-arch-review-20261206-v2.md`。
+>
+> **停工点**：需改 readonly；需跑实测；需真调凭据/密钥；与既有台账冲突——任一出现先推 WIP 再停工报审。
+>
+> **开放问题默认**：Q1 不跑新实测不真调（**尤其不得真调供应商或读取真实密钥值**）；Q2 建议只出不选定；Q3 与 Conformance Matrix（P3）/ 独立审查挂账关系如实标注不并入。
+>
+> **明确排除**：不实现检查体；不改合并门禁；不改 Evidence schema；不读取/拷贝任何真实凭据值；不宣称独立验收已建立；不升格独立证据；不提前核销。**立卡 ≠ 开工**。
+
+```yaml task-card
+id: TASK-P1.60
+status: NEW_TASK
+contract:
+  intent:
+    title: "Baseline Gate Credential Gate Real-Check Evaluation · Secrets In-Process Problem & Candidates"
+    description: >-
+      Tina 点名立卡：Baseline Gate 凭据项真实检查评估（只读直读不施工）；直读凭据项检查体定义与
+      现有凭据执法路径（gateway / vault 链路），深入分析凭据不出进程问题，梳理候选方案清单与成本风险，
+      建议只出不选定。立卡 ≠ 开工；不实现检查体；不读真实密钥；不改 Evidence schema；不提前核销。
+    risk_level: LOW
+  acceptance:
+    - id: P160-P1
+      check: auto
+      text: >-
+        直读 baseline-gates.ts 凭据项与 vault.ts / agent-gateway.ts 凭据执法路径，落盘凭据不出进程的
+        硬约束边界直读结论。
+    - id: P160-P2
+      check: auto
+      text: >-
+        凭据不出进程问题逐项分析落盘：分析真实检查输入需求、派生证据消费可行性、与 O4 进程内评估兼容性。
+    - id: P160-P3
+      check: auto
+      text: >-
+        候选方案清单落盘：逐项核对可行性（元数据核验、gateway 结果消费、脱敏派生证明等），标注成本与风险。
+    - id: P160-P4
+      check: auto
+      text: >-
+        建议只出不选定；不宣称已落地凭据门禁。
+    - id: P160-P5
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-60-credential-gate-eval.md 落盘（立卡阶段不预建）；ledger L173 按
+        评估结果补记，不提前核销。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - docs/ledger/p1-60-credential-gate-eval.md
+      - docs/ledger/README.md
+      - docs/specs/development-tasks-changelog.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+    readonly_paths:
+      - daemon/guard/baseline-gates.ts
+      - daemon/pipeline/orchestrator.ts
+      - daemon/pipeline/evidence-signer.ts
+      - daemon/http/contract-routes.ts
+      - src/lib/evidence.schema.ts
+      - daemon/vault/active.ts
+      - daemon/guard/gateway-violation-store.ts
+      - daemon/supervisor/scope-plan-builder.ts
+      - bin/stagent.ts
+      - tests/daemon/p1-58-baseline-real-check-batch1.test.ts
+      - tests/unit/baseline-gates.test.ts
+      - docs/ledger/p1-54-baseline-real-check-eval.md
+      - docs/ledger/p1-55-baseline-real-check-qualitative.md
+      - docs/ledger/p1-56-alias-bypass-eval.md
+      - docs/ledger/p1-57-alias-bypass-fix.md
+      - docs/ledger/p1-58-baseline-real-check-batch1.md
+      - docs/ledger/p1-52-baseline-gate-semantics.md
+      - docs/ledger/external-arch-review-20261206-v2.md
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    评估型任务卡（立卡未开工，只读直读不施工）：
+    1) 直读 baseline-gates.ts、vault.ts 与 agent-gateway.ts，梳理凭据检查逻辑与不出进程安全边界。
+    2) 逐项分析凭据不出进程问题，梳理候选方案与成本风险。
+    3) 建议只出不选定，专项报告落盘，ledger 补记。需改 readonly / 需真调凭据：先推 WIP，停工报审。
+  touches:
+    - { path: docs/ledger/p1-60-credential-gate-eval.md, change: create, why: "专项评估报告（立卡不预建）", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "Baseline Gate 行按评估结果补记（立卡不提前核销）", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P160-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "评估型卡，直读结论写入专项报告，门禁 npm run check:docs" }
+    - { acceptance_id: P160-P2, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "评估型卡，问题分析写入专项报告，门禁 npm run check:docs" }
+    - { acceptance_id: P160-P3, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "评估型卡，候选方案写入专项报告，门禁 npm run check:docs" }
+    - { acceptance_id: P160-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "评估型卡，建议只出不选定，门禁 npm run check:docs" }
+    - { acceptance_id: P160-P5, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "评估型卡，专项报告落盘与 ledger 补记属文档交付，不提前核销" }
+governance:
+  spec_refs:
+    - docs/specs/development-tasks-active.md#task-p1.60
+    - docs/ledger/p1-54-baseline-real-check-eval.md
+    - docs/ledger/p1-58-baseline-real-check-batch1.md
+    - docs/ledger/p1-52-baseline-gate-semantics.md
+  depends_on:
+    - { id: TASK-P1.54, kind: hard }
+    - { id: TASK-P1.58, kind: hard }
+  code_facts:
+    - { ref: "daemon/guard/baseline-gates.ts:49", note: "readonly · baseline-safety-secrets 定义" }
+    - { ref: "daemon/guard/baseline-gates.ts:1001", note: "readonly · 既有自检体仅跑固定样本" }
+    - { ref: "daemon/vault/active.ts:40", note: "readonly · assertContextHasNoVaultSecrets 夹带检测" }
+    - { ref: "daemon/pipeline/orchestrator.ts:1616-1627", note: "readonly · O4 合成条目机制" }
+  non_goals:
+    - "不实现任何检查体代码（纯评估型卡）"
+    - "不改合并门禁；不改 baseline-gates.ts / orchestrator.ts / vault.ts / agent-gateway.ts（readonly）"
+    - "不读取、打印或拷贝任何真实凭据/密钥值"
+    - "不选定最终落地方案（建议只出不选定）"
+    - "与 Conformance Matrix（P3）/ 独立审查挂账关系如实标注，不并入本卡"
+    - "不宣称独立验收已建立；不升格独立证据；不推翻 P-392"
+    - "立卡 ≠ 开工；本 PR 不预建专项报告；不提前核销"
+  fail:
+    - "立卡 PR 预建了 p1-60-credential-gate-eval.md 或改了产品 / 测试源文件"
+    - "评估过程尝试读取或输出真实密钥值"
+    - "施工改了 readonly 文件而未停工报审"
+    - "擅自选定或实现凭据门禁方案"
+    - "宣称独立验收已建立、升格独立证据或提前核销挂账"
+  adr_revisions: []
+  defaults:
+    - "Q1：不跑新实测、不真调供应商，尤其不得真调供应商或读取真实密钥值"
+    - "Q2：建议只出不选定"
+    - "Q3：与 Conformance Matrix / 独立审查挂账关系如实标注，不并入"
+  open_questions: []
+  estimate: S
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
