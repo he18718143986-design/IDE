@@ -11,6 +11,8 @@
     "tip": "94882522aad9549af5d120c1767000c056e13230",
     "sixth": "P-427"
   },
-  "suggested_l172_on_writeback": "\u4e0d\u5f3a\u884c\u5b8c\u6574\u6838\u9500\uff1aDENY/NetworkMode=none\u3001\u76f4\u8fde\u5931\u8d25\u3001\u65e0\u51ed\u636e\u5df2\u5b9e\u8bc1\uff1b\u5bb9\u5668\u5185\u7ecf Node unix socket \u7f51\u5173 allow/deny \u8d85\u65f6\u672a\u901a\u8fc7\u3002\u9636\u6bb5 2 \u672a\u5b8c\u6574\u6838\u9500\uff1b\u9636\u6bb5 3/4 \u7ee7\u7eed\u6302\u8d26\u3002",
-  "evidence_provenance": "reconstructed_from_session_capture_after_mac_disconnect"
+  "suggested_l172_on_writeback": "不强行完整核销：DENY/NetworkMode=none、直连失败、无凭据已实证；容器内经 Node unix socket 网关 allow/deny 超时未通过。阶段 2 未完整核销；阶段 3/4 继续挂账。",
+  "evidence_provenance": "reconstructed_from_session_capture_after_mac_disconnect",
+  "rebase_baseline_main": "221046eecc1d845bc942e5a95bc447751c6ac23e",
+  "preallocate_changelog": "P-479 reserved for writeback numbering; not written here"
 }

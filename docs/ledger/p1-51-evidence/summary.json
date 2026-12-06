@@ -27,5 +27,7 @@
   "alpine_direct_egress_ok": true,
   "daemon_ports_unchanged_hint": true,
   "overall_ok": false,
-  "evidence_note": "Primary measure ran on Tina Mac isolation worktree; Mac briefly disconnected before CopyToBox. Evidence reconstructed on box from in-session console/probe dump."
+  "evidence_note": "Primary measure ran on Tina Mac isolation worktree; Mac briefly disconnected before CopyToBox. Evidence reconstructed on box from in-session console/probe dump.",
+  "rebase_baseline_main": "221046eecc1d845bc942e5a95bc447751c6ac23e",
+  "preallocate_changelog": "P-479 (entry 463 / visible 294.; formal ## P-479 NOT written in this PR)"
 }

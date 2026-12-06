@@ -8,7 +8,8 @@
 - **Q1**：mock 上游（**未**真调供应商）；不读 `.stagent` / `deepseek.env`
 - **Q2**：未动现场 Daemon 3002–3012；未 pull/reset `/Users/tina/IDE`
 - **证据**：[`p1-51-evidence/`](./p1-51-evidence/)（Mac 短暂断连后部分文件由会话落盘重构；数值与当场 console/probe 一致）
-- **预占编号**：测量 PR **不写**正式 changelog `## P-478`、**不**改卡面 COMPLETED（对齐 #634 施工/证据 PR 口径）；正式闭卡/L172 核销留给回写 PR
+- **rebase 基线（Tina t1760u）**：official main `221046eecc1d845bc942e5a95bc447751c6ac23e`（P-478/#640 完工回写已合入）。预占 **P-479**（版本头第 **463** 条，可见 **`294.`**；当场核对 changelog 顶仍为 `## P-478`、无 `## P-479`；**P-285 未占用不改号**）。本测量 PR **仍不写**正式 changelog `## P-479`、**不**改卡面 COMPLETED、**不**改 ledger L172/L173；正式闭卡/L172「补测未过、缺陷转卡」留给合入后回写 PR。
+- **预占编号**：测量 PR **不写**正式 changelog 条目、**不**改卡面 COMPLETED（对齐 #634 施工/证据 PR 口径）；正式闭卡/L172 核销留给回写 PR
 
 ## 1. 直读结论（DoD a）
 
