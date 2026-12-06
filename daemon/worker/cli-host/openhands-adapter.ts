@@ -231,10 +231,10 @@ export class OpenHandsSandboxAdapter implements CodingWorkerAdapter {
     const gw = this.opts.modelGateway;
     if (gw?.enabled === true) {
       if (gw.llmBaseUrl !== undefined && gw.llmBaseUrl.length > 0) {
-        env.LLM_BASE_URL = gw.llmBaseUrl;
+        env["LLM_BASE_URL"] = gw.llmBaseUrl;
       }
       if (gw.socketPath !== undefined && gw.socketPath.length > 0) {
-        env.STAGENT_MODEL_GATEWAY_SOCKET = gw.socketPath;
+        env["STAGENT_MODEL_GATEWAY_SOCKET"] = gw.socketPath;
       }
     }
     // W.9f / C1：故意不写 LLM_API_KEY / 其它 CONTAINER_SECRET_ENV_KEYS

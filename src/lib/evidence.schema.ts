@@ -189,7 +189,9 @@ export const sandboxWitnessSchema = z.object({
    * 只记策略/地址/计数；禁止请求/响应体与凭据。
    */
   egress_via: z.enum(["none", "model_gateway"]).optional(),
-  network_policy: z.enum(["DENY", "EXPLICIT_TARGETS", "USER_APPROVED"]).optional(),
+  network_policy: z
+    .enum(["DENY", "EXPLICIT_TARGETS", "USER_APPROVED"])
+    .optional(),
   network_mode_effective: z.string().min(1).optional(),
   gateway_address: z.string().min(1).optional(),
   allowed_targets: z.array(z.string().min(1)).optional(),

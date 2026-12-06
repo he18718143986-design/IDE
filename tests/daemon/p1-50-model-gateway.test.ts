@@ -24,9 +24,7 @@ import {
   DockerContainerHost,
   type DockerModelGatewayOptions,
 } from "../../daemon/worker/cli-host/docker-container-host";
-import {
-  splitContainerEnvAndSecrets,
-} from "../../daemon/worker/sandbox/container-cli-executor";
+import { splitContainerEnvAndSecrets } from "../../daemon/worker/sandbox/container-cli-executor";
 import {
   createSandboxModelGatewayClient,
   createSandboxModelClientPlaceholder,
@@ -65,15 +63,15 @@ async function startMockUpstream(): Promise<{
   const requests: Array<{ auth?: string; url?: string; hostHeader?: string }> =
     [];
   const server = http.createServer((req, res) => {
-    requests.push({
-      auth:
-        typeof req.headers.authorization === "string"
-          ? req.headers.authorization
-          : undefined,
-      url: req.url,
-      hostHeader:
-        typeof req.headers.host === "string" ? req.headers.host : undefined,
-    });
+    const entry: { auth?: string; url?: string; hostHeader?: string } = {};
+    if (typeof req.headers.authorization === "string") {
+      entry.auth = req.headers.authorization;
+    }
+    if (typeof req.url === "string") entry.url = req.url;
+    if (typeof req.headers.host === "string") {
+      entry.hostHeader = req.headers.host;
+    }
+    requests.push(entry);
     res.writeHead(200, { "content-type": "application/json" });
     res.end(JSON.stringify({ ok: true, mock: true }));
   });
@@ -239,7 +237,9 @@ describe("TASK-P1.50 MODEL_GATEWAY G2+C1+W1+E1", () => {
       LLM_BASE_URL: "http://model-gateway/",
     });
     expect(splitDefault.secretFiles.length).toBe(1);
-    expect(splitDefault.plainEnv?.LLM_BASE_URL).toBe("http://model-gateway/");
+    expect(splitDefault.plainEnv?.["LLM_BASE_URL"]).toBe(
+      "http://model-gateway/",
+    );
 
     const splitOmit = splitContainerEnvAndSecrets(
       {
@@ -385,12 +385,12 @@ describe("TASK-P1.50 MODEL_GATEWAY G2+C1+W1+E1", () => {
     expect(adapter.isModelGatewayEnabled()).toBe(true);
     expect(adapter.secretFilesForKey(key)).toEqual([]);
     const env = adapter.containerEnv();
-    expect(env.LLM_BASE_URL).toBe("http://model-gateway/");
-    expect(env.STAGENT_MODEL_GATEWAY_SOCKET).toBe(
+    expect(env["LLM_BASE_URL"]).toBe("http://model-gateway/");
+    expect(env["STAGENT_MODEL_GATEWAY_SOCKET"]).toBe(
       MODEL_GATEWAY_CONTAINER_SOCKET_PATH,
     );
     expect(JSON.stringify(env)).not.toContain(key);
-    expect(env.LLM_API_KEY).toBeUndefined();
+    expect(env["LLM_API_KEY"]).toBeUndefined();
 
     await adapter.run({
       worktree_root: tmpDir("p150-oh-"),
@@ -401,7 +401,7 @@ describe("TASK-P1.50 MODEL_GATEWAY G2+C1+W1+E1", () => {
     expect(calls.length).toBe(1);
     const input = calls[0]!;
     expect(input.secretFiles ?? []).toEqual([]);
-    expect(input.env?.LLM_BASE_URL).toBe("http://model-gateway/");
+    expect(input.env?.["LLM_BASE_URL"]).toBe("http://model-gateway/");
     expect(JSON.stringify(input)).not.toContain(key);
     expect(input.networkPolicy ?? "DENY").toBe("DENY");
   });

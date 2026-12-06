@@ -1087,7 +1087,6 @@ export class ContractOrchestrator {
     this.modelGatewayWitnessSnapshot = snapshot;
   }
 
-
   /**
    * 执行合同验证命令并生成 Evidence。
    * 合同排他锁 + 锁内重读状态：并发的第二次 execute 会看到 VERIFYING/AUDITED，

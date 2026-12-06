@@ -62,7 +62,11 @@ export interface ModelGatewayProxyOptions {
       headers: http.OutgoingHttpHeaders;
     },
     body: Buffer,
-  ) => Promise<{ statusCode: number; headers: http.IncomingHttpHeaders; body: Buffer }>;
+  ) => Promise<{
+    statusCode: number;
+    headers: http.IncomingHttpHeaders;
+    body: Buffer;
+  }>;
 }
 
 export interface ModelGatewayWitnessSnapshot {
@@ -110,7 +114,9 @@ export function isExactDomainAllowlisted(
     ? normalized.slice(0, normalized.indexOf(":"))
     : normalized;
   const allowed = new Set(
-    allowlist.map((d) => normalizeAllowlistDomain(d)).filter((d) => d.length > 0),
+    allowlist
+      .map((d) => normalizeAllowlistDomain(d))
+      .filter((d) => d.length > 0),
   );
   return allowed.has(hostname);
 }
@@ -156,7 +162,11 @@ function defaultForward(
     headers: http.OutgoingHttpHeaders;
   },
   body: Buffer,
-): Promise<{ statusCode: number; headers: http.IncomingHttpHeaders; body: Buffer }> {
+): Promise<{
+  statusCode: number;
+  headers: http.IncomingHttpHeaders;
+  body: Buffer;
+}> {
   const transport = options.protocol === "https" ? https : http;
   return new Promise((resolve, reject) => {
     const upstream = transport.request(
@@ -193,7 +203,9 @@ export class ModelGatewayProxy {
   private readonly defaultUpstreamHost: string | undefined;
   private readonly upstreamProtocol: "https" | "http";
   private readonly authScheme: "Bearer" | "Raw";
-  private readonly forwardImpl: NonNullable<ModelGatewayProxyOptions["forward"]>;
+  private readonly forwardImpl: NonNullable<
+    ModelGatewayProxyOptions["forward"]
+  >;
   private readonly listen: ModelGatewayListen;
   private server: http.Server | undefined;
   private gatewayAddress = "";
@@ -350,7 +362,8 @@ export class ModelGatewayProxy {
         res.end(
           JSON.stringify({
             error: "E_MODEL_GATEWAY_API_KEY_MISSING",
-            message: "vendor API key is not configured on the host gateway (C1)",
+            message:
+              "vendor API key is not configured on the host gateway (C1)",
           }),
         );
         return;
@@ -425,16 +438,16 @@ export function modelGatewayOptionsFromEnv(
   env: NodeJS.ProcessEnv = process.env,
 ): ModelGatewayProxyOptions {
   const apiKey =
-    env.STAGENT_MODEL_GATEWAY_API_KEY ??
-    env.OPENAI_API_KEY ??
-    env.LLM_API_KEY ??
+    env["STAGENT_MODEL_GATEWAY_API_KEY"] ??
+    env["OPENAI_API_KEY"] ??
+    env["LLM_API_KEY"] ??
     "";
-  const allowlist = (env.STAGENT_MODEL_GATEWAY_ALLOWLIST ?? "")
+  const allowlist = (env["STAGENT_MODEL_GATEWAY_ALLOWLIST"] ?? "")
     .split(",")
     .map((s) => s.trim())
     .filter((s) => s.length > 0);
-  const defaultUpstreamHost = env.STAGENT_MODEL_GATEWAY_DEFAULT_HOST;
-  const listenRaw = env.STAGENT_MODEL_GATEWAY_LISTEN ?? "tcp:127.0.0.1:0";
+  const defaultUpstreamHost = env["STAGENT_MODEL_GATEWAY_DEFAULT_HOST"];
+  const listenRaw = env["STAGENT_MODEL_GATEWAY_LISTEN"] ?? "tcp:127.0.0.1:0";
   let listen: ModelGatewayListen;
   if (listenRaw.startsWith("unix:")) {
     listen = { kind: "unix", socketPath: listenRaw.slice("unix:".length) };

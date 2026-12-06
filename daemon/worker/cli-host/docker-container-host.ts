@@ -423,7 +423,7 @@ export class DockerContainerHost implements ContainerHostPort {
       if (
         gw.llmBaseUrl !== undefined &&
         gw.llmBaseUrl.length > 0 &&
-        input.env?.LLM_BASE_URL === undefined
+        input.env?.["LLM_BASE_URL"] === undefined
       ) {
         args.push("-e", `LLM_BASE_URL=${gw.llmBaseUrl}`);
       }
@@ -444,9 +444,7 @@ export class DockerContainerHost implements ContainerHostPort {
    * Key 只应由宿主网关持有；即使调用方（如未改的 openhands-adapter）仍传入，
    * 本宿主在 gateway 模式下也不把它们物化进容器。
    */
-  private applyModelGatewaySecrets(
-    input: SandboxRunInput,
-  ): SandboxRunInput {
+  private applyModelGatewaySecrets(input: SandboxRunInput): SandboxRunInput {
     const gw = this.opts.modelGateway;
     if (gw === undefined) return input;
     const strip = gw.stripVendorSecrets !== false;
@@ -477,7 +475,7 @@ export class DockerContainerHost implements ContainerHostPort {
     const env: Record<string, string> = { ...(input.env ?? {}) };
     env[socketEnvKey] = containerSocket;
     if (gw.llmBaseUrl !== undefined && gw.llmBaseUrl.length > 0) {
-      env.LLM_BASE_URL = gw.llmBaseUrl;
+      env["LLM_BASE_URL"] = gw.llmBaseUrl;
     }
     return { ...input, env };
   }
