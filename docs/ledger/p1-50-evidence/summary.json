@@ -1,0 +1,23 @@
+{
+  "tip_hint": "b032cd4b694c1fbdda34eeaa7143febd7dc00696",
+  "repo_root": "/workspace/ide-worktrees/p475-task-p150-model-gateway",
+  "started_at_hkt": "2026/12/6 11:48:03",
+  "finished_at_hkt": "2026/12/6 11:48:03",
+  "q3_mode": "mock",
+  "real_vendor_call": false,
+  "docker_available_on_box": false,
+  "live_container_probe_skipped": true,
+  "gateway_allow_status": 200,
+  "gateway_deny_status": 403,
+  "gateway_allow_body_has_secret": false,
+  "gateway_deny_body_has_secret": false,
+  "witness_allow_count": 1,
+  "witness_deny_count": 1,
+  "omit_vendor_secrets_empty": true,
+  "docker_argv_network_none": true,
+  "docker_argv_has_socket_mount": true,
+  "docker_argv_has_secret": false,
+  "explicit_targets_still_rejected": true,
+  "witness_egress_via": "model_gateway",
+  "overall_ok": true
+}

@@ -117,6 +117,7 @@ import {
   resolvePlaytestCheckArgs,
 } from "../supervisor/preview/resolve-playtest-check-args";
 import { OpenAiWorkerClient } from "../worker/openai-client";
+import type { ModelGatewayWitnessSnapshot } from "../worker/cli-host/model-gateway-proxy";
 import { planDependencyStrategy, runIsolatedInstall } from "../deps/strategy";
 import { mountDependencySymlink } from "../deps/resolver";
 import {
@@ -348,6 +349,8 @@ export class ContractOrchestrator {
    * 条目按合同去重、每轮覆盖（单条仅 5 个字段），长驻不构成内存问题。
    */
   private readonly sandboxWitnesses = new Map<string, SandboxWitness>();
+  /** TASK-P1.50：可选 MODEL_GATEWAY 见证快照（由宿主网关注入；无凭据）。 */
+  private modelGatewayWitnessSnapshot: ModelGatewayWitnessSnapshot | undefined;
 
   constructor(options: OrchestratorOptions) {
     this.repoRoot = path.resolve(options.repoRoot);
@@ -1072,6 +1075,16 @@ export class ContractOrchestrator {
   ): void {
     if (witness === undefined) this.sandboxWitnesses.delete(contractId);
     else this.sandboxWitnesses.set(contractId, witness);
+  }
+
+  /**
+   * TASK-P1.50：注入/清除 MODEL_GATEWAY 见证快照（测试与 Daemon 装配用）。
+   * 快照不得含凭据或请求/响应体。
+   */
+  setModelGatewayWitnessSnapshot(
+    snapshot: ModelGatewayWitnessSnapshot | undefined,
+  ): void {
+    this.modelGatewayWitnessSnapshot = snapshot;
   }
 
   /**
@@ -1873,11 +1886,13 @@ export class ContractOrchestrator {
       // 托管模型客户端不会被沙箱工厂消费；此处不再为装配上下文而构造需 OPENAI_API_KEY
       // 的 OpenAiWorkerClient，改用调用即抛错的失败关闭占位客户端。其余档位（含未登记）
       // 原样构造，缺钥报错文本与先后顺序不变；派工门禁位置与参数不变。
+      // TASK-P1.50：SANDBOX_ENFORCED 使用 MODEL_GATEWAY 宿主客户端（仍失败关闭；
+      // 容器内经 G2 网关访问上游；不降级托管模型、不把凭据送进容器）。
       const modelClient =
         options.modelClient ??
         (registry.get(current.worker_spec.adapter_id)?.control_mode ===
         "SANDBOX_ENFORCED"
-          ? createSandboxModelClientPlaceholder(current.worker_spec.adapter_id)
+          ? createSandboxModelGatewayClient(current.worker_spec.adapter_id)
           : new OpenAiWorkerClient({ repoRoot: this.repoRoot }));
       const userHooks = options.twoPhase ?? {};
       // TASK-W.5c-ii：容器宿主经编排器注入（`SANDBOX_ENFORCED` 门禁按宿主可用性
@@ -2842,7 +2857,15 @@ export class ContractOrchestrator {
       generated_at: new Date().toISOString(),
       worker_control_mode: evidenceControlMode,
       // TASK-P0.3a & TASK-P1.4：采集沙箱见证原子落盘进 Evidence
-      ...(rawWitness !== undefined ? { sandbox_witness: rawWitness } : {}),
+      // TASK-P1.50 / E1：若有 MODEL_GATEWAY 快照则合并（无凭据/无正文）
+      ...(rawWitness !== undefined
+        ? {
+            sandbox_witness: enrichSandboxWitnessWithModelGateway(
+              rawWitness,
+              this.modelGatewayWitnessSnapshot,
+            ),
+          }
+        : {}),
       ...(rawWitness?.session_id !== undefined
         ? { worker_session_id: rawWitness.session_id }
         : {}),
@@ -3153,26 +3176,62 @@ function filesChangedFromRangeFacts(facts: {
   return rows;
 }
 
-/** TASK-P1.36：沙箱档占位模型客户端的报错码（调用即抛，绝不发出任何请求）。 */
+/** TASK-P1.36：沙箱档占位/网关宿主客户端的报错码（调用即抛，绝不发出任何请求）。 */
 export const E_SANDBOX_MODEL_CLIENT_PLACEHOLDER =
   "E_SANDBOX_MODEL_CLIENT_PLACEHOLDER" as const;
 
 /**
- * TASK-P1.36（P136-P1）：`SANDBOX_ENFORCED` 派工的失败关闭占位模型客户端。
+ * TASK-P1.50：把 MODEL_GATEWAY 见证快照合并进 sandbox_witness（E1）。
+ * 不写入请求/响应体与凭据；旧见证无网关字段时保持原样。
  *
- * 沙箱档的模型调用发生在容器内，宿主侧托管客户端不应被消费；万一被调用，
- * 立即抛错（失败关闭），不做任何网络请求，也不降级到托管模型执行。
+ * 注：`daemon/worker/sandbox/container-host.ts` 的运行时 `SandboxWitness` 接口
+ * 与 `sandboxWitness()` 产出点本卡未改（不在 writable 列表）；本函数在编排器
+ * Evidence 装配前做字段合并，配合 `evidence.schema.ts` 扩展。
  */
-export function createSandboxModelClientPlaceholder(
+export function enrichSandboxWitnessWithModelGateway<T extends object>(
+  witness: T | undefined,
+  snapshot: ModelGatewayWitnessSnapshot | undefined,
+): T | (T & ModelGatewayWitnessSnapshot) | undefined {
+  if (witness === undefined) return undefined;
+  if (snapshot === undefined) return witness;
+  return {
+    ...witness,
+    egress_via: snapshot.egress_via,
+    network_policy: snapshot.network_policy,
+    network_mode_effective: snapshot.network_mode_effective,
+    gateway_address: snapshot.gateway_address,
+    allowed_targets: [...snapshot.allowed_targets],
+    egress_allow_count: snapshot.egress_allow_count,
+    egress_deny_count: snapshot.egress_deny_count,
+  };
+}
+
+/**
+ * TASK-P1.50（替换 P1.36 占位）：`SANDBOX_ENFORCED` 的宿主侧 MODEL_GATEWAY 客户端。
+ *
+ * 模型调用仍应发生在容器内、经 G2 宿主代理；宿主侧 `generateChanges` 继续失败关闭
+ *（不发请求、不降级托管模型）。错误码保持 `E_SANDBOX_MODEL_CLIENT_PLACEHOLDER`
+ * 以兼容既有断言；语义升级为网关口径。
+ */
+export function createSandboxModelGatewayClient(
   adapterId: string,
 ): WorkerModelClient {
   return {
     generateChanges: async () => {
       const error = new Error(
-        `适配器 ${adapterId} 登记为 SANDBOX_ENFORCED，模型调用只在容器内发生；宿主侧托管模型客户端是失败关闭占位，拒绝调用（不降级为托管模型执行）`,
+        `适配器 ${adapterId} 登记为 SANDBOX_ENFORCED；宿主侧不直接调模型。容器内经 MODEL_GATEWAY（G2）访问上游；宿主侧客户端仍失败关闭（不降级托管模型、不把凭据送进容器）`,
       ) as Error & { code: string };
       error.code = E_SANDBOX_MODEL_CLIENT_PLACEHOLDER;
       throw error;
     },
   };
+}
+
+/**
+ * @deprecated TASK-P1.50：请用 `createSandboxModelGatewayClient`。保留别名以免外部测试断裂。
+ */
+export function createSandboxModelClientPlaceholder(
+  adapterId: string,
+): WorkerModelClient {
+  return createSandboxModelGatewayClient(adapterId);
 }

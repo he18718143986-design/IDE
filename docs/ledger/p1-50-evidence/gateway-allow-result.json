@@ -1,0 +1,9 @@
+{
+  "status": 200,
+  "body": "{\"ok\":true,\"mock\":true}",
+  "upstream": {
+    "host": "127.0.0.1",
+    "auth_present": true,
+    "auth_scheme": "Bearer"
+  }
+}

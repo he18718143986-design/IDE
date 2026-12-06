@@ -24,6 +24,10 @@ import {
 } from "../sandbox/container-host";
 import { spawnManaged, type ManagedProcess } from "./process-host";
 import { OPENHANDS_IMAGE } from "./openhands-adapter";
+import {
+  MODEL_GATEWAY_CONTAINER_SOCKET_PATH,
+  MODEL_GATEWAY_SOCKET_ENV_KEY,
+} from "./model-gateway-proxy";
 
 /**
  * TASK-W.5c-iii：`ContainerHostPort` 的真实实现——Docker 容器宿主。
@@ -43,6 +47,8 @@ import { OPENHANDS_IMAGE } from "./openhands-adapter";
  *   `--pids-limit` / `--memory` / `--cpus`（资源围栏）。
  * - **不能兑现**：`EXPLICIT_TARGETS` / `USER_APPROVED` 无法在 `docker run` 层逐目标
  *   限制出站 → **直接拒绝**（`NETWORK_TARGET_NOT_ALLOWED`），不假装放行。
+ * - TASK-P1.50：可选 `modelGateway` 在 **仍 DENY/`--network none`** 的前提下，把宿主
+ *   Unix socket 挂进容器，使「仅网关 IPC 可达」；**不等于**兑现 EXPLICIT_TARGETS。
  */
 
 export interface DockerProbe {
@@ -104,6 +110,33 @@ export interface DockerContainerHostOptions {
    * TASK-P1.40：测试可替换 daemon 日志写入（默认 `appendDaemonLog`）。
    */
   appendDaemonLog?: typeof appendDaemonLog;
+  /**
+   * TASK-P1.50：MODEL_GATEWAY（G2+C1）宿主侧接线。
+   * - 保持 `DENY→NetworkMode=none`（不兑现 EXPLICIT_TARGETS）；
+   * - 经 Unix socket 挂载让容器只达宿主网关（无通用 IP 出站）；
+   * - 默认剥离供应商 secretFiles，Key 不进容器（C1）。
+   */
+  modelGateway?: DockerModelGatewayOptions;
+}
+
+/**
+ * TASK-P1.50：Docker 宿主上的 MODEL_GATEWAY 挂载/Env 指针（不含任何密钥明文）。
+ */
+export interface DockerModelGatewayOptions {
+  /** 宿主侧 Unix socket 路径（由 ModelGatewayProxy listen.unix 提供） */
+  hostSocketPath: string;
+  /** 容器内挂载点，默认 `/run/model-gateway/sock` */
+  containerSocketPath?: string;
+  /** 写入容器的 socket 路径 Env 键，默认 `STAGENT_MODEL_GATEWAY_SOCKET` */
+  socketEnvKey?: string;
+  /**
+   * 可选：写入容器的 `LLM_BASE_URL`（只含网关地址指针，不是供应商 URL、不是 Key）。
+   * 典型值如 `http://model-gateway/`（由容器内客户端经 socket 自定义 agent 解释）——
+   * 本切片不改 openhands-adapter；指针供可写执行面/测试使用。
+   */
+  llmBaseUrl?: string;
+  /** 默认 true：剥离 `CONTAINER_SECRET_ENV_KEYS` 对应 secretFiles（C1） */
+  stripVendorSecrets?: boolean;
 }
 
 /** 允许透传给 **docker 客户端** 的宿主环境变量（不含任何模型/服务凭据） */
@@ -367,6 +400,35 @@ export class DockerContainerHost implements ContainerHostPort {
       }
       args.push("-e", `${key}=${value}`);
     }
+
+    // TASK-P1.50：MODEL_GATEWAY Unix socket 挂载（网络仍为 none；不等于 EXPLICIT_TARGETS）
+    const gw = this.opts.modelGateway;
+    if (gw !== undefined) {
+      const hostSocket = path.resolve(gw.hostSocketPath);
+      const containerSocket =
+        gw.containerSocketPath ?? MODEL_GATEWAY_CONTAINER_SOCKET_PATH;
+      if (!containerSocket.startsWith("/")) {
+        throw new SandboxRejectedError(
+          "MOUNT_OUTSIDE_WORKTREE",
+          `model gateway container socket path must be absolute: ${containerSocket}`,
+        );
+      }
+      args.push("-v", `${hostSocket}:${containerSocket}`);
+      const socketEnvKey = gw.socketEnvKey ?? MODEL_GATEWAY_SOCKET_ENV_KEY;
+      // 若 withModelGatewayEnv 已写入则可能重复 -e；docker 后者覆盖，可接受。
+      // 这里再确保 buildArgs 单独调用时也带上指针。
+      if (input.env?.[socketEnvKey] === undefined) {
+        args.push("-e", `${socketEnvKey}=${containerSocket}`);
+      }
+      if (
+        gw.llmBaseUrl !== undefined &&
+        gw.llmBaseUrl.length > 0 &&
+        input.env?.["LLM_BASE_URL"] === undefined
+      ) {
+        args.push("-e", `LLM_BASE_URL=${gw.llmBaseUrl}`);
+      }
+    }
+
     args.push(this.image, ...input.argv);
     return args;
   }
@@ -378,8 +440,52 @@ export class DockerContainerHost implements ContainerHostPort {
   }
 
   /**
+   * TASK-P1.50 / C1：MODEL_GATEWAY 模式下剥离供应商 secretFiles。
+   * Key 只应由宿主网关持有；即使调用方（如未改的 openhands-adapter）仍传入，
+   * 本宿主在 gateway 模式下也不把它们物化进容器。
+   */
+  private applyModelGatewaySecrets(input: SandboxRunInput): SandboxRunInput {
+    const gw = this.opts.modelGateway;
+    if (gw === undefined) return input;
+    const strip = gw.stripVendorSecrets !== false;
+    if (!strip) return input;
+    const secrets = input.secretFiles ?? [];
+    if (secrets.length === 0) return input;
+    const kept = secrets.filter((secret) => {
+      const base = path.posix.basename(secret.containerPath);
+      return !CONTAINER_SECRET_ENV_KEYS.has(base);
+    });
+    if (kept.length === secrets.length) return input;
+    const next: SandboxRunInput = { ...input };
+    if (kept.length === 0) {
+      delete next.secretFiles;
+    } else {
+      next.secretFiles = kept;
+    }
+    return next;
+  }
+
+  /** TASK-P1.50：把网关 socket 指针写入容器 Env（不含密钥）。 */
+  private withModelGatewayEnv(input: SandboxRunInput): SandboxRunInput {
+    const gw = this.opts.modelGateway;
+    if (gw === undefined) return input;
+    const containerSocket =
+      gw.containerSocketPath ?? MODEL_GATEWAY_CONTAINER_SOCKET_PATH;
+    const socketEnvKey = gw.socketEnvKey ?? MODEL_GATEWAY_SOCKET_ENV_KEY;
+    const env: Record<string, string> = { ...(input.env ?? {}) };
+    env[socketEnvKey] = containerSocket;
+    if (gw.llmBaseUrl !== undefined && gw.llmBaseUrl.length > 0) {
+      env["LLM_BASE_URL"] = gw.llmBaseUrl;
+    }
+    return { ...input, env };
+  }
+
+  /**
    * 网络模式映射。只兑现 `DENY`；其余策略一律**拒绝**而不是降级为 `none`
    * （降级会让「已授权出站」静默失败，比拒绝更误导）。
+   *
+   * TASK-P1.50：即使配置了 `modelGateway`，仍只兑现 DENY→none；
+   * 网关可达性靠 Unix socket 挂载，不把策略改成 EXPLICIT_TARGETS。
    */
   private networkMode(input: SandboxRunInput): string {
     const policy = input.networkPolicy ?? "DENY";
@@ -422,7 +528,11 @@ export class DockerContainerHost implements ContainerHostPort {
     try {
       // 宿主侧再校验一次（纵深防御）：即便有人绕过 `runInSandbox()` 直接调本类，
       // 也拿不到「挂载宿主根 / cwd 越界」的容器。
-      safe = validateSandboxInput(input);
+      // TASK-P1.50：先按 C1 剥离供应商 secret，再校验/物化。
+      const gatewayReady = this.withModelGatewayEnv(
+        this.applyModelGatewaySecrets(input),
+      );
+      safe = validateSandboxInput(gatewayReady);
       materialized = materializeSecretFiles(
         safe.secretFiles,
         this.containerWorkRoot,

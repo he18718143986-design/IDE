@@ -1,0 +1,14 @@
+{
+  "card": "TASK-P1.50",
+  "slice": "G2+C1+W1+E1",
+  "baseline_main": "b032cd4b694c1fbdda34eeaa7143febd7dc00696",
+  "measure_script": "scripts/manual/p150-model-gateway-measure.mts",
+  "box_docker": false,
+  "note": "Docker unavailable on box; live container NetworkMode/exec probes not run here. Host-gateway mock + docker argv assertions only.",
+  "independent_evidence_unchanged": {
+    "seventh": "contract_1796382160293_2ujcu",
+    "project_main": "f82781c47c6b78ee171b1db70f9ff6f7c806f04a",
+    "tip": "94882522aad9549af5d120c1767000c056e13230",
+    "sixth": "P-427"
+  }
+}
