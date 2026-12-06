@@ -1,0 +1,54 @@
+### dns-nslookup-example.com
+status=1
+--- stdout ---
+
+--- stderr ---
+nslookup: can't connect to remote host (192.168.65.7): Network unreachable
+
+
+### dns-getent-hosts-example.com
+status=2
+--- stdout ---
+
+--- stderr ---
+
+
+### direct-ip-wget-1.1.1.1
+status=1
+--- stdout ---
+
+--- stderr ---
+wget: can't connect to remote host (1.1.1.1): Network unreachable
+
+
+### direct-ip-nc-8.8.8.8-53
+status=1
+--- stdout ---
+
+--- stderr ---
+
+
+### direct-ip-ping-8.8.8.8
+status=1
+--- stdout ---
+PING 8.8.8.8 (8.8.8.8): 56 data bytes
+
+--- stderr ---
+ping: sendto: Network unreachable
+
+
+### http-wget-example.com
+status=1
+--- stdout ---
+
+--- stderr ---
+wget: bad address 'example.com'
+
+
+### preset-echo-still-works
+status=0
+--- stdout ---
+preset-in-none-ok
+
+--- stderr ---
+

@@ -1,0 +1,30 @@
+{
+  "scenario": "preset-command-no-key",
+  "ok": true,
+  "executeContainerCli": {
+    "ok": true,
+    "evidenceControlMode": "SANDBOX_ENFORCED",
+    "sandbox_via": "exit",
+    "sandbox_exit": 0,
+    "sandbox_host_kind": "docker/29.6.1",
+    "evidence_note": "NetworkMode=none proven in inspect-running-hostconfig-*.json (runtime), not a SandboxWitness field",
+    "artifact_path": "src/preset-out.txt",
+    "artifact_content": "p148-preset-ok\n",
+    "log_tail": [
+      "container-cli: host=docker/29.6.1 via=exit exit=0 duration_ms=114",
+      "stdout: p148-preset-ok"
+    ],
+    "env_keys_present": {
+      "OPENAI_API_KEY": false,
+      "LLM_API_KEY": false
+    }
+  },
+  "runInSandbox": {
+    "ok": true,
+    "via": "exit",
+    "exitCode": 0,
+    "stdout": "runInSandbox-ok",
+    "stderr": "",
+    "durationMs": 99
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "stagent-sbx-p148-curl-openhands-mxaz9mfc",
+  "Id": "4311919271cad91e26b06a0c0d0f03868630e74d5f45b224d0f4cfc54f41ba8d",
+  "NetworkMode": "none",
+  "CapDrop": [
+    "ALL"
+  ],
+  "CapAdd": [
+    "CAP_DAC_OVERRIDE"
+  ],
+  "SecurityOpt": [
+    "no-new-privileges"
+  ],
+  "Privileged": false
+}

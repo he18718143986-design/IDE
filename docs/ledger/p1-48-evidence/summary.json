@@ -1,0 +1,12 @@
+{
+  "tip": "f8c9045c1ccdfec5c7c4acffc617468d997bf05a",
+  "started_at_hkt": "2026/12/6 06:21:48",
+  "finished_at_hkt": "2026/12/6 06:22:05",
+  "preset_command_no_key_ok": true,
+  "alpine_network_mode_none": true,
+  "alpine_egress_probes_ok": true,
+  "curl_network_mode_none": true,
+  "curl_egress_probes_ok": true,
+  "overall_ok": true,
+  "daemon_ports_unchanged_hint": "Compare daemon-listen-ports-before.txt vs after; expected 3002/3003/3005–3012 still LISTEN, 3004 absent."
+}
