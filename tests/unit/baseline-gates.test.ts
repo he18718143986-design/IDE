@@ -555,3 +555,44 @@ describe("TASK-P1.52 Baseline Gate 三层语义：自检 ≠ 真实检查 ≠ BL
     expect(JSON.parse(forced.stdout).validates_current_contract).toBe(false);
   });
 });
+
+describe("TASK-P1.58：真实检查登记表与注入面不变", () => {
+  it("登记表为四个 S 项、白名单仅知识库；注入仍只补九条底线命令，不注入合成条目", async () => {
+    const mod = await import("../../daemon/guard/baseline-gates");
+    expect(mod.REAL_CHECK_BASELINE_GATE_ALIASES).toHaveLength(4);
+    expect(
+      mod.REAL_CHECK_BASELINE_GATE_ALIASES.every((alias) =>
+        isBaselineGateAlias(alias),
+      ),
+    ).toBe(true);
+    expect([...mod.NOT_APPLICABLE_ALLOWED_REAL_CHECK_ALIASES]).toEqual([
+      "baseline-path-knowledge",
+    ]);
+    const injected = injectBaselineGateCommands([]);
+    expect(injected).toHaveLength(REQUIRED_BASELINE_GATES.length);
+    expect(
+      injected.some(
+        (command) => command.alias === mod.BASELINE_REAL_CHECK_SYNTHETIC_ALIAS,
+      ),
+    ).toBe(false);
+  });
+
+  it("evaluateBaselineGateResults 不认识合成别名：合成条目既不能补缺项，也不受形状核对影响", async () => {
+    const mod = await import("../../daemon/guard/baseline-gates");
+    const evaluated = evaluateBaselineGateResults(
+      [
+        {
+          alias: mod.BASELINE_REAL_CHECK_SYNTHETIC_ALIAS,
+          exitCode: 0,
+          passed: true,
+        },
+      ],
+      { requireCommandShape: true },
+    );
+    expect(evaluated).toEqual({
+      ok: false,
+      reason: "missing",
+      alias: REQUIRED_BASELINE_GATES[0]!.alias,
+    });
+  });
+});
