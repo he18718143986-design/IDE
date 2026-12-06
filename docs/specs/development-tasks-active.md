@@ -2646,7 +2646,7 @@ governance:
     - { ref: "src/lib/evidence.schema.ts::sandbox_witness", note: "readonly · Evidence 沙箱见证面（评估 egress 策略/请求记录如何进入）" }
     - { ref: "daemon/http/contract-routes.ts::handleContractRoutes", note: "readonly · 合同/交付相关 HTTP 面（评估直读）" }
     - { ref: "daemon/runner/command-runner.ts::runCommand", note: "readonly · 命令执行面（评估直读）" }
-    - { ref: "daemon/mcp/gateway.ts::resolveCommandTimeoutTiers", note: "readonly · MCP gateway（评估直读；非 MODEL_GATEWAY 实现）" }
+    - { ref: "daemon/mcp/gateway.ts::ScopedWorktreeGateway", note: "readonly · MCP gateway（评估直读；非 MODEL_GATEWAY 实现）" }
     - { ref: "docs/ledger/p1-48-offline-no-egress.md:1-40", note: "阶段 1 基线核销专项报告（P-470）；本卡评估之上层" }
     - { ref: "docs/ledger/p434-sandbox-enforced-openhands-dispatch-eval.md:1-40", note: "§5-6 EXPLICIT_TARGETS 无兑现出站实现挂账来源" }
   non_goals:
