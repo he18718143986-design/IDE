@@ -2607,19 +2607,22 @@ governance:
 <a id="task-p1.60"></a>
 
 > **立卡说明（2026-12-07 · P-493）**：依 Tina 点名一并立两张卡，本 PR 立卡 TASK-P1.60。操作者由我执行。纯 docs 变更，不改产品代码与测试，**评估型卡，只读直读不施工，立卡 ≠ 开工**。基线 official main `d4d8e1041b8b6c582f53e3ec6474ca1dc3a50f99`（[#658](https://github.com/he18718143986-design/IDE/pull/658) / P-491 TASK-P1.58 完工回写）。当场 live-check main changelog 首条为 `## P-491`、版本头可见 `306.`（第 475 条）；并行立卡 PR #659 占用 P-492（第 476 条，可见 `307.`）；本条顺延预占 **P-493**（版本头第 **477** 条，可见 **`308.`**）；可见序号 `308.` ≠ 历史编号 P-308；**P-285 未占用、不改号**。本条不开工本卡，**不预建**专项报告。估算 S · 优先级 P1。
+
+> **修卡注记（P-493 同 PR 修订，编号不变）**：依 Tina 修卡指示改两处——(1) **凭据注入链路锚点改正**：删去 `daemon/guard/gateway-violation-store.ts`（TASK-W.4 运行时违规记录存储，与凭据注入无关），readonly 与直读锚点改为 `daemon/worker/cli-host/model-gateway-proxy.ts`（L432–443 环境变量读 API key、L377 拼 Authorization）与 `daemon/vault/` 各文件；同时更正卡内不存在的 `agent-gateway.ts` 引用。(2) **行号统一**：`active.ts` 统一为 L40（`assertContextHasNoVaultSecrets`），删 L178；凭据检查体锚点为 `baseline-gates.ts` L944–946（`evaluateSecrets` 固定样本）与 L979–983 分派位置，原 L1001（属回滚项自检区）删去。
 >
 > **立卡来源**：(1) P-483 / [#645](https://github.com/he18718143986-design/IDE/pull/645) 评估报告 [`p1-54-baseline-real-check-eval.md`](../ledger/p1-54-baseline-real-check-eval.md)——凭据项成本分级为「第二批」，指出凭据项缺乏「已核对本合同无凭据泄漏」的持久化记录事实，且存在「凭据不出进程」的安全与架构约束；(2) P-491 / [#657](https://github.com/he18718143986-design/IDE/pull/657) 真实检查层第一批落地后，写范围 / 测试完整性 / 退出码 / 知识库四个 S 项已登记，凭据项成为唯一未登记的 S 项；ledger L173 门禁接线挂账。
 >
 > **立卡直读锚点（main `d4d8e104`，只读核对行号，非施工结论）**：
 >
-> - `daemon/guard/baseline-gates.ts`：L49 `baseline-safety-secrets`（safety 组凭据项）；L1001 既有自检体（仅跑固定样本）；L305 `REAL_CHECK_BASELINE_GATE_ALIASES`（第一批未纳入凭据项）；L316 `NOT_APPLICABLE_ALLOWED_REAL_CHECK_ALIASES`（凭据项永不允许不适用）。
-> - `daemon/vault/active.ts`（readonly）：保险库实现；L178 `assertContextHasNoVaultSecrets` 夹带检测；`currentValues()` 仅读已缓存密钥。
-> - `daemon/guard/gateway-violation-store.ts`（readonly）：网关子进程凭据注入与隔离链路；凭据值不出进程的约束边界。
+> - `daemon/guard/baseline-gates.ts`：L49 `baseline-safety-secrets`（safety 组凭据项）；L944–946 凭据检查体 `evaluateSecrets`（固定样本 `FIXTURE_VAULT_SECRET`，L941，不读活跃保险库）；L979–983 自检分派位置（`case "baseline-safety-secrets"`）；L305 `REAL_CHECK_BASELINE_GATE_ALIASES`（第一批未纳入凭据项）；L316 `NOT_APPLICABLE_ALLOWED_REAL_CHECK_ALIASES`（凭据项永不允许不适用）。
+> - `daemon/vault/`（`vault.ts`、`index.ts`、`active.ts`、`types.ts`、`file-backend.ts`、`keychain-backend.ts`、`memory-backend.ts`）（readonly）：保险库实现与后端；`active.ts` L40 `assertContextHasNoVaultSecrets` 夹带检测（未传 values 时读活跃库 `currentValues()`，L44）；`vault.ts` L104 `currentValues()` 同步读缓存。
+> - `daemon/worker/cli-host/model-gateway-proxy.ts`（readonly）：模型网关凭据注入链路——L432–443 `modelGatewayOptionsFromEnv` 从宿主环境变量（`STAGENT_MODEL_GATEWAY_API_KEY` / `OPENAI_API_KEY` / `LLM_API_KEY`）读 API key；L377 拼 `Authorization` 头转发上游；凭据值不出进程的约束边界。
+> - （修卡更正：原写 `daemon/guard/gateway-violation-store.ts` 为凭据注入链路有误，该文件是 TASK-W.4 运行时违规记录存储，与凭据注入无关，已删去；原 `active.ts` L178 行号有误，统一为 L40。）
 > - `daemon/pipeline/orchestrator.ts`（readonly）：L1616–1627 O4 合成条目机制；合成条目 stdout 与 Evidence 绝不能夹带任何真实凭据值。
 > - `src/lib/evidence.schema.ts`（readonly）：Evidence schema 定义；凭据安全断言与派生证据的兼容边界。
 >
 > **DoD 预估（留给后续评估会话，本立卡 PR 不做）**：
-> (a) **直读凭据项检查体定义与现有凭据执法路径**——直读 `baseline-gates.ts` 凭据项自检体、`vault.ts` 夹带检查、`agent-gateway.ts` 密钥注入链路，明确「凭据值不出进程」的硬约束边界，落盘直读结论；
+> (a) **直读凭据项检查体定义与现有凭据执法路径**——直读 `baseline-gates.ts` 凭据项检查体（L944–946 / L979–983）、`daemon/vault/` 夹带检查（`active.ts` L40）、`daemon/worker/cli-host/model-gateway-proxy.ts` 密钥注入链路（L432–443 / L377），明确「凭据值不出进程」的硬约束边界，落盘直读结论；
 > (b) **凭据不出进程问题逐项分析**——分析真实检查需要什么输入、凭据值与派生证据能否在不离开进程的前提下被消费、与 O4 聚合阶段进程内评估的兼容性；
 > (c) **候选方案清单**——逐项核对可行性（如：进程内读取凭据元数据而非值、消费 gateway / vault 层已有校验结果、合成条目携带脱敏证明等），逐项标注实现成本与安全风险；
 > (d) **建议只出不选定**——对比候选方案优劣，给出建议但不擅自选定落地路径（由 Tina 拍板）；
@@ -2628,7 +2631,7 @@ governance:
 >
 > **writable**：专项报告 `docs/ledger/p1-60-credential-gate-eval.md`、docs 台账（ledger README / changelog / 版本头 / 索引 / active / completed）。
 >
-> **readonly**：`daemon/guard/baseline-gates.ts`、`daemon/pipeline/orchestrator.ts`、`daemon/pipeline/evidence-signer.ts`、`daemon/http/contract-routes.ts`、Evidence schema `src/lib/evidence.schema.ts`、`daemon/vault/active.ts`、`daemon/guard/gateway-violation-store.ts`、`daemon/supervisor/scope-plan-builder.ts`、`bin/stagent.ts`、既有测试文件、台账原文 `p1-54-baseline-real-check-eval.md` / `p1-55-baseline-real-check-qualitative.md` / `p1-56-alias-bypass-eval.md` / `p1-57-alias-bypass-fix.md` / `p1-58-baseline-real-check-batch1.md` / `p1-52-baseline-gate-semantics.md` / `external-arch-review-20261206-v2.md`。
+> **readonly**：`daemon/guard/baseline-gates.ts`、`daemon/pipeline/orchestrator.ts`、`daemon/pipeline/evidence-signer.ts`、`daemon/http/contract-routes.ts`、Evidence schema `src/lib/evidence.schema.ts`、`daemon/vault/`（`vault.ts`、`index.ts`、`active.ts`、`types.ts`、`file-backend.ts`、`keychain-backend.ts`、`memory-backend.ts`）、`daemon/worker/cli-host/model-gateway-proxy.ts`、`daemon/supervisor/scope-plan-builder.ts`、`bin/stagent.ts`、既有测试文件、台账原文 `p1-54-baseline-real-check-eval.md` / `p1-55-baseline-real-check-qualitative.md` / `p1-56-alias-bypass-eval.md` / `p1-57-alias-bypass-fix.md` / `p1-58-baseline-real-check-batch1.md` / `p1-52-baseline-gate-semantics.md` / `external-arch-review-20261206-v2.md`。
 >
 > **停工点**：需改 readonly；需跑实测；需真调凭据/密钥；与既有台账冲突——任一出现先推 WIP 再停工报审。
 >
@@ -2651,7 +2654,7 @@ contract:
     - id: P160-P1
       check: auto
       text: >-
-        直读 baseline-gates.ts 凭据项与 vault.ts / agent-gateway.ts 凭据执法路径，落盘凭据不出进程的
+        直读 baseline-gates.ts 凭据项与 daemon/vault/ / model-gateway-proxy.ts 凭据执法路径，落盘凭据不出进程的
         硬约束边界直读结论。
     - id: P160-P2
       check: auto
@@ -2686,8 +2689,14 @@ contract:
       - daemon/pipeline/evidence-signer.ts
       - daemon/http/contract-routes.ts
       - src/lib/evidence.schema.ts
+      - daemon/vault/vault.ts
+      - daemon/vault/index.ts
       - daemon/vault/active.ts
-      - daemon/guard/gateway-violation-store.ts
+      - daemon/vault/types.ts
+      - daemon/vault/file-backend.ts
+      - daemon/vault/keychain-backend.ts
+      - daemon/vault/memory-backend.ts
+      - daemon/worker/cli-host/model-gateway-proxy.ts
       - daemon/supervisor/scope-plan-builder.ts
       - bin/stagent.ts
       - tests/daemon/p1-58-baseline-real-check-batch1.test.ts
@@ -2709,7 +2718,7 @@ contract:
 design:
   approach: >-
     评估型任务卡（立卡未开工，只读直读不施工）：
-    1) 直读 baseline-gates.ts、vault.ts 与 agent-gateway.ts，梳理凭据检查逻辑与不出进程安全边界。
+    1) 直读 baseline-gates.ts、daemon/vault/ 与 daemon/worker/cli-host/model-gateway-proxy.ts，梳理凭据检查逻辑与不出进程安全边界。
     2) 逐项分析凭据不出进程问题，梳理候选方案与成本风险。
     3) 建议只出不选定，专项报告落盘，ledger 补记。需改 readonly / 需真调凭据：先推 WIP，停工报审。
   touches:
@@ -2733,12 +2742,15 @@ governance:
     - { id: TASK-P1.58, kind: hard }
   code_facts:
     - { ref: "daemon/guard/baseline-gates.ts:49", note: "readonly · baseline-safety-secrets 定义" }
-    - { ref: "daemon/guard/baseline-gates.ts:1001", note: "readonly · 既有自检体仅跑固定样本" }
+    - { ref: "daemon/guard/baseline-gates.ts:944-946", note: "readonly · evaluateSecrets 凭据检查体，固定样本 FIXTURE_VAULT_SECRET" }
+    - { ref: "daemon/guard/baseline-gates.ts:979-983", note: "readonly · baseline-safety-secrets 自检分派位置" }
+    - { ref: "daemon/worker/cli-host/model-gateway-proxy.ts:432-443", note: "readonly · 宿主环境变量读 API key" }
+    - { ref: "daemon/worker/cli-host/model-gateway-proxy.ts:377", note: "readonly · 拼 Authorization 头" }
     - { ref: "daemon/vault/active.ts:40", note: "readonly · assertContextHasNoVaultSecrets 夹带检测" }
     - { ref: "daemon/pipeline/orchestrator.ts:1616-1627", note: "readonly · O4 合成条目机制" }
   non_goals:
     - "不实现任何检查体代码（纯评估型卡）"
-    - "不改合并门禁；不改 baseline-gates.ts / orchestrator.ts / vault.ts / agent-gateway.ts（readonly）"
+    - "不改合并门禁；不改 baseline-gates.ts / orchestrator.ts / daemon/vault/ / model-gateway-proxy.ts（readonly）"
     - "不读取、打印或拷贝任何真实凭据/密钥值"
     - "不选定最终落地方案（建议只出不选定）"
     - "与 Conformance Matrix（P3）/ 独立审查挂账关系如实标注，不并入本卡"
