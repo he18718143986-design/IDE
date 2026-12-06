@@ -1,0 +1,12 @@
+{
+  "NetworkMode": "none",
+  "Binds": [
+    ".../wt:/work:ro",
+    ".../wt/src:/work/src:rw",
+    ".../gw.sock:/run/model-gateway/sock"
+  ],
+  "Env_gateway_related": [
+    "STAGENT_MODEL_GATEWAY_SOCKET=/run/model-gateway/sock",
+    "LLM_BASE_URL=http://model-gateway/"
+  ]
+}

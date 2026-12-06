@@ -1,0 +1,5 @@
+{
+  "note": "product buildArgs included --network none and -v hostSock:/run/model-gateway/sock; secret stripped; see Mac original for full argv",
+  "network": "none",
+  "socket_mount": "/run/model-gateway/sock"
+}

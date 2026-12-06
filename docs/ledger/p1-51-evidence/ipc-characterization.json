@@ -1,0 +1,12 @@
+{
+  "finding": "container_to_host_node_unix_socket_timeout",
+  "docker_desktop": "4.80.0",
+  "engine": "29.6.1",
+  "product_path": "ModelGatewayProxy listen.kind=unix via Node http.Server.listen(socketPath)",
+  "observed": "curl from container to mounted Node-created unix socket times out (curl 28)",
+  "control": "Python http.server AF_UNIX on Mac host reachable from same mount pattern (HTTP 200)",
+  "control2": "bare Node http.createServer().listen(unix) also times out from container",
+  "host_side_node_gateway": "host client → Node unix socket allow 200 / deny 403 works",
+  "not_self_fixed": true,
+  "recommendation": "报审：需另授权修产品 IPC 或改方案；本卡不改 readonly 产品代码"
+}

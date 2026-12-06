@@ -1,0 +1,18 @@
+{
+  "card": "TASK-P1.51",
+  "baseline_main": "3e5baf7749c30adc96421371537675d86d7cfaf2",
+  "tip_at_measure": "0a3704a74c1df2d1686b62892aeb51cf475e3549",
+  "isolation": "/private/tmp/ide-worktrees/p151-real-container-20261206",
+  "q1_mock": true,
+  "real_vendor_call": false,
+  "independent_evidence_unchanged": {
+    "seventh": "contract_1796382160293_2ujcu",
+    "project_main": "f82781c47c6b78ee171b1db70f9ff6f7c806f04a",
+    "tip": "94882522aad9549af5d120c1767000c056e13230",
+    "sixth": "P-427"
+  },
+  "suggested_l172_on_writeback": "不强行完整核销：DENY/NetworkMode=none、直连失败、无凭据已实证；容器内经 Node unix socket 网关 allow/deny 超时未通过。阶段 2 未完整核销；阶段 3/4 继续挂账。",
+  "evidence_provenance": "reconstructed_from_session_capture_after_mac_disconnect",
+  "rebase_baseline_main": "221046eecc1d845bc942e5a95bc447751c6ac23e",
+  "preallocate_changelog": "P-479 reserved for writeback numbering; not written here"
+}
