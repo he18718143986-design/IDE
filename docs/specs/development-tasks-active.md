@@ -2607,25 +2607,28 @@ governance:
 <a id="task-p1.59"></a>
 
 > **立卡说明（2026-12-07 · P-492）**：依 Tina 点名一并立两张卡，本 PR 立卡 TASK-P1.59。操作者由我执行。纯 docs 变更，不改产品代码与测试，**施工型卡，立卡 ≠ 开工**。基线 official main `d4d8e1041b8b6c582f53e3ec6474ca1dc3a50f99`（[#658](https://github.com/he18718143986-design/IDE/pull/658) / P-491 TASK-P1.58 完工回写）。预占 **P-492**（版本头第 **476** 条，可见 **`307.`**）；可见序号 `307.` ≠ 历史编号 P-307；**P-285 未占用、不改号**。本条不开工本卡，**不预建**专项报告与新测试。估算 M · 优先级 P1。
+
+> **修卡注记（P-492 同 PR 修订，编号不变）**：依 Tina 修卡指示改三处——(1) **清单按卡面实际**：`tests/unit/baseline-gates.test.ts` 为 writable（既有测试加新用例），`daemon/release/active-live.ts`、`daemon/release/targets-store.ts` 为 readonly，卡面原已如此，本次补齐直读锚点并同步 changelog / 版本头路径边界；另更正不存在的 `daemon/release/release.ts` 引用。(2) **「不适用」出处改正**：删去「按 P-485 条件③永远不允许判不适用」的错误表述，条件③白名单恰为 rollback×3、mainline-regression、knowledge，本卡回滚三项与主线回归正是允许判不适用的项，判定条件按定性报告原文写入 DoD (e) / P159-P5。(3) **三份清单对齐改为评估项**：对齐-1 / 对齐-3 需改的三个文件不在 writable，本卡只登记主线回归真实检查、报告记录漂移与建议，对齐单独立卡，估算维持 M。
 >
-> **立卡来源**：(1) P-485 / [#648](https://github.com/he18718143986-design/IDE/pull/648) 定性报告 [`p1-55-baseline-real-check-qualitative.md`](../ledger/p1-55-baseline-real-check-qualitative.md)——回滚三项倾向 R-γ+R-β 定性（「本合同可回滚」按改动面条件适用 +「回滚机制本身有效」机制回归），主线回归倾向 M-α+对齐-1+对齐-3 定性（真实检查对象为 Stagent 自身主线回归执行结果，对齐三份漂移清单口径），「不适用」按 P-485 条件③回滚三项与主线回归永远不允许判不适用；建议未选定但定性已清；Tina 已拍板选定回滚三项 + 主线回归登记为第二批施工目标。(2) P-491 / [#657](https://github.com/he18718143986-design/IDE/pull/657) 真实检查层第一批已落地——O2 逐项登记表 `REAL_CHECK_BASELINE_GATE_ALIASES`（L305）、O4 聚合阶段进程内评估合成条目 `baseline-real-check`（L1616–1627）、`allPassed` 接入（L1639–1643）等基础设施已就绪可复用。ledger L173 补记立卡、继续挂账。
+> **立卡来源**：(1) P-485 / [#648](https://github.com/he18718143986-design/IDE/pull/648) 定性报告 [`p1-55-baseline-real-check-qualitative.md`](../ledger/p1-55-baseline-real-check-qualitative.md)——回滚三项倾向 R-γ+R-β 定性（「本合同可回滚」按改动面条件适用 +「回滚机制本身有效」机制回归），主线回归倾向 M-α+对齐-1+对齐-3 定性（真实检查对象为 Stagent 自身主线回归执行结果；对齐-1 / 对齐-3 需改 `daemon/pipeline/mainline-regression.ts`、`scripts/mainline-regression.mjs`、h7 单测，不在本卡 writable，本卡只评估记录、单独立卡施工），「不适用」按 [`p1-55-baseline-real-check-qualitative.md`](../ledger/p1-55-baseline-real-check-qualitative.md) §4.1 条件③，回滚三项与主线回归**正是白名单内允许判不适用的项**（白名单为 rollback×3、mainline-regression、knowledge；safety×3 与 exit-codes 永不允许）：回滚三项按 R-γ「本合同未触及发布面则不适用」（§2.1 L81 / §2.2 L88），主线回归按 M-α「非 Stagent 仓走不适用」（§3.1 L102）；建议未选定但定性已清；Tina 已拍板选定回滚三项 + 主线回归登记为第二批施工目标。(2) P-491 / [#657](https://github.com/he18718143986-design/IDE/pull/657) 真实检查层第一批已落地——O2 逐项登记表 `REAL_CHECK_BASELINE_GATE_ALIASES`（L305）、O4 聚合阶段进程内评估合成条目 `baseline-real-check`（L1616–1627）、`allPassed` 接入（L1639–1643）等基础设施已就绪可复用。ledger L173 补记立卡、继续挂账。
 >
 > **立卡直读锚点（main `d4d8e104`，只读核对行号，非施工结论）**：
 >
 > - `daemon/guard/baseline-gates.ts`：L71–87 回滚三项 `baseline-rollback-auto` / `baseline-rollback-manual` / `baseline-rollback-no-live`；L95 `baseline-path-mainline-regression`；L305 `REAL_CHECK_BASELINE_GATE_ALIASES`（目前仅四个 S 项）；L316 `NOT_APPLICABLE_ALLOWED_REAL_CHECK_ALIASES`（目前仅 `baseline-path-knowledge`）；L324 `BASELINE_REAL_CHECK_SYNTHETIC_ALIAS = "baseline-real-check"`；L562–567 `BASELINE_REAL_CHECK_EVALUATORS` 映射表；L576 `evaluateBaselineRealChecks`；L1001–1043 回滚三项现有自检体；L1057–1065 主线回归现有自检体。
 > - `daemon/pipeline/orchestrator.ts`：L1558–1559 `zeroCommands` / `subprocessResultCount`；L1616–1627 追加合成条目；L1636–1637 `baselineRealBlocked`；L1639–1643 `allPassed`。
 > - `daemon/release/release-manager.ts`（readonly）：L161–181 `collectContractIds` 回溯 trailer；L608 `recoverPreviousAfterDeployFailure` 部署失败恢复；L881 探活失败分支；L1005 `rollback()` 手动回滚入口。
-> - `daemon/release/release.ts`（readonly）与 `src/lib/release/release.ts`：发布记录定义，`triggered_by: "USER"`。
+> - `src/lib/release/release.ts`（readonly）：发布记录定义，`triggered_by: "USER"`。（修卡更正：仓库中不存在 `daemon/release/release.ts`，原写法删去。）
+> - `daemon/release/active-live.ts`、`daemon/release/targets-store.ts`（readonly）：上一 LIVE 判定与发布目标配置读取，回滚三项真实检查消费发布面数据的只读锚点。
 > - `daemon/pipeline/merger.ts`（readonly）：L744 写入 `Stagent-Contract-ID` trailer。
 > - **重要直读事实**：门禁时刻（验证循环与聚合阶段）结构上不存在引用当前合同的发布记录（发布记录仅在合并之后由用户手动触发创建）；检查体须消费 `release-manager.ts` 既有导出/结果，不得伪造可达性；若必须改动 `release-manager.ts` 本身，则触碰 readonly 触发停工点。
-> - **主线回归三份漂移清单**：TS 指纹 8 项（`daemon/pipeline/mainline-regression.ts` L20–29）、`.mjs` 指纹 9 项（`scripts/mainline-regression.mjs` L26–36，多 `golden-slice.test.ts`）、`.mjs` 实跑 6 个文件（同文件 L50–62）；对齐口径须写进专项报告。
+> - **主线回归三份漂移清单**：TS 指纹 8 项（`daemon/pipeline/mainline-regression.ts` L20–29）、`.mjs` 指纹 9 项（`scripts/mainline-regression.mjs` L26–36，多 `golden-slice.test.ts`）、`.mjs` 实跑 6 个文件（同文件 L50–62）。本卡只在专项报告记录漂移现状与对齐建议，三份清单对齐单独立卡、本卡不施工。
 >
 > **DoD 预估（留给后续施工会话，本立卡 PR 不做）**：
 > (a) **回滚三项真实检查体**——按 R-γ+R-β 定性实现：消费 `release-manager.ts` 真实路径既有导出与逻辑，结构上无本合同发布记录事实，如实按改动面（R-γ）与机制有效性（R-β）设计检查体，不伪造可达性；
-> (b) **主线回归真实检查体**——按 M-α+对齐-1+对齐-3 定性实现：真实检查对象为 Stagent 自身主线回归执行结果，对齐三份清单口径并记录于报告；
+> (b) **主线回归真实检查体**——按 M-α 定性实现：真实检查对象为 Stagent 自身主线回归执行结果，**只登记主线回归真实检查（消费 `scripts/mainline-regression.mjs` 实际执行清单）**；三份清单对齐（TS 指纹 8 项 vs `.mjs` 指纹 9 项 vs 实际执行 6 个文件，对齐-1 / 对齐-3）**改为评估项**：本卡只在专项报告记录漂移现状与对齐建议，不施工，单独立卡；
 > (c) **O2 逐项登记**——回滚三项与主线回归逐项加入 `REAL_CHECK_BASELINE_GATE_ALIASES`，门禁只升不降；
 > (d) **O4 聚合阶段进程内评估**——复用第一批合成条目机制，如实标注「非子进程」，不改 `zeroCommands`、不放宽 F1 形状核对、判定依据紧凑防 Evidence 截断；
-> (e) **「不适用」**——回滚三项与主线回归按 P-485 条件③永远不允许判不适用（不在 `NOT_APPLICABLE_ALLOWED_REAL_CHECK_ALIASES` 白名单内）；
+> (e) **「不适用」**——按 `p1-55-baseline-real-check-qualitative.md` §4.1 条件③，回滚三项与主线回归属白名单内允许判不适用的项，加入 `NOT_APPLICABLE_ALLOWED_REAL_CHECK_ALIASES`；判定条件按定性报告原文：回滚三项 R-γ——候选 diff 路径集（base..candidate）∩ 代码登记的发布面 glob 为空则不适用、命中则必须跑回滚回归（§2.1 L81 / §2.2 L88）；主线回归 M-α——Worktree 根不同时存在 `scripts/mainline-regression.mjs` 与 `daemon/pipeline/mainline-regression.ts` 的非 Stagent 仓走不适用（§3.1 L102）；同时满足条件 ①–⑥（谓词登记在代码、输入只来自机器事实、白名单、写进 Evidence 可重算、**输入读不到时判 `BLOCKED` 不得降级为不适用**、聚合端区分「不适用」与「通过」且不适用不抬升 `validates_current_contract`）；NA-γ 不可接受；
 > (f) 新增专项测试覆盖回滚三项真实检查体、主线回归真实检查体、O2 登记切换、O4 进程内评估及反例；
 > (g) 专项报告 `docs/ledger/p1-59-baseline-real-check-batch2.md` 落盘（立卡不预建）；
 > (h) ledger L173 按结果补记，不提前核销。
@@ -2649,7 +2652,8 @@ contract:
     description: >-
       Tina 拍板立卡：Baseline Gate 真实检查层第二批施工，覆盖回滚三项与主线回归项；按 P-485 定性落地
       回滚三项 R-γ+R-β 双语义检查体（消费 release-manager.ts 既有导出、不改 readonly、不伪造可达性）
-      与主线回归 M-α+对齐-1+对齐-3 检查体；经 O2 逐项登记切换；复用 O4 进程内评估；永不允许判不适用。
+      与主线回归 M-α 检查体（消费 .mjs 实际执行清单；三份清单对齐只评估记录、单独立卡）；经 O2 逐项登记切换；
+      复用 O4 进程内评估；「不适用」按 P-485 条件③白名单与 R-γ / M-α 判定条件落地，条件 ①–⑥ 全部满足。
       立卡 ≠ 开工；不做凭据项（另立 P1.60）；不改 Evidence schema；不提前核销。
     risk_level: MEDIUM
   acceptance:
@@ -2661,8 +2665,9 @@ contract:
     - id: P159-P2
       check: auto
       text: >-
-        主线回归真实检查体按 M-α+对齐-1+对齐-3 定性实现：真实检查对象为 Stagent 自身主线回归执行
-        结果，对齐三份清单口径并记录于专项报告。
+        主线回归真实检查体按 M-α 定性实现：真实检查对象为 Stagent 自身主线回归执行结果，消费
+        scripts/mainline-regression.mjs 实际执行清单；三份清单对齐（TS 8 / .mjs 指纹 9 / 实跑 6）只在
+        专项报告记录漂移现状与对齐建议，不施工，单独立卡。
     - id: P159-P3
       check: auto
       text: >-
@@ -2676,7 +2681,9 @@ contract:
     - id: P159-P5
       check: auto
       text: >-
-        「不适用」规则：回滚三项与主线回归按 P-485 条件③永远不允许判不适用（不得加入白名单）。
+        「不适用」规则：回滚三项与主线回归按 P-485 条件③属白名单允许项，加入
+        NOT_APPLICABLE_ALLOWED_REAL_CHECK_ALIASES；回滚三项按 R-γ（diff ∩ 发布面 glob 为空才不适用），
+        主线回归按 M-α（非 Stagent 仓才不适用）；条件 ①–⑥ 全部满足，输入读不到判 BLOCKED。
     - id: P159-P6
       check: auto
       text: >-
@@ -2734,7 +2741,7 @@ design:
     施工型任务卡（立卡未开工）：
     1) 直读 release-manager.ts / merger.ts 既有导出与 orchestrator 聚合阶段落点，设计不改 readonly 前提下的真实检查体。
     2) baseline-gates.ts 登记回滚三项与主线回归，orchestrator 聚合阶段进程内评估。
-    3) 回滚三项与主线回归永不允许判不适用；判定依据写进合成条目。
+    3) 「不适用」按条件③白名单与 R-γ / M-α 判定条件落地，条件 ①–⑥ 全部满足，输入读不到判 BLOCKED；判定依据写进合成条目。
     4) 专项测试；专项报告落盘；ledger 补记。需改 readonly：先推 WIP，停工报审。
   touches:
     - { path: daemon/guard/baseline-gates.ts, change: modify, why: "登记表与检查体映射扩充（立卡未改）", symbols: [] }
@@ -2772,6 +2779,7 @@ governance:
     - { ref: "daemon/pipeline/merger.ts:744", note: "readonly · Stagent-Contract-ID trailer 写入" }
   non_goals:
     - "不做凭据项真实检查（另立 P1.60 评估卡）"
+    - "不施工三份主线回归清单对齐（对齐-1 / 对齐-3 需改 mainline-regression.ts / .mjs / h7 单测，单独立卡）；本卡只在报告记录漂移现状与建议"
     - "不改 Evidence schema；不改 release-manager.ts / release.ts / merger.ts / evidence-signer / contract-routes / scope-plan-builder / bin/stagent.ts（readonly，需改即停工报审）"
     - "不改合并门禁框架：O2 逐项登记切换只升不降"
     - "不伪造门禁时刻对本合同发布记录的可达性（结构上不存在）"
@@ -2782,7 +2790,8 @@ governance:
     - "立卡 PR 预建了 p1-59-baseline-real-check-batch2.md 或新测试文件，或改了产品 / 测试源文件"
     - "施工改了 readonly（含 release-manager.ts / release.ts / merger.ts / Evidence schema / scope-plan-builder / bin/stagent.ts）而未停工报审"
     - "回滚检查体伪造了门禁时刻对本合同发布记录的可达性"
-    - "回滚三项或主线回归被判定为不适用（违反条件③永远不允许不适用规则）"
+    - "回滚三项或主线回归在不满足 R-γ / M-α 判定条件或条件 ①–⑥ 时被判定为不适用（含输入读不到降级为不适用）"
+    - "施工改了 daemon/pipeline/mainline-regression.ts、scripts/mainline-regression.mjs 或 h7 单测（三份清单对齐单独立卡）"
     - "合成条目伪装成子进程结果，或改变 zeroCommands，或放宽 P1.57 F1 子进程形状核对"
     - "门禁强度下降（登记项真实失败未阻断，或自检条目丢失）"
     - "宣称独立验收已建立、升格独立证据或提前核销挂账"
