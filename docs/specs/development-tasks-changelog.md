@@ -1,3 +1,16 @@
+## P-498 · 2026-12-07 · docs: 立卡 TASK-P1.61（Baseline Gate 主线回归三清单对齐评估——TS 8 项 / `.mjs` 9 项 / 实跑 6 文件）
+
+- **背景与授权**：依 Tina 点名立卡 TASK-P1.61（估算 S · 优先级 P1 · **评估型——只读直读不施工**；**立卡 ≠ 开工**）。操作者由我执行。纯 docs 变更，不改产品代码与测试。基线 official main `7a181fdacae6fe3bb7f5ae4f3045664a47a5e42d`（[#665](https://github.com/he18718143986-design/IDE/pull/665) / P-497）。
+- **编号**：当场实读 main changelog 首条为 `## P-497`（第 481 条 / 可见 `312.`），全库无 `## P-498` / `TASK-P1.61` 卡头，open PR 仅 #344 遗留、无预占冲突；本条 **P-498**（版本头第 **482** 条，可见 **`313.`**），不跳号；可见序号 `313.` ≠ 历史编号 P-313；**P-285 未占用、不改号**。
+- **立卡要点**：`TASK-P1.61` `NEW_TASK`。来源：(1) P-485 / [#648](https://github.com/he18718143986-design/IDE/pull/648) 定性报告 [`p1-55-baseline-real-check-qualitative.md`](../ledger/p1-55-baseline-real-check-qualitative.md)（主线回归倾向 M-α + 对齐-1 + 对齐-3）；(2) P-497 / [#664](https://github.com/he18718143986-design/IDE/pull/664) 主线回归按 M-α 登记、basis 标 `alignment: pending`（登记已生效、对齐缺口未清）；(3) P1.59 修卡记录（P-495）三清单漂移：TS 指纹 8 项（`daemon/pipeline/mainline-regression.ts` L20–29）/ `.mjs` 指纹 9 项（`scripts/mainline-regression.mjs` L26–36）/ `.mjs` 实跑 6 文件（同文件 L50–62）；(4) ledger L173 门禁接线部分落地、其余继续挂账。
+- **DoD 预估**：(a) 直读三份清单逐条比对，列三向 diff（只在 TS / 只在 `.mjs` / 实跑缺失或多出）；(b) 直读 P1.59 主线回归检查体实际消费哪份清单、`alignment: pending` 当前语义与判定路径；(c) 对齐方案候选（以哪份为准 / 如何收敛 / 是否需改实跑覆盖）只出不选定；(d) 漂移是否已造成误判如实评估；(e) 专项报告 `docs/ledger/p1-61-mainline-regression-alignment-eval.md`（定名不预建）；(f) ledger L173 按结果补记。
+- **路径边界**：writable：专项报告 + docs 台账（回写时）；readonly：`daemon/pipeline/mainline-regression.ts`、`scripts/mainline-regression.mjs`、h7 单测 `tests/unit/task-h7-mainline-regression.test.ts`、`daemon/guard/baseline-gates.ts`、`daemon/pipeline/orchestrator.ts`、`src/lib/evidence.schema.ts`、`package.json`（`test:mainline` 入口）、`tests/daemon/p1-59-baseline-real-check-batch2.test.ts`、四份台账原文（`p1-55` / `p1-59` / `p1-54` / `p1-52`）。
+- **停工点**：需改任何产品代码 / 测试 / 清单文件、需实测跑主线回归、发现漂移已导致误判需紧急修复——任一出现先推 WIP 再报审。
+- **开放问题默认**：Q1 对齐基准倾向以实跑覆盖为准、反向收敛声明清单（只列倾向不选定）；Q2 漂移是否已造成误判如实评估；Q3 不跑实测；Q4 与凭据项卡 / 门禁接线挂账关系如实标注不并入。
+- **明确排除**：不施工、不改清单、不改检查体、不改 Evidence schema、不并凭据项卡、不提前核销门禁接线挂账、不宣称独立验收已建立、不升格独立证据。
+- **同步**：版本头第 482 条（可见 `313.`）、§1.1 矩阵 `[NEW_TASK]`、索引 `NEW_TASK`、active §3.4ex、Sprint 当前主线状态、ledger L173 行首追加立卡记录。
+- **状态维持**：合同 `MERGED`、第七次独立证据口径不变（`contract_1796382160293_2ujcu` / `f82781c4` / `94882522`；不推翻 P-392，第六次仍是 P-427）；CI.2 Hold、活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED、R23 暂缓、Console 未立卡、J.53–J.62 关闭、#344 不动；层 3 缺口 / 报告 P2/P3 / 阶段 3/4 / G2 IPC 后续 / F4 / F5 / F6 挂账维持；凭据项施工卡（S-α+D5）待五件前置事项拍板；本线无 active 施工卡（P1.61 为评估型、立卡未开工）。
+
 ## P-497 · 2026-12-07 · docs: TASK-P1.59 完工回写（Baseline Gate 真实检查层第二批——回滚三项 + 主线回归登记）
 
 - **背景与授权**：Tina 点名开工 TASK-P1.59（施工型），并授权 squash 合入施工 [#664](https://github.com/he18718143986-design/IDE/pull/664)，出本完工回写。操作者由我执行。纯 docs 变更，不改产品代码与测试。施工 [#664](https://github.com/he18718143986-design/IDE/pull/664)（head `5a1a8c6bead133ca530cf13c9f0e58f8ec722126`）squash **`1ba64adaaff206f2a58823e6febbd7c6ff02e817`**（父 `17131ff9c4c6e60be2d65beb52143cabb6672859` / #663 / P-495）于 2026-12-07 17:51:14 Asia/Hong_Kong 合入 main；CI run `47792125070` attempt 1，09:39:05–09:48:17Z 结论 success，无重跑、未沿用旧 run；三平台 Unit 均实跑（各 417 通过 / 3 跳过，Windows `RadarGraph.perf.test.tsx` 4/4 通过；首轮 run `47693800039` 该例 19.68ms vs 16ms 记为偶发失败、不算通过）；Docs check error 0 / warn 311；Bugbot NEUTRAL（usage limit reached）未审查不挡；`mergeable_state=clean`；无 `--admin`。
