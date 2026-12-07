@@ -62,6 +62,7 @@ TS 指纹 8 项 / `.mjs` 指纹 9 项（多 `tests/e2e/golden-slice.test.ts`）/
 1. **互锁事实**：completed 卡 TASK-P1.58 `test_plan` 的 P158-P2 两条、P158-P4 一条锚点按测试标题原文查找用例；§7 改写断言时三个标题同步改写，首轮 CI Docs check 因此 error 3。锚点与测试标题互锁：分两个 PR 必有一红（docs PR 先合则锚点新、测试旧；本 PR 先合则测试新、锚点旧），须在同一次合入原子改。
 2. **取舍**：A（还原旧标题）否决——标题写「恰为 / 未登记 / 四项以外」而断言为包含关系，标题失真；B（先出 docs PR）因互锁不可行；B1（并入本 PR）选定，B2（两步过渡、锚点先收窄为新旧共有前缀）因锚点弱化弃用；核对卡面确认 `docs/specs/development-tasks-completed.md` 已属 `writable_paths` 第 12 条，按 X 直接在本 PR 追加独立提交，不另出修卡 PR。三条锚点改为新标题原文并附注，P1.58 验收语义与其余正文未改；changelog 记 P-496。
 3. **教训**：首轮本地只跑 `tests/unit/docs-check.test.ts`（34/34），未跑全量 `npm run check:docs` 门禁而漏检。**后续施工卡本地验证清单：改测试标题时必须跑全量 `check:docs`**（completed / active 卡 `test_plan` 锚点按标题原文匹配）。
+4. **覆盖缺口与修复**：p1-58 R1 改写时随 4 项已登记断言（回滚三项 / 主线回归）一并删去第 5 项 `baseline-safety-secrets` 未登记断言，致全仓无测试守护「凭据项不在真实检查登记表」（unit 与本卡测试只断言其不在「不适用」白名单）。P-496 追加提交在 `tests/daemon/p1-59-baseline-real-check-batch2.test.ts` 登记切换用例补回 `expect(REAL_CHECK_BASELINE_GATE_ALIASES).not.toContain("baseline-safety-secrets")`；凭据项施工卡（S-α+D5）登记时须同步改写此断言。
 
 ## 9. 验证
 

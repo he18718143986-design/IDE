@@ -134,6 +134,10 @@ describe("TASK-P1.59 P159-P3：第二批登记切换（⊇，不精确计数）"
     expect([...NOT_APPLICABLE_ALLOWED_REAL_CHECK_ALIASES]).toEqual(
       expect.arrayContaining([...ROLLBACK, MAINLINE]),
     );
+    // P-496 补回：p1-58 R1 改写时随 4 项已登记断言一并删去的「凭据项未登记」守护点
+    expect(REAL_CHECK_BASELINE_GATE_ALIASES).not.toContain(
+      "baseline-safety-secrets",
+    );
     expect(REQUIRED_BASELINE_GATES).toHaveLength(9);
   });
 
