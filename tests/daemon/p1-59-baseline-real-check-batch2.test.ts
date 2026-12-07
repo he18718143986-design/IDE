@@ -317,7 +317,7 @@ describe("TASK-P1.59 回滚三项 R-β（回滚机制回归须真跑过）", () 
 });
 
 describe("TASK-P1.59 主线回归 M-α", () => {
-  it("非 Stagent 仓 → GATE_NOT_APPLICABLE（NA-ML-1），alignment: aligned，报告仍 ok", () => {
+  it("非 Stagent 仓 → GATE_NOT_APPLICABLE（NA-ML-1），alignment: pending，报告仍 ok", () => {
     const { item, report } = pick(facts(), MAINLINE);
     expect(item.verdict).toBe("GATE_NOT_APPLICABLE");
     expect(item.na_rule_id).toBe(BASELINE_MAINLINE_NA_RULE_ID);
@@ -353,7 +353,7 @@ describe("TASK-P1.59 主线回归 M-α", () => {
     expect(report.ok).toBe(false);
   });
 
-  it("node 形态 / npm run test:mainline 形态跑过且通过 → GATE_PASSED，basis 标 alignment: aligned", () => {
+  it("node 形态 / npm run test:mainline 形态跑过且通过 → GATE_PASSED，basis 标 alignment: pending", () => {
     const npm: BaselineRealCheckSubprocessResult = {
       alias: "m",
       exitCode: 0,
