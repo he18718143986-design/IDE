@@ -21601,6 +21601,175 @@ governance:
 - **继续挂账（不立卡）**：SDK 交付说明「下方施工图」文案失配（Q2 默认不改 SDK）；`TaskGraphPane` 内「确认原型并实施」「开工 / 核验节点」「运行 Worker」「接受 / 重扫基线」按钮随任务图日常不可达（只记录，是否另有可达入口未核实）。
 - **状态维持**：合同 `MERGED`、端到端闭环走通一次口径为第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c4` / tip `94882522`；不推翻 P-392，不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；#586（P-440）属另一会话、已由其自行合入，本线未碰；SDK 剩余面挂账未动；本线无其他 active 施工卡。
 
+### 3.4ex Baseline Gate 主线回归三清单对齐评估——TS 8 项 / `.mjs` 9 项 / 实跑 6 文件（TASK-P1.61 · COMPLETED）
+
+#### 【Task P1.61】Baseline Gate 主线回归三清单对齐评估——TS 8 项 / `.mjs` 9 项 / 实跑 6 文件 `[COMPLETED]`
+
+<a id="task-p1.61"></a>
+
+> **立卡说明（2026-12-07 · P-498）**：依 Tina 点名立卡 TASK-P1.61。操作者由我执行。纯 docs 变更，不改产品代码与测试，**评估型卡，只读直读不施工，立卡 ≠ 开工**。基线 official main `7a181fdacae6fe3bb7f5ae4f3045664a47a5e42d`（[#665](https://github.com/he18718143986-design/IDE/pull/665) / P-497 TASK-P1.59 完工回写）。当场实读 changelog 首条为 `## P-497`（第 481 条 / 可见 `312.`），全库无 `## P-498` / `TASK-P1.61` 卡头；open PR 仅 #344 遗留、无预占冲突；本条 **P-498**（版本头第 **482** 条，可见 **`313.`**）；可见序号 `313.` ≠ 历史编号 P-313；**P-285 未占用、不改号**。本条不开工本卡，**不预建**专项报告。估算 S · 优先级 P1。
+>
+> **完工说明（2026-12-07 · P-499）**：Tina 点名开工；只读直读、未跑主线回归、未跑新实测、未改产品代码与清单。操作者由我执行。评估报告 [#667](https://github.com/he18718143986-design/IDE/pull/667)（head `e21bfdf9ef3d19bf5869b5148c4d16d7ffebcce9`）squash **`900ee3dd1c0a07fa52f45bda04640b034c9c696a`**（父 `0df810ed6f7ffe6de5c47f6d43d78576e3264ab3` / [#666](https://github.com/he18718143986-design/IDE/pull/666) / P-498）于 2026-12-07 19:12:03 Asia/Hong_Kong（2026-12-07 11:12:03Z）合入 main；14/14 跑完、13 项 SUCCESS（CI run `47805530863` 对 head `e21bfdf9`，attempt 1，2026-12-07 10:59:17–11:09:47Z 结论 success，无重跑；macOS 三项排队约 10 分钟后执行）：三平台 Lint / Typecheck / Unit 全 SUCCESS——**Unit 三平台各仅 3–6 秒，为纯 docs 路径过滤跳过实跑，不当作全量跑过**；Detect / Docs / Knowledge / Perf SUCCESS（Docs / Knowledge / Perf 实跑）；Cursor Bugbot NEUTRAL「Bugbot failed to run」（Request ID `a76d7477-d9cb-48e2-af1e-c89cce9caacf`）按先例记为服务侧异常、**未审查、无审查结论**、不挡；`mergeable=true` / `mergeable_state=clean`；无 `--admin`。范围：纯 docs 1 文件新增 `docs/ledger/p1-61-mainline-regression-alignment-eval.md` +154/−0，readonly 零 diff。专项报告 [`p1-61-mainline-regression-alignment-eval.md`](../ledger/p1-61-mainline-regression-alignment-eval.md)（基线 main `0df810ed`）。结论**评估完成、漂移未造成门禁假绿假红、语义缺口两项、对齐方案未选定**：三向 diff（main `0df810ed` 直读，12 个文件全部存在）——TS 指纹 8 项（`daemon/pipeline/mainline-regression.ts` L20–29）/ `.mjs` 指纹 9 项（`scripts/mainline-regression.mjs` L26–36）/ `.mjs` 实跑 6 文件（同文件 L50–62）；`.mjs` 有 TS 无 1 项（`tests/e2e/golden-slice.test.ts`）、TS 有 `.mjs` 无 0 项；声明有实跑无 6 项（h1 / h2 / h3 / h4 / c15b / dispute-gray）；实跑有声明无 3 项（h5 / h6 / h8）；三处都有 2 项（porcelain-leading-space / h7）；节点清单两处逐字一致（10 = 10），属手抄重复。消费关系：自检层（`baseline-gates.ts` L1165–1181 / L1312–1320）与 h7 单测用 TS 8 项；真实层 `realCheckMainlineRegression`（L745–804）只看 `.mjs` 子进程执行结果、不读清单内容；`alignment: "pending"`（L754 / L762 / L779）为常量、不进任何判定分支、非 Evidence schema 字段。漂移成因：`80d706e5`（H.5–H.8）指纹与实跑集从一开始只重合 2 文件，属有意分工未写明（推断）；`93589bf0`（L.6 #21）只在 `.mjs` 加 golden-slice、TS 未同步，属历史遗留、非有意收窄。误判评估（直读推断 `ai_inferred`、未实测）：漂移**未造成 `can_merge` 层面假绿假红**（`.mjs` 指纹是 TS 指纹超集；删 golden-slice 时 `.mjs` exit 2 且 test-integrity 拦截）；语义缺口两项——①主线项 PASS 不代表 6 个「声明有实跑无」回归在本合同跑过（合入后由 CI `npm test` 兜底）；②h5 / h6 / h8 无存在性锁（合同路径由 test-integrity 兜住，合同外直提 main 不受此层保护）；历史合同是否漏过未核实（需读 Evidence，`.stagent/` 不出现场）。停工点未触发。对齐选项**只列不选**：基准 B1 以实跑为准收窄声明 / B2 扩实跑至 12 文件（运行时长须先实测）/ B3 以 TS 为准补 golden-slice（p1-55 对齐-1）/ B4 `.mjs` 9 项回抄 TS；事实源 S1 共享 JSON / S2 `.mjs` 导入 TS（牵动入口识别）/ S3 一致性测试；R1 关系规则（p1-55 对齐-3）；A1 收尾 basis；工作量 B3 / B4 单补 XS、B3+S1 S、B1+S1+R1+A1 S–M、B2 组合 M；按 Q1 倾向 B1+S1+R1，**不选定，由 Tina 拍板**。命名差异：开工指令「对齐-1 / 对齐-3」措辞与 p1-55 定义不同，以 p1-55 原文为准，报告 §5 已标注。Q4：与凭据项施工卡（S-α+D5，待五件前置事项拍板）、门禁接线 L173（8/9）、层 3 缺口如实标注，不并入、不核销。
+>
+> **立卡来源**：(1) P-485 / [#648](https://github.com/he18718143986-design/IDE/pull/648) 定性报告 [`p1-55-baseline-real-check-qualitative.md`](../ledger/p1-55-baseline-real-check-qualitative.md)——主线回归倾向 M-α + 对齐-1（TS 为单一来源、补入 golden-slice）+ 对齐-3（区分「存在性锁」与「执行集」）；(2) P-497 / [#664](https://github.com/he18718143986-design/IDE/pull/664) 第二批已落地——主线回归按 M-α 登记、basis 标 `alignment: pending`，登记已生效但对齐缺口未清；(3) P1.59 修卡记录（P-495）所列三清单漂移：TS 指纹 8 项 / `.mjs` 指纹 9 项 / `.mjs` 实跑 6 文件互不一致；(4) ledger L173「真实检查层第二批落地 · 8/9 已登记 · 凭据项未登记继续自检 · 门禁接线部分落地、其余继续挂账（P-497）」。
+>
+> **立卡直读锚点（main `7a181fda`，只读核对行号，非评估结论）**：
+>
+> - `daemon/pipeline/mainline-regression.ts`（readonly）：L4–15 `MAINLINE_NODES`（10 节点）；L20–29 `REGRESSION_FINGERPRINT`（TS 指纹 8 项）。
+> - `scripts/mainline-regression.mjs`（readonly）：L13–24 手抄 `MAINLINE_NODES`；L26–36 `REGRESSION_FINGERPRINT`（`.mjs` 指纹 9 项，多 `tests/e2e/golden-slice.test.ts`）；L38–47 指纹存在性检查（缺失 exit 2）；L50–62 `npx vitest run` 实跑 6 文件。
+> - `tests/unit/task-h7-mainline-regression.test.ts`（h7 单测，readonly）：L8–12 导入 TS 清单；L14 / L32 / L38 三个用例。
+> - `daemon/guard/baseline-gates.ts`（readonly）：L14 注释「三清单对齐未评估，basis 标 alignment: pending」；L377 `BASELINE_MAINLINE_MARKER_PATHS`；L383 `BASELINE_MAINLINE_ENTRY`；L662 入口命令判定；L743–804 `realCheckMainlineRegression`（L754 / L762 / L779 `alignment: "pending"`）；L818 登记分派；L1170–1173 自检路径消费 TS `MAINLINE_NODES`。
+> - `daemon/pipeline/orchestrator.ts`（readonly）：L304 `readMainlineMarkersFact`；L1690–1691 聚合阶段主线标识事实。
+> - `package.json`（readonly）：L24 `test:mainline` = `node scripts/mainline-regression.mjs`。
+>
+> **DoD 预估（留给后续评估会话，本立卡 PR 不做）**：
+> (a) **直读三份清单原文并逐条比对**——`daemon/pipeline/mainline-regression.ts`（TS 指纹 8 项）、`scripts/mainline-regression.mjs`（指纹 9 项）、`.mjs` 实跑覆盖 6 文件（含 h7 单测），列出三向 diff：哪些项只在 TS、哪些只在 `.mjs`、哪些实跑缺失或实跑多出；
+> (b) **直读 P1.59 登记的主线回归检查体**——实际消费哪份清单、basis `alignment: pending` 的当前语义与判定路径（含自检路径与真实检查路径分别消费什么）；
+> (c) **对齐方案候选**——以哪份为准、如何收敛、是否需改实跑覆盖，逐项标注成本与风险，**只出不选定**；
+> (d) **漂移是否已造成误判如实评估**（直读推断须标注、不跑实测）；
+> (e) 专项报告 `docs/ledger/p1-61-mainline-regression-alignment-eval.md` 落盘（立卡不预建）；
+> (f) ledger L173 按评估结果补记，不提前核销。
+>
+> **writable**：专项报告 `docs/ledger/p1-61-mainline-regression-alignment-eval.md`、docs 台账（ledger README / changelog / `development-tasks.md` / 索引 / active / completed——回写时）。
+>
+> **readonly**：`daemon/pipeline/mainline-regression.ts`、`scripts/mainline-regression.mjs`、h7 单测 `tests/unit/task-h7-mainline-regression.test.ts`、`daemon/guard/baseline-gates.ts`、`daemon/pipeline/orchestrator.ts`、Evidence schema `src/lib/evidence.schema.ts`、`package.json`、`tests/daemon/p1-59-baseline-real-check-batch2.test.ts`、四份台账原文（评估期）：`p1-55-baseline-real-check-qualitative.md` / `p1-59-baseline-real-check-batch2.md` / `p1-54-baseline-real-check-eval.md` / `p1-52-baseline-gate-semantics.md`。
+>
+> **停工点**：需改任何产品代码 / 测试 / 清单文件；需实测跑主线回归；发现漂移已导致误判需紧急修复——任一出现先推 WIP 再停工报审。
+>
+> **开放问题默认**：Q1 对齐基准（以哪份清单为准）**倾向以实跑覆盖为准、反向收敛声明清单**——只列倾向不选定；Q2 漂移是否已造成误判如实评估、直读推断须标注；Q3 不跑实测；Q4 与凭据项卡、门禁接线挂账关系如实标注不并入。
+>
+> **明确排除**：不施工；不改清单；不改检查体；不改 Evidence schema；不并凭据项卡；不提前核销门禁接线挂账；不宣称独立验收已建立；不升格独立证据。**立卡 ≠ 开工**。
+
+```yaml task-card
+id: TASK-P1.61
+status: COMPLETED
+contract:
+  intent:
+    title: "Baseline Gate Mainline Regression Three-List Alignment Evaluation"
+    description: >-
+      Tina 点名立卡：主线回归三清单对齐评估（只读直读不施工）；直读 TS 指纹 8 项、.mjs 指纹 9 项、
+      .mjs 实跑 6 文件并列三向 diff，直读 P1.59 主线回归检查体消费哪份清单及 alignment: pending 语义，
+      给出对齐方案候选（只出不选定），如实评估漂移是否已造成误判。立卡 ≠ 开工；不改清单；不改检查体；不提前核销。
+    risk_level: LOW
+  acceptance:
+    - id: P161-P1
+      check: auto
+      text: >-
+        直读三份清单原文（mainline-regression.ts / mainline-regression.mjs 指纹 / .mjs 实跑集）逐条比对，
+        落盘三向 diff（只在 TS / 只在 .mjs / 实跑缺失或多出）。
+    - id: P161-P2
+      check: auto
+      text: >-
+        直读 P1.59 主线回归检查体实际消费的清单与 basis alignment: pending 的当前语义与判定路径，落盘结论。
+    - id: P161-P3
+      check: auto
+      text: >-
+        对齐方案候选落盘（以哪份为准 / 如何收敛 / 是否需改实跑覆盖），标注成本与风险；只出不选定。
+    - id: P161-P4
+      check: auto
+      text: >-
+        漂移是否已造成误判如实评估，直读推断标注、不跑实测；不宣称已对齐。
+    - id: P161-P5
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-61-mainline-regression-alignment-eval.md 落盘（立卡阶段不预建）；ledger L173 按
+        评估结果补记，不提前核销。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - docs/ledger/p1-61-mainline-regression-alignment-eval.md
+      - docs/ledger/README.md
+      - docs/specs/development-tasks-changelog.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+    readonly_paths:
+      - daemon/pipeline/mainline-regression.ts
+      - scripts/mainline-regression.mjs
+      - tests/unit/task-h7-mainline-regression.test.ts
+      - daemon/guard/baseline-gates.ts
+      - daemon/pipeline/orchestrator.ts
+      - src/lib/evidence.schema.ts
+      - package.json
+      - tests/daemon/p1-59-baseline-real-check-batch2.test.ts
+      - docs/ledger/p1-55-baseline-real-check-qualitative.md
+      - docs/ledger/p1-59-baseline-real-check-batch2.md
+      - docs/ledger/p1-54-baseline-real-check-eval.md
+      - docs/ledger/p1-52-baseline-gate-semantics.md
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    评估型任务卡（立卡未开工，只读直读不施工）：
+    1) 直读三份清单与 h7 单测，列三向 diff。
+    2) 直读 baseline-gates.ts 主线回归检查体与 orchestrator.ts 聚合接线，确认消费清单与 alignment: pending 语义。
+    3) 对齐方案候选只出不选定，如实评估漂移是否已造成误判；专项报告落盘，ledger 补记。需改清单 / 代码 / 测试或需实测：先推 WIP，停工报审。
+  touches:
+    - { path: docs/ledger/p1-61-mainline-regression-alignment-eval.md, change: create, why: "专项评估报告（立卡不预建）", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "Baseline Gate 行按评估结果补记（立卡不提前核销）", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P161-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；三向 diff（`.mjs` 有 TS 无 1 / 声明有实跑无 6 / 实跑有声明无 3 / 三处都有 2，12 文件全部存在）写入专项报告 §1（#667）；门禁 npm run check:docs" }
+    - { acceptance_id: P161-P2, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；自检层与 h7 单测用 TS、真实层只看 .mjs 执行结果、alignment: pending 为常量不进判定写入专项报告 §2；漂移成因写入 §3" }
+    - { acceptance_id: P161-P3, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；对齐选项 B1–B4 / S1–S3 / R1 / A1 与工作量分级写入专项报告 §5，倾向 B1+S1+R1 只列不选" }
+    - { acceptance_id: P161-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；§4 漂移未造成 can_merge 假绿假红、语义缺口两项，标 ai_inferred 未实测；不宣称已对齐" }
+    - { acceptance_id: P161-P5, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；专项报告 #667 落盘；ledger L173 于 P-499 补记（继续挂账、不核销）" }
+governance:
+  delivered: { pr: 667, commit: 900ee3dd1c0a07fa52f45bda04640b034c9c696a }
+  spec_refs:
+    - docs/specs/development-tasks-active.md#task-p1.61
+    - docs/ledger/p1-61-mainline-regression-alignment-eval.md
+    - docs/ledger/p1-55-baseline-real-check-qualitative.md
+    - docs/ledger/p1-59-baseline-real-check-batch2.md
+    - docs/ledger/p1-52-baseline-gate-semantics.md
+  depends_on:
+    - { id: TASK-P1.55, kind: hard }
+    - { id: TASK-P1.59, kind: hard }
+  code_facts:
+    - { ref: "daemon/pipeline/mainline-regression.ts:20-29", note: "readonly · TS REGRESSION_FINGERPRINT 8 项" }
+    - { ref: "scripts/mainline-regression.mjs:26-36", note: "readonly · .mjs REGRESSION_FINGERPRINT 9 项（多 golden-slice）" }
+    - { ref: "scripts/mainline-regression.mjs:50-62", note: "readonly · .mjs 实跑 6 文件" }
+    - { ref: "tests/unit/task-h7-mainline-regression.test.ts:8-12", note: "readonly · h7 单测导入 TS 清单" }
+    - { ref: "daemon/guard/baseline-gates.ts:743-804", note: "readonly · realCheckMainlineRegression，basis.alignment = pending" }
+    - { ref: "daemon/guard/baseline-gates.ts:1170-1173", note: "readonly · 自检路径消费 TS MAINLINE_NODES" }
+    - { ref: "daemon/pipeline/orchestrator.ts:1690-1691", note: "readonly · 聚合阶段主线标识事实" }
+  non_goals:
+    - "不施工；不改清单、检查体、h7 单测或任何产品代码 / 测试（readonly）"
+    - "不实测跑主线回归"
+    - "不选定对齐方案（只出不选定）"
+    - "不并入凭据项施工卡；不改 Evidence schema"
+    - "不提前核销门禁接线挂账；不宣称独立验收已建立；不升格独立证据；不推翻 P-392"
+    - "立卡 ≠ 开工；本 PR 不预建专项报告"
+  fail:
+    - "立卡 PR 预建了 p1-61-mainline-regression-alignment-eval.md 或改了产品 / 测试 / 清单源文件"
+    - "评估改了 readonly 文件或实测跑主线回归而未停工报审"
+    - "擅自选定或实现对齐方案"
+    - "把直读推断写成已实测确认的误判结论"
+    - "宣称独立验收已建立、升格独立证据或提前核销挂账"
+  adr_revisions: []
+  defaults:
+    - "Q1：对齐基准倾向以实跑覆盖为准、反向收敛声明清单——只列倾向不选定"
+    - "Q2：漂移是否已造成误判如实评估，直读推断须标注"
+    - "Q3：不跑实测"
+    - "Q4：与凭据项卡、门禁接线挂账关系如实标注，不并入"
+  open_questions: []
+  estimate: S
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+* **背景**：P1.59 第二批按 M-α 登记主线回归、basis 标 `alignment: pending`，三份清单（TS 8 / `.mjs` 9 / 实跑 6）漂移须先评估再决定如何对齐。
+* **取舍**：只评估不施工；不跑主线回归；对齐方案只列不选，施工另立卡待 Tina 点名。
+
 ### 3.4ew Baseline Gate 凭据项真实检查评估——凭据不出进程问题与候选方案（TASK-P1.60 · COMPLETED）
 
 #### 【Task P1.60】Baseline Gate 凭据项真实检查评估——凭据不出进程问题与候选方案 `[COMPLETED]`
