@@ -21792,6 +21792,261 @@ governance:
 - **事实边界**：覆盖面不一致、网关见证生产未接线、哈希不建议写入均为 `ai_inferred` 源码直读推断、未实测；CLI 容器 Worker 路径下 prompt 是否全部经过六处断言未逐一核对、D1「本合同持久化文本集合」未定稿，留施工卡；建议只出不选定；不实现检查体；不改合并门禁；不改 Evidence schema；不宣称已落地凭据门禁或独立验收已建立；不升格独立证据；门禁接线**继续挂账、不核销**；五项事实边界保留，P0 风险未宣称解除。
 - **状态维持**：合同 `MERGED`、端到端闭环口径为第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c4` / tip `94882522`；不推翻 P-392，不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动（#586 属另一会话）；层 3 缺口 / 报告 P2/P3 / 阶段 3/4 / G2 IPC 后续（建议 A/B/C 未选定）/ F4 / F5 / F6 挂账维持；TASK-P1.59 `NEW_TASK` 未开工；主线回归三清单对齐评估卡为新增候选（未立卡）。
 
+### 3.4ev Baseline Gate 真实检查层第二批——回滚三项 + 主线回归登记（TASK-P1.59 · COMPLETED）
+
+#### 【Task P1.59】Baseline Gate 真实检查层第二批——回滚三项 + 主线回归登记 `[COMPLETED]`
+
+<a id="task-p1.59"></a>
+
+> **立卡说明（2026-12-07 · P-492）**：依 Tina 点名一并立两张卡，本 PR 立卡 TASK-P1.59。操作者由我执行。纯 docs 变更，不改产品代码与测试，**施工型卡，立卡 ≠ 开工**。基线 official main `d4d8e1041b8b6c582f53e3ec6474ca1dc3a50f99`（[#658](https://github.com/he18718143986-design/IDE/pull/658) / P-491 TASK-P1.58 完工回写）。预占 **P-492**（版本头第 **476** 条，可见 **`307.`**）；可见序号 `307.` ≠ 历史编号 P-307；**P-285 未占用、不改号**。本条不开工本卡，**不预建**专项报告与新测试。估算 M · 优先级 P1。
+>
+> **完工说明（2026-12-07 · P-497）**：Tina 点名开工并授权合入。操作者由我执行。施工 [#664](https://github.com/he18718143986-design/IDE/pull/664)（head `5a1a8c6bead133ca530cf13c9f0e58f8ec722126`）squash **`1ba64adaaff206f2a58823e6febbd7c6ff02e817`**（父 `17131ff9c4c6e60be2d65beb52143cabb6672859` / [#663](https://github.com/he18718143986-design/IDE/pull/663) / P-495）于 2026-12-07 17:51:14 Asia/Hong_Kong（2026-12-07 09:51:14Z）合入 main；14 项检查跑完（CI run `47792125070` 对 head `5a1a8c6b`，attempt 1，2026-12-07 09:39:05–09:48:17Z 结论 success，无重跑、未沿用旧 run）：13 项 SUCCESS——三平台 Lint / Typecheck / Unit 全 SUCCESS（**Unit 三平台均实跑**：Ubuntu / macOS / Windows 各 417 文件通过 / 3 跳过；macOS 无排队取消重跑；Windows 9 分钟，`RadarGraph.perf.test.tsx` 4/4 通过）、Detect / Docs（error 0 / warn 311）/ Knowledge / Perf SUCCESS；Cursor Bugbot NEUTRAL（usage limit reached）按先例记为服务侧异常、未审查、不挡；`mergeable=true` / `mergeable_state=clean`；无 `--admin`。**CI 过程如实记录**：首轮 run `47693800039`（head `2552802d`）Docs check error 3（completed 卡 P1.58 三条锚点与改写后测试标题失配）、Windows Unit `RadarGraph.perf.test.tsx` TASK-C.4 性能门禁 19.68ms vs 16ms 失败（不在改动范围，记为偶发失败、不算通过）；P-496 追加提交 `dfada01e` 同步锚点后 run `47695788058` 全绿；核对中发现 p1-58 R1 改写时误删「凭据项未登记」断言，追加提交 `5a1a8c6b` 补回后以 run `47792125070` 为准。范围：8 文件全部在 writable：`daemon/guard/baseline-gates.ts` +261/−6、`daemon/pipeline/orchestrator.ts` +82/−0、`tests/unit/baseline-gates.test.ts` +29/−5、`tests/daemon/p1-58-baseline-real-check-batch1.test.ts` +66/−45（仅 P-495 两类改动）、新建 `tests/daemon/p1-59-baseline-real-check-batch2.test.ts` +860、新建专项报告 `docs/ledger/p1-59-baseline-real-check-batch2.md` +69、`docs/specs/development-tasks-completed.md` +5/−3（writable 第 12 条，仅 P1.58 三条锚点同步）、`docs/specs/development-tasks-changelog.md` +9（P-496）；readonly 20 项零 diff；`scope-plan-builder.ts` / `release-manager.ts` / `merger.ts` / Evidence schema / `bin/stagent.ts` 未改。结论：回滚三项 `makeRollbackEvaluator`（`baseline-gates.ts` L685，映射 L813–816）——R-γ：候选 diff ∩ 发布面（L353：`daemon/release/**`、`src/lib/release/**`、`RELEASE_TARGETS_REL`）为空判 GATE_NOT_APPLICABLE（NA-RB-1），diff 读不到判 BLOCKED；R-β：命中发布面须以 `npx vitest run` 跑过各项登记回归文件（L364：auto → `tests/integration/release-local-process.test.ts`，manual / no-live → 本卡新测试）且通过，回归文件入 diff 判 FAILED；basis `rec: "none_at_gate"`（L712），不伪造门禁时刻对本合同发布记录的可达性。主线回归 `realCheckMainlineRegression`（L745）——base 或 candidate 同时含两标识文件（L377）判 Stagent 仓，否则 NA-ML-1，标识读不到判 BLOCKED；Stagent 仓须真跑 `node scripts/mainline-regression.mjs` 或 `npm run test:mainline` 并通过，入口（npm 形态另加 package.json）入 diff 判 FAILED；basis `alignment: "pending"`（L754 / L762 / L779），不依赖三清单对齐。O2：`REAL_CHECK_BASELINE_GATE_ALIASES`（L308）8 项（四个 S 项 + 回滚三项 + 主线回归），凭据项未登记、继续自检；`NOT_APPLICABLE_ALLOWED_REAL_CHECK_ALIASES`（L325）加四项；`evaluateBaselineRealChecks`（L828）把关：登记无判定体 → BLOCKED、非白名单 NA → BLOCKED `na_not_allowed`、子进程占用保留别名 → BLOCKED。聚合接线 `orchestrator.ts` L1642（候选 diff 与 Evidence files_changed 同源，读不到 → null → BLOCKED）/ L1658 / L1683 / L1690。**登记影响（门禁只升不降，需知会）**：带底线命令的合同在 Stagent 仓须自带主线回归命令、触及发布面须自带回滚回归命令，否则 `GATE_FAILED`；`scope-plan-builder.ts` readonly 未自动注入。测试：新增专项 29 例 + `baseline-gates.test.ts` 用例更新，p1-58 29 → 29 例、反例与失败路径不删不弱化；`baseline-safety-secrets` 未登记断言于专项测试 L137–140 补回。本地全量比对 0 新增失败：分支 4013 例 / 5 失败 vs 干净 main 3984 例 / 8 失败，分支失败全在 main 失败集合内；main 独有 3 条 `git-cwd-isolation` 为 worktree 对照环境差异（原始日志随沙箱重置未留，数字据当时记录）。结论以单元 / 集成测试与直读为据，**未经现场实测**、未真调供应商。三份主线回归清单对齐未施工（候选卡未立）；门禁接线**部分落地**（8/9 已登记）、凭据项继续挂账，L173 不整行核销；不宣称独立验收已建立；不升格独立证据。
+
+> **修卡注记（P-492 同 PR 修订，编号不变）**：依 Tina 修卡指示改三处——(1) **清单按卡面实际**：`tests/unit/baseline-gates.test.ts` 为 writable（既有测试加新用例），`daemon/release/active-live.ts`、`daemon/release/targets-store.ts` 为 readonly，卡面原已如此，本次补齐直读锚点并同步 changelog / 版本头路径边界；另更正不存在的 `daemon/release/release.ts` 引用。(2) **「不适用」出处改正**：删去「按 P-485 条件③永远不允许判不适用」的错误表述，条件③白名单恰为 rollback×3、mainline-regression、knowledge，本卡回滚三项与主线回归正是允许判不适用的项，判定条件按定性报告原文写入 DoD (e) / P159-P5。(3) **三份清单对齐改为评估项**：对齐-1 / 对齐-3 需改的三个文件不在 writable，本卡只登记主线回归真实检查、报告记录漂移与建议，对齐单独立卡，估算维持 M。
+>
+> **修卡注记（2026-12-07 · P-495 · 施工停工后修卡）**：依 Tina 拍板「选 A」出本修卡 PR。操作者由我执行。纯 docs 卡修订，不改产品代码与测试；卡状态仍为 `NEW_TASK`（施工已开工、停工待修卡，修卡合入后续工）。基线 official main `a9b2f547692bd7e85154263066ddd5efb4e08d31`（[#662](https://github.com/he18718143986-design/IDE/pull/662) / P-494）。(1) **停工事实**：施工按 P159-P3 登记时触发「需改 readonly」停工点——p1-58 把第一批「登记后状态」写成硬断言：R1 L99–123（登记表恰四项、回滚三项 / 主线回归必须未登记）、R2 L125–132（白名单仅 knowledge）、R4 L142–160（`items` 恰 4 条、`registered === 4`）、L358–377 NA ①②④⑥（`real_passed === 3` / `not_applicable === 1`）、L429–442 ③（四项以外不产生 NA）、O4 L445–462（`"4/9"`）、summary L488–505（「已登记 4/9 项真实」「其余 5 项仍为自检口径」）、I1 L612–673（L665「已登记 4/9」）。本地探针（main `a9b2f547` 解包，最好情形：四项登记、判定一律返回不适用）`p1-58` **8 例失败**，恰为上列 8 处；writable `tests/unit/baseline-gates.test.ts` 1 例失败（登记表四项 / 白名单仅知识库）；`p1-57` 16/16 通过；探针已还原，还原后 `p1-58` + unit 57/57 通过。WIP `wip/p1-59-rollback-mainline` head `15adedf57749d3d5e79d71b12e24f95afd89a613` 仅含停工报审稿、无产品代码。(2) **设计缺陷注明**：第一批卡面把「登记后状态」当不变量做精确计数断言，后续每一批登记都必然撞上。**后续批次的登记测试应断言「⊇ 已登记集合」（包含关系 / 下限），不得对登记表、白名单、`registered` 计数或 `X/9` 文案做精确断言**；本卡更新 p1-58 时同样按此口径改写，避免第三批再撞。(3) **卡面修订**：`tests/daemon/p1-58-baseline-real-check-batch1.test.ts` 由 readonly 移入 writable（writable 11 → 12，readonly 21 → 20），**只允许两类改动**：(a) 上列 8 处批次状态断言改为两批合并后口径（登记表 4 → 8、`4/9` → `8/9`、不适用白名单加回滚三项与主线回归、summary「已登记 4/9」「其余 5 项」同步），改写时按 (2) 用包含关系 / 下限断言；③ 改为「safety×3 与 exit-codes 在各类极端输入下永不判不适用」，被断言对象不缩小；(b) 夹具（如 `cleanFacts`）补第二批新增事实字段。**反例和失败路径用例一条不删、一条不弱化**，写入 fail 条。(4) **B / C 否决理由**：B（不改 p1-58，第二批另设登记表）致 summary 仍写「4/9」而实际 8 项真实，口径失真；C（只写检查体不登记）门禁不生效——均不接受。(5) **施工设计（Tina 已确认，写入 design）**：回滚三项——候选 diff（与 Evidence `scope_audit` 同源）∩ 发布面 glob（`daemon/release/**`、`src/lib/release/**`、`.stagent/release-targets.json`）为空判不适用（`NA-RB-1`）、diff 读不到判 `BLOCKED`、命中则要求本合同子进程结果以 `npx vitest run` 跑过登记的回滚回归文件且通过，全程不碰本合同发布记录；手动回滚与无 LIVE 回归随新测试 `tests/daemon/p1-59-baseline-real-check-batch2.test.ts` 补（真实 `ReleaseManager` + 桩适配器），登记为 manual / no-live 两项的回归文件——直读 `release-manager.ts` L1005–1040 并检索全仓测试，未见任何用例调用 `rollback()` 或断言 `E_RELEASE_NO_PREVIOUS`（自动回滚仅 `release-local-process.test.ts` RO-02 / RO-03 覆盖；检索仅辅助、以直读为准），本卡顺带补上该覆盖缺口。主线回归（M-α）——base **或** candidate 同时存在 `scripts/mainline-regression.mjs` 与 `daemon/pipeline/mainline-regression.ts` 判 Stagent 仓（取 base 防删标识逃逸）、否则不适用（`NA-ML-1`）、读不到判 `BLOCKED`；Stagent 仓要求本合同跑过 `node scripts/mainline-regression.mjs` 或 `npm run test:mainline` 并通过，入口文件出现在 diff 判 `GATE_FAILED`；只消费入口实际执行、不依赖三清单对齐，basis 标 `alignment: pending`。**影响面**：登记后 Stagent 仓带底线命令的合同须自带主线回归命令、触及发布面的合同须自带回滚回归命令，否则 `GATE_FAILED`（`scope-plan-builder.ts` readonly 不自动注入）——门禁只升不降的预期效果，专项报告写明对既有 / 新合同的实际影响。(6) **编号**：当场实读 changelog 首条 `## P-494`、版本头可见 `309.` / P-494（第 478 条），无 `## P-495`；本修卡用 **P-495**（第 **479** 条 / 可见 **`310.`**），原预留给完工回写的 P-495 顺延，完工回写届时以 changelog 首条实读为准（预计 P-496）；**P-285 未占用、不改号**。文件名维持卡面 `p1-59-baseline-real-check-batch2.{md,test.ts}`，开工指令另一写法以卡面为准。
+>
+> **立卡来源**：(1) P-485 / [#648](https://github.com/he18718143986-design/IDE/pull/648) 定性报告 [`p1-55-baseline-real-check-qualitative.md`](../ledger/p1-55-baseline-real-check-qualitative.md)——回滚三项倾向 R-γ+R-β 定性（「本合同可回滚」按改动面条件适用 +「回滚机制本身有效」机制回归），主线回归倾向 M-α+对齐-1+对齐-3 定性（真实检查对象为 Stagent 自身主线回归执行结果；对齐-1 / 对齐-3 需改 `daemon/pipeline/mainline-regression.ts`、`scripts/mainline-regression.mjs`、h7 单测，不在本卡 writable，本卡只评估记录、单独立卡施工），「不适用」按 [`p1-55-baseline-real-check-qualitative.md`](../ledger/p1-55-baseline-real-check-qualitative.md) §4.1 条件③，回滚三项与主线回归**正是白名单内允许判不适用的项**（白名单为 rollback×3、mainline-regression、knowledge；safety×3 与 exit-codes 永不允许）：回滚三项按 R-γ「本合同未触及发布面则不适用」（§2.1 L81 / §2.2 L88），主线回归按 M-α「非 Stagent 仓走不适用」（§3.1 L102）；建议未选定但定性已清；Tina 已拍板选定回滚三项 + 主线回归登记为第二批施工目标。(2) P-491 / [#657](https://github.com/he18718143986-design/IDE/pull/657) 真实检查层第一批已落地——O2 逐项登记表 `REAL_CHECK_BASELINE_GATE_ALIASES`（L305）、O4 聚合阶段进程内评估合成条目 `baseline-real-check`（L1616–1627）、`allPassed` 接入（L1639–1643）等基础设施已就绪可复用。ledger L173 补记立卡、继续挂账。
+>
+> **立卡直读锚点（main `d4d8e104`，只读核对行号，非施工结论）**：
+>
+> - `daemon/guard/baseline-gates.ts`：L71–87 回滚三项 `baseline-rollback-auto` / `baseline-rollback-manual` / `baseline-rollback-no-live`；L95 `baseline-path-mainline-regression`；L305 `REAL_CHECK_BASELINE_GATE_ALIASES`（目前仅四个 S 项）；L316 `NOT_APPLICABLE_ALLOWED_REAL_CHECK_ALIASES`（目前仅 `baseline-path-knowledge`）；L324 `BASELINE_REAL_CHECK_SYNTHETIC_ALIAS = "baseline-real-check"`；L562–567 `BASELINE_REAL_CHECK_EVALUATORS` 映射表；L576 `evaluateBaselineRealChecks`；L1001–1043 回滚三项现有自检体；L1057–1065 主线回归现有自检体。
+> - `daemon/pipeline/orchestrator.ts`：L1558–1559 `zeroCommands` / `subprocessResultCount`；L1616–1627 追加合成条目；L1636–1637 `baselineRealBlocked`；L1639–1643 `allPassed`。
+> - `daemon/release/release-manager.ts`（readonly）：L161–181 `collectContractIds` 回溯 trailer；L608 `recoverPreviousAfterDeployFailure` 部署失败恢复；L881 探活失败分支；L1005 `rollback()` 手动回滚入口。
+> - `src/lib/release/release.ts`（readonly）：发布记录定义，`triggered_by: "USER"`。（修卡更正：仓库中不存在 `daemon/release/release.ts`，原写法删去。）
+> - `daemon/release/active-live.ts`、`daemon/release/targets-store.ts`（readonly）：上一 LIVE 判定与发布目标配置读取，回滚三项真实检查消费发布面数据的只读锚点。
+> - `daemon/pipeline/merger.ts`（readonly）：L744 写入 `Stagent-Contract-ID` trailer。
+> - **重要直读事实**：门禁时刻（验证循环与聚合阶段）结构上不存在引用当前合同的发布记录（发布记录仅在合并之后由用户手动触发创建）；检查体须消费 `release-manager.ts` 既有导出/结果，不得伪造可达性；若必须改动 `release-manager.ts` 本身，则触碰 readonly 触发停工点。
+> - **主线回归三份漂移清单**：TS 指纹 8 项（`daemon/pipeline/mainline-regression.ts` L20–29）、`.mjs` 指纹 9 项（`scripts/mainline-regression.mjs` L26–36，多 `golden-slice.test.ts`）、`.mjs` 实跑 6 个文件（同文件 L50–62）。本卡只在专项报告记录漂移现状与对齐建议，三份清单对齐单独立卡、本卡不施工。
+>
+> **DoD 预估（留给后续施工会话，本立卡 PR 不做）**：
+> (a) **回滚三项真实检查体**——按 R-γ+R-β 定性实现：消费 `release-manager.ts` 真实路径既有导出与逻辑，结构上无本合同发布记录事实，如实按改动面（R-γ）与机制有效性（R-β）设计检查体，不伪造可达性；
+> (b) **主线回归真实检查体**——按 M-α 定性实现：真实检查对象为 Stagent 自身主线回归执行结果，**只登记主线回归真实检查（消费 `scripts/mainline-regression.mjs` 实际执行清单）**；三份清单对齐（TS 指纹 8 项 vs `.mjs` 指纹 9 项 vs 实际执行 6 个文件，对齐-1 / 对齐-3）**改为评估项**：本卡只在专项报告记录漂移现状与对齐建议，不施工，单独立卡；
+> (c) **O2 逐项登记**——回滚三项与主线回归逐项加入 `REAL_CHECK_BASELINE_GATE_ALIASES`，门禁只升不降；
+> (d) **O4 聚合阶段进程内评估**——复用第一批合成条目机制，如实标注「非子进程」，不改 `zeroCommands`、不放宽 F1 形状核对、判定依据紧凑防 Evidence 截断；
+> (e) **「不适用」**——按 `p1-55-baseline-real-check-qualitative.md` §4.1 条件③，回滚三项与主线回归属白名单内允许判不适用的项，加入 `NOT_APPLICABLE_ALLOWED_REAL_CHECK_ALIASES`；判定条件按定性报告原文：回滚三项 R-γ——候选 diff 路径集（base..candidate）∩ 代码登记的发布面 glob 为空则不适用、命中则必须跑回滚回归（§2.1 L81 / §2.2 L88）；主线回归 M-α——Worktree 根不同时存在 `scripts/mainline-regression.mjs` 与 `daemon/pipeline/mainline-regression.ts` 的非 Stagent 仓走不适用（§3.1 L102）；同时满足条件 ①–⑥（谓词登记在代码、输入只来自机器事实、白名单、写进 Evidence 可重算、**输入读不到时判 `BLOCKED` 不得降级为不适用**、聚合端区分「不适用」与「通过」且不适用不抬升 `validates_current_contract`）；NA-γ 不可接受；
+> (f) 新增专项测试覆盖回滚三项真实检查体、主线回归真实检查体、O2 登记切换、O4 进程内评估及反例；
+> (g) 专项报告 `docs/ledger/p1-59-baseline-real-check-batch2.md` 落盘（#664 已交付）；
+> (h) ledger L173 按结果补记，不提前核销。
+>
+> **writable**：`daemon/guard/baseline-gates.ts`、`daemon/pipeline/orchestrator.ts`；测试 `tests/unit/baseline-gates.test.ts`、新增 `tests/daemon/p1-59-baseline-real-check-batch2.test.ts`；专项报告 `docs/ledger/p1-59-baseline-real-check-batch2.md` 与 docs 台账（ledger README / changelog / 版本头 / 索引 / active / completed）。
+>
+> **readonly**：`daemon/pipeline/evidence-signer.ts`、`daemon/http/contract-routes.ts`、Evidence schema `src/lib/evidence.schema.ts`、`daemon/supervisor/scope-plan-builder.ts`、`daemon/release/release-manager.ts`、`daemon/release/active-live.ts`、`daemon/release/targets-store.ts`、`src/lib/release/release.ts`、`daemon/pipeline/merger.ts`、`bin/stagent.ts`；回归对照测试 `tests/daemon/p1-58-baseline-real-check-batch1.test.ts`、`tests/daemon/p1-57-alias-bypass-fix.test.ts`、`tests/unit/scope-plan.test.ts`、`tests/unit/test-obligations.test.ts`；台账原文 `p1-54-baseline-real-check-eval.md` / `p1-55-baseline-real-check-qualitative.md` / `p1-56-alias-bypass-eval.md` / `p1-57-alias-bypass-fix.md` / `p1-58-baseline-real-check-batch1.md` / `p1-52-baseline-gate-semantics.md` / `external-arch-review-20261206-v2.md`。
+>
+> **停工点**：需改 readonly（尤其 `release-manager.ts`、Evidence schema 或 `merger.ts`）；回滚检查体无法在不改 readonly 前提下实现；需跑实测；与既有台账冲突——任一出现先推 WIP 再停工报审。
+>
+> **开放问题默认**：Q1 不跑新实测不真调（单元 / 集成测试除外）；Q2 建议只出不选定；Q3 与 Conformance Matrix（P3）/ 独立审查挂账关系如实标注不并入；Q4 自检子进程条目保留继续计入、真实结论叠加不替换（沿用 P1.58 拍板）。
+>
+> **明确排除**：不做凭据项（另立 P1.60 评估卡）；不改 Evidence schema；不改合并门禁框架（仅登记）；不改 `bin/stagent.ts`（CLI 子进程 real 仍 BLOCKED）；不宣称独立验收已建立；不升格独立证据；不提前核销。**立卡 ≠ 开工**。
+
+```yaml task-card
+id: TASK-P1.59
+status: COMPLETED
+contract:
+  intent:
+    title: "Baseline Gate Real-Check Layer Batch 2 · Rollback × 3 + Mainline Regression Registration"
+    description: >-
+      Tina 拍板立卡：Baseline Gate 真实检查层第二批施工，覆盖回滚三项与主线回归项；按 P-485 定性落地
+      回滚三项 R-γ+R-β 双语义检查体（消费 release-manager.ts 既有导出、不改 readonly、不伪造可达性）
+      与主线回归 M-α 检查体（消费 .mjs 实际执行清单；三份清单对齐只评估记录、单独立卡）；经 O2 逐项登记切换；
+      复用 O4 进程内评估；「不适用」按 P-485 条件③白名单与 R-γ / M-α 判定条件落地，条件 ①–⑥ 全部满足。
+      立卡 ≠ 开工；不做凭据项（另立 P1.60）；不改 Evidence schema；不提前核销。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P159-P1
+      check: auto
+      text: >-
+        回滚三项真实检查体按 R-γ+R-β 定性实现：消费 release-manager.ts 既有导出，门禁时刻结构上无
+        本合同发布记录事实，如实按改动面与机制有效性设计，不得伪造可达性。
+    - id: P159-P2
+      check: auto
+      text: >-
+        主线回归真实检查体按 M-α 定性实现：真实检查对象为 Stagent 自身主线回归执行结果，消费
+        scripts/mainline-regression.mjs 实际执行清单；三份清单对齐（TS 8 / .mjs 指纹 9 / 实跑 6）只在
+        专项报告记录漂移现状与对齐建议，不施工，单独立卡。
+    - id: P159-P3
+      check: auto
+      text: >-
+        回滚三项与主线回归逐项加入 baseline-gates.ts REAL_CHECK_BASELINE_GATE_ALIASES 登记表，
+        门禁只升不降；summary 如实标注真实项数。
+    - id: P159-P4
+      check: auto
+      text: >-
+        复用 O4 聚合阶段进程内评估合成条目机制，如实标注非子进程，不改变 zeroCommands，不借空形状
+        绕过 F1 形状核对，判定依据紧凑防 Evidence 截断。
+    - id: P159-P5
+      check: auto
+      text: >-
+        「不适用」规则：回滚三项与主线回归按 P-485 条件③属白名单允许项，加入
+        NOT_APPLICABLE_ALLOWED_REAL_CHECK_ALIASES；回滚三项按 R-γ（diff ∩ 发布面 glob 为空才不适用），
+        主线回归按 M-α（非 Stagent 仓才不适用）；条件 ①–⑥ 全部满足，输入读不到判 BLOCKED。
+    - id: P159-P6
+      check: auto
+      text: >-
+        专项测试覆盖四项检查体、登记切换、进程内评估与反例；既有第一批测试与门禁不回归。
+        （P-495 修卡）tests/daemon/p1-58-baseline-real-check-batch1.test.ts 只允许两类改动：8 处批次状态断言改两批
+        合并后口径（用包含关系 / 下限断言，不做精确计数）与夹具补第二批事实字段；反例与失败路径用例不删不弱化。
+    - id: P159-P7
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-59-baseline-real-check-batch2.md 落盘（#664 已交付）；ledger L173 按
+        结果补记，不提前核销。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - daemon/guard/baseline-gates.ts
+      - daemon/pipeline/orchestrator.ts
+      - tests/unit/baseline-gates.test.ts
+      - tests/daemon/p1-58-baseline-real-check-batch1.test.ts
+      - tests/daemon/p1-59-baseline-real-check-batch2.test.ts
+      - docs/ledger/p1-59-baseline-real-check-batch2.md
+      - docs/ledger/README.md
+      - docs/specs/development-tasks-changelog.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+    readonly_paths:
+      - daemon/pipeline/evidence-signer.ts
+      - daemon/http/contract-routes.ts
+      - src/lib/evidence.schema.ts
+      - daemon/supervisor/scope-plan-builder.ts
+      - daemon/release/release-manager.ts
+      - daemon/release/active-live.ts
+      - daemon/release/targets-store.ts
+      - src/lib/release/release.ts
+      - daemon/pipeline/merger.ts
+      - bin/stagent.ts
+      - tests/daemon/p1-57-alias-bypass-fix.test.ts
+      - tests/unit/scope-plan.test.ts
+      - tests/unit/test-obligations.test.ts
+      - docs/ledger/p1-54-baseline-real-check-eval.md
+      - docs/ledger/p1-55-baseline-real-check-qualitative.md
+      - docs/ledger/p1-56-alias-bypass-eval.md
+      - docs/ledger/p1-57-alias-bypass-fix.md
+      - docs/ledger/p1-58-baseline-real-check-batch1.md
+      - docs/ledger/p1-52-baseline-gate-semantics.md
+      - docs/ledger/external-arch-review-20261206-v2.md
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+      - { alias: real-check-batch2-focused, executable: npx, args: [vitest, run, tests/daemon/p1-59-baseline-real-check-batch2.test.ts] }
+      - { alias: real-check-batch1-regression, executable: npx, args: [vitest, run, tests/daemon/p1-58-baseline-real-check-batch1.test.ts] }
+      - { alias: baseline-gates-unit, executable: npx, args: [vitest, run, tests/unit/baseline-gates.test.ts] }
+design:
+  approach: >-
+    施工型任务卡（#664 已交付）：
+    1) 直读 release-manager.ts / merger.ts 既有导出与 orchestrator 聚合阶段落点，设计不改 readonly 前提下的真实检查体。
+    2) baseline-gates.ts 登记回滚三项与主线回归，orchestrator 聚合阶段进程内评估。
+    3) 「不适用」按条件③白名单与 R-γ / M-α 判定条件落地，条件 ①–⑥ 全部满足，输入读不到判 BLOCKED；判定依据写进合成条目。
+    4) 专项测试；专项报告落盘；ledger 补记。需改 readonly：先推 WIP，停工报审。
+    5) P-495 修卡（Tina 选 A）：p1-58 测试移入 writable，只改 8 处批次状态断言（改包含关系 / 下限）与夹具；回滚 R-γ 按
+       diff ∩ 发布面 glob（daemon/release/**、src/lib/release/**、.stagent/release-targets.json）判定，命中须 npx vitest run
+       登记回滚回归文件（manual / no-live 回归随 p1-59 新测试补）；主线回归 base 或 candidate 同时有 .mjs + mainline-regression.ts
+       判 Stagent 仓，须跑 node scripts/mainline-regression.mjs 或 npm run test:mainline，入口文件在 diff 判失败，basis 标 alignment: pending。
+  touches:
+    - { path: daemon/guard/baseline-gates.ts, change: modify, why: "登记表与检查体映射扩充（#664 已交付）", symbols: [] }
+    - { path: daemon/pipeline/orchestrator.ts, change: modify, why: "聚合阶段评估第二批真实检查（#664 已交付）", symbols: [] }
+    - { path: tests/unit/baseline-gates.test.ts, change: modify, why: "登记表单测扩充（#664 已交付）", symbols: [] }
+    - { path: tests/daemon/p1-58-baseline-real-check-batch1.test.ts, change: modify, why: "P-495 修卡：仅 8 处批次状态断言改两批合并口径 + 夹具补第二批事实字段；反例与失败路径不删不弱化", symbols: [] }
+    - { path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, change: create, why: "P1.59 专项测试（#664 已交付）", symbols: [] }
+    - { path: docs/ledger/p1-59-baseline-real-check-batch2.md, change: create, why: "专项报告（#664 已交付）", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "L173 于 P-497 按结果补记（部分落地、不整行核销）", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P159-P1, test_path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, level: unit, case: "各回滚项均登记了回滚回归文件：auto → release-local-process，manual / no-live → 本文件" }
+    - { acceptance_id: P159-P1, test_path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, level: unit, case: "发布面匹配：daemon/release/**、src/lib/release/**、.stagent/release-targets.json；前缀相近路径不命中" }
+    - { acceptance_id: P159-P1, test_path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, level: unit, case: "反例：触及发布面却未跑回滚回归 → GATE_FAILED rollback_regression_not_run（不得判不适用）" }
+    - { acceptance_id: P159-P1, test_path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, level: unit, case: "登记回归文件以 npx vitest run 跑过且通过 → 三项 GATE_PASSED，basis.rec 如实为 none_at_gate" }
+    - { acceptance_id: P159-P1, test_path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, level: unit, case: "各项只认自己登记的文件：只跑 auto 回归 → manual / no-live 仍未跑" }
+    - { acceptance_id: P159-P1, test_path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, level: unit, case: "回归跑了但失败 → GATE_FAILED rollback_regression_failed" }
+    - { acceptance_id: P159-P1, test_path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, level: unit, case: "反例：形状不符不算跑过（别名冒充 / 非 vitest run / 跑了别的文件 / 缺形状）" }
+    - { acceptance_id: P159-P1, test_path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, level: unit, case: "反例：登记回归文件本身出现在 diff 中 → GATE_FAILED rollback_regression_modified（防改回归自证）" }
+    - { acceptance_id: P159-P1, test_path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, level: integration, case: "manual：v1 LIVE → v2 LIVE 后手动回滚 v2 = 以 v1 的 commit_sha 新建一次发布并 LIVE" }
+    - { acceptance_id: P159-P1, test_path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, level: integration, case: "no-live：只有一个 LIVE（无上一 LIVE）时手动回滚 → E_RELEASE_NO_PREVIOUS，且不新建任何发布" }
+    - { acceptance_id: P159-P1, test_path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, level: integration, case: "no-live：首发即探活失败（FAILED、无上一 LIVE）→ 手动回滚同样 E_RELEASE_NO_PREVIOUS" }
+    - { acceptance_id: P159-P2, test_path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, level: unit, case: "反例：Stagent 仓未跑主线回归 → GATE_FAILED mainline_regression_not_run" }
+    - { acceptance_id: P159-P2, test_path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, level: unit, case: "node 形态 / npm run test:mainline 形态跑过且通过 → GATE_PASSED，basis 标 alignment: pending" }
+    - { acceptance_id: P159-P2, test_path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, level: unit, case: "跑了但失败 → GATE_FAILED；形状不符（多参数 / 别名冒充）不算跑过" }
+    - { acceptance_id: P159-P2, test_path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, level: unit, case: "反例：改了入口 .mjs，或 npm 形态下改了 package.json → GATE_FAILED mainline_entry_modified" }
+    - { acceptance_id: P159-P2, test_path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, level: unit, case: "两提交都无 → absent；只有一个标识 → absent（须同时存在）" }
+    - { acceptance_id: P159-P2, test_path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, level: unit, case: "candidate 同时含两标识 → present；base 含而 candidate 删掉（逃逸）→ 仍 present" }
+    - { acceptance_id: P159-P2, test_path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, level: unit, case: "SHA 非法或读不到且无 present → unreadable" }
+    - { acceptance_id: P159-P3, test_path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, level: unit, case: "回滚三项与主线回归已登记且在「不适用」白名单；九项自检登记不变" }
+    - { acceptance_id: P159-P3, test_path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, level: unit, case: "CLI 子进程 --layer real 对第二批同样一律 BLOCKED" }
+    - { acceptance_id: P159-P3, test_path: tests/unit/baseline-gates.test.ts, level: unit, case: "登记表 ⊇ 第一批四个 S 项 + 第二批回滚三项 / 主线回归（TASK-P1.59）；白名单 ⊇ 知识库 + 第二批；注入仍只补九条底线命令，不注入合成条目" }
+    - { acceptance_id: P159-P4, test_path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, level: unit, case: "第二批合并后单行 JSON ≤ 上限，含第二批项" }
+    - { acceptance_id: P159-P4, test_path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, level: unit, case: "超长时先丢 GATE_PASSED 项 basis，保留不适用 / 失败项 basis" }
+    - { acceptance_id: P159-P4, test_path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, level: integration, case: "P159-I2：Stagent 仓而合同未带主线回归命令 → 真实层阻断：FAILED、不可合并" }
+    - { acceptance_id: P159-P4, test_path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, level: integration, case: "P159-I3：Stagent 仓且合同真跑了 node scripts/mainline-regression.mjs → 主线项 GATE_PASSED（命令形状来自真实子进程条目）" }
+    - { acceptance_id: P159-P5, test_path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, level: unit, case: "未触及发布面 → 三项 GATE_NOT_APPLICABLE（NA-RB-1），带可重算输入，不抬升 validates_current_contract，报告仍 ok" }
+    - { acceptance_id: P159-P5, test_path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, level: unit, case: "diff 读不到 → BLOCKED（不得降级为不适用或通过）" }
+    - { acceptance_id: P159-P5, test_path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, level: unit, case: "非 Stagent 仓 → GATE_NOT_APPLICABLE（NA-ML-1），alignment: pending，报告仍 ok" }
+    - { acceptance_id: P159-P5, test_path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, level: unit, case: "标识读不到 → BLOCKED；Stagent 仓但 diff 读不到 → BLOCKED" }
+    - { acceptance_id: P159-P5, test_path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, level: integration, case: "P159-I1：非 Stagent 仓、未触及发布面 → 回滚三项 NA-RB-1、主线 NA-ML-1，diff 真实可读（base 记入 basis）" }
+    - { acceptance_id: P159-P6, test_path: tests/daemon/p1-58-baseline-real-check-batch1.test.ts, level: unit, case: "P158-R1：登记表包含第一批四个 S 项（⊇，不精确计数），均为既有底线 alias" }
+    - { acceptance_id: P159-P6, test_path: tests/daemon/p1-58-baseline-real-check-batch1.test.ts, level: unit, case: "P158-R4：全部合规 → ok，第一批四项 GATE_PASSED 且 validates_current_contract=true" }
+    - { acceptance_id: P159-P6, test_path: tests/daemon/p1-58-baseline-real-check-batch1.test.ts, level: unit, case: "③ safety×3 与 exit-codes 永不出现不适用：各类极端输入下白名单以外不产生 NA" }
+    - { acceptance_id: P159-P7, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；专项报告随 #664 落盘，ledger L173 于 P-497 补记（部分落地、不整行核销）；门禁 npm run check:docs，不写成产品行为 it()" }
+governance:
+  delivered: { pr: 664, commit: 1ba64adaaff206f2a58823e6febbd7c6ff02e817 }
+  spec_refs:
+    - docs/specs/development-tasks-active.md#task-p1.59
+    - docs/ledger/p1-55-baseline-real-check-qualitative.md
+    - docs/ledger/p1-58-baseline-real-check-batch1.md
+    - docs/ledger/p1-54-baseline-real-check-eval.md
+  depends_on:
+    - { id: TASK-P1.58, kind: hard }
+    - { id: TASK-P1.55, kind: hard }
+  code_facts:
+    - { ref: "daemon/guard/baseline-gates.ts:308-317", note: "#664 · REAL_CHECK_BASELINE_GATE_ALIASES 8 项（四个 S 项 + 回滚三项 + 主线回归；凭据项未登记）" }
+    - { ref: "daemon/guard/baseline-gates.ts:325-331", note: "#664 · NOT_APPLICABLE_ALLOWED_REAL_CHECK_ALIASES = knowledge + 回滚三项 + 主线回归" }
+    - { ref: "daemon/guard/baseline-gates.ts:343-383", note: "#664 · NA-RB-1 / NA-ML-1、发布面 glob、回滚回归文件登记、主线标识与入口" }
+    - { ref: "daemon/guard/baseline-gates.ts:685-735", note: "#664 · makeRollbackEvaluator（R-γ + R-β，basis.rec = none_at_gate）" }
+    - { ref: "daemon/guard/baseline-gates.ts:745-804", note: "#664 · realCheckMainlineRegression（M-α，basis.alignment = pending）" }
+    - { ref: "daemon/guard/baseline-gates.ts:828-870", note: "#664 · evaluateBaselineRealChecks 把关（无判定体 / 非白名单 NA / 保留别名 → BLOCKED）" }
+    - { ref: "daemon/pipeline/orchestrator.ts:1642-1697", note: "#664 · 聚合阶段读候选 diff 与主线标识事实并评估（读不到 → BLOCKED）" }
+    - { ref: "daemon/release/release-manager.ts:1005-1040", note: "readonly · rollback() 手动回滚真实路径（本卡测试直接调用，未改）" }
+    - { ref: "daemon/pipeline/merger.ts:744", note: "readonly · Stagent-Contract-ID trailer 写入（未改）" }
+  non_goals:
+    - "不做凭据项真实检查（另立 P1.60 评估卡）"
+    - "不施工三份主线回归清单对齐（对齐-1 / 对齐-3 需改 mainline-regression.ts / .mjs / h7 单测，单独立卡）；本卡只在报告记录漂移现状与建议"
+    - "不改 Evidence schema；不改 release-manager.ts / release.ts / merger.ts / evidence-signer / contract-routes / scope-plan-builder / bin/stagent.ts（readonly，需改即停工报审）"
+    - "不改合并门禁框架：O2 逐项登记切换只升不降"
+    - "不伪造门禁时刻对本合同发布记录的可达性（结构上不存在）"
+    - "与 Conformance Matrix（P3）/ 独立审查挂账关系如实标注，不并入本卡"
+    - "不宣称独立验收已建立；不升格独立证据；不推翻 P-392"
+    - "立卡 ≠ 开工；本 PR 不预建专项报告与新测试；不提前核销"
+  fail:
+    - "立卡 PR 预建了 p1-59-baseline-real-check-batch2.md 或新测试文件，或改了产品 / 测试源文件"
+    - "修改 tests/daemon/p1-58-baseline-real-check-batch1.test.ts 超出两类允许改动（8 处批次状态断言口径更新、夹具补第二批事实字段），或删除 / 弱化任何反例与失败路径用例"
+    - "后续登记相关断言对登记表、不适用白名单、registered 计数或 X/9 文案做精确断言（应断言包含关系 / 下限）"
+    - "施工改了 readonly（含 release-manager.ts / release.ts / merger.ts / Evidence schema / scope-plan-builder / bin/stagent.ts）而未停工报审"
+    - "回滚检查体伪造了门禁时刻对本合同发布记录的可达性"
+    - "回滚三项或主线回归在不满足 R-γ / M-α 判定条件或条件 ①–⑥ 时被判定为不适用（含输入读不到降级为不适用）"
+    - "施工改了 daemon/pipeline/mainline-regression.ts、scripts/mainline-regression.mjs 或 h7 单测（三份清单对齐单独立卡）"
+    - "合成条目伪装成子进程结果，或改变 zeroCommands，或放宽 P1.57 F1 子进程形状核对"
+    - "门禁强度下降（登记项真实失败未阻断，或自检条目丢失）"
+    - "宣称独立验收已建立、升格独立证据或提前核销挂账"
+  adr_revisions: []
+  defaults:
+    - "Q1：不跑新实测、不真调供应商（单元 / 集成测试除外）"
+    - "Q2：建议只出不选定"
+    - "Q3：与 Conformance Matrix / 独立审查挂账关系如实标注，不并入"
+    - "Q4：登记项自检子进程条目保留继续计入，真实结论叠加不替换"
+  open_questions: []
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
 ### 3.4eu Baseline Gate 真实检查层第一批——O2 逐项登记切换 + O4 聚合阶段进程内评估（四个 S 项）（TASK-P1.58 · COMPLETED）
 
 #### 【Task P1.58】Baseline Gate 真实检查层第一批——O2 逐项登记切换 + O4 聚合阶段进程内评估（四个 S 项） `[COMPLETED]`
