@@ -72,6 +72,7 @@ import {
   describeBaselineRealCheckSummary,
   evaluateBaselineGateResults,
   evaluateBaselineRealChecks,
+  BASELINE_MAINLINE_MARKER_PATHS,
   formatBaselineRealCheckOutput,
   injectBaselineGateCommands,
   isBaselineGateAlias,
@@ -293,6 +294,54 @@ function isKnowledgeCheckCommand(command: {
       command.args[0] === "check" &&
       command.args[1] === "knowledge")
   );
+}
+
+/**
+ * TASK-P1.59（M-α）：base **或** candidate 提交内是否同时存在主线回归两标识文件。
+ * 任一提交确认同时存在即 present（取 base 防合同删标识逃逸）；无 present 且任一提交读取失败
+ * 即 unreadable（→ BLOCKED）；两提交均确认不同时存在才 absent。可凭 base / task SHA 重算。
+ */
+export function readMainlineMarkersFact(
+  worktreePath: string,
+  baseSha: string,
+  candidateSha: string,
+): "present" | "absent" | "unreadable" {
+  let unreadable = false;
+  for (const sha of [baseSha, candidateSha]) {
+    if (!/^[0-9a-f]{7,64}$/i.test(sha)) {
+      unreadable = true;
+      continue;
+    }
+    try {
+      const out = execFileSync(
+        "git",
+        [
+          "ls-tree",
+          "--name-only",
+          sha,
+          "--",
+          ...BASELINE_MAINLINE_MARKER_PATHS,
+        ],
+        {
+          cwd: worktreePath,
+          encoding: "utf-8",
+          stdio: ["ignore", "pipe", "pipe"],
+        },
+      );
+      const listed = new Set(
+        out
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter((line) => line !== ""),
+      );
+      if (BASELINE_MAINLINE_MARKER_PATHS.every((p) => listed.has(p))) {
+        return "present";
+      }
+    } catch {
+      unreadable = true;
+    }
+  }
+  return unreadable ? "unreadable" : "absent";
 }
 
 /** TASK-P1.58：知识库「不适用」谓词所读的机器事实路径（与 scope-plan-builder 同一文件）。 */
@@ -1590,6 +1639,22 @@ export class ContractOrchestrator {
         .map((command) => command.alias);
       const candidateSha =
         this.syncGit(worktreePath, ["rev-parse", "HEAD"]) ?? "unknown";
+      // TASK-P1.59：候选 diff（base..candidate，与 Evidence files_changed 同源）并入验证后
+      // 工作树改动；任一 SHA 解析失败或 diff 读不到 → null（回滚三项 / 主线回归 BLOCKED）。
+      const realBaseSha =
+        this.syncGit(this.repoRoot, [
+          "rev-parse",
+          current.authorization.git.base_branch,
+        ]) ?? "unknown";
+      const realRange =
+        candidateSha === "unknown" || realBaseSha === "unknown"
+          ? null
+          : await collectRangeFactsForEvidence(
+              this.repoRoot,
+              worktreePath,
+              realBaseSha,
+              candidateSha,
+            );
       baselineRealCheck = evaluateBaselineRealChecks({
         writableScope: {
           prePassed: preExecutionScope.passed,
@@ -1606,11 +1671,28 @@ export class ContractOrchestrator {
           alias: result.alias,
           exitCode: result.exitCode,
           passed: result.passed,
+          ...(result.executable !== undefined && result.args !== undefined
+            ? { executable: result.executable, args: [...result.args] }
+            : {}),
         })),
         knowledge: {
           commandAliases: knowledgeAliases,
           modulesYaml: readModulesYamlFact(worktreePath, candidateSha),
           candidateSha,
+        },
+        candidateDiff: {
+          paths:
+            realRange === null
+              ? null
+              : [...new Set([...realRange.changed_files, ...worktreeChanged])],
+          baseSha: realBaseSha,
+        },
+        mainline: {
+          markers: readMainlineMarkersFact(
+            worktreePath,
+            realBaseSha,
+            candidateSha,
+          ),
         },
       });
       verificationResults.push({
