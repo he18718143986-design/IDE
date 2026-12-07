@@ -11,7 +11,7 @@
  * TASK-P1.58：增设「已上线真实检查」登记表（第一批四个 S 项）与进程内真实检查判定，
  * 由 orchestrator 聚合阶段消费主链既有执法结果；CLI `--layer real` 仍一律 BLOCKED。
  * TASK-P1.59：第二批登记回滚三项（R-γ 改动面适用 + R-β 回滚回归跑过）与主线回归（M-α，
- * 消费 `scripts/mainline-regression.mjs` 实际执行结果；三清单对齐未评估，basis 标 alignment: pending）。
+ * 消费 `scripts/mainline-regression.mjs` 实际执行结果；TASK-P1.62 三清单对齐落地（B1+S1+R1），basis 标 alignment: aligned）。
  */
 
 import fs from "node:fs";
@@ -740,7 +740,8 @@ function makeRollbackEvaluator(alias: string) {
  * 两者都否 → GATE_NOT_APPLICABLE（NA-ML-1）；读不到 → BLOCKED。Stagent 仓须有本合同子进程
  * 以 `node scripts/mainline-regression.mjs` 或 `npm run test:mainline` 跑过并通过；入口文件
  * （npm 形态另加 package.json）出现在 diff 中 → GATE_FAILED（防改入口自证）。
- * 只消费 `.mjs` 入口的实际执行，不依赖三清单对齐结论（basis.alignment = "pending"）。
+ * 只消费 `.mjs` 入口的实际执行；三清单已按 TASK-P1.62 对齐（basis.alignment = "aligned"），
+ * 共享事实源 JSON 同属入口（改它 → mainline_entry_modified，防缩小实跑集自证）。
  */
 function realCheckMainlineRegression(
   facts: BaselineRealCheckFacts,
@@ -751,7 +752,7 @@ function realCheckMainlineRegression(
     return realItem(
       alias,
       "BLOCKED",
-      { markers, alignment: "pending" },
+      { markers, alignment: "aligned" },
       { reason: "mainline_markers_unreadable" },
     );
   }
@@ -759,7 +760,7 @@ function realCheckMainlineRegression(
     return realItem(
       alias,
       "GATE_NOT_APPLICABLE",
-      { markers, alignment: "pending" },
+      { markers, alignment: "aligned" },
       { na_rule_id: BASELINE_MAINLINE_NA_RULE_ID },
     );
   }
@@ -776,7 +777,7 @@ function realCheckMainlineRegression(
     markers,
     runs: runs.length,
     form: forms,
-    alignment: "pending",
+    alignment: "aligned",
   };
   const paths = facts.candidateDiff.paths;
   if (paths === null) {
@@ -788,7 +789,10 @@ function realCheckMainlineRegression(
     });
   }
   const normalized = paths.map(normalizeRepoPath);
-  const entries = new Set<string>([BASELINE_MAINLINE_ENTRY]);
+  const entries = new Set<string>([
+    BASELINE_MAINLINE_ENTRY,
+    "daemon/pipeline/mainline-regression.manifest.json",
+  ]);
   if (forms.includes("npm")) entries.add("package.json");
   if (normalized.some((p) => entries.has(p))) {
     return realItem(alias, "GATE_FAILED", basis, {

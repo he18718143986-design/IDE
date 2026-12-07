@@ -1,0 +1,54 @@
+{
+  "$comment": "TASK-P1.62（S1）：主线回归单一事实源。TS（daemon/pipeline/mainline-regression.ts）与 scripts/mainline-regression.mjs 均由本文件派生，不得另行手抄。R1：fingerprint ⊆ run_files；每个节点至少一个 run_files 内文件覆盖；run_files 均须存在。新增回归文件须改本文件；本文件已纳入主线项入口防自证集合（改它 → mainline_entry_modified）。",
+  "schema_version": 1,
+  "run_files": [
+    "tests/unit/task-h7-mainline-regression.test.ts",
+    "tests/daemon/porcelain-leading-space.test.ts",
+    "tests/unit/task-h5-draft-contract-id.test.ts",
+    "tests/unit/task-h6-dirty-guidance.test.ts",
+    "tests/unit/task-h8-records-export-cleanup.test.ts",
+    "tests/e2e/golden-slice.test.ts"
+  ],
+  "fingerprint": [
+    "tests/unit/task-h7-mainline-regression.test.ts",
+    "tests/daemon/porcelain-leading-space.test.ts",
+    "tests/unit/task-h5-draft-contract-id.test.ts",
+    "tests/unit/task-h6-dirty-guidance.test.ts",
+    "tests/unit/task-h8-records-export-cleanup.test.ts",
+    "tests/e2e/golden-slice.test.ts"
+  ],
+  "nodes": [
+    { "id": "open", "covered_by": ["tests/e2e/golden-slice.test.ts"] },
+    {
+      "id": "baseline_dirty",
+      "covered_by": [
+        "tests/unit/task-h6-dirty-guidance.test.ts",
+        "tests/daemon/porcelain-leading-space.test.ts"
+      ]
+    },
+    {
+      "id": "draft_demo",
+      "covered_by": [
+        "tests/unit/task-h5-draft-contract-id.test.ts",
+        "tests/e2e/golden-slice.test.ts"
+      ]
+    },
+    {
+      "id": "sign",
+      "covered_by": [
+        "tests/e2e/golden-slice.test.ts",
+        "tests/unit/task-h5-draft-contract-id.test.ts"
+      ]
+    },
+    { "id": "execute", "covered_by": ["tests/e2e/golden-slice.test.ts"] },
+    { "id": "verify", "covered_by": ["tests/e2e/golden-slice.test.ts"] },
+    { "id": "merged", "covered_by": ["tests/e2e/golden-slice.test.ts"] },
+    {
+      "id": "porcelain_trim",
+      "covered_by": [
+        "tests/daemon/porcelain-leading-space.test.ts",
+        "tests/unit/task-h7-mainline-regression.test.ts"
+      ]
+    }
+  ]
+}

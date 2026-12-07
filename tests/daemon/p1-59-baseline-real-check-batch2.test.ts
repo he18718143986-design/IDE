@@ -317,12 +317,12 @@ describe("TASK-P1.59 回滚三项 R-β（回滚机制回归须真跑过）", () 
 });
 
 describe("TASK-P1.59 主线回归 M-α", () => {
-  it("非 Stagent 仓 → GATE_NOT_APPLICABLE（NA-ML-1），alignment: pending，报告仍 ok", () => {
+  it("非 Stagent 仓 → GATE_NOT_APPLICABLE（NA-ML-1），alignment: aligned，报告仍 ok", () => {
     const { item, report } = pick(facts(), MAINLINE);
     expect(item.verdict).toBe("GATE_NOT_APPLICABLE");
     expect(item.na_rule_id).toBe(BASELINE_MAINLINE_NA_RULE_ID);
     expect(item.validates_current_contract).toBe(false);
-    expect(item.basis).toEqual({ markers: "absent", alignment: "pending" });
+    expect(item.basis).toEqual({ markers: "absent", alignment: "aligned" });
     expect(report.ok).toBe(true);
   });
 
@@ -353,7 +353,7 @@ describe("TASK-P1.59 主线回归 M-α", () => {
     expect(report.ok).toBe(false);
   });
 
-  it("node 形态 / npm run test:mainline 形态跑过且通过 → GATE_PASSED，basis 标 alignment: pending", () => {
+  it("node 形态 / npm run test:mainline 形态跑过且通过 → GATE_PASSED，basis 标 alignment: aligned", () => {
     const npm: BaselineRealCheckSubprocessResult = {
       alias: "m",
       exitCode: 0,
@@ -371,7 +371,7 @@ describe("TASK-P1.59 主线回归 M-α", () => {
       );
       expect(item.verdict).toBe("GATE_PASSED");
       expect(item.validates_current_contract).toBe(true);
-      expect(item.basis["alignment"]).toBe("pending");
+      expect(item.basis["alignment"]).toBe("aligned");
     }
   });
 
@@ -443,6 +443,30 @@ describe("TASK-P1.59 主线回归 M-α", () => {
       ).item.verdict,
     ).toBe("GATE_PASSED");
   });
+
+  it("反例（P1.62）：改了共享 JSON 事实源（缩小实跑集）→ node / npm 两形态均 GATE_FAILED mainline_entry_modified", () => {
+    const manifest = "daemon/pipeline/mainline-regression.manifest.json";
+    const npm: BaselineRealCheckSubprocessResult = {
+      alias: "m",
+      exitCode: 0,
+      passed: true,
+      executable: "npm",
+      args: ["run", "test:mainline"],
+    };
+    for (const run of [MAINLINE_NODE, npm]) {
+      const { item, report } = pick(
+        facts({
+          mainline: { markers: "present" },
+          candidateDiff: { paths: ["src/a.ts", manifest], baseSha: BASE },
+          subprocessResults: [run, ...baselineResults()],
+        }),
+        MAINLINE,
+      );
+      expect(item.verdict).toBe("GATE_FAILED");
+      expect(item.reason).toBe("mainline_entry_modified");
+      expect(report.ok).toBe(false);
+    }
+  });
 });
 
 describe("TASK-P1.59 O4：合成条目仍紧凑，超长先丢通过项 basis", () => {
@@ -487,7 +511,7 @@ describe("TASK-P1.59 O4：合成条目仍紧凑，超长先丢通过项 basis", 
           verdict: "GATE_FAILED",
           reason: "mainline_regression_not_run",
           validates_current_contract: false,
-          basis: { markers: "present", alignment: "pending" },
+          basis: { markers: "present", alignment: "aligned" },
         },
       ],
       counts: {
@@ -509,7 +533,7 @@ describe("TASK-P1.59 O4：合成条目仍紧凑，超长先丢通过项 basis", 
     expect(parsed.items[1]!.b).toEqual({ hits: 0, n: 1, base: BASE });
     expect(parsed.items[2]!.b).toEqual({
       markers: "present",
-      alignment: "pending",
+      alignment: "aligned",
     });
   });
 });
@@ -855,6 +879,6 @@ describe("TASK-P1.59 合同执行集成", () => {
     const { parsed } = synthetic(outcome);
     const ml = parsed.items.find((i) => i.id === MAINLINE)!;
     expect(ml.v).toBe("GATE_PASSED");
-    expect(ml.b?.["alignment"]).toBe("pending");
+    expect(ml.b?.["alignment"]).toBe("aligned");
   }, 120_000);
 });
