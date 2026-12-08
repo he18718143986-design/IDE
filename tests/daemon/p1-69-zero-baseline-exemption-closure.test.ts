@@ -56,9 +56,7 @@ function pendingContract(
   });
   return softwareContractSchema.parse({
     ...draft,
-    ...(options?.creationMode
-      ? { creation_mode: options.creationMode }
-      : {}),
+    ...(options?.creationMode ? { creation_mode: options.creationMode } : {}),
     lifecycle_state: "PENDING_APPROVAL",
     approval: { status: "PENDING_REVIEW" },
   });
@@ -98,7 +96,9 @@ describe("TASK-P1.69 零底线豁免封堵（D-A + D-C）", () => {
   }
 
   it("P169-DA-1：缺 creation_mode（LEGACY_DIRECT 语义）零底线直签 → 注入底线并进真实层，summary 无豁免标注", async () => {
-    const outcome = await run(pendingContract("p169-legacy-missing-mode", [VERIFY]));
+    const outcome = await run(
+      pendingContract("p169-legacy-missing-mode", [VERIFY]),
+    );
     expect(
       outcome.evidence.verification_results.some(
         (r) => r.command_alias === BASELINE_REAL_CHECK_SYNTHETIC_ALIAS,
@@ -202,10 +202,7 @@ describe("TASK-P1.69 零底线豁免封堵（D-A + D-C）", () => {
     const outcome = await run(
       pendingContract(
         "p169-reserved-alias",
-        [
-          VERIFY,
-          { ...VERIFY, alias: BASELINE_REAL_CHECK_SYNTHETIC_ALIAS },
-        ],
+        [VERIFY, { ...VERIFY, alias: BASELINE_REAL_CHECK_SYNTHETIC_ALIAS }],
         { creationMode: "SEALED_SPEC" },
       ),
     );

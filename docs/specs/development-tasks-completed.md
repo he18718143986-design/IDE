@@ -22702,7 +22702,7 @@ design:
     - { acceptance_id: P163-P4, test_path: tests/daemon/p1-63-credential-real-check.test.ts, level: integration, case: "D1 复用断言函数同一「长度 ≥6」过滤" }
     - { acceptance_id: P163-P4, test_path: tests/daemon/p1-63-credential-real-check.test.ts, level: integration, case: "合同文本 = 合同对象全部字符串叶子" }
     - { acceptance_id: P163-P5, test_path: tests/daemon/p1-63-credential-real-check.test.ts, level: integration, case: "P163-I5：活跃库有值且合同干净 → 凭据项 GATE_PASSED" }
-    - { acceptance_id: P163-P5, test_path: tests/daemon/p1-63-credential-real-check.test.ts, level: integration, case: "P163-I6：零底线合同（B8）不进入真实层" }
+    - { acceptance_id: P163-P5, test_path: tests/daemon/p1-63-credential-real-check.test.ts, level: integration, case: "P163-I6：LEGACY_DIRECT 零底线合同按 D-A 进入真实层，凭据项参与评估" }
     - { acceptance_id: P163-P5, test_path: tests/daemon/p1-58-baseline-real-check-batch1.test.ts, level: integration, case: "P158-R4：全部合规 → ok" }
     - { acceptance_id: P163-P6, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；专项报告随 #673 落盘，ledger L173 于 P-503 补记（门禁接线挂账仍待评估核销、不整行核销）；门禁 npm run check:docs，不写成产品行为 it()" }
 governance:
@@ -23770,7 +23770,7 @@ design:
     - { acceptance_id: P158-P4, test_path: tests/daemon/p1-58-baseline-real-check-batch1.test.ts, level: unit, case: "NA-γ：知识库底线子进程退出 0 且 stdout 写不适用，modules.yaml 存在 → 仍 GATE_FAILED（子进程 stdout 不被读取）" }
     - { acceptance_id: P158-P4, test_path: tests/daemon/p1-58-baseline-real-check-batch1.test.ts, level: unit, case: "③ safety×3 与 exit-codes 永不出现不适用：各类极端输入下白名单以外不产生 NA" }
     - { acceptance_id: P158-P5, test_path: tests/daemon/p1-58-baseline-real-check-batch1.test.ts, level: integration, case: "P158-I2：底线合同、modules.yaml 存在却无 check-knowledge → 登记项真实失败阻断：FAILED、不可合并，自检条目照旧" }
-    - { acceptance_id: P158-P5, test_path: tests/daemon/p1-58-baseline-real-check-batch1.test.ts, level: integration, case: "P158-I5：零底线合同（B8）不进入真实层：无合成条目、结果条数不变、summary 只写豁免" }
+    - { acceptance_id: P158-P5, test_path: tests/daemon/p1-58-baseline-real-check-batch1.test.ts, level: integration, case: "P158-I5：LEGACY_DIRECT 零底线合同按 D-A 进入真实层：有合成条目、summary 不再只写豁免" }
     - { acceptance_id: P158-P6, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；专项报告随 #657 落盘，ledger L173 于 P-491 补记（部分落地、不整行核销）；门禁 npm run check:docs，不写成产品行为 it()" }
 governance:
   delivered: { pr: 657, commit: 4289c152f992bc59b8c160087a837d755ac08786 }
@@ -23994,7 +23994,7 @@ design:
     - { acceptance_id: P157-P2, test_path: tests/daemon/p1-57-alias-bypass-fix.test.ts, level: unit, case: "P157-F2-3：同名异形（任意命令 / --exit 0）不再静默跳过，覆盖为标准形状并记录" }
     - { acceptance_id: P157-P3, test_path: tests/daemon/p1-57-alias-bypass-fix.test.ts, level: unit, case: "P157-F3-1：标准形状 + 真实 CLI `--exit 0` 输出 → forced 不通过" }
     - { acceptance_id: P157-P3, test_path: tests/daemon/p1-57-alias-bypass-fix.test.ts, level: unit, case: "P157-F3-2：--exit 非 0 测试 / 调试通道照旧可用" }
-    - { acceptance_id: P157-P4, test_path: tests/daemon/p1-57-alias-bypass-fix.test.ts, level: integration, case: "P157-B8-2：零底线合同仍 PASSED / can_merge（豁免语义不变），summary 含豁免标注；Evidence 不含命令形状字段" }
+    - { acceptance_id: P157-P4, test_path: tests/daemon/p1-57-alias-bypass-fix.test.ts, level: integration, case: "P157-B8-2：LEGACY_DIRECT 零底线合同按 D-A 注入底线并进入真实层，不再豁免标注；Evidence 不含命令形状字段" }
     - { acceptance_id: P157-P5, test_path: tests/daemon/p1-57-alias-bypass-fix.test.ts, level: integration, case: "P157-F2-5：直签合同把任意 exit 0 命令挂底线 alias（B6/B7）→ 执行期覆盖为标准底线命令、伪造命令不执行，summary 记录覆盖" }
     - { acceptance_id: P157-P6, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；专项报告随 #654 落盘，ledger L173 于 P-489 补记（继续挂账、不核销）；门禁 npm run check:docs，不写成产品行为 it()" }
 governance:

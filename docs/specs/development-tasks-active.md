@@ -2943,8 +2943,8 @@ design:
     - { path: tests/daemon/p1-57-alias-bypass-fix.test.ts, change: modify, why: "P157-B8-2 豁免断言按 D-A 改写", symbols: [] }
     - { path: tests/daemon/p1-58-baseline-real-check-batch1.test.ts, change: modify, why: "P158-I5 豁免断言按 D-A 改写", symbols: [] }
     - { path: tests/daemon/p1-63-credential-real-check.test.ts, change: modify, why: "P163-I6 豁免断言按 D-A 改写", symbols: [] }
-    - { path: tests/daemon/p1-69-zero-baseline-exemption-closure.test.ts, change: create, why: "D-A / D-C 封堵与回归测试", symbols: [] }
-    - { path: docs/ledger/p1-69-f4-baseline-exemption-closure.md, change: create, why: "专项报告（P-522 追加定名；修卡不预建）", symbols: [] }
+    - { path: tests/daemon/p1-69-zero-baseline-exemption-closure.test.ts, change: modify, why: "D-A / D-C 封堵与回归测试（施工已建）", symbols: [] }
+    - { path: docs/ledger/p1-69-f4-baseline-exemption-closure.md, change: modify, why: "专项报告（施工已落盘）", symbols: [] }
     - { path: tests/daemon/ai-worker.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
     - { path: tests/daemon/chaos-concurrency.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
     - { path: tests/daemon/chaos-crash-recovery.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
