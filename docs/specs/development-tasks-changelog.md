@@ -1,3 +1,15 @@
+## P-506 · 2026-12-08 · docs: ledger 表结构修复（「开放项」表 3 行列数归位 + 1 行行尾补 `|`，零内容改动）
+
+- **背景与授权**：P-505（[#677](https://github.com/he18718143986-design/IDE/pull/677)）把「开放项」表分隔行归位到 L143 表头之后，整表开始按 GFM 渲染，暴露出另外 3 行列数不对、1 行缺行尾 `|`。Tina 拍板另出 docs 小 PR 修复，不并入 P-505；只修结构、不造内容。操作者由我执行。
+- **编号**：当场实读 main `ae44d7456ef114b1ee714a7ffec4a1b306675d37` changelog 首条为 `## P-505`（第 489 条 / 可见 `320.`），全库无 `## P-506` 卡头；本条为第 490 条 / 可见 `321.`（`development-tasks.md` L538 另有历史 `321.` J.50b 条，属 ledger「版本头『第 N 条』与可见编号口径不一致」既有挂账，非本次引入）。P-285 未占用，不改号。
+- **ledger 修复**（`docs/ledger/README.md`「开放项」表，表头 3 列）：
+  - **L163**（Windows CI #6 golden-slice）：3 格内容不变，行尾补 `|`。
+  - **L213**（TASK-J.22 开工前提核对）、**L214**（版本头编号口径）：原只有 2 格，行尾补 1 个**空**第 3 格。不从原文推断补写登记信息（Tina 拍板：宁缺不编）。
+  - **L220**（P1.16 建议推进设计项）：行内代码中两处未转义的 `|` 把本行切成 5 格；改为 `` `POST /api/nonce/issue\|consume\|query` ``，恢复 3 格。字面文字回到 P-391（[#517](https://github.com/he18718143986-design/IDE/pull/517) / `ccd01537`）写入时的 `issue|consume|query`，去掉的只是后续格式化当作单元格补进去的对齐空格。
+- **范围**：仅 `docs/ledger/README.md`、本 changelog、`development-tasks.md` 版本头 3 个文件；索引 / 矩阵 / Sprint / active / completed 不动；无产品代码与测试改动，无卡状态变化。
+- **未处理（如实记录）**：同文件第一张表（L11 表头 3 列）另有 L38（4 格）、L57/L58/L63/L68/L69/L96/L100–L103（2 格）、L84（5 格，同为 `issue|consume|query` 未转义）列数不符，不在本次授权范围，未改，待 Tina 定夺。
+- **状态维持**：合同 `MERGED`、第七次独立证据口径不变（`contract_1796382160293_2ujcu` / `f82781c4` / `94882522`；不推翻 P-392，第六次仍是 P-427）；CI.2 Hold、活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED、R23 暂缓、Console 未立卡、J.53–J.62 关闭、#344 不动；层 3 缺口 / 报告 P2/P3 / 阶段 3/4 / G2 IPC 后续 / F4/F5/F6 挂账维持；本线无 active 施工卡。
+
 ## P-505 · 2026-12-08 · docs: TASK-P1.64 完工回写（Baseline Gate 门禁接线挂账核销评估——9/9 已登记后 ledger L173 整行核销 / 收窄 / 维持——原挂账主体已落地 · 倾向收窄待拍板 · 残余继续挂账 · L173 表格结构修复）
 
 - **背景与授权**：Tina 点名开工 TASK-P1.64（评估型，只读直读不施工），并授权 squash 合入评估报告 [#676](https://github.com/he18718143986-design/IDE/pull/676)，出本完工回写。操作者由我执行。纯 docs 变更，不改产品代码与测试，未跑新实测、未读 `.stagent/`。评估报告 [#676](https://github.com/he18718143986-design/IDE/pull/676)（head `0237b5025750e2be54de9cf9dc50522822f0cb27`）squash **`dd6199fe20faf0ad64182f7bc05884472766be11`**（父 `fede4450e3d0def71ecf33e1aec3d4eaa01bb83f` / [#675](https://github.com/he18718143986-design/IDE/pull/675) / P-504）于 2026-12-08 13:18:14 Asia/Hong_Kong（2026-12-08 05:18:14Z）合入 main；14/14 跑完、13 项 SUCCESS（CI run `47992513297` 对 head `0237b502`，attempt 1，2026-12-08 05:13:01–05:13:56Z 结论 success，无重跑、无排队取消）：三平台 Lint / Typecheck / Unit 全 SUCCESS——**Unit 三平台各仅 3–4 秒，为纯 docs 路径过滤跳过实跑，不当作全量跑过**；Detect / Docs / Knowledge / Perf SUCCESS（Docs / Knowledge / Perf 实跑）；Cursor Bugbot NEUTRAL「Error」按先例记为服务侧异常、**未审查、无审查结论**、不挡；`mergeable=true` / `mergeable_state=clean`；无 `--admin`。范围：纯 docs 1 文件新增 `docs/ledger/p1-64-gate-wiring-debt-eval.md` +147/−0，产品代码、测试与 readonly 零 diff。
