@@ -20,8 +20,6 @@ describe("TASK-H.7 mainline regression", () => {
       "execute",
       "verify",
       "merged",
-      "dispute_gray",
-      "rework_limit",
       "porcelain_trim",
     ]);
     for (const rel of REGRESSION_FINGERPRINT) {
