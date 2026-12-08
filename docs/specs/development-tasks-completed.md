@@ -21601,6 +21601,195 @@ governance:
 - **继续挂账（不立卡）**：SDK 交付说明「下方施工图」文案失配（Q2 默认不改 SDK）；`TaskGraphPane` 内「确认原型并实施」「开工 / 核验节点」「运行 Worker」「接受 / 重扫基线」按钮随任务图日常不可达（只记录，是否另有可达入口未核实）。
 - **状态维持**：合同 `MERGED`、端到端闭环走通一次口径为第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c4` / tip `94882522`；不推翻 P-392，不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；#586（P-440）属另一会话、已由其自行合入，本线未碰；SDK 剩余面挂账未动；本线无其他 active 施工卡。
 
+### 3.4fa Baseline Gate 门禁接线挂账核销评估——9/9 已登记后 ledger L173 整行核销 / 收窄 / 维持（TASK-P1.64 · COMPLETED）
+
+#### 【Task P1.64】Baseline Gate 门禁接线挂账核销评估——9/9 已登记后 ledger L173 整行核销 / 收窄 / 维持 `[COMPLETED]`
+
+<a id="task-p1.64"></a>
+
+> **立卡说明（2026-12-08 · P-504）**：依 Tina 点名立卡 TASK-P1.64。操作者由我执行。纯 docs 变更，不改产品代码与测试，**评估型卡，只读直读不施工，立卡 ≠ 开工**。基线 official main `251fc5ee2f9b65ec2bdd91dda4f10add290bff26`（[#674](https://github.com/he18718143986-design/IDE/pull/674) / P-503 TASK-P1.63 完工回写）。当场实读 changelog 首条为 `## P-503`（第 487 条 / 可见 `318.`），全库无 `## P-504` / `TASK-P1.64` 卡头；open PR 仅 #344 遗留、无预占冲突；本条 **P-504**（版本头第 **488** 条，可见 **`319.`**）；可见序号 `319.` ≠ 历史编号 P-319；**P-285 未占用、不改号**。本条不开工本卡，**不预建**专项报告。估算 S · 优先级 P1。
+>
+> **完工说明（2026-12-08 · P-505）**：Tina 点名开工并授权合入。只读直读、未跑新实测、未读 `.stagent/`、未改产品代码与测试。操作者由我执行。评估报告 [#676](https://github.com/he18718143986-design/IDE/pull/676)（head `0237b5025750e2be54de9cf9dc50522822f0cb27`）squash **`dd6199fe20faf0ad64182f7bc05884472766be11`**（父 `fede4450e3d0def71ecf33e1aec3d4eaa01bb83f` / [#675](https://github.com/he18718143986-design/IDE/pull/675) / P-504）于 2026-12-08 13:18:14 Asia/Hong_Kong（2026-12-08 05:18:14Z）合入 main；14/14 跑完、13 项 SUCCESS（CI run `47992513297` 对 head `0237b502`，attempt 1，2026-12-08 05:13:01–05:13:56Z 结论 success，无重跑、无排队取消）：三平台 Lint / Typecheck / Unit 全 SUCCESS——**Unit 三平台各仅 3–4 秒，为纯 docs 路径过滤跳过实跑，不当作全量跑过**；Detect / Docs / Knowledge / Perf SUCCESS（Docs / Knowledge / Perf 实跑）；Cursor Bugbot NEUTRAL「Error」按先例记为服务侧异常、**未审查、无审查结论**、不挡；`mergeable=true` / `mergeable_state=clean`；无 `--admin`。范围：纯 docs 1 文件新增 `docs/ledger/p1-64-gate-wiring-debt-eval.md` +147/−0，产品代码、测试与 readonly 零 diff。专项报告 [`p1-64-gate-wiring-debt-eval.md`](../ledger/p1-64-gate-wiring-debt-eval.md)（基线 main `fede4450`；卡面定名为准，开工指令所写 `writeoff-eval` 已由 Tina 接受更正）。结论**评估完成、原挂账主体已落地、残余继续挂账、核销选项未选定（倾向 B 收窄，待 Tina 拍板）**：挂账事项 D1–D14（逐项注明首次挂账出处）。**已落地**：D1 聚合阶段消费真实检查层（`orchestrator.ts` L1633–1634，`baselineRealBlocked` 并入 `allPassed`、门禁只升不降；CLI `--layer real` 无合同上下文仍 BLOCKED）/ D2 九项登记与检查体 9/9（`baseline-gates.ts` L311–323 / L1046–1059）/ D3 回滚三项与主线回归登记 / D4「不适用」白名单限 5 项（L330–336）/ D7 凭据项登记（L322）/ D8 三清单对齐、改共享 JSON 旁路已堵（L823 / L828）。**部分落地**：D5 alias 旁路（B5 / B6 / B7 已封；B3 / B9 收窄未全封；B8 豁免保留仅标注）。**独立挂账**：D6 F4 / F5 / F6（只核对、不核销）。**残余**：D9 凭据覆盖面缺口（`env_file_grants` / 网关 Key 未纳入，另有编码 / 拆分、部分 hydrate、候选 diff 不扫等局限）/ D10 历史合同漏检未核实 / D11「已封 / 已落地」未经现场实测 / D13 移出主线指纹 6 项失去存在性锁 / D14 CI 未调用 `test:mainline`；D12 不算独立验收、不升格独立证据。核销选项 A 整行核销（不建议：残余与未实测项会从台账消失）/ B 收窄挂账表述（倾向：核销已落地部分 D1–D4 / D7 / D8，残余 R1–R10 继续挂账，报告 §6 附建议措辞）/ C 维持（保守但与 9/9 已登记事实不符）——**只出不选定，最终取舍待 Tina 拍板**。停工点未触发（未发现残余项已造成实际误判；未实测、未读 `.stagent/` Evidence）。Q5 改定：**L173 结构修复**（Tina 拍板：回写时顺带修正、不单独出 PR）：「开放项」表分隔行由原 L174 移回 L143 表头之后（自 `87fd77da` / P-414 起断裂，此前 L143–L173 按 GFM 不渲染为表格）；Baseline Gate 行由 4 格恢复为 3 列——原第 4 格「· P-492 已立第二批施工卡 P1.59…」并回末栏尾记，按序补齐 P-493 至 P-505 尾记，行尾补 `|`；只调结构、不改既有文字。因分隔行上移，Baseline Gate 行由 L173 变为 **L174**（当场实读）。修复前后对照追加专项报告 §8。全过程未读取、拷贝、打印或写入任何真实凭据值或名称。
+>
+> **立卡来源**（PR 号按 main 直读核对）：(1) ledger `docs/ledger/README.md` L173 挂账行（Baseline Gate 三层语义拆分，`TASK-P1.52` 起；P-478 原记挂账「orchestrator 改消费真实检查层」）；(2) P-485 / [#648](https://github.com/he18718143986-design/IDE/pull/648) 定性报告 [`p1-55-baseline-real-check-qualitative.md`](../ledger/p1-55-baseline-real-check-qualitative.md)；(3) P-489 / P1.57 施工 [#654](https://github.com/he18718143986-design/IDE/pull/654)（F1+F2+F3 + B8 标注；B5 / B6 / B7 封住、B3 / B9 收窄未全封、B8 仅标注、F4 / F5 / F6 挂账）；(4) P-491 / P1.58 施工 [#657](https://github.com/he18718143986-design/IDE/pull/657)（第一批四个 S 项登记）；(5) P-497 / P1.59 施工 [#664](https://github.com/he18718143986-design/IDE/pull/664)（第二批回滚三项 + 主线回归，8/9）；(6) P-501 / P1.62 施工 [#670](https://github.com/he18718143986-design/IDE/pull/670)（完工回写 [#671](https://github.com/he18718143986-design/IDE/pull/671)；三清单对齐 B1+S1+R1+A1，改 JSON 旁路已堵）；(7) P-503 / P1.63 施工 [#673](https://github.com/he18718143986-design/IDE/pull/673)（凭据项 S-α+D5，9/9 全部登记）。指令原写「P-489/#649」「P-497/#664+#671」，按直读更正为 P1.57 施工 #654、P1.59 施工 #664（P-497）与 P1.62 施工 #670 / 回写 #671（P-501），事项不变。
+>
+> **立卡直读锚点（main `251fc5ee2f9b65ec2bdd91dda4f10add290bff26`，只读核对行号，非评估结论）**：
+>
+> - `docs/ledger/README.md` L173：挂账行正文（行首 P-503 补记，向后依次为 P-502 … P-478 原记）。**格式观察（非评估结论）**：该行有 4 个单元格（表头 3 列），末栏状态尾记止于 P-491，「· P-492 已立第二批施工卡 P1.59…」落在多出的第 4 格，P-493–P-503 未进尾记；L174 为孤立分隔行。至少自 P-492（`07687ddb`）起即如此，本立卡不改，回写时是否顺带修正由 Tina 定。
+> - `daemon/guard/baseline-gates.ts`（readonly）：L311–323 `REAL_CHECK_BASELINE_GATE_ALIASES` 登记 9 项；L330 起 `NOT_APPLICABLE_ALLOWED_REAL_CHECK_ALIASES` 5 项（知识库 + 回滚三项 + 主线回归，凭据项不在）；L1046–1059 `REAL_CHECK_EVALUATORS` 9 个检查体。
+> - `daemon/pipeline/orchestrator.ts`（readonly）：L254 B8 零底线豁免标注文案；L1633–1634 真实层聚合评估注释（零底线合同不进入真实层，B8 同口径）；L1725 `baselineBlocked = baselineRequired && !baselineGate.ok`。
+> - `docs/ledger/p1-57-alias-bypass-fix.md`（readonly）：L3 / L6 F4 / F5 / F6 不做、继续挂账；L85–90 攻击面落地状态（B5 / B6 / B7 已封、B3 / B9 收窄未全封、B8 未改语义仅标注）；L94「已封」未经现场实测。
+> - `docs/ledger/p1-63-credential-real-check.md`（readonly）：L94 历史合同不重评；L132 Q1 `env_file_grants` 与网关 Key 不在覆盖面；L133 Q2 历史合同是否夹带凭据未核实。
+> - `docs/ledger/p1-62-mainline-regression-alignment.md`（readonly）：L140 起残余风险，L144 历史合同是否漏过未核实。
+>
+> **DoD 预估（留给后续评估会话，本立卡 PR 不做）**：
+> (a) **直读 ledger L173 挂账原文与全部历史补记**（P-478 至 P-503），列出挂账事项清单——旁路封堵、真实检查层登记、残余攻击面、豁免保留、F4 / F5 / F6、凭据项覆盖面等，逐项注明首次挂账出处；
+> (b) **逐项核对落地状态**（直读代码与专项报告，不跑实测）——已落地：9/9 登记、三清单对齐、改 JSON 旁路已堵；**残余项如实列出**：B3 / B9 收窄未全封、B8 豁免保留仅标注、F4 / F5 / F6 挂账、凭据项覆盖面缺口（`env_file_grants` / 网关 Key 未纳入）、「已封」未经现场实测、历史合同是否漏过未核实；
+> (c) **核销判定选项只出不选定**——整行核销 / 收窄挂账表述（核销已落地部分、保留残余项）/ 维持不核销，逐项列依据与风险；
+> (d) 若倾向收窄，给出收窄后挂账表述建议文本（仅建议，不改 ledger）；
+> (e) 专项报告 `docs/ledger/p1-64-gate-wiring-debt-eval.md` 记录逐项核对明细、残余项清单、核销选项与倾向（立卡不预建）；
+> (f) ledger L173 按评估结果补记，不提前核销。
+>
+> **writable**：专项报告 `docs/ledger/p1-64-gate-wiring-debt-eval.md`（立卡不预建）；docs 台账五文件 changelog / `development-tasks.md` / 索引 / active / completed 与 `docs/ledger/README.md`（回写时用）。
+>
+> **readonly**：`daemon/guard/baseline-gates.ts`、`daemon/pipeline/orchestrator.ts`、`daemon/vault/` 七文件（`active.ts` / `types.ts` / `vault.ts` / `index.ts` / `memory-backend.ts` / `file-backend.ts` / `keychain-backend.ts`）、`daemon/worker/cli-host/model-gateway-proxy.ts`、六处断言文件（`daemon/supervisor/prompt-builder.ts` / `daemon/supervisor/draft-generator.ts` / `daemon/supervisor/intent-compiler/compile-loop.ts` / `daemon/worker/ai-worker.ts` / `daemon/worker/session-task-injector.ts` / `daemon/chat/session-manager.ts`）、Evidence schema `src/lib/evidence.schema.ts`、全部测试文件（`tests/**`）、ledger 各专项报告原文（`docs/ledger/p1-52-*` 至 `p1-63-*`）。
+>
+> **停工点**：需改任何产品代码 / 测试 / 清单；需实测跑合同或读 `.stagent/` Evidence；发现残余项已造成实际误判需紧急修复——任一出现先推 WIP 再停工报审。
+>
+> **开放问题默认**：Q1 核销判定只列倾向不选定（**预估倾向收窄挂账表述而非整行核销**——残余攻击面与未实测项仍在）；Q2 历史合同漏检未核实如实标注（`.stagent/` 不出现场、不读 Evidence）；Q3 不算独立验收；Q4 F4 / F5 / F6 为独立挂账，本卡只核对状态、不核销；Q5 L173 表格格式问题只记观察，回写时是否修正由 Tina 定。
+>
+> **明确排除**：不施工；不改门禁逻辑、登记表、白名单或任何产品代码 / 测试；不实测、不读 `.stagent/`；不核销 F4 / F5 / F6 独立挂账；不宣称独立验收已建立；不升格独立证据；不并其他卡。**立卡 ≠ 开工**。
+
+```yaml task-card
+id: TASK-P1.64
+status: COMPLETED
+contract:
+  intent:
+    title: "Baseline Gate Gate-Wiring Debt Write-Off Evaluation"
+    description: >-
+      Tina 点名立卡：9/9 已登记后评估 ledger L173 门禁接线挂账可否整行核销或收窄（只读直读不施工）；
+      直读挂账原文与全部历史补记列事项清单，逐项核对落地状态并如实列残余项，核销选项（整行核销 /
+      收窄 / 维持）只出不选定，若收窄给出建议表述。立卡 ≠ 开工；不改门禁逻辑；不核销 F4/F5/F6；不提前核销。
+    risk_level: LOW
+  acceptance:
+    - id: P164-P1
+      check: auto
+      text: >-
+        直读 ledger L173 挂账原文与 P-478 至 P-503 全部补记，落盘挂账事项清单并注明首次挂账出处。
+    - id: P164-P2
+      check: auto
+      text: >-
+        逐项核对落地状态（9/9 登记、三清单对齐、改 JSON 旁路已堵），并如实列出残余项：B3/B9 收窄未全封、
+        B8 豁免仅标注、F4/F5/F6 挂账、凭据项覆盖面缺口（env_file_grants / 网关 Key）、「已封」未经现场实测、
+        历史合同是否漏过未核实；直读推断须标注。
+    - id: P164-P3
+      check: auto
+      text: >-
+        核销判定选项（整行核销 / 收窄挂账表述 / 维持不核销）逐项列依据与风险，只出不选定。
+    - id: P164-P4
+      check: auto
+      text: >-
+        若倾向收窄，给出收窄后挂账表述建议文本（仅建议，评估期不改 ledger 正文）。
+    - id: P164-P5
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-64-gate-wiring-debt-eval.md 落盘（立卡阶段不预建）；ledger L173 按评估结果补记，
+        不提前核销。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - docs/ledger/p1-64-gate-wiring-debt-eval.md
+      - docs/ledger/README.md
+      - docs/specs/development-tasks-changelog.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+    readonly_paths:
+      - daemon/guard/baseline-gates.ts
+      - daemon/pipeline/orchestrator.ts
+      - daemon/vault/active.ts
+      - daemon/vault/types.ts
+      - daemon/vault/vault.ts
+      - daemon/vault/index.ts
+      - daemon/vault/memory-backend.ts
+      - daemon/vault/file-backend.ts
+      - daemon/vault/keychain-backend.ts
+      - daemon/worker/cli-host/model-gateway-proxy.ts
+      - daemon/supervisor/prompt-builder.ts
+      - daemon/supervisor/draft-generator.ts
+      - daemon/supervisor/intent-compiler/compile-loop.ts
+      - daemon/worker/ai-worker.ts
+      - daemon/worker/session-task-injector.ts
+      - daemon/chat/session-manager.ts
+      - src/lib/evidence.schema.ts
+      - tests/**
+      - docs/ledger/p1-52-baseline-gate-semantics.md
+      - docs/ledger/p1-54-baseline-real-check-eval.md
+      - docs/ledger/p1-55-baseline-real-check-qualitative.md
+      - docs/ledger/p1-56-alias-bypass-eval.md
+      - docs/ledger/p1-57-alias-bypass-fix.md
+      - docs/ledger/p1-58-baseline-real-check-batch1.md
+      - docs/ledger/p1-59-baseline-real-check-batch2.md
+      - docs/ledger/p1-60-credential-gate-eval.md
+      - docs/ledger/p1-61-mainline-regression-alignment-eval.md
+      - docs/ledger/p1-62-mainline-regression-alignment.md
+      - docs/ledger/p1-63-credential-real-check.md
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    评估型任务卡（立卡未开工，只读直读不施工）：
+    1) 直读 ledger L173 挂账原文与全部历史补记，列挂账事项清单。
+    2) 直读 baseline-gates.ts 登记表 / 白名单 / 检查体、orchestrator.ts 聚合与 B8 豁免、P1.55–P1.63 专项报告，逐项核对落地与残余。
+    3) 核销选项只出不选定，若收窄给建议表述；专项报告落盘，ledger 补记。需改代码 / 测试 / 清单、需实测或读 .stagent/、或发现残余项已造成实际误判：先推 WIP，停工报审。
+  touches:
+    - { path: docs/ledger/p1-64-gate-wiring-debt-eval.md, change: create, why: "专项评估报告（立卡不预建）", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "L173 按评估结果补记（立卡不提前核销）", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P164-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；L173 补记时间线与挂账事项 D1–D14（含首次挂账出处）写入专项报告 §1–§2（#676）；门禁 npm run check:docs" }
+    - { acceptance_id: P164-P2, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；逐项落地状态写入 §3（D1–D4 / D7 / D8 已落地、D5 部分落地、D6 独立挂账），残余 R1–R10 写入 §4；直读推断未实测" }
+    - { acceptance_id: P164-P3, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；核销选项 A / B / C 写入 §5，倾向 B 收窄只出不选定，待 Tina 拍板" }
+    - { acceptance_id: P164-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；收窄建议表述写入 §6（仅建议；拍板前不改 ledger 状态短语）" }
+    - { acceptance_id: P164-P5, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；专项报告 #676 落盘；ledger Baseline Gate 行于 P-505 补记、不整行核销，表格结构修复（结构修复后 L174）前后对照写入 §8" }
+governance:
+  delivered: { pr: 676, commit: dd6199fe20faf0ad64182f7bc05884472766be11 }
+  spec_refs:
+    - docs/specs/development-tasks-active.md#task-p1.64
+    - docs/ledger/p1-64-gate-wiring-debt-eval.md
+    - docs/ledger/p1-55-baseline-real-check-qualitative.md
+    - docs/ledger/p1-57-alias-bypass-fix.md
+    - docs/ledger/p1-63-credential-real-check.md
+    - docs/ledger/p1-52-baseline-gate-semantics.md
+  depends_on:
+    - { id: TASK-P1.57, kind: hard }
+    - { id: TASK-P1.58, kind: hard }
+    - { id: TASK-P1.59, kind: hard }
+    - { id: TASK-P1.62, kind: hard }
+    - { id: TASK-P1.63, kind: hard }
+  code_facts:
+    - { ref: "daemon/guard/baseline-gates.ts:311-323", note: "readonly · REAL_CHECK_BASELINE_GATE_ALIASES 登记 9 项" }
+    - { ref: "daemon/guard/baseline-gates.ts:330", note: "readonly · NOT_APPLICABLE_ALLOWED_REAL_CHECK_ALIASES 起点（5 项，凭据项不在）" }
+    - { ref: "daemon/guard/baseline-gates.ts:1046-1059", note: "readonly · REAL_CHECK_EVALUATORS 9 个检查体" }
+    - { ref: "daemon/pipeline/orchestrator.ts:254", note: "readonly · B8 零底线豁免标注文案" }
+    - { ref: "daemon/pipeline/orchestrator.ts:1725", note: "readonly · baselineBlocked = baselineRequired && !baselineGate.ok（B8 豁免语义）" }
+    - { ref: "docs/ledger/p1-57-alias-bypass-fix.md:85-94", note: "readonly · B5/B6/B7 已封、B3/B9 收窄未全封、B8 仅标注；已封未经现场实测" }
+    - { ref: "docs/ledger/p1-63-credential-real-check.md:132-133", note: "readonly · 覆盖面缺口 env_file_grants / 网关 Key；历史合同未核实" }
+  non_goals:
+    - "不施工；不改门禁逻辑、登记表、白名单或任何产品代码 / 测试（readonly）"
+    - "不实测跑合同；不读 .stagent/ Evidence"
+    - "不选定核销判定（只出不选定）"
+    - "不核销 F4 / F5 / F6 独立挂账；不并其他卡"
+    - "不提前核销门禁接线挂账；不宣称独立验收已建立；不升格独立证据；不推翻 P-392"
+    - "立卡 ≠ 开工；本 PR 不预建专项报告"
+  fail:
+    - "立卡 PR 预建了 p1-64-gate-wiring-debt-eval.md 或改了产品 / 测试 / 清单源文件"
+    - "评估改了 readonly 文件、实测跑合同或读 .stagent/ 而未停工报审"
+    - "擅自选定核销判定或整行核销 L173"
+    - "把直读推断写成已实测确认的结论；漏列残余项"
+    - "宣称独立验收已建立、升格独立证据或核销 F4 / F5 / F6"
+  adr_revisions: []
+  defaults:
+    - "Q1：核销判定只列倾向不选定，预估倾向收窄挂账表述而非整行核销"
+    - "Q2：历史合同漏检未核实如实标注，不读 .stagent/"
+    - "Q3：不算独立验收"
+    - "Q4：F4 / F5 / F6 独立挂账只核对状态、不核销"
+    - "Q5：L173 表格格式问题只记观察，回写时是否修正由 Tina 定"
+  open_questions: []
+  estimate: S
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
 ### 3.4ez Baseline Gate 凭据项真实检查施工——S-α 语义 + D5 事实源（D1 进程内重扫 + D4 名称级存在性证明）（TASK-P1.63 · COMPLETED）
 
 #### 【Task P1.63】Baseline Gate 凭据项真实检查施工——S-α 语义 + D5 事实源（D1 进程内重扫 + D4 名称级存在性证明） `[COMPLETED]`
