@@ -2680,3 +2680,477 @@ governance:
 <a id="task-p1.68"></a>
 
 > **迁出注记**：`TASK-P1.68` 已于 P-519 完工回写（评估报告 [#694](https://github.com/he18718143986-design/IDE/pull/694) → main `b3d82cddd4990e781b10b7420566c4bacdc20c3e`；立卡 P-518 · 完工回写 P-519），详细卡正文已迁入 [`development-tasks-completed.md#task-p1.68`](./development-tasks-completed.md#task-p1.68) §3.4fe。结论**评估完成、F4 / F5 / F6 均未落地、三项倾向收窄表述 + 继续挂账、不核销、处置未选定（待 Tina 拍板）**：F4——零底线豁免三处代码未改（注入条件 `orchestrator.ts` L1287–1305、`baselineRequired` L1611–1613 / `baselineBlocked` L1725、真实层只在 `if (baselineRequired)` L1638 内求值），且自 P-491 起零底线合同同样跳过 9 项真实检查层（含凭据扫描），豁免面扩大；可达面为 LEGACY_DIRECT（含缺 `creation_mode` 的存量合同）且无底线 alias 的合同，该路径一律人工批准（直读推断、未实测；历史合同未核实）。F5——运行期「底线 alias 跑标准命令」已由 F1 / F2 / F3 fail-closed（直读、未实测），剩余为 Evidence 不记命令形状、事后无法自证（`evidence.schema.ts` L122–129，触及 Evidence schema）。F6——F2 后差异展示价值收窄，剩余为批准卡（`ContractCard.tsx` L76–83）不标零底线合同、不标非标准形状，只能提示、不封 B3；倾向收窄后可考虑另立施工卡。附带观察（未实测）：保留别名 `baseline-real-check` 守卫只在底线合同分支内。不算独立验收；不升格独立证据；F4 / F5 / F6 不提前核销。专项报告 [`p1-68-f4-f5-f6-debt-eval.md`](../ledger/p1-68-f4-f5-f6-debt-eval.md)（P-519 补记 §3.1 文件名、§9 修订记录）。
+
+### 3.4ff F4 残余：零底线豁免封堵——LEGACY_DIRECT 零底线合同豁免收口（TASK-P1.69 · NEW_TASK · 方向待拍板）
+
+#### 【Task P1.69】F4 残余：零底线豁免封堵——LEGACY_DIRECT 零底线合同豁免收口 `[NEW_TASK]`
+
+<a id="task-p1.69"></a>
+
+> **立卡说明（2026-12-08 · P-521）**：依 Tina 点名立卡（三卡同一立卡 PR：TASK-P1.69 / P1.70 / P1.71，共用 P-521）。操作者由我执行。纯 docs 变更，不改产品代码与测试，**立卡 ≠ 开工**。估算 M · 优先级 P1 · 施工型。基线 official main `215839f6e2189da31342b13d7ff8a895b9448f8c`（[#696](https://github.com/he18718143986-design/IDE/pull/696) / P-520）。当场实读 changelog 首条为 `## P-520`（第 504 条 / 可见 `335.`），全库无 `## P-521` / `TASK-P1.69` / `TASK-P1.70` / `TASK-P1.71` / `3.4ff` / `3.4fg` / `3.4fh` / `p1-69` / `p1-70` / `p1-71`；open PR 仅 #344 遗留、无预占冲突；本条 **P-521**（版本头第 **505** 条，可见 **`336.`**），与预占一致、不跳号；可见序号 `336.` ≠ 历史编号 P-336；**P-285 未占用、不改号**。本立卡不预建专项报告、不改 ledger。
+>
+> **卡型修订（立卡前直读后 Tina 拍板，留痕）**：点名口径为「改 `baseline-gates.ts` 相关路径、编排 readonly、不改门禁逻辑语义」。立卡前直读 main `215839f6` 发现三处与代码不符：(1) 零底线豁免判定全部在 `daemon/pipeline/orchestrator.ts`（见下方锚点），不在 `baseline-gates.ts`；(2) F4 封堵本身即改变 LEGACY_DIRECT 零底线合同的门禁语义（G1 / N-⑩ 中「零底线豁免」部分），与「不改门禁逻辑语义」及停工点「需改门禁逻辑语义」直接冲突，`p1-56-alias-bypass-eval.md` L88 亦定 F4 须单独拍板；(3) 既有测试把豁免写成硬断言（`tests/daemon/p1-57-alias-bypass-fix.test.ts` L352 P157-B8-2、`tests/daemon/p1-58-baseline-real-check-batch1.test.ts` L841 P158-I5、`tests/daemon/p1-63-credential-real-check.test.ts` L524 P163-I6），封堵必改。Tina 拍板：**本卡只立卡、方向写入开放问题，开工前先拍板方向并修卡补齐施工 writable**。
+>
+> **立卡来源**：P-520 / [#696](https://github.com/he18718143986-design/IDE/pull/696) 收窄——F4 无核销部分，F4-1 / F4-2 / F4-3 继续挂账，口径为「LEGACY_DIRECT（含缺 `creation_mode` 的存量合同）且零条底线 alias 的合同跳过底线聚合 fail-closed 与 9 项真实检查层，仅执行后标注」；报告 [`p1-68-f4-f5-f6-debt-eval.md`](../ledger/p1-68-f4-f5-f6-debt-eval.md) §2.1（F4-1～F4-5）、§3.3-1 / §3.3-2 / §3.3-3、§4.1；F4 原始定义 `p1-56-alias-bypass-eval.md` L88。
+>
+> **立卡直读锚点（main `215839f6`，只读核对行号）**：
+>
+> - `daemon/pipeline/orchestrator.ts`：L254–256 `BASELINE_EXEMPTION_SUMMARY_NOTE`；L262–285 `appendBaselineSummaryNotes`（`!baselineRequired` 追加豁免标注）；L1287–1305 仅合同已含底线 alias 才 `injectBaselineGateCommands`（注释「空命令合同保持零命令兜底语义（G1 / N-⑩）」）——F4-1；L1611–1613 `baselineRequired` 只看合同命令是否含底线 alias；L1725 `baselineBlocked = baselineRequired && !baselineGate.ok`——F4-2；L1633–1638 `if (baselineRequired)` 内才调 `evaluateBaselineRealChecks`（L1660）——F4-3；L1749–1753 `zeroCommandsBlocked`（零命令合同仍 BLOCKED，G1 守卫不受本卡影响）；L949–962 LEGACY_DIRECT 一律 `NEEDS_APPROVAL`。
+> - `daemon/guard/baseline-gates.ts`：L57–112 `REQUIRED_BASELINE_GATES`；L117–119 `isBaselineGateAlias`；L167 起 `injectBaselineGateCommands`；L1069 起 `evaluateBaselineRealChecks`（保留别名 `baseline-real-check` 守卫，p1-68 §3.3-2 指出该守卫只在底线合同分支内生效）。
+> - `daemon/supervisor/scope-plan-builder.ts` L885–888：SEALED_SPEC 固定注入底线清单（SEALED_SPEC 不可达零底线豁免）。
+> - 既有豁免断言：`tests/daemon/p1-57-alias-bypass-fix.test.ts` L352–382（P157-B8-2 零底线仍 PASSED / can_merge）；`tests/daemon/p1-58-baseline-real-check-batch1.test.ts` L586–603、L841 起（P158-I5 零底线不进真实层）；`tests/daemon/p1-63-credential-real-check.test.ts` L524 起（P163-I6 零底线凭据项不评估）。
+>
+> **DoD 预估（方向拍板后修卡定稿）**：
+> (a) 开工时按最新 main 复核上列豁免判定代码行号（立卡已定位，见锚点）；
+> (b) 按 Tina 拍板方向封堵 LEGACY_DIRECT 零底线合同的豁免路径，失败关闭（输入读不到判 BLOCKED，不静默降级）；零命令合同 G1 / N-⑩ 兜底语义保持不变；
+> (c) 新增测试覆盖封堵（零底线直签合同不再豁免）与回归（SEALED_SPEC 正常路径、零命令合同 BLOCKED、底线合同既有判定不回归）；既有三处豁免断言按拍板方向改写，反例与失败路径用例不删不弱化；
+> (d) 专项报告 `docs/ledger/p1-69-zero-baseline-exemption-closure.md`（立卡只定名，不预建）与 ledger 补记。
+>
+> **writable（立卡时，仅 docs）**：专项报告 `docs/ledger/p1-69-zero-baseline-exemption-closure.md`（立卡不预建）；ledger `docs/ledger/README.md`、changelog / `development-tasks.md` / 索引 / active / completed（回写时用）。
+>
+> **施工 writable 候选（未生效，方向拍板后经修卡 docs PR 合入才生效）**：`daemon/pipeline/orchestrator.ts`（限 L254–285 标注函数、L1284–1305 注入条件、L1606–1760 聚合判定段）；`tests/daemon/p1-57-alias-bypass-fix.test.ts` / `tests/daemon/p1-58-baseline-real-check-batch1.test.ts` / `tests/daemon/p1-63-credential-real-check.test.ts`（仅限上列豁免断言）；新增 `tests/daemon/p1-69-zero-baseline-exemption-closure.test.ts`。
+>
+> **readonly**：`daemon/server.ts`、`daemon/http/contract-routes.ts`、`daemon/guard/baseline-gates.ts`、`daemon/supervisor/scope-plan-builder.ts`、`daemon/pipeline/evidence-signer.ts`、`daemon/pipeline/merger.ts`、`src/lib/evidence.schema.ts`、`src/lib/contract.schema.ts`、`src/components/contract/ContractCard.tsx`、`bin/stagent.ts`；修卡前 `daemon/pipeline/orchestrator.ts` 与全部既有测试亦为 readonly。
+>
+> **停工点**：方向未拍板即需写码；需改 readonly（尤其 `baseline-gates.ts`、Evidence schema、`contract-routes.ts`、`server.ts`）；改动超出拍板方向的门禁语义（如触及零命令合同 G1 / N-⑩ 兜底、SEALED_SPEC 路径或底线合同既有判定）；豁免判定与既有行为冲突且无法在候选 writable 内消解——任一出现先推 WIP 再停工报审。
+>
+> **开放问题默认**：Q1 **方向待 Tina 拍板（本卡不选定）**——候选：D-A 仅 LEGACY_DIRECT 零底线合同取消豁免（注入九条底线命令 + 走底线聚合 fail-closed + 真实层）；D-B 零底线合同不补底线命令、只让 9 项真实检查层也求值；D-C（附加项，可与 D-A / D-B 组合）保留别名 `baseline-real-check` 守卫移出 `baselineRequired` 分支（p1-68 §3.3-2）。Q2 三卡共同排除「不改门禁逻辑语义」对本卡的适用方式随 Q1 一并确认：本卡只允许改拍板方向内的零底线豁免语义，其余门禁语义不变。Q3 各卡独立施工、独立 PR、互不阻塞；开工逐张点名。Q4 不核销 F4 残余挂账（核销待落地 + 实测后另行评估）；不算独立验收。
+>
+> **明确排除**：不核销 F4 / F5 / F6 收窄后残余挂账；拍板方向以外不改门禁逻辑语义；不改零命令合同 G1 / N-⑩ 兜底；不改 Evidence schema；不宣称独立验收、不升格独立证据；不读 `.stagent/`、不读取 / 拷贝 / 打印任何真实凭据值与名称。**立卡 ≠ 开工**。
+
+```yaml task-card
+id: TASK-P1.69
+status: NEW_TASK
+contract:
+  intent:
+    title: "F4 Residual: Zero-Baseline Exemption Closure for LEGACY_DIRECT Contracts (direction pending)"
+    description: >-
+      Tina 点名立卡（P-521，与 P1.70 / P1.71 同一立卡 PR）：封堵 LEGACY_DIRECT（含缺 creation_mode 的存量合同）
+      零底线合同跳过底线聚合 fail-closed 与 9 项真实检查层的豁免路径。豁免判定在 orchestrator.ts，封堵必然改变
+      零底线豁免语义；方向未定，开工前须 Tina 拍板方向并修卡补齐施工 writable。立卡 ≠ 开工。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P169-P1
+      check: auto
+      text: >-
+        开工时按最新 main 复核零底线豁免判定代码（注入条件、baselineRequired、真实层分支、baselineBlocked）行号，与立卡锚点不符须如实报告。
+    - id: P169-P2
+      check: auto
+      text: >-
+        按 Tina 拍板方向封堵 LEGACY_DIRECT 零底线合同豁免路径，失败关闭；零命令合同 G1 / N-⑩ 兜底、SEALED_SPEC 路径、底线合同既有判定不回归。
+    - id: P169-P3
+      check: auto
+      text: >-
+        新增测试覆盖封堵与回归；既有三处豁免断言按拍板方向改写，反例与失败路径用例不删不弱化。
+    - id: P169-P4
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-69-zero-baseline-exemption-closure.md 落盘（立卡不预建）并补记 ledger；不核销 F4 残余挂账，不宣称独立验收。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - docs/ledger/p1-69-zero-baseline-exemption-closure.md
+      - docs/ledger/README.md
+      - docs/specs/development-tasks-changelog.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+    readonly_paths:
+      - daemon/pipeline/orchestrator.ts
+      - daemon/server.ts
+      - daemon/http/contract-routes.ts
+      - daemon/guard/baseline-gates.ts
+      - daemon/supervisor/scope-plan-builder.ts
+      - daemon/pipeline/evidence-signer.ts
+      - daemon/pipeline/merger.ts
+      - src/lib/evidence.schema.ts
+      - src/lib/contract.schema.ts
+      - src/components/contract/ContractCard.tsx
+      - bin/stagent.ts
+      - tests/**
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    施工型任务卡（立卡未开工，方向待拍板）：
+    1) Tina 拍板 Q1 方向（D-A / D-B，可选附加 D-C）后出修卡 docs PR，把施工 writable 候选
+       （orchestrator.ts 限定行段、三处豁免断言、新测试）转为生效 writable；修卡合入前不写码。
+    2) 按拍板方向封堵零底线豁免，失败关闭；零命令合同 G1 / N-⑩ 与 SEALED_SPEC 不动。
+    3) 新增测试与既有断言改写；专项报告落盘；ledger 补记。需改 readonly 或超出拍板方向：先推 WIP，停工报审。
+  touches:
+    - { path: docs/ledger/p1-69-zero-baseline-exemption-closure.md, change: create, why: "专项报告（立卡不预建）", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P169-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "方向待拍板；施工测试路径随修卡定稿，立卡阶段门禁 npm run check:docs" }
+    - { acceptance_id: P169-P2, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "方向待拍板；封堵测试拟落 tests/daemon/p1-69-zero-baseline-exemption-closure.test.ts，修卡后生效" }
+    - { acceptance_id: P169-P3, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "方向待拍板；既有豁免断言改写范围随修卡定稿" }
+    - { acceptance_id: P169-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "文档交付；专项报告与 ledger 补记，门禁 npm run check:docs" }
+governance:
+  spec_refs:
+    - docs/specs/development-tasks-active.md#task-p1.69
+    - docs/ledger/p1-68-f4-f5-f6-debt-eval.md
+    - docs/ledger/p1-56-alias-bypass-eval.md
+    - docs/ledger/p1-57-alias-bypass-fix.md
+  depends_on:
+    - { id: TASK-P1.68, kind: hard }
+    - { id: TASK-P1.57, kind: hard }
+  code_facts:
+    - { ref: "daemon/pipeline/orchestrator.ts:1287-1305", note: "readonly（修卡前）· F4-1 仅含底线 alias 才注入底线清单" }
+    - { ref: "daemon/pipeline/orchestrator.ts:1611-1613", note: "readonly（修卡前）· baselineRequired 判据" }
+    - { ref: "daemon/pipeline/orchestrator.ts:1633-1660", note: "readonly（修卡前）· F4-3 真实层只在 baselineRequired 分支内求值" }
+    - { ref: "daemon/pipeline/orchestrator.ts:1725", note: "readonly（修卡前）· F4-2 baselineBlocked = baselineRequired && !baselineGate.ok" }
+    - { ref: "daemon/pipeline/orchestrator.ts:1749-1753", note: "readonly · 零命令合同 zeroCommandsBlocked（G1 / N-⑩，本卡不动）" }
+    - { ref: "tests/daemon/p1-57-alias-bypass-fix.test.ts:352-382", note: "readonly（修卡前）· P157-B8-2 零底线仍 PASSED 断言" }
+  non_goals:
+    - "方向拍板前不写码；拍板方向以外不改门禁逻辑语义"
+    - "不改零命令合同 G1 / N-⑩ 兜底、SEALED_SPEC 路径、Evidence schema"
+    - "不核销 F4 / F5 / F6 收窄后残余挂账；不宣称独立验收；不升格独立证据"
+    - "不读 .stagent/；不读、拷贝、打印任何真实凭据值与名称"
+  fail:
+    - "方向未拍板或修卡未合入即改产品代码"
+    - "删改或弱化既有反例 / 失败路径用例；改写超出拍板方向的断言"
+    - "改了 readonly 文件；把未实测写成已验证；提前核销挂账"
+  adr_revisions: []
+  defaults:
+    - "Q1：方向待 Tina 拍板（D-A / D-B，D-C 可附加），本卡不选定"
+    - "Q2：只允许改拍板方向内的零底线豁免语义，其余门禁语义不变"
+    - "Q3：三卡独立施工、独立 PR、互不阻塞；开工逐张点名"
+    - "Q4：不核销 F4 残余挂账；不算独立验收"
+  open_questions:
+    - "Q1 方向：D-A 仅 LEGACY_DIRECT 零底线合同取消豁免（注入底线 + 聚合 fail-closed + 真实层）/ D-B 只让真实层对零底线合同求值 / D-C 附加：保留别名守卫移出 baselineRequired 分支"
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+* **取舍**：F4 封堵必然改变零底线豁免语义，方向须 Tina 单独拍板（`p1-56` L88）；本卡先立卡占位、锚点落实，开工前修卡补齐施工 writable，避免一开工即触发停工点。
+
+### 3.4fg F5 残余：Evidence schema 扩展——验证结果记 executable / args + 合同命令绑定（TASK-P1.70 · NEW_TASK）
+
+#### 【Task P1.70】F5 残余：Evidence schema 扩展——验证结果记 executable / args + 合同命令绑定 `[NEW_TASK]`
+
+<a id="task-p1.70"></a>
+
+> **立卡说明（2026-12-08 · P-521）**：依 Tina 点名立卡（三卡同一立卡 PR，共用 P-521，编号核对见 §3.4ff 立卡说明）。操作者由我执行。纯 docs 变更，不改产品代码与测试，**立卡 ≠ 开工**。估算 M · 优先级 P1 · 施工型。基线 official main `215839f6e2189da31342b13d7ff8a895b9448f8c`。本立卡不预建专项报告、不改 ledger。
+>
+> **范围修订（立卡前直读后 Tina 拍板，留痕）**：点名口径把「编排」与「既有 tests」列为 readonly。立卡前直读发现：(1) 采集侧在 `daemon/pipeline/orchestrator.ts` L3228–3246，把 Evidence 验证结果显式映射为六个字段，编排 readonly 则新字段写不进去；(2) `tests/daemon/p1-57-alias-bypass-fix.test.ts` P157-B8-2 L371–381 断言 Evidence 结果对象键集合恰为六个（注释「F5 排除」），加字段必然失败。Tina 拍板**两者都放开**：`orchestrator.ts` 仅限 Evidence 采集段与中间形态注释；P157-B8-2 仅改键集合断言为「六字段 + 新增可选字段」，该用例其余断言不动。
+>
+> **立卡来源**：P-520 / [#696](https://github.com/he18718143986-design/IDE/pull/696) 收窄——F5 运行期面（F1 / F2 / F3 fail-closed，未实测）核销，事后审计面继续挂账：F5-1 Evidence 验证结果不含 executable / args；F5-2 签名不核命令来源；F5-3 Evidence 与合同命令无绑定（仅 `contract_revision`）；报告 [`p1-68-f4-f5-f6-debt-eval.md`](../ledger/p1-68-f4-f5-f6-debt-eval.md) §2.2、§3.1 F5 事后审计面、§4.2。
+>
+> **立卡直读锚点（main `215839f6`）**：
+>
+> - `src/lib/evidence.schema.ts`：L122–129 `verificationResultSchema` 仅 `command_alias / exit_code / stdout_tail / stderr_tail / duration_ms / passed`；L179 / L277 `contract_revision` 可选；L272 `evidenceBundleSchema`（`z.object`，非 strict）。
+> - `daemon/pipeline/orchestrator.ts`：L402–415 `VerificationResultInput`（`executable?` / `args?` 仅供 F1 聚合核对，注释「不写入 Evidence」）；L3228–3246 Evidence `verification_results` 按六字段映射（stdout / stderr 经 `redactSensitiveText` 脱敏）；L3265 `signEvidencePayload(bundle, …)`；L3268 `evidenceBundleSchema.parse(clampEvidenceSize(bundle))`；L3356–3360 尾截 2000 字符 / 最多 20 条 / 512 KiB 上限。
+> - `daemon/pipeline/evidence-signer.ts`（readonly）：L41 `canonicalizeJson`（RFC 8785）；L64–83 `stripUnsignedFields` 只剥 `signature` / `manual_confirmation` / `verdict.can_merge`——bundle 新字段在签名前写入即自动纳入签名，无需改签名器。
+> - **直读观察（未实测，本卡不处置）**：`clampEvidenceSize`（L3268）在签名（L3265）之后执行；当 bundle 超过 512 KiB 触发收缩时，落盘内容与签名载荷可能不一致。新增 args 字段会增大体积，施工时须核对；如确认影响签名校验，按停工点报审，不在本卡改签名顺序。
+>
+> **DoD 预估**：
+> (a) `src/lib/evidence.schema.ts` 扩展：验证结果增可选 `executable` / `args`；bundle 增可选合同命令绑定字段（默认：批准时合同 `verification_spec.commands` 的规范化摘要与执行期实际清单——含底线注入 / 覆盖后——的规范化摘要，复用 `canonicalizeJson` 只 import 不改签名器）；字段均可选，旧证据（无新字段）仍可解析与验签；
+> (b) 采集侧：子进程条目写入 executable / args，args 与 stdout 走同一脱敏（`redactSensitiveText` + 本合同密钥集合），尾截与条数上限不放宽；合成条目 `baseline-real-check`（非子进程）不写形状；绑定摘要在签名前写入 bundle；
+> (c) 测试：schema 新旧两种证据解析；新字段进签名载荷（篡改 args / 绑定摘要后验签失败）；args 脱敏；合成条目无形状；绑定摘要与合同命令一致；P157-B8-2 键集合断言改为「六字段 + 新增可选字段」；
+> (d) 专项报告 `docs/ledger/p1-70-evidence-command-shape.md`（立卡只定名，不预建）与 ledger 补记。
+>
+> **writable（11）**：`src/lib/evidence.schema.ts`；`daemon/pipeline/orchestrator.ts`（**仅限** L402–415 中间形态注释与 L3200–3270 Evidence 采集段，含绑定摘要的最小接线）；`tests/daemon/p1-57-alias-bypass-fix.test.ts`（**仅限** P157-B8-2 L371–381 键集合断言）；新增 `tests/daemon/p1-70-evidence-command-shape.test.ts`；专项报告 `docs/ledger/p1-70-evidence-command-shape.md`；ledger `docs/ledger/README.md`；changelog / `development-tasks.md` / 索引 / active / completed。
+>
+> **readonly**：`daemon/server.ts`、`daemon/http/contract-routes.ts`、`daemon/guard/baseline-gates.ts`、`daemon/pipeline/evidence-signer.ts`、`daemon/pipeline/merger.ts`、`daemon/supervisor/scope-plan-builder.ts`、`src/lib/contract.schema.ts`、`src/components/contract/ContractCard.tsx`、`bin/stagent.ts`；`orchestrator.ts` 采集段以外（含门禁判定段 L1284–1760）；其他全部既有测试。
+>
+> **停工点**：schema 变更破坏既有证据兼容性（旧证据解析或验签失败）；需改门禁判定（含 `baselineRequired` / `allPassed` / status 优先级）；需改 `evidence-signer.ts` / `merger.ts` 或签名顺序；需改 P157-B8-2 键集合断言以外的既有测试；args 无法可靠脱敏——任一出现先推 WIP 再停工报审。
+>
+> **开放问题默认**：Q1 新字段一律可选、只增不改，旧证据兼容；字段名施工时定，报告写明。Q2 绑定对象默认为「批准合同命令摘要 + 执行期清单摘要」两项；merger 侧独立核验绑定不在本卡（merger readonly），如需另立卡。Q3 各卡独立施工、独立 PR、互不阻塞；开工逐张点名。Q4 不核销 F5 残余挂账（核销待落地 + 实测后另行评估）；不算独立验收。
+>
+> **明确排除**：不核销 F4 / F5 / F6 收窄后残余挂账；不改门禁逻辑语义；不改签名器、merger、签名顺序；不放宽尾截 / 条数 / 体积上限；不宣称独立验收、不升格独立证据；不读 `.stagent/`、不读取 / 拷贝 / 打印任何真实凭据值与名称（测试只用假值）。**立卡 ≠ 开工**。
+
+```yaml task-card
+id: TASK-P1.70
+status: NEW_TASK
+contract:
+  intent:
+    title: "F5 Residual: Evidence Schema Extension (executable/args + contract command binding)"
+    description: >-
+      Tina 点名立卡（P-521，与 P1.69 / P1.71 同一立卡 PR）：Evidence 验证结果增可选 executable / args，bundle 增
+      合同命令绑定摘要，在签名前写入从而纳入既有签名；采集侧 args 与 stdout 同一脱敏。只增可选字段、旧证据兼容；
+      不改门禁判定、签名器与 merger。立卡 ≠ 开工。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P170-P1
+      check: auto
+      text: >-
+        evidence.schema.ts 验证结果增可选 executable / args，bundle 增可选合同命令绑定字段；旧证据（无新字段）仍可解析与验签。
+    - id: P170-P2
+      check: auto
+      text: >-
+        采集侧子进程条目写入 executable / args（与 stdout 同一脱敏，上限不放宽），合成条目 baseline-real-check 不写形状；绑定摘要在签名前写入。
+    - id: P170-P3
+      check: auto
+      text: >-
+        测试覆盖新旧证据解析、新字段纳入签名（篡改即验签失败）、args 脱敏、合成条目无形状、绑定摘要与合同一致；P157-B8-2 仅改键集合断言。
+    - id: P170-P4
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-70-evidence-command-shape.md 落盘（立卡不预建）并补记 ledger；不核销 F5 残余挂账，不宣称独立验收。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - src/lib/evidence.schema.ts
+      - daemon/pipeline/orchestrator.ts
+      - tests/daemon/p1-57-alias-bypass-fix.test.ts
+      - tests/daemon/p1-70-evidence-command-shape.test.ts
+      - docs/ledger/p1-70-evidence-command-shape.md
+      - docs/ledger/README.md
+      - docs/specs/development-tasks-changelog.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+    readonly_paths:
+      - daemon/server.ts
+      - daemon/http/contract-routes.ts
+      - daemon/guard/baseline-gates.ts
+      - daemon/pipeline/evidence-signer.ts
+      - daemon/pipeline/merger.ts
+      - daemon/supervisor/scope-plan-builder.ts
+      - src/lib/contract.schema.ts
+      - src/components/contract/ContractCard.tsx
+      - bin/stagent.ts
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: p1-70-tests, executable: npx, args: [vitest, run, tests/daemon/p1-70-evidence-command-shape.test.ts] }
+      - { alias: p1-57-regression, executable: npx, args: [vitest, run, tests/daemon/p1-57-alias-bypass-fix.test.ts] }
+      - { alias: typecheck, executable: npm, args: [run, typecheck] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    施工型任务卡（立卡未开工）：
+    1) evidence.schema.ts 只增可选字段（验证结果 executable / args；bundle 合同命令绑定摘要）。
+    2) orchestrator.ts 仅改 Evidence 采集段：子进程条目写形状（同一脱敏），合成条目不写；绑定摘要复用
+       canonicalizeJson（只 import），在 signEvidencePayload 前写入 bundle。门禁判定段不动。
+    3) 新测试 + P157-B8-2 键集合断言改写；专项报告；ledger 补记。
+       破坏旧证据兼容 / 需改签名器或 merger / 需改门禁判定：先推 WIP，停工报审。
+  touches:
+    - { path: src/lib/evidence.schema.ts, change: modify, why: "验证结果与 bundle 增可选字段", symbols: [verificationResultSchema, evidenceBundleSchema] }
+    - { path: daemon/pipeline/orchestrator.ts, change: modify, why: "仅 Evidence 采集段写入形状与绑定摘要", symbols: [] }
+    - { path: tests/daemon/p1-57-alias-bypass-fix.test.ts, change: modify, why: "仅 P157-B8-2 键集合断言", symbols: [] }
+    - { path: tests/daemon/p1-70-evidence-command-shape.test.ts, change: create, why: "专项测试", symbols: [] }
+    - { path: docs/ledger/p1-70-evidence-command-shape.md, change: create, why: "专项报告（立卡不预建）", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P170-P1, test_path: tests/daemon/p1-70-evidence-command-shape.test.ts, level: unit, case: "旧证据（无新字段）与新证据均通过 evidenceBundleSchema 解析" }
+    - { acceptance_id: P170-P2, test_path: tests/daemon/p1-70-evidence-command-shape.test.ts, level: integration, case: "子进程条目含 executable / args 且已脱敏；合成条目 baseline-real-check 无形状字段" }
+    - { acceptance_id: P170-P3, test_path: tests/daemon/p1-70-evidence-command-shape.test.ts, level: unit, case: "篡改 args 或绑定摘要后验签失败；绑定摘要与合同命令一致" }
+    - { acceptance_id: P170-P3, test_path: tests/daemon/p1-57-alias-bypass-fix.test.ts, level: integration, case: "P157-B8-2 键集合 = 六字段 + 新增可选字段，其余断言不变" }
+    - { acceptance_id: P170-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "文档交付；专项报告与 ledger 补记，门禁 npm run check:docs" }
+governance:
+  spec_refs:
+    - docs/specs/development-tasks-active.md#task-p1.70
+    - docs/ledger/p1-68-f4-f5-f6-debt-eval.md
+    - docs/ledger/p1-57-alias-bypass-fix.md
+  depends_on:
+    - { id: TASK-P1.68, kind: hard }
+    - { id: TASK-P1.57, kind: hard }
+  code_facts:
+    - { ref: "src/lib/evidence.schema.ts:122-129", note: "writable · verificationResultSchema 仅六字段（F5-1）" }
+    - { ref: "daemon/pipeline/orchestrator.ts:402-415", note: "writable（仅注释）· VerificationResultInput 内部形状不外流" }
+    - { ref: "daemon/pipeline/orchestrator.ts:3228-3246", note: "writable（采集段）· Evidence 六字段显式映射" }
+    - { ref: "daemon/pipeline/orchestrator.ts:3265-3268", note: "直读观察 · 签名后才 clampEvidenceSize（未实测，本卡不处置）" }
+    - { ref: "daemon/pipeline/evidence-signer.ts:64-83", note: "readonly · stripUnsignedFields 只剥三处，新字段自动纳入签名" }
+    - { ref: "tests/daemon/p1-57-alias-bypass-fix.test.ts:371-381", note: "writable（仅此断言）· 键集合恰六字段" }
+  non_goals:
+    - "不改门禁判定、签名器、merger、签名顺序"
+    - "不放宽尾截 / 条数 / 体积上限"
+    - "不核销 F4 / F5 / F6 收窄后残余挂账；不宣称独立验收；不升格独立证据"
+    - "不读 .stagent/；不读、拷贝、打印任何真实凭据值与名称"
+  fail:
+    - "旧证据解析或验签失败（破坏兼容）"
+    - "args 未脱敏写入 Evidence；合成条目伪造子进程形状"
+    - "改了采集段以外的 orchestrator 代码或 P157-B8-2 键集合以外的既有断言"
+  adr_revisions: []
+  defaults:
+    - "Q1：新字段一律可选、只增不改；字段名施工时定、报告写明"
+    - "Q2：绑定 = 批准合同命令摘要 + 执行期清单摘要；merger 独立核验不在本卡"
+    - "Q3：三卡独立施工、独立 PR、互不阻塞；开工逐张点名"
+    - "Q4：不核销 F5 残余挂账；不算独立验收"
+  open_questions: []
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+* **取舍**：只补事后审计面（Evidence 自证命令形状与合同绑定），运行期判定不动；签名器无需改动即可覆盖新字段；merger 独立核验与签名 / 收缩顺序问题留待另卡。
+
+### 3.4fh F6 残余：Console 批准卡提示——零底线合同与非标准形状底线命令标注（TASK-P1.71 · NEW_TASK）
+
+#### 【Task P1.71】F6 残余：Console 批准卡提示——零底线合同与非标准形状底线命令标注 `[NEW_TASK]`
+
+<a id="task-p1.71"></a>
+
+> **立卡说明（2026-12-08 · P-521）**：依 Tina 点名立卡（三卡同一立卡 PR，共用 P-521，编号核对见 §3.4ff 立卡说明）。操作者由我执行。纯 docs 变更，不改产品代码与测试，**立卡 ≠ 开工**。估算 M · 优先级 P1 · 施工型。基线 official main `215839f6e2189da31342b13d7ff8a895b9448f8c`。本立卡不预建专项报告、不改 ledger。
+>
+> **实现约束（立卡前直读后 Tina 拍板，留痕）**：底线 alias 登记表与标准形状在 `daemon/guard/baseline-gates.ts` L57–132，该文件 L19–21 引用 `node:fs` / `node:path` / `node:url`，渲染端不能直接 import。Tina 拍板**前端镜像常量 + 一致性测试**：新增渲染端纯模块镜像底线 alias 与标准形状，另加一致性测试逐项核对镜像与 `baseline-gates.ts`（`REQUIRED_BASELINE_GATES` / `baselineGateCommand`）相等；`baseline-gates.ts` 保持 readonly。
+>
+> **立卡来源**：P-520 / [#696](https://github.com/he18718143986-design/IDE/pull/696) 收窄——F6 机制面价值（F2 执行期覆盖）核销，提示面继续挂账：F6-1 批准卡不标非标准形状底线命令；F6-2 零底线合同批准前无提示（B8 标注只在执行后写入 `verdict.summary`）；B3 只能提示不能封；B4 人工兜底有效性不确定；报告 [`p1-68-f4-f5-f6-debt-eval.md`](../ledger/p1-68-f4-f5-f6-debt-eval.md) §2.3、§3.1、§4.3。
+>
+> **立卡直读锚点（main `215839f6`）**：
+>
+> - `src/components/contract/ContractCard.tsx`：L76–83「验证命令」按 `alias: executable args` 原样拼串，无底线标记；L27–30 `canApprove`（`PENDING_APPROVAL` + `PENDING_REVIEW`）；L100–108「批准并开工」按钮。
+> - `src/routes/index.tsx` L3351 起 `<ContractCard … onApprove=…>`：批准入口（readonly，不改接线）。`src/lib/contract-card.ts` 为任务卡 yaml 工具，与批准卡无关。
+> - `daemon/guard/baseline-gates.ts`（readonly）：L57–112 `REQUIRED_BASELINE_GATES` 九项；L121–130 `baselineGateCommand`（`stagent check baseline-gate --id <alias>`）；L135–145 `isBaselineGateCommandShape` 只比 executable + args。
+> - `src/lib/contract.schema.ts`（readonly）：L1066 起 `effectiveCreationMode`（缺字段存量合同按 LEGACY_DIRECT），纯模块，渲染端可用。
+> - 既有组件测试 `tests/components/ContractCard.test.tsx`（readonly，`// @vitest-environment jsdom`）。
+>
+> **DoD 预估**：
+> (a) 批准卡增加零底线提示：合同命令中无任何底线 alias 时，批准前（`canApprove` 为真）**必显**，文案对齐事实（例：「本合同没有底线命令：执行后不会跑底线判定和 9 项真实检查，只在结果里标注」）；
+> (b) 非标准形状提示：命令 alias 为底线 alias 但 executable / args 与标准形状不符时逐条标注（例：「非标准形状，执行时会被替换为标准底线命令」）；
+> (c) 提示不改 `canApprove` / `onApprove` / 按钮状态与审批流程；
+> (d) 测试：零底线必显、底线合同不显、非标准形状逐条标注、标准形状不标、提示不影响按钮；镜像一致性测试；
+> (e) 专项报告 `docs/ledger/p1-71-approval-card-baseline-hint.md`（立卡只定名，不预建）与 ledger 补记；报告如实写明「提示不封 B3、B4 有效性不确定、未实测」。
+>
+> **writable（11）**：`src/components/contract/ContractCard.tsx`；新增 `src/lib/baseline-gate-display.ts`（渲染端镜像常量 + 纯判定函数）；新增 `tests/components/p1-71-contract-card-baseline-hint.test.tsx`；新增 `tests/unit/p1-71-baseline-gate-mirror-parity.test.ts`；专项报告 `docs/ledger/p1-71-approval-card-baseline-hint.md`；ledger `docs/ledger/README.md`；changelog / `development-tasks.md` / 索引 / active / completed。
+>
+> **readonly**：`daemon/guard/baseline-gates.ts`、`daemon/pipeline/orchestrator.ts`、`daemon/server.ts`、`daemon/http/contract-routes.ts`、`src/lib/evidence.schema.ts`、`src/lib/contract.schema.ts`、`src/lib/state/contract-state-projection.ts`、`src/routes/index.tsx`、`tests/components/ContractCard.test.tsx`；其他全部既有测试。
+>
+> **停工点**：提示需改审批流程语义（`canApprove` / `onApprove` / 批准接线）；需动 readonly（尤其 `baseline-gates.ts`、`routes/index.tsx`、`contract-routes.ts`）；镜像无法与 `baseline-gates.ts` 做到逐项一致性校验；需服务端新增字段才能判定——任一出现先推 WIP 再停工报审。
+>
+> **开放问题默认**：Q1 只做零底线 + 非标准形状两类提示；B3 非底线命令通用提示与 LEGACY_DIRECT 来源标识不做（如需另议）。Q2 提示是可见性补偿，不是机制拦截；不宣称提示有效（B4 不确定）。Q3 各卡独立施工、独立 PR、互不阻塞；开工逐张点名。Q4 不核销 F6 残余挂账（核销待落地 + 实测后另行评估）；不算独立验收。
+>
+> **明确排除**：不核销 F4 / F5 / F6 收窄后残余挂账；不改门禁逻辑语义与审批流程；不改 `baseline-gates.ts`；不宣称独立验收、不升格独立证据；不读 `.stagent/`、不读取 / 拷贝 / 打印任何真实凭据值与名称。**立卡 ≠ 开工**。
+
+```yaml task-card
+id: TASK-P1.71
+status: NEW_TASK
+contract:
+  intent:
+    title: "F6 Residual: Approval Card Hints for Zero-Baseline Contracts and Non-Standard Baseline Command Shapes"
+    description: >-
+      Tina 点名立卡（P-521，与 P1.69 / P1.70 同一立卡 PR）：Console 批准卡在批准前必显零底线合同提示，并逐条标注
+      非标准形状底线命令；渲染端以镜像常量 + 一致性测试取得底线登记表（baseline-gates.ts readonly）。只做提示，
+      不改审批流程与门禁语义。立卡 ≠ 开工。
+    risk_level: LOW
+  acceptance:
+    - id: P171-P1
+      check: auto
+      text: >-
+        合同命令无任何底线 alias 时，批准卡在可批准状态必显零底线提示，文案对齐执行期事实；底线合同不显。
+    - id: P171-P2
+      check: auto
+      text: >-
+        底线 alias 命令形状与标准形状不符时逐条标注非标准形状；标准形状不标。
+    - id: P171-P3
+      check: auto
+      text: >-
+        提示不改 canApprove / onApprove / 按钮状态与审批接线。
+    - id: P171-P4
+      check: auto
+      text: >-
+        渲染端镜像与 baseline-gates.ts 的 REQUIRED_BASELINE_GATES / baselineGateCommand 逐项一致，由一致性测试锁定。
+    - id: P171-P5
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-71-approval-card-baseline-hint.md 落盘（立卡不预建）并补记 ledger；写明不封 B3、B4 不确定、未实测；不核销 F6 残余挂账。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - src/components/contract/ContractCard.tsx
+      - src/lib/baseline-gate-display.ts
+      - tests/components/p1-71-contract-card-baseline-hint.test.tsx
+      - tests/unit/p1-71-baseline-gate-mirror-parity.test.ts
+      - docs/ledger/p1-71-approval-card-baseline-hint.md
+      - docs/ledger/README.md
+      - docs/specs/development-tasks-changelog.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+    readonly_paths:
+      - daemon/guard/baseline-gates.ts
+      - daemon/pipeline/orchestrator.ts
+      - daemon/server.ts
+      - daemon/http/contract-routes.ts
+      - src/lib/evidence.schema.ts
+      - src/lib/contract.schema.ts
+      - src/lib/state/contract-state-projection.ts
+      - src/routes/index.tsx
+      - tests/components/ContractCard.test.tsx
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: p1-71-card-tests, executable: npx, args: [vitest, run, tests/components/p1-71-contract-card-baseline-hint.test.tsx] }
+      - { alias: p1-71-parity, executable: npx, args: [vitest, run, tests/unit/p1-71-baseline-gate-mirror-parity.test.ts] }
+      - { alias: contract-card-regression, executable: npx, args: [vitest, run, tests/components/ContractCard.test.tsx] }
+      - { alias: typecheck, executable: npm, args: [run, typecheck] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    施工型任务卡（立卡未开工）：
+    1) 新增 src/lib/baseline-gate-display.ts：镜像九个底线 alias 与标准形状，提供「是否零底线」「是否非标准形状」纯函数。
+    2) ContractCard.tsx 验证命令区与批准区加提示；canApprove / onApprove 不动。
+    3) 组件测试 + 镜像一致性测试（测试侧 import baseline-gates.ts 逐项比对）；专项报告；ledger 补记。
+       需改审批流程或 readonly：先推 WIP，停工报审。
+  touches:
+    - { path: src/components/contract/ContractCard.tsx, change: modify, why: "零底线与非标准形状提示", symbols: [ContractCard] }
+    - { path: src/lib/baseline-gate-display.ts, change: create, why: "渲染端镜像常量与纯判定函数", symbols: [] }
+    - { path: tests/components/p1-71-contract-card-baseline-hint.test.tsx, change: create, why: "组件测试", symbols: [] }
+    - { path: tests/unit/p1-71-baseline-gate-mirror-parity.test.ts, change: create, why: "镜像一致性测试", symbols: [] }
+    - { path: docs/ledger/p1-71-approval-card-baseline-hint.md, change: create, why: "专项报告（立卡不预建）", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P171-P1, test_path: tests/components/p1-71-contract-card-baseline-hint.test.tsx, level: unit, case: "零底线合同可批准时必显提示；底线合同不显" }
+    - { acceptance_id: P171-P2, test_path: tests/components/p1-71-contract-card-baseline-hint.test.tsx, level: unit, case: "非标准形状底线命令逐条标注；标准形状不标" }
+    - { acceptance_id: P171-P3, test_path: tests/components/p1-71-contract-card-baseline-hint.test.tsx, level: unit, case: "有提示时批准按钮可用性与 onApprove 回调不变" }
+    - { acceptance_id: P171-P4, test_path: tests/unit/p1-71-baseline-gate-mirror-parity.test.ts, level: unit, case: "镜像 alias 集合与标准形状与 baseline-gates.ts 逐项相等" }
+    - { acceptance_id: P171-P5, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "文档交付；专项报告与 ledger 补记，门禁 npm run check:docs" }
+governance:
+  spec_refs:
+    - docs/specs/development-tasks-active.md#task-p1.71
+    - docs/ledger/p1-68-f4-f5-f6-debt-eval.md
+    - docs/ledger/p1-57-alias-bypass-fix.md
+  depends_on:
+    - { id: TASK-P1.68, kind: hard }
+    - { id: TASK-P1.57, kind: hard }
+  code_facts:
+    - { ref: "src/components/contract/ContractCard.tsx:76-83", note: "writable · 验证命令原样拼串，无底线标记（F6-1 / F6-2）" }
+    - { ref: "src/components/contract/ContractCard.tsx:27-30", note: "writable（不改语义）· canApprove 控制流守卫" }
+    - { ref: "daemon/guard/baseline-gates.ts:19-21", note: "readonly · node:fs / node:path / node:url 引用，渲染端不可直接 import" }
+    - { ref: "daemon/guard/baseline-gates.ts:57-130", note: "readonly · 底线登记表与标准形状（镜像来源）" }
+    - { ref: "src/routes/index.tsx:3351", note: "readonly · 批准入口接线" }
+  non_goals:
+    - "不改审批流程、canApprove / onApprove 与批准接线"
+    - "不改 baseline-gates.ts、门禁逻辑语义与服务端接口"
+    - "不做 B3 非底线命令通用提示与 LEGACY_DIRECT 来源标识（Q1）"
+    - "不核销 F4 / F5 / F6 收窄后残余挂账；不宣称独立验收；不升格独立证据"
+  fail:
+    - "提示改变按钮可用性或审批流程"
+    - "镜像与 baseline-gates.ts 不一致却无测试锁定"
+    - "把提示写成机制拦截或宣称 B4 已有效；改了 readonly 文件"
+  adr_revisions: []
+  defaults:
+    - "Q1：只做零底线 + 非标准形状两类提示"
+    - "Q2：提示是可见性补偿，不宣称有效（B4 不确定）"
+    - "Q3：三卡独立施工、独立 PR、互不阻塞；开工逐张点名"
+    - "Q4：不核销 F6 残余挂账；不算独立验收"
+  open_questions: []
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+* **取舍**：只动渲染端，成本与风险三卡最低；镜像常量以一致性测试锁定漂移，`baseline-gates.ts` 不动；提示不封 B3。
