@@ -114,13 +114,24 @@ writable 包（18 夹具 + 3 豁免 + 新测）本地重跑：除偶发 `chaos-c
 
 ## 7. 范围核对
 
-- **writable 内**：`orchestrator.ts` 限定段、3 豁免断言、18 夹具、`p0-4`（仅 I4/I6）、新测、本报告、台账同步。
-- **readonly 零产品逻辑 diff**：`baseline-gates.ts` / `server.ts` / schema / merger 等未改。
+- **writable 内**：`orchestrator.ts` 限定段、3 豁免断言、18 夹具、`p0-4`（仅 I4/I6）、新测、本报告、台账同步；**P-522 后追加** 4 文件仅抬 timeout。
+- **readonly 零产品逻辑 diff**：`baseline-gates.ts` / `server.ts` / schema / merger / `vitest.config.ts` 等未改。
 - **未改**：F4 挂账核销、独立验收口径、凭据真实值。
 
-## 8. 诚实口径
+## 8. CI 四文件 timeout 追加（Tina 拍板选一）
+
+| 文件                                            | 改动                                      | 断言    |
+| ----------------------------------------------- | ----------------------------------------- | ------- |
+| `tests/e2e/happy-path.spec.ts`                  | describe 加 `{ timeout: 120_000 }`        | 零 diff |
+| `tests/integration/contract-api.test.ts`        | 同上                                      | 零 diff |
+| `tests/integration/merge-decision-d4.test.ts`   | 同上                                      | 零 diff |
+| `tests/unit/task-c15b-rework-live-path.test.ts` | 两处 describe 均加 `{ timeout: 120_000 }` | 零 diff |
+
+根因：D-A 真实层执行变长（本地 7–18s、CI >30s），非挂死。不选全局抬 `vitest.config.ts`。若 120s 后仍超时再停工。
+
+## 9. 诚实口径
 
 - 封堵实现已落代码与授权测试面；**F4 残余挂账不核销**。
 - **不算独立验收**；不升格独立证据。
-- `p0-4` 已按拍板扩 writable 并改写 I4/I6；续工后本地全量比对 **分支独有失败 = 0**。
-- **CI 停工（新）**：D-A 使 LEGACY_DIRECT 带命令合同走九条底线真实层，CI 默认 `testTimeout=30000` 下多例超时（非断言失败）。writable 内已抬超时（p0-4 / P157-B8-2 / chaos-concurrency / p1-69）；**readonly** 仍超时：`happy-path.spec.ts`、`contract-api.test.ts`、`merge-decision-d4.test.ts`、`task-c15b-rework-live-path.test.ts`——按停工点「readonly 测试变红」报审，不自行扩 writable / 不改 `vitest.config.ts`。
+- `p0-4` 已按拍板扩 writable 并改写 I4/I6；本地全量比对 **分支独有失败 = 0**。
+- 4 文件 timeout 已按拍板追加；CI 全绿后方报合入授权。

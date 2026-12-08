@@ -10,7 +10,9 @@ import {
 } from "../../src/lib/contract.schema";
 import { git } from "../helpers/git";
 
-describe("E2E / happy path：创建 → 审批 → 执行 → 验证 → 人工核销 → Squash-Merge", () => {
+// TASK-P1.69：D-A 注入九条底线后 CI 并发下可超默认 30s；仅抬超时，断言零 diff。
+// prettier-ignore
+describe("E2E / happy path：创建 → 审批 → 执行 → 验证 → 人工核销 → Squash-Merge", { timeout: 120_000 }, () => {
   let repo: string;
   let daemon: StagentDaemon;
   let base: string;

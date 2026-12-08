@@ -55,7 +55,8 @@ function pendingContract(options: {
   });
 }
 
-describe("TASK-C.15b live path / orchestrator", () => {
+// TASK-P1.69：D-A 注入九条底线后 CI 并发下可超默认 30s；仅抬超时，断言零 diff。
+describe("TASK-C.15b live path / orchestrator", { timeout: 120_000 }, () => {
   let repo: string;
   let store: ContractStore;
   let orchestrator: ContractOrchestrator;
@@ -155,7 +156,8 @@ describe("TASK-C.15b live path / orchestrator", () => {
   });
 });
 
-describe("TASK-C.15b live path / HTTP API", () => {
+// TASK-P1.69：同上，HTTP 直签 LEGACY_DIRECT 路径仅抬超时。
+describe("TASK-C.15b live path / HTTP API", { timeout: 120_000 }, () => {
   let repo: string;
   let daemon: StagentDaemon | null = null;
   let base: string;
