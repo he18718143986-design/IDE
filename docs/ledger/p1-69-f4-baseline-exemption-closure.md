@@ -120,14 +120,14 @@ writable 包（18 夹具 + 3 豁免 + 新测）本地重跑：除偶发 `chaos-c
 
 ## 8. CI 四文件 timeout 追加（Tina 拍板选一）
 
-| 文件                                            | 改动                                                               | 断言    |
-| ----------------------------------------------- | ------------------------------------------------------------------ | ------- |
-| `tests/e2e/happy-path.spec.ts`                  | L13–15：注释 + `prettier-ignore` + describe `{ timeout: 120_000 }` | 零 diff |
-| `tests/integration/contract-api.test.ts`        | L13–14：注释 + describe `{ timeout: 120_000 }`                     | 零 diff |
-| `tests/integration/merge-decision-d4.test.ts`   | L23–25：注释 + `prettier-ignore` + describe `{ timeout: 120_000 }` | 零 diff |
-| `tests/unit/task-c15b-rework-live-path.test.ts` | L58–59 / L159–160：两处 describe `{ timeout: 120_000 }`            | 零 diff |
+| 文件                                            | 改动                                                                                                                      | 断言    |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `tests/e2e/happy-path.spec.ts`                  | L13–15：注释 + `prettier-ignore` + describe `{ timeout: 120_000 }`                                                        | 零 diff |
+| `tests/integration/contract-api.test.ts`        | L13–14：注释 + describe `{ timeout: 120_000 }`                                                                            | 零 diff |
+| `tests/integration/merge-decision-d4.test.ts`   | L23–25：注释 + `prettier-ignore` + describe `{ timeout: 120_000 }`                                                        | 零 diff |
+| `tests/unit/task-c15b-rework-live-path.test.ts` | L58–59 / L159–160：两处 describe `{ timeout: 120_000 }`；**「断言失败 3 轮…」it 另加 `{ timeout: 300_000 }`**（L101–103） | 零 diff |
 
-根因：D-A 真实层执行变长（本地 7–18s、CI >30s），非挂死。不选全局抬 `vitest.config.ts`。若 120s 后仍超时再停工。
+根因：D-A 真实层执行变长（本地 7–18s、CI >30s），非挂死。不选全局抬 `vitest.config.ts`。120s 后仅 c15b 3 轮返工 it 仍超时 → 该 it 单独抬至 300s；若 300s 仍超时不再抬、停工转修卡评估。
 
 ## 9. 诚实口径
 

@@ -98,7 +98,9 @@ describe("TASK-C.15b live path / orchestrator", { timeout: 120_000 }, () => {
     expect(snap?.counts[id2]).toBe(0);
   });
 
-  it("断言失败 3 轮 → escalated + PENDING_RESUME + delivery ESCALATED_HUMAN", async () => {
+  // TASK-P1.69：3 轮返工 live path 在 D-A 下 CI 并发可超 describe 120s；仅本 it 抬至 300s，断言零 diff。
+  // prettier-ignore
+  it("断言失败 3 轮 → escalated + PENDING_RESUME + delivery ESCALATED_HUMAN", { timeout: 300_000 }, async () => {
     const contract = pendingContract({
       title: "escalate",
       acceptance: ["按钮可点"],

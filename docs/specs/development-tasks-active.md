@@ -2841,7 +2841,9 @@ governance:
 > - 专项报告 `docs/ledger/p1-69-f4-baseline-exemption-closure.md`；
 > - 台账：`docs/ledger/README.md`、`docs/specs/development-tasks-changelog.md`、`docs/specs/development-tasks.md`、`docs/specs/development-tasks-index.md`、`docs/specs/development-tasks-active.md`、`docs/specs/development-tasks-completed.md`。
 >
-> **开工报审项**：~~`p0-4`~~ **已拍板扩 writable（仅 P04-I4 / P04-I6 断言改写）**；~~CI readonly 超时 4 文件~~ **已拍板扩 writable（仅抬 timeout 120_000，断言零 diff）**；其余报审项无。
+> **开工报审项**：~~`p0-4`~~ **已拍板扩 writable（仅 P04-I4 / P04-I6 断言改写）**；~~CI readonly 超时 4 文件~~ **已拍板扩 writable（仅抬 timeout 120_000，断言零 diff）**；~~c15b 3 轮返工 it 超 120s~~ **已拍板：该 it 单独抬至 300_000（断言零 diff）**；其余报审项无。
+>
+> **P-522 后追加（该 it 单独抬至 300s · 断言零 diff）**：`tests/unit/task-c15b-rework-live-path.test.ts` 用例「断言失败 3 轮 → escalated + PENDING_RESUME + delivery ESCALATED_HUMAN」it 级 `timeout: 300_000`；describe 级 120_000 不动；若 300s 仍超时不再抬、停工转修卡评估。
 >
 > **readonly**：`daemon/server.ts`、`daemon/http/contract-routes.ts`、`daemon/guard/baseline-gates.ts`、`daemon/supervisor/scope-plan-builder.ts`、`daemon/pipeline/evidence-signer.ts`、`daemon/pipeline/merger.ts`、`src/lib/evidence.schema.ts`、`src/lib/contract.schema.ts`、`src/components/contract/ContractCard.tsx`、`bin/stagent.ts`；`daemon/pipeline/orchestrator.ts` 限定行段以外部分；上列三处豁免断言以外的全部既有测试（含三文件内其余用例）；`p0-4` 文件内除 P04-I4 / P04-I6 外的其余用例与辅助函数其它断言仍 readonly；上列 4 文件除 describe 级 timeout 外仍 readonly（断言零 diff）。
 >
@@ -2956,7 +2958,7 @@ design:
     - { path: tests/e2e/happy-path.spec.ts, change: modify, why: "P-522 后追加：仅抬 describe timeout 120_000，断言零 diff", symbols: [] }
     - { path: tests/integration/contract-api.test.ts, change: modify, why: "P-522 后追加：仅抬 describe timeout 120_000，断言零 diff", symbols: [] }
     - { path: tests/integration/merge-decision-d4.test.ts, change: modify, why: "P-522 后追加：仅抬 describe timeout 120_000，断言零 diff", symbols: [] }
-    - { path: tests/unit/task-c15b-rework-live-path.test.ts, change: modify, why: "P-522 后追加：仅抬两处 describe timeout 120_000，断言零 diff", symbols: [] }
+    - { path: tests/unit/task-c15b-rework-live-path.test.ts, change: modify, why: "P-522 后追加：两处 describe 120_000 + 3轮返工 it 单独 300_000，断言零 diff", symbols: [] }
     - { path: tests/daemon/p1-69-zero-baseline-exemption-closure.test.ts, change: modify, why: "D-A / D-C 封堵与回归测试（施工已建）", symbols: [] }
     - { path: docs/ledger/p1-69-f4-baseline-exemption-closure.md, change: modify, why: "专项报告（施工已落盘）", symbols: [] }
     - { path: tests/daemon/ai-worker.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
