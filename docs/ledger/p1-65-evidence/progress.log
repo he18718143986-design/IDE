@@ -1,0 +1,94 @@
+[p165 2026-12-08T07:32:00.924Z] TASK-P1.65 UNTESTED: script not yet validated in a Docker environment; first run may need fixes
+[p165 2026-12-08T07:32:00.924Z] out dir: /var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T/p165-out-2026-12-08T07-32-00-915Z
+[p165 2026-12-08T07:32:02.602Z] docker server=29.6.1 platform=Docker Desktop 4.80.0 (232116) os=darwin/arm64
+[p165 2026-12-08T07:32:02.603Z] === V0 start: 复刻 P1.51：网关同进程 + spawnSync docker exec
+[p165 2026-12-08T07:32:02.606Z] V0 server ready on /var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T/p165-v0-5RGVkb/gw.sock
+[p165 2026-12-08T07:32:02.615Z] V0 host-side allow=200 deny=403
+[p165 2026-12-08T07:32:02.961Z] V0 container running NetworkMode=none
+[p165 2026-12-08T07:32:11.240Z] V0 allow #1: exit=28 http=000 bytes=0 t=8011ms pass=false
+[p165 2026-12-08T07:32:19.327Z] V0 allow #2: exit=28 http=000 bytes=0 t=8005ms pass=false
+[p165 2026-12-08T07:32:27.427Z] V0 allow #3: exit=28 http=000 bytes=0 t=8011ms pass=false
+[p165 2026-12-08T07:32:35.524Z] V0 allow #4: exit=28 http=000 bytes=0 t=8012ms pass=false
+[p165 2026-12-08T07:32:43.591Z] V0 allow #5: exit=28 http=000 bytes=0 t=8006ms pass=false
+[p165 2026-12-08T07:32:51.688Z] V0 deny #1: exit=28 http=000 bytes=0 t=8012ms pass=false
+[p165 2026-12-08T07:32:59.760Z] V0 deny #2: exit=28 http=000 bytes=0 t=8009ms pass=false
+[p165 2026-12-08T07:33:07.838Z] V0 deny #3: exit=28 http=000 bytes=0 t=8012ms pass=false
+[p165 2026-12-08T07:33:15.913Z] V0 deny #4: exit=28 http=000 bytes=0 t=8010ms pass=false
+[p165 2026-12-08T07:33:24.005Z] V0 deny #5: exit=28 http=000 bytes=0 t=8012ms pass=false
+[p165 2026-12-08T07:33:24.051Z] === V0 done
+[p165 2026-12-08T07:33:24.051Z] === V1 start: O0a-α：网关同进程 + 异步 spawn docker exec
+[p165 2026-12-08T07:33:24.052Z] V1 server ready on /var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T/p165-v1-etyDHM/gw.sock
+[p165 2026-12-08T07:33:24.055Z] V1 host-side allow=200 deny=403
+[p165 2026-12-08T07:33:24.401Z] V1 container running NetworkMode=none
+[p165 2026-12-08T07:33:24.551Z] V1 allow #1: exit=0 http=200 bytes=55 t=1ms pass=true
+[p165 2026-12-08T07:33:24.611Z] V1 allow #2: exit=0 http=200 bytes=55 t=1ms pass=true
+[p165 2026-12-08T07:33:24.658Z] V1 allow #3: exit=0 http=200 bytes=55 t=1ms pass=true
+[p165 2026-12-08T07:33:24.687Z] V1 allow #4: exit=0 http=200 bytes=55 t=1ms pass=true
+[p165 2026-12-08T07:33:24.733Z] V1 allow #5: exit=0 http=200 bytes=55 t=1ms pass=true
+[p165 2026-12-08T07:33:24.789Z] V1 deny #1: exit=0 http=403 bytes=135 t=1ms pass=true
+[p165 2026-12-08T07:33:24.843Z] V1 deny #2: exit=0 http=403 bytes=135 t=1ms pass=true
+[p165 2026-12-08T07:33:24.903Z] V1 deny #3: exit=0 http=403 bytes=135 t=1ms pass=true
+[p165 2026-12-08T07:33:24.961Z] V1 deny #4: exit=0 http=403 bytes=135 t=1ms pass=true
+[p165 2026-12-08T07:33:25.022Z] V1 deny #5: exit=0 http=403 bytes=135 t=1ms pass=true
+[p165 2026-12-08T07:33:25.062Z] === V1 done
+[p165 2026-12-08T07:33:25.062Z] === V2 start: O0a-β：网关独立 Node 子进程 + spawnSync docker exec
+[p165 2026-12-08T07:33:25.316Z] V2 server ready on /var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T/p165-v2-gG9mrN/gw.sock
+[p165 2026-12-08T07:33:25.325Z] V2 host-side allow=200 deny=403
+[p165 2026-12-08T07:33:25.679Z] V2 container running NetworkMode=none
+[p165 2026-12-08T07:33:25.848Z] V2 allow #1: exit=0 http=200 bytes=49 t=2ms pass=true
+[p165 2026-12-08T07:33:25.895Z] V2 allow #2: exit=0 http=200 bytes=49 t=2ms pass=true
+[p165 2026-12-08T07:33:25.949Z] V2 allow #3: exit=0 http=200 bytes=49 t=1ms pass=true
+[p165 2026-12-08T07:33:26.007Z] V2 allow #4: exit=0 http=200 bytes=49 t=1ms pass=true
+[p165 2026-12-08T07:33:26.058Z] V2 allow #5: exit=0 http=200 bytes=49 t=1ms pass=true
+[p165 2026-12-08T07:33:26.117Z] V2 deny #1: exit=0 http=403 bytes=135 t=1ms pass=true
+[p165 2026-12-08T07:33:26.178Z] V2 deny #2: exit=0 http=403 bytes=135 t=1ms pass=true
+[p165 2026-12-08T07:33:26.234Z] V2 deny #3: exit=0 http=403 bytes=135 t=1ms pass=true
+[p165 2026-12-08T07:33:26.285Z] V2 deny #4: exit=0 http=403 bytes=135 t=1ms pass=true
+[p165 2026-12-08T07:33:26.341Z] V2 deny #5: exit=0 http=403 bytes=135 t=1ms pass=true
+[p165 2026-12-08T07:33:26.418Z] === V2 done
+[p165 2026-12-08T07:33:26.419Z] === C1 start: 对照 C1：Python AF_UNIX 独立进程 + spawnSync
+[p165 2026-12-08T07:33:26.924Z] C1 server ready on /var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T/p165-c1-ol1Yql/gw.sock
+[p165 2026-12-08T07:33:26.929Z] C1 host-side allow=200 deny=403
+[p165 2026-12-08T07:33:27.300Z] C1 container running NetworkMode=none
+[p165 2026-12-08T07:33:27.469Z] C1 allow #1: exit=0 http=200 bytes=55 t=1ms pass=true
+[p165 2026-12-08T07:33:27.524Z] C1 allow #2: exit=0 http=200 bytes=55 t=1ms pass=true
+[p165 2026-12-08T07:33:27.577Z] C1 allow #3: exit=0 http=200 bytes=55 t=1ms pass=true
+[p165 2026-12-08T07:33:27.639Z] C1 allow #4: exit=0 http=200 bytes=55 t=1ms pass=true
+[p165 2026-12-08T07:33:27.693Z] C1 allow #5: exit=0 http=200 bytes=55 t=1ms pass=true
+[p165 2026-12-08T07:33:27.760Z] C1 deny #1: exit=0 http=403 bytes=118 t=1ms pass=true
+[p165 2026-12-08T07:33:27.816Z] C1 deny #2: exit=0 http=403 bytes=118 t=1ms pass=true
+[p165 2026-12-08T07:33:27.868Z] C1 deny #3: exit=0 http=403 bytes=118 t=1ms pass=true
+[p165 2026-12-08T07:33:27.916Z] C1 deny #4: exit=0 http=403 bytes=118 t=1ms pass=true
+[p165 2026-12-08T07:33:27.983Z] C1 deny #5: exit=0 http=403 bytes=118 t=1ms pass=true
+[p165 2026-12-08T07:33:28.022Z] === C1 done
+[p165 2026-12-08T07:33:28.022Z] === C2 start: 对照 C2：裸 Node listen(unix) 独立进程 + spawnSync
+[p165 2026-12-08T07:33:28.274Z] C2 server ready on /var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T/p165-c2-GfdGXh/gw.sock
+[p165 2026-12-08T07:33:28.282Z] C2 host-side allow=200 deny=403
+[p165 2026-12-08T07:33:28.651Z] C2 container running NetworkMode=none
+[p165 2026-12-08T07:33:28.820Z] C2 allow #1: exit=0 http=200 bytes=57 t=1ms pass=true
+[p165 2026-12-08T07:33:28.874Z] C2 allow #2: exit=0 http=200 bytes=57 t=1ms pass=true
+[p165 2026-12-08T07:33:28.922Z] C2 allow #3: exit=0 http=200 bytes=57 t=1ms pass=true
+[p165 2026-12-08T07:33:28.980Z] C2 allow #4: exit=0 http=200 bytes=57 t=1ms pass=true
+[p165 2026-12-08T07:33:29.034Z] C2 allow #5: exit=0 http=200 bytes=57 t=1ms pass=true
+[p165 2026-12-08T07:33:29.088Z] C2 deny #1: exit=0 http=403 bytes=113 t=1ms pass=true
+[p165 2026-12-08T07:33:29.144Z] C2 deny #2: exit=0 http=403 bytes=113 t=1ms pass=true
+[p165 2026-12-08T07:33:29.191Z] C2 deny #3: exit=0 http=403 bytes=113 t=1ms pass=true
+[p165 2026-12-08T07:33:29.247Z] C2 deny #4: exit=0 http=403 bytes=113 t=1ms pass=true
+[p165 2026-12-08T07:33:29.298Z] C2 deny #5: exit=0 http=403 bytes=113 t=1ms pass=true
+[p165 2026-12-08T07:33:29.339Z] === C2 done
+[p165 2026-12-08T07:33:29.339Z] === C3 start: 对照 C3：裸 Node listen(unix) 同进程 + spawnSync
+[p165 2026-12-08T07:33:29.339Z] C3 server ready on /var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T/p165-c3-4RiFN2/gw.sock
+[p165 2026-12-08T07:33:29.340Z] C3 host-side allow=200 deny=403
+[p165 2026-12-08T07:33:29.693Z] C3 container running NetworkMode=none
+[p165 2026-12-08T07:33:37.886Z] C3 allow #1: exit=28 http=000 bytes=0 t=8005ms pass=false
+[p165 2026-12-08T07:33:45.967Z] C3 allow #2: exit=28 http=000 bytes=0 t=8009ms pass=false
+[p165 2026-12-08T07:33:54.060Z] C3 allow #3: exit=28 http=000 bytes=0 t=8007ms pass=false
+[p165 2026-12-08T07:34:02.152Z] C3 allow #4: exit=28 http=000 bytes=0 t=8013ms pass=false
+[p165 2026-12-08T07:34:10.260Z] C3 allow #5: exit=28 http=000 bytes=0 t=8013ms pass=false
+[p165 2026-12-08T07:34:18.357Z] C3 deny #1: exit=28 http=000 bytes=0 t=8011ms pass=false
+[p165 2026-12-08T07:34:26.455Z] C3 deny #2: exit=28 http=000 bytes=0 t=8009ms pass=false
+[p165 2026-12-08T07:34:34.556Z] C3 deny #3: exit=28 http=000 bytes=0 t=8014ms pass=false
+[p165 2026-12-08T07:34:42.649Z] C3 deny #4: exit=28 http=000 bytes=0 t=8007ms pass=false
+[p165 2026-12-08T07:34:50.742Z] C3 deny #5: exit=28 http=000 bytes=0 t=8013ms pass=false
+[p165 2026-12-08T07:34:50.789Z] === C3 done
+[p165 2026-12-08T07:34:50.860Z] done. 请把整个目录打包交回：/var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T/p165-out-2026-12-08T07-32-00-915Z

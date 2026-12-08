@@ -1,3 +1,14 @@
+## P-510 · 2026-12-08 · docs: TASK-P1.65 证据落盘 + 专项报告（O0a 六变体重跑 · 不回写卡状态）
+
+- **背景与授权**：Tina 核对 `/private/tmp/p165-out.tgz` 与控制台产物无误后，授权出证据落盘 / 专项报告 PR（预占 P-510）。操作者由我执行。纯 docs 变更，不改产品代码与测试；**本 PR 不回写**矩阵 / Sprint / 索引 / active / completed（实测完成但卡仍 `NEW_TASK`；回写预占 **P-511**）。
+- **编号**：当场实读 tip `5c72d1e91e67da6adaede21d7dcf5111a353b5aa` changelog 首条为 `## P-509`（第 493 条 / 可见 `324.`），全库无 `## P-510` 卡头；本条 **P-510**（版本头第 **494** 条，可见 **`325.`**），不跳号；可见序号 `325.` ≠ 历史编号 P-325；**P-285 未占用、不改号**。
+- **基线**：测量 tip / 分支底 `5c72d1e91e67da6adaede21d7dcf5111a353b5aa`（[#682](https://github.com/he18718143986-design/IDE/pull/682)）；隔离 worktree `/private/tmp/p165-g2-rerun-20261208-152455`，`worktree_dirty=false`；环境 Docker Desktop 4.80.0 / Engine 29.6.1、darwin/arm64、Node v22.23.4、Python 3.14.8、镜像 sha256 `00968de7…`；`node_modules` 以 APFS 写时复制取自锁文件 sha256 `2127651439c809198a497020545da44f377772ef16b4c9c3789d445ec297f779` 一致的 `p131-playtest-20261204`。
+- **落盘**：[`docs/ledger/p1-65-evidence/`](../ledger/p1-65-evidence/)（`summary.json` / `environment.json` / `samples.jsonl` / `progress.log` / `console.txt` / `daemon-ports-before.txt` / `daemon-ports-after.txt` / `variants/{V0,V1,V2,C1,C2,C3}/{result,samples}.json` + V2 `child-witness-snapshot.json`/`server-child.log` + C1/C2 `server-child.log`）；产物原文不改字段。专项报告 [`docs/ledger/p1-65-g2-ipc-o0a-rerun.md`](../ledger/p1-65-g2-ipc-o0a-rerun.md)。
+- **实测事实**：V0 复刻 P1.51 超时完整复现（allow/deny 各 5/5 curl 28，t≈8.0s）；C3（裸 Node 同进程 + `spawnSync`）同样 5/5×2 超时——超时与「服务端与 `spawnSync` 同进程」绑定，与网关实现无关；V1（同进程 + 异步 `spawn`）10/10、V2（网关独立子进程 + `spawnSync`）10/10、C1/C2 各 10/10 通过；六变体宿主侧同 socket 均 allow=200/deny=403（0–8ms）；容器 `--network none`、socket 可见、无凭据注入、直连 egress 按预期失败；Daemon LISTEN 前后均为 10 条无变化。
+- **判别结论（倾向）**：超时根因定位为「`spawnSync` 阻塞事件循环致同进程 unix socket 服务端无法 accept」，与网关实现无关；O0a 两条修正路径（异步探针 V1 / 网关独立进程 V2）均验证有效。`summary.json` 机器预判 `supports_H1` / `v0_reproduced_p151_timeout=true` 与人工核对一致，**机器预判仅供参考**。只列事实与倾向、不选定后续路径；不算独立验收、不升格独立证据；G2 IPC 挂账与阶段 2 不提前核销。
+- **范围**：仅证据目录 + 专项报告 + 本 changelog + `development-tasks.md` 版本头 `325.`；矩阵 / Sprint / 索引 / active / completed / ledger README **不动**。
+- **状态维持**：合同 `MERGED`、第七次独立证据口径不变（`contract_1796382160293_2ujcu` / `f82781c4` / `94882522`；不推翻 P-392、第六次仍是 P-427）；CI.2 Hold、活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED、R23 暂缓、Console 未立卡、J.53–J.62 关闭、#344 不动；层 3 缺口 / 报告 P2/P3 / 阶段 3/4 / F4/F5/F6 挂账维持；Baseline Gate 收窄后残余项继续挂账；本线 active 卡仅 TASK-P1.65（仍 `NEW_TASK`）。
+
 ## P-509 · 2026-12-08 · docs: 立卡 TASK-P1.65（G2 IPC 判别实测——O0a 线束修正后重跑 · P1.53 建议路径 A · 需 Docker 环境）
 
 - **背景与授权**：依 Tina 点名立卡 TASK-P1.65（估算 S · 优先级 P2 · **实测型——需 Docker 环境**；**立卡 ≠ 开工**）。操作者由我执行。纯 docs 变更，不改产品代码与测试。基线 official main `d7f3c203e3401bb137453ce4b1d2ca0d7f27d5c6`（[#680](https://github.com/he18718143986-design/IDE/pull/680) / P-508）。

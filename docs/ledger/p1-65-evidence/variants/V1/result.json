@@ -1,0 +1,163 @@
+{
+  "variant": "V1",
+  "title": "O0a-α：网关同进程 + 异步 spawn docker exec",
+  "server_kind": "in_process_model_gateway",
+  "probe_exec_mode": "async",
+  "note": "只改探针执行方式，其余同 V0",
+  "started_at": "2026-12-08T07:33:24.051Z",
+  "process_topology": {
+    "gateway": "same Node process as this script (and as docker exec probe caller)",
+    "upstream_mock": "same process, 127.0.0.1:55801",
+    "gateway_address": "unix:/var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T/p165-v1-etyDHM/gw.sock",
+    "pid": 44462
+  },
+  "host_side": {
+    "allow": {
+      "status": 200,
+      "body": "{\"ok\":true,\"mock\":true,\"p165\":\"V1-in-process-upstream\"}",
+      "ms": 2
+    },
+    "deny": {
+      "status": 403,
+      "body": "{\"error\":\"E_MODEL_GATEWAY_TARGET_DENIED\",\"message\":\"upstream host is not on the exact-domain allowlist (W1)\",\"host\":\"evil.example.com\"}",
+      "ms": 0
+    }
+  },
+  "socket": {
+    "host_socket": "/var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T/p165-v1-etyDHM/gw.sock",
+    "realpath": "/private/var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T/p165-v1-etyDHM/gw.sock",
+    "realpath_differs": true,
+    "is_socket": true,
+    "mode_octal": "755",
+    "ls_l": "srwxr-xr-x@ 1 tina  staff  0 Dec  8 15:33 /var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T/p165-v1-etyDHM/gw.sock",
+    "container_socket": "/run/model-gateway/sock"
+  },
+  "docker_run": {
+    "name": "stagent-sbx-p165-v1-mxeduc6f",
+    "image": "ghcr.io/all-hands-ai/openhands@sha256:00968de77a7b36546413e1f3b5c6b4e2c387d19ade54de7926e10f5b3d265fa6",
+    "args": [
+      "run",
+      "--rm",
+      "--name",
+      "stagent-sbx-p165-v1-mxeduc6f",
+      "--label",
+      "stagent.sandbox=1",
+      "--network",
+      "none",
+      "--cap-drop",
+      "ALL",
+      "--cap-add",
+      "DAC_OVERRIDE",
+      "--security-opt",
+      "no-new-privileges",
+      "--pids-limit",
+      "512",
+      "--memory",
+      "2g",
+      "--cpus",
+      "2",
+      "-v",
+      "/var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T/p165-wt-Fbi0Yi/wt:/work:ro",
+      "--tmpfs",
+      "/work/.git:rw,noexec,nosuid",
+      "-v",
+      "/var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T/p165-wt-Fbi0Yi/wt/src:/work/src:rw",
+      "-w",
+      "/work",
+      "-v",
+      "/var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T/p165-v1-etyDHM/gw.sock:/run/model-gateway/sock",
+      "-e",
+      "STAGENT_MODEL_GATEWAY_SOCKET=/run/model-gateway/sock",
+      "-e",
+      "LLM_BASE_URL=http://model-gateway/",
+      "--entrypoint",
+      "sleep",
+      "ghcr.io/all-hands-ai/openhands@sha256:00968de77a7b36546413e1f3b5c6b4e2c387d19ade54de7926e10f5b3d265fa6",
+      "600"
+    ],
+    "argv_network_none": true,
+    "argv_has_socket_mount": true,
+    "argv_has_mock_key": false
+  },
+  "inspect": {
+    "Id": "393c7a60ca649c9614f20ef3ae1eb22835b943dbcb00997798e7d0f5397abf3a",
+    "NetworkMode": "none",
+    "Binds": [
+      "/var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T/p165-wt-Fbi0Yi/wt:/work:ro",
+      "/var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T/p165-wt-Fbi0Yi/wt/src:/work/src:rw",
+      "/var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T/p165-v1-etyDHM/gw.sock:/run/model-gateway/sock"
+    ],
+    "Mounts": [
+      {
+        "Type": "bind",
+        "Source": "/var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T/p165-wt-Fbi0Yi/wt",
+        "Destination": "/work",
+        "RW": false
+      },
+      {
+        "Type": "bind",
+        "Source": "/var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T/p165-wt-Fbi0Yi/wt/src",
+        "Destination": "/work/src",
+        "RW": true
+      },
+      {
+        "Type": "bind",
+        "Source": "/var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T/p165-v1-etyDHM/gw.sock",
+        "Destination": "/run/model-gateway/sock",
+        "RW": true
+      }
+    ],
+    "CapDrop": [
+      "ALL"
+    ],
+    "CapAdd": [
+      "CAP_DAC_OVERRIDE"
+    ],
+    "SecurityOpt": [
+      "no-new-privileges"
+    ],
+    "Privileged": false
+  },
+  "container_env_scan": {
+    "env_count": 18,
+    "has_LLM_API_KEY": false,
+    "has_OPENAI_API_KEY": false,
+    "has_ANTHROPIC_API_KEY": false,
+    "has_mock_key_substring": false,
+    "gateway_socket_env_value": "STAGENT_MODEL_GATEWAY_SOCKET=/run/model-gateway/sock",
+    "llm_base_url_env_value": "LLM_BASE_URL=http://model-gateway/"
+  },
+  "container_socket_visibility": {
+    "status": 0,
+    "stdout": "srw-rw---- 1 root root 0 Dec  8 07:33 /run/model-gateway/sock\nIS_SOCKET=yes\n",
+    "stderr": ""
+  },
+  "container_credential_scan": {
+    "status": 0,
+    "stdout": "ls: cannot access '/run/secrets': No such file or directory\nMOCK_KEY_IN_ENV=0\nMOCK_KEY_IN_SECRETS=0\n",
+    "mock_key_in_env_zero": true,
+    "mock_key_in_secrets_zero": true
+  },
+  "counts": {
+    "n_per_direction": 5,
+    "allow_pass": 5,
+    "deny_pass": 5,
+    "allow_curl28": 0,
+    "deny_curl28": 0,
+    "allow_other_fail": 0,
+    "deny_other_fail": 0
+  },
+  "witness_snapshot": {
+    "egress_via": "model_gateway",
+    "network_policy": "DENY",
+    "network_mode_effective": "none",
+    "gateway_address": "unix:/var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T/p165-v1-etyDHM/gw.sock",
+    "allowed_targets": [
+      "api.openai.com",
+      "127.0.0.1"
+    ],
+    "egress_allow_count": 6,
+    "egress_deny_count": 6
+  },
+  "finished_at": "2026-12-08T07:33:25.062Z"
+}
