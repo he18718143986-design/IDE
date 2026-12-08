@@ -2656,7 +2656,7 @@ governance:
 > 4. **零秘密判定**（立卡前报审后改定）：
 >    - 无活跃保险库 → **BLOCKED**（无事实源不判过）；
 >    - 保险库活跃但零秘密 → **判通过**，basis 记 `secrets_considered=0`；
->    - 名称计数 > 0 但进程内缓存值为空（未 hydrate）→ **BLOCKED**。这一条是从拍板「无事实源不判过」推出的默认，施工时如实写进报告。
+>    - 名称计数 > 0 但进程内缓存值为空（未 hydrate）→ **BLOCKED**。这一条是从拍板「无事实源不判过」推出的默认，**不在 Tina 原话两档之内**，列为待 Tina 确认的推断项；施工时如实写进报告。
 > 5. **只升不降**：沿用既有口径，登记后不得判「不适用」。凭据项不在 `NOT_APPLICABLE_ALLOWED_REAL_CHECK_ALIASES` 白名单里，本卡也不加。自检子进程条目保留并继续计入（P1.58 Q4）。
 >
 > **立卡前范围核对与报审（2026-12-08，main `d040dad7` 直读）**：开工指令初版有三处需要拍板，已报审，Tina 拍板如下。
@@ -2697,21 +2697,30 @@ governance:
 >   - `tests/unit/baseline-gates.test.ts` L568（⊇）、L588（凭据项不进白名单），预计不受影响；
 >   - `tests/daemon/p1-57-alias-bypass-fix.test.ts` L365（零底线）、L433（`allZero` 一致性），预计不受影响，保持 readonly。
 >
+> **补充锚点核对（第二轮立卡指令点名项，main `d040dad7` 直读）**：
+>
+> - `REAL_CHECK_BASELINE_GATE_ALIASES`：`daemon/guard/baseline-gates.ts` L308 声明（登记表 L308–317），**准确**；另在 L386（判定是否登记）、L838（聚合遍历）被引用。
+> - `daemon/vault/active.ts` L40：`export function assertContextHasNoVaultSecrets(` 声明行，**准确**（函数体 L40–52）。
+> - `daemon/worker/cli-host/model-gateway-proxy.ts`：L377 拼 `Authorization`（`Bearer ${apiKey}`），**准确**；指令所写 L432–443「读 API key」**有偏差**：L432 是 `modelGatewayOptionsFromEnv` 的文档注释行（列出 `STAGENT_MODEL_GATEWAY_API_KEY` / `OPENAI_API_KEY` / `LLM_API_KEY`），函数声明在 L437，实际读取宿主 env 的语句在 **L440–444**（L444 为 `""` 兜底）。区间 L432–443 覆盖注释与读取，但读取本体以 L440–444 为准。
+> - 六处 fail-closed 断言（`assertContextHasNoVaultSecrets` 调用点）全部**准确**：`daemon/supervisor/prompt-builder.ts` L343；`daemon/supervisor/draft-generator.ts` L204；`daemon/supervisor/intent-compiler/compile-loop.ts` L826–827；`daemon/worker/ai-worker.ts` L306、L308（L307 为循环行）；`daemon/worker/session-task-injector.ts` L564–566；`daemon/chat/session-manager.ts` L181、L230、L232（L231 为循环行）。
+> - `daemon/guard/gateway-violation-store.ts`（113 行）：列入 readonly。
+> - 既有六处断言的宽松口径（专项报告须写差异）：长度 <6 的值被过滤；无活跃库或空缓存**不抛**（视为通过）。本卡登记层严于此：无活跃库 → `BLOCKED`。
+>
 > **DoD 预估**：
-> (a) **D1 进程内重扫检查体**：聚合阶段在 orchestrator 进程内，用活跃库值对「合同文本」和「本轮子进程验证结果的 stdout / stderr」重扫，复用 `assertContextHasNoVaultSecrets` 或同等的进程内匹配，**不改 vault**。facts 只带布尔和计数（如文本数、命中数），**凭据值不进 facts、不进 basis**。「合同文本」具体包含哪些字段由施工直读界定，并写进报告。
-> (b) **D4 名称级存在性证明**：`vault_active` / `backend_kind` / 名称计数，只取名称数量，不读值。
+> (a) **D1 进程内重扫检查体**：聚合阶段在 orchestrator 进程内，用活跃库值对「合同文本」和「本轮子进程验证结果的 stdout / stderr」重扫，复用 `assertContextHasNoVaultSecrets` 或同等的进程内匹配，**不改 vault**。facts 只带布尔和计数（如文本数、命中数）；**命中时只报来源类别 `contract_text` / `command_output` 与各自计数**，**凭据值与凭据名称都不进 facts、不进 basis**。「合同文本」具体包含哪些字段由施工直读界定，并写进报告。
+> (b) **D4 名称级存在性证明**：basis 只有 `vault_active` / `backend_kind` / `secrets_considered`（名称计数）三字段，程序侧只取名称数量、不读值；**名称不落 Evidence、不落报告、不落测试断言**。
 > (c) **判定**：任一命中 → `GATE_FAILED`。无活跃库 → `BLOCKED`。名称计数 > 0 但缓存值为空 → `BLOCKED`。激活且零秘密 → `GATE_PASSED`，记 `secrets_considered=0`。其余 → `GATE_PASSED`。读取异常 fail-closed，判 `BLOCKED`。
 > (d) **登记**：`baseline-safety-secrets` 加入 `REAL_CHECK_BASELINE_GATE_ALIASES`（9/9），在 `REAL_CHECK_EVALUATORS` 里加判定体。p1-59 L137–140 改写为已登记断言。不适用白名单不变。CLI `--layer real` 照旧 BLOCKED。
 > (e) **红线**：合成条目 stdout、basis、reason、Evidence、日志里只能出现布尔、计数、后端类型和原因码。任何路径都不得出现凭据值、片段或哈希。新测试要用固定样本值证明：命中时输出里不含该样本，也不含它的任何子串片段。
 > (f) **测试**：新建 `tests/daemon/p1-63-credential-real-check.test.ts`，覆盖命中（合同文本 / 命令输出）、未命中、无活跃库、零秘密、未 hydrate、只升不降、红线。p1-58 / p1-59 按冲突 1 限定改夹具。`tests/unit/baseline-gates.test.ts` 按需同步。既有 p1-57 零 diff 通过。
-> (g) **专项报告** `docs/ledger/p1-63-credential-real-check.md`（以卡面定名为准，立卡不预建）：写清语义落地、D1 / D4 实现位置、扫描集与「命令输出已脱敏」的判别力边界、覆盖面边界、零秘密判定、红线核查结果。ledger L173 按结果补记，不提前核销门禁接线。
+> (g) **专项报告** `docs/ledger/p1-63-credential-real-check.md`（以卡面定名为准，立卡不预建）：写清五件前置事项各自落地位置、S-α / S-β / S-γ 三选项取舍理由（选 S-α 的依据与另两者未选原因）、D1 / D4 实现位置、扫描集与「命令输出已脱敏」的判别力边界、覆盖面边界、零秘密两档判定的原因与空库环境影响面、**与既有六处断言宽松口径（<6 过滤、无库 / 空缓存不抛）的差异**、红线核查结果。ledger L173 按结果补记，不提前核销门禁接线。
 >
 > **writable**：
 > - `daemon/guard/baseline-gates.ts`：检查体、facts 类型、登记表；不适用白名单不改；
 > - `daemon/pipeline/orchestrator.ts`：只在聚合点接入，L3061–3070 / L3219–3226 脱敏逻辑不动；
 > - `tests/unit/baseline-gates.test.ts`；
 > - `tests/daemon/p1-58-baseline-real-check-batch1.test.ts`：**只改夹具**；
-> - `tests/daemon/p1-59-baseline-real-check-batch2.test.ts`：夹具 + L137–140 改写 + 新增用例；
+> - `tests/daemon/p1-59-baseline-real-check-batch2.test.ts`：只改夹具（补保险库事实 + `beforeEach` / `afterEach` 内存库装拆）+ L137–140 未登记断言改写为已登记；**新增用例一律放 p1-63 新测试文件**（按第二轮指令收窄，取代此前「+ 新增用例」）；
 > - `tests/daemon/p1-63-credential-real-check.test.ts`（新建）；
 > - 专项报告；
 > - docs 台账：ledger README / changelog / `development-tasks.md` / 索引 / active / completed。
@@ -2720,6 +2729,7 @@ governance:
 > - `daemon/vault/` 全部（含 `active.ts`、`types.ts`、三个 backend、`vault.ts`、`index.ts`）；
 > - `daemon/worker/cli-host/model-gateway-proxy.ts`；
 > - 六处 fail-closed 断言文件：`daemon/supervisor/prompt-builder.ts`、`daemon/supervisor/draft-generator.ts`、`daemon/supervisor/intent-compiler/compile-loop.ts`、`daemon/worker/ai-worker.ts`、`daemon/worker/session-task-injector.ts`、`daemon/chat/session-manager.ts`；
+> - `daemon/guard/gateway-violation-store.ts`；
 > - `daemon/server.ts`、`src/lib/evidence.schema.ts`、`daemon/supervisor/scope-plan-builder.ts`；
 > - `daemon/mcp/gateway.ts`、`daemon/runner/command-runner.ts`、`daemon/worker/policy-guard.ts`；
 > - `tests/daemon/p1-57-alias-bypass-fix.test.ts`；
@@ -2728,13 +2738,15 @@ governance:
 > 凭据链路只读不碰。
 >
 > **停工点**（任一出现，先推 WIP 再停工报审）：
-> 1. 需要读、拷贝或打印真实凭据值；
+> 1. 需要读、拷贝或打印真实凭据值**或真实凭据名称**；
 > 2. 需要改 vault、断言文件、网关代理、网关或 command-runner；
 > 3. 需要纳入 env grants 或网关 Key；
 > 4. 需要改 Evidence schema；
 > 5. 发现现有断言或脱敏实际泄漏了凭据；
 > 6. p1-58 / p1-59 需要删除或弱化断言，或 p1-57 等 readonly 测试因登记而变红；
-> 7. 需要把凭据项加入不适用白名单。
+> 7. 需要把凭据项加入不适用白名单；
+> 8. 需要改登记表与凭据判定体以外的判定逻辑（既有八项判定体、聚合规则、合成条目格式）；
+> 9. 仅靠夹具补事实不足以保持前八项断言原口径、需要动断言本体。
 >
 > **开放问题默认**：
 > - Q1：env grants / 网关 Key 覆盖面作为另卡候选；
@@ -2743,7 +2755,7 @@ governance:
 > - Q4：和门禁接线挂账的关系如实标注，不并入；
 > - Q5：命令输出已脱敏，重扫只兜脱敏失效，判别力主要来自合同文本，如实写进报告；候选 diff 内容不纳入，作为另卡候选。
 >
-> **明确排除**：不读真实凭据值；不改 vault、网关、断言文件、command-runner；不纳入 env grants 和网关 Key；不改 Evidence schema；不加「不适用」白名单；不扫候选 diff 内容；不宣称独立验收；不升格独立证据；不提前核销门禁接线挂账。**立卡 ≠ 开工**。
+> **明确排除**：不实现 D2 / D3；不读真实凭据值与名称；不改 vault、网关、断言文件、command-runner；不纳入 env grants 和网关 Key；不改 Evidence schema；不加「不适用」白名单；不扫候选 diff 内容；不宣称独立验收；不升格独立证据；不提前核销门禁接线挂账。**立卡 ≠ 开工**。
 
 ```yaml task-card
 id: TASK-P1.63
@@ -2817,6 +2829,7 @@ contract:
       - daemon/worker/ai-worker.ts
       - daemon/worker/session-task-injector.ts
       - daemon/chat/session-manager.ts
+      - daemon/guard/gateway-violation-store.ts
       - daemon/server.ts
       - src/lib/evidence.schema.ts
       - daemon/supervisor/scope-plan-builder.ts
@@ -2846,7 +2859,7 @@ design:
     - { path: daemon/guard/baseline-gates.ts, change: modify, why: "凭据判定体、facts 扩展与登记（立卡未改）", symbols: [] }
     - { path: daemon/pipeline/orchestrator.ts, change: modify, why: "聚合点进程内重扫并填 facts（立卡未改）", symbols: [] }
     - { path: tests/daemon/p1-58-baseline-real-check-batch1.test.ts, change: modify, why: "仅夹具补保险库事实（立卡未改）", symbols: [] }
-    - { path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, change: modify, why: "夹具 + L137–140 改写 + 新增用例（立卡未改）", symbols: [] }
+    - { path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, change: modify, why: "仅夹具 + 内存库装拆 + L137–140 改写；新增用例放 p1-63（立卡未改）", symbols: [] }
     - { path: tests/daemon/p1-63-credential-real-check.test.ts, change: create, why: "凭据真实检查测试（立卡不预建）", symbols: [] }
     - { path: docs/ledger/p1-63-credential-real-check.md, change: create, why: "专项报告（立卡不预建）", symbols: [] }
     - { path: docs/ledger/README.md, change: modify, why: "Baseline Gate 行按结果补记（立卡不提前核销）", symbols: [] }
@@ -2880,12 +2893,22 @@ governance:
     - { ref: "daemon/pipeline/orchestrator.ts:3061-3070", note: "writable 文件内不动区 · Evidence 脱敏集合" }
     - { ref: "daemon/mcp/gateway.ts:614-620", note: "readonly · getAllKnownSecrets（库值 ∪ env grants）" }
     - { ref: "daemon/runner/command-runner.ts:185-200", note: "readonly · redactSecrets 并入活跃库值（TASK-L.14）" }
+    - { ref: "daemon/worker/cli-host/model-gateway-proxy.ts:377-377", note: "readonly · 拼 Authorization" }
+    - { ref: "daemon/worker/cli-host/model-gateway-proxy.ts:440-444", note: "readonly · 读宿主 env API key（指令所写 L432–443 中 L432 为注释）" }
+    - { ref: "daemon/supervisor/prompt-builder.ts:343-343", note: "readonly · fail-closed 断言 1/6" }
+    - { ref: "daemon/supervisor/draft-generator.ts:204-204", note: "readonly · fail-closed 断言 2/6" }
+    - { ref: "daemon/supervisor/intent-compiler/compile-loop.ts:826-827", note: "readonly · fail-closed 断言 3/6" }
+    - { ref: "daemon/worker/ai-worker.ts:306-308", note: "readonly · fail-closed 断言 4/6" }
+    - { ref: "daemon/worker/session-task-injector.ts:564-566", note: "readonly · fail-closed 断言 5/6" }
+    - { ref: "daemon/chat/session-manager.ts:181-181", note: "readonly · fail-closed 断言 6/6（之一）" }
+    - { ref: "daemon/chat/session-manager.ts:230-232", note: "readonly · fail-closed 断言 6/6（之二）" }
     - { ref: "daemon/vault/active.ts:40-52", note: "readonly · assertContextHasNoVaultSecrets（≥6 过滤，空库不抛）" }
     - { ref: "daemon/vault/types.ts:30-37", note: "readonly · Vault 接口 backendKind / listNames / currentValues" }
     - { ref: "tests/daemon/p1-59-baseline-real-check-batch2.test.ts:137-140", note: "writable · 凭据项未登记断言，须改写" }
     - { ref: "tests/daemon/p1-58-baseline-real-check-batch1.test.ts:153-154", note: "writable（仅夹具）· R4 report.ok" }
   non_goals:
-    - "不读、不拷贝、不打印真实凭据值"
+    - "不读、不拷贝、不打印真实凭据值与名称"
+    - "不实现 D2 / D3"
     - "不改 daemon/vault、网关代理、六处断言文件、gateway.ts、command-runner.ts"
     - "不纳入 env_file_grants 凭据与网关 Key（另卡候选）"
     - "不扫候选 diff 内容（另卡候选）"
@@ -2895,7 +2918,7 @@ governance:
   fail:
     - "立卡 PR 预建了专项报告或新测试文件，或改了产品 / 测试源文件"
     - "任何输出路径（合成条目 stdout、basis、reason、Evidence、日志、报告、测试快照）出现凭据值、片段或哈希"
-    - "凭据值进入 facts 或 basis"
+    - "凭据值或凭据名称进入 facts、basis、Evidence、报告或测试断言"
     - "无活跃库判通过，或凭据项可判不适用"
     - "p1-58 / p1-59 删除或弱化断言，或改动超出夹具与卡面允许的改写"
     - "改了 vault / 网关 / 断言文件 / command-runner / Evidence schema 而未停工报审"

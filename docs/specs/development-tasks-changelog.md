@@ -9,6 +9,7 @@
 - **停工点**：需读 / 拷贝 / 打印真实凭据值；需改 vault / 断言文件 / 网关代理 / 网关 / command-runner；需纳入 env grants 或网关 Key；需改 Evidence schema；发现现有断言或脱敏实际泄漏；p1-58 / p1-59 需删弱断言或 readonly 测试因登记变红；需加不适用白名单——任一出现先推 WIP 再报审。
 - **开放问题默认**：Q1 env grants / 网关 Key 另卡候选；Q2 历史合同是否泄漏未核实（`.stagent/` 不出现场）；Q3 登记后仍非独立验收；Q4 与门禁接线挂账如实标注不并入；Q5 命令输出已脱敏、判别力主要来自合同文本，候选 diff 另卡候选。
 - **明确排除**：不读真实凭据值；不改 vault / 网关 / 断言文件 / command-runner / Evidence schema；不纳入 env grants / 网关 Key；不加不适用白名单；不扫候选 diff；不宣称独立验收；不升格独立证据；不提前核销门禁接线挂账。
+- **第二轮指令对齐（同 PR 追加提交）**：直读核对卡面锚点——`REAL_CHECK_BASELINE_GATE_ALIASES` L308、`active.ts` L40、`model-gateway-proxy.ts` L377、六处断言（prompt-builder L343 / draft-generator L204 / compile-loop L826–827 / ai-worker L306–308 / session-task-injector L564–566 / session-manager L181·L230–232）均准确；`model-gateway-proxy.ts` 读 key 实为 L440–444（L432 为注释），已写入卡面。补：readonly 加 `daemon/guard/gateway-violation-store.ts`；DoD 命中只报来源类别 `contract_text` / `command_output` 与计数、basis 三字段、名称不落 Evidence / 报告 / 测试；专项报告补三选项取舍与六处断言宽松口径差异；停工点补「需读名称」「动登记表以外判定逻辑」「需动断言本体」；排除补 D2 / D3；p1-59 收窄为夹具 + 装拆 + L137–140 改写，新增用例放 p1-63；「未 hydrate → BLOCKED」标为待 Tina 确认的推断项。
 - **同步**：版本头第 486 条（可见 `317.`）、§1.1 矩阵 `[NEW_TASK]`、索引 `NEW_TASK`、active §3.4ez、Sprint 当前主线状态、ledger L173 行首追加立卡记录。
 - **状态维持**：合同 `MERGED`、第七次独立证据口径不变（`contract_1796382160293_2ujcu` / `f82781c4` / `94882522`；不推翻 P-392，第六次仍是 P-427）；CI.2 Hold、活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED、R23 暂缓、Console 未立卡、J.53–J.62 关闭、#344 不动；层 3 缺口 / 报告 P2/P3 / 阶段 3/4 / G2 IPC 后续 / F4 / F5 / F6 挂账维持；本线 active 施工卡仅 TASK-P1.63（未开工）。
 
