@@ -20,7 +20,7 @@
 | 依赖取得 | `package-lock.json` sha256 与 P1.65 目录一致（`2127651439c809198a497020545da44f377772ef16b4c9c3789d445ec297f779`）；`node_modules` 以 APFS `cp -cR` 写时复制自 `/private/tmp/p165-g2-rerun-20261208-152455/node_modules`（未跑通 `npm ci`） |
 | 网关 | Daemon `modelGatewayChild` **opt-in** 拉起（`DaemonServerOptions.modelGatewayChild`）；**非** P1.65 V2 手搓子进程 |
 | 探针 | 容器内 curl `--max-time 8` / `--connect-timeout 3`；allow / deny 各 N=5；宿主侧 `spawnSync docker exec`（与 P1.65 V0/V2 探针同形） |
-| 脚本 | 一次性复测脚本副本 [`p1-67-evidence/p167-wiring-docker-retest.mts`](./p1-67-evidence/p167-wiring-docker-retest.mts)（原路径在 worktree 外）；**未改** `scripts/manual/p165-g2-ipc-o0a-rerun.mts` |
+| 脚本 | 一次性复测脚本副本 [`p1-67-evidence/p167-wiring-docker-retest.mts.txt`](./p1-67-evidence/p167-wiring-docker-retest.mts.txt)（原路径在 worktree 外）；**未改** `scripts/manual/p165-g2-ipc-o0a-rerun.mts` |
 | 已知坑 | scoped 挂载需预建宿主 worktree `.git/` **目录**（与 P1.65 相同）；缺则 `/work/.git` tmpfs 在 RO 根上 mkdir → docker exit 125（首轮失败后按此修正重跑） |
 | 现场 | 未 pull/reset `/Users/tina/IDE`；Daemon 3002–3012 Listen 前后一致（含 3004）；未碰 `.stagent/` / 密钥 |
 
