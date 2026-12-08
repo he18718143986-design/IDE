@@ -3258,8 +3258,7 @@ export class ContractOrchestrator {
               ? {
                   executable: r.executable,
                   args: (r.args ?? []).map(
-                    (a) =>
-                      redactSensitiveText(a, allEvidenceSecrets).text,
+                    (a) => redactSensitiveText(a, allEvidenceSecrets).text,
                   ),
                 }
               : {};

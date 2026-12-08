@@ -335,7 +335,9 @@ describe("TASK-P1.70 采集集成（orchestrator）", () => {
         evidence.command_binding!.approved_commands_canonical,
       );
       expect(
-        evidence.command_binding!.executed_commands_canonical.includes("verify"),
+        evidence.command_binding!.executed_commands_canonical.includes(
+          "verify",
+        ),
       ).toBe(true);
 
       // 新字段纳入签名：落盘后验签通过；篡改绑定后失败
@@ -351,10 +353,7 @@ describe("TASK-P1.70 采集集成（orchestrator）", () => {
             evidence.command_binding!.executed_commands_canonical,
         },
       };
-      const bad = verifyEvidenceSignature(
-        tamperedBinding,
-        evidence.signature!,
-      );
+      const bad = verifyEvidenceSignature(tamperedBinding, evidence.signature!);
       expect(bad.valid).toBe(false);
     },
   );
