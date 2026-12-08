@@ -118,20 +118,23 @@ writable 包（18 夹具 + 3 豁免 + 新测）本地重跑：除偶发 `chaos-c
 - **readonly 零产品逻辑 diff**：`baseline-gates.ts` / `server.ts` / schema / merger / `vitest.config.ts` 等未改。
 - **未改**：F4 挂账核销、独立验收口径、凭据真实值。
 
-## 8. CI 四文件 timeout 追加（Tina 拍板选一）
+## 8. CI timeout 与慢速套件拆分（Tina 拍板）
 
-| 文件                                            | 改动                                                                                                                      | 断言    |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------- |
-| `tests/e2e/happy-path.spec.ts`                  | L13–15：注释 + `prettier-ignore` + describe `{ timeout: 120_000 }`                                                        | 零 diff |
-| `tests/integration/contract-api.test.ts`        | L13–14：注释 + describe `{ timeout: 120_000 }`                                                                            | 零 diff |
-| `tests/integration/merge-decision-d4.test.ts`   | L23–25：注释 + `prettier-ignore` + describe `{ timeout: 120_000 }`                                                        | 零 diff |
-| `tests/unit/task-c15b-rework-live-path.test.ts` | L58–59 / L159–160：两处 describe `{ timeout: 120_000 }`；**「断言失败 3 轮…」it 另加 `{ timeout: 300_000 }`**（L101–103） | 零 diff |
+| 文件                                                 | 改动                                                                                                 | 断言                        |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------- |
+| `tests/e2e/happy-path.spec.ts`                       | L13–15：注释 + `prettier-ignore` + describe `{ timeout: 120_000 }`                                   | 零 diff                     |
+| `tests/integration/contract-api.test.ts`             | L13–14：注释 + describe `{ timeout: 120_000 }`                                                       | 零 diff                     |
+| `tests/integration/merge-decision-d4.test.ts`        | L23–25：注释 + `prettier-ignore` + describe `{ timeout: 120_000 }`                                   | 零 diff                     |
+| `tests/unit/task-c15b-rework-live-path.test.ts`      | L58–59 / L127–128：两处 describe `{ timeout: 120_000 }`；慢例自默认 Unit 文件移出                    | 零 diff                     |
+| `tests/unit/task-c15b-rework-live-path.slow.test.ts` | 新增独立慢速文件；L74–107 为逐字搬迁的慢例；suite `{ timeout: 600_000 }`                             | 零 diff                     |
+| `vitest.config.ts`                                   | node project `exclude` 追加 `**/*.slow.test.ts`                                                      | 默认 Unit 少 1 例，如实记录 |
+| `.github/workflows/ci.yml`                           | Unit job 改跑 `--project node --project dom`；新增 `Slow tests (${{ matrix.os }})`，单 worker + 600s | 慢速 job 失败同样挡合入     |
 
-根因：D-A 真实层执行变长（本地 7–18s、CI >30s），非挂死。不选全局抬 `vitest.config.ts`。120s 后仅 c15b 3 轮返工 it 仍超时 → 该 it 单独抬至 300s；若 300s 仍超时不再抬、停工转修卡评估。
+根因：D-A 真实层执行变长（本地 7–18s、CI >30s），非挂死。不选全局抬 `vitest.config.ts`。120s 后仅 c15b 3 轮返工 it 仍超时，300s 后 macOS 仍超时；因此把该例拆到独立慢速套件，默认 Unit 不再被其挤压，slow job 独立计时并同样挡合入。
 
 ## 9. 诚实口径
 
 - 封堵实现已落代码与授权测试面；**F4 残余挂账不核销**。
 - **不算独立验收**；不升格独立证据。
 - `p0-4` 已按拍板扩 writable 并改写 I4/I6；本地全量比对 **分支独有失败 = 0**。
-- 4 文件 timeout 已按拍板追加；CI 全绿后方报合入授权。
+- 4 文件 timeout 已按拍板追加；c15b 慢例已拆入独立慢速套件；CI 全绿后方报合入授权。

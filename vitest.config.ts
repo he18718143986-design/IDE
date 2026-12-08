@@ -3,6 +3,8 @@ import react from "@vitejs/plugin-react";
 import path from "node:path";
 import { DOM_INCLUDE, NODE_INCLUDE, PIPELINE_EXCLUDE } from "./vitest.globs";
 
+const RUN_SLOW = process.env.VITEST_SLOW === "1";
+
 /**
  * 测试环境策略（2026-10 修订，修复全量 34 suites "Timeout waiting for worker to respond"）
  *
@@ -35,7 +37,9 @@ export default defineConfig({
           globalSetup: ["./vitest.global-setup.ts"],
           setupFiles: ["./src/tests/setup.ts"],
           include: NODE_INCLUDE,
-          exclude: PIPELINE_EXCLUDE,
+          exclude: RUN_SLOW
+            ? PIPELINE_EXCLUDE
+            : [...PIPELINE_EXCLUDE, "**/*.slow.test.ts"],
           pool: "forks",
           maxWorkers: 8,
           // 与 dom project 的 maxWorkers 不同，必须指定唯一 groupOrder

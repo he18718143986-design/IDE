@@ -98,43 +98,6 @@ describe("TASK-C.15b live path / orchestrator", { timeout: 120_000 }, () => {
     expect(snap?.counts[id2]).toBe(0);
   });
 
-  // TASK-P1.69：3 轮返工 live path 在 D-A 下 CI 并发可超 describe 120s；仅本 it 抬至 300s，断言零 diff。
-  // prettier-ignore
-  it("断言失败 3 轮 → escalated + PENDING_RESUME + delivery ESCALATED_HUMAN", { timeout: 300_000 }, async () => {
-    const contract = pendingContract({
-      title: "escalate",
-      acceptance: ["按钮可点"],
-      // 默认 3；第 3 次会同时触达 LoopGuard，仍须计返工并升格
-      maxRetries: 3,
-      command: { executable: "node", args: ["-e", "process.exit(1)"] },
-    });
-    store.save(contract);
-    await orchestrator.approve(contract.contract_id, "tina");
-    const id = assertionIdFromText("按钮可点");
-
-    const r1 = await orchestrator.execute(contract.contract_id);
-    expect(r1.rework?.counts[id]).toBe(1);
-    expect(r1.rework?.phase).toBe("rework");
-    expect(r1.delivery_state).toBe("REWORK_REQUIRED");
-    expect(r1.contract.lifecycle_state).toBe("EXECUTING");
-
-    const r2 = await orchestrator.execute(contract.contract_id);
-    expect(r2.rework?.counts[id]).toBe(2);
-    expect(r2.rework?.phase).toBe("rework");
-    expect(r2.delivery_state).toBe("REWORK_REQUIRED");
-    expect(r2.contract.lifecycle_state).toBe("EXECUTING");
-
-    const r3 = await orchestrator.execute(contract.contract_id);
-    expect(r3.rework?.counts[id]).toBe(3);
-    expect(r3.rework?.phase).toBe("escalated");
-    expect(r3.delivery_state).toBe("ESCALATED_HUMAN");
-    expect(r3.contract.lifecycle_state).toBe("PENDING_RESUME");
-
-    const disk = loadReworkCounter(repo, contract.contract_id)?.snapshot();
-    expect(disk?.phase).toBe("escalated");
-    expect(disk?.counts[id]).toBe(3);
-  });
-
   it("返工期 tryAddAssertion 拒绝；split 新文本 Out-of-Scope", async () => {
     const contract = pendingContract({
       title: "forbid-add",
