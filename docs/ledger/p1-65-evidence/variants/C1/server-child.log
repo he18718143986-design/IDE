@@ -1,0 +1,13 @@
+READY /var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T/p165-c1-ol1Yql/gw.sock
+unix - - [08/Dec/2026 15:33:26] "GET /v1/models HTTP/1.1" 200 -
+unix - - [08/Dec/2026 15:33:26] "GET /v1/models HTTP/1.1" 403 -
+unix - - [08/Dec/2026 15:33:27] "GET /v1/models HTTP/1.1" 200 -
+unix - - [08/Dec/2026 15:33:27] "GET /v1/models HTTP/1.1" 200 -
+unix - - [08/Dec/2026 15:33:27] "GET /v1/models HTTP/1.1" 200 -
+unix - - [08/Dec/2026 15:33:27] "GET /v1/models HTTP/1.1" 200 -
+unix - - [08/Dec/2026 15:33:27] "GET /v1/models HTTP/1.1" 200 -
+unix - - [08/Dec/2026 15:33:27] "GET /v1/models HTTP/1.1" 403 -
+unix - - [08/Dec/2026 15:33:27] "GET /v1/models HTTP/1.1" 403 -
+unix - - [08/Dec/2026 15:33:27] "GET /v1/models HTTP/1.1" 403 -
+unix - - [08/Dec/2026 15:33:27] "GET /v1/models HTTP/1.1" 403 -
+unix - - [08/Dec/2026 15:33:27] "GET /v1/models HTTP/1.1" 403 -
