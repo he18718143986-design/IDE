@@ -62,6 +62,7 @@ describe("TASK-D.2b / 合并前未跟踪文件门禁", () => {
     });
     return softwareContractSchema.parse({
       ...draft,
+      creation_mode: "SEALED_SPEC",
       lifecycle_state: "PENDING_APPROVAL",
       approval: { status: "PENDING_REVIEW" },
     });
@@ -305,6 +306,7 @@ describe("TASK-D.2b / Git Trailer 尺寸红线", () => {
     });
     return softwareContractSchema.parse({
       ...draft,
+      creation_mode: "SEALED_SPEC",
       lifecycle_state: "AUDITED",
       approval: {
         status: "APPROVED",

@@ -40,6 +40,7 @@ function pendingContract(options: {
   });
   return softwareContractSchema.parse({
     ...draft,
+      creation_mode: "SEALED_SPEC",
     lifecycle_state: "PENDING_APPROVAL",
     approval: { status: "PENDING_REVIEW" },
   });
@@ -253,6 +254,7 @@ describe("M5 / Test Integrity：Evidence tests_modified 留痕", () => {
     });
     const contract = softwareContractSchema.parse({
       ...draft,
+      creation_mode: "SEALED_SPEC",
       lifecycle_state: "PENDING_APPROVAL",
       approval: { status: "PENDING_REVIEW" },
     });
@@ -344,6 +346,7 @@ describe("TASK-AUDITED.2 / returnToPending", () => {
     });
     const contract = softwareContractSchema.parse({
       ...draft,
+      creation_mode: "SEALED_SPEC",
       lifecycle_state: "MERGED",
       approval: {
         status: "APPROVED",

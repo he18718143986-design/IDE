@@ -99,6 +99,7 @@ describe("TASK-P0.3a: container-wiring-and-witness 生产接线与端到端见�
     });
     return softwareContractSchema.parse({
       ...draft,
+      creation_mode: "SEALED_SPEC",
       lifecycle_state: "PENDING_APPROVAL",
       approval: { status: "PENDING_REVIEW" },
     });

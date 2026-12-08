@@ -1288,11 +1288,16 @@ export class ContractOrchestrator {
     // 使白名单与执行清单一致。空命令合同保持零命令兜底语义（G1 / N-⑩）。
     // TASK-P1.57（F2）：同名同形幂等跳过（SEALED_SPEC 正常路径不回归）；
     // 同名异形显式覆盖为标准形状，并记入 verdict.summary。
+    // TASK-P1.69（D-A）：LEGACY_DIRECT（含缺 creation_mode）且命令非空时，
+    // 即使零条底线 alias 也注入九条底线命令，随后走聚合 fail-closed 与真实层；
+    // SEALED_SPEC / FAST_PATH 不在此分支；零命令仍不注入。
     const baselineShapeOverrides: BaselineGateShapeOverride[] = [];
     if (
       current.verification_spec.commands.some((command) =>
         isBaselineGateAlias(command.alias),
-      )
+      ) ||
+      (effectiveCreationMode(current) === "LEGACY_DIRECT" &&
+        current.verification_spec.commands.length > 0)
     ) {
       current.verification_spec = {
         ...current.verification_spec,
@@ -1631,7 +1636,9 @@ export class ContractOrchestrator {
       { requireCommandShape: true },
     );
     // TASK-P1.58（O2 + O4）：登记项真实检查——聚合阶段进程内评估（测试完整性之后、
-    // 底线聚合判定之前），只消费主链既有执法结果；零底线合同不进入真实层（B8 同口径）。
+    // 底线聚合判定之前），只消费主链既有执法结果。
+    // TASK-P1.69（D-A）：LEGACY_DIRECT 零底线直签合同已在注入段补齐底线，baselineRequired
+    // 为真后同样进入真实层；残余零底线路径（非 LEGACY_DIRECT）仍不进真实层。
     // 结论以单条合成条目追加到结果末尾（如实标注非子进程），不参与 zeroCommands、
     // 不进 evaluateBaselineGateResults 形状核对；自检子进程条目保留继续计入（Q4）。
     let baselineRealCheck: BaselineRealCheckReport | undefined;
@@ -1720,9 +1727,18 @@ export class ContractOrchestrator {
         passed: baselineRealCheck.ok,
       });
     }
-    // 未登记底线命令的合同不走本卡 fail-closed，以免改变零命令 / 既有手写合同语义。
-    // TASK-P1.57（B8）：豁免语义不变，只在 verdict.summary 显式标注。
-    const baselineBlocked = baselineRequired && !baselineGate.ok;
+    // 未登记底线命令的合同不走底线聚合 fail-closed（D-A 后 LEGACY_DIRECT 已注入则登记）。
+    // TASK-P1.57（B8）：残余零底线路径仍只在 verdict.summary 显式标注。
+    // TASK-P1.69（D-C）：保留别名 baseline-real-check 守卫移出 baselineRequired 分支——
+    // 非底线合同若子进程结果占用该别名，同样 fail-closed（不改 baseline-gates.ts）。
+    const reservedAliasTakenOutsideBaseline =
+      !baselineRequired &&
+      verificationResults.some(
+        (result) => result.alias === BASELINE_REAL_CHECK_SYNTHETIC_ALIAS,
+      );
+    const baselineBlocked =
+      (baselineRequired && !baselineGate.ok) ||
+      reservedAliasTakenOutsideBaseline;
     // TASK-P1.58：登记项真实检查未通过 → allPassed 为假，verdict 不得为 PASSED（只升不降）。
     // 不并入 baselineBlocked、不新增 status 分支：既有 status / reasonCode 优先级不变
     // （测试基线阻断仍先于底线阻断；check-knowledge 失败仍归 KNOWLEDGE_DRIFT，

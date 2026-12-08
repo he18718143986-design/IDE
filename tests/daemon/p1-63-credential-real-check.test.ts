@@ -521,14 +521,18 @@ describe("TASK-P1.63 合同执行集成（只升不降）", () => {
     });
   }, 120_000);
 
-  it("P163-I6：零底线合同（B8）不进入真实层，凭据项不评估、无合成条目", async () => {
+  it("P163-I6：LEGACY_DIRECT 零底线合同按 D-A 进入真实层，凭据项参与评估", async () => {
+    // TASK-P1.69（D-A）：无活跃库 → 凭据项 BLOCKED，证明真实层已评估（旧豁免路径不进真实层）。
     setActiveVault(null);
     const outcome = await run(pendingContract("p163-zero-baseline", [VERIFY]));
     expect(
       outcome.evidence.verification_results.some(
         (r) => r.command_alias === BASELINE_REAL_CHECK_SYNTHETIC_ALIAS,
       ),
-    ).toBe(false);
-    expect(outcome.evidence.verdict.status).toBe("PASSED");
+    ).toBe(true);
+    expect(outcome.evidence.verdict.status).not.toBe("PASSED");
+    expect(outcome.evidence.verdict.can_merge).toBe(false);
+    expect(outcome.evidence.verdict.summary).toContain("底线真实检查未通过");
+    expect(outcome.evidence.verdict.summary).toContain("no_active_vault");
   }, 120_000);
 });

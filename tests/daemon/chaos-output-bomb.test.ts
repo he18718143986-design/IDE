@@ -176,6 +176,7 @@ describe("Chaos 4 / Evidence 体积硬上限", () => {
     });
     const contract: SoftwareContract = softwareContractSchema.parse({
       ...draft,
+      creation_mode: "SEALED_SPEC",
       lifecycle_state: "PENDING_APPROVAL",
       approval: { status: "PENDING_REVIEW" },
     });

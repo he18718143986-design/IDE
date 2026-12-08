@@ -39,6 +39,7 @@ function makeContract(title: string): SoftwareContract {
   });
   return softwareContractSchema.parse({
     ...draft,
+      creation_mode: "SEALED_SPEC",
     lifecycle_state: "PENDING_APPROVAL",
     approval: { status: "PENDING_REVIEW" },
   });
@@ -273,6 +274,7 @@ describe("Chaos 3 / HTTP 层并发语义：409 Conflict", () => {
     });
     const contract = softwareContractSchema.parse({
       ...draft,
+      creation_mode: "SEALED_SPEC",
       lifecycle_state: "PENDING_APPROVAL",
       approval: { status: "PENDING_REVIEW" },
     });
