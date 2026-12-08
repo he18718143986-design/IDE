@@ -21601,6 +21601,181 @@ governance:
 - **继续挂账（不立卡）**：SDK 交付说明「下方施工图」文案失配（Q2 默认不改 SDK）；`TaskGraphPane` 内「确认原型并实施」「开工 / 核验节点」「运行 Worker」「接受 / 重扫基线」按钮随任务图日常不可达（只记录，是否另有可达入口未核实）。
 - **状态维持**：合同 `MERGED`、端到端闭环走通一次口径为第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c4` / tip `94882522`；不推翻 P-392，不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；#586（P-440）属另一会话、已由其自行合入，本线未碰；SDK 剩余面挂账未动；本线无其他 active 施工卡。
 
+### 3.4fc G2 IPC 修复——V2 网关独立子进程宿主模块 + 测试（TASK-P1.66 · COMPLETED）
+
+#### 【Task P1.66】G2 IPC 修复——V2 网关独立子进程宿主模块 + 测试 `[COMPLETED]`
+
+<a id="task-p1.66"></a>
+
+> **立卡说明（2026-12-08 · P-512）**：依 Tina 点名立卡 TASK-P1.66。操作者由我执行。纯 docs 变更，不改产品代码与测试，**施工型卡，立卡 ≠ 开工**。基线 official main `783fd1313f156c4ee6301f6992e9adcb640000ce`（[#684](https://github.com/he18718143986-design/IDE/pull/684) / P-511 TASK-P1.65 完工回写）。当场实读 changelog 首条为 `## P-511`（第 495 条 / 可见 `326.`），全库无 `## P-512` / `TASK-P1.66` 卡头，open PR 仅 #344 遗留、无 P 号预占冲突；本条使用 **P-512**（版本头第 **496** 条，可见 **`327.`**）；可见序号 `327.` ≠ 历史编号 P-327（另有历史 `327.` P-341 / P-276 条，互不影响）；**P-285 未占用、不改号**。本条不开工本卡，**不预建**专项报告。
+>
+> **完工说明（2026-12-08 · P-513）**：Tina 授权 squash 合入施工 [#686](https://github.com/he18718143986-design/IDE/pull/686)，出本完工回写。操作者由我执行。施工 [#686](https://github.com/he18718143986-design/IDE/pull/686)（head `a4e50dbeaa3bdf06897bd1f16c70ea1d58b49bce`）squash **`c856cb02ba88423c4a5e7ac895556b072d0f44e5`**（父 `b1c4ee40993b86930ea5ebd1be708d5f1295997c`）于 2026-12-08 17:07:22 Asia/Hong_Kong（2026-12-08 09:07:22Z）合入 main；14/14 跑完、13 项 SUCCESS（CI run `48023864089` 对 head `a4e50dbe`，attempt 1，2026-12-08 08:53:19–09:03:28Z 结论 success，无重跑、无排队取消）：三平台 Unit **均实跑**——macOS 4057 例 4025 过 / 32 跳过（132.96s）、Ubuntu 4057 例 4025 过 / 32 跳过（218.87s）、Windows 4057 例 4019 过 / 38 跳过（504.61s），新测试 7 例三平台全过，无失败例；Lint / Typecheck / Detect / Docs / Knowledge / Perf SUCCESS；Cursor Bugbot NEUTRAL（Error）按先例记为服务侧异常、**未审查、无审查结论**、不挡；`mergeable=true` / `mergeable_state=clean`；无 `--admin`。范围：4 文件全部新增且在 writable 内——宿主 `daemon/worker/cli-host/model-gateway-child-host.ts` +511、入口 `daemon/worker/cli-host/model-gateway-child-entry.ts` +185、测试 `tests/unit/p1-66-model-gateway-child-host.test.ts` +266、专项报告 `docs/ledger/p1-66-g2-ipc-gateway-child-host.md` +126；readonly 零 diff。**结论**：宿主类 `ModelGatewayChildHost`（`start` L311 · `stop` L472 · SIGTERM L482 · 超时 SIGKILL L491）+ 子进程入口（READY L150 · SNAPSHOT L169 · 信号与 stdin 关闭自回收 L177–182；配置只从 stdin 第一行读，密钥不经 argv / env，子进程 env 为最小白名单）+ 7 例测试（含父进程 `spawnSync` 阻塞期间经同一 socket allow=200 / deny=403 各 10/10，与 P1.65 V2 实测形态一致）；施工期 `golden-slice` 分支独有失败经 3+3 重跑判定为并发负载偶发、残留检查干净。**本卡未接线**（两份新源码未被任何既有代码 import，Daemon 运行时行为零变化）；**合入不算修复生效、不算独立验收、不升格独立证据；G2 IPC 挂账与阶段 2 不核销**。专项报告 [`p1-66-g2-ipc-gateway-child-host.md`](../ledger/p1-66-g2-ipc-gateway-child-host.md)。
+>
+> **writable 补充（本次 Tina 拍板）**：完工回写需迁入卡正文，`docs/specs/development-tasks-completed.md` 原不在本卡 writable，本次依 Tina 拍板补入（P-513），仅用于收纳本卡正文。
+>
+> **立卡来源**：P-511 / [#683](https://github.com/he18718143986-design/IDE/pull/683) + [#684](https://github.com/he18718143986-design/IDE/pull/684) TASK-P1.65 O0a 判别实测（已完成）——超时根因定位为 `spawnSync` 阻塞事件循环致同进程 unix socket 无法 accept，与网关实现无关（V0 / C3 复现超时，V1 / V2 / C1 / C2 各 10/10 通过）；证据 [`p1-65-evidence/`](../ledger/p1-65-evidence/)、报告 [`p1-65-g2-ipc-o0a-rerun.md`](../ledger/p1-65-g2-ipc-o0a-rerun.md)。**Tina 已拍板选定 V2 网关独立子进程**；V1 弃选（修复点在 Daemon 同进程 34 处同步调用，需动 readonly 面、估算上调、回归面大）。P1.65 V2 实测形态（`scripts/manual/p165-g2-ipc-o0a-controls/gateway-child.mts`，只读参考）：产品 `ModelGatewayProxy` 放在独立 Node 子进程、mock 上游同在子进程内、就绪后 stdout 打印 `READY <socket>`、SIGTERM 时写无凭据见证快照后退出；父进程 `spawnSync` 期间宿主同 socket allow=200 / deny=403，10/10 通过。现有网关实现 `daemon/worker/cli-host/model-gateway-proxy.ts`（`ModelGatewayProxy` L200 起、`ModelGatewayListen` unix 档 L32–34、`modelGatewayOptionsFromEnv` L437）为 readonly，本卡只消费不改。
+>
+> **专项报告路径（立卡只定名，不预建）**：`docs/ledger/p1-66-g2-ipc-gateway-child-host.md`。
+>
+> **DoD**：
+> (a) **新增网关独立子进程宿主模块**——负责拉起 / 回收网关子进程、传参（socket 路径、allow / deny 配置、mock 上游）、健康检查（就绪握手 + socket 可达探测）；子进程内复用既有 `ModelGatewayProxy`，不改其实现；
+> (b) **新增测试覆盖**——子进程起停（含异常退出与回收、不留僵尸进程与残留 socket）、socket 可达、allow / deny 判定（参照 P1.65 V2 实测 10/10 通过的形态：父进程同步阻塞期间宿主同 socket 仍 allow=200 / deny=403）；上游一律 mock；
+> (c) **专项报告**记录实现要点、测试结果、与 P1.65 实测对照；
+> (d) **本卡不碰 `server.ts`**——只交付宿主模块与测试，接线另立卡；宿主模块合入后 Daemon 运行时行为零变化。
+>
+> **writable**（新增文件 + 台账五文件）：
+> - 宿主模块 `daemon/worker/cli-host/model-gateway-child-host.ts`（新增）；子进程入口 `daemon/worker/cli-host/model-gateway-child-entry.ts`（新增，属宿主模块组成部分；若施工中可并入单文件则不建）；
+> - 测试 `tests/unit/p1-66-model-gateway-child-host.test.ts`（新增）；
+> - 专项报告 `docs/ledger/p1-66-g2-ipc-gateway-child-host.md`（新增，立卡不预建）；
+> - 台账五文件：`docs/specs/development-tasks-active.md` / `docs/specs/development-tasks-changelog.md` / `docs/specs/development-tasks-index.md` / `docs/specs/development-tasks.md` / `docs/ledger/README.md`。
+>
+> **readonly**：`daemon/server.ts`、`daemon/http/contract-routes.ts`、编排代码（`daemon/pipeline/**`）、网关现有实现（`daemon/worker/cli-host/model-gateway-proxy.ts`、`daemon/worker/cli-host/docker-container-host.ts` 等）、`daemon/guard/baseline-gates.ts`、Evidence / contract schema（`src/lib/evidence.schema.ts` 等）、`tests/**` 既有文件、P1.49–P1.65 台账原文与证据（含 `p1-65-evidence/`、`p1-65-g2-ipc-o0a-rerun.md`、`scripts/manual/p165-*`）。
+>
+> **停工点**（命中任一先推 WIP 再停工报审）：不碰 `server.ts` 就无法测试宿主模块（如需从 Daemon 内部取配置）；需改网关现有实现或门禁逻辑；需读 `.stagent/` 或任何凭据；需真调供应商或容器出站；需改 P1.65 证据 / 报告原文。
+>
+> **开放问题默认**：接线卡另立（覆盖启停、传参、异常回收、Docker 复测）；G2 IPC 挂账待接线落地并经 Docker 复测后才评估核销；本卡合入不算修复生效、不宣称「已实测修复」；不算独立验收、不升格独立证据；上游一律 mock、不注密钥、容器不出站。
+>
+> **明确排除**：不改 `server.ts` / `contract-routes.ts` / 编排代码、不接线（宿主模块合入后 Daemon 运行时行为零变化）；不异步化 Daemon 内 34 处同步调用（V1 弃选）；不做 O0b / O1–O4；不改门禁逻辑；不核销 G2 IPC 挂账或阶段 2；不宣称独立验收。**立卡 ≠ 开工**。
+>
+> **凭据纪律**：任何真实凭据值与名称不读取、不拷贝、不打印、不写入报告与测试；测试与报告只用显式 mock 常量；密钥不经命令行参数传递（传参通道设计写入专项报告，真实密钥来源留给接线卡）。
+
+```yaml task-card
+id: TASK-P1.66
+status: COMPLETED
+contract:
+  intent:
+    title: "G2 IPC Fix — V2 Gateway Child-Process Host Module + Tests"
+    description: >-
+      TASK-P1.65 O0a 判别实测定位 G2 IPC 超时根因为 spawnSync 阻塞事件循环致同进程 unix socket 无法 accept，
+      V2（网关独立子进程）10/10 通过；Tina 拍板选 V2。本卡新增网关独立子进程宿主模块（拉起 / 回收、传参、
+      健康检查，子进程内复用既有 ModelGatewayProxy）与测试（起停、socket 可达、allow/deny），专项报告对照
+      P1.65 实测。不碰 server.ts、不接线，合入后 Daemon 运行时行为零变化；不核销 G2 IPC 挂账或阶段 2。立卡 ≠ 开工。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P166-P1
+      check: auto
+      text: >-
+        新增网关独立子进程宿主模块：拉起 / 回收网关子进程、传参（socket 路径、allow/deny 配置、mock 上游）、
+        健康检查；子进程内复用既有 ModelGatewayProxy，model-gateway-proxy.ts 零 diff。
+    - id: P166-P2
+      check: auto
+      text: >-
+        新增测试覆盖子进程起停（含异常退出回收、无残留进程与 socket）、socket 可达、allow/deny 判定
+        （参照 P1.65 V2：父进程同步阻塞期间宿主同 socket allow=200 / deny=403）；上游一律 mock。
+    - id: P166-P3
+      check: auto
+      text: >-
+        专项报告记录实现要点、测试结果、与 P1.65 实测对照；如实写明本卡未接线、不算修复生效、不核销。
+    - id: P166-P4
+      check: auto
+      text: >-
+        server.ts / contract-routes.ts / 编排代码 / 网关现有实现 / baseline-gates.ts / schema / tests 既有文件零 diff；
+        Daemon 运行时行为零变化；无真实凭据值或名称出现在代码、测试与报告中。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - daemon/worker/cli-host/model-gateway-child-host.ts
+      - daemon/worker/cli-host/model-gateway-child-entry.ts
+      - tests/unit/p1-66-model-gateway-child-host.test.ts
+      - docs/ledger/p1-66-g2-ipc-gateway-child-host.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+      - docs/specs/development-tasks-changelog.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks.md
+      - docs/ledger/README.md
+    readonly_paths:
+      - daemon/server.ts
+      - daemon/http/contract-routes.ts
+      - daemon/pipeline/**
+      - daemon/worker/cli-host/model-gateway-proxy.ts
+      - daemon/worker/cli-host/docker-container-host.ts
+      - daemon/guard/baseline-gates.ts
+      - src/lib/evidence.schema.ts
+      - tests/**
+      - scripts/manual/p165-g2-ipc-o0a-rerun.mts
+      - scripts/manual/p165-g2-ipc-o0a-controls/**
+      - docs/ledger/p1-65-g2-ipc-o0a-rerun.md
+      - docs/ledger/p1-65-evidence/**
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: p166-host-tests, executable: npx, args: [vitest, run, tests/unit/p1-66-model-gateway-child-host.test.ts] }
+      - { alias: model-gateway-regression, executable: npx, args: [vitest, run, tests/daemon/p1-50-model-gateway.test.ts] }
+      - { alias: typecheck, executable: npx, args: [tsc, --noEmit] }
+      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    施工型任务卡：
+    1) 宿主模块以 child_process.spawn（异步）拉起子进程入口，子进程内构造既有 ModelGatewayProxy（listen unix），
+       就绪后经 stdout 握手回报 socket 路径；宿主做 socket 可达健康检查。
+    2) 回收：SIGTERM → 超时 SIGKILL，清理 socket 文件；子进程异常退出时宿主可感知并失败关闭。
+    3) 传参：socket 路径、allowlist / 默认上游、上游协议经参数或 IPC 传入；密钥不经 argv，测试只用 mock 常量。
+    4) 测试参照 P1.65 V2 形态，父进程 spawnSync 阻塞期间宿主同 socket allow=200 / deny=403。
+    5) 不碰 server.ts、不接线。若需从 Daemon 内部取配置、需改网关实现或门禁、需读凭据或出站：先推 WIP，停工报审。
+  touches:
+    - { path: daemon/worker/cli-host/model-gateway-child-host.ts, change: create, why: "网关独立子进程宿主模块", symbols: [] }
+    - { path: daemon/worker/cli-host/model-gateway-child-entry.ts, change: create, why: "子进程入口（复用 ModelGatewayProxy）", symbols: [] }
+    - { path: tests/unit/p1-66-model-gateway-child-host.test.ts, change: create, why: "起停 / socket 可达 / allow-deny 测试", symbols: [] }
+    - { path: docs/ledger/p1-66-g2-ipc-gateway-child-host.md, change: create, why: "专项报告（立卡不预建）", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P166-P1, test_path: tests/unit/p1-66-model-gateway-child-host.test.ts, level: unit, case: "starts the gateway child, passes READY handshake + socket probe, and stops cleanly" }
+    - { acceptance_id: P166-P1, test_path: tests/unit/p1-66-model-gateway-child-host.test.ts, level: unit, case: "never puts the API key into argv or the child env" }
+    - { acceptance_id: P166-P1, test_path: tests/unit/p1-66-model-gateway-child-host.test.ts, level: unit, case: "validates the stdin config line shape" }
+    - { acceptance_id: P166-P2, test_path: tests/unit/p1-66-model-gateway-child-host.test.ts, level: unit, case: "keeps allow=200 / deny=403 on the same socket while the parent is blocked in spawnSync" }
+    - { acceptance_id: P166-P2, test_path: tests/unit/p1-66-model-gateway-child-host.test.ts, level: unit, case: "detects an unexpected child exit (external SIGKILL), cleans the socket, and stop() stays idempotent" }
+    - { acceptance_id: P166-P2, test_path: tests/unit/p1-66-model-gateway-child-host.test.ts, level: unit, case: "rejects start when the child reports a config error (default upstream not allowlisted) and leaves no process" }
+    - { acceptance_id: P166-P2, test_path: tests/unit/p1-66-model-gateway-child-host.test.ts, level: unit, case: "times out a child that never handshakes, kills it, and leaves no process" }
+    - { acceptance_id: P166-P3, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；专项报告随 #686 落盘；门禁 npm run check:docs，不写成产品行为 it()" }
+    - { acceptance_id: P166-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；readonly 零 diff 与运行时零变化由 #686 文件清单（4 文件全新增）与两份新源码未被既有代码 import 核对兑现" }
+governance:
+  delivered: { pr: 686, commit: c856cb02ba88423c4a5e7ac895556b072d0f44e5 }
+  spec_refs:
+    - docs/specs/development-tasks-completed.md#task-p1.66
+    - docs/ledger/p1-65-g2-ipc-o0a-rerun.md
+    - docs/ledger/p1-53-g2-ipc-feasibility.md
+  depends_on:
+    - { id: TASK-P1.65, kind: hard }
+  code_facts:
+    - { ref: "daemon/worker/cli-host/model-gateway-proxy.ts::ModelGatewayProxy", note: "readonly · 既有网关实现（L200 起）；子进程内复用不改" }
+    - { ref: "daemon/worker/cli-host/model-gateway-proxy.ts:32-34", note: "readonly · ModelGatewayListen unix 档" }
+    - { ref: "daemon/worker/cli-host/model-gateway-proxy.ts::modelGatewayOptionsFromEnv", note: "readonly · L437；本卡不从 env 读真实密钥" }
+    - { ref: "scripts/manual/p165-g2-ipc-o0a-controls/gateway-child.mts:1-104", note: "readonly · P1.65 V2 实测子进程形态参考" }
+  non_goals:
+    - "不改 server.ts / contract-routes.ts / 编排代码；不接线（Daemon 运行时行为零变化）"
+    - "不异步化 Daemon 内 34 处同步调用（V1 弃选）；不做 O0b / O1–O4"
+    - "不改网关现有实现；不改门禁逻辑；不改 Evidence / contract schema"
+    - "不核销 G2 IPC 挂账或阶段 2；不宣称已实测修复；不宣称独立验收；不升格独立证据（第七次仍 contract_1796382160293_2ujcu / f82781c4 / 94882522；第六次仍 P-427）；不推翻 P-392"
+    - "上游一律 mock、不注密钥、容器不出站；不读 .stagent/ 或任何凭据"
+    - "立卡 ≠ 开工；本 PR 不预建专项报告"
+  fail:
+    - "立卡 PR 预建了专项报告或新增了代码 / 测试文件"
+    - "施工改动 server.ts、contract-routes.ts、编排代码、model-gateway-proxy.ts、baseline-gates.ts、schema 或既有测试"
+    - "代码、测试或报告中出现真实凭据值或名称；密钥经 argv 传递"
+    - "报告宣称 G2 IPC 已修复生效、核销挂账或独立验收已建立"
+  adr_revisions: []
+  defaults:
+    - "接线卡另立（启停、传参、异常回收、Docker 复测）"
+    - "G2 IPC 挂账待接线落地并经 Docker 复测后才评估核销"
+    - "本卡合入不算修复生效；不算独立验收；不升格独立证据"
+    - "上游一律 mock、不注密钥、容器不出站"
+  open_questions: []
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+* **背景**：P1.65 证实超时来自同进程同步阻塞，V2 把网关移出 Daemon 事件循环即可规避；先交付独立可测的宿主模块，接线与 Docker 复测另卡，降低回归面。
+* **取舍**：只建模块与测试不接线；不改网关实现；不核销挂账；接线另立卡。
+* **完工结论（P-513）**：V2 网关独立子进程宿主模块与测试已交付、未接线；Daemon 运行时行为零变化；合入不算修复生效、不算独立验收、不升格独立证据；G2 IPC 挂账与阶段 2 不核销；接线卡（启停、传参、真实密钥来源、异常回收、Docker 复测）另立；P0 风险未宣称解除。
+
 ### 3.4fb G2 IPC 判别实测——O0a 线束修正后重跑（P1.53 建议路径 A）（TASK-P1.65 · COMPLETED）
 
 #### 【Task P1.65】G2 IPC 判别实测——O0a 线束修正后重跑（P1.53 建议路径 A） `[COMPLETED]`

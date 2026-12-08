@@ -1,3 +1,16 @@
+## P-513 · 2026-12-08 · docs: TASK-P1.66 完工回写（G2 IPC 修复——V2 网关独立子进程宿主模块 + 测试 · 未接线 · G2 IPC / 阶段 2 不核销）
+
+- **背景与授权**：Tina 授权 squash 合入施工 [#686](https://github.com/he18718143986-design/IDE/pull/686)（TASK-P1.66），出本完工回写。操作者由我执行。纯 docs 变更，不改产品代码与测试。
+- **合入记录**：施工 [#686](https://github.com/he18718143986-design/IDE/pull/686)（head `a4e50dbeaa3bdf06897bd1f16c70ea1d58b49bce`）squash **`c856cb02ba88423c4a5e7ac895556b072d0f44e5`**（父 `b1c4ee40993b86930ea5ebd1be708d5f1295997c`）于 2026-12-08 17:07:22 Asia/Hong_Kong（2026-12-08 09:07:22Z）合入 main；合入前复核 base = main `b1c4ee40`、领先 2 / 落后 0，锁定 head SHA。14/14 跑完、13 项 SUCCESS（CI run `48023864089` 对 head `a4e50dbe`，attempt 1，08:53:19–09:03:28Z 结论 success，无重跑、无排队取消）：三平台 Unit **均实跑**——macOS 4057 例 4025 过 / 32 跳过（132.96s）、Ubuntu 4057 例 4025 过 / 32 跳过（218.87s）、Windows 4057 例 4019 过 / 38 跳过（504.61s），新测试 7 例三平台全过、无失败例；Lint / Typecheck / Detect / Docs / Knowledge / Perf SUCCESS；Cursor Bugbot NEUTRAL（Error）按先例记为服务侧异常、**未审查、无审查结论**、不挡；`mergeable=true` / `mergeable_state=clean`；无 `--admin`。范围：4 文件全部新增且在 writable 内（宿主 +511、入口 +185、测试 +266、专项报告 +126）；readonly 零 diff。
+- **编号**：当场实读 main `c856cb02` changelog 首条为 `## P-512`（第 496 条 / 可见 `327.`），全库无 `## P-513` 卡头；open PR 仅 #344 遗留、无预占冲突；本条 **P-513**（版本头第 **497** 条，可见 **`328.`**），不跳号；可见序号 `328.` ≠ 历史编号 P-328；**P-285 未占用、不改号**。
+- **结论**：`TASK-P1.66` → **`[COMPLETED]`**。合入后直读新 main：宿主类 `ModelGatewayChildHost`（`start` L311 · `stop` L472 · SIGTERM L482 · 超时 SIGKILL L491）；子进程入口（READY L150 · SNAPSHOT L169 · 信号与 stdin 关闭自回收 L177–182；配置只从 stdin 第一行读，密钥不经 argv / env，子进程 env 为最小白名单）；7 例测试（含父进程 `spawnSync` 阻塞期间经同一 socket allow=200 / deny=403 各 10/10，与 P1.65 V2 实测形态一致）。施工期 `golden-slice` 分支独有失败经 3+3 重跑判定为并发负载偶发、残留检查干净。**本卡未接线**（两份新源码未被任何既有代码 import，Daemon 运行时行为零变化）。
+- **writable 补充（本次 Tina 拍板）**：`docs/specs/development-tasks-completed.md` 原不在本卡 writable，本次依 Tina 拍板补入，仅用于收纳卡正文；completed 卡 `scope.writable_paths` 同步登记。
+- **test_plan 收纳**：P166-P1 / P166-P2 改为 `case` 指向真实用例标题（7 例中 7 例全部引用）；P166-P3 / P166-P4 属文档交付与文件清单核对，记 `debt`（已交付），门禁 `npm run check:docs`。验收语义不变。
+- **ledger**：当场实读「开放项」表 **L173** 为「阶段 2：MODEL_GATEWAY」行（3 列）；行首状态短语改为「**V2 宿主模块与测试已落地 · 接线未做 · G2 IPC 挂账与阶段 2 不核销（P-513）**」，后接「以下为 P-512 原记：」并逐字保留既有原记；末栏尾记追加「· P-513 施工合入与完工回写（#686 / `c856cb02`；V2 宿主模块落地、接线未做、不核销）」。不改其它行。
+- **同步**：版本头第 497 条（可见 `328.`）、§1.1 矩阵 `[COMPLETED]`、索引 `COMPLETED`（正文改指 completed）、active §3.4fc 仅迁出注记、completed §3.4fc 收纳（`delivered` 锚定 #686 / `c856cb02ba88423c4a5e7ac895556b072d0f44e5`）、Sprint 当前主线状态（P-513，P-512 转前序）、changelog P-513。
+- **诚实口径**：本卡合入不算修复生效（接线未做）、不算独立验收、不升格独立证据；不宣称 MODEL_GATEWAY 已建立；G2 IPC 挂账与阶段 2 不核销；接线卡（启停、传参、真实密钥来源、异常回收、Docker 复测）另立；全过程未读取、拷贝、打印或写入任何真实凭据值或名称。
+- **状态维持**：合同 `MERGED`、第七次独立证据口径不变（`contract_1796382160293_2ujcu` / `f82781c4` / `94882522`；不推翻 P-392、第六次仍是 P-427）；CI.2 Hold（P-245）、活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED、R23 暂缓、Console 未立卡、J.53–J.62 关闭、#344 不动；层 3 缺口 / 报告 P2/P3 / 阶段 3/4 / F4/F5/F6 挂账维持；Baseline Gate 收窄后残余项继续挂账；本线无 active 施工卡，无 READY/IN_PROGRESS 施工卡。
+
 ## P-512 · 2026-12-08 · docs: 立卡 TASK-P1.66（G2 IPC 修复——V2 网关独立子进程宿主模块 + 测试）
 
 - **背景与授权**：依 Tina 点名立卡 TASK-P1.66（G2 IPC 修复——V2 网关独立子进程宿主模块 + 测试；估算 M · 优先级 P1 · **施工型**）。操作者由我执行。纯 docs 变更，不改产品代码与测试，**立卡 ≠ 开工**。基线 official main `783fd1313f156c4ee6301f6992e9adcb640000ce`（[#684](https://github.com/he18718143986-design/IDE/pull/684) / P-511）。不自行合入、不用 `--admin`。
