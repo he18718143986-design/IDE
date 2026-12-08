@@ -62,7 +62,7 @@ function pendingContract(
   });
 }
 
-describe("TASK-P1.69 零底线豁免封堵（D-A + D-C）", () => {
+describe("TASK-P1.69 零底线豁免封堵（D-A + D-C）", { timeout: 120_000 }, () => {
   let repo: string;
   let store: ContractStore;
   let orchestrator: ContractOrchestrator;

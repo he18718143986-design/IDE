@@ -122,4 +122,5 @@ writable 包（18 夹具 + 3 豁免 + 新测）本地重跑：除偶发 `chaos-c
 
 - 封堵实现已落代码与授权测试面；**F4 残余挂账不核销**。
 - **不算独立验收**；不升格独立证据。
-- `p0-4` 已按拍板扩 writable 并改写 I4/I6；续工后全量比对 **分支独有失败 = 0**，可摘 WIP 报合入授权（不合入直至 Tina 授权）。
+- `p0-4` 已按拍板扩 writable 并改写 I4/I6；续工后本地全量比对 **分支独有失败 = 0**。
+- **CI 停工（新）**：D-A 使 LEGACY_DIRECT 带命令合同走九条底线真实层，CI 默认 `testTimeout=30000` 下多例超时（非断言失败）。writable 内已抬超时（p0-4 / P157-B8-2 / chaos-concurrency / p1-69）；**readonly** 仍超时：`happy-path.spec.ts`、`contract-api.test.ts`、`merge-decision-d4.test.ts`、`task-c15b-rework-live-path.test.ts`——按停工点「readonly 测试变红」报审，不自行扩 writable / 不改 `vitest.config.ts`。

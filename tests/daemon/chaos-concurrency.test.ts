@@ -39,7 +39,7 @@ function makeContract(title: string): SoftwareContract {
   });
   return softwareContractSchema.parse({
     ...draft,
-      creation_mode: "SEALED_SPEC",
+    creation_mode: "SEALED_SPEC",
     lifecycle_state: "PENDING_APPROVAL",
     approval: { status: "PENDING_REVIEW" },
   });
@@ -256,80 +256,90 @@ describe("Chaos 3 / HTTP 层并发语义：409 Conflict", () => {
     connection: "close",
   });
 
-  it("同时发起两个 execute 请求：一个 200，一个 409 + E_INVALID_STATE_TRANSITION", async () => {
-    const draft = createContractDraft({
-      title: "http concurrency",
-      description: "chaos3",
-      acceptanceCriteria: ["ok"],
-      writablePaths: ["src/**"],
-      commands: [
-        {
-          alias: "verify",
-          executable: "node",
-          args: ["-e", "process.exit(0)"],
-          expected_exit_code: 0,
-          timeout_seconds: 30,
-        },
-      ],
-    });
-    const contract = softwareContractSchema.parse({
-      ...draft,
-      creation_mode: "SEALED_SPEC",
-      lifecycle_state: "PENDING_APPROVAL",
-      approval: { status: "PENDING_REVIEW" },
-    });
+  // TASK-P1.69：HTTP 直签仍 LEGACY_DIRECT → D-A 注入；CI 并发下抬超时，不断言语义。
+  it(
+    "同时发起两个 execute 请求：一个 200，一个 409 + E_INVALID_STATE_TRANSITION",
+    { timeout: 120_000 },
+    async () => {
+      const draft = createContractDraft({
+        title: "http concurrency",
+        description: "chaos3",
+        acceptanceCriteria: ["ok"],
+        writablePaths: ["src/**"],
+        commands: [
+          {
+            alias: "verify",
+            executable: "node",
+            args: ["-e", "process.exit(0)"],
+            expected_exit_code: 0,
+            timeout_seconds: 30,
+          },
+        ],
+      });
+      const contract = softwareContractSchema.parse({
+        ...draft,
+        creation_mode: "SEALED_SPEC",
+        lifecycle_state: "PENDING_APPROVAL",
+        approval: { status: "PENDING_REVIEW" },
+      });
 
-    const created = await fetch(`${base}/api/contracts`, {
-      method: "POST",
-      headers: auth(),
-      body: JSON.stringify({ contract }),
-    });
-    expect(created.status).toBe(201);
-    // TASK-P1.31（Q1 / P-429）：直签（无 confirmation_id）由服务端判定为 LEGACY_DIRECT，
-    // 取消「无交集零点击自动批准」、降为人工批准并留痕；显式批准后才进入 EXECUTING。
-    const createdBody = (await created.json()) as {
-      contract: {
-        lifecycle_state: string;
-        creation_mode?: string;
-        approval: { approved_by?: string };
+      const created = await fetch(`${base}/api/contracts`, {
+        method: "POST",
+        headers: auth(),
+        body: JSON.stringify({ contract }),
+      });
+      expect(created.status).toBe(201);
+      // TASK-P1.31（Q1 / P-429）：直签（无 confirmation_id）由服务端判定为 LEGACY_DIRECT，
+      // 取消「无交集零点击自动批准」、降为人工批准并留痕；显式批准后才进入 EXECUTING。
+      const createdBody = (await created.json()) as {
+        contract: {
+          lifecycle_state: string;
+          creation_mode?: string;
+          approval: { approved_by?: string };
+        };
+        admission: { decision: string } | null;
       };
-      admission: { decision: string } | null;
-    };
-    expect(createdBody.contract.lifecycle_state).toBe("PENDING_APPROVAL");
-    expect(createdBody.contract.creation_mode).toBe("LEGACY_DIRECT");
-    expect(createdBody.admission?.decision).toBe("NEEDS_APPROVAL");
-    expect(createdBody.contract.approval.approved_by).not.toBe("stagent-auto");
-    const approvedRes = await fetch(
-      `${base}/api/contracts/${contract.contract_id}/approve`,
-      {
-        method: "POST",
-        headers: auth(),
-        body: JSON.stringify({ reviewer: "tina" }),
-      },
-    );
-    expect(approvedRes.status).toBe(200);
-    const approvedBody = (await approvedRes.json()) as {
-      contract: { lifecycle_state: string; approval: { approved_by?: string } };
-    };
-    expect(approvedBody.contract.lifecycle_state).toBe("EXECUTING");
-    expect(approvedBody.contract.approval.approved_by).toBe("tina");
+      expect(createdBody.contract.lifecycle_state).toBe("PENDING_APPROVAL");
+      expect(createdBody.contract.creation_mode).toBe("LEGACY_DIRECT");
+      expect(createdBody.admission?.decision).toBe("NEEDS_APPROVAL");
+      expect(createdBody.contract.approval.approved_by).not.toBe(
+        "stagent-auto",
+      );
+      const approvedRes = await fetch(
+        `${base}/api/contracts/${contract.contract_id}/approve`,
+        {
+          method: "POST",
+          headers: auth(),
+          body: JSON.stringify({ reviewer: "tina" }),
+        },
+      );
+      expect(approvedRes.status).toBe(200);
+      const approvedBody = (await approvedRes.json()) as {
+        contract: {
+          lifecycle_state: string;
+          approval: { approved_by?: string };
+        };
+      };
+      expect(approvedBody.contract.lifecycle_state).toBe("EXECUTING");
+      expect(approvedBody.contract.approval.approved_by).toBe("tina");
 
-    const [a, b] = await Promise.all([
-      fetch(`${base}/api/contracts/${contract.contract_id}/execute`, {
-        method: "POST",
-        headers: auth(),
-      }),
-      fetch(`${base}/api/contracts/${contract.contract_id}/execute`, {
-        method: "POST",
-        headers: auth(),
-      }),
-    ]);
+      const [a, b] = await Promise.all([
+        fetch(`${base}/api/contracts/${contract.contract_id}/execute`, {
+          method: "POST",
+          headers: auth(),
+        }),
+        fetch(`${base}/api/contracts/${contract.contract_id}/execute`, {
+          method: "POST",
+          headers: auth(),
+        }),
+      ]);
 
-    const statuses = [a.status, b.status].sort();
-    expect(statuses).toEqual([200, 409]);
+      const statuses = [a.status, b.status].sort();
+      expect(statuses).toEqual([200, 409]);
 
-    const conflict = a.status === 409 ? a : b;
-    const body = (await conflict.json()) as { code?: string; error?: string };
-    expect(body.code).toBe("E_INVALID_STATE_TRANSITION");
-  });
+      const conflict = a.status === 409 ? a : b;
+      const body = (await conflict.json()) as { code?: string; error?: string };
+      expect(body.code).toBe("E_INVALID_STATE_TRANSITION");
+    },
+  );
 });
