@@ -2262,7 +2262,6 @@ governance:
 
 > 本卡已 **COMPLETED**（施工 [#490](https://github.com/he18718143986-design/IDE/pull/490) squash `35da8551adb873eb90a39a9766fb7091b87ffd44`；立卡 P-371；完工回写 P-372）。正文迁入 [`development-tasks-completed.md`](./development-tasks-completed.md#task-p1.10) §3.4cz。诚实口径：**持久化自愈/GC 生产接入与入队隔离已交付（Daemon 启动自愈+定时 GC 接通、入队异常隔离捕获、P1.9 勘误转正式描述）；Nonce 目录按 `process.cwd()` 解析与 `repoRoot` 可能不一致之现状已记录，`DES-P18-01/02` 维持挂账，五项事实边界保留，P0 风险未宣称解除**。`GAP-P19-01/02/03` 已核销。
 
-
 ### 3.4da 执行器独立性修证：影子基线环境 + spawnManaged 环境契约收紧 + MCP 双轨授权矩阵（TASK-P1.11 · COMPLETED · 迁出）
 
 > 本卡已 **COMPLETED**（施工 [#495](https://github.com/he18718143986-design/IDE/pull/495) squash `82a5c6473bb56a43f884a9c4f9256884a4ddbbcb`；立卡 P-375；完工回写 P-376）。正文迁入 [`development-tasks-completed.md`](./development-tasks-completed.md#task-p1.11) §3.4da。诚实口径：**执行器独立性修证已交付（影子基线环境隔离重跑与确定性销毁、`spawnManaged` env 白名单契约、MCP 双轨授权收敛）；三条待设计项维持挂账，五项事实边界保留，P0 风险未宣称解除**。
@@ -2303,7 +2302,6 @@ governance:
 
 > 本卡已 **COMPLETED**（施工 [#524](https://github.com/he18718143986-design/IDE/pull/524) squash `d33c99c0fbd0b59b8110be719a970daa045392f1`；立卡 P-396；完工回写 P-397）。正文迁入 [`development-tasks-completed.md`](./development-tasks-completed.md#task-p1.20) §3.4dj。诚实口径：**绿场从零主流程可用性三条修证已交付（新增测试配置豁免/验收进 Worker 指令/被拒补丁落 journal）；`finish()` 用户编辑路径无 journal 挂账，Windows 存量失败含本卡触碰文件的既有未改用例如实标注，五项事实边界保留，P0 风险未宣称解除**。
 
-
 ### 3.4dk P-398 试玩六条新缺口评估（TASK-P1.21 · COMPLETED · 迁出）
 
 > 本卡已 **COMPLETED**（评估报告 [#528](https://github.com/he18718143986-design/IDE/pull/528) squash `5e2f4de21204da4af0417e6b4b81f88df5811c88`；立卡 P-399；完工回写 P-400）。正文迁入 [`development-tasks-completed.md`](./development-tasks-completed.md#task-p1.21) §3.4dk。诚实口径：**P-398 六条新缺口评估已交付（建议修证 3 条：空差分指纹及旁系 `files_changed` / schema 误标 network / 派工指令无痕迹；设计如此 3 条；待查证 / 待设计 4 条）；建议修证 3 条已立卡 TASK-P1.22（立卡 ≠ 开工），P1.20(a) 未练到如实标注，五项事实边界保留，P0 风险未宣称解除**。
@@ -2312,16 +2310,13 @@ governance:
 
 > 本卡已 **COMPLETED**（施工 [#531](https://github.com/he18718143986-design/IDE/pull/531) squash `f517abde4e91296c91000a6268b5158270a0326e`；立卡 P-401；完工回写 P-402）。正文迁入 [`development-tasks-completed.md`](./development-tasks-completed.md#task-p1.22)。**诚实口径**：**证据与可观测性三条修证已交付（`writeEvidence` 改按 `base..task` 取数并填 `files_changed`/schema 误标拆出独立 `schema` 类/派工指令落 daemon.jsonl 哈希与章节清单）；证据信任模型语义未改、合入流程未改、schema 校验本身未改，五项事实边界保留，P0 风险未宣称解除**。
 
-
 ### 3.4dm schema 连败根因修证：意图编译器鲁棒性三条（TASK-P1.23 · COMPLETED · 迁出）
 
 > 本卡已 **COMPLETED**（施工 [#535](https://github.com/he18718143986-design/IDE/pull/535) squash `0b7f4b511d079e93b4297f9b8d1b460a3d6aae39`；立卡 P-404；完工回写 P-405）。正文迁入 [`development-tasks-completed.md`](./development-tasks-completed.md#task-p1.23)。**诚实口径**：**意图编译器鲁棒性三条修证已交付（脱敏失败日志/Schema 预处理容错/限 1 次带反馈微重试）；编译循环对外契约未改、游标未盲推、严格业务 Schema fail-closed 保留，五项事实边界保留，P0 风险未宣称解除**。
 
-
 ### 3.4dn P-403 试玩七条新缺口评估（TASK-P1.24 · COMPLETED · 迁出）
 
 > 本卡已 **COMPLETED**（评估报告 [#538](https://github.com/he18718143986-design/IDE/pull/538) squash `60420eaa8d7f64b75a32905c6cc8b0ec6b73e14a`；立卡 P-407；完工回写 P-408）。正文迁入 [`development-tasks-completed.md`](./development-tasks-completed.md#task-p1.24)。**诚实口径**：**P-403 七条新缺口评估已交付（建议修证 1 条：summary 空门禁放行；设计如此 4 条；已闭环/挂账 2 条）；修证项挂账待立卡，五项事实边界保留，P0 风险未宣称解除**。
-
 
 ### 3.4do summary 空门禁修证：提示词强化、展示层自动回填与判定收紧保护（TASK-P1.25 · COMPLETED · 迁出）
 
@@ -2338,6 +2333,7 @@ governance:
 > **立卡说明（2026-12-02 · P-414）**：基于 official main `4558b4c5a6007032a584847542fbadfd9f53a487` 直读源码与 Tina 指定的外部审查建议。已归档的外部审查 ADR [`architecture-review-adr-20261201.md`](../ledger/architecture-review-adr-20261201.md) §3.3 仅写明 Git 与审计资产并非普遍原子事务、并发与外部 Git contention 是残余边界；**未逐条写出本次四处具体整改**。以下具体 DoD 以用户指令和本次直读代码为依据，不伪称为 ADR 原文。与既有 TASK-P1.12 / `DES-P112-01` 的边界：P1.12 已将微秒级 Git 锁竞争标为源码推断、未实证；本组只覆盖以下确认的生产清理/合并/Worker 写入路径，不做全仓库 worktree-add 调度器。为避免跨三个独立边界的四项内容合卡超 M，按用户指定拆为 **Recovery 两项（TASK-P1.27，M）** 与 **Merger + Worker 两项（TASK-P1.28，M）**；同一 P-414 docs PR 立两卡。试玩 P-413 预占不改号；若其先合并，后合入本 PR 按预占规则 rebase/update 一次。**立卡 ≠ 开工**，施工须另获 Tina 点名授权。
 >
 > **前置直读核验**：
+>
 > 1. `daemon/recovery/git-lock.ts:73-85,108-124`：无法解析 / 读取 PID 时返回 `null`，现策略仍可能在年龄达到阈值后删除；年龄用 `Math.max(0, now - mtimeMs)`，负年龄转为 0。该边界对默认 5 秒通常会保留，但测试/配置阈值为 0 时未来时间戳可能落入删除路径；不把“PID 存活则保留”误写成所有持锁情形安全。
 > 2. `daemon/recovery/crash-recovery.ts:186-195,317-334`：JSON 损坏或缺少 `contract_id` 会记错后跳过，未进入 `knownContractIds`；随后孤儿目录扫描按 `task-<id>` 删除未识别目录。`daemon/git/worktree-manager.ts` 以 `task-${contractId}` 生成路径，可按合同文件名安全识别待保留候选。
 > 3. `daemon/pipeline/merger.ts:976-978,1205-1215`：现有 `withContractLock` 按合同 ID 锁；`assertTargetBranchNotAdvanced` 与 `git merge --squash` 之间没有目标分支级互斥。该卡只修不同合同对同一目标分支的并发窗口，不把已挂账的全局 worktree/add 锁调度设计并入。
@@ -2443,7 +2439,6 @@ governance:
 
 > **迁出注记**：`TASK-P1.40` 已于 P-451 完工回写（施工 [#601](https://github.com/he18718143986-design/IDE/pull/601) → main `72e8f87a845abbbef5f1dcfe3fe3349a47aa50dc`；立卡 P-450 · 完工回写 P-451），详细卡正文已迁入 [`development-tasks-completed.md#task-p1.40`](./development-tasks-completed.md#task-p1.40) §3.4ec。DoD P140-P1～P5 已交付（直读、日志+见证、14 例、专项报告、ledger L155 核销）。不宣称运行态隔离已完全验证；不升格独立证据；不宣称与目录场景等价。
 
-
 ### 3.4ed golden-slice 测试侧 Evidence dump 修证（TASK-P1.41 · COMPLETED · 迁出）
 
 #### 【Task P1.41】golden-slice 测试侧 Evidence dump 修证 `[COMPLETED]`
@@ -2451,7 +2446,6 @@ governance:
 <a id="task-p1.41"></a>
 
 > **迁出注记**：`TASK-P1.41` 已于 P-454 完工回写（施工 [#605](https://github.com/he18718143986-design/IDE/pull/605) → main `160ea4fefde8f946a8f830ac1ee9b0d662288398`；立卡 P-453 · 完工回写 P-454），详细卡正文已迁入 [`development-tasks-completed.md#task-p1.41`](./development-tasks-completed.md#task-p1.41) §3.4ed。DoD P141-P1～P5 已交付（直读、L549 前 Evidence dump、回归不掩盖失败、专项报告、ledger L162 更新但仍不核销）。**dump 落地 ≠ #6 已定性**；不宣称 #6 已修好；不升格独立证据。
-
 
 ### 3.4ee spawn ENOENT 修证：裸名 npm/npx Windows 正确解析（TASK-P1.42 · COMPLETED · 迁出）
 
@@ -2461,8 +2455,6 @@ governance:
 
 > **迁出注记**：`TASK-P1.42` 已于 P-457 完工回写（施工 [#609](https://github.com/he18718143986-design/IDE/pull/609) → main `b38484b6ee2f1df4abc44996e8767933a6764647`；立卡 P-456 · 完工回写 P-457），详细卡正文已迁入 [`development-tasks-completed.md#task-p1.42`](./development-tasks-completed.md#task-p1.42) §3.4ee。DoD P142-P1～P5 已交付（直读、`resolveNpmLikeLauncher`、负向/回归、专项报告、ledger L162 改挂预览 400）。**execute/验证侧 ENOENT 已修证核销**；**不宣称 #6 已修好**（整例仍挂预览 400，`app-runner.ts` cousin 另案）；不升格独立证据。
 
-
-
 ### 3.4ef 预览 400 修证：app-runner.ts npm.cmd 平台感知解析（TASK-P1.43 · COMPLETED · 迁出）
 
 #### 【Task P1.43】预览 400 修证：app-runner.ts npm.cmd 平台感知解析 `[COMPLETED]`
@@ -2471,9 +2463,6 @@ governance:
 
 > **迁出注记**：`TASK-P1.43` 已于 P-460 完工回写（施工 [#613](https://github.com/he18718143986-design/IDE/pull/613) → main `92ea2a6d4fdbcb5e12011f5ce18d00bfc836dee9`；立卡 P-459 · 完工回写 P-460），详细卡正文已迁入 [`development-tasks-completed.md#task-p1.43`](./development-tasks-completed.md#task-p1.43) §3.4ef。DoD P143-P1～P5 已交付（直读、`resolvePreviewNpmLauncher`、负向/回归、专项报告、ledger L162 整行核销）。Windows Unit job `145715930143`：**#6 整例转绿**（golden-slice ✓；Q3 dump `http_status=200` / `status=RUNNING`）。**不宣称产品验收或端到端闭环已稳定**；不升格独立证据（第七次仍是 P1.31）。
 
-
-
-
 ### 3.4eg L163 剩余挂账修证：#26 无系统 zip、#28 `/tmp` 硬编码（TASK-P1.44 · COMPLETED · 迁出）
 
 #### 【Task P1.44】L163 剩余挂账修证：#26 无系统 zip、#28 `/tmp` 硬编码 `[COMPLETED]`
@@ -2481,8 +2470,6 @@ governance:
 <a id="task-p1.44"></a>
 
 > **迁出注记**：`TASK-P1.44` 已于 P-462 完工回写（施工 [#616](https://github.com/he18718143986-design/IDE/pull/616) → main `eb5a9a9f97c9abda0e3642ed781bc412b1094c4e`；立卡 P-461 · 完工回写 P-462），详细卡正文已迁入 [`development-tasks-completed.md#task-p1.44`](./development-tasks-completed.md#task-p1.44) §3.4eg。DoD P144-P1～P5 已交付（直读归因、#26 纯 JS zip、#28 `hostEscapeObservePath`、负向/回归、专项报告、ledger L163 整行核销）。Windows Unit job `145769319349`：**0 failed 全绿**（`task-h8-records-export-cleanup.test.ts` 5/5；`worker-self-serve-verify.test.ts` 36/36）。**不宣称 Windows 真机验收通过**（CI 单测 ≠ 真机验收）；不宣称产品验收或端到端闭环已稳定；不升格独立证据（第七次仍是 P1.31）。
-
-
 
 ### 3.4eh P-447 补测：900s 超时路径与 `.git` 目录 tmpfs 遮蔽（TASK-P1.45 · COMPLETED · 迁出）
 
@@ -2516,7 +2503,6 @@ governance:
 
 > **迁出注记**：`TASK-P1.48` 已于 P-470 完工回写（施工 [#628](https://github.com/he18718143986-design/IDE/pull/628) → main `901a9ba71fd4423645d581b1f68a0a9e774d06f9`；立卡 P-469 · 完工回写 P-470），详细卡正文已迁入 [`development-tasks-completed.md#task-p1.48`](./development-tasks-completed.md#task-p1.48) §3.4ek。DoD P148-P1～P5 已交付（直读确认 P1.36 占位客户端已解 Key 门禁、产品零 diff；无 Key 可进围栏跑预设命令且无隐式模型能力；`NetworkMode=none` 运行时实证 curl/DNS/直连 IP 全失败；专项报告 [`p1-48-offline-no-egress.md`](../ledger/p1-48-offline-no-egress.md) + [`p1-48-evidence/`](../ledger/p1-48-evidence/)；ledger §5-1 修证核销、§5-6 阶段 1 部分核销并为阶段 2 MODEL_GATEWAY 预留挂账）。**不宣称运行态隔离已完全验证**；不升格独立证据；不把 900s 写成满跑；不实现阶段 2/3/4；不改 DENY 语义。
 
-
 ### 3.4el 阶段 2：MODEL_GATEWAY 评估与设计（TASK-P1.49 · COMPLETED · 迁出）
 
 #### 【Task P1.49】阶段 2：MODEL_GATEWAY 评估与设计——代理网关持供应商凭据、容器内 agent 只见网关地址无任意出站 `[COMPLETED]`
@@ -2525,7 +2511,6 @@ governance:
 
 > **迁出注记**：`TASK-P1.49` 已于 P-473 完工回写（评估报告 [#631](https://github.com/he18718143986-design/IDE/pull/631) → main `0084e034d2870f941a06a04af4f27c749a654e50`；立卡 P-471 · 报告合入正式条 P-472 · 完工回写 P-473），详细卡正文已迁入 [`development-tasks-completed.md#task-p1.49`](./development-tasks-completed.md#task-p1.49) §3.4el。DoD P149-P1～P5 已交付（直读网络档位接线与占位客户端/`sandbox_witness` 见证面；设计选项 C1/C2·W1/W2/W3·G1/G2/G3·E1/E2/E3 只出不选定；威胁模型；专项报告 [`p1-49-model-gateway-eval.md`](../ledger/p1-49-model-gateway-eval.md)；ledger L172 按结果补记）。**Q2：现阶段不立施工卡**（选项未选定；选定后值得立，估算 L 起）；**Q3：阶段 3/4 只挂账**。**不宣称 MODEL_GATEWAY 已建立**；不实现网关；不升格独立证据；不提前核销他行；不并入阶段 3/4。
 
-
 ### 3.4em 阶段 2：MODEL_GATEWAY 施工——最小切片 G2+C1+W1+E1（TASK-P1.50 · COMPLETED · 迁出）
 
 #### 【Task P1.50】阶段 2：MODEL_GATEWAY 施工——最小切片 G2+C1+W1+E1 `[COMPLETED]`
@@ -2533,8 +2518,6 @@ governance:
 <a id="task-p1.50"></a>
 
 > **迁出注记**：`TASK-P1.50` 已于 P-475 完工回写（施工 [#634](https://github.com/he18718143986-design/IDE/pull/634) → main `b5649e7aef3089afa9dbc96054bca132c02a3210`；立卡 P-474 · 完工回写 P-475），详细卡正文已迁入 [`development-tasks-completed.md#task-p1.50`](./development-tasks-completed.md#task-p1.50) §3.4em。DoD 已交付（G2 宿主代理仅 Node 内置模块；C1 Key 只留宿主；W1 域名精确白名单；E1 `sandbox_witness` 出站策略/网关标识；mock `overall_ok=true`；真容器 NetworkMode/exec 待补测；专项报告 [`p1-50-model-gateway.md`](../ledger/p1-50-model-gateway.md)）。ledger L172：阶段 2 最小切片落地；真容器补测与阶段 3/4 继续挂账。**不宣称 MODEL_GATEWAY 已完全建立**；不改 DENY 默认；不升格独立证据；不并入阶段 3/4。
-
-
 
 ### 3.4en 阶段 2 残留：真容器 NetworkMode/exec 补测（TASK-P1.51 · COMPLETED · 迁出）
 
@@ -2671,7 +2654,6 @@ governance:
 <a id="task-p1.67"></a>
 
 > **迁出注记**：`TASK-P1.67` 已于 P-515 完工回写（施工 [#689](https://github.com/he18718143986-design/IDE/pull/689) → main `157d703f8129d9e04f915d8032579a4b028aeef8`；立卡 P-514 · 完工回写 P-515），详细卡正文已迁入 [`development-tasks-completed.md#task-p1.67`](./development-tasks-completed.md#task-p1.67) §3.4fd。结论**`server.ts` 已 opt-in 接入 `ModelGatewayChildHost`（启停拉起回收、stdin 传参、异常回收 fail-closed）+ 6 例接线测试 + 专项报告**：缺省不启用、既有启停零变化；`onExit` unexpected → `modelGatewayChildFault` / `E_MODEL_GATEWAY_CHILD_UNAVAILABLE`，不静默降级。专项报告 [`p1-67-g2-ipc-wiring.md`](../ledger/p1-67-g2-ipc-wiring.md) 写明 **Docker 复测 = 待本机复测**；**不算独立验收、不升格独立证据**；**G2 IPC 挂账与阶段 2 不核销**（核销待复测后评估）。
-
 
 ### 3.4fe F4 / F5 / F6 挂账处置评估——Baseline Gate 残余攻击面相关挂账逐项核对落地状态与处置建议（TASK-P1.68 · COMPLETED · 迁出）
 
@@ -2810,6 +2792,7 @@ governance:
 > (e) 专项报告 `docs/ledger/p1-69-f4-baseline-exemption-closure.md`（只定名，不预建；P-522 追加按本轮点名更名，取代立卡/初版修卡名 `p1-69-zero-baseline-exemption-closure.md`）与 ledger 补记；不核销 F4 残余挂账（封堵落地后另评估）。
 >
 > **writable（P-522 追加后最终清单）**：
+>
 > - `daemon/pipeline/orchestrator.ts`——**仅限**以下行段（行号以开工时实读为准，越界即停工）：注入条件 L1287–1305、`baselineRequired` L1611–1613、真实层分支 L1633–1638、`evaluateBaselineRealChecks` 调用 L1660、`baselineBlocked` L1725；
 > - 三处豁免断言文件（仅列明断言，其余用例仍 readonly）：`tests/daemon/p1-57-alias-bypass-fix.test.ts`（P157-B8-2 L352）、`tests/daemon/p1-58-baseline-real-check-batch1.test.ts`（P158-I5 L841）、`tests/daemon/p1-63-credential-real-check.test.ts`（P163-I6 L524）；
 > - **18 个夹具测试文件**（限定改写方式：夹具合同改 `creation_mode: "SEALED_SPEC"` 或显式带底线命令；**断言一行不动、不弱化**）：
@@ -2836,6 +2819,7 @@ governance:
 > - 台账：`docs/ledger/README.md`、`docs/specs/development-tasks-changelog.md`、`docs/specs/development-tasks.md`、`docs/specs/development-tasks-index.md`、`docs/specs/development-tasks-active.md`、`docs/specs/development-tasks-completed.md`。
 >
 > **开工报审项（不进 writable，施工前须另报审）**：
+>
 > - `tests/daemon/p0-4-test-integrity-fail-closed.test.ts`——D-A 下净增失败 P04-I4 / P04-I6；夹具改 SEALED_SPEC（试 A）使 P04-I1～I4、I6 变红；显式加底线 alias 仍保留 LEGACY_DIRECT（试 B）P04-I4 / P04-I6 仍红。原因：本夹具依赖缺 `creation_mode` = LEGACY_DIRECT 直签语义与 `admitLegacyDirectThenApprove` 准入路径，且基线防篡改主流程与 D-A 注入的底线命令交互后无法在「不弱化断言」前提下改写夹具转绿。待报审口径：是否另立修卡扩 writable / 调整断言语义 / 或开工时以专项方案处置；**本修卡不擅自纳入 writable**。
 >
 > **readonly**：`daemon/server.ts`、`daemon/http/contract-routes.ts`、`daemon/guard/baseline-gates.ts`、`daemon/supervisor/scope-plan-builder.ts`、`daemon/pipeline/evidence-signer.ts`、`daemon/pipeline/merger.ts`、`src/lib/evidence.schema.ts`、`src/lib/contract.schema.ts`、`src/components/contract/ContractCard.tsx`、`bin/stagent.ts`；`daemon/pipeline/orchestrator.ts` 限定行段以外部分；上列三处豁免断言以外的全部既有测试（含三文件内其余用例）；**开工报审项文件在获另授权前视为 readonly**。
@@ -2928,7 +2912,11 @@ contract:
       - /Users/tina/IDE/**
   verification:
     commands:
-      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
+      - {
+          alias: docs-check-tests,
+          executable: npx,
+          args: [vitest, run, tests/unit/docs-check.test.ts],
+        }
       - { alias: check-docs, executable: npm, args: [run, check:docs] }
 design:
   approach: >-
@@ -2939,36 +2927,176 @@ design:
     2) D-A 注入 + D-C 守卫外移，失败关闭；零命令合同 G1 / N-⑩、SEALED_SPEC、FAST_PATH 不动。
     3) 新增测试与既有断言/夹具改写；专项报告落盘；ledger 补记。需改 readonly、弱化断言、或动报审项：先推 WIP，停工报审。
   touches:
-    - { path: daemon/pipeline/orchestrator.ts, change: modify, why: "D-A 注入条件 + D-C 保留别名守卫外移（限定行段）", symbols: [] }
-    - { path: tests/daemon/p1-57-alias-bypass-fix.test.ts, change: modify, why: "P157-B8-2 豁免断言按 D-A 改写", symbols: [] }
-    - { path: tests/daemon/p1-58-baseline-real-check-batch1.test.ts, change: modify, why: "P158-I5 豁免断言按 D-A 改写", symbols: [] }
-    - { path: tests/daemon/p1-63-credential-real-check.test.ts, change: modify, why: "P163-I6 豁免断言按 D-A 改写", symbols: [] }
-    - { path: tests/daemon/p1-69-zero-baseline-exemption-closure.test.ts, change: modify, why: "D-A / D-C 封堵与回归测试（施工已建）", symbols: [] }
-    - { path: docs/ledger/p1-69-f4-baseline-exemption-closure.md, change: modify, why: "专项报告（施工已落盘）", symbols: [] }
-    - { path: tests/daemon/ai-worker.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
-    - { path: tests/daemon/chaos-concurrency.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
-    - { path: tests/daemon/chaos-crash-recovery.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
-    - { path: tests/daemon/chaos-output-bomb.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
-    - { path: tests/daemon/chaos-toctou.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
-    - { path: tests/daemon/merger-d2b-gates.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
-    - { path: tests/daemon/merger.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
-    - { path: tests/daemon/orchestrator.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
-    - { path: tests/daemon/p0-1-evidence-merge-fail-closed.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
-    - { path: tests/daemon/p0-15-evidence-trust-root.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
-    - { path: tests/daemon/p0-2-pre-merge-branch-audit.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
-    - { path: tests/daemon/p0-3a-container-wiring-and-witness.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
-    - { path: tests/daemon/p1-10-persistence-production-wiring.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
-    - { path: tests/daemon/w4-orchestrator-guards.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
-    - { path: tests/e2e/circuit-breaker.spec.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
-    - { path: tests/integration/p1-evidence-signature-gate.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
-    - { path: tests/integration/playtest-gate-execution.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
-    - { path: tests/unit/untracked-scope-guard.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
+    - {
+        path: daemon/pipeline/orchestrator.ts,
+        change: modify,
+        why: "D-A 注入条件 + D-C 保留别名守卫外移（限定行段）",
+        symbols: [],
+      }
+    - {
+        path: tests/daemon/p1-57-alias-bypass-fix.test.ts,
+        change: modify,
+        why: "P157-B8-2 豁免断言按 D-A 改写",
+        symbols: [],
+      }
+    - {
+        path: tests/daemon/p1-58-baseline-real-check-batch1.test.ts,
+        change: modify,
+        why: "P158-I5 豁免断言按 D-A 改写",
+        symbols: [],
+      }
+    - {
+        path: tests/daemon/p1-63-credential-real-check.test.ts,
+        change: modify,
+        why: "P163-I6 豁免断言按 D-A 改写",
+        symbols: [],
+      }
+    - {
+        path: tests/daemon/p1-69-zero-baseline-exemption-closure.test.ts,
+        change: modify,
+        why: "D-A / D-C 封堵与回归测试（施工已建）",
+        symbols: [],
+      }
+    - {
+        path: docs/ledger/p1-69-f4-baseline-exemption-closure.md,
+        change: modify,
+        why: "专项报告（施工已落盘）",
+        symbols: [],
+      }
+    - {
+        path: tests/daemon/ai-worker.test.ts,
+        change: modify,
+        why: "夹具合同 SEALED_SPEC；断言不动",
+        symbols: [],
+      }
+    - {
+        path: tests/daemon/chaos-concurrency.test.ts,
+        change: modify,
+        why: "夹具合同 SEALED_SPEC；断言不动",
+        symbols: [],
+      }
+    - {
+        path: tests/daemon/chaos-crash-recovery.test.ts,
+        change: modify,
+        why: "夹具合同 SEALED_SPEC；断言不动",
+        symbols: [],
+      }
+    - {
+        path: tests/daemon/chaos-output-bomb.test.ts,
+        change: modify,
+        why: "夹具合同 SEALED_SPEC；断言不动",
+        symbols: [],
+      }
+    - {
+        path: tests/daemon/chaos-toctou.test.ts,
+        change: modify,
+        why: "夹具合同 SEALED_SPEC；断言不动",
+        symbols: [],
+      }
+    - {
+        path: tests/daemon/merger-d2b-gates.test.ts,
+        change: modify,
+        why: "夹具合同 SEALED_SPEC；断言不动",
+        symbols: [],
+      }
+    - {
+        path: tests/daemon/merger.test.ts,
+        change: modify,
+        why: "夹具合同 SEALED_SPEC；断言不动",
+        symbols: [],
+      }
+    - {
+        path: tests/daemon/orchestrator.test.ts,
+        change: modify,
+        why: "夹具合同 SEALED_SPEC；断言不动",
+        symbols: [],
+      }
+    - {
+        path: tests/daemon/p0-1-evidence-merge-fail-closed.test.ts,
+        change: modify,
+        why: "夹具合同 SEALED_SPEC；断言不动",
+        symbols: [],
+      }
+    - {
+        path: tests/daemon/p0-15-evidence-trust-root.test.ts,
+        change: modify,
+        why: "夹具合同 SEALED_SPEC；断言不动",
+        symbols: [],
+      }
+    - {
+        path: tests/daemon/p0-2-pre-merge-branch-audit.test.ts,
+        change: modify,
+        why: "夹具合同 SEALED_SPEC；断言不动",
+        symbols: [],
+      }
+    - {
+        path: tests/daemon/p0-3a-container-wiring-and-witness.test.ts,
+        change: modify,
+        why: "夹具合同 SEALED_SPEC；断言不动",
+        symbols: [],
+      }
+    - {
+        path: tests/daemon/p1-10-persistence-production-wiring.test.ts,
+        change: modify,
+        why: "夹具合同 SEALED_SPEC；断言不动",
+        symbols: [],
+      }
+    - {
+        path: tests/daemon/w4-orchestrator-guards.test.ts,
+        change: modify,
+        why: "夹具合同 SEALED_SPEC；断言不动",
+        symbols: [],
+      }
+    - {
+        path: tests/e2e/circuit-breaker.spec.ts,
+        change: modify,
+        why: "夹具合同 SEALED_SPEC；断言不动",
+        symbols: [],
+      }
+    - {
+        path: tests/integration/p1-evidence-signature-gate.test.ts,
+        change: modify,
+        why: "夹具合同 SEALED_SPEC；断言不动",
+        symbols: [],
+      }
+    - {
+        path: tests/integration/playtest-gate-execution.test.ts,
+        change: modify,
+        why: "夹具合同 SEALED_SPEC；断言不动",
+        symbols: [],
+      }
+    - {
+        path: tests/unit/untracked-scope-guard.test.ts,
+        change: modify,
+        why: "夹具合同 SEALED_SPEC；断言不动",
+        symbols: [],
+      }
   interfaces: []
   test_plan:
-    - { acceptance_id: P169-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "开工复核行号；门禁 npm run check:docs" }
-    - { acceptance_id: P169-P2, test_path: tests/daemon/p1-69-zero-baseline-exemption-closure.test.ts, level: integration, debt: "施工时新增（修卡不预建）" }
-    - { acceptance_id: P169-P3, test_path: tests/daemon/p1-69-zero-baseline-exemption-closure.test.ts, level: integration, debt: "施工时新增；另改 P157-B8-2 / P158-I5 / P163-I6 三处断言" }
-    - { acceptance_id: P169-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "文档交付；专项报告与 ledger 补记，门禁 npm run check:docs" }
+    - {
+        acceptance_id: P169-P1,
+        test_path: tests/unit/docs-check.test.ts,
+        level: unit,
+        debt: "开工复核行号；门禁 npm run check:docs",
+      }
+    - {
+        acceptance_id: P169-P2,
+        test_path: tests/daemon/p1-69-zero-baseline-exemption-closure.test.ts,
+        level: integration,
+        debt: "施工时新增（修卡不预建）",
+      }
+    - {
+        acceptance_id: P169-P3,
+        test_path: tests/daemon/p1-69-zero-baseline-exemption-closure.test.ts,
+        level: integration,
+        debt: "施工时新增；另改 P157-B8-2 / P158-I5 / P163-I6 三处断言",
+      }
+    - {
+        acceptance_id: P169-P4,
+        test_path: tests/unit/docs-check.test.ts,
+        level: unit,
+        debt: "文档交付；专项报告与 ledger 补记，门禁 npm run check:docs",
+      }
 governance:
   spec_refs:
     - docs/specs/development-tasks-active.md#task-p1.69
@@ -2979,13 +3107,34 @@ governance:
     - { id: TASK-P1.68, kind: hard }
     - { id: TASK-P1.57, kind: hard }
   code_facts:
-    - { ref: "daemon/pipeline/orchestrator.ts:1287-1305", note: "writable 限定行段（P-522）· F4-1 仅含底线 alias 才注入底线清单" }
-    - { ref: "daemon/pipeline/orchestrator.ts:1611-1613", note: "writable 限定行段（P-522）· baselineRequired 判据" }
-    - { ref: "daemon/pipeline/orchestrator.ts:1633-1638", note: "writable 限定行段（P-522）· F4-3 真实层分支条件" }
-    - { ref: "daemon/pipeline/orchestrator.ts:1660", note: "writable 限定行段（P-522）· evaluateBaselineRealChecks 调用" }
-    - { ref: "daemon/pipeline/orchestrator.ts:1725", note: "writable 限定行段（P-522）· F4-2 baselineBlocked = baselineRequired && !baselineGate.ok" }
-    - { ref: "daemon/pipeline/orchestrator.ts:1749-1753", note: "readonly · 零命令合同 zeroCommandsBlocked（G1 / N-⑩，本卡不动）" }
-    - { ref: "tests/daemon/p1-57-alias-bypass-fix.test.ts:352-382", note: "writable 仅该断言（P-522）· P157-B8-2 零底线仍 PASSED 断言" }
+    - {
+        ref: "daemon/pipeline/orchestrator.ts:1287-1305",
+        note: "writable 限定行段（P-522）· F4-1 仅含底线 alias 才注入底线清单",
+      }
+    - {
+        ref: "daemon/pipeline/orchestrator.ts:1611-1613",
+        note: "writable 限定行段（P-522）· baselineRequired 判据",
+      }
+    - {
+        ref: "daemon/pipeline/orchestrator.ts:1633-1638",
+        note: "writable 限定行段（P-522）· F4-3 真实层分支条件",
+      }
+    - {
+        ref: "daemon/pipeline/orchestrator.ts:1660",
+        note: "writable 限定行段（P-522）· evaluateBaselineRealChecks 调用",
+      }
+    - {
+        ref: "daemon/pipeline/orchestrator.ts:1725",
+        note: "writable 限定行段（P-522）· F4-2 baselineBlocked = baselineRequired && !baselineGate.ok",
+      }
+    - {
+        ref: "daemon/pipeline/orchestrator.ts:1749-1753",
+        note: "readonly · 零命令合同 zeroCommandsBlocked（G1 / N-⑩，本卡不动）",
+      }
+    - {
+        ref: "tests/daemon/p1-57-alias-bypass-fix.test.ts:352-382",
+        note: "writable 仅该断言（P-522）· P157-B8-2 零底线仍 PASSED 断言",
+      }
   non_goals:
     - "修卡合入且点名开工前不写码；D-A + D-C 以外不改门禁逻辑语义；LEGACY_DIRECT 以外路径不动"
     - "不改零命令合同 G1 / N-⑩ 兜底、SEALED_SPEC 路径、Evidence schema"
@@ -3010,7 +3159,7 @@ governance:
     gateway_write_scope: unchanged
 ```
 
-* **取舍**：F4 封堵必然改变零底线豁免语义，方向须 Tina 单独拍板（`p1-56` L88）；P-522 已拍板 D-A + 附加 D-C。追加全量比对后 writable 扩入 18 夹具限定改写（SEALED_SPEC / 显式底线命令，断言不动）；`p0-4-test-integrity-fail-closed.test.ts` 两种改写均红，列入开工报审、不进 writable。修卡 ≠ 开工。
+- **取舍**：F4 封堵必然改变零底线豁免语义，方向须 Tina 单独拍板（`p1-56` L88）；P-522 已拍板 D-A + 附加 D-C。追加全量比对后 writable 扩入 18 夹具限定改写（SEALED_SPEC / 显式底线命令，断言不动）；`p0-4-test-integrity-fail-closed.test.ts` 两种改写均红，列入开工报审、不进 writable。修卡 ≠ 开工。
 
 ### 3.4fg F5 残余：Evidence schema 扩展——验证结果记 executable / args + 合同命令绑定（TASK-P1.70 · NEW_TASK）
 
@@ -3104,8 +3253,17 @@ contract:
       - /Users/tina/IDE/**
   verification:
     commands:
-      - { alias: p1-70-tests, executable: npx, args: [vitest, run, tests/daemon/p1-70-evidence-command-shape.test.ts] }
-      - { alias: p1-57-regression, executable: npx, args: [vitest, run, tests/daemon/p1-57-alias-bypass-fix.test.ts] }
+      - {
+          alias: p1-70-tests,
+          executable: npx,
+          args:
+            [vitest, run, tests/daemon/p1-70-evidence-command-shape.test.ts],
+        }
+      - {
+          alias: p1-57-regression,
+          executable: npx,
+          args: [vitest, run, tests/daemon/p1-57-alias-bypass-fix.test.ts],
+        }
       - { alias: typecheck, executable: npm, args: [run, typecheck] }
       - { alias: check-docs, executable: npm, args: [run, check:docs] }
 design:
@@ -3117,18 +3275,68 @@ design:
     3) 新测试 + P157-B8-2 键集合断言改写；专项报告；ledger 补记。
        破坏旧证据兼容 / 需改签名器或 merger / 需改门禁判定：先推 WIP，停工报审。
   touches:
-    - { path: src/lib/evidence.schema.ts, change: modify, why: "验证结果与 bundle 增可选字段", symbols: [verificationResultSchema, evidenceBundleSchema] }
-    - { path: daemon/pipeline/orchestrator.ts, change: modify, why: "仅 Evidence 采集段写入形状与绑定摘要", symbols: [] }
-    - { path: tests/daemon/p1-57-alias-bypass-fix.test.ts, change: modify, why: "仅 P157-B8-2 键集合断言", symbols: [] }
-    - { path: tests/daemon/p1-70-evidence-command-shape.test.ts, change: create, why: "专项测试", symbols: [] }
-    - { path: docs/ledger/p1-70-evidence-command-shape.md, change: create, why: "专项报告（立卡不预建）", symbols: [] }
+    - {
+        path: src/lib/evidence.schema.ts,
+        change: modify,
+        why: "验证结果与 bundle 增可选字段",
+        symbols: [verificationResultSchema, evidenceBundleSchema],
+      }
+    - {
+        path: daemon/pipeline/orchestrator.ts,
+        change: modify,
+        why: "仅 Evidence 采集段写入形状与绑定摘要",
+        symbols: [],
+      }
+    - {
+        path: tests/daemon/p1-57-alias-bypass-fix.test.ts,
+        change: modify,
+        why: "仅 P157-B8-2 键集合断言",
+        symbols: [],
+      }
+    - {
+        path: tests/daemon/p1-70-evidence-command-shape.test.ts,
+        change: create,
+        why: "专项测试",
+        symbols: [],
+      }
+    - {
+        path: docs/ledger/p1-70-evidence-command-shape.md,
+        change: create,
+        why: "专项报告（立卡不预建）",
+        symbols: [],
+      }
   interfaces: []
   test_plan:
-    - { acceptance_id: P170-P1, test_path: tests/daemon/p1-70-evidence-command-shape.test.ts, level: unit, case: "旧证据（无新字段）与新证据均通过 evidenceBundleSchema 解析" }
-    - { acceptance_id: P170-P2, test_path: tests/daemon/p1-70-evidence-command-shape.test.ts, level: integration, case: "子进程条目含 executable / args 且已脱敏；合成条目 baseline-real-check 无形状字段" }
-    - { acceptance_id: P170-P3, test_path: tests/daemon/p1-70-evidence-command-shape.test.ts, level: unit, case: "篡改 args 或绑定摘要后验签失败；绑定摘要与合同命令一致" }
-    - { acceptance_id: P170-P3, test_path: tests/daemon/p1-57-alias-bypass-fix.test.ts, level: integration, case: "P157-B8-2 键集合 = 六字段 + 新增可选字段，其余断言不变" }
-    - { acceptance_id: P170-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "文档交付；专项报告与 ledger 补记，门禁 npm run check:docs" }
+    - {
+        acceptance_id: P170-P1,
+        test_path: tests/daemon/p1-70-evidence-command-shape.test.ts,
+        level: unit,
+        case: "旧证据（无新字段）与新证据均通过 evidenceBundleSchema 解析",
+      }
+    - {
+        acceptance_id: P170-P2,
+        test_path: tests/daemon/p1-70-evidence-command-shape.test.ts,
+        level: integration,
+        case: "子进程条目含 executable / args 且已脱敏；合成条目 baseline-real-check 无形状字段",
+      }
+    - {
+        acceptance_id: P170-P3,
+        test_path: tests/daemon/p1-70-evidence-command-shape.test.ts,
+        level: unit,
+        case: "篡改 args 或绑定摘要后验签失败；绑定摘要与合同命令一致",
+      }
+    - {
+        acceptance_id: P170-P3,
+        test_path: tests/daemon/p1-57-alias-bypass-fix.test.ts,
+        level: integration,
+        case: "P157-B8-2 键集合 = 六字段 + 新增可选字段，其余断言不变",
+      }
+    - {
+        acceptance_id: P170-P4,
+        test_path: tests/unit/docs-check.test.ts,
+        level: unit,
+        debt: "文档交付；专项报告与 ledger 补记，门禁 npm run check:docs",
+      }
 governance:
   spec_refs:
     - docs/specs/development-tasks-active.md#task-p1.70
@@ -3138,12 +3346,30 @@ governance:
     - { id: TASK-P1.68, kind: hard }
     - { id: TASK-P1.57, kind: hard }
   code_facts:
-    - { ref: "src/lib/evidence.schema.ts:122-129", note: "writable · verificationResultSchema 仅六字段（F5-1）" }
-    - { ref: "daemon/pipeline/orchestrator.ts:402-415", note: "writable（仅注释）· VerificationResultInput 内部形状不外流" }
-    - { ref: "daemon/pipeline/orchestrator.ts:3228-3246", note: "writable（采集段）· Evidence 六字段显式映射" }
-    - { ref: "daemon/pipeline/orchestrator.ts:3265-3268", note: "直读观察 · 签名后才 clampEvidenceSize（未实测，本卡不处置）" }
-    - { ref: "daemon/pipeline/evidence-signer.ts:64-83", note: "readonly · stripUnsignedFields 只剥三处，新字段自动纳入签名" }
-    - { ref: "tests/daemon/p1-57-alias-bypass-fix.test.ts:371-381", note: "writable（仅此断言）· 键集合恰六字段" }
+    - {
+        ref: "src/lib/evidence.schema.ts:122-129",
+        note: "writable · verificationResultSchema 仅六字段（F5-1）",
+      }
+    - {
+        ref: "daemon/pipeline/orchestrator.ts:402-415",
+        note: "writable（仅注释）· VerificationResultInput 内部形状不外流",
+      }
+    - {
+        ref: "daemon/pipeline/orchestrator.ts:3228-3246",
+        note: "writable（采集段）· Evidence 六字段显式映射",
+      }
+    - {
+        ref: "daemon/pipeline/orchestrator.ts:3265-3268",
+        note: "直读观察 · 签名后才 clampEvidenceSize（未实测，本卡不处置）",
+      }
+    - {
+        ref: "daemon/pipeline/evidence-signer.ts:64-83",
+        note: "readonly · stripUnsignedFields 只剥三处，新字段自动纳入签名",
+      }
+    - {
+        ref: "tests/daemon/p1-57-alias-bypass-fix.test.ts:371-381",
+        note: "writable（仅此断言）· 键集合恰六字段",
+      }
   non_goals:
     - "不改门禁判定、签名器、merger、签名顺序"
     - "不放宽尾截 / 条数 / 体积上限"
@@ -3168,7 +3394,7 @@ governance:
     gateway_write_scope: unchanged
 ```
 
-* **取舍**：只补事后审计面（Evidence 自证命令形状与合同绑定），运行期判定不动；签名器无需改动即可覆盖新字段；merger 独立核验与签名 / 收缩顺序问题留待另卡。
+- **取舍**：只补事后审计面（Evidence 自证命令形状与合同绑定），运行期判定不动；签名器无需改动即可覆盖新字段；merger 独立核验与签名 / 收缩顺序问题留待另卡。
 
 ### 3.4fh F6 残余：Console 批准卡提示——零底线合同与非标准形状底线命令标注（TASK-P1.71 · NEW_TASK）
 
@@ -3268,9 +3494,27 @@ contract:
       - /Users/tina/IDE/**
   verification:
     commands:
-      - { alias: p1-71-card-tests, executable: npx, args: [vitest, run, tests/components/p1-71-contract-card-baseline-hint.test.tsx] }
-      - { alias: p1-71-parity, executable: npx, args: [vitest, run, tests/unit/p1-71-baseline-gate-mirror-parity.test.ts] }
-      - { alias: contract-card-regression, executable: npx, args: [vitest, run, tests/components/ContractCard.test.tsx] }
+      - {
+          alias: p1-71-card-tests,
+          executable: npx,
+          args:
+            [
+              vitest,
+              run,
+              tests/components/p1-71-contract-card-baseline-hint.test.tsx,
+            ],
+        }
+      - {
+          alias: p1-71-parity,
+          executable: npx,
+          args:
+            [vitest, run, tests/unit/p1-71-baseline-gate-mirror-parity.test.ts],
+        }
+      - {
+          alias: contract-card-regression,
+          executable: npx,
+          args: [vitest, run, tests/components/ContractCard.test.tsx],
+        }
       - { alias: typecheck, executable: npm, args: [run, typecheck] }
       - { alias: check-docs, executable: npm, args: [run, check:docs] }
 design:
@@ -3281,18 +3525,68 @@ design:
     3) 组件测试 + 镜像一致性测试（测试侧 import baseline-gates.ts 逐项比对）；专项报告；ledger 补记。
        需改审批流程或 readonly：先推 WIP，停工报审。
   touches:
-    - { path: src/components/contract/ContractCard.tsx, change: modify, why: "零底线与非标准形状提示", symbols: [ContractCard] }
-    - { path: src/lib/baseline-gate-display.ts, change: create, why: "渲染端镜像常量与纯判定函数", symbols: [] }
-    - { path: tests/components/p1-71-contract-card-baseline-hint.test.tsx, change: create, why: "组件测试", symbols: [] }
-    - { path: tests/unit/p1-71-baseline-gate-mirror-parity.test.ts, change: create, why: "镜像一致性测试", symbols: [] }
-    - { path: docs/ledger/p1-71-approval-card-baseline-hint.md, change: create, why: "专项报告（立卡不预建）", symbols: [] }
+    - {
+        path: src/components/contract/ContractCard.tsx,
+        change: modify,
+        why: "零底线与非标准形状提示",
+        symbols: [ContractCard],
+      }
+    - {
+        path: src/lib/baseline-gate-display.ts,
+        change: create,
+        why: "渲染端镜像常量与纯判定函数",
+        symbols: [],
+      }
+    - {
+        path: tests/components/p1-71-contract-card-baseline-hint.test.tsx,
+        change: create,
+        why: "组件测试",
+        symbols: [],
+      }
+    - {
+        path: tests/unit/p1-71-baseline-gate-mirror-parity.test.ts,
+        change: create,
+        why: "镜像一致性测试",
+        symbols: [],
+      }
+    - {
+        path: docs/ledger/p1-71-approval-card-baseline-hint.md,
+        change: create,
+        why: "专项报告（立卡不预建）",
+        symbols: [],
+      }
   interfaces: []
   test_plan:
-    - { acceptance_id: P171-P1, test_path: tests/components/p1-71-contract-card-baseline-hint.test.tsx, level: unit, case: "零底线合同可批准时必显提示；底线合同不显" }
-    - { acceptance_id: P171-P2, test_path: tests/components/p1-71-contract-card-baseline-hint.test.tsx, level: unit, case: "非标准形状底线命令逐条标注；标准形状不标" }
-    - { acceptance_id: P171-P3, test_path: tests/components/p1-71-contract-card-baseline-hint.test.tsx, level: unit, case: "有提示时批准按钮可用性与 onApprove 回调不变" }
-    - { acceptance_id: P171-P4, test_path: tests/unit/p1-71-baseline-gate-mirror-parity.test.ts, level: unit, case: "镜像 alias 集合与标准形状与 baseline-gates.ts 逐项相等" }
-    - { acceptance_id: P171-P5, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "文档交付；专项报告与 ledger 补记，门禁 npm run check:docs" }
+    - {
+        acceptance_id: P171-P1,
+        test_path: tests/components/p1-71-contract-card-baseline-hint.test.tsx,
+        level: unit,
+        case: "零底线合同可批准时必显提示；底线合同不显",
+      }
+    - {
+        acceptance_id: P171-P2,
+        test_path: tests/components/p1-71-contract-card-baseline-hint.test.tsx,
+        level: unit,
+        case: "非标准形状底线命令逐条标注；标准形状不标",
+      }
+    - {
+        acceptance_id: P171-P3,
+        test_path: tests/components/p1-71-contract-card-baseline-hint.test.tsx,
+        level: unit,
+        case: "有提示时批准按钮可用性与 onApprove 回调不变",
+      }
+    - {
+        acceptance_id: P171-P4,
+        test_path: tests/unit/p1-71-baseline-gate-mirror-parity.test.ts,
+        level: unit,
+        case: "镜像 alias 集合与标准形状与 baseline-gates.ts 逐项相等",
+      }
+    - {
+        acceptance_id: P171-P5,
+        test_path: tests/unit/docs-check.test.ts,
+        level: unit,
+        debt: "文档交付；专项报告与 ledger 补记，门禁 npm run check:docs",
+      }
 governance:
   spec_refs:
     - docs/specs/development-tasks-active.md#task-p1.71
@@ -3302,10 +3596,22 @@ governance:
     - { id: TASK-P1.68, kind: hard }
     - { id: TASK-P1.57, kind: hard }
   code_facts:
-    - { ref: "src/components/contract/ContractCard.tsx:76-83", note: "writable · 验证命令原样拼串，无底线标记（F6-1 / F6-2）" }
-    - { ref: "src/components/contract/ContractCard.tsx:27-30", note: "writable（不改语义）· canApprove 控制流守卫" }
-    - { ref: "daemon/guard/baseline-gates.ts:19-21", note: "readonly · node:fs / node:path / node:url 引用，渲染端不可直接 import" }
-    - { ref: "daemon/guard/baseline-gates.ts:57-130", note: "readonly · 底线登记表与标准形状（镜像来源）" }
+    - {
+        ref: "src/components/contract/ContractCard.tsx:76-83",
+        note: "writable · 验证命令原样拼串，无底线标记（F6-1 / F6-2）",
+      }
+    - {
+        ref: "src/components/contract/ContractCard.tsx:27-30",
+        note: "writable（不改语义）· canApprove 控制流守卫",
+      }
+    - {
+        ref: "daemon/guard/baseline-gates.ts:19-21",
+        note: "readonly · node:fs / node:path / node:url 引用，渲染端不可直接 import",
+      }
+    - {
+        ref: "daemon/guard/baseline-gates.ts:57-130",
+        note: "readonly · 底线登记表与标准形状（镜像来源）",
+      }
     - { ref: "src/routes/index.tsx:3351", note: "readonly · 批准入口接线" }
   non_goals:
     - "不改审批流程、canApprove / onApprove 与批准接线"
@@ -3331,4 +3637,4 @@ governance:
     gateway_write_scope: unchanged
 ```
 
-* **取舍**：只动渲染端，成本与风险三卡最低；镜像常量以一致性测试锁定漂移，`baseline-gates.ts` 不动；提示不封 B3。
+- **取舍**：只动渲染端，成本与风险三卡最低；镜像常量以一致性测试锁定漂移，`baseline-gates.ts` 不动；提示不封 B3。

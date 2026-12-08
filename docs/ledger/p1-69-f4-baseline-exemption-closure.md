@@ -7,13 +7,13 @@
 
 ## 1. 实现要点与行号（开工实读 main `6855cc9c` → 施工后）
 
-| 锚点 | 开工前（main） | 施工后 | 变更 |
-|---|---|---|---|
-| 注入条件 | L1287–1305 仅 `isBaselineGateAlias` | L1287–1314：另加 `effectiveCreationMode === "LEGACY_DIRECT" && commands.length > 0` | **D-A** |
-| `baselineRequired` | L1611–1613 | L1616–1618（语义未改，仍看底线 alias） | 行号漂移 |
-| 真实层分支 | L1633–1638 `if (baselineRequired)` | L1638–1645；注释改为 D-A 后 LEGACY_DIRECT 注入后进真实层 | 注释 / **D-A** |
-| `evaluateBaselineRealChecks` 调用 | L1660 | L1667 | 行号漂移 |
-| `baselineBlocked` | L1725 | L1734–1741：并入 D-C `reservedAliasTakenOutsideBaseline` | **D-C** |
+| 锚点                              | 开工前（main）                      | 施工后                                                                              | 变更           |
+| --------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------- | -------------- |
+| 注入条件                          | L1287–1305 仅 `isBaselineGateAlias` | L1287–1314：另加 `effectiveCreationMode === "LEGACY_DIRECT" && commands.length > 0` | **D-A**        |
+| `baselineRequired`                | L1611–1613                          | L1616–1618（语义未改，仍看底线 alias）                                              | 行号漂移       |
+| 真实层分支                        | L1633–1638 `if (baselineRequired)`  | L1638–1645；注释改为 D-A 后 LEGACY_DIRECT 注入后进真实层                            | 注释 / **D-A** |
+| `evaluateBaselineRealChecks` 调用 | L1660                               | L1667                                                                               | 行号漂移       |
+| `baselineBlocked`                 | L1725                               | L1734–1741：并入 D-C `reservedAliasTakenOutsideBaseline`                            | **D-C**        |
 
 **D-A**：仅 `LEGACY_DIRECT`（含缺 `creation_mode`）且命令非空时注入九条底线；零命令不注入（G1 / N-⑩）；`SEALED_SPEC` / `FAST_PATH` 不在注入条件新增分支。
 
@@ -21,11 +21,11 @@
 
 ## 2. 三处豁免断言改写前后对照
 
-| 用例 | 改写前 | 改写后（D-A） |
-|---|---|---|
+| 用例              | 改写前                                                    | 改写后（D-A）                                                                                                                                        |
+| ----------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `p1-57` P157-B8-2 | 零底线 PASSED / can_merge；summary 含豁免标注；结果条数 1 | LEGACY_DIRECT 零底线注入底线并进真实层；summary **不含**豁免标注；有合成条目与九条底线 alias；装测试内存库后 PASSED；Evidence 键集合仍无命令形状字段 |
-| `p1-58` P158-I5 | 无合成条目、条数 1、summary 只写豁免 | 有合成条目、条数 > 1、summary 含「已登记 n/9 项真实」、**不含**豁免标注；`initRepo(false)` 避免知识库项阻断 |
-| `p1-63` P163-I6 | 无合成条目、PASSED（不进真实层） | 有合成条目；无活跃库 → 凭据项 BLOCKED；status ≠ PASSED；summary 含 `no_active_vault` |
+| `p1-58` P158-I5   | 无合成条目、条数 1、summary 只写豁免                      | 有合成条目、条数 > 1、summary 含「已登记 n/9 项真实」、**不含**豁免标注；`initRepo(false)` 避免知识库项阻断                                          |
+| `p1-63` P163-I6   | 无合成条目、PASSED（不进真实层）                          | 有合成条目；无活跃库 → 凭据项 BLOCKED；status ≠ PASSED；summary 含 `no_active_vault`                                                                 |
 
 ## 3. 18 夹具改写清单
 
@@ -56,22 +56,22 @@ writable 包（18 夹具 + 3 豁免 + 新测）本地重跑：除偶发 `chaos-c
 
 文件：`tests/daemon/p1-69-zero-baseline-exemption-closure.test.ts`（6 例，全过）
 
-| 用例 | 覆盖 |
-|---|---|
+| 用例      | 覆盖                                                  |
+| --------- | ----------------------------------------------------- |
 | P169-DA-1 | 缺 `creation_mode` 零底线 → 注入 + 真实层、无豁免标注 |
-| P169-DA-2 | 显式 `LEGACY_DIRECT` 同 D-A |
-| P169-DA-3 | `SEALED_SPEC` 带底线 → 正常真实层 |
-| P169-DA-4 | 零命令 LEGACY_DIRECT → 仍 BLOCKED，不注入 |
-| P169-DA-5 | 既有底线合同不回归 |
-| P169-DC-1 | `SEALED_SPEC` 非底线占用保留别名 → 非 PASSED |
+| P169-DA-2 | 显式 `LEGACY_DIRECT` 同 D-A                           |
+| P169-DA-3 | `SEALED_SPEC` 带底线 → 正常真实层                     |
+| P169-DA-4 | 零命令 LEGACY_DIRECT → 仍 BLOCKED，不注入             |
+| P169-DA-5 | 既有底线合同不回归                                    |
+| P169-DC-1 | `SEALED_SPEC` 非底线占用保留别名 → 非 PASSED          |
 
 ## 5. 本地全量比对（顺序：干净 main → 本分支）
 
-| 面 | 结果 |
-|---|---|
+| 面                   | 结果                                                                                             |
+| -------------------- | ------------------------------------------------------------------------------------------------ |
 | 基线 main `6855cc9c` | passed=4033 failed=5（存量：`create-empty-project-api` / `ws-security` / `git-cwd-isolation`×3） |
-| 本分支 | passed=4037 failed=7 |
-| **分支独有失败** | **2**（仅 `p0-4`） |
+| 本分支               | passed=4037 failed=7                                                                             |
+| **分支独有失败**     | **2**（仅 `p0-4`）                                                                               |
 
 分支独有明细：
 
