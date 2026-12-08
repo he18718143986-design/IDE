@@ -21728,8 +21728,8 @@ governance:
     - { ref: "daemon/worker/cli-host/model-gateway-proxy.ts:260-279", note: "readonly · start()：unix 档 unlinkSync 旧 socket 后 server.listen(socketPath)" }
     - { ref: "daemon/worker/cli-host/docker-container-host.ts:490-494", note: "readonly · DENY → none" }
     - { ref: "scripts/manual/p151-model-gateway-real-container-measure.mts:75-80", note: "readonly · dockerOut = spawnSync docker（阻塞事件循环）" }
-    - { ref: "scripts/manual/p165-g2-ipc-o0a-rerun.mts", note: "O0a 六变体测量脚本（#682）" }
-    - { ref: "docs/ledger/p1-65-g2-ipc-o0a-rerun.md", note: "专项报告（#683）" }
+    - { ref: "scripts/manual/p165-g2-ipc-o0a-rerun.mts:1-80", note: "O0a 六变体测量脚本（#682）" }
+    - { ref: "docs/ledger/p1-65-g2-ipc-o0a-rerun.md:1-40", note: "专项报告（#683）" }
   non_goals:
     - "不改产品代码、门禁逻辑、登记表或 Evidence schema（readonly）"
     - "不实施 O0b / O1 / O2 / O3 / O4；不改 DENY 默认；不兑现 EXPLICIT_TARGETS"
