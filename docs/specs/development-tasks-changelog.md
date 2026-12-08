@@ -1,3 +1,13 @@
+## P-517 · 2026-12-08 · docs: G2 IPC「O0a 超时」短语核销收窄（Tina 选 A · 残余项继续挂账 · 不整行核销）
+
+- **背景与授权**：P-516（[#691](https://github.com/he18718143986-design/IDE/pull/691)）TASK-P1.67 复测报告 [`p1-67-g2-ipc-wiring-retest.md`](../ledger/p1-67-g2-ipc-wiring-retest.md) 倾向 A/B 只列不选定；Tina 拍板**选 A**——核销 G2 IPC「O0a 超时」短语，出本收窄回写。操作者由我执行。纯 docs 变更，不改产品代码与测试，无卡状态变化（矩阵 / Sprint / 索引 / active / completed 不动）。
+- **编号**：当场实读 tip `a143324f0449719dcfa5c5313211d821e7528d41` changelog 首条为 `## P-516`（第 500 条 / 可见 `331.`），全库无 `## P-517` 卡头；本条 **P-517**（版本头第 **501** 条，可见 **`332.`**），不跳号；可见序号 `332.` ≠ 历史编号 P-332；**P-285 未占用、不改号**。禁止写出标题 `## P-285`。
+- **基线**：official main `a143324f0449719dcfa5c5313211d821e7528d41`（[#691](https://github.com/he18718143986-design/IDE/pull/691) / P-516）；父 `b93d650e6f931315b781d2e21d94798d22189889`（P-515）。
+- **收窄内容**（`docs/ledger/README.md` L173 阶段 2 MODEL_GATEWAY 行）：第 2 栏行首状态短语由「接线落地 · Docker 复测待本机 · G2 IPC 挂账与阶段 2 不核销（P-515）」改为「**O0a 超时已核销 · 残余项继续挂账 · 不整行核销（P-517）**」，后接「以下为 P-515 原记：」，P-515 及更早原记逐字保留；第 3 栏尾部追加「· P-517 Tina 选 A 核销：O0a 超时短语核销（接线 #689 + 本机复测 OVERALL_OK），残余项继续挂账，不整行核销」。
+- **核销项（「O0a 超时」短语）**：接线落地 [#689](https://github.com/he18718143986-design/IDE/pull/689) → main `157d703f8129d9e04f915d8032579a4b028aeef8` + 本机 Docker 复测 `OVERALL_OK=true`（allow 5/5×200、deny 5/5×403、curl 28=0；fail-closed `E_MODEL_GATEWAY_CHILD_UNAVAILABLE`；启停拉起/回收正常；无残留）；证据 [`p1-67-evidence/`](../ledger/p1-67-evidence/)、报告 [`p1-67-g2-ipc-wiring-retest.md`](../ledger/p1-67-g2-ipc-wiring-retest.md)（P-516 / [#691](https://github.com/he18718143986-design/IDE/pull/691) → main `a143324f…`）。「已消除」限定为接线路径、本机 Docker Desktop 环境、mock 上游。
+- **继续挂账**：opt-in 非默认启用（默认配置下网关子进程不拉起）；Linux 原生 Docker 未验证；真供应商链路未验证；阶段 2 其余项与 G2 IPC 挂账其余短语不动。F4 / F5 / F6 独立挂账不动。
+- **口径**：行保留、**不整行核销**；不宣称「G2 IPC 修复完成」；不算独立验收；不升格独立证据；阶段 2 不整行核销。同步版本头第 501 条（可见 `332.`）与本 changelog；第 500 条 / P-516 及更早条目原文逐字未改。合同 `MERGED`、第七次独立证据口径不变（`contract_1796382160293_2ujcu` / `f82781c4` / `94882522`；不推翻 P-392、第六次仍是 P-427）；CI.2 Hold、活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED、R23 暂缓、Console 未立卡、J.53–J.62 关闭、#344 不动；层 3 缺口 / 报告 P2/P3 / 阶段 3/4 / F4/F5/F6 挂账维持；Baseline Gate 收窄后残余项继续挂账；本线无 active 施工卡。
+
 ## P-516 · 2026-12-08 · docs: TASK-P1.67 证据落盘 + 专项报告（接线后 Docker 复测 O0a · 不回写卡状态 · 不核销）
 
 - **背景与授权**：Tina 确认本机 Docker 复测 `OVERALL_OK=true` 后，授权出证据落盘 / 专项报告 PR（预占 P-516）。操作者由我执行。纯 docs 变更，不改产品代码与测试；**本 PR 不回写**矩阵 / Sprint / 索引 / active / completed / ledger README（卡仍 `COMPLETED`；核销待 Tina 拍板后另回写）。
