@@ -46,6 +46,11 @@ import {
   type SoftwareContract,
   type VerificationCommand,
 } from "../../src/lib/contract.schema";
+import {
+  MemoryVaultBackend,
+  createVault,
+  setActiveVault,
+} from "../../daemon/vault";
 import { git } from "../helpers/git";
 import { safeRmSync } from "../helpers/tmp";
 
@@ -57,6 +62,80 @@ function baselineSubprocessResults() {
     exitCode: 0,
     passed: true,
   }));
+}
+
+/**
+ * TASK-P1.63（夹具补保险库事实）：凭据项事实三档——只含布尔 / 计数 / 后端类型。
+ * - `hydrated`：活跃内存库、1 个固定样本、扫描干净（默认，凭据项 GATE_PASSED）；
+ * - `zero`：活跃内存库、零秘密（GATE_PASSED，secrets_considered=0）；
+ * - `none`：无活跃库（BLOCKED no_active_vault）；
+ * - `unhydrated`：名称计数 > 0 但缓存为空（BLOCKED vault_not_hydrated）。
+ */
+type VaultFixtureState = "hydrated" | "zero" | "none" | "unhydrated";
+
+function vaultFacts(
+  state: VaultFixtureState = "hydrated",
+): NonNullable<BaselineRealCheckFacts["credentials"]> {
+  switch (state) {
+    case "none":
+      return {
+        vaultActive: false,
+        backendKind: "none",
+        namesCount: 0,
+        cachedCount: 0,
+        scan: null,
+      };
+    case "zero":
+      return {
+        vaultActive: true,
+        backendKind: "memory",
+        namesCount: 0,
+        cachedCount: 0,
+        scan: null,
+      };
+    case "unhydrated":
+      return {
+        vaultActive: true,
+        backendKind: "memory",
+        namesCount: 1,
+        cachedCount: 0,
+        scan: null,
+      };
+    case "hydrated":
+      return {
+        vaultActive: true,
+        backendKind: "memory",
+        namesCount: 1,
+        cachedCount: 1,
+        scan: {
+          contractTextFields: 1,
+          contractTextHits: 0,
+          commandOutputStreams: 2,
+          commandOutputHits: 0,
+        },
+      };
+  }
+}
+
+/** 固定样本（不是真实凭据）；只装进测试用内存库。 */
+const FIXTURE_VAULT_NAME = "STAGENT_FIXTURE_SAMPLE";
+const FIXTURE_VAULT_VALUE = "fixture-sample-not-a-real-key";
+
+/** 测试用内存库装载（四种状态）；afterEach 须 `setActiveVault(null)` 复原。 */
+async function installMemoryVault(state: VaultFixtureState): Promise<void> {
+  if (state === "none") {
+    setActiveVault(null);
+    return;
+  }
+  const backend = new MemoryVaultBackend();
+  const vault = await createVault({ repoRoot: os.tmpdir(), backend });
+  if (state === "hydrated") {
+    await vault.setSecret(FIXTURE_VAULT_NAME, FIXTURE_VAULT_VALUE);
+  } else if (state === "unhydrated") {
+    // 直写后端、不经门面：名称计数 > 0 而进程内缓存为空
+    await backend.set(FIXTURE_VAULT_NAME, FIXTURE_VAULT_VALUE);
+  }
+  setActiveVault(vault);
 }
 
 /** 全部合规的事实（知识库项：合同含 check-knowledge 且通过）。 */
@@ -87,6 +166,8 @@ function cleanFacts(
     // TASK-P1.59（P-495 修卡）夹具补第二批事实字段：未触及发布面、非 Stagent 仓
     candidateDiff: { paths: ["src/a.ts"], baseSha: SHA },
     mainline: { markers: "absent" },
+    // TASK-P1.63 夹具补保险库事实：活跃内存库、扫描干净
+    credentials: vaultFacts("hydrated"),
     ...overrides,
   };
 }
@@ -617,7 +698,13 @@ describe("TASK-P1.58 合同执行集成（orchestrator 聚合阶段）", () => {
     orchestrator = new ContractOrchestrator({ repoRoot: repo });
   }
 
+  // TASK-P1.63：凭据项登记后须有活跃库事实源——装测试用内存库（固定样本），用后复原
+  beforeEach(async () => {
+    await installMemoryVault("hydrated");
+  });
+
   afterEach(() => {
+    setActiveVault(null);
     if (repo) safeRmSync(repo);
   });
 

@@ -78,6 +78,8 @@ import {
   isBaselineGateAlias,
   type BaselineGateShapeOverride,
   type BaselineRealCheckReport,
+  collectBaselineCredentialFacts,
+  collectContractTextFields,
 } from "../guard/baseline-gates";
 import { computeWorktreeFingerprint } from "../guard/evidence-integrity";
 import { collectGitRangeFacts } from "../supervisor/dispute/evidence-triad";
@@ -1694,6 +1696,16 @@ export class ContractOrchestrator {
             candidateSha,
           ),
         },
+        // TASK-P1.63（S-α + D5）：进程内重扫合同文本 + 本轮子进程 stdout / stderr（已经网关 /
+        // command-runner 按库值脱敏，重扫只兜脱敏失效），附名称级存在性计数；只出布尔 / 计数。
+        credentials: await collectBaselineCredentialFacts({
+          vault: getActiveVault(),
+          contractTexts: collectContractTextFields(current),
+          commandOutputs: verificationResults.flatMap((result) => [
+            result.stdout,
+            result.stderr,
+          ]),
+        }),
       });
       verificationResults.push({
         alias: BASELINE_REAL_CHECK_SYNTHETIC_ALIAS,

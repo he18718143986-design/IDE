@@ -50,6 +50,11 @@ import {
   type SoftwareContract,
   type VerificationCommand,
 } from "../../src/lib/contract.schema";
+import {
+  MemoryVaultBackend,
+  createVault,
+  setActiveVault,
+} from "../../daemon/vault";
 import { git } from "../helpers/git";
 import { safeRmSync } from "../helpers/tmp";
 
@@ -94,6 +99,80 @@ const MAINLINE_NODE: BaselineRealCheckSubprocessResult = {
   args: ["scripts/mainline-regression.mjs"],
 };
 
+/**
+ * TASK-P1.63（夹具补保险库事实）：凭据项事实三档——只含布尔 / 计数 / 后端类型。
+ * - `hydrated`：活跃内存库、1 个固定样本、扫描干净（默认，凭据项 GATE_PASSED）；
+ * - `zero`：活跃内存库、零秘密（GATE_PASSED，secrets_considered=0）；
+ * - `none`：无活跃库（BLOCKED no_active_vault）；
+ * - `unhydrated`：名称计数 > 0 但缓存为空（BLOCKED vault_not_hydrated）。
+ */
+type VaultFixtureState = "hydrated" | "zero" | "none" | "unhydrated";
+
+function vaultFacts(
+  state: VaultFixtureState = "hydrated",
+): NonNullable<BaselineRealCheckFacts["credentials"]> {
+  switch (state) {
+    case "none":
+      return {
+        vaultActive: false,
+        backendKind: "none",
+        namesCount: 0,
+        cachedCount: 0,
+        scan: null,
+      };
+    case "zero":
+      return {
+        vaultActive: true,
+        backendKind: "memory",
+        namesCount: 0,
+        cachedCount: 0,
+        scan: null,
+      };
+    case "unhydrated":
+      return {
+        vaultActive: true,
+        backendKind: "memory",
+        namesCount: 1,
+        cachedCount: 0,
+        scan: null,
+      };
+    case "hydrated":
+      return {
+        vaultActive: true,
+        backendKind: "memory",
+        namesCount: 1,
+        cachedCount: 1,
+        scan: {
+          contractTextFields: 1,
+          contractTextHits: 0,
+          commandOutputStreams: 2,
+          commandOutputHits: 0,
+        },
+      };
+  }
+}
+
+/** 固定样本（不是真实凭据）；只装进测试用内存库。 */
+const FIXTURE_VAULT_NAME = "STAGENT_FIXTURE_SAMPLE";
+const FIXTURE_VAULT_VALUE = "fixture-sample-not-a-real-key";
+
+/** 测试用内存库装载（四种状态）；afterEach 须 `setActiveVault(null)` 复原。 */
+async function installMemoryVault(state: VaultFixtureState): Promise<void> {
+  if (state === "none") {
+    setActiveVault(null);
+    return;
+  }
+  const backend = new MemoryVaultBackend();
+  const vault = await createVault({ repoRoot: os.tmpdir(), backend });
+  if (state === "hydrated") {
+    await vault.setSecret(FIXTURE_VAULT_NAME, FIXTURE_VAULT_VALUE);
+  } else if (state === "unhydrated") {
+    // 直写后端、不经门面：名称计数 > 0 而进程内缓存为空
+    await backend.set(FIXTURE_VAULT_NAME, FIXTURE_VAULT_VALUE);
+  }
+  setActiveVault(vault);
+}
+
 function facts(
   overrides: Partial<BaselineRealCheckFacts> = {},
 ): BaselineRealCheckFacts {
@@ -115,6 +194,8 @@ function facts(
     knowledge: { commandAliases: [], modulesYaml: "absent", candidateSha: SHA },
     candidateDiff: { paths: ["src/a.ts"], baseSha: BASE },
     mainline: { markers: "absent" },
+    // TASK-P1.63 夹具补保险库事实：活跃内存库、扫描干净
+    credentials: vaultFacts("hydrated"),
     ...overrides,
   };
 }
@@ -134,8 +215,11 @@ describe("TASK-P1.59 P159-P3：第二批登记切换（⊇，不精确计数）"
     expect([...NOT_APPLICABLE_ALLOWED_REAL_CHECK_ALIASES]).toEqual(
       expect.arrayContaining([...ROLLBACK, MAINLINE]),
     );
-    // P-496 补回：p1-58 R1 改写时随 4 项已登记断言一并删去的「凭据项未登记」守护点
-    expect(REAL_CHECK_BASELINE_GATE_ALIASES).not.toContain(
+    // TASK-P1.63：P-496「凭据项未登记」守护点同步改写为已登记（9/9），且仍不在「不适用」白名单
+    expect(REAL_CHECK_BASELINE_GATE_ALIASES).toContain(
+      "baseline-safety-secrets",
+    );
+    expect(NOT_APPLICABLE_ALLOWED_REAL_CHECK_ALIASES).not.toContain(
       "baseline-safety-secrets",
     );
     expect(REQUIRED_BASELINE_GATES).toHaveLength(9);
@@ -805,7 +889,13 @@ describe("TASK-P1.59 合同执行集成", () => {
     orchestrator = new ContractOrchestrator({ repoRoot: repo });
   }
 
+  // TASK-P1.63：凭据项登记后须有活跃库事实源——装测试用内存库（固定样本），用后复原
+  beforeEach(async () => {
+    await installMemoryVault("hydrated");
+  });
+
   afterEach(() => {
+    setActiveVault(null);
     if (repo) safeRmSync(repo);
   });
 
