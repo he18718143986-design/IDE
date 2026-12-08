@@ -2831,16 +2831,24 @@ governance:
 >   - `tests/integration/p1-evidence-signature-gate.test.ts`
 >   - `tests/integration/playtest-gate-execution.test.ts`
 >   - `tests/unit/untracked-scope-guard.test.ts`
+> - `tests/daemon/p0-4-test-integrity-fail-closed.test.ts`（**仅** P04-I4 / P04-I6 两例断言改写；其余用例与 `admitLegacyDirectThenApprove` 其它断言不动）；
+> - **P-522 后追加（施工期 · 仅抬 timeout · 断言零 diff）**：
+>   - `tests/e2e/happy-path.spec.ts`
+>   - `tests/integration/contract-api.test.ts`
+>   - `tests/integration/merge-decision-d4.test.ts`
+>   - `tests/unit/task-c15b-rework-live-path.test.ts`
+>   - `tests/unit/task-c15b-rework-live-path.slow.test.ts`
 > - 新增 `tests/daemon/p1-69-zero-baseline-exemption-closure.test.ts`；
 > - 专项报告 `docs/ledger/p1-69-f4-baseline-exemption-closure.md`；
 > - 台账：`docs/ledger/README.md`、`docs/specs/development-tasks-changelog.md`、`docs/specs/development-tasks.md`、`docs/specs/development-tasks-index.md`、`docs/specs/development-tasks-active.md`、`docs/specs/development-tasks-completed.md`。
 >
-> **开工报审项（不进 writable，施工前须另报审）**：
-> - `tests/daemon/p0-4-test-integrity-fail-closed.test.ts`——D-A 下净增失败 P04-I4 / P04-I6；夹具改 SEALED_SPEC（试 A）使 P04-I1～I4、I6 变红；显式加底线 alias 仍保留 LEGACY_DIRECT（试 B）P04-I4 / P04-I6 仍红。原因：本夹具依赖缺 `creation_mode` = LEGACY_DIRECT 直签语义与 `admitLegacyDirectThenApprove` 准入路径，且基线防篡改主流程与 D-A 注入的底线命令交互后无法在「不弱化断言」前提下改写夹具转绿。待报审口径：是否另立修卡扩 writable / 调整断言语义 / 或开工时以专项方案处置；**本修卡不擅自纳入 writable**。
+> **开工报审项**：~~`p0-4`~~ **已拍板扩 writable（仅 P04-I4 / P04-I6 断言改写）**；~~CI readonly 超时 4 文件~~ **已拍板扩 writable（仅抬 timeout 120_000，断言零 diff）**；~~c15b 3 轮返工 it 超 120s~~ **已拍板：拆入独立慢速套件（默认 Unit 移出、slow job 600s 独立跑，断言零 diff）**；其余报审项无。
 >
-> **readonly**：`daemon/server.ts`、`daemon/http/contract-routes.ts`、`daemon/guard/baseline-gates.ts`、`daemon/supervisor/scope-plan-builder.ts`、`daemon/pipeline/evidence-signer.ts`、`daemon/pipeline/merger.ts`、`src/lib/evidence.schema.ts`、`src/lib/contract.schema.ts`、`src/components/contract/ContractCard.tsx`、`bin/stagent.ts`；`daemon/pipeline/orchestrator.ts` 限定行段以外部分；上列三处豁免断言以外的全部既有测试（含三文件内其余用例）；**开工报审项文件在获另授权前视为 readonly**。
+> **P-522 后追加（慢速套件拆分 · 断言零 diff）**：`tests/unit/task-c15b-rework-live-path.test.ts` 删除用例「断言失败 3 轮 → escalated + PENDING_RESUME + delivery ESCALATED_HUMAN」并逐字搬迁到新增 `tests/unit/task-c15b-rework-live-path.slow.test.ts`；默认 Unit 通过 `vitest.config.ts` 排除 `*.slow.test.ts`；CI 新增 slow job 单 worker、`timeout 600s` 独立跑；若 slow job 仍红同样挡合入。
 >
-> **停工点（P-522 追加更新）**：需超出 orchestrator 限定行段；需超出 D-A + D-C 语义；需动 `baseline-gates.ts` 门禁逻辑或其它 readonly；**开工报审项以外**的 readonly 测试变红；夹具改写弱化 / 改动断言语义；把 `p0-4` 未报审即改写——任一出现先推 WIP 再停工报审。
+> **readonly**：`daemon/server.ts`、`daemon/http/contract-routes.ts`、`daemon/guard/baseline-gates.ts`、`daemon/supervisor/scope-plan-builder.ts`、`daemon/pipeline/evidence-signer.ts`、`daemon/pipeline/merger.ts`、`src/lib/evidence.schema.ts`、`src/lib/contract.schema.ts`、`src/components/contract/ContractCard.tsx`、`bin/stagent.ts`；`daemon/pipeline/orchestrator.ts` 限定行段以外部分；上列三处豁免断言以外的全部既有测试（含三文件内其余用例）；`p0-4` 文件内除 P04-I4 / P04-I6 外的其余用例与辅助函数其它断言仍 readonly；上列 4 文件除 describe 级 timeout 外仍 readonly（断言零 diff）。
+>
+> **停工点（P-522 + 施工期扩 writable）**：需超出 orchestrator 限定行段；需超出 D-A + D-C 语义；需动 `baseline-gates.ts` 门禁逻辑或其它 readonly；readonly 测试变红；夹具改写弱化断言；`p0-4` 改写超出 P04-I4 / P04-I6 或弱化 fail-closed；4 文件 timeout 改动超出抬 timeout / 断言出现 diff；slow 拆分若需超出 `task-c15b` 原文件 / 新 slow 文件 / `vitest.config.ts` / `.github/workflows/ci.yml` 范围——任一出现先推 WIP 再停工报审。
 >
 > **开放问题默认（P-522 更新）**：~~Q1 方向~~ **已拍板 D-A + 附加 D-C（P-522），不再开放**。Q2 本卡只允许改 D-A + D-C 范围内的零底线豁免语义，其余门禁语义不变。Q3 三卡独立施工、独立 PR、互不阻塞；开工逐张点名。Q4 不核销 F4 残余挂账（核销待落地 + 实测后另行评估）；不算独立验收。
 >
@@ -2904,6 +2912,14 @@ contract:
       - tests/integration/p1-evidence-signature-gate.test.ts
       - tests/integration/playtest-gate-execution.test.ts
       - tests/unit/untracked-scope-guard.test.ts
+      - tests/daemon/p0-4-test-integrity-fail-closed.test.ts
+      - tests/e2e/happy-path.spec.ts
+      - tests/integration/contract-api.test.ts
+      - tests/integration/merge-decision-d4.test.ts
+      - tests/unit/task-c15b-rework-live-path.test.ts
+      - tests/unit/task-c15b-rework-live-path.slow.test.ts
+      - vitest.config.ts
+      - .github/workflows/ci.yml
       - tests/daemon/p1-69-zero-baseline-exemption-closure.test.ts
       - docs/ledger/p1-69-f4-baseline-exemption-closure.md
       - docs/ledger/README.md
@@ -2932,19 +2948,27 @@ contract:
       - { alias: check-docs, executable: npm, args: [run, check:docs] }
 design:
   approach: >-
-    施工型任务卡（P-522 修卡追加：Q1 已拍板 D-A + 附加 D-C；writable 含 18 夹具限定改写；p0-4 开工报审；修卡 ≠ 开工）：
-    1) 修卡合入后施工 writable 生效：orchestrator.ts 仅限注入条件 L1287–1305、baselineRequired L1611–1613、
-       真实层分支 L1633–1638、调用 L1660、baselineBlocked L1725（行号以开工实读为准，越界停工）；
-       三处豁免断言；18 夹具仅改合同构造；新测试。p0-4 与 orchestrator 其余部分 / 其余测试 readonly（报审前）。
+    施工型任务卡（P-522 + 施工期扩 writable：D-A+D-C；18 夹具；p0-4 仅 I4/I6；4 文件 timeout；慢速套件拆分）：
+    1) 施工 writable：orchestrator 限定行段；三处豁免断言；18 夹具仅改构造；p0-4 仅 I4/I6；
+       happy-path / contract-api / merge-decision-d4 / c15b-live-path 仅抬 timeout 120_000（断言零 diff）；
+       c15b 3轮返工用例拆到 slow 文件，默认 Unit 排除，slow job 独立跑；新测试。
     2) D-A 注入 + D-C 守卫外移，失败关闭；零命令合同 G1 / N-⑩、SEALED_SPEC、FAST_PATH 不动。
-    3) 新增测试与既有断言/夹具改写；专项报告落盘；ledger 补记。需改 readonly、弱化断言、或动报审项：先推 WIP，停工报审。
+    3) 专项报告落盘；ledger 补记。需改 readonly、弱化断言、超出 I4/I6、或 4 文件断言出现 diff：先推 WIP，停工报审。
   touches:
     - { path: daemon/pipeline/orchestrator.ts, change: modify, why: "D-A 注入条件 + D-C 保留别名守卫外移（限定行段）", symbols: [] }
     - { path: tests/daemon/p1-57-alias-bypass-fix.test.ts, change: modify, why: "P157-B8-2 豁免断言按 D-A 改写", symbols: [] }
     - { path: tests/daemon/p1-58-baseline-real-check-batch1.test.ts, change: modify, why: "P158-I5 豁免断言按 D-A 改写", symbols: [] }
     - { path: tests/daemon/p1-63-credential-real-check.test.ts, change: modify, why: "P163-I6 豁免断言按 D-A 改写", symbols: [] }
-    - { path: tests/daemon/p1-69-zero-baseline-exemption-closure.test.ts, change: create, why: "D-A / D-C 封堵与回归测试", symbols: [] }
-    - { path: docs/ledger/p1-69-f4-baseline-exemption-closure.md, change: create, why: "专项报告（P-522 追加定名；修卡不预建）", symbols: [] }
+    - { path: tests/daemon/p0-4-test-integrity-fail-closed.test.ts, change: modify, why: "仅 P04-I4 / P04-I6 按 D-A 改写断言，不弱化 fail-closed", symbols: [] }
+    - { path: tests/e2e/happy-path.spec.ts, change: modify, why: "P-522 后追加：仅抬 describe timeout 120_000，断言零 diff", symbols: [] }
+    - { path: tests/integration/contract-api.test.ts, change: modify, why: "P-522 后追加：仅抬 describe timeout 120_000，断言零 diff", symbols: [] }
+    - { path: tests/integration/merge-decision-d4.test.ts, change: modify, why: "P-522 后追加：仅抬 describe timeout 120_000，断言零 diff", symbols: [] }
+    - { path: tests/unit/task-c15b-rework-live-path.test.ts, change: modify, why: "P-522 后追加：保留两处 describe 120_000，仅删除搬迁出的慢例；断言零 diff", symbols: [] }
+    - { path: tests/unit/task-c15b-rework-live-path.slow.test.ts, change: modify, why: "P-522 后追加：3轮返工慢例逐字搬迁到独立 slow 套件，断言零 diff", symbols: [] }
+    - { path: vitest.config.ts, change: modify, why: "P-522 后追加：默认 node project 排除 *.slow.test.ts（慢速 job 由环境变量显式开启）", symbols: [] }
+    - { path: .github/workflows/ci.yml, change: modify, why: "P-522 后追加：新增 slow job，600s / 单 worker 跑慢速套件", symbols: [] }
+    - { path: tests/daemon/p1-69-zero-baseline-exemption-closure.test.ts, change: modify, why: "D-A / D-C 封堵与回归测试（施工已建）", symbols: [] }
+    - { path: docs/ledger/p1-69-f4-baseline-exemption-closure.md, change: modify, why: "专项报告（施工已落盘）", symbols: [] }
     - { path: tests/daemon/ai-worker.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
     - { path: tests/daemon/chaos-concurrency.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
     - { path: tests/daemon/chaos-crash-recovery.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
@@ -2993,7 +3017,7 @@ governance:
     - "不读 .stagent/；不读、拷贝、打印任何真实凭据值与名称"
   fail:
     - "修卡未合入或未点名开工即改产品代码；超出 orchestrator 限定行段"
-    - "删改或弱化既有反例 / 失败路径用例；改写超出拍板方向的断言；夹具改写动断言；未报审改 p0-4"
+    - "删改或弱化既有反例 / 失败路径用例；改写超出拍板方向的断言；夹具改写动断言；p0-4 改写超出 P04-I4 / P04-I6 或弱化 fail-closed"
     - "改了 readonly 文件；把未实测写成已验证；提前核销挂账"
   adr_revisions: []
   defaults:
@@ -3010,7 +3034,7 @@ governance:
     gateway_write_scope: unchanged
 ```
 
-* **取舍**：F4 封堵必然改变零底线豁免语义，方向须 Tina 单独拍板（`p1-56` L88）；P-522 已拍板 D-A + 附加 D-C。追加全量比对后 writable 扩入 18 夹具限定改写（SEALED_SPEC / 显式底线命令，断言不动）；`p0-4-test-integrity-fail-closed.test.ts` 两种改写均红，列入开工报审、不进 writable。修卡 ≠ 开工。
+* **取舍**：F4 封堵必然改变零底线豁免语义，方向须 Tina 单独拍板（`p1-56` L88）；P-522 已拍板 D-A + 附加 D-C。writable 含 18 夹具限定改写；施工期 Tina 拍板 `p0-4` 扩 writable（仅 P04-I4 / P04-I6 断言按 D-A 改写，不弱化 fail-closed）。
 
 ### 3.4fg F5 残余：Evidence schema 扩展——验证结果记 executable / args + 合同命令绑定（TASK-P1.70 · NEW_TASK）
 

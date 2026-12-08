@@ -13,6 +13,7 @@ import path from "node:path";
 
 import { runCheckCommand } from "../../bin/stagent";
 import {
+  BASELINE_REAL_CHECK_SYNTHETIC_ALIAS,
   REQUIRED_BASELINE_GATES,
   baselineGateCommand,
   evaluateBaselineGateResults,
@@ -27,6 +28,11 @@ import {
   ContractOrchestrator,
   appendBaselineSummaryNotes,
 } from "../../daemon/pipeline/orchestrator";
+import {
+  MemoryVaultBackend,
+  createVault,
+  setActiveVault,
+} from "../../daemon/vault";
 import {
   createContractDraft,
   softwareContractSchema,
@@ -349,37 +355,64 @@ describe("TASK-P1.57 合同执行集成（orchestrator）", () => {
     safeRmSync(repo);
   });
 
-  it("P157-B8-2：零底线合同仍 PASSED / can_merge（豁免语义不变），summary 含豁免标注；Evidence 不含命令形状字段", async () => {
-    const contract = pendingContract("zero-baseline", [
-      {
-        alias: "verify",
-        executable: "node",
-        args: ["-e", "process.exit(0)"],
-        expected_exit_code: 0,
-        timeout_seconds: 30,
-      },
-    ]);
-    store.save(contract);
-    await orchestrator.approve(contract.contract_id, "tina");
-    const outcome = await orchestrator.execute(contract.contract_id);
-    expect(outcome.evidence.verdict.status).toBe("PASSED");
-    expect(outcome.evidence.verdict.can_merge).toBe(true);
-    expect(outcome.evidence.verdict.summary).toContain(
-      BASELINE_EXEMPTION_SUMMARY_NOTE,
-    );
-    expect(outcome.evidence.verification_results).toHaveLength(1);
-    // F1 形状只落内部中间态：Evidence 结果对象键集合不变（F5 排除）
-    expect(
-      Object.keys(outcome.evidence.verification_results[0]!).sort(),
-    ).toEqual([
-      "command_alias",
-      "duration_ms",
-      "exit_code",
-      "passed",
-      "stderr_tail",
-      "stdout_tail",
-    ]);
-  });
+  // TASK-P1.69：D-A 真实层在 CI 并发下可超默认 30s；仅抬超时。
+  it(
+    "P157-B8-2：LEGACY_DIRECT 零底线合同按 D-A 注入底线并进入真实层，不再豁免标注；Evidence 不含命令形状字段",
+    { timeout: 120_000 },
+    async () => {
+      // TASK-P1.69（D-A）：缺 creation_mode = LEGACY_DIRECT；注入九条底线后进真实层。
+      // 凭据项需活跃库事实源（同 P1.58/P1.63 夹具），用后复原。固定样本非真实凭据。
+      const backend = new MemoryVaultBackend();
+      const vault = await createVault({ repoRoot: os.tmpdir(), backend });
+      await vault.setSecret("P157_FIXTURE_SAMPLE_NAME", "Qz7vK9xWLr4jT8nB");
+      setActiveVault(vault);
+      try {
+        const contract = pendingContract("zero-baseline", [
+          {
+            alias: "verify",
+            executable: "node",
+            args: ["-e", "process.exit(0)"],
+            expected_exit_code: 0,
+            timeout_seconds: 30,
+          },
+        ]);
+        store.save(contract);
+        await orchestrator.approve(contract.contract_id, "tina");
+        const outcome = await orchestrator.execute(contract.contract_id);
+        expect(outcome.evidence.verdict.summary).not.toContain(
+          BASELINE_EXEMPTION_SUMMARY_NOTE,
+        );
+        expect(
+          outcome.evidence.verification_results.some(
+            (r) => r.command_alias === BASELINE_REAL_CHECK_SYNTHETIC_ALIAS,
+          ),
+        ).toBe(true);
+        for (const gate of REQUIRED_BASELINE_GATES) {
+          expect(
+            outcome.evidence.verification_results.some(
+              (r) => r.command_alias === gate.alias,
+            ),
+          ).toBe(true);
+        }
+        expect(outcome.evidence.verdict.status).toBe("PASSED");
+        expect(outcome.evidence.verdict.can_merge).toBe(true);
+        // F1 形状只落内部中间态：Evidence 结果对象键集合不变（F5 排除）
+        const verifyResult = outcome.evidence.verification_results.find(
+          (r) => r.command_alias === "verify",
+        )!;
+        expect(Object.keys(verifyResult).sort()).toEqual([
+          "command_alias",
+          "duration_ms",
+          "exit_code",
+          "passed",
+          "stderr_tail",
+          "stdout_tail",
+        ]);
+      } finally {
+        setActiveVault(null);
+      }
+    },
+  );
 
   it("P157-F2-5：直签合同把任意 exit 0 命令挂底线 alias（B6/B7）→ 执行期覆盖为标准底线命令、伪造命令不执行，summary 记录覆盖", async () => {
     const alias = REQUIRED_BASELINE_GATES[2]!.alias;

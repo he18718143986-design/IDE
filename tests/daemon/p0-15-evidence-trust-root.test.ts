@@ -108,6 +108,7 @@ describe("TASK-P0.15 Scope A: Evidence 信任根强制与受控合并门禁", ()
 
     const c = softwareContractSchema.parse({
       ...draft,
+      creation_mode: "SEALED_SPEC",
       lifecycle_state: "PENDING_APPROVAL",
       approval: { status: "PENDING_REVIEW" },
     });

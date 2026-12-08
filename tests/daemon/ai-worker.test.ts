@@ -58,6 +58,7 @@ describe("M5-fix / 受控 AI Worker", () => {
     });
     const parsed = softwareContractSchema.parse({
       ...draft,
+      creation_mode: "SEALED_SPEC",
       lifecycle_state: "EXECUTING",
       approval: {
         status: "APPROVED",
@@ -398,6 +399,7 @@ describe("M5-fix / 编排器 runWorker", () => {
     });
     const contract = softwareContractSchema.parse({
       ...draft,
+      creation_mode: "SEALED_SPEC",
       lifecycle_state: "PENDING_APPROVAL",
       approval: { status: "PENDING_REVIEW" },
     });

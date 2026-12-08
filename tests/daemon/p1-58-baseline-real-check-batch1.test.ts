@@ -838,19 +838,20 @@ describe("TASK-P1.58 合同执行集成（orchestrator 聚合阶段）", () => {
     );
   }, 180_000);
 
-  it("P158-I5：零底线合同（B8）不进入真实层：无合成条目、结果条数不变、summary 只写豁免", async () => {
-    initRepo(true);
+  it("P158-I5：LEGACY_DIRECT 零底线合同按 D-A 进入真实层：有合成条目、summary 不再只写豁免", async () => {
+    // TASK-P1.69（D-A）：无 modules.yaml，避免知识库项阻断；注入底线后进真实层。
+    initRepo(false);
     const outcome = await run("zero-baseline", [VERIFY]);
-    expect(outcome.evidence.verification_results).toHaveLength(1);
     expect(
       outcome.evidence.verification_results.some(
         (r) => r.command_alias === BASELINE_REAL_CHECK_SYNTHETIC_ALIAS,
       ),
-    ).toBe(false);
-    expect(outcome.evidence.verdict.status).toBe("PASSED");
-    expect(outcome.evidence.verdict.summary).toContain(
+    ).toBe(true);
+    expect(outcome.evidence.verification_results.length).toBeGreaterThan(1);
+    expect(outcome.evidence.verdict.summary).not.toContain(
       BASELINE_EXEMPTION_SUMMARY_NOTE,
     );
-    expect(outcome.evidence.verdict.summary).not.toContain("底线真实检查层");
+    expect(outcome.evidence.verdict.summary).toMatch(/已登记 \d+\/9 项真实/);
+    expect(outcome.evidence.verdict.status).toBe("PASSED");
   }, 120_000);
 });

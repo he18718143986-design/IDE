@@ -55,6 +55,7 @@ function makeContract(title: string): SoftwareContract {
   });
   return softwareContractSchema.parse({
     ...draft,
+    creation_mode: "SEALED_SPEC",
     lifecycle_state: "PENDING_APPROVAL",
     approval: { status: "PENDING_REVIEW" },
   });

@@ -55,6 +55,7 @@ describe("TASK-P0.2 / 全量候选变更门禁集成测试", () => {
     });
     return softwareContractSchema.parse({
       ...draft,
+      creation_mode: "SEALED_SPEC",
       lifecycle_state: "PENDING_APPROVAL",
       approval: { status: "PENDING_REVIEW" },
     });

@@ -56,6 +56,7 @@ describe("M8 / TASK-D.2 Squash-Merge 与 Git Trailer", () => {
     });
     return softwareContractSchema.parse({
       ...draft,
+      creation_mode: "SEALED_SPEC",
       lifecycle_state: "PENDING_APPROVAL",
       approval: { status: "PENDING_REVIEW" },
     });
@@ -665,6 +666,7 @@ describe("M8 / TASK-D.2 Squash-Merge 与 Git Trailer", () => {
     });
     const contract = softwareContractSchema.parse({
       ...draft,
+      creation_mode: "SEALED_SPEC",
       lifecycle_state: "PENDING_APPROVAL",
       approval: { status: "PENDING_REVIEW" },
     });

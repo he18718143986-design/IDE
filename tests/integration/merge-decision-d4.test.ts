@@ -20,7 +20,9 @@ import { git } from "../helpers/git";
  * 3. REPLAY_ON_CURRENT_BASELINE → 合入最新基线后重跑验证，产出新证据，
  *    且新证据能真正合并成功（不是空壳分支）。
  */
-describe("D-4：目标分支前进的合并门禁与二选一决策（HTTP 接线）", () => {
+// TASK-P1.69：D-A 注入九条底线后 CI 并发下可超默认 30s；仅抬超时，断言零 diff。
+// prettier-ignore
+describe("D-4：目标分支前进的合并门禁与二选一决策（HTTP 接线）", { timeout: 120_000 }, () => {
   let repo: string;
   let daemon: StagentDaemon | null = null;
   let base: string;

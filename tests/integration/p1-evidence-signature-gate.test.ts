@@ -96,6 +96,7 @@ describe("TASK-P1.2 / P12-P3 ~ P12-P5: Evidence Ed25519 签名与合流验签集
 
     const c = softwareContractSchema.parse({
       ...draft,
+      creation_mode: "SEALED_SPEC",
       lifecycle_state: "PENDING_APPROVAL",
       approval: { status: "PENDING_REVIEW" },
     });

@@ -225,6 +225,7 @@ describe("TASK-P0.1 端到端：真实证据快照 + squashMerge", () => {
     });
     return softwareContractSchema.parse({
       ...draft,
+      creation_mode: "SEALED_SPEC",
       lifecycle_state: "PENDING_APPROVAL",
       approval: { status: "PENDING_REVIEW" },
     });

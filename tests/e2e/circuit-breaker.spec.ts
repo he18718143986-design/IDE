@@ -74,6 +74,7 @@ describe("E2E / 差异化拦截：可恢复熔断 vs 安全中止", () => {
     });
     const contract = softwareContractSchema.parse({
       ...draft,
+      creation_mode: "SEALED_SPEC",
       lifecycle_state: "PENDING_APPROVAL",
       approval: { status: "PENDING_REVIEW" },
     });

@@ -384,6 +384,7 @@ describe("TASK-P1.10 P110-P2：mergeInternal Outbox 入队失败（端到端）"
     });
     return softwareContractSchema.parse({
       ...draft,
+      creation_mode: "SEALED_SPEC",
       lifecycle_state: "PENDING_APPROVAL",
       approval: { status: "PENDING_REVIEW" },
     });

@@ -1,5 +1,6 @@
 ## P-522 · 2026-12-08 · docs: 修卡 TASK-P1.69（F4 残余零底线豁免封堵 · Q1 拍板 D-A + 附加 D-C · 修卡 ≠ 开工）
 
+- **P-522 后追加（施工期 · #699 · 不新开 P 号）**：Tina 拍板扩 writable——`tests/e2e/happy-path.spec.ts`、`tests/integration/contract-api.test.ts`、`tests/integration/merge-decision-d4.test.ts`、`tests/unit/task-c15b-rework-live-path.test.ts` **仅抬** describe 级 `timeout: 120_000`，**断言零 diff**。根因：D-A 注入九条底线后 CI 并发下真实层 >30s（非挂死）；不选全局改 `vitest.config.ts`（避免稀释 4000+ 用例 fail-closed 信号）。续：抬 120s 后 ubuntu 仅 c15b「断言失败 3 轮…」仍超 120s（windows 全绿），抬到 300s 后 macOS 仍超时——Tina 拍板 **拆入独立慢速套件**：原 it 从 `tests/unit/task-c15b-rework-live-path.test.ts` 逐字搬迁到新增 `tests/unit/task-c15b-rework-live-path.slow.test.ts`，默认 Unit 通过 `vitest.config.ts` 排除 `*.slow.test.ts`，CI 新增 slow job 单 worker / `timeout 600s` 独立跑；**断言零 diff**，slow job 同样挡合入。
 - **背景与授权**：Tina 拍板 TASK-P1.69 Q1 方向为 **D-A + 附加 D-C**，点名出修卡 docs PR。操作者由我执行。纯 docs 变更，不改产品代码与测试，不动 TASK-P1.70 / P1.71 卡面，**修卡 ≠ 开工**，开工待主会话点名。不自行合入、不用 `--admin`。
 - **编号**：当场实读 main `b848bbcd` changelog 首条为 `## P-521`（第 505 条 / 可见 `336.`）；本条 **P-522**（版本头第 **506** 条，可见 **`337.`**），与预占一致、不跳号；可见序号 `337.` ≠ 历史编号 P-337；**P-285 未占用、不改号**。
 - **基线**：official main `b848bbcd34891044347894783fc7918ac3ea4fc4`（[#697](https://github.com/he18718143986-design/IDE/pull/697) / P-521）。修卡实读锚点行号与立卡一致：`orchestrator.ts` 注入条件 L1287–1305、`baselineRequired` L1611–1613、真实层分支 L1633–1638、`evaluateBaselineRealChecks` 调用 L1660、`baselineBlocked` L1725；豁免断言 P157-B8-2 L352、P158-I5 L841、P163-I6 L524。
@@ -939,6 +940,7 @@
 - **专项报告**：[`docs/ledger/p443-cross-platform-acceptance-20261205.md`](../ledger/p443-cross-platform-acceptance-20261205.md)。
 - **诚实口径**：不宣称跨平台验收通过；不宣称产品验收或端到端闭环已稳定；不推翻 P-392；修证建议只挂不立卡；五项事实边界保留，P0 风险未宣称解除。
 - **同步**：版本头第 427 条（可见编号 `258.`；注明 P-442 在 #589 占用 426/`257.`）、Sprint 当前主线状态顺延为 P-443（P-441 转前序）、ledger 清单与开放项、p1-27 挂账短语追记、本 changelog P-443。合同 `MERGED`、端到端闭环走通一次口径为第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c4` / tip `94882522`；不推翻 P-392；第六次仍是 P-427）；P0/P1 收敛口径维持；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；SDK 剩余面挂账未动；TASK-P1.38 保持 #589 立卡未开工（本线未碰）；本线无其他 active 施工卡。
+
 ## P-442 · 2026-12-04 · docs: 立卡 TASK-P1.38（`.git` 文件 vs tmpfs 遮蔽冲突修证）
 
 - **背景与授权**：依 Tina 本轮指令点名立卡 TASK-P1.38。操作者由我执行。纯 docs 变更，不改产品代码，**施工型卡，立卡 ≠ 开工**。起草基线 official main `314a76109e5869046a640d268a3dbdcc0cf86057`（P-440 / [#586](https://github.com/he18718143986-design/IDE/pull/586) squash；父提交 `93f017cf5ebc14564bbb300024fa826fc52da620` / #587）。开放 PR [#588](https://github.com/he18718143986-design/IDE/pull/588)（P-441）已于 2026-12-05 00:09:15 Asia/Hong_Kong squash 合入 official main `92bc393ed1252041ce27964aa1f5be807e89c5be`（父提交仍为 `314a7610`，占用第 425 条 / 可见 `256.`）。本条按预占结算 rebase 一次到该 tip。变基后当场核对：P-442 未被占用，本条仍为 **P-442**（版本头第 **426** 条，可见编号 **`257.`**）。**P-285 未占用、不改号**。本条不开工本卡，不代写已合入的 #588。
@@ -1309,6 +1311,7 @@
 - **同步**：版本头第 404 条（可见编号 `235.`，P-419 由试玩台账预占）、§1.1 矩阵新增、索引登记、active §3.4ds 详细卡、ledger 开放项登记、Sprint 主线状态顺延为 P-420、本 changelog P-420。合同 `MERGED`、端到端闭环走通一次口径不变（第五次独立证据）；本线无其他 active 施工卡（新一轮试玩另会话并行，预占 P-419）。现场 Daemon 3002/3003/3005/3006/3007/3008/3009 与试玩目录原样保留；B 线目录保留、3004 已停；`/Users/tina/IDE` 未拉取未重置；`.stagent/` 与密钥未拷离现场。纯 docs 立卡，零产品代码改动。
 
 ---
+
 ## P-419 · 2026-12-03 · docs: P1.27 / P1.28 / P1.29 官方真实试玩台账（方案编译超时未走通合入）
 
 - **背景与授权**：授权来源为 Tina 本轮指令「点名新一轮官方真实试玩」，验证 P1.27 Recovery 保守化、P1.28 Merger 目标分支串行化、P1.29 Worker 原子写入与回滚清单透传在真实流程中的表现，并观察 P1.23 微重试与 P-406 缺口。操作者由我执行。纯 docs 台账，不改产品代码，**不是产品验收，不是端到端闭环已稳定的声明**。试玩源码按开场核对的 official main `cd73f2ed7e9f908802f2c2b5693503e0ec29aeb3`（Tina 点名前缀 `cd73f2ed` 吻合，P-418 / [#556](https://github.com/he18718143986-design/IDE/pull/556) squash；父提交 `95d52653dc6531f19bd570fec70d37c1eadfeab8` / [#555](https://github.com/he18718143986-design/IDE/pull/555)）。自 `c4cde1e19e1f2637052a85bbcab8fee07a159804`（#553 / P-416）以来落点含 #554 / #555 / #556；三项修证代码已在 tip。现场核对最新流水 P-418、版本头第 402 条（可见编号 `233.`），顺延为 **P-419**（版本头第 403 条，可见编号 `234.`）；**P-285 未占用、不改号**。开 PR 后 official main 已前进；本条经 Tina 授权变基到 official main `d81257e666472f27364fbe2f9a48f623a24197ac`（#560 / P-421；其间 #557 / P-420、#559 已落盘）。当场重核：P-420 占第 404 条 / 可见 `235.`，P-421 占第 405 条 / 可见 `236.`，第 403 条 / 可见 `234.` 仍空闲，预占号 P-419 沿用；**P-285 未占用、不改号**。试玩源码基线与试玩事实不变。不自行合入。
@@ -1320,6 +1323,7 @@
 - **同步**：版本头第 403 条（可见编号 `234.`）、Sprint 主线状态顺延为 P-419、ledger README 登记、本 changelog、新台账 [`p419-official-playtest-20261203.md`](../ledger/p419-official-playtest-20261203.md)。第 405 条（P-421）、第 404 条（P-420）及更早已落盘条目原文逐字未改（含第 402 条 / P-418）。合同 `MERGED`、端到端闭环走通一次口径不变。P0/P1 收敛口径维持。CI.2 继续 Hold（P-245）。活发送、§3.3、D.1e、S.3 维持 Hold·DEFERRED。R23 暂缓。Console 拆分与第二批未立卡。J.53–J.62 保持关闭。J.16 已 COMPLETED。J.22 无可开工对象。#344 遗留分支不动。SDK 剩余面挂账未动。不自行正式关闭 P-416 / TASK-P1.28 / P-406。本线无其他 active 施工卡。现场 Daemon 3002/3003/3005/3006/3007/3008/3009 与试玩目录原样保留，本轮 3010 亦保留；B 线目录保留、3004 已停；`/Users/tina/IDE` 未拉取未重置；`.stagent/` 与密钥未拷离现场。本条仅 docs 台账，零产品代码改动。
 
 ---
+
 ## P-418 · 2026-12-03 · docs: TASK-P1.29 完工回写（预算熔断回滚清单透传）
 
 - **背景与授权**：依 Tina 本轮指令按先例授权合并 #555 并执行完工回写。操作者由我执行。施工 PR [#555](https://github.com/he18718143986-design/IDE/pull/555)（head `149c7a389d9f4226986fe0a80dc2133799f0ecab`）squash **`95d52653dc6531f19bd570fec70d37c1eadfeab8`** 于 2026-12-03（香港时间，UTC+8）合入 main（父提交 `4d21b698a6ef35a481b6e838ea92d95b80bb7810` / [#554](https://github.com/he18718143986-design/IDE/pull/554) P-417）。现场核对最新流水 P-417、版本头第 401 条（可见编号 `232.`），顺延为 **P-418**（版本头第 402 条，可见编号 `233.`）；**P-285 未占用、不改号**。

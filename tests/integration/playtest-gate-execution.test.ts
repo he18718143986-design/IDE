@@ -86,6 +86,7 @@ function northstarContract(): SoftwareContract {
   });
   return softwareContractSchema.parse({
     ...draft,
+    creation_mode: "SEALED_SPEC",
     lifecycle_state: "PENDING_APPROVAL",
     approval: { status: "PENDING_REVIEW" },
   });
@@ -194,6 +195,7 @@ describe("L17F-P4：可复现执行出口（orchestrator 验证链）", () => {
     });
     const contract = softwareContractSchema.parse({
       ...draft,
+      creation_mode: "SEALED_SPEC",
       lifecycle_state: "PENDING_APPROVAL",
       approval: { status: "PENDING_REVIEW" },
     });
