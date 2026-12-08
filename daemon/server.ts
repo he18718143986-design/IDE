@@ -715,9 +715,7 @@ export class StagentDaemon {
    * TASK-P1.67：网关独立子进程接线（opt-in）。
    * 未配置时保持既有 Daemon 启停行为；配置后 start 拉起、stop 回收。
    */
-  private readonly modelGatewayChildWiring:
-    | ModelGatewayChildWiringOptions
-    | null;
+  private readonly modelGatewayChildWiring: ModelGatewayChildWiringOptions | null;
   private modelGatewayChildHost: ModelGatewayChildHost | null = null;
   private modelGatewayChildFault: ModelGatewayChildFault | null = null;
 
@@ -1321,7 +1319,10 @@ export class StagentDaemon {
         E_MODEL_GATEWAY_CHILD_UNAVAILABLE;
       throw err;
     }
-    if (!this.modelGatewayChildHost || this.modelGatewayChildHost.state !== "ready") {
+    if (
+      !this.modelGatewayChildHost ||
+      this.modelGatewayChildHost.state !== "ready"
+    ) {
       const err = new Error("model gateway child is not ready");
       (err as Error & { code: string }).code =
         E_MODEL_GATEWAY_CHILD_UNAVAILABLE;
@@ -7244,7 +7245,9 @@ export class StagentDaemon {
       ...(wiring.upstreamProtocol === undefined
         ? {}
         : { upstreamProtocol: wiring.upstreamProtocol }),
-      ...(wiring.authScheme === undefined ? {} : { authScheme: wiring.authScheme }),
+      ...(wiring.authScheme === undefined
+        ? {}
+        : { authScheme: wiring.authScheme }),
       // 本卡默认 inline-mock；真 vendor 上游须另授权。
       upstream: wiring.upstream ?? {
         kind: "inline-mock",
@@ -7259,7 +7262,9 @@ export class StagentDaemon {
       ...(wiring.packageRoot === undefined
         ? {}
         : { packageRoot: wiring.packageRoot }),
-      ...(wiring.entryPath === undefined ? {} : { entryPath: wiring.entryPath }),
+      ...(wiring.entryPath === undefined
+        ? {}
+        : { entryPath: wiring.entryPath }),
       ...(wiring.execPath === undefined ? {} : { execPath: wiring.execPath }),
       ...(wiring.env === undefined ? {} : { env: wiring.env }),
       onExit: (info) => {

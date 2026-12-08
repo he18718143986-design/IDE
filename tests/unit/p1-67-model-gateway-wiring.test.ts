@@ -150,9 +150,9 @@ describe("TASK-P1.67 ModelGatewayChild wiring via server.ts", () => {
 
     await daemon.stop();
     expect(daemon.getModelGatewayChildState()).toBeNull();
-    expect(await waitFor(() => (pid !== undefined ? !isAlive(pid) : true))).toBe(
-      true,
-    );
+    expect(
+      await waitFor(() => (pid !== undefined ? !isAlive(pid) : true)),
+    ).toBe(true);
     if (!IS_WIN) {
       expect(fs.existsSync(sock)).toBe(false);
     }
@@ -216,7 +216,9 @@ describe("TASK-P1.67 ModelGatewayChild wiring via server.ts", () => {
 
     process.kill(pid!, "SIGKILL");
     expect(
-      await waitFor(() => daemon.getModelGatewayChildFault()?.unexpected === true),
+      await waitFor(
+        () => daemon.getModelGatewayChildFault()?.unexpected === true,
+      ),
     ).toBe(true);
     expect(exits.some((e) => e.unexpected)).toBe(true);
 
