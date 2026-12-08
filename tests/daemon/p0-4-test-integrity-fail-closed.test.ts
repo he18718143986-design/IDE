@@ -4,12 +4,24 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { writeRepoTrustRecord } from "../../daemon/worker/threat-guard";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import {
+  BASELINE_REAL_CHECK_SYNTHETIC_ALIAS,
+  REQUIRED_BASELINE_GATES,
+} from "../../daemon/guard/baseline-gates";
 import { ContractStore } from "../../daemon/pipeline/contract-store";
-import { ContractOrchestrator } from "../../daemon/pipeline/orchestrator";
+import {
+  BASELINE_EXEMPTION_SUMMARY_NOTE,
+  ContractOrchestrator,
+} from "../../daemon/pipeline/orchestrator";
 import {
   assertEvidenceTestIntegrity,
   MergeGateError,
 } from "../../daemon/pipeline/merger";
+import {
+  MemoryVaultBackend,
+  createVault,
+  setActiveVault,
+} from "../../daemon/vault";
 import {
   createContractDraft,
   softwareContractSchema,
@@ -229,39 +241,66 @@ if (!content.includes('exports.a = 2')) {
     expect(ti?.failure_code).toBe("E_TEST_BASELINE_UNAVAILABLE");
   });
 
-  it("P04-I4: 合同显式声明 allow_baseline_test_mutation -> 豁免基线重跑阻断并留痕", async () => {
-    const contract = makeContract({
-      title: "exempted-test-mutation",
-      allowBaselineTestMutation: true,
-    });
-    store.save(contract);
+  it("P04-I4: 合同显式声明 allow_baseline_test_mutation -> 豁免基线重跑阻断并留痕（D-A：注入底线进真实层）", async () => {
+    // TASK-P1.69：LEGACY_DIRECT 带命令合同在 D-A 下注入九条底线并进真实层；
+    // 凭据项需活跃库事实源（固定样本非真实凭据），用后复原。准入仍 NEEDS_APPROVAL。
+    const backend = new MemoryVaultBackend();
+    const vault = await createVault({ repoRoot: os.tmpdir(), backend });
+    await vault.setSecret("P04_FIXTURE_SAMPLE_NAME", "Qz7vK9xWLr4jT8nB");
+    setActiveVault(vault);
+    try {
+      const contract = makeContract({
+        title: "exempted-test-mutation",
+        allowBaselineTestMutation: true,
+      });
+      store.save(contract);
 
-    const orchestrator = new ContractOrchestrator({
-      repoRoot: repo,
-    });
+      const orchestrator = new ContractOrchestrator({
+        repoRoot: repo,
+      });
 
-    await admitLegacyDirectThenApprove(orchestrator, contract.contract_id);
-    const wt = worktreeOf(contract.contract_id);
+      await admitLegacyDirectThenApprove(orchestrator, contract.contract_id);
+      const wt = worktreeOf(contract.contract_id);
 
-    fs.writeFileSync(path.join(wt, "src", "a.js"), "exports.a = 2;\n");
-    fs.writeFileSync(
-      path.join(wt, "tests", "unit", "a.test.js"),
-      `const fs = require('fs');
+      fs.writeFileSync(path.join(wt, "src", "a.js"), "exports.a = 2;\n");
+      fs.writeFileSync(
+        path.join(wt, "tests", "unit", "a.test.js"),
+        `const fs = require('fs');
 const path = require('path');
 const content = fs.readFileSync(path.resolve(process.cwd(), 'src/a.js'), 'utf-8');
 if (!content.includes('exports.a = 2')) {
   process.exit(1);
 }
 `,
-    );
+      );
 
-    const outcome = await orchestrator.execute(contract.contract_id);
+      const outcome = await orchestrator.execute(contract.contract_id);
 
-    expect(outcome.evidence.verdict.status).toBe("PASSED");
-    expect(outcome.evidence.verdict.can_merge).toBe(true);
-    const ti = outcome.evidence.test_integrity;
-    expect(ti?.exemption).toBe(true);
-    expect(ti?.baseline_rerun_passed).toBe(true);
+      // D-A：九条底线已注入并进入真实层（不再走零底线豁免标注）
+      for (const gate of REQUIRED_BASELINE_GATES) {
+        expect(
+          outcome.evidence.verification_results.some(
+            (r) => r.command_alias === gate.alias,
+          ),
+        ).toBe(true);
+      }
+      expect(
+        outcome.evidence.verification_results.some(
+          (r) => r.command_alias === BASELINE_REAL_CHECK_SYNTHETIC_ALIAS,
+        ),
+      ).toBe(true);
+      expect(outcome.evidence.verdict.summary).not.toContain(
+        BASELINE_EXEMPTION_SUMMARY_NOTE,
+      );
+      // test-integrity 豁免正路径：仍 PASSED / can_merge，豁免留痕不弱化
+      expect(outcome.evidence.verdict.status).toBe("PASSED");
+      expect(outcome.evidence.verdict.can_merge).toBe(true);
+      const ti = outcome.evidence.test_integrity;
+      expect(ti?.exemption).toBe(true);
+      expect(ti?.baseline_rerun_passed).toBe(true);
+    } finally {
+      setActiveVault(null);
+    }
   });
 
   it("P04-I5: merger PRE_MERGE 阶段独立核验证据快照与合同豁免", () => {
@@ -346,35 +385,60 @@ if (!content.includes('exports.a = 2')) {
     ).not.toThrow();
   });
 
-  it("P04-I6: Worker 仅新增测试与修改源码，未改动既有测试 -> 零阻断零回归放行", async () => {
-    const contract = makeContract({
-      title: "pure-addition-test",
-    });
-    store.save(contract);
+  it("P04-I6: Worker 仅新增测试与修改源码，未改动既有测试 -> 零阻断零回归放行（D-A：注入底线进真实层）", async () => {
+    // TASK-P1.69：同 P04-I4——D-A 注入底线进真实层；装测试内存库使真实层可 PASSED，
+    // 从而继续证明「仅新增测试」的 test-integrity 零阻断正路径；fail-closed 负向用例不动。
+    const backend = new MemoryVaultBackend();
+    const vault = await createVault({ repoRoot: os.tmpdir(), backend });
+    await vault.setSecret("P04_FIXTURE_SAMPLE_NAME", "Qz7vK9xWLr4jT8nB");
+    setActiveVault(vault);
+    try {
+      const contract = makeContract({
+        title: "pure-addition-test",
+      });
+      store.save(contract);
 
-    const orchestrator = new ContractOrchestrator({
-      repoRoot: repo,
-    });
+      const orchestrator = new ContractOrchestrator({
+        repoRoot: repo,
+      });
 
-    await admitLegacyDirectThenApprove(orchestrator, contract.contract_id);
-    const wt = worktreeOf(contract.contract_id);
+      await admitLegacyDirectThenApprove(orchestrator, contract.contract_id);
+      const wt = worktreeOf(contract.contract_id);
 
-    // 新增 tests/unit/b.test.js，不动 a.test.js
-    fs.writeFileSync(
-      path.join(wt, "tests", "unit", "b.test.js"),
-      "// new test file\n",
-    );
+      // 新增 tests/unit/b.test.js，不动 a.test.js
+      fs.writeFileSync(
+        path.join(wt, "tests", "unit", "b.test.js"),
+        "// new test file\n",
+      );
 
-    const outcome = await orchestrator.execute(contract.contract_id);
+      const outcome = await orchestrator.execute(contract.contract_id);
 
-    expect(outcome.evidence.verdict.status).toBe("PASSED");
-    expect(outcome.evidence.verdict.can_merge).toBe(true);
-    const ti = outcome.evidence.test_integrity;
-    expect(ti?.modified_existing_tests).toEqual([]);
-    expect(ti?.deleted_existing_tests).toEqual([]);
-    expect(ti?.added_tests).toEqual(["tests/unit/b.test.js"]);
-    expect(ti?.baseline_rerun_triggered).toBe(false);
-    expect(ti?.baseline_rerun_passed).toBe(true);
+      for (const gate of REQUIRED_BASELINE_GATES) {
+        expect(
+          outcome.evidence.verification_results.some(
+            (r) => r.command_alias === gate.alias,
+          ),
+        ).toBe(true);
+      }
+      expect(
+        outcome.evidence.verification_results.some(
+          (r) => r.command_alias === BASELINE_REAL_CHECK_SYNTHETIC_ALIAS,
+        ),
+      ).toBe(true);
+      expect(outcome.evidence.verdict.summary).not.toContain(
+        BASELINE_EXEMPTION_SUMMARY_NOTE,
+      );
+      expect(outcome.evidence.verdict.status).toBe("PASSED");
+      expect(outcome.evidence.verdict.can_merge).toBe(true);
+      const ti = outcome.evidence.test_integrity;
+      expect(ti?.modified_existing_tests).toEqual([]);
+      expect(ti?.deleted_existing_tests).toEqual([]);
+      expect(ti?.added_tests).toEqual(["tests/unit/b.test.js"]);
+      expect(ti?.baseline_rerun_triggered).toBe(false);
+      expect(ti?.baseline_rerun_passed).toBe(true);
+    } finally {
+      setActiveVault(null);
+    }
   });
 
   it("P013-I1 (Scope D): 基线重跑执行期间恢复异常 -> orchestrator fail-closed BLOCKED + E_TEST_BASELINE_UNAVAILABLE -> merger 拦截阻断合流", async () => {

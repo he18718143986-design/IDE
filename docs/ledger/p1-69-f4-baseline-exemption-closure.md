@@ -67,29 +67,54 @@ writable 包（18 夹具 + 3 豁免 + 新测）本地重跑：除偶发 `chaos-c
 
 ## 5. 本地全量比对（顺序：干净 main → 本分支）
 
+### 5.1 首轮（p0-4 未改写，已停工）
+
+| 面                   | 结果                 |
+| -------------------- | -------------------- |
+| 基线 main `6855cc9c` | passed=4033 failed=5 |
+| 本分支               | passed=4037 failed=7 |
+| 分支独有失败         | 2（P04-I4 / P04-I6） |
+
+### 5.2 续工后（p0-4 I4/I6 已改写）
+
 | 面                   | 结果                                                                                             |
 | -------------------- | ------------------------------------------------------------------------------------------------ |
 | 基线 main `6855cc9c` | passed=4033 failed=5（存量：`create-empty-project-api` / `ws-security` / `git-cwd-isolation`×3） |
-| 本分支               | passed=4037 failed=7                                                                             |
-| **分支独有失败**     | **2**（仅 `p0-4`）                                                                               |
+| 本分支               | passed=4039 failed=5                                                                             |
+| **分支独有失败**     | **0**                                                                                            |
 
-分支独有明细：
+两边共有失败文件与基线一致；基线独有失败：0。
 
-- `tests/daemon/p0-4-test-integrity-fail-closed.test.ts` › … › P04-I4: 合同显式声明 allow_baseline_test_mutation -> 豁免基线重跑阻断并留痕
-- `tests/daemon/p0-4-test-integrity-fail-closed.test.ts` › … › P04-I6: Worker 仅新增测试与修改源码，未改动既有测试 -> 零阻断零回归放行
+## 6. `p0-4` 命中与处置记录（Tina 拍板：扩 writable · 仅 P04-I4 / P04-I6）
 
-基线独有失败：0。
+### 6.1 命中（施工首轮）
 
-## 6. `p0-4` 命中与处置记录
+- D-A 落地后分支独有失败仅 P04-I4 / P04-I6：`verdict.status` 期望 `PASSED`、实得 `FAILED`（`UNSAFE_EXECUTION` / `no_active_vault`）。
+- 证据面：九条底线 alias + `baseline-real-check` 已出现；`test_integrity` 豁免 / 仅新增测试字段仍正确——失败点在真实层凭据项无活跃库，而非 test-integrity 门禁被绕过。
+- 试 A（整夹具 SEALED_SPEC）/ 试 B（显式底线 alias）均无法在不弱化前提下转绿 → 首轮按停工点报审。
 
-- **拍板**：开工后命中即停工报审，不预先扩大 writable；`p0-4` 保持 readonly。
-- **实况**：D-A 落地后 P04-I4 / P04-I6 变红（与修卡隔离核验一致）；其余 p0-4 用例仍过。
-- **处置**：按停工点 **先推 WIP 再报审**；本报告记录命中，**不自行改写 `p0-4`、不弱化断言、不擅自扩 writable**。
-- **待 Tina 定**：扩 writable 改夹具 / 调整断言语义 / 其它专项方案。
+### 6.2 拍板处置
+
+- **扩 writable**：`tests/daemon/p0-4-test-integrity-fail-closed.test.ts` 进 P1.69 writable，**仅**改写 P04-I4 / P04-I6。
+- `admitLegacyDirectThenApprove` 及其它用例（含 I1–I3 / I5 / P013 / P014）**不动**；准入仍断言 `NEEDS_APPROVAL`。
+
+### 6.3 改写前后对照
+
+| 用例   | 改写前断言                                                                                | 改写后断言                                                                                                                                                         |
+| ------ | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| P04-I4 | `status=PASSED` / `can_merge` / `ti.exemption=true` / `baseline_rerun_passed=true`        | 保留上述正路径；**新增** D-A：九条底线 alias 均在结果中、含 `baseline-real-check`、summary **不含**零底线豁免标注；用例内装测试内存库（固定样本）使真实层可 PASSED |
+| P04-I6 | `status=PASSED` / `can_merge` / 未改既有测试 / `added_tests=[b.test.js]` / 未触发基线重跑 | 同上：保留 test-integrity 正路径 + D-A 注入/真实层断言 + 测试内存库                                                                                                |
+
+### 6.4 fail-closed 保持论证
+
+- **负向用例未改**：P04-I1 / I2 / I3（回归 / 删除 / 不可用 → BLOCKED/FAILED）与 P013 / P014 merger 拦截仍全过，证明 test-integrity fail-closed 未静默放行。
+- **正路径未降级**：I4 豁免留痕、I6 仅新增测试零阻断在 D-A + 真实层可过环境下仍要求 `PASSED` / `can_merge=true`，未改成接受 FAILED。
+- **准入未绕过**：两例仍走 `admitLegacyDirectThenApprove`（`NEEDS_APPROVAL` → 显式批准），未改 `creation_mode` 为 SEALED_SPEC。
+- **重跑**：`p0-4` 全文件 **10/10 通过**。
 
 ## 7. 范围核对
 
-- **writable 内**：`orchestrator.ts` 限定段、3 豁免断言、18 夹具、新测、本报告。
+- **writable 内**：`orchestrator.ts` 限定段、3 豁免断言、18 夹具、`p0-4`（仅 I4/I6）、新测、本报告、台账同步。
 - **readonly 零产品逻辑 diff**：`baseline-gates.ts` / `server.ts` / schema / merger 等未改。
 - **未改**：F4 挂账核销、独立验收口径、凭据真实值。
 
@@ -97,4 +122,4 @@ writable 包（18 夹具 + 3 豁免 + 新测）本地重跑：除偶发 `chaos-c
 
 - 封堵实现已落代码与授权测试面；**F4 残余挂账不核销**。
 - **不算独立验收**；不升格独立证据。
-- 施工因 `p0-4` 命中停工点，**未宣称施工完成 / 未报合入授权**；待 `p0-4` 处置拍板后续工。
+- `p0-4` 已按拍板扩 writable 并改写 I4/I6；续工后全量比对 **分支独有失败 = 0**，可摘 WIP 报合入授权（不合入直至 Tina 授权）。
