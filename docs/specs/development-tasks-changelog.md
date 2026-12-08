@@ -1,3 +1,14 @@
+## P-522 · 2026-12-08 · docs: 修卡 TASK-P1.69（F4 残余零底线豁免封堵 · Q1 拍板 D-A + 附加 D-C · 修卡 ≠ 开工）
+
+- **背景与授权**：Tina 拍板 TASK-P1.69 Q1 方向为 **D-A + 附加 D-C**，点名出修卡 docs PR。操作者由我执行。纯 docs 变更，不改产品代码与测试，不动 TASK-P1.70 / P1.71 卡面，**修卡 ≠ 开工**，开工待主会话点名。不自行合入、不用 `--admin`。
+- **编号**：当场实读 main `b848bbcd` changelog 首条为 `## P-521`（第 505 条 / 可见 `336.`）；本条 **P-522**（版本头第 **506** 条，可见 **`337.`**），与预占一致、不跳号；可见序号 `337.` ≠ 历史编号 P-337；**P-285 未占用、不改号**。
+- **基线**：official main `b848bbcd34891044347894783fc7918ac3ea4fc4`（[#697](https://github.com/he18718143986-design/IDE/pull/697) / P-521）。修卡实读锚点行号与立卡一致：`orchestrator.ts` 注入条件 L1287–1305、`baselineRequired` L1611–1613、真实层分支 L1633–1638、`evaluateBaselineRealChecks` 调用 L1660、`baselineBlocked` L1725；豁免断言 P157-B8-2 L352、P158-I5 L841、P163-I6 L524。
+- **拍板方向**：D-A——仅 `LEGACY_DIRECT`（含缺 `creation_mode`）零底线直签合同注入九条底线命令、走底线聚合 fail-closed 与真实层；零命令合同 G1 / N-⑩、SEALED_SPEC、FAST_PATH 不动。附加 D-C——保留别名 `baseline-real-check` 守卫移出 `baselineRequired` 分支（与 D-A 组合，非独立方向）。不选 D-B——只跑 9 项真实检查不补底线命令，零底线合同仍无底线覆盖、封堵不彻底。
+- **修卡前后差异（active §3.4ff）**：卡头「方向待拍板」→「方向已拍板 D-A + 附加 D-C」；DoD 预估 (a)–(d) → 定稿 (a)–(e)（方向写死）；writable 由「仅 docs 7 + 施工候选未生效」→ 生效 12 项（`orchestrator.ts` 限定行段、三处豁免断言测试文件、新测试、专项报告、ledger README、台账五文件含 completed）；readonly 去掉整份 `orchestrator.ts` 与 `tests/**`，改为「限定行段以外 / 三处断言以外全部既有测试」；停工点 → 超行段 / 超 D-A+D-C 语义 / 动 `baseline-gates.ts` 门禁逻辑或其它 readonly / readonly 测试变红；开放问题 Q1 标已拍板移除（`open_questions: []`），Q2–Q4 保留；明确排除补「LEGACY_DIRECT 以外路径不动」。专项报告沿用卡面名 `p1-69-zero-baseline-exemption-closure.md`（点名口径 `p1-69-f4-zero-baseline-exemption.md` 按「以卡面为准」不改名）。
+- **修卡直读发现（如实报告）**：隔离副本粗探（未提交、未推送）把注入条件试改为「含底线 alias 或 LEGACY_DIRECT 且命令非空」，跑 27 个调用编排器 `execute` 的测试文件：main 原样 337/337 通过；试改后 70 例失败 / 22 文件，其中 67 例在 19 个 readonly 测试文件（LEGACY_DIRECT 非空命令合同为通用夹具）。照现有 writable 开工将在首轮回归命中停工点「readonly 测试变红」；是否扩 writable 由 Tina 决定，本修卡不自行扩大范围。
+- **同步**：版本头第 506 条（可见 `337.`）、§1.1 矩阵 TASK-P1.69 行、索引 TASK-P1.69 行、active §3.4ff、Sprint（P-522，P-521 转前序）、changelog P-522。**ledger 不改**（修卡不补记）；专项报告不预建。第 505 条 / P-521 及更早条目原文逐字未改。
+- **状态维持**：合同 `MERGED`、第七次独立证据口径不变（`contract_1796382160293_2ujcu` / `f82781c4` / `94882522`；不推翻 P-392，第六次仍是 P-427）；CI.2 Hold、活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED、R23 暂缓、Console 未立卡、J.53–J.62 关闭、#344 不动；层 3 缺口 / 报告 P2/P3 / 阶段 3/4 挂账维持；Baseline Gate 收窄后残余项与 G2 IPC 残余项继续挂账；F4 / F5 / F6 收窄后残余项继续挂账不提前核销；本线 active 卡仅 P1.69 / P1.70 / P1.71（均 `NEW_TASK`）。未读取、拷贝、打印任何真实凭据值与名称。
+
 ## P-521 · 2026-12-08 · docs: 立卡 TASK-P1.69 / TASK-P1.70 / TASK-P1.71（F4 / F5 / F6 收窄后残余项处置施工卡 · 三卡共用立卡编号）
 
 - **背景与授权**：依 Tina 点名立卡三张施工卡（均估算 M · 优先级 P1 · 施工型），同一立卡 PR、共用 P-521，卡号顺序 TASK-P1.69 / P1.70 / P1.71。操作者由我执行。纯 docs 变更，不改产品代码与测试，**立卡 ≠ 开工**。不自行合入、不用 `--admin`。
