@@ -369,6 +369,14 @@ import {
   ClaudeCodeAdapter,
   type ClaudeCodeAdapterOptions,
 } from "./worker/cli-host/claude-code-adapter";
+import {
+  E_MODEL_GATEWAY_CHILD_EXITED,
+  ModelGatewayChildHost,
+  type ModelGatewayChildExitInfo,
+  type ModelGatewayChildHostOptions,
+  type ModelGatewayChildState,
+  type ModelGatewayChildUpstream,
+} from "./worker/cli-host/model-gateway-child-host";
 import type { ScopedWorktreeGateway } from "./mcp/gateway";
 import {
   generateContractDraft,
@@ -474,7 +482,48 @@ export interface DaemonServerOptions extends PortFinderOptions {
   /** TASK-J.10 测试注入：覆盖编译循环 setTimeout（跳过 1.2s 防抖） */
   intentCompilerSetTimeout?: (fn: () => void, ms: number) => unknown;
   intentCompilerClearTimeout?: (handle: unknown) => void;
+  /**
+   * TASK-P1.67：启用时，Daemon `start()` 拉起 `ModelGatewayChildHost`，
+   * `stop()` 回收（SIGTERM→超时 SIGKILL）。缺省不启用——既有启停路径零变化。
+   * 配置经 stdin 传给子进程；密钥不进 argv / 子进程 env。上游本卡默认 inline-mock。
+   */
+  modelGatewayChild?: ModelGatewayChildWiringOptions | null;
 }
+
+/**
+ * TASK-P1.67：Daemon 侧网关独立子进程接线配置。
+ * 字段与宿主 `ModelGatewayChildHostOptions` 对齐（不含内部 onExit 包装）。
+ */
+export interface ModelGatewayChildWiringOptions {
+  socketPath: string;
+  /** 测试只用显式 mock 常量；生产真密钥须另授权，且仍只经 stdin。 */
+  apiKey: string;
+  allowlist: readonly string[];
+  defaultUpstreamHost?: string;
+  upstreamProtocol?: "https" | "http";
+  authScheme?: "Bearer" | "Raw";
+  /** 缺省 `{ kind: "inline-mock" }`（本卡上游一律 mock）。 */
+  upstream?: ModelGatewayChildUpstream;
+  startTimeoutMs?: number;
+  stopTimeoutMs?: number;
+  packageRoot?: string;
+  entryPath?: string;
+  execPath?: string;
+  env?: NodeJS.ProcessEnv;
+  /** 旁路观察回调；不影响 fail-closed。 */
+  onExit?: (info: ModelGatewayChildExitInfo) => void;
+}
+
+/** TASK-P1.67：子进程异常退出后的 fail-closed 故障态（不静默降级）。 */
+export interface ModelGatewayChildFault {
+  code: typeof E_MODEL_GATEWAY_CHILD_EXITED | string;
+  unexpected: true;
+  exit: ModelGatewayChildExitInfo;
+  at: string;
+}
+
+export const E_MODEL_GATEWAY_CHILD_UNAVAILABLE =
+  "E_MODEL_GATEWAY_CHILD_UNAVAILABLE";
 
 export interface DaemonStatusResponse {
   status: "ok" | "stopping";
@@ -662,9 +711,19 @@ export class StagentDaemon {
     ((fn: () => void, ms: number) => unknown) | undefined;
   private readonly intentCompilerClearTimeout:
     ((handle: unknown) => void) | undefined;
+  /**
+   * TASK-P1.67：网关独立子进程接线（opt-in）。
+   * 未配置时保持既有 Daemon 启停行为；配置后 start 拉起、stop 回收。
+   */
+  private readonly modelGatewayChildWiring:
+    | ModelGatewayChildWiringOptions
+    | null;
+  private modelGatewayChildHost: ModelGatewayChildHost | null = null;
+  private modelGatewayChildFault: ModelGatewayChildFault | null = null;
 
   constructor(options: DaemonServerOptions) {
     this.repoRoot = path.resolve(options.repoRoot);
+    this.modelGatewayChildWiring = options.modelGatewayChild ?? null;
     this.consolePublicDir =
       options.consolePublicDir !== undefined
         ? options.consolePublicDir
@@ -1069,6 +1128,52 @@ export class StagentDaemon {
       this.installSignalHandlers();
     }
 
+    // TASK-P1.67：opt-in 时拉起网关独立子进程；失败则回滚 HTTP 并 fail-closed。
+    if (this.modelGatewayChildWiring) {
+      try {
+        await this.startModelGatewayChild();
+      } catch (err) {
+        try {
+          await this.stopModelGatewayChild();
+        } catch {
+          /* best-effort */
+        }
+        try {
+          if (this.server) {
+            await new Promise<void>((resolve) => {
+              this.server?.close(() => resolve());
+            });
+            this.server = null;
+          }
+        } catch {
+          /* best-effort */
+        }
+        this.wss?.close();
+        this.wss = null;
+        if (this.heartbeatTimer) {
+          clearInterval(this.heartbeatTimer);
+          this.heartbeatTimer = null;
+        }
+        if (this.persistenceGcTimer) {
+          clearInterval(this.persistenceGcTimer);
+          this.persistenceGcTimer = null;
+        }
+        this.stopSweepFn?.();
+        this.stopSweepFn = null;
+        if (this.signalCleanupFn) {
+          this.signalCleanupFn();
+          this.signalCleanupFn = null;
+        }
+        clearSessionToken(this.repoRoot);
+        this.sessionToken = null;
+        await releasePidLock(this.repoRoot);
+        this.running = false;
+        this.stopping = false;
+        this.currentPort = null;
+        throw err;
+      }
+    }
+
     return { port, pid: process.pid };
   }
 
@@ -1089,6 +1194,9 @@ export class StagentDaemon {
     // TASK-D.3：停机时先撤掉扫描，避免看门狗在关闭过程中触发新的流转
     this.stopSweepFn?.();
     this.stopSweepFn = null;
+
+    // TASK-P1.67：先回收网关子进程（SIGTERM→超时 SIGKILL），再关 HTTP。
+    await this.stopModelGatewayChild();
 
     // TASK-L.5 / S.6b：回收应用预览进程组 + 真机预览服务
     for (const [id, app] of [...this.appPreviews.entries()]) {
@@ -1165,6 +1273,60 @@ export class StagentDaemon {
   /** 供 CLI / 测试读取本次会话 Token（服务端内存值） */
   getSessionToken(): string | null {
     return this.sessionToken;
+  }
+
+  /** TASK-P1.67：网关子进程状态（未接线时为 null）。 */
+  getModelGatewayChildState(): ModelGatewayChildState | null {
+    return this.modelGatewayChildHost?.state ?? null;
+  }
+
+  /** TASK-P1.67：网关子进程 pid（未接线 / 未拉起时为 undefined）。 */
+  getModelGatewayChildPid(): number | undefined {
+    return this.modelGatewayChildHost?.pid;
+  }
+
+  /** TASK-P1.67：fail-closed 故障态；非 null 表示子进程曾意外退出。 */
+  getModelGatewayChildFault(): ModelGatewayChildFault | null {
+    return this.modelGatewayChildFault;
+  }
+
+  /**
+   * TASK-P1.67：健康时的 unix socket 路径。
+   * 未接线、未就绪、或已 fail-closed 时抛 `E_MODEL_GATEWAY_CHILD_UNAVAILABLE`——不静默降级。
+   */
+  getModelGatewayChildSocketPath(): string {
+    this.assertModelGatewayChildReady();
+    const addr = this.modelGatewayChildHost!.getAddress();
+    if (addr.startsWith("unix:")) return addr.slice("unix:".length);
+    return this.modelGatewayChildWiring!.socketPath;
+  }
+
+  /** TASK-P1.67：审计用拉起命令（不含密钥）。未接线时返回 null。 */
+  describeModelGatewayChildSpawn(): {
+    executable: string;
+    args: string[];
+  } | null {
+    return this.modelGatewayChildHost?.describeSpawn() ?? null;
+  }
+
+  /**
+   * TASK-P1.67：fail-closed 门闩——异常退出或未就绪时拒绝继续「假绿」使用网关。
+   */
+  assertModelGatewayChildReady(): void {
+    if (this.modelGatewayChildFault?.unexpected) {
+      const err = new Error(
+        `model gateway child unavailable after unexpected exit (${this.modelGatewayChildFault.code})`,
+      );
+      (err as Error & { code: string }).code =
+        E_MODEL_GATEWAY_CHILD_UNAVAILABLE;
+      throw err;
+    }
+    if (!this.modelGatewayChildHost || this.modelGatewayChildHost.state !== "ready") {
+      const err = new Error("model gateway child is not ready");
+      (err as Error & { code: string }).code =
+        E_MODEL_GATEWAY_CHILD_UNAVAILABLE;
+      throw err;
+    }
   }
 
   /** TASK-W.8：供 Worker / 测试读取受限 MCP Token（仅允许访问 /api/mcp 端点） */
@@ -7061,6 +7223,91 @@ export class StagentDaemon {
       process.removeListener("SIGINT", handleSignal);
       process.removeListener("SIGTERM", handleSignal);
     };
+  }
+
+  /**
+   * TASK-P1.67：拉起网关独立子进程。
+   * 传参经宿主 stdin（密钥不进 argv / env）；异常退出登记 fail-closed 故障态。
+   */
+  private async startModelGatewayChild(): Promise<void> {
+    const wiring = this.modelGatewayChildWiring;
+    if (!wiring) return;
+    this.modelGatewayChildFault = null;
+
+    const hostOptions: ModelGatewayChildHostOptions = {
+      socketPath: wiring.socketPath,
+      apiKey: wiring.apiKey,
+      allowlist: wiring.allowlist,
+      ...(wiring.defaultUpstreamHost === undefined
+        ? {}
+        : { defaultUpstreamHost: wiring.defaultUpstreamHost }),
+      ...(wiring.upstreamProtocol === undefined
+        ? {}
+        : { upstreamProtocol: wiring.upstreamProtocol }),
+      ...(wiring.authScheme === undefined ? {} : { authScheme: wiring.authScheme }),
+      // 本卡默认 inline-mock；真 vendor 上游须另授权。
+      upstream: wiring.upstream ?? {
+        kind: "inline-mock",
+        marker: "p167-daemon",
+      },
+      ...(wiring.startTimeoutMs === undefined
+        ? {}
+        : { startTimeoutMs: wiring.startTimeoutMs }),
+      ...(wiring.stopTimeoutMs === undefined
+        ? {}
+        : { stopTimeoutMs: wiring.stopTimeoutMs }),
+      ...(wiring.packageRoot === undefined
+        ? {}
+        : { packageRoot: wiring.packageRoot }),
+      ...(wiring.entryPath === undefined ? {} : { entryPath: wiring.entryPath }),
+      ...(wiring.execPath === undefined ? {} : { execPath: wiring.execPath }),
+      ...(wiring.env === undefined ? {} : { env: wiring.env }),
+      onExit: (info) => {
+        try {
+          wiring.onExit?.(info);
+        } catch {
+          /* observer must not break fail-closed */
+        }
+        if (info.unexpected) {
+          this.modelGatewayChildFault = {
+            code: E_MODEL_GATEWAY_CHILD_EXITED,
+            unexpected: true,
+            exit: info,
+            at: new Date().toISOString(),
+          };
+          try {
+            appendDaemonLog(this.repoRoot, {
+              level: "error",
+              kind: "model_gateway_child_unexpected_exit",
+              code: E_MODEL_GATEWAY_CHILD_EXITED,
+              detail: {
+                exitCode: info.code,
+                signal: info.signal,
+                message:
+                  "gateway child exited unexpectedly; refuse silent degrade (fail-closed)",
+              },
+            });
+          } catch {
+            /* logging best-effort */
+          }
+        }
+      },
+    };
+
+    const host = new ModelGatewayChildHost(hostOptions);
+    this.modelGatewayChildHost = host;
+    await host.start();
+  }
+
+  /** TASK-P1.67：回收网关子进程（幂等）。 */
+  private async stopModelGatewayChild(): Promise<void> {
+    const host = this.modelGatewayChildHost;
+    if (!host) return;
+    try {
+      await host.stop();
+    } finally {
+      this.modelGatewayChildHost = null;
+    }
   }
 }
 
