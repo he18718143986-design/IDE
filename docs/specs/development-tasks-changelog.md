@@ -1,3 +1,11 @@
+## P-514 · 2026-12-08 · docs: 立卡 TASK-P1.67（G2 IPC 接线——`server.ts` 接入网关独立子进程 + Docker 复测）
+
+- **背景与授权**：依 Tina 点名立卡 TASK-P1.67（G2 IPC 接线——`server.ts` 接入网关独立子进程 + Docker 复测；估算 M · 优先级 P1 · **施工型**）。操作者由我执行。纯 docs 变更，不改产品代码与测试，**立卡 ≠ 开工**。基线 official main `0f1cf8be3fa7b1d5857cd18e207c1a4fa1361190`（[#687](https://github.com/he18718143986-design/IDE/pull/687) / P-513）。不自行合入、不用 `--admin`。
+- **编号**：当场实读 main `0f1cf8be` changelog 首条为 `## P-513`（第 497 条 / 可见 `328.`），全库无 `## P-514` / `TASK-P1.67` / `3.4fd`，open PR 仅 #344 遗留、无 P 号预占冲突；本条使用 **P-514**（版本头第 **498** 条，可见 **`329.`**），与预占一致、不跳号。可见序号 `329.` ≠ 历史编号 P-329；**P-285 未占用、不改号**。禁止写出标题 `## P-285`。
+- **立卡要点**：`TASK-P1.67` `NEW_TASK`。来源：P-513 / [#686](https://github.com/he18718143986-design/IDE/pull/686)+[#687](https://github.com/he18718143986-design/IDE/pull/687) TASK-P1.66 已落地宿主模块但未接线；P-511 / [#683](https://github.com/he18718143986-design/IDE/pull/683)+[#684](https://github.com/he18718143986-design/IDE/pull/684) TASK-P1.65 O0a（超时根因 `spawnSync` 阻塞；V2 10/10）；ledger L173。DoD：(a) `server.ts` 接线（启停拉起回收、stdin 传参、异常回收）；(b) 接线测试；(c) 专项报告 `docs/ledger/p1-67-g2-ipc-wiring.md`（立卡不预建）；(d) 本机 Docker 复测 O0a（沙箱不可行标「待本机复测」）。writable：`daemon/server.ts`、接线新测试、专项报告、台账五文件 + `development-tasks-completed.md`（Tina 拍板先例）。readonly：宿主模块两文件（只调用不改）、`model-gateway-proxy.ts`、`contract-routes.ts`、编排、`baseline-gates.ts`、schema、既有 tests、P1.65/P1.66 台账与证据。停工点：宿主接口不够需改宿主；改网关/门禁；读 `.stagent/`/凭据；真调/出站；readonly 测试变红；启停回归。开放问题默认：异常回收 **fail-closed（报错）**、不静默降级；复测为核销前置；不算独立验收；mock/不注密钥/密钥不经 argv。明确排除：不改宿主与网关实现、不异步化同步调用、不做 O0b/O1–O4、不改门禁、不核销 G2 IPC/阶段 2、不宣称独立验收。立卡 ≠ 开工。
+- **同步**：版本头第 498 条（可见 `329.`）、§1.1 矩阵 `[NEW_TASK]`、索引 `NEW_TASK`、active §3.4fd、ledger L173（当场实读：阶段 2 MODEL_GATEWAY）行首补记已立 P1.67（仍不核销）、Sprint、changelog P-514。本线 active 卡仅 TASK-P1.67（`NEW_TASK` · 施工型）。
+- **状态维持**：合同 `MERGED`、第七次独立证据口径不变（`contract_1796382160293_2ujcu` / `f82781c4` / `94882522`；不推翻 P-392；第六次仍是 P-427）；CI.2 Hold；活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED；R23 暂缓；Console 未立卡；J.53–J.62 关闭；#344 不动；层 3 缺口 / 报告 P2/P3 / 阶段 3/4 / F4/F5/F6 挂账维持；Baseline Gate 收窄后残余项继续挂账；G2 IPC 挂账与阶段 2 不提前核销。
+
 ## P-513 · 2026-12-08 · docs: TASK-P1.66 完工回写（G2 IPC 修复——V2 网关独立子进程宿主模块 + 测试 · 未接线 · G2 IPC / 阶段 2 不核销）
 
 - **背景与授权**：Tina 授权 squash 合入施工 [#686](https://github.com/he18718143986-design/IDE/pull/686)（TASK-P1.66），出本完工回写。操作者由我执行。纯 docs 变更，不改产品代码与测试。
