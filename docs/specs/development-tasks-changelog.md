@@ -1,3 +1,14 @@
+## P-516 · 2026-12-08 · docs: TASK-P1.67 证据落盘 + 专项报告（接线后 Docker 复测 O0a · 不回写卡状态 · 不核销）
+
+- **背景与授权**：Tina 确认本机 Docker 复测 `OVERALL_OK=true` 后，授权出证据落盘 / 专项报告 PR（预占 P-516）。操作者由我执行。纯 docs 变更，不改产品代码与测试；**本 PR 不回写**矩阵 / Sprint / 索引 / active / completed / ledger README（卡仍 `COMPLETED`；核销待 Tina 拍板后另回写）。
+- **编号**：当场实读 tip `b93d650e6f931315b781d2e21d94798d22189889` changelog 首条为 `## P-515`（第 499 条 / 可见 `330.`），全库无 `## P-516` 卡头；本条 **P-516**（版本头第 **500** 条，可见 **`331.`**），不跳号；可见序号 `331.` ≠ 历史编号 P-331；**P-285 未占用、不改号**。禁止写出标题 `## P-285`。
+- **基线**：复测 tip `b93d650e6f931315b781d2e21d94798d22189889`（含施工 [#689](https://github.com/he18718143986-design/IDE/pull/689) 接线；完工回写 [#690](https://github.com/he18718143986-design/IDE/pull/690) / P-515）；隔离 worktree `/private/tmp/p167-g2-wiring-retest-20261208`；输出 `/private/tmp/p167-wiring-retest-out-20261208-r3/`；环境 Docker Desktop 4.80.0 / Engine 29.6.1、darwin/arm64、Node v22.23.4、镜像 sha256 `00968de7…`；`node_modules` 以 APFS `cp -cR` 写时复制自 P1.65 目录，锁文件 sha256 `2127651439c809198a497020545da44f377772ef16b4c9c3789d445ec297f779` 一致；worktree 需预建 `.git/` 目录（缺则 docker exit 125，与 P1.65 同坑）。
+- **落盘**：[`docs/ledger/p1-67-evidence/`](../ledger/p1-67-evidence/)（`summary.json` / `samples.json` / `samples.jsonl` / `console.log` / `progress.log` / `env.json` / `docker-version.txt.json` / `docker-run-args.json` / `residue-before.json` / `residue-after.json` / `README.md` / 一次性复测脚本副本 `p167-wiring-docker-retest.mts`——注明非仓库常驻）；产物原文不改字段。专项报告 [`docs/ledger/p1-67-g2-ipc-wiring-retest.md`](../ledger/p1-67-g2-ipc-wiring-retest.md)。
+- **复测事实**：`overall_ok=true`；allow 5/5×200（1–2 ms）、deny 5/5×403（1 ms）、curl 28=0；对照 P1.65 V0 同形 `spawnSync` 超时已消除；网关走 Daemon `modelGatewayChild` opt-in（非 P1.65 手搓子进程）；启停 `gwPid=80242` 独立、stop 后 child_dead/socket 清理；fail-closed：SIGKILL 后抛 `E_MODEL_GATEWAY_CHILD_UNAVAILABLE`（非静默降级）；3002–3012 Listen 前后一致、无子进程/socket/容器残留；容器 `--network none`、argv 无 mock key、上游 inline-mock。
+- **核销评估（倾向，不拍板）**：事实已支撑评估核销 G2 IPC「O0a 超时」缺陷短语；阶段 2 明确不核销。本报告只列事实与倾向 A/B，**不宣称「G2 IPC 已核销」**；核销待 Tina 拍板后回写。不算独立验收、不升格独立证据。
+- **范围**：仅证据目录 + 专项报告 + 本 changelog + `development-tasks.md` 版本头 `331.`；矩阵 / Sprint / 索引 / active / completed / ledger README **不动**。
+- **状态维持**：合同 `MERGED`、第七次独立证据口径不变（`contract_1796382160293_2ujcu` / `f82781c4` / `94882522`；不推翻 P-392、第六次仍是 P-427）；CI.2 Hold、活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED、R23 暂缓、Console 未立卡、J.53–J.62 关闭、#344 不动；层 3 缺口 / 报告 P2/P3 / 阶段 3/4 / F4/F5/F6 挂账维持；Baseline Gate 收窄后残余项继续挂账；G2 IPC 挂账与阶段 2 暂不核销（待拍板）；本线无 active 施工卡。
+
 ## P-515 · 2026-12-08 · docs: TASK-P1.67 完工回写（G2 IPC 接线——`server.ts` 接入网关独立子进程 + Docker 复测 · 待本机复测 · 不核销）
 
 - **背景与授权**：Tina 授权 squash 合入施工 [#689](https://github.com/he18718143986-design/IDE/pull/689)（TASK-P1.67），出本完工回写。操作者由我执行。纯 docs 变更，不改产品代码与测试。不自行合入、不用 `--admin`。基线合入后 main `157d703f8129d9e04f915d8032579a4b028aeef8`（父 `a3580fada27d5c619c17494d2e27764fab7030be`）。
