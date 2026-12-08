@@ -12,6 +12,8 @@
  * 由 orchestrator 聚合阶段消费主链既有执法结果；CLI `--layer real` 仍一律 BLOCKED。
  * TASK-P1.59：第二批登记回滚三项（R-γ 改动面适用 + R-β 回滚回归跑过）与主线回归（M-α，
  * 消费 `scripts/mainline-regression.mjs` 实际执行结果；TASK-P1.62 三清单对齐落地（B1+S1+R1），basis 标 alignment: aligned）。
+ * TASK-P1.63：第 9 项凭据项登记（S-α「本合同文本无凭据夹带」+ D5 = D1 进程内重扫 + D4 名称级存在性证明），
+ * 事实只带布尔 / 计数 / 后端类型，凭据值与名称不出本模块的收集函数。
  */
 
 import fs from "node:fs";
@@ -39,6 +41,7 @@ import {
   E_VAULT_SECRET_IN_CONTEXT,
   VaultSecretInContextError,
 } from "../vault/active";
+import type { Vault } from "../vault/types";
 import { RELEASE_TARGETS_REL } from "../release/targets-store";
 
 export type BaselineGateCategory = "safety" | "rollback" | "critical_path";
@@ -300,7 +303,7 @@ export const DESTUBBED_BASELINE_GATE_ALIASES: readonly string[] =
  * TASK-P1.58（O2）：「已上线真实检查」登记表（第一批四个 S 项）。
  * 登记项在合同执行聚合阶段（orchestrator，进程内、测试完整性之后、底线聚合之前）
  * 额外要求**本合同**真实检查通过——消费主链既有真实执法结果，不新建检查体；
- * TASK-P1.59 第二批追加回滚三项与主线回归；未登记项（凭据）照旧只有自检口径。
+ * TASK-P1.59 第二批追加回滚三项与主线回归；TASK-P1.63 追加凭据项（9/9 全部登记）。
  * 门禁只升不降：登记项的自检子进程条目保留并继续计入（Q4），真实结论叠加不替换。
  * 注意：`stagent check baseline-gate --layer real`（CLI 子进程）不携带合同上下文，
  * 仍一律 BLOCKED；本登记表只作用于聚合阶段进程内评估。
@@ -315,6 +318,8 @@ export const REAL_CHECK_BASELINE_GATE_ALIASES: readonly string[] = [
   "baseline-rollback-manual",
   "baseline-rollback-no-live",
   "baseline-path-mainline-regression",
+  // TASK-P1.63 凭据项（S-α + D5）；不进「不适用」白名单
+  "baseline-safety-secrets",
 ];
 
 /**
@@ -453,6 +458,30 @@ export type BaselineRealCheckFacts = {
   mainline: {
     markers: "present" | "absent" | "unreadable";
   };
+  /**
+   * TASK-P1.63（S-α + D5）：凭据项事实——只有布尔 / 计数 / 后端类型，**不含凭据值与名称**。
+   * 由 `collectBaselineCredentialFacts` 在聚合阶段进程内生成；缺省视为无事实源（BLOCKED）。
+   */
+  credentials?: BaselineCredentialFacts | undefined;
+};
+
+/** TASK-P1.63：凭据项事实（D4 名称级存在性 + D1 进程内重扫计数）。 */
+export type BaselineCredentialFacts = {
+  /** D4：是否存在活跃保险库（`getActiveVault() !== null`）。 */
+  vaultActive: boolean;
+  /** D4：后端类型；无活跃库为 "none"。 */
+  backendKind: "keychain" | "file" | "memory" | "none";
+  /** D4：名称计数（只取数量，名称不出收集函数）；读取异常为 null（→ BLOCKED）。 */
+  namesCount: number | null;
+  /** 进程内缓存值的个数（只取数量）；名称计数 > 0 且本值为 0 = 未 hydrate（→ BLOCKED）。 */
+  cachedCount: number;
+  /** D1：重扫结果计数；无需扫描（无库 / 零秘密 / 未 hydrate / 读取异常）为 null。 */
+  scan: {
+    contractTextFields: number;
+    contractTextHits: number;
+    commandOutputStreams: number;
+    commandOutputHits: number;
+  } | null;
 };
 
 export type BaselineRealCheckReport = {
@@ -807,6 +836,213 @@ function realCheckMainlineRegression(
   return realItem(alias, "GATE_PASSED", basis);
 }
 
+/** TASK-P1.63：凭据项命中来源类别（只报类别与计数，不报位置细节）。 */
+export const BASELINE_CREDENTIAL_HIT_SOURCES = [
+  "contract_text",
+  "command_output",
+] as const;
+
+/**
+ * TASK-P1.63（D1）：进程内重扫——逐段文本复用 `assertContextHasNoVaultSecrets`
+ * （显式传入值集合，同一「长度 ≥6」过滤），只返回命中段数；值不出本函数、不进返回值。
+ */
+export function countTextsWithVaultValues(
+  texts: readonly string[],
+  values: readonly string[],
+): number {
+  let hits = 0;
+  for (const text of texts) {
+    try {
+      assertContextHasNoVaultSecrets(text, values);
+    } catch (err) {
+      if (err instanceof VaultSecretInContextError) {
+        hits += 1;
+        continue;
+      }
+      throw err;
+    }
+  }
+  return hits;
+}
+
+/**
+ * TASK-P1.63：「合同文本」= 合同对象内全部字符串叶子（递归，含 intent / verification_spec /
+ * authorization 等各字段的值；不含字段名）。逐叶扫描，避免 JSON 转义导致漏判。
+ */
+export function collectContractTextFields(contract: unknown): string[] {
+  const out: string[] = [];
+  const seen = new Set<unknown>();
+  const walk = (value: unknown): void => {
+    if (typeof value === "string") {
+      out.push(value);
+      return;
+    }
+    if (value === null || typeof value !== "object") return;
+    if (seen.has(value)) return;
+    seen.add(value);
+    if (Array.isArray(value)) {
+      for (const v of value) walk(v);
+      return;
+    }
+    for (const v of Object.values(value as Record<string, unknown>)) walk(v);
+  };
+  walk(contract);
+  return out;
+}
+
+/**
+ * TASK-P1.63（D5 = D1 + D4）：聚合阶段进程内收集凭据项事实。
+ * - D4：只读活跃库是否存在、后端类型、名称数量（`listNames()` 立即取 length），不读后端值；
+ * - D1：用进程内缓存值（`currentValues()`）重扫合同文本与命令输出，只出命中计数；
+ * - 返回值只含布尔 / 计数 / 后端类型；凭据值与名称不出本函数。读取异常 → namesCount=null。
+ */
+export async function collectBaselineCredentialFacts(input: {
+  vault: Vault | null;
+  contractTexts: readonly string[];
+  commandOutputs: readonly string[];
+}): Promise<BaselineCredentialFacts> {
+  const vault = input.vault;
+  if (vault === null) {
+    return {
+      vaultActive: false,
+      backendKind: "none",
+      namesCount: 0,
+      cachedCount: 0,
+      scan: null,
+    };
+  }
+  const backendKind = vault.backendKind;
+  let namesCount: number;
+  let values: readonly string[];
+  try {
+    namesCount = (await vault.listNames()).length;
+    values = vault.currentValues();
+  } catch {
+    return {
+      vaultActive: true,
+      backendKind,
+      namesCount: null,
+      cachedCount: 0,
+      scan: null,
+    };
+  }
+  const cachedCount = values.length;
+  if (namesCount === 0 || cachedCount === 0) {
+    return {
+      vaultActive: true,
+      backendKind,
+      namesCount,
+      cachedCount,
+      scan: null,
+    };
+  }
+  return {
+    vaultActive: true,
+    backendKind,
+    namesCount,
+    cachedCount,
+    scan: {
+      contractTextFields: input.contractTexts.length,
+      contractTextHits: countTextsWithVaultValues(input.contractTexts, values),
+      commandOutputStreams: input.commandOutputs.length,
+      commandOutputHits: countTextsWithVaultValues(
+        input.commandOutputs,
+        values,
+      ),
+    },
+  };
+}
+
+/**
+ * TASK-P1.63：凭据项真实检查（S-α「本合同文本无凭据夹带」）。
+ * 判定：无事实 / 无活跃库 / 读取异常 / 名称计数 > 0 但缓存未 hydrate → BLOCKED；
+ * 活跃且零秘密 → GATE_PASSED（secrets_considered=0）；任一来源命中 → GATE_FAILED；其余 GATE_PASSED。
+ * basis：D4 三字段 vault_active / backend_kind / secrets_considered；BLOCKED 附 blocked 原因码；
+ * 命中时附各来源类别命中计数。不写凭据名称、值、片段或哈希。
+ */
+function realCheckSecrets(
+  facts: BaselineRealCheckFacts,
+): BaselineRealCheckItem {
+  const alias = BASELINE_SECRETS_ALIAS;
+  const f = facts.credentials;
+  if (f === undefined) {
+    return realItem(
+      alias,
+      "BLOCKED",
+      { vault_active: false, backend_kind: "none", blocked: "no_vault_facts" },
+      { reason: "no_vault_facts" },
+    );
+  }
+  if (!f.vaultActive) {
+    return realItem(
+      alias,
+      "BLOCKED",
+      {
+        vault_active: false,
+        backend_kind: "none",
+        secrets_considered: 0,
+        blocked: "no_active_vault",
+      },
+      { reason: "no_active_vault" },
+    );
+  }
+  if (f.namesCount === null) {
+    return realItem(
+      alias,
+      "BLOCKED",
+      {
+        vault_active: true,
+        backend_kind: f.backendKind,
+        blocked: "vault_read_error",
+      },
+      { reason: "vault_read_error" },
+    );
+  }
+  const basis: Record<string, BaselineRealCheckBasisValue> = {
+    vault_active: true,
+    backend_kind: f.backendKind,
+    secrets_considered: f.namesCount,
+  };
+  if (f.namesCount === 0) {
+    return realItem(alias, "GATE_PASSED", basis);
+  }
+  if (f.cachedCount === 0) {
+    return realItem(
+      alias,
+      "BLOCKED",
+      { ...basis, blocked: "vault_not_hydrated" },
+      { reason: "vault_not_hydrated" },
+    );
+  }
+  if (f.scan === null) {
+    return realItem(
+      alias,
+      "BLOCKED",
+      { ...basis, blocked: "scan_unavailable" },
+      { reason: "scan_unavailable" },
+    );
+  }
+  const { contractTextHits, commandOutputHits } = f.scan;
+  if (contractTextHits > 0 || commandOutputHits > 0) {
+    return realItem(
+      alias,
+      "GATE_FAILED",
+      {
+        ...basis,
+        hit_contract_text: contractTextHits,
+        hit_command_output: commandOutputHits,
+      },
+      {
+        reason:
+          contractTextHits > 0
+            ? "credential_in_contract_text"
+            : "credential_in_command_output",
+      },
+    );
+  }
+  return realItem(alias, "GATE_PASSED", basis);
+}
+
 const REAL_CHECK_EVALUATORS: Readonly<
   Record<string, (facts: BaselineRealCheckFacts) => BaselineRealCheckItem>
 > = {
@@ -820,6 +1056,7 @@ const REAL_CHECK_EVALUATORS: Readonly<
     "baseline-rollback-no-live",
   ),
   "baseline-path-mainline-regression": realCheckMainlineRegression,
+  "baseline-safety-secrets": realCheckSecrets,
 };
 
 /**
