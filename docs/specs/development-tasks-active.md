@@ -2694,8 +2694,104 @@ governance:
 > **修卡说明（2026-12-08 · P-522）**：依 Tina 拍板 Q1 = **D-A + 附加 D-C** 出修卡 docs PR。操作者由我执行。纯 docs 变更，不改产品代码与测试，不动 TASK-P1.70 / P1.71 卡面，**修卡 ≠ 开工**，开工待主会话点名。基线 official main `b848bbcd34891044347894783fc7918ac3ea4fc4`（[#697](https://github.com/he18718143986-design/IDE/pull/697) / P-521）。当场实读 changelog 首条为 `## P-521`（第 505 条 / 可见 `336.`）；本条 **P-522**（版本头第 **506** 条，可见 **`337.`**），与预占一致、不跳号；可见序号 `337.` ≠ 历史编号 P-337；**P-285 未占用、不改号**。修卡时实读 main `b848bbcd` 上锚点行号与立卡一致（注入条件 L1287–1305、`baselineRequired` L1611–1613、真实层分支注释与条件 L1633–1638、`evaluateBaselineRealChecks` 调用 L1660、`baselineBlocked` L1725；三处豁免断言 P157-B8-2 L352、P158-I5 L841、P163-I6 L524）。
 >
 > - **拍板方向**：**D-A**——仅 `LEGACY_DIRECT`（含缺 `creation_mode` 的存量合同，`effectiveCreationMode`）取消零底线豁免：零底线直签合同也注入九条底线命令、走底线聚合 fail-closed 与真实层。**附加 D-C**——保留别名 `baseline-real-check` 的守卫移出 `baselineRequired` 分支（与 D-A 组合，非独立方向）。**不选 D-B**：D-B 只跑 9 项真实检查、不补底线命令，零底线合同仍无底线覆盖，封堵不彻底。
-> - **专项报告文件名**：点名口径为 `docs/ledger/p1-69-f4-zero-baseline-exemption.md`，按「文件名以卡面为准」沿用立卡卡面已定名 `docs/ledger/p1-69-zero-baseline-exemption-closure.md`，不改名。
-> - **修卡直读发现（如实报告，未改拍板范围）**：在隔离副本（非本仓提交、未推送）把注入条件试改为「含底线 alias，或 `LEGACY_DIRECT` 且命令非空」后，跑 27 个调用编排器 `execute` 的既有测试文件：main `b848bbcd` 原样 337/337 通过；试改后 **70 例失败 / 22 个文件**，其中 3 例在本卡已授权的三处豁免断言文件内，其余 **67 例分布于 19 个 readonly 测试文件**（以 `p0-1-evidence-merge-fail-closed` 11、`merger` 9、`p0-15-evidence-trust-root` 8、`p1-evidence-signature-gate` 6、`chaos-toctou` 5 为多），原因是这些用例以 LEGACY_DIRECT 非空命令合同为通用夹具、默认期望 PASSED / 原结果条数。该试改仅为粗探、非本卡实现，失败数随实现细节可能变化；但按本卡停工点「readonly 测试变红」，**照现有 writable 开工将在首轮回归即命中停工点**。是否扩 writable（改夹具）或另定处理方式由 Tina 决定，本修卡不自行扩大范围。
+> - **专项报告文件名**：立卡/初版修卡曾定名 `docs/ledger/p1-69-zero-baseline-exemption-closure.md`（点名口径曾为 `p1-69-f4-zero-baseline-exemption.md`）；**P-522 追加按本轮点名更名为** `docs/ledger/p1-69-f4-baseline-exemption-closure.md`（只定名，不预建）。
+> - **修卡直读发现（初版粗探，留痕）**：在隔离副本（非本仓提交、未推送）把注入条件试改为「含底线 alias，或 `LEGACY_DIRECT` 且命令非空」后，跑 27 个调用编排器 `execute` 的既有测试文件：main `b848bbcd` 原样 337/337 通过；试改后 **70 例失败 / 22 个文件**，其中 3 例在本卡已授权的三处豁免断言文件内，其余 **67 例分布于 19 个 readonly 测试文件**。该试改仅为粗探、非本卡实现。
+>
+> - **全量比对收尾（P-522 追加 · 隔离副本 D-A 试改 vs 无 D-A 基线全量，相对粗探）**：基线全量 5 失败；D-A 全量 72 失败；**净增 67 例 / 22 文件**（与粗探失败面一致：3 豁免断言 + 19 夹具面）。相对粗探失败文件集（20）**新增波及 2 文件**（均已逐个核对为可改写夹具，并入 writable 18）：
+>   - `tests/e2e/circuit-breaker.spec.ts` › E2E / 差异化拦截：可恢复熔断 vs 安全中止 › 连续验证失败达上限：PENDING_RESUME + BLOCKED + VERIFICATION_RETRY_LIMIT
+>   - `tests/unit/untracked-scope-guard.test.ts` › 编排器：未跟踪文件越界阻断 › 验证命令在 writable_paths 内生成文件：正常 PASSED，不误伤
+>   - 粗探已覆盖、全量仍在净增清单的其余 20 文件：无剔除。
+> - **夹具改写核验（隔离副本，未进本 PR 产品/测试 diff）**：对 19 个夹具面文件逐个试「夹具合同改 `creation_mode: "SEALED_SPEC"`（或显式带底线命令）、断言一行不动」——**18 个可改写**（25 处 parse 注入 SEALED_SPEC；`expect` 零 diff；重跑 18 文件 **159/159 通过**）。**`tests/daemon/p0-4-test-integrity-fail-closed.test.ts` 不可改写**：D-A 下 P04-I4 / P04-I6 变红；改写试 A（夹具改 SEALED_SPEC）→ 5 例红（P04-I1～I4、I6）；试 B（夹具显式加底线 alias、仍 LEGACY_DIRECT）→ P04-I4 / P04-I6 仍红。按红线不进 writable，列入开工报审项。
+> - **全量比对明细（文件 › 用例全名 · 净增 67）**：
+> - `tests/daemon/ai-worker.test.ts`（可改写夹具（已核） · 1 例）
+>   - M5-fix / 编排器 runWorker › 审批后运行 Worker，改动落入 Worktree，随后验证通过进入 AUDITED
+> - `tests/daemon/chaos-concurrency.test.ts`（可改写夹具（已核） · 3 例）
+>   - Chaos 3 / 双开并发抢占：状态转移排他性 › 并发两次 execute：只生成一份 Evidence，第二次 E_INVALID_STATE_TRANSITION
+>   - Chaos 3 / 双开并发抢占：状态转移排他性 › 并发两次核销合并：主干只前进一个审计提交，第二次 E_INVALID_STATE_TRANSITION
+>   - Chaos 3 / 双开并发抢占：状态转移排他性 › 并发失败后锁被释放：后续合法操作不被死锁挡住
+> - `tests/daemon/chaos-crash-recovery.test.ts`（可改写夹具（已核） · 1 例）
+>   - Chaos 1 / 中途拔线党：崩溃恢复与锁清理 › EXECUTING 中断：Worktree 与分支保留，合同转 PENDING_RESUME，且可 resume 后跑完闭环
+> - `tests/daemon/chaos-output-bomb.test.ts`（可改写夹具（已核） · 1 例）
+>   - Chaos 4 / Evidence 体积硬上限 › 验证命令狂喷日志：Evidence JSON 仍处于安全上限内且只留尾巴
+> - `tests/daemon/chaos-toctou.test.ts`（可改写夹具（已核） · 5 例）
+>   - Chaos 2 / 手贱外挂党：TOCTOU 与证据防篡改 › 子场景 A：验证通过后主仓库出现未跟踪文件，合并被 E_MAIN_TREE_DIRTY 拦截
+>   - Chaos 2 / 手贱外挂党：TOCTOU 与证据防篡改 › 子场景 B：验证通过后外部篡改 Worktree 代码，旧 PASSED 证据无法偷渡合并
+>   - Chaos 2 / 手贱外挂党：TOCTOU 与证据防篡改 › 子场景 B 变体：Worktree 新增未跟踪文件同样被指纹门禁拦截
+>   - Chaos 2 / 手贱外挂党：TOCTOU 与证据防篡改 › 子场景 B 变体：Worktree 删除已验证文件同样被拦截
+>   - Chaos 2 / 手贱外挂党：TOCTOU 与证据防篡改 › 不误伤：Worktree 内 node_modules 抖动不触发指纹失效
+> - `tests/daemon/merger-d2b-gates.test.ts`（可改写夹具（已核） · 1 例）
+>   - TASK-D.2b / 合并前未跟踪文件门禁 › 合同外未跟踪文件阻断合并：抛 E_OUT_OF_SCOPE_UNTRACKED 且无任何合并副作用
+> - `tests/daemon/merger.test.ts`（可改写夹具（已核） · 9 例）
+>   - M8 / TASK-D.2 Squash-Merge 与 Git Trailer › AUDITED + PASSED 时执行 squash merge，写入四字段 Trailer 并清理 Worktree
+>   - M8 / TASK-D.2 Squash-Merge 与 Git Trailer › STALE 证据拒绝合并
+>   - M8 / TASK-D.2 Squash-Merge 与 Git Trailer › 主工作区存在未跟踪文件时阻断合并（E_MAIN_TREE_DIRTY），清理后可正常合并
+>   - M8 / TASK-D.2 Squash-Merge 与 Git Trailer › 主工作区存在未暂存修改时阻断合并（E_MAIN_TREE_DIRTY）
+>   - M8 / TASK-D.2 Squash-Merge 与 Git Trailer › 冲突后用 reset --merge 清场：部分冲突时保留用户版本且无冲突标记
+>   - M8 / TASK-D.2 Squash-Merge 与 Git Trailer › AI 改动全部被用户版本覆盖：不报错、不提交，白话告知以用户为准
+>   - M8 / TASK-D.2 Squash-Merge 与 Git Trailer › 证据落盘后目标分支前进：阻断合并并给出二选一，主树与合同都不动
+>   - M8 / TASK-D.2 Squash-Merge 与 Git Trailer › G2/G3 守卫条款：声明 manual_confirmation 的合同，证据快照缺少确认记录时拒绝合并；齐全时打上 Trailer
+>   - M8 / TASK-D.2 Squash-Merge 与 Git Trailer › TASK-P1.28：两合同并发指向同一目标分支时互斥串行化，后获锁者重验基线并以 E_TARGET_BRANCH_ADVANCED 失败关闭
+> - `tests/daemon/orchestrator.test.ts`（可改写夹具（已核） · 3 例）
+>   - M5 / Daemon 权威合同管线 › 验证通过：生成 PASSED Evidence 并进入 AUDITED
+>   - M5 / Daemon 权威合同管线 › 验证失败且达到重试上限：PENDING_RESUME + BLOCKED + VERIFICATION_RETRY_LIMIT
+>   - TASK-AUDITED.2 / returnToPending › 正例：AUDITED+APPROVED → PENDING_APPROVAL+PENDING_REVIEW（USER_RETURN_TO_PENDING）
+> - `tests/daemon/p0-1-evidence-merge-fail-closed.test.ts`（可改写夹具（已核） · 11 例）
+>   - TASK-P0.1 端到端：真实证据快照 + squashMerge › P01-P4：新证据写入合同版本与受控档位，can_merge 由二者参与派生
+>   - TASK-P0.1 端到端：真实证据快照 + squashMerge › P01-P6：构造 UNCONTROLLED_EXTERNAL + PASSED + can_merge=true 的异常证据，绕不过 merger
+>   - TASK-P0.1 端到端：真实证据快照 + squashMerge › P01-P6：控制模式缺失的证据（PASSED + can_merge=true）不可合并
+>   - TASK-P0.1 端到端：真实证据快照 + squashMerge › P01-P7：旧证据缺 contract_revision——可读、不可合并
+>   - TASK-P0.1 端到端：真实证据快照 + squashMerge › P01-P7：contract_revision 与当前合同版本不符——合并时重新比对拒绝
+>   - TASK-P0.1 端到端：真实证据快照 + squashMerge › 候选提交绑定：Worktree detach 后任务分支被移走（指纹仍一致），合并被拒
+>   - TASK-P0.1 端到端：真实证据快照 + squashMerge › P14-P3: SANDBOX_ENFORCED 证据 Nonce 绑定与重放防御 fail-closed
+>   - TASK-P0.1 端到端：真实证据快照 + squashMerge › P01-P8：受控证据（GATEWAY_ENFORCED + 版本齐全）合并路径零回归
+>   - TASK-P0.1 端到端：真实证据快照 + squashMerge › P02A-P1 端到端：磁盘证据快照缺失 test_integrity 时被 squashMerge 拦截拒绝
+>   - TASK-P0.1 端到端：真实证据快照 + squashMerge › P02A-P3 端到端：伪造 exemption: true 但合同未授权时被 squashMerge 拦截拒绝
+>   - TASK-P0.1 端到端：真实证据快照 + squashMerge › P02A-P3 端到端：未授权修改既有测试且基线重跑失败时被 squashMerge 拦截拒绝
+> - `tests/daemon/p0-15-evidence-trust-root.test.ts`（可改写夹具（已核） · 7 例）
+>   - TASK-P0.15 Scope A: Evidence 信任根强制与受控合并门禁 › P015-P1 负向场景 1: Evidence 自带公钥自签，缺少受信任根时受控合并被 fail-closed 阻断（抛 E_EVIDENCE_UNTRUSTED_KEY）
+>   - TASK-P0.15 Scope A: Evidence 信任根强制与受控合并门禁 › P015-P2 负向场景 3: 未知密钥 / 密钥不匹配时阻断合并（抛 EVIDENCE_SIGNATURE_INVALID）
+>   - TASK-P0.15 Scope A: Evidence 信任根强制与受控合并门禁 › P015-P2 负向场景 4: 伪造信任来源（声称受信 keyId 但实际公钥非受信）阻断合并
+>   - TASK-P0.15 Scope A: Evidence 信任根强制与受控合并门禁 › P015-P2 负向场景 5: 载荷变更（签名后篡改 Evidence 内容）阻断合并
+>   - TASK-P0.15 Scope A: Evidence 信任根强制与受控合并门禁 › P015-P2 负向场景 6: 签名密文损坏阻断合并
+>   - TASK-P0.15 Scope A: Evidence 信任根强制与受控合并门禁 › P015-P2 负向场景 8: Candidate Commit 错绑阻断合并
+>   - TASK-P0.15 Scope A: Evidence 信任根强制与受控合并门禁 › P015-P3 正向流程: 配置合法可信密钥路径时顺利通过受控合并并留痕
+> - `tests/daemon/p0-2-pre-merge-branch-audit.test.ts`（可改写夹具（已核） · 4 例）
+>   - TASK-P0.2 / 全量候选变更门禁集成测试 › PRE_MERGE 分支 diff vs base 越权拦截（Worktree 干净但 commit 越权） › 分支已提交了对只读文件（package.json）的修改：Worktree 干净仍阻断合并
+>   - TASK-P0.2 / 全量候选变更门禁集成测试 › PRE_MERGE 分支 diff vs base 越权拦截（Worktree 干净但 commit 越权） › 分支已提交了删除 Scope 外文件（docs/readme.md）：阻断合并
+>   - TASK-P0.2 / 全量候选变更门禁集成测试 › PRE_MERGE 分支 diff vs base 越权拦截（Worktree 干净但 commit 越权） › 重命名判定（选 A 裁决）：将 Scope 外文件 rename 进 Scope 内已 commit 仍阻断
+>   - TASK-P0.2 / 全量候选变更门禁集成测试 › PRE_MERGE 分支 diff vs base 越权拦截（Worktree 干净但 commit 越权） › 合法范围内的修改在 PRE_MERGE 阶段顺利通过并合入主分支
+> - `tests/daemon/p0-3a-container-wiring-and-witness.test.ts`（可改写夹具（已核） · 3 例）
+>   - TASK-P0.3a: container-wiring-and-witness 生产接线与端到端见证双重校验 › P03A-P3 & P03A-P5: 真实入箱执行见证落盘，有合法见证放行合并，缺见证阻断合并
+>   - TASK-P0.3a: container-wiring-and-witness 生产接线与端到端见证双重校验 › P03A-P7: GATEWAY_ENFORCED 路径零回归
+>   - TASK-P0.3a: container-wiring-and-witness 生产接线与端到端见证双重校验 › P01A-P1: 追踪派工至真实进程并验证容器执行入箱
+> - `tests/daemon/p0-4-test-integrity-fail-closed.test.ts`（开工报审·不可改写 · 2 例）
+>   - TASK-P0.4: 测试基线防篡改、删除与隔离重跑全链路 fail-closed 门禁 › P04-I4: 合同显式声明 allow_baseline_test_mutation -> 豁免基线重跑阻断并留痕
+>   - TASK-P0.4: 测试基线防篡改、删除与隔离重跑全链路 fail-closed 门禁 › P04-I6: Worker 仅新增测试与修改源码，未改动既有测试 -> 零阻断零回归放行
+> - `tests/daemon/p1-10-persistence-production-wiring.test.ts`（可改写夹具（已核） · 1 例）
+>   - TASK-P1.10 P110-P2：mergeInternal Outbox 入队失败（端到端） › 归档失败且 Outbox 写入失败：Git 提交已落地、合同 MERGED，squashMerge 不抛出，交付投影保持未完成
+> - `tests/daemon/p1-57-alias-bypass-fix.test.ts`（已授权豁免断言文件 · 1 例）
+>   - TASK-P1.57 合同执行集成（orchestrator） › P157-B8-2：零底线合同仍 PASSED / can_merge（豁免语义不变），summary 含豁免标注；Evidence 不含命令形状字段
+> - `tests/daemon/p1-58-baseline-real-check-batch1.test.ts`（已授权豁免断言文件 · 1 例）
+>   - TASK-P1.58 合同执行集成（orchestrator 聚合阶段） › P158-I5：零底线合同（B8）不进入真实层：无合成条目、结果条数不变、summary 只写豁免
+> - `tests/daemon/p1-63-credential-real-check.test.ts`（已授权豁免断言文件 · 1 例）
+>   - TASK-P1.63 合同执行集成（只升不降） › P163-I6：零底线合同（B8）不进入真实层，凭据项不评估、无合成条目
+> - `tests/daemon/w4-orchestrator-guards.test.ts`（可改写夹具（已核） · 2 例）
+>   - W.4 / 编排器威胁守卫与证据门禁 › sudo 验证命令不产生子进程，Evidence 为 BLOCKED + UNSAFE_EXECUTION
+>   - W.4 / 编排器威胁守卫与证据门禁 › 违规按合同隔离：合同 A 违规不影响合同 B 通过
+> - `tests/e2e/circuit-breaker.spec.ts`（可改写夹具（已核） · 1 例）
+>   - E2E / 差异化拦截：可恢复熔断 vs 安全中止 › 连续验证失败达上限：PENDING_RESUME + BLOCKED + VERIFICATION_RETRY_LIMIT
+> - `tests/integration/p1-evidence-signature-gate.test.ts`（可改写夹具（已核） · 6 例）
+>   - TASK-P1.2 / P12-P3 ~ P12-P5: Evidence Ed25519 签名与合流验签集成测试 › P12-P3 & P12-P4 正向流程：自动化签署的合法 Evidence 顺利通过 PRE_MERGE 验签，Git 提交注入 Evidence-Sha256 与 Evidence-Signature Trailer
+>   - TASK-P1.2 / P12-P3 ~ P12-P5: Evidence Ed25519 签名与合流验签集成测试 › P12-P5 负向场景 1：攻击者篡改 Evidence JSON 内容，PRE_MERGE 验签识别并抛出 EVIDENCE_SIGNATURE_INVALID 阻断合流
+>   - TASK-P1.2 / P12-P3 ~ P12-P5: Evidence Ed25519 签名与合流验签集成测试 › P12-P5 负向场景 2：移除独立 .sig 文件且剔除内嵌 signature，PRE_MERGE 识别缺失签名并抛出 EVIDENCE_SIGNATURE_MISSING 阻断合流
+>   - TASK-P1.2 / P12-P3 ~ P12-P5: Evidence Ed25519 签名与合流验签集成测试 › P12-P5 负向场景 3：篡改 .sig 签名密文，PRE_MERGE 密码学验签失败并抛出 EVIDENCE_SIGNATURE_INVALID 阻断合流
+>   - TASK-P1.2 / P12-P3 ~ P12-P5: Evidence Ed25519 签名与合流验签集成测试 › P12-P5 负向场景 4：.sig 签名文件损坏（非标准 JSON），抛出 EVIDENCE_SIGNATURE_INVALID 阻断合流
+>   - TASK-P1.2 / P12-P3 ~ P12-P5: Evidence Ed25519 签名与合流验签集成测试 › P12-P5 负向场景 5：公钥不符（使用非受信公钥），PRE_MERGE 验签识别并抛出 EVIDENCE_SIGNATURE_INVALID 阻断合流
+> - `tests/integration/playtest-gate-execution.test.ts`（可改写夹具（已核） · 2 例）
+>   - L17F-P4：可复现执行出口（orchestrator 验证链） › 北极星有匹配证据：playtest passed=true，整轮可 PASSED
+>   - L17F-P4：可复现执行出口（orchestrator 验证链） › 非北极星合同：verification 结果不含 playtest
+> - `tests/unit/untracked-scope-guard.test.ts`（可改写夹具（已核） · 1 例）
+>   - 编排器：未跟踪文件越界阻断 › 验证命令在 writable_paths 内生成文件：正常 PASSED，不误伤
 >
 > **立卡来源**：P-520 / [#696](https://github.com/he18718143986-design/IDE/pull/696) 收窄——F4 无核销部分，F4-1 / F4-2 / F4-3 继续挂账，口径为「LEGACY_DIRECT（含缺 `creation_mode` 的存量合同）且零条底线 alias 的合同跳过底线聚合 fail-closed 与 9 项真实检查层，仅执行后标注」；报告 [`p1-68-f4-f5-f6-debt-eval.md`](../ledger/p1-68-f4-f5-f6-debt-eval.md) §2.1（F4-1～F4-5）、§3.3-1 / §3.3-2 / §3.3-3、§4.1；F4 原始定义 `p1-56-alias-bypass-eval.md` L88。
 >
@@ -2710,23 +2806,45 @@ governance:
 > (a) 开工时按最新 main 复核豁免判定代码行号（修卡实读与立卡锚点一致，见上）；不符如实报告，以开工时实读为准；
 > (b) **D-A**：`effectiveCreationMode(current) === "LEGACY_DIRECT"` 且合同命令非空、零条底线 alias 时，在注入条件段同样调用既有 `injectBaselineGateCommands` 补齐九条底线命令，随后自然走底线聚合 fail-closed（`baselineBlocked`）与真实层（`evaluateBaselineRealChecks`）；输入读不到判 BLOCKED、不静默降级。`SEALED_SPEC` 路径不变；`FAST_PATH` 不在 D-A 范围；**零命令合同 G1 / N-⑩ 兜底不变**（命令为空不注入，仍由 `zeroCommandsBlocked` 阻断）；
 > (c) **附加 D-C**：保留别名 `baseline-real-check` 的守卫移出 `baselineRequired` 分支——非底线合同（D-A 之后的残余零底线路径）若子进程结果占用该保留别名，同样失败关闭；只在 orchestrator 限定行段内消费 `baseline-gates.ts` 既有导出（`BASELINE_REAL_CHECK_SYNTHETIC_ALIAS` 等），不改 `baseline-gates.ts`；
-> (d) 测试：新增 `tests/daemon/p1-69-zero-baseline-exemption-closure.test.ts` 覆盖封堵（LEGACY_DIRECT / 缺 `creation_mode` 零底线直签合同被注入并进真实层、失败关闭）、D-C（非底线合同占用保留别名被拒）与回归（SEALED_SPEC 正常路径、零命令合同 BLOCKED、底线合同既有判定）；三处既有豁免断言（`p1-57` P157-B8-2 L352、`p1-58` P158-I5 L841、`p1-63` P163-I6 L524）按 D-A 改写，反例与失败路径用例不删不弱化；
-> (e) 专项报告 `docs/ledger/p1-69-zero-baseline-exemption-closure.md`（只定名，不预建）与 ledger 补记；不核销 F4 残余挂账（封堵落地后另评估）。
+> (d) 测试：新增 `tests/daemon/p1-69-zero-baseline-exemption-closure.test.ts` 覆盖封堵（LEGACY_DIRECT / 缺 `creation_mode` 零底线直签合同被注入并进真实层、失败关闭）、D-C（非底线合同占用保留别名被拒）与回归（SEALED_SPEC 正常路径、零命令合同 BLOCKED、底线合同既有判定）；三处既有豁免断言（`p1-57` P157-B8-2 L352、`p1-58` P158-I5 L841、`p1-63` P163-I6 L524）按 D-A 改写，反例与失败路径用例不删不弱化；**18 个夹具测试文件**仅允许改写合同构造（`creation_mode: "SEALED_SPEC"` 或显式带底线命令），**断言一行不动、不弱化**；
+> (e) 专项报告 `docs/ledger/p1-69-f4-baseline-exemption-closure.md`（只定名，不预建；P-522 追加按本轮点名更名，取代立卡/初版修卡名 `p1-69-zero-baseline-exemption-closure.md`）与 ledger 补记；不核销 F4 残余挂账（封堵落地后另评估）。
 >
-> **writable（P-522 修卡后生效）**：
+> **writable（P-522 追加后最终清单）**：
 > - `daemon/pipeline/orchestrator.ts`——**仅限**以下行段（行号以开工时实读为准，越界即停工）：注入条件 L1287–1305、`baselineRequired` L1611–1613、真实层分支 L1633–1638、`evaluateBaselineRealChecks` 调用 L1660、`baselineBlocked` L1725；
-> - `tests/daemon/p1-57-alias-bypass-fix.test.ts`（仅 P157-B8-2 L352 豁免断言）、`tests/daemon/p1-58-baseline-real-check-batch1.test.ts`（仅 P158-I5 L841 豁免断言）、`tests/daemon/p1-63-credential-real-check.test.ts`（仅 P163-I6 L524 豁免断言）；
+> - 三处豁免断言文件（仅列明断言，其余用例仍 readonly）：`tests/daemon/p1-57-alias-bypass-fix.test.ts`（P157-B8-2 L352）、`tests/daemon/p1-58-baseline-real-check-batch1.test.ts`（P158-I5 L841）、`tests/daemon/p1-63-credential-real-check.test.ts`（P163-I6 L524）；
+> - **18 个夹具测试文件**（限定改写方式：夹具合同改 `creation_mode: "SEALED_SPEC"` 或显式带底线命令；**断言一行不动、不弱化**）：
+>   - `tests/daemon/ai-worker.test.ts`
+>   - `tests/daemon/chaos-concurrency.test.ts`
+>   - `tests/daemon/chaos-crash-recovery.test.ts`
+>   - `tests/daemon/chaos-output-bomb.test.ts`
+>   - `tests/daemon/chaos-toctou.test.ts`
+>   - `tests/daemon/merger-d2b-gates.test.ts`
+>   - `tests/daemon/merger.test.ts`
+>   - `tests/daemon/orchestrator.test.ts`
+>   - `tests/daemon/p0-1-evidence-merge-fail-closed.test.ts`
+>   - `tests/daemon/p0-15-evidence-trust-root.test.ts`
+>   - `tests/daemon/p0-2-pre-merge-branch-audit.test.ts`
+>   - `tests/daemon/p0-3a-container-wiring-and-witness.test.ts`
+>   - `tests/daemon/p1-10-persistence-production-wiring.test.ts`
+>   - `tests/daemon/w4-orchestrator-guards.test.ts`
+>   - `tests/e2e/circuit-breaker.spec.ts`
+>   - `tests/integration/p1-evidence-signature-gate.test.ts`
+>   - `tests/integration/playtest-gate-execution.test.ts`
+>   - `tests/unit/untracked-scope-guard.test.ts`
 > - 新增 `tests/daemon/p1-69-zero-baseline-exemption-closure.test.ts`；
-> - 专项报告 `docs/ledger/p1-69-zero-baseline-exemption-closure.md`；
+> - 专项报告 `docs/ledger/p1-69-f4-baseline-exemption-closure.md`；
 > - 台账：`docs/ledger/README.md`、`docs/specs/development-tasks-changelog.md`、`docs/specs/development-tasks.md`、`docs/specs/development-tasks-index.md`、`docs/specs/development-tasks-active.md`、`docs/specs/development-tasks-completed.md`。
 >
-> **readonly**：`daemon/server.ts`、`daemon/http/contract-routes.ts`、`daemon/guard/baseline-gates.ts`、`daemon/supervisor/scope-plan-builder.ts`、`daemon/pipeline/evidence-signer.ts`、`daemon/pipeline/merger.ts`、`src/lib/evidence.schema.ts`、`src/lib/contract.schema.ts`、`src/components/contract/ContractCard.tsx`、`bin/stagent.ts`；`daemon/pipeline/orchestrator.ts` 限定行段以外部分；上列三处豁免断言以外的全部既有测试（含三文件内其余用例）。
+> **开工报审项（不进 writable，施工前须另报审）**：
+> - `tests/daemon/p0-4-test-integrity-fail-closed.test.ts`——D-A 下净增失败 P04-I4 / P04-I6；夹具改 SEALED_SPEC（试 A）使 P04-I1～I4、I6 变红；显式加底线 alias 仍保留 LEGACY_DIRECT（试 B）P04-I4 / P04-I6 仍红。原因：本夹具依赖缺 `creation_mode` = LEGACY_DIRECT 直签语义与 `admitLegacyDirectThenApprove` 准入路径，且基线防篡改主流程与 D-A 注入的底线命令交互后无法在「不弱化断言」前提下改写夹具转绿。待报审口径：是否另立修卡扩 writable / 调整断言语义 / 或开工时以专项方案处置；**本修卡不擅自纳入 writable**。
 >
-> **停工点（P-522 更新）**：需超出 orchestrator 限定行段；需改 D-A + D-C 以外的门禁语义（含零命令合同 G1 / N-⑩、SEALED_SPEC 路径、FAST_PATH、底线合同既有判定）；需动 `baseline-gates.ts` 门禁逻辑或其它 readonly；readonly 测试变红（修卡粗探显示照现有 writable 很可能命中，见修卡直读发现）——任一出现先推 WIP 再停工报审。
+> **readonly**：`daemon/server.ts`、`daemon/http/contract-routes.ts`、`daemon/guard/baseline-gates.ts`、`daemon/supervisor/scope-plan-builder.ts`、`daemon/pipeline/evidence-signer.ts`、`daemon/pipeline/merger.ts`、`src/lib/evidence.schema.ts`、`src/lib/contract.schema.ts`、`src/components/contract/ContractCard.tsx`、`bin/stagent.ts`；`daemon/pipeline/orchestrator.ts` 限定行段以外部分；上列三处豁免断言以外的全部既有测试（含三文件内其余用例）；**开工报审项文件在获另授权前视为 readonly**。
+>
+> **停工点（P-522 追加更新）**：需超出 orchestrator 限定行段；需超出 D-A + D-C 语义；需动 `baseline-gates.ts` 门禁逻辑或其它 readonly；**开工报审项以外**的 readonly 测试变红；夹具改写弱化 / 改动断言语义；把 `p0-4` 未报审即改写——任一出现先推 WIP 再停工报审。
 >
 > **开放问题默认（P-522 更新）**：~~Q1 方向~~ **已拍板 D-A + 附加 D-C（P-522），不再开放**。Q2 本卡只允许改 D-A + D-C 范围内的零底线豁免语义，其余门禁语义不变。Q3 三卡独立施工、独立 PR、互不阻塞；开工逐张点名。Q4 不核销 F4 残余挂账（核销待落地 + 实测后另行评估）；不算独立验收。
 >
-> **明确排除**：`LEGACY_DIRECT` 以外路径不动（SEALED_SPEC / FAST_PATH 不改）；不核销 F4 / F5 / F6 收窄后残余挂账（封堵落地后另评估）；D-A + D-C 以外不改门禁逻辑语义；不改零命令合同 G1 / N-⑩ 兜底；不改 Evidence schema；不宣称独立验收、不升格独立证据；不读 `.stagent/`、不读取 / 拷贝 / 打印任何真实凭据值与名称。**立卡 ≠ 开工**。
+> **明确排除**：`LEGACY_DIRECT` 以外路径不动（SEALED_SPEC / FAST_PATH 不改）；不核销 F4 / F5 / F6 收窄后残余挂账（封堵落地后另评估）；D-A + D-C 以外不改门禁逻辑语义；不改零命令合同 G1 / N-⑩ 兜底；不改 Evidence schema；不宣称独立验收、不升格独立证据；夹具改写不弱化断言；不提前核销 F4；不读 `.stagent/`、不读取 / 拷贝 / 打印任何真实凭据值与名称。**修卡 ≠ 开工**；**立卡 ≠ 开工**。
 
 ```yaml task-card
 id: TASK-P1.69
@@ -2739,7 +2857,7 @@ contract:
       零底线合同跳过底线聚合 fail-closed 与 9 项真实检查层的豁免路径。豁免判定在 orchestrator.ts，封堵必然改变
       零底线豁免语义。P-522 修卡：Tina 拍板 Q1 = D-A（仅 LEGACY_DIRECT 零底线直签合同注入九条底线命令、
       走聚合 fail-closed 与真实层）+ 附加 D-C（保留别名 baseline-real-check 守卫移出 baselineRequired 分支）；
-      不选 D-B。施工 writable 生效（orchestrator 限定行段 + 三处豁免断言 + 新测试）。修卡 ≠ 开工。
+      不选 D-B。施工 writable 生效（orchestrator 限定行段 + 三处豁免断言 + 18 夹具测试限定改写 + 新测试 + 专项报告定名 p1-69-f4-baseline-exemption-closure.md）；p0-4 留待开工报审。修卡 ≠ 开工。
     risk_level: MEDIUM
   acceptance:
     - id: P169-P1
@@ -2755,11 +2873,12 @@ contract:
       check: auto
       text: >-
         新增 tests/daemon/p1-69-zero-baseline-exemption-closure.test.ts 覆盖 D-A 封堵、D-C 保留别名拒收与回归；
-        P157-B8-2 / P158-I5 / P163-I6 三处豁免断言按 D-A 改写，反例与失败路径用例不删不弱化；其余既有测试不得变红。
+        P157-B8-2 / P158-I5 / P163-I6 三处豁免断言按 D-A 改写；18 夹具文件仅改合同构造（SEALED_SPEC 或显式底线命令）、断言不动；
+        反例与失败路径用例不删不弱化；开工报审项以外其余既有测试不得变红。
     - id: P169-P4
       check: auto
       text: >-
-        专项报告 docs/ledger/p1-69-zero-baseline-exemption-closure.md 落盘（立卡不预建）并补记 ledger；不核销 F4 残余挂账，不宣称独立验收。
+        专项报告 docs/ledger/p1-69-f4-baseline-exemption-closure.md 落盘（立卡/修卡不预建）并补记 ledger；不核销 F4 残余挂账，不宣称独立验收。
   scheme_item_ids: []
   scope:
     writable_paths:
@@ -2767,8 +2886,26 @@ contract:
       - tests/daemon/p1-57-alias-bypass-fix.test.ts
       - tests/daemon/p1-58-baseline-real-check-batch1.test.ts
       - tests/daemon/p1-63-credential-real-check.test.ts
+      - tests/daemon/ai-worker.test.ts
+      - tests/daemon/chaos-concurrency.test.ts
+      - tests/daemon/chaos-crash-recovery.test.ts
+      - tests/daemon/chaos-output-bomb.test.ts
+      - tests/daemon/chaos-toctou.test.ts
+      - tests/daemon/merger-d2b-gates.test.ts
+      - tests/daemon/merger.test.ts
+      - tests/daemon/orchestrator.test.ts
+      - tests/daemon/p0-1-evidence-merge-fail-closed.test.ts
+      - tests/daemon/p0-15-evidence-trust-root.test.ts
+      - tests/daemon/p0-2-pre-merge-branch-audit.test.ts
+      - tests/daemon/p0-3a-container-wiring-and-witness.test.ts
+      - tests/daemon/p1-10-persistence-production-wiring.test.ts
+      - tests/daemon/w4-orchestrator-guards.test.ts
+      - tests/e2e/circuit-breaker.spec.ts
+      - tests/integration/p1-evidence-signature-gate.test.ts
+      - tests/integration/playtest-gate-execution.test.ts
+      - tests/unit/untracked-scope-guard.test.ts
       - tests/daemon/p1-69-zero-baseline-exemption-closure.test.ts
-      - docs/ledger/p1-69-zero-baseline-exemption-closure.md
+      - docs/ledger/p1-69-f4-baseline-exemption-closure.md
       - docs/ledger/README.md
       - docs/specs/development-tasks-changelog.md
       - docs/specs/development-tasks.md
@@ -2795,19 +2932,37 @@ contract:
       - { alias: check-docs, executable: npm, args: [run, check:docs] }
 design:
   approach: >-
-    施工型任务卡（P-522 修卡：Q1 已拍板 D-A + 附加 D-C；修卡 ≠ 开工）：
+    施工型任务卡（P-522 修卡追加：Q1 已拍板 D-A + 附加 D-C；writable 含 18 夹具限定改写；p0-4 开工报审；修卡 ≠ 开工）：
     1) 修卡合入后施工 writable 生效：orchestrator.ts 仅限注入条件 L1287–1305、baselineRequired L1611–1613、
        真实层分支 L1633–1638、调用 L1660、baselineBlocked L1725（行号以开工实读为准，越界停工）；
-       三处豁免断言；新测试。其余既有测试与 orchestrator 其余部分 readonly。
+       三处豁免断言；18 夹具仅改合同构造；新测试。p0-4 与 orchestrator 其余部分 / 其余测试 readonly（报审前）。
     2) D-A 注入 + D-C 守卫外移，失败关闭；零命令合同 G1 / N-⑩、SEALED_SPEC、FAST_PATH 不动。
-    3) 新增测试与既有断言改写；专项报告落盘；ledger 补记。需改 readonly 或超出拍板方向：先推 WIP，停工报审。
+    3) 新增测试与既有断言/夹具改写；专项报告落盘；ledger 补记。需改 readonly、弱化断言、或动报审项：先推 WIP，停工报审。
   touches:
     - { path: daemon/pipeline/orchestrator.ts, change: modify, why: "D-A 注入条件 + D-C 保留别名守卫外移（限定行段）", symbols: [] }
     - { path: tests/daemon/p1-57-alias-bypass-fix.test.ts, change: modify, why: "P157-B8-2 豁免断言按 D-A 改写", symbols: [] }
     - { path: tests/daemon/p1-58-baseline-real-check-batch1.test.ts, change: modify, why: "P158-I5 豁免断言按 D-A 改写", symbols: [] }
     - { path: tests/daemon/p1-63-credential-real-check.test.ts, change: modify, why: "P163-I6 豁免断言按 D-A 改写", symbols: [] }
     - { path: tests/daemon/p1-69-zero-baseline-exemption-closure.test.ts, change: create, why: "D-A / D-C 封堵与回归测试", symbols: [] }
-    - { path: docs/ledger/p1-69-zero-baseline-exemption-closure.md, change: create, why: "专项报告（修卡不预建）", symbols: [] }
+    - { path: docs/ledger/p1-69-f4-baseline-exemption-closure.md, change: create, why: "专项报告（P-522 追加定名；修卡不预建）", symbols: [] }
+    - { path: tests/daemon/ai-worker.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
+    - { path: tests/daemon/chaos-concurrency.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
+    - { path: tests/daemon/chaos-crash-recovery.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
+    - { path: tests/daemon/chaos-output-bomb.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
+    - { path: tests/daemon/chaos-toctou.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
+    - { path: tests/daemon/merger-d2b-gates.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
+    - { path: tests/daemon/merger.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
+    - { path: tests/daemon/orchestrator.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
+    - { path: tests/daemon/p0-1-evidence-merge-fail-closed.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
+    - { path: tests/daemon/p0-15-evidence-trust-root.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
+    - { path: tests/daemon/p0-2-pre-merge-branch-audit.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
+    - { path: tests/daemon/p0-3a-container-wiring-and-witness.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
+    - { path: tests/daemon/p1-10-persistence-production-wiring.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
+    - { path: tests/daemon/w4-orchestrator-guards.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
+    - { path: tests/e2e/circuit-breaker.spec.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
+    - { path: tests/integration/p1-evidence-signature-gate.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
+    - { path: tests/integration/playtest-gate-execution.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
+    - { path: tests/unit/untracked-scope-guard.test.ts, change: modify, why: "夹具合同 SEALED_SPEC；断言不动", symbols: [] }
   interfaces: []
   test_plan:
     - { acceptance_id: P169-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "开工复核行号；门禁 npm run check:docs" }
@@ -2838,7 +2993,7 @@ governance:
     - "不读 .stagent/；不读、拷贝、打印任何真实凭据值与名称"
   fail:
     - "修卡未合入或未点名开工即改产品代码；超出 orchestrator 限定行段"
-    - "删改或弱化既有反例 / 失败路径用例；改写超出拍板方向的断言"
+    - "删改或弱化既有反例 / 失败路径用例；改写超出拍板方向的断言；夹具改写动断言；未报审改 p0-4"
     - "改了 readonly 文件；把未实测写成已验证；提前核销挂账"
   adr_revisions: []
   defaults:
@@ -2855,7 +3010,7 @@ governance:
     gateway_write_scope: unchanged
 ```
 
-* **取舍**：F4 封堵必然改变零底线豁免语义，方向须 Tina 单独拍板（`p1-56` L88）；P-522 已拍板 D-A + 附加 D-C 并补齐施工 writable。修卡粗探显示 D-A 会使 19 个 readonly 测试文件中 67 例变红（以 LEGACY_DIRECT 非空命令合同为夹具），开工前需 Tina 决定是否扩 writable，否则首轮回归即命中停工点。
+* **取舍**：F4 封堵必然改变零底线豁免语义，方向须 Tina 单独拍板（`p1-56` L88）；P-522 已拍板 D-A + 附加 D-C。追加全量比对后 writable 扩入 18 夹具限定改写（SEALED_SPEC / 显式底线命令，断言不动）；`p0-4-test-integrity-fail-closed.test.ts` 两种改写均红，列入开工报审、不进 writable。修卡 ≠ 开工。
 
 ### 3.4fg F5 残余：Evidence schema 扩展——验证结果记 executable / args + 合同命令绑定（TASK-P1.70 · NEW_TASK）
 
