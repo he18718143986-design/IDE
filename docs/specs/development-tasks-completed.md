@@ -21601,6 +21601,160 @@ governance:
 - **继续挂账（不立卡）**：SDK 交付说明「下方施工图」文案失配（Q2 默认不改 SDK）；`TaskGraphPane` 内「确认原型并实施」「开工 / 核验节点」「运行 Worker」「接受 / 重扫基线」按钮随任务图日常不可达（只记录，是否另有可达入口未核实）。
 - **状态维持**：合同 `MERGED`、端到端闭环走通一次口径为第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c4` / tip `94882522`；不推翻 P-392，不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；#586（P-440）属另一会话、已由其自行合入，本线未碰；SDK 剩余面挂账未动；本线无其他 active 施工卡。
 
+### 3.4fd G2 IPC 接线——`server.ts` 接入网关独立子进程 + Docker 复测（TASK-P1.67 · COMPLETED）
+
+#### 【Task P1.67】G2 IPC 接线——`server.ts` 接入网关独立子进程 + Docker 复测 `[COMPLETED]`
+
+<a id="task-p1.67"></a>
+
+> **立卡说明（2026-12-08 · P-514）**：依 Tina 点名立卡 TASK-P1.67。操作者由我执行。纯 docs 变更，不改产品代码与测试，**施工型卡，立卡 ≠ 开工**。基线 official main `0f1cf8be3fa7b1d5857cd18e207c1a4fa1361190`（[#687](https://github.com/he18718143986-design/IDE/pull/687) / P-513）。编号 **P-514**（第 498 条 / 可见 `329.`）；**P-285 未占用、不改号**。
+>
+> **完工说明（2026-12-08 · P-515）**：Tina 授权 squash 合入施工 [#689](https://github.com/he18718143986-design/IDE/pull/689)，出本完工回写。操作者由我执行。施工 [#689](https://github.com/he18718143986-design/IDE/pull/689)（head `24d15d7f09ea3bdfc0626ddaf7bd253fe36f0193`）squash **`157d703f8129d9e04f915d8032579a4b028aeef8`** 于 2026-12-08 合入（父提交 `a3580fada27d5c619c17494d2e27764fab7030be`，线性历史）。现场核对 changelog 最新原为 P-514、版本头最新原为第 498 条（可见 `329.`），按流水取下一号 **P-515**（版本头第 **499** 条，可见 **`330.`**）。可见序号 `330.` ≠ 历史编号 P-330；**P-285 号未占用，不擅自改号**。`TASK-P1.67` 由 `[NEW_TASK]` → **`[COMPLETED]`**，正文迁入本文件 §3.4fd，`delivered: { pr: 689, commit: 157d703f… }`。诚实口径：**`server.ts` opt-in 接线已交付（启停拉起回收、stdin 传参、异常回收 fail-closed）+ 6 例测试 + 专项报告；Docker 复测标「待本机复测」——复测未做则 G2 IPC / 阶段 2 不核销；不算独立验收、不升格独立证据**。落点：`DaemonServerOptions.modelGatewayChild`（L490）缺省不启用；`start()` L1132 拉起、失败回滚；`stop()` L1197 回收；`assertModelGatewayChildReady` / `E_MODEL_GATEWAY_CHILD_UNAVAILABLE`（L525/L1313）fail-closed。专项报告 [`p1-67-g2-ipc-wiring.md`](../ledger/p1-67-g2-ipc-wiring.md)。宿主模块与网关实现零 diff。必需 CI 全绿（run `48032208116` attempt 1；三平台 Unit 真跑 pass；Bugbot NEUTRAL）。本地全量比对分支独有失败 0。本条仅文档回写，不改产品代码。
+>
+> **writable 补充（Tina 拍板先例）**：完工回写迁档用 `docs/specs/development-tasks-completed.md`（与 P1.66 / P-513 一致）。
+>
+> **立卡来源**：P-513 / [#686](https://github.com/he18718143986-design/IDE/pull/686)+[#687](https://github.com/he18718143986-design/IDE/pull/687) TASK-P1.66 宿主已落地未接线；P-511 / [#683](https://github.com/he18718143986-design/IDE/pull/683)+[#684](https://github.com/he18718143986-design/IDE/pull/684) TASK-P1.65 O0a（V2 有效）；ledger L173。Tina 点名立卡并点名开工。
+>
+> **DoD（已兑现）**：
+> (a) `server.ts` 接线——opt-in 启停拉起/回收、stdin 传参、异常回收 fail-closed；
+> (b) 新测试 6/6 覆盖启停/异常回收/传参/密钥通道/缺省零变化；
+> (c) 专项报告 `docs/ledger/p1-67-g2-ipc-wiring.md`；
+> (d) Docker 复测如实标「待本机复测」——**复测未做则 G2 IPC/阶段 2 不核销**。
+>
+> **明确排除（已遵守）**：不改宿主/网关实现、不异步化同步调用、不做 O0b/O1–O4、不改门禁、不核销 G2 IPC/阶段 2、不宣称独立验收。
+
+```yaml task-card
+id: TASK-P1.67
+status: COMPLETED
+contract:
+  intent:
+    title: "G2 IPC Wiring — server.ts Gateway Child Host + Docker Retest"
+    description: >-
+      P1.66 已交付 V2 网关独立子进程宿主模块但未接线；本卡将 ModelGatewayChildHost 接入 daemon/server.ts
+      （启停拉起回收、stdin 传参、异常回收 fail-closed），补接线测试与专项报告，并在本机 Docker 复测 O0a
+      场景确认超时消失。不改宿主模块与网关实现；不核销 G2 IPC / 阶段 2（核销待复测后评估）。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P167-P1
+      check: auto
+      text: >-
+        server.ts 接线：Daemon 启动拉起 ModelGatewayChildHost、关闭时 stop（SIGTERM→超时 SIGKILL）；
+        传参经 stdin；密钥不经 argv / 子进程 env；异常退出 fail-closed。
+    - id: P167-P2
+      check: auto
+      text: >-
+        新增测试覆盖接线路径：启停拉起回收、异常回收、传参正确性；上游一律 mock。
+    - id: P167-P3
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-67-g2-ipc-wiring.md 记录接线方式、关键行号、测试结果、与 P1.66 衔接及 Docker 复测状态。
+    - id: P167-P4
+      check: auto
+      text: >-
+        Docker 复测：本机 Docker Desktop 重跑 O0a；沙箱不可行时如实标「待本机复测」、不宣称已实测；
+        复测未做则 G2 IPC / 阶段 2 不核销。
+    - id: P167-P5
+      check: auto
+      text: >-
+        宿主模块 / 网关实现 / contract-routes / pipeline / baseline-gates / schema / 既有 tests 零 diff；
+        无真实凭据值或名称出现在代码、测试与报告中。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - daemon/server.ts
+      - tests/unit/p1-67-model-gateway-wiring.test.ts
+      - docs/ledger/p1-67-g2-ipc-wiring.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+      - docs/specs/development-tasks-changelog.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks.md
+      - docs/ledger/README.md
+    readonly_paths:
+      - daemon/worker/cli-host/model-gateway-child-host.ts
+      - daemon/worker/cli-host/model-gateway-child-entry.ts
+      - daemon/worker/cli-host/model-gateway-proxy.ts
+      - daemon/worker/cli-host/docker-container-host.ts
+      - daemon/http/contract-routes.ts
+      - daemon/pipeline/**
+      - daemon/guard/baseline-gates.ts
+      - src/lib/evidence.schema.ts
+      - src/lib/contract.schema.ts
+      - tests/**
+      - tests/unit/p1-66-model-gateway-child-host.test.ts
+      - docs/ledger/p1-65-g2-ipc-o0a-rerun.md
+      - docs/ledger/p1-65-evidence/**
+      - docs/ledger/p1-66-g2-ipc-gateway-child-host.md
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: p167-wiring-tests, executable: npx, args: [vitest, run, tests/unit/p1-67-model-gateway-wiring.test.ts] }
+      - { alias: p166-host-regression, executable: npx, args: [vitest, run, tests/unit/p1-66-model-gateway-child-host.test.ts] }
+      - { alias: model-gateway-regression, executable: npx, args: [vitest, run, tests/daemon/p1-50-model-gateway.test.ts] }
+      - { alias: typecheck, executable: npx, args: [tsc, --noEmit] }
+      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    已交付：server.ts opt-in 接入 ModelGatewayChildHost；传参经 stdin；异常退出 fail-closed；
+    6 例接线测试；专项报告；Docker 复测标待本机复测，不核销 G2 IPC/阶段 2。
+  touches:
+    - { path: daemon/server.ts, change: modify, why: "接入 ModelGatewayChildHost 启停与异常回收", symbols: [] }
+    - { path: tests/unit/p1-67-model-gateway-wiring.test.ts, change: create, why: "接线路径测试", symbols: [] }
+    - { path: docs/ledger/p1-67-g2-ipc-wiring.md, change: create, why: "专项报告", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "L173 按结果补记（不核销）", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P167-P1, test_path: tests/unit/p1-67-model-gateway-wiring.test.ts, level: unit, debt: "已交付；6/6 接线测试" }
+    - { acceptance_id: P167-P2, test_path: tests/unit/p1-67-model-gateway-wiring.test.ts, level: unit, debt: "已交付；启停/异常回收/传参/密钥通道" }
+    - { acceptance_id: P167-P3, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；专项报告随 #689 落盘；门禁 npm run check:docs" }
+    - { acceptance_id: P167-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；专项报告标待本机复测；复测未做不核销；门禁 npm run check:docs" }
+    - { acceptance_id: P167-P5, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；readonly 零 diff；门禁 npm run check:docs" }
+governance:
+  spec_refs:
+    - docs/specs/development-tasks-completed.md#task-p1.67
+    - docs/ledger/p1-67-g2-ipc-wiring.md
+    - docs/ledger/p1-66-g2-ipc-gateway-child-host.md
+    - docs/ledger/p1-65-g2-ipc-o0a-rerun.md
+  depends_on:
+    - { id: TASK-P1.66, kind: hard }
+    - { id: TASK-P1.65, kind: hard }
+  code_facts:
+    - { ref: "daemon/server.ts:490-526", note: "writable · modelGatewayChild opt-in + E_MODEL_GATEWAY_CHILD_UNAVAILABLE" }
+    - { ref: "daemon/server.ts:1132-1197", note: "writable · start 拉起 / stop 回收" }
+    - { ref: "daemon/server.ts:1313-1335", note: "writable · assertModelGatewayChildReady fail-closed" }
+    - { ref: "daemon/server.ts:7233-7315", note: "writable · startModelGatewayChild / stopModelGatewayChild / unexpected fault" }
+    - { ref: "daemon/worker/cli-host/model-gateway-child-host.ts:222-511", note: "readonly · ModelGatewayChildHost；只调用不修改" }
+    - { ref: "docs/ledger/p1-67-g2-ipc-wiring.md:1-99", note: "专项报告；Docker 待本机复测；不核销" }
+  non_goals:
+    - "不改宿主模块与网关实现"
+    - "不异步化 Daemon 内同步调用（V1 弃选）"
+    - "不做 O0b / O1 / O2 / O3 / O4；不改门禁逻辑"
+    - "不核销 G2 IPC 挂账或阶段 2（核销待 Docker 复测后评估）"
+    - "不宣称独立验收；不升格独立证据；不推翻 P-392"
+  fail:
+    - "静默降级异常回收"
+    - "改了 readonly 宿主模块 / 网关实现 / 门禁"
+    - "读 .stagent/ 或凭据、真调供应商、密钥经 argv 传递"
+    - "复测未做却核销 G2 IPC / 阶段 2，或宣称独立验收"
+  adr_revisions: []
+  defaults:
+    - "Q1：异常回收默认 fail-closed（报错），不静默降级"
+    - "Q2：Docker 复测为核销前置；未复测不核销；沙箱不可行标待本机复测"
+    - "Q3：不算独立验收、不升格独立证据"
+    - "Q4：上游 mock、不注密钥、容器不出站；密钥不经命令行参数"
+  open_questions: []
+  estimate: M
+  delivered: { pr: 689, commit: 157d703f8129d9e04f915d8032579a4b028aeef8 }
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
 ### 3.4fc G2 IPC 修复——V2 网关独立子进程宿主模块 + 测试（TASK-P1.66 · COMPLETED）
 
 #### 【Task P1.66】G2 IPC 修复——V2 网关独立子进程宿主模块 + 测试 `[COMPLETED]`

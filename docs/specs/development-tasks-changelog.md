@@ -1,3 +1,11 @@
+## P-515 · 2026-12-08 · docs: TASK-P1.67 完工回写（G2 IPC 接线——`server.ts` 接入网关独立子进程 + Docker 复测 · 待本机复测 · 不核销）
+
+- **背景与授权**：Tina 授权 squash 合入施工 [#689](https://github.com/he18718143986-design/IDE/pull/689)（TASK-P1.67），出本完工回写。操作者由我执行。纯 docs 变更，不改产品代码与测试。不自行合入、不用 `--admin`。基线合入后 main `157d703f8129d9e04f915d8032579a4b028aeef8`（父 `a3580fada27d5c619c17494d2e27764fab7030be`）。
+- **编号**：当场实读 main `157d703f` changelog 首条为 `## P-514`（第 498 条 / 可见 `329.`），全库无 `## P-515`；本条使用 **P-515**（版本头第 **499** 条，可见 **`330.`**），与预占一致、不跳号。可见序号 `330.` ≠ 历史编号 P-330；**P-285 未占用、不改号**。禁止写出标题 `## P-285`。
+- **回写要点**：`TASK-P1.67` `[NEW_TASK]` → **`[COMPLETED]`**；正文迁入 `development-tasks-completed.md` §3.4fd；active §3.4fd 仅留迁出注记；`delivered: { pr: 689, commit: 157d703f… }`。施工 [#689](https://github.com/he18718143986-design/IDE/pull/689) head `24d15d7f…` squash → main `157d703f8129d9e04f915d8032579a4b028aeef8`。诚实口径：`server.ts` opt-in 接线（启停/stdin/fail-closed）+ 6 例测试 + 专项报告 [`p1-67-g2-ipc-wiring.md`](../ledger/p1-67-g2-ipc-wiring.md)；**Docker 复测 = 待本机复测**；**G2 IPC 挂账与阶段 2 不核销**；不算独立验收、不升格独立证据。本地全量比对分支独有失败 0；CI run `48032208116` attempt 1 全绿（三平台 Unit 真跑 pass；Bugbot NEUTRAL）。
+- **同步**：版本头第 499 条（可见 `330.`）、§1.1 矩阵 `[COMPLETED]`、索引 `COMPLETED`、active §3.4fd 迁出注记、completed §3.4fd、ledger L173（当场实读：阶段 2 MODEL_GATEWAY）行首补记接线落地 / 待本机复测 / 不核销、Sprint、changelog P-515。本线无 active 施工卡。
+- **状态维持**：合同 `MERGED`、第七次独立证据口径不变（`contract_1796382160293_2ujcu` / `f82781c4` / `94882522`；不推翻 P-392；第六次仍是 P-427）；CI.2 Hold；活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED；R23 暂缓；Console 未立卡；J.53–J.62 关闭；#344 不动；层 3 缺口 / 报告 P2/P3 / 阶段 3/4 / F4/F5/F6 挂账维持；Baseline Gate 收窄后残余项继续挂账；G2 IPC 挂账与阶段 2 不提前核销。
+
 ## P-514 · 2026-12-08 · docs: 立卡 TASK-P1.67（G2 IPC 接线——`server.ts` 接入网关独立子进程 + Docker 复测）
 
 - **背景与授权**：依 Tina 点名立卡 TASK-P1.67（G2 IPC 接线——`server.ts` 接入网关独立子进程 + Docker 复测；估算 M · 优先级 P1 · **施工型**）。操作者由我执行。纯 docs 变更，不改产品代码与测试，**立卡 ≠ 开工**。基线 official main `0f1cf8be3fa7b1d5857cd18e207c1a4fa1361190`（[#687](https://github.com/he18718143986-design/IDE/pull/687) / P-513）。不自行合入、不用 `--admin`。
