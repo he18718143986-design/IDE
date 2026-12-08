@@ -21601,6 +21601,225 @@ governance:
 - **继续挂账（不立卡）**：SDK 交付说明「下方施工图」文案失配（Q2 默认不改 SDK）；`TaskGraphPane` 内「确认原型并实施」「开工 / 核验节点」「运行 Worker」「接受 / 重扫基线」按钮随任务图日常不可达（只记录，是否另有可达入口未核实）。
 - **状态维持**：合同 `MERGED`、端到端闭环走通一次口径为第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c4` / tip `94882522`；不推翻 P-392，不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；#586（P-440）属另一会话、已由其自行合入，本线未碰；SDK 剩余面挂账未动；本线无其他 active 施工卡。
 
+### 3.4ey 主线回归三清单对齐施工——B1 以实跑为准收窄声明 + S1 共享 JSON 事实源 + R1 关系规则（TASK-P1.62 · COMPLETED）
+
+#### 【Task P1.62】主线回归三清单对齐施工——B1 以实跑为准收窄声明 + S1 共享 JSON 事实源 + R1 关系规则 `[COMPLETED]`
+
+<a id="task-p1.62"></a>
+
+> **立卡说明（2026-12-07 · P-500）**：依 Tina 点名立卡 TASK-P1.62。操作者由我执行。纯 docs 变更，不改产品代码与测试，**施工型卡，立卡 ≠ 开工**。基线 official main `38b6deb6d97cd25a090f9c2088d914556f4478f2`（[#668](https://github.com/he18718143986-design/IDE/pull/668) / P-499 TASK-P1.61 完工回写）。当场实读 changelog 首条为 `## P-499`（第 483 条 / 可见 `314.`），全库无 `## P-500` / `TASK-P1.62` 卡头；open PR 仅 #344 遗留、无预占冲突；本条 **P-500**（版本头第 **484** 条，可见 **`315.`**）；可见序号 `315.` ≠ 历史编号 P-315；**P-285 未占用、不改号**。本条不开工本卡，**不预建**专项报告、共享 JSON 与新测试。估算 S–M · 优先级 P1。
+>
+> **完工说明（2026-12-08 · P-501）**：Tina 点名开工并授权合入。操作者由我执行。施工 [#670](https://github.com/he18718143986-design/IDE/pull/670)（head `dbbc6cff9b807af57733dc6577b0c0d58e775bf0`）squash **`38ad9ab997463c2dfdf9e4847dffe64943128c82`**（父 `348e6e32bfc59679d91b3b9db31907c40663cefe` / [#669](https://github.com/he18718143986-design/IDE/pull/669) / P-500）于 2026-12-08 10:36:57 Asia/Hong_Kong（2026-12-08 02:36:57Z）合入 main；14 项检查跑完（CI run `47852731297` 对 head `dbbc6cff`，共 4 个 attempt）：attempt 1（2026-12-07 15:20–15:35Z）macOS Unit 挂 `arch-graph-cache` P100 计时例（83.7ms vs 50ms，本卡未改 arch-graph 相关文件、本地与 main 均通过），记为偶发失败、**不算通过**，macOS Lint / Typecheck 连带取消；attempt 2（15:42–15:57Z）macOS 三项 15 分钟未分配 runner、0 步执行，排队超时取消；attempt 3（15:58–16:14Z）macOS Unit / Lint 通过、P100 偶发例未复现，Typecheck 排队超时取消；attempt 4（2026-12-08 02:32:44–02:34:21Z）经 Tina 授权**单 job** 重跑 macOS Typecheck 通过。最终 13 项 SUCCESS——三平台 Lint / Typecheck / Unit（Windows Unit 真跑通过，无 `RadarGraph.perf.test.tsx` 类偶发例）、Detect / Docs / Knowledge / Perf；Cursor Bugbot NEUTRAL「Error」按先例记为服务侧异常、**未审查、无审查结论**、不挡；`mergeable=true` / `mergeable_state=clean`；无 `--admin`。范围：8 文件全部在 writable——`daemon/guard/baseline-gates.ts` +10/−6（**仅两处**：`alignment` 字面量与注释 L14 / L743–744 / L755 / L763 / L780；入口防自证集合 L792–795）、新建 `daemon/pipeline/mainline-regression.manifest.json` 54 行、`daemon/pipeline/mainline-regression.ts` +131/−23、`scripts/mainline-regression.mjs` +69/−46、`tests/daemon/p1-59-baseline-real-check-batch2.test.ts` +29/−5（仅两类改动）、`tests/unit/task-h7-mainline-regression.test.ts` −2、新建 `tests/unit/p1-62-mainline-regression-alignment.test.ts` 290 行、新建专项报告 `docs/ledger/p1-62-mainline-regression-alignment.md` 156 行；登记表 / Stagent 仓标识 / 判定分支 / 自检 / `orchestrator.ts` / `package.json` / tsconfig / `tests/unit/baseline-gates.test.ts` / Evidence schema / 实跑 6 文件本体 / 台账原文零 diff。结论：**B1** 指纹 = 实跑 6 文件（h7、porcelain-leading-space、h5、h6、h8、golden-slice；补 h5 / h6 / h8 存在性锁），移出 h1–h4 / c15b / dispute-gray 共 6 项声明（**测试文件均未删**），节点 10 → 8（移出 `dispute_gray` / `rework_limit`；`merged` / `verify` 保留，由 golden-slice 实跑覆盖）；**S1** 共享 JSON 单一事实源（`schema_version: 1` + `run_files[6]` + `fingerprint[6]` + `nodes[8]{id, covered_by[]}`），TS 导出与 `.mjs` 均由其派生、旧导出名不变、入口命令形态不变；**R1** 三条关系规则（声明指纹 ⊆ 实跑集 `fingerprint_not_run`；每节点至少一实跑文件覆盖且在实跑集内 `node_uncovered` / `node_cover_not_run`；实跑文件存在、漂移即 fail，`.mjs` 校验不过于启动 vitest 前 exit 2）+ 卫生约束（实跑集非空无重复、节点含 `merged` / `verify`、路径限 `tests/…test.ts(x)` 且不含 `..`，挡借清单注入参数）；**A1** basis `alignment` 由 `pending` 改 `aligned`（BLOCKED / NA 分支同步，长度不变不触发截断）；共享 JSON 加入入口防自证集合——改 JSON 缩小实跑集 → `GATE_FAILED mainline_entry_modified`（node / npm 两形态均拦），**改 JSON 旁路已堵**。测试：新增 14 例（p1-62 一致性测试 13 例覆盖 S1 / B1 / R1 / `.mjs` 反例 + p1-59 入口反例 1 例）；p1-59 仅两类改动（5 处 basis 断言 `pending` → `aligned` + 1 例改 JSON 反例），L320 / L356 两个测试标题与 L8 文件头注释按 Tina 拍板保留原文「alignment: pending」作 P1.59 归档卡历史引用锚点（与 P-496 互锁同类，理由写入专项报告 §4），其余断言不删不弱化；h7 仅删 `dispute_gray` / `rework_limit` 两行节点期望，`merged` / `verify` 硬约束与指纹存在性循环保留。本地全量比对（同一沙箱顺序跑，按「文件 › 用例全名」逐条对应）0 新增失败：分支 4027 例 / 1 失败 vs 干净 main 4013 例 / 2 失败；共有失败 `tests/daemon/write-protection.test.ts › … 探测能证明写保护，且不残留探针目录` 为沙箱存量；main 独有 `tests/unit/app-preview-runner.test.ts` 端口类偶发在分支通过；分支多 14 例全过。本地 tsc exit 0、改动文件 ESLint / Prettier 通过、`node scripts/mainline-regression.mjs` 6 文件 21 例通过。诚实口径：历史合同是否从 E2 缺口漏过**未核实**（需读各合同 Evidence，`.stagent/` 不出现场）；移出声明的 6 项失去存在性锁（另列候选、不在本卡补）；主线项仍由同一 Daemon 同一 Worktree 执行，**不是独立验收**；结论以单元 / 集成测试与直读为据，未跑 Daemon 现场实测；门禁接线继续挂账（8/9，凭据项未登记），L173 **不整行核销**；不宣称独立验收已建立；不升格独立证据。
+>
+> **立卡来源**：(1) P-499 / [#667](https://github.com/he18718143986-design/IDE/pull/667) 评估报告 [`p1-61-mainline-regression-alignment-eval.md`](../ledger/p1-61-mainline-regression-alignment-eval.md)——三向 diff 已清（TS 指纹 8 项 / `.mjs` 指纹 9 项 / `.mjs` 实跑 6 文件）；漂移未造成门禁假绿假红；语义缺口两项均标 `ai_inferred`（主线项 PASS 不代表 6 个声明回归在本合同跑过；h5 / h6 / h8 无存在性锁）；选项 B1–B4 / S1–S3 / R1 / A1 只列不选、倾向 B1+S1+R1；(2) P-497 / [#664](https://github.com/he18718143986-design/IDE/pull/664) 主线回归按 M-α 登记、basis 标 `alignment: pending`（对齐落地后须收尾为 A1）；(3) **Tina 拍板选定 B1+S1+R1**（含 A1 收尾）。
+>
+> **立卡前范围核对与拍板（2026-12-07）**：立卡前直读 main `38b6deb6` 发现开工指令初版 writable / readonly 有三处冲突，已报审，Tina 拍板：
+>
+> - **冲突 1 / 2 → 选 A「`baseline-gates.ts` 限定两处可写」**：`alignment: "pending"` 是 `daemon/guard/baseline-gates.ts` 内字面量（L754 / L762 / L779，注释 L14 / L743），只改 p1-59 测试无法收尾 A1；S1 后 `.mjs` 改读共享 JSON，若 JSON 不进入口防自证集合（L789–797 `entries`），合同改 JSON 缩小实跑集即可绕过 `mainline_entry_modified`（test-integrity 不拦改 JSON，R1 一致性测试挡不住两清单同步缩小）。故 `baseline-gates.ts` 仅允许改：①`alignment` 字面量与对应注释；②入口防自证集合加入共享 JSON 路径。登记表（L308–331）、Stagent 仓标识（L377–380）、判定分支、`orchestrator.ts` 均不动。
+> - **冲突 3 → h7 单测加入 writable**：`tests/unit/task-h7-mainline-regression.test.ts` L15–26 逐字断言 10 节点，B1 收窄节点必改；自检 `baseline-gates.ts` L1170–1171 要求节点含 `merged` / `verify`，收窄时两者**硬约束不删**。
+>
+> **立卡直读锚点（main `38b6deb6`，只读核对行号，非施工结论）**：
+>
+> - `daemon/pipeline/mainline-regression.ts`（writable）：L4–15 `MAINLINE_NODES`（10 节点）；L20–29 `REGRESSION_FINGERPRINT`（8 项）。
+> - `scripts/mainline-regression.mjs`（writable）：L13–24 手抄节点；L26–36 指纹 9 项；L38–47 存在性检查（缺失 exit 2）；L50–62 `npx vitest run` 实跑 6 文件（h7、porcelain、h5、h6、h8、golden-slice）。
+> - `tests/unit/task-h7-mainline-regression.test.ts`（writable）：L8–12 导入 TS 清单；L15–26 节点逐字断言；L27–29 指纹存在性。
+> - `daemon/guard/baseline-gates.ts`（**限定两处可写**）：L14 / L737–744 注释；L754 / L762 / L779 `alignment: "pending"`；L789–797 入口防自证集合；（readonly 区）L308–331 登记表与不适用白名单、L377–383 标识与入口常量、L654–675 入口形态判定、L1165–1181 自检。
+> - `tests/daemon/p1-59-baseline-real-check-batch2.test.ts`（writable · basis 断言）：L320–325、L356–374、L490、L512、L848–858 钉死 `alignment: pending`；L406–433 入口改动反例。
+> - `package.json`（readonly）：L24 `test:mainline` = `node scripts/mainline-regression.mjs`——入口形态不变。
+>
+> **DoD 预估**：
+> (a) **B1 收窄声明**——以 `.mjs` 实跑 6 文件为准反向收敛：指纹 = 实跑 6 文件（补 h5 / h6 / h8，移出 h1–h4 / c15b / dispute-gray 共 6 项声明；**只移出声明、不删任何测试文件**）；节点按实跑覆盖重定义（无实跑覆盖的节点移出，按名称映射预计为 `dispute_gray` / `rework_limit`，`ai_inferred` 施工时直读确认），`merged` / `verify` 必须保留且须有实跑覆盖；
+> (b) **S1 共享 JSON 事实源**——新增 `daemon/pipeline/mainline-regression.manifest.json`（节点 / 指纹 / 实跑集 / 节点→实跑文件映射），TS 导出与 `.mjs` 均由其派生，三处手抄清单清零；`.mjs` 入口形态不变（`node scripts/mainline-regression.mjs` 恰一参数，`package.json` 不改）；不改 tsconfig（若需 `resolveJsonModule` 等配置即停工报审，按 fs 读取或等价方式实现）；
+> (c) **R1 关系规则**——写明「声明指纹 ⊆ 实跑集」「每个节点至少一个实跑文件覆盖」「实跑集文件均存在」，新增一致性测试 `tests/unit/p1-62-mainline-regression-alignment.test.ts`：JSON ↔ TS 导出一致、`.mjs` 源码不再含手抄测试路径、关系规则成立、反例（声明超出实跑 / 节点无覆盖）判失败；
+> (d) **A1 收尾 + 入口防自证**——`baseline-gates.ts` `alignment` 由 `pending` 改为对齐完成口径（短值，如 `aligned`，不得撑大 basis 触发 L926–928 截断，取值施工定）；共享 JSON 路径加入 L789–797 入口集合（改 JSON → `mainline_entry_modified`）；p1-59 测试 basis 断言随改并补「改 JSON → GATE_FAILED」反例；
+> (e) h7 单测按新节点 / 指纹改断言；既有 baseline-gates / p1-57 / p1-58 测试零 diff 通过；本地实跑 `node scripts/mainline-regression.mjs` 通过（不跑 Daemon 现场实测）；
+> (f) 专项报告 `docs/ledger/p1-62-mainline-regression-alignment.md`（#670 已交付）；ledger L173 按结果补记，不提前核销门禁接线。
+>
+> **writable**：`daemon/pipeline/mainline-regression.ts`、`scripts/mainline-regression.mjs`、`daemon/pipeline/mainline-regression.manifest.json`（新建）、`tests/unit/p1-62-mainline-regression-alignment.test.ts`（新建）、`tests/unit/task-h7-mainline-regression.test.ts`、`tests/daemon/p1-59-baseline-real-check-batch2.test.ts`（basis 断言 + 入口反例）、`daemon/guard/baseline-gates.ts`（**仅限** `alignment` 字面量与注释、入口防自证集合两处）、专项报告、docs 台账（ledger README / changelog / `development-tasks.md` / 索引 / active / completed）。
+>
+> **readonly**：`daemon/pipeline/orchestrator.ts`、`src/lib/evidence.schema.ts`、`package.json`、`tsconfig.json`、`daemon/supervisor/scope-plan-builder.ts`、`daemon/guard/test-integrity.ts`、`tests/unit/baseline-gates.test.ts`、`tests/daemon/p1-58-baseline-real-check-batch1.test.ts`、`tests/daemon/p1-57-alias-bypass-fix.test.ts`、实跑 6 个测试文件本体、台账原文 `p1-61` / `p1-59` / `p1-55` / `p1-52`；`baseline-gates.ts` 两处以外全部区域。
+>
+> **停工点**（任一出现先推 WIP 再停工报审）：①收窄声明需删除实跑覆盖的回归文件；②对齐后发现漂移已造成实际误判、需紧急修复；③需改 `baseline-gates.ts` 两处以外（登记表 / 标识 / 判定分支）或 `orchestrator.ts` 登记逻辑；④`merged` / `verify` 无实跑覆盖（不能删又不能扩实跑）；⑤需改 `package.json` / tsconfig 或入口命令形态。
+>
+> **开放问题默认**：Q1 h5 / h6 / h8 存在性锁缺口——B1 后三者进入指纹即获存在性锁，如实记录；h1–h4 / c15b / dispute-gray 移出声明后失去「不得静默删除」锁（合同路径仍有 test-integrity，合同外直接提交 main 无保护），如实写残余风险，**不在本卡补**（另列候选）；Q2 历史合同是否从 E2 缺口漏过——未核实（需读各合同 Evidence，`.stagent/` 不出现场），如实标注；Q3 收窄后残余风险如实写（主线项仍是同一 Daemon 同一 Worktree 执行，不是独立验收）；Q4 与凭据项卡、门禁接线挂账关系如实标注不并入。
+>
+> **明确排除**：不扩实跑范围（B2 不做）；不补 golden-slice 进 TS 的单补方案（B3 不做）；不改登记逻辑（登记表 / 不适用白名单 / Stagent 仓标识 / 判定分支）；不改 `orchestrator.ts` / Evidence schema / `package.json`；不并凭据项卡；不提前核销门禁接线挂账；不宣称独立验收已建立；不升格独立证据。**立卡 ≠ 开工**。
+
+```yaml task-card
+id: TASK-P1.62
+status: COMPLETED
+contract:
+  intent:
+    title: "Mainline Regression Three-List Alignment · B1 Narrow Declarations + S1 Shared JSON + R1 Relation Rule"
+    description: >-
+      Tina 拍板选定 B1+S1+R1（含 A1 收尾）：以 .mjs 实跑 6 文件为准反向收敛指纹与节点声明，三处手抄清单收敛为
+      共享 JSON 事实源（TS 与 .mjs 派生），写明「声明 ⊆ 实跑」关系规则并加一致性测试；baseline-gates.ts 仅改
+      alignment 字面量与入口防自证集合两处（共享 JSON 入集合），不改登记逻辑。立卡 ≠ 开工；不扩实跑；不提前核销。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P162-P1
+      check: auto
+      text: >-
+        B1：指纹声明 = .mjs 实跑 6 文件（补 h5/h6/h8、移出 h1–h4/c15b/dispute-gray 声明，不删测试文件）；节点按实跑
+        覆盖重定义，merged / verify 保留且有实跑覆盖；声明与实跑一致。
+    - id: P162-P2
+      check: auto
+      text: >-
+        S1：新增 daemon/pipeline/mainline-regression.manifest.json 为单一事实源，TS 导出与 .mjs 均由其派生、无手抄清单；
+        入口形态 node scripts/mainline-regression.mjs 不变，package.json 与 tsconfig 不改。
+    - id: P162-P3
+      check: auto
+      text: >-
+        R1：关系规则（声明指纹 ⊆ 实跑集、每节点至少一实跑文件覆盖、实跑文件均存在）写入报告并由一致性测试
+        tests/unit/p1-62-mainline-regression-alignment.test.ts 锁定，含反例。
+    - id: P162-P4
+      check: auto
+      text: >-
+        A1 + 入口防自证：baseline-gates.ts alignment 由 pending 改为对齐完成短值；共享 JSON 加入入口防自证集合（改 JSON →
+        mainline_entry_modified）；p1-59 测试 basis 断言随改并补反例；两处以外零 diff。
+    - id: P162-P5
+      check: auto
+      text: >-
+        h7 单测按新清单改断言；baseline-gates / p1-57 / p1-58 测试零 diff 通过；本地实跑 node scripts/mainline-regression.mjs 通过。
+    - id: P162-P6
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-62-mainline-regression-alignment.md 落盘（立卡不预建），如实写残余风险与未核实项；
+        ledger L173 按结果补记，不提前核销。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - daemon/pipeline/mainline-regression.ts
+      - scripts/mainline-regression.mjs
+      - daemon/pipeline/mainline-regression.manifest.json
+      - tests/unit/p1-62-mainline-regression-alignment.test.ts
+      - tests/unit/task-h7-mainline-regression.test.ts
+      - tests/daemon/p1-59-baseline-real-check-batch2.test.ts
+      - daemon/guard/baseline-gates.ts
+      - docs/ledger/p1-62-mainline-regression-alignment.md
+      - docs/ledger/README.md
+      - docs/specs/development-tasks-changelog.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+    readonly_paths:
+      - daemon/pipeline/orchestrator.ts
+      - src/lib/evidence.schema.ts
+      - package.json
+      - tsconfig.json
+      - daemon/supervisor/scope-plan-builder.ts
+      - daemon/guard/test-integrity.ts
+      - tests/unit/baseline-gates.test.ts
+      - tests/daemon/p1-58-baseline-real-check-batch1.test.ts
+      - tests/daemon/p1-57-alias-bypass-fix.test.ts
+      - tests/daemon/porcelain-leading-space.test.ts
+      - tests/unit/task-h5-draft-contract-id.test.ts
+      - tests/unit/task-h6-dirty-guidance.test.ts
+      - tests/unit/task-h8-records-export-cleanup.test.ts
+      - tests/e2e/golden-slice.test.ts
+      - docs/ledger/p1-61-mainline-regression-alignment-eval.md
+      - docs/ledger/p1-59-baseline-real-check-batch2.md
+      - docs/ledger/p1-55-baseline-real-check-qualitative.md
+      - docs/ledger/p1-52-baseline-gate-semantics.md
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+      - { alias: p1-62-alignment-focused, executable: npx, args: [vitest, run, tests/unit/p1-62-mainline-regression-alignment.test.ts] }
+      - { alias: h7-mainline-unit, executable: npx, args: [vitest, run, tests/unit/task-h7-mainline-regression.test.ts] }
+      - { alias: real-check-batch2-regression, executable: npx, args: [vitest, run, tests/daemon/p1-59-baseline-real-check-batch2.test.ts] }
+design:
+  approach: >-
+    施工型任务卡（#670 已交付）：
+    1) 直读三处清单与实跑 6 文件，确认节点→实跑文件映射（merged / verify 须有覆盖）。
+    2) 新建共享 JSON 事实源，TS 导出与 .mjs 改为派生；B1 收窄指纹与节点。
+    3) baseline-gates.ts 仅改 alignment 字面量与入口防自证集合两处；p1-59 / h7 测试随改；新增一致性测试锁 R1。
+    4) 本地实跑主线回归；专项报告落盘；ledger 补记。触发停工点：先推 WIP，停工报审。
+  touches:
+    - { path: daemon/pipeline/mainline-regression.ts, change: modify, why: "改为由共享 JSON 派生并按 B1 收窄（#670 已交付）", symbols: [] }
+    - { path: scripts/mainline-regression.mjs, change: modify, why: "改为由共享 JSON 派生，入口形态不变（#670 已交付）", symbols: [] }
+    - { path: daemon/pipeline/mainline-regression.manifest.json, change: create, why: "S1 共享事实源（#670 已交付）", symbols: [] }
+    - { path: tests/unit/p1-62-mainline-regression-alignment.test.ts, change: create, why: "R1 一致性测试（#670 已交付）", symbols: [] }
+    - { path: tests/unit/task-h7-mainline-regression.test.ts, change: modify, why: "仅删 dispute_gray / rework_limit 两行节点期望；merged / verify 硬约束与指纹存在性循环保留（#670 已交付）", symbols: [] }
+    - { path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, change: modify, why: "5 处 basis 断言 pending → aligned + 1 例改 JSON 反例；L320 / L356 标题与 L8 注释保留原文作历史引用锚点（#670 已交付）", symbols: [] }
+    - { path: daemon/guard/baseline-gates.ts, change: modify, why: "仅 alignment 字面量与注释（L14 / L743–744 / L755 / L763 / L780）与入口防自证集合（L792–795）两处（#670 已交付）", symbols: [] }
+    - { path: docs/ledger/p1-62-mainline-regression-alignment.md, change: create, why: "专项报告（#670 已交付）", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "L173 于 P-501 按结果补记（门禁接线继续挂账、不整行核销）", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P162-P1, test_path: tests/unit/p1-62-mainline-regression-alignment.test.ts, level: unit, case: "指纹 = 实跑 6 文件（补 h5 / h6 / h8），且实跑集保持原 6 文件" }
+    - { acceptance_id: P162-P1, test_path: tests/unit/p1-62-mainline-regression-alignment.test.ts, level: unit, case: "移出声明的 6 项不在指纹中，但测试文件本身未删除" }
+    - { acceptance_id: P162-P1, test_path: tests/unit/p1-62-mainline-regression-alignment.test.ts, level: unit, case: "节点只保留有实跑覆盖者：merged / verify 保留且有覆盖；dispute_gray / rework_limit 移出" }
+    - { acceptance_id: P162-P2, test_path: tests/unit/p1-62-mainline-regression-alignment.test.ts, level: unit, case: "JSON ↔ TS 导出逐项一致（节点 / 指纹 / 实跑集 / 覆盖映射）" }
+    - { acceptance_id: P162-P2, test_path: tests/unit/p1-62-mainline-regression-alignment.test.ts, level: unit, case: "TS 与 .mjs 源码不再手抄测试路径或节点名，.mjs 读同一份 JSON" }
+    - { acceptance_id: P162-P2, test_path: tests/unit/p1-62-mainline-regression-alignment.test.ts, level: unit, case: "结构损坏的事实源解析即抛错，不静默降级为空清单" }
+    - { acceptance_id: P162-P3, test_path: tests/unit/p1-62-mainline-regression-alignment.test.ts, level: unit, case: "当前事实源满足 R1（声明 ⊆ 实跑、每节点有实跑覆盖、实跑文件均存在）" }
+    - { acceptance_id: P162-P3, test_path: tests/unit/p1-62-mainline-regression-alignment.test.ts, level: unit, case: "反例：声明指纹超出实跑集 → fingerprint_not_run" }
+    - { acceptance_id: P162-P3, test_path: tests/unit/p1-62-mainline-regression-alignment.test.ts, level: unit, case: "反例：节点无覆盖 / 覆盖文件不在实跑集 → node_uncovered / node_cover_not_run" }
+    - { acceptance_id: P162-P3, test_path: tests/unit/p1-62-mainline-regression-alignment.test.ts, level: unit, case: "反例：实跑文件不存在 / 缩掉 merged·verify 覆盖 / 借清单注入参数 → 判失败" }
+    - { acceptance_id: P162-P3, test_path: tests/unit/p1-62-mainline-regression-alignment.test.ts, level: unit, case: "声明超出实跑 → exit 2 manifest relation violated" }
+    - { acceptance_id: P162-P3, test_path: tests/unit/p1-62-mainline-regression-alignment.test.ts, level: unit, case: "节点无实跑覆盖 / 缺 verify → exit 2" }
+    - { acceptance_id: P162-P3, test_path: tests/unit/p1-62-mainline-regression-alignment.test.ts, level: unit, case: "事实源损坏 / 实跑文件缺失 → exit 2" }
+    - { acceptance_id: P162-P4, test_path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, level: unit, case: "反例（P1.62）：改了共享 JSON 事实源（缩小实跑集）→ node / npm 两形态均 GATE_FAILED mainline_entry_modified" }
+    - { acceptance_id: P162-P4, test_path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, level: unit, case: "node 形态 / npm run test:mainline 形态跑过且通过 → GATE_PASSED，basis 标 alignment: pending" }
+    - { acceptance_id: P162-P4, test_path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, level: unit, case: "非 Stagent 仓 → GATE_NOT_APPLICABLE（NA-ML-1），alignment: pending，报告仍 ok" }
+    - { acceptance_id: P162-P4, test_path: tests/daemon/p1-59-baseline-real-check-batch2.test.ts, level: unit, case: "反例：改了入口 .mjs，或 npm 形态下改了 package.json → GATE_FAILED mainline_entry_modified" }
+    - { acceptance_id: P162-P5, test_path: tests/unit/task-h7-mainline-regression.test.ts, level: unit, case: "回归入口覆盖打开→…→MERGED 关键节点清单" }
+    - { acceptance_id: P162-P6, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；专项报告随 #670 落盘，ledger L173 于 P-501 补记（门禁接线继续挂账、不整行核销）；门禁 npm run check:docs，不写成产品行为 it()" }
+governance:
+  delivered: { pr: 670, commit: 38ad9ab997463c2dfdf9e4847dffe64943128c82 }
+  spec_refs:
+    - docs/specs/development-tasks-active.md#task-p1.62
+    - docs/ledger/p1-61-mainline-regression-alignment-eval.md
+    - docs/ledger/p1-59-baseline-real-check-batch2.md
+    - docs/ledger/p1-55-baseline-real-check-qualitative.md
+  depends_on:
+    - { id: TASK-P1.61, kind: hard }
+    - { id: TASK-P1.59, kind: hard }
+  code_facts:
+    - { ref: "daemon/pipeline/mainline-regression.manifest.json:1-54", note: "#670 · S1 单一事实源：schema_version 1 / run_files 6 / fingerprint 6 / nodes 8（covered_by）" }
+    - { ref: "daemon/pipeline/mainline-regression.ts:33", note: "#670 · parseMainlineManifest（结构损坏即抛错）" }
+    - { ref: "daemon/pipeline/mainline-regression.ts:79", note: "#670 · checkMainlineManifestRelations（R1 三条关系规则 + 卫生约束）" }
+    - { ref: "daemon/pipeline/mainline-regression.ts:122-136", note: "#670 · MAINLINE_MANIFEST / MAINLINE_NODES / REGRESSION_FINGERPRINT / MAINLINE_RUN_FILES 由 JSON 派生" }
+    - { ref: "daemon/guard/baseline-gates.ts:755", note: "#670 · alignment aligned（另 L763 / L780；注释 L14 / L743–744）" }
+    - { ref: "daemon/guard/baseline-gates.ts:792-795", note: "#670 · 入口防自证集合含共享 JSON（改 JSON → mainline_entry_modified）" }
+    - { ref: "daemon/guard/baseline-gates.ts:308-331", note: "readonly 区 · 登记表与不适用白名单（零 diff）" }
+    - { ref: "daemon/guard/baseline-gates.ts:377-383", note: "readonly 区 · Stagent 仓标识与入口常量（零 diff）" }
+  non_goals:
+    - "不扩实跑范围（B2）；不做 B3 单补 golden-slice"
+    - "不改登记逻辑：登记表、不适用白名单、Stagent 仓标识、判定分支、orchestrator.ts 均不动"
+    - "不改 Evidence schema、package.json、tsconfig、入口命令形态"
+    - "不在本卡补 h1–h4 / c15b / dispute-gray 移出声明后的存在性锁（另列候选）"
+    - "不并入凭据项施工卡；不提前核销门禁接线挂账"
+    - "不宣称独立验收已建立；不升格独立证据；不推翻 P-392"
+    - "立卡 ≠ 开工；本 PR 不预建专项报告、共享 JSON 与新测试"
+  fail:
+    - "立卡 PR 预建了专项报告、共享 JSON 或新测试文件，或改了产品 / 测试源文件"
+    - "施工删除了实跑覆盖的回归测试文件，或扩大了实跑集"
+    - "baseline-gates.ts 改动超出 alignment 字面量与入口防自证集合两处，或改了 orchestrator.ts 登记逻辑而未停工报审"
+    - "共享 JSON 未进入口防自证集合，合同改 JSON 可缩小实跑集而不触发 mainline_entry_modified"
+    - "删除 merged / verify 节点或使其无实跑覆盖"
+    - "TS 或 .mjs 仍保留手抄清单，或入口命令形态改变"
+    - "宣称独立验收已建立、升格独立证据或提前核销挂账"
+  adr_revisions: []
+  defaults:
+    - "Q1：h5/h6/h8 进指纹即获存在性锁；移出声明的 6 项失去锁，如实写残余风险，不在本卡补"
+    - "Q2：历史合同是否漏过未核实（需读 Evidence，.stagent/ 不出现场），如实标注"
+    - "Q3：收窄后残余风险如实写；主线项仍非独立验收"
+    - "Q4：与凭据项卡、门禁接线挂账关系如实标注，不并入"
+  open_questions: []
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
 ### 3.4ex Baseline Gate 主线回归三清单对齐评估——TS 8 项 / `.mjs` 9 项 / 实跑 6 文件（TASK-P1.61 · COMPLETED）
 
 #### 【Task P1.61】Baseline Gate 主线回归三清单对齐评估——TS 8 项 / `.mjs` 9 项 / 实跑 6 文件 `[COMPLETED]`
