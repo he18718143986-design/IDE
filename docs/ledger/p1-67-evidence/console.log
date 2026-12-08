@@ -1,0 +1,41 @@
+[p167 2026-12-08T10:05:16.791Z] TASK-P1.67 wiring Docker retest start
+[p167 2026-12-08T10:05:16.791Z] REPO_ROOT=/private/tmp/p167-g2-wiring-retest-20261208
+[p167 2026-12-08T10:05:16.792Z] OUT=/private/tmp/p167-wiring-retest-out-20261208-r3
+[p167 2026-12-08T10:05:16.792Z] N=5 CURL_IMAGE=ghcr.io/all-hands-ai/openhands@sha256:00968de77a7b36546413e1f3b5c6b4e2c387d19ade54de7926e10f5b3d265fa6
+[p167 2026-12-08T10:05:16.913Z] ports before:
+COMMAND   PID USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+node     2448 tina   18u  IPv4  0xae1f0f39e8d02f0      0t0  TCP 127.0.0.1:3006 (LISTEN)
+node     9246 tina   18u  IPv4 0xbcc89da4c52f58d5      0t0  TCP 127.0.0.1:3012 (LISTEN)
+node    15647 tina   18u  IPv4 0xe6fd9818bfc53cf5      0t0  TCP 127.0.0.1:3007 (LISTEN)
+node    17859 tina   18u  IPv4  0x5e067336165ec51      0t0  TCP 127.0.0.1:3002 (LISTEN)
+node    20650 tina   18u  IPv4 0x497bf9f1b8fa0e5c      0t0  TCP 127.0.0.1:3008 (LISTEN)
+node    28192 tina   14u  IPv4 0xc8d638621b89c46f      0t0  TCP 127.0.0.1:3003 (LISTEN)
+node    35437 tina   18u  IPv4 0xd96547a96d16bae9      0t0  TCP 127.0.0.1:3009 (LISTEN)
+node    45160 tina   14u  IPv4 0xee63359adba702a6      0t0  TCP 127.0.0.1:3004 (LISTEN)
+node    64556 tina   18u  IPv4 0x8b4711942d59f241      0t0  TCP 127.0.0.1:3010 (LISTEN)
+node    75617 tina   18u  IPv4 0xe3ad7ee461832162      0t0  TCP 127.0.0.1:3005 (LISTEN)
+node    90038 tina   18u  IPv4 0x65707067a15bb709      0t0  TCP 127.0.0.1:3011 (LISTEN)
+
+[p167 2026-12-08T10:05:17.009Z] starting Daemon with modelGatewayChild opt-in…
+[p167 2026-12-08T10:05:17.325Z] Daemon up port=5411 gwState=ready gwPid=80242
+[p167 2026-12-08T10:05:17.332Z] host-side allow=200 deny=403
+[p167 2026-12-08T10:05:17.402Z] docker run argv written; sock_exists=true
+[p167 2026-12-08T10:05:17.679Z] container running NetworkMode=none
+[p167 2026-12-08T10:05:17.880Z] allow #1: exit=0 http=200 bytes=53 t=2ms pass=true
+[p167 2026-12-08T10:05:17.930Z] allow #2: exit=0 http=200 bytes=53 t=2ms pass=true
+[p167 2026-12-08T10:05:17.984Z] allow #3: exit=0 http=200 bytes=53 t=1ms pass=true
+[p167 2026-12-08T10:05:18.040Z] allow #4: exit=0 http=200 bytes=53 t=1ms pass=true
+[p167 2026-12-08T10:05:18.096Z] allow #5: exit=0 http=200 bytes=53 t=1ms pass=true
+[p167 2026-12-08T10:05:18.151Z] deny #1: exit=0 http=403 bytes=135 t=1ms pass=true
+[p167 2026-12-08T10:05:18.212Z] deny #2: exit=0 http=403 bytes=135 t=1ms pass=true
+[p167 2026-12-08T10:05:18.258Z] deny #3: exit=0 http=403 bytes=135 t=1ms pass=true
+[p167 2026-12-08T10:05:18.321Z] deny #4: exit=0 http=403 bytes=135 t=1ms pass=true
+[p167 2026-12-08T10:05:18.375Z] deny #5: exit=0 http=403 bytes=135 t=1ms pass=true
+[p167 2026-12-08T10:05:18.375Z] counts allow_pass=5/5 deny_pass=5/5 curl28 allow=0 deny=0 o0a_pass=true
+[p167 2026-12-08T10:05:18.413Z] stopping Daemon (expect gateway child 80242 recycled)…
+[p167 2026-12-08T10:05:18.414Z] docker run closed code=137 signal=null stderr_tail=
+[p167 2026-12-08T10:05:18.417Z] after stop: child_dead=true sock_exists=false state=null
+[p167 2026-12-08T10:05:18.417Z] fail-closed check: restart daemon, SIGKILL gateway child…
+[p167 2026-12-08T10:05:18.595Z] fail-closed: fault=true assertThrew=true code=E_MODEL_GATEWAY_CHILD_UNAVAILABLE pass=true
+[p167 2026-12-08T10:05:18.719Z] OVERALL_OK=true
+[p167 2026-12-08T10:05:18.719Z] artifacts in /private/tmp/p167-wiring-retest-out-20261208-r3
