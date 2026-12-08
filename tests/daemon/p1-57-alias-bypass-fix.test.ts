@@ -396,13 +396,15 @@ describe("TASK-P1.57 合同执行集成（orchestrator）", () => {
         }
         expect(outcome.evidence.verdict.status).toBe("PASSED");
         expect(outcome.evidence.verdict.can_merge).toBe(true);
-        // F1 形状只落内部中间态：Evidence 结果对象键集合不变（F5 排除）
+        // TASK-P1.70（F5）：键集合 = 六字段 + 新增可选 executable / args
         const verifyResult = outcome.evidence.verification_results.find(
           (r) => r.command_alias === "verify",
         )!;
         expect(Object.keys(verifyResult).sort()).toEqual([
+          "args",
           "command_alias",
           "duration_ms",
+          "executable",
           "exit_code",
           "passed",
           "stderr_tail",
