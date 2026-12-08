@@ -1,3 +1,15 @@
+## P-507 · 2026-12-08 · docs: ledger 表结构修复（第一张表 12 行列数归位，零内容改动）
+
+- **背景与授权**：P-506（[#678](https://github.com/he18718143986-design/IDE/pull/678)）合入后，检查发现 `docs/ledger/README.md` 第一张表（表头 L11，3 列：`文件 | 内容 | 状态`）有 12 行列数不对。Tina 拍板另出 docs 小 PR 修复，口径同 P-506：只修结构不造内容（缺列补空格、未转义 `|` 改 `\|`、多格查原文归位），修复前后对照写进 PR 描述；L84 修复前先查写入时原文核对字面。编号实读预占 P-507（第 491 条 / 可见 `322.`，P-285 不改号）。操作者由我执行。
+- **编号**：当场实读 main `78f94f16a35700a5118b71fb5b0f925745afefe3` changelog 首条为 `## P-506`（第 490 条 / 可见 `321.`），全库无 `## P-507` 卡头；本条为第 491 条 / 可见 `322.`（`development-tasks.md` L538 另有历史 `321.` J.50b 条与 L537 `320.`，属 ledger「版本头『第 N 条』与可见编号口径不一致」既有挂账，非本次引入）。P-285 未占用，不改号。
+- **ledger 第一张表 12 行修复**（`docs/ledger/README.md`，表头 3 列）：
+  - **L38**（`j59-n2-n3-node-walk.md`，P-313）：原 4 格，末尾多出一格 `P-313`。核对 P-313（commit `3782c45e52`）写入时即误将末尾 `P-313` 独立为第 4 格；按 P-505 先例将第 4 格内容并入第 3 格尾部（`...端到端闭环未宣称。 P-313`），恢复 3 格。
+  - **L57**（`p1-10-persistence-production-wiring.md`）、**L58**（`j22-status-reconciliation-assessment.md`）、**L63**（`p440-sandbox-enforced-openhands-post-p136-eval.md`）、**L68**（`p443-cross-platform-acceptance-20261205.md`）、**L69**（`p434-sandbox-enforced-openhands-dispatch-eval.md`）、**L96**（`p1-30-sdk-remaining-surface-assessment.md`）、**L100**（`p1-35-archive-ok-uncovered-surfaces.md`）、**L101**（`p1-31-authorization-source-trust.md`）、**L102**（`p1-36-sandbox-dispatch-remediation.md`）、**L103**（`p1-37-task-graph-tab-delivery-note.md`）：共 10 行原只有 2 格，行尾各补 1 个**空**第 3 格（` |`），恢复 3 格。口径与 P-506 L213/L214 一致：只修结构，不从原文推断补写内容（宁缺不编）。
+  - **L84**（`p1-18-nonce-http-probe.md`）：行内代码中两处未转义的 `|` 把本行切成 5 格；核对 P-391（[#517](https://github.com/he18718143986-design/IDE/pull/517) / `ccd01537`）写入时原文即为 `` `POST /api/nonce/issue|consume|query` ``；改为 `` `POST /api/nonce/issue\|consume\|query` ``，恢复 3 格且字面保持原样，去除了格式化工具插入的对齐空格。
+- **范围**：仅 `docs/ledger/README.md`、本 changelog、`development-tasks.md` 版本头 3 个文件；索引 / 矩阵 / Sprint / active / completed 不动；无产品代码与测试改动，无卡状态变化。
+- **全表扫描**：第一张表（L11 表头 3 列）、第二张表（L123 表头 2 列）、第三张表（L143 表头 3 列）全部行按 GFM 列数完全合规，无其它异常行。
+- **状态维持**：合同 `MERGED`、第七次独立证据口径不变（`contract_1796382160293_2ujcu` / `f82781c4` / `94882522`；不推翻 P-392，第六次仍是 P-427）；CI.2 Hold、活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED、R23 暂缓、Console 未立卡、J.53–J.62 关闭、#344 不动；层 3 缺口 / 报告 P2/P3 / 阶段 3/4 / G2 IPC 后续 / F4/F5/F6 挂账维持；本线无 active 施工卡。
+
 ## P-506 · 2026-12-08 · docs: ledger 表结构修复（「开放项」表 3 行列数归位 + 1 行行尾补 `|`，零内容改动）
 
 - **背景与授权**：P-505（[#677](https://github.com/he18718143986-design/IDE/pull/677)）把「开放项」表分隔行归位到 L143 表头之后，整表开始按 GFM 渲染，暴露出另外 3 行列数不对、1 行缺行尾 `|`。Tina 拍板另出 docs 小 PR 修复，不并入 P-505；只修结构、不造内容。操作者由我执行。
