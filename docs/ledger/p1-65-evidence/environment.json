@@ -1,0 +1,54 @@
+{
+  "card": "TASK-P1.65",
+  "untested_notice": "UNTESTED: script not yet validated in a Docker environment; first run may need fixes",
+  "run_id": "2026-12-08T07-32-00-915Z",
+  "baseline_main": "5d7900e421b38ef744605e6a7a9f9e3c64f0d346",
+  "measure_tip": "5c72d1e91e67da6adaede21d7dcf5111a353b5aa",
+  "worktree_dirty": false,
+  "os": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "release": "27.2.0",
+    "uname": "Darwin 192.168.0.101 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:47:58 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6050 arm64"
+  },
+  "node": "v22.23.4",
+  "python3": "Python 3.14.8",
+  "docker": {
+    "client_version": "29.6.1",
+    "server_version": "29.6.1",
+    "server_platform": "Docker Desktop 4.80.0 (232116)",
+    "os_type": "linux",
+    "operating_system": "Docker Desktop",
+    "kernel_version": "6.12.76-linuxkit",
+    "architecture": "aarch64",
+    "ncpu": 18,
+    "mem_total": 8319213568
+  },
+  "image": {
+    "ref": "ghcr.io/all-hands-ai/openhands@sha256:00968de77a7b36546413e1f3b5c6b4e2c387d19ade54de7926e10f5b3d265fa6",
+    "inspect_status": 0,
+    "inspect": "[\"ghcr.io/all-hands-ai/openhands@sha256:00968de77a7b36546413e1f3b5c6b4e2c387d19ade54de7926e10f5b3d265fa6\"] sha256:00968de77a7b36546413e1f3b5c6b4e2c387d19ade54de7926e10f5b3d265fa6 arm64",
+    "inspect_stderr": ""
+  },
+  "curl": {
+    "max_time_s": "8",
+    "connect_timeout_s": "3"
+  },
+  "n_per_direction": 5,
+  "variants_selected": [
+    "V0",
+    "V1",
+    "V2",
+    "C1",
+    "C2",
+    "C3"
+  ],
+  "os_tmpdir": "/var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T",
+  "os_tmpdir_realpath": "/private/var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T",
+  "safety": {
+    "upstream": "mock only (host 127.0.0.1 or child-local)",
+    "real_vendor_call": false,
+    "key": "mock constant only; no env/.stagent/.tmp/credential file read",
+    "container_network": "product buildArgs DENY → --network none; no egress opened"
+  }
+}

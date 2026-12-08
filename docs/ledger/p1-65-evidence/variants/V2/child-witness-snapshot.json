@@ -1,0 +1,12 @@
+{
+  "egress_via": "model_gateway",
+  "network_policy": "DENY",
+  "network_mode_effective": "none",
+  "gateway_address": "unix:/var/folders/xg/n2h4n38946xf0gvl0_4gcrt00000gn/T/p165-v2-gG9mrN/gw.sock",
+  "allowed_targets": [
+    "api.openai.com",
+    "127.0.0.1"
+  ],
+  "egress_allow_count": 6,
+  "egress_deny_count": 6
+}
