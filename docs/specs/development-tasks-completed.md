@@ -21601,6 +21601,163 @@ governance:
 - **继续挂账（不立卡）**：SDK 交付说明「下方施工图」文案失配（Q2 默认不改 SDK）；`TaskGraphPane` 内「确认原型并实施」「开工 / 核验节点」「运行 Worker」「接受 / 重扫基线」按钮随任务图日常不可达（只记录，是否另有可达入口未核实）。
 - **状态维持**：合同 `MERGED`、端到端闭环走通一次口径为第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c4` / tip `94882522`；不推翻 P-392，不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；#586（P-440）属另一会话、已由其自行合入，本线未碰；SDK 剩余面挂账未动；本线无其他 active 施工卡。
 
+### 3.4fb G2 IPC 判别实测——O0a 线束修正后重跑（P1.53 建议路径 A）（TASK-P1.65 · COMPLETED）
+
+#### 【Task P1.65】G2 IPC 判别实测——O0a 线束修正后重跑（P1.53 建议路径 A） `[COMPLETED]`
+
+<a id="task-p1.65"></a>
+
+> **立卡说明（2026-12-08 · P-509）**：依 Tina 点名立卡 TASK-P1.65。操作者由我执行。纯 docs 变更，不改产品代码与测试，**实测型卡（需 Docker 环境），立卡 ≠ 开工**。基线 official main `d7f3c203e3401bb137453ce4b1d2ca0d7f27d5c6`（[#680](https://github.com/he18718143986-design/IDE/pull/680) / P-508）。当场实读 changelog 首条为 `## P-508`（第 492 条 / 可见 `323.`），全库无 `## P-509` / `TASK-P1.65` / `3.4fb`；open PR 仅 #344 遗留、无预占冲突；本条 **P-509**（版本头第 **493** 条，可见 **`324.`**），不跳号；可见序号 `324.` ≠ 历史编号 P-324；**P-285 未占用、不改号**。本条不开工本卡，**不预建**专项报告、证据目录或测量脚本。估算 S · 优先级 P2。
+>
+> **完工说明（2026-12-08 · P-511）**：Tina 授权本机 Docker 实测并核对产物后，授权合入证据/报告 [#683](https://github.com/he18718143986-design/IDE/pull/683)，出本完工回写。操作者由我执行。测量脚本 [#682](https://github.com/he18718143986-design/IDE/pull/682) squash **`5c72d1e91e67da6adaede21d7dcf5111a353b5aa`** 已先合入；证据/报告 [#683](https://github.com/he18718143986-design/IDE/pull/683)（head `e5c59ac7b4a1ba7214c9050dcb70470a9ae25618`）squash **`4a15f2ab746d2fce540b8a47a2a6ec87a5a90016`**（父 `5c72d1e91e67da6adaede21d7dcf5111a353b5aa`）于 2026-12-08 15:48:56 Asia/Hong_Kong（2026-12-08 07:48:56Z）合入 main；14/14 跑完、13 项 SUCCESS（CI run `48013375867` 对 head `e5c59ac7`，attempt 1，结论 success，无重跑、无排队取消）：三平台 Lint / Typecheck / Unit 全 SUCCESS——**Unit 三平台各仅数秒，为纯 docs 路径过滤跳过实跑，不当作全量跑过**；Detect / Docs / Knowledge / Perf SUCCESS（Docs / Knowledge / Perf / Detect 实跑）；Cursor Bugbot NEUTRAL 按先例记为服务侧异常、**未审查、无审查结论**、不挡；`mergeable=MERGEABLE` / `mergeStateStatus=CLEAN`；无 `--admin`。范围：纯 docs 证据目录 23 文件 + 专项报告 + changelog / 版本头，产品代码与测试零 diff。专项报告 [`p1-65-g2-ipc-o0a-rerun.md`](../ledger/p1-65-g2-ipc-o0a-rerun.md) + [`p1-65-evidence/`](../ledger/p1-65-evidence/)。**结论（事实与倾向，不选定后续路径）**：V0 完整复现 P1.51 超时（allow/deny 各 5/5 curl 28，t≈8.0s）；C3 裸 Node 同进程 + `spawnSync` 同样 5/5×2 超时——超时根因定位为「`spawnSync` 阻塞事件循环致同进程 unix socket 无法 accept」，与网关实现无关；V1（异步探针）/ V2（网关独立子进程）/ C1 / C2 各 10/10 通过；宿主同 socket 六变体 allow=200/deny=403（0–8ms）；容器 `--network none`、socket 可见、无凭据注入、直连 egress 按预期失败；Daemon LISTEN 前后均为 10。`summary.json` 机器预判 `supports_H1` / `v0_reproduced_p151_timeout=true` 如实记为「仅供参考」，与人工核对一致。不算独立验收；不升格独立证据；**G2 IPC 挂账与阶段 2 不核销**；建议（产品侧 O0b / 独立进程等）仍未选定。全过程未读取、拷贝、打印或写入任何真实凭据值或名称。
+>
+> **立卡来源**：(1) ledger `docs/ledger/README.md` L173「阶段 2：MODEL_GATEWAY」挂账行——P-481 记「P1.51 超时可能为测量线束假象……『G2 IPC 缺陷』定性按现有证据不能算已确认，须另授权实测确认或推翻」，阶段 2 仍不核销；(2) P-481 / [#642](https://github.com/he18718143986-design/IDE/pull/642) 评估报告 [`p1-53-g2-ipc-feasibility.md`](../ledger/p1-53-g2-ipc-feasibility.md) §2 H1 与 §4 **路径 A（O0a）**；(3) P-479 / [#639](https://github.com/he18718143986-design/IDE/pull/639) 测量报告 [`p1-51-model-gateway-real-container.md`](../ledger/p1-51-model-gateway-real-container.md) 与 [`p1-51-evidence/`](../ledger/p1-51-evidence/)。
+>
+> **实测交付**：测量脚本 `scripts/manual/p165-g2-ipc-o0a-rerun.mts` + `scripts/manual/p165-g2-ipc-o0a-controls/`（[#682](https://github.com/he18718143986-design/IDE/pull/682)）；证据 `docs/ledger/p1-65-evidence/`（23 文件）与专项报告（[#683](https://github.com/he18718143986-design/IDE/pull/683)）。环境：Tina 本机 Darwin arm64 · Docker Desktop 4.80.0 / Engine 29.6.1 · Node v22.23.4 · Python 3.14.8 · 镜像 sha256 `00968de7…`；隔离目录 `/private/tmp/p165-g2-rerun-20261208-152455`（tip `5c72d1e9`，干净）；`node_modules` 以 APFS 写时复制取自锁文件 sha256 一致的 `p131-playtest-20261204`。
+>
+> **writable（已交付）**：专项报告、证据目录、测量脚本与对照目录、docs 台账五文件与 `docs/ledger/README.md`。
+>
+> **readonly**：产品代码 `model-gateway-proxy.ts` / `docker-container-host.ts` 等、门禁逻辑、Evidence schema、P1.51 脚本与台账原文、`tests/**`——零 diff。
+>
+> **明确排除（维持）**：不改产品代码；不实施 O0b / O1–O4；不改 DENY 默认；不核销 G2 IPC / 阶段 2；不算独立验收；不升格独立证据；不选定后续路径。
+
+```yaml task-card
+id: TASK-P1.65
+status: COMPLETED
+contract:
+  intent:
+    title: "G2 IPC O0a Discriminating Rerun (P1.53 Path A)"
+    description: >-
+      Tina 点名立卡：按 P1.53 建议路径 A，在需 Docker 的隔离环境中只改测量线束重跑 P1.51 真容器
+      G2 IPC 探针（V0 复现 / V1 异步 spawn 探针 / V2 网关独立子进程 + Python 与裸 Node 独立进程对照），
+      记录原始数据并按判定口径给出支持 H1 / 不支持 H1 / 不确定的事实与倾向，不选定处置。产品代码零 diff；
+      上游 mock；不核销阶段 2 与 G2 IPC 挂账。
+    risk_level: LOW
+  acceptance:
+    - id: P165-P1
+      check: auto
+      text: >-
+        直读 ledger L173 G2 IPC 挂账原文、P1.51 报告与证据、P1.53 报告，确认 O0a 实测对象、指标与判定口径；
+        与卡面不符处据实记录。
+    - id: P165-P2
+      check: auto
+      text: >-
+        Docker 环境就绪后重跑 V0 / V1 / V2 与对照 C1 / C2 / C3（allow 与 deny 两方向，默认每方向 N=5），
+        记录逐样本 curl 退出码、HTTP 状态、字节数、耗时与环境信息至 docs/ledger/p1-65-evidence/；上游 mock。
+    - id: P165-P3
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-65-g2-ipc-o0a-rerun.md 落盘，记录实测方法、环境、原始数据、结论与对挂账的影响。
+    - id: P165-P4
+      check: auto
+      text: >-
+        结论按判定口径只列事实与倾向（支持 H1 / 不支持 H1 / 不确定），不选定处置；不算独立验收、不升格独立证据。
+    - id: P165-P5
+      check: auto
+      text: >-
+        ledger L173 按结果补记；不核销阶段 2 与 G2 IPC 挂账。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - docs/ledger/p1-65-g2-ipc-o0a-rerun.md
+      - docs/ledger/p1-65-evidence/
+      - scripts/manual/p165-g2-ipc-o0a-rerun.mts
+      - scripts/manual/p165-g2-ipc-o0a-controls/
+      - docs/ledger/README.md
+      - docs/specs/development-tasks-changelog.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+    readonly_paths:
+      - daemon/worker/cli-host/model-gateway-proxy.ts
+      - daemon/worker/cli-host/docker-container-host.ts
+      - daemon/worker/cli-host/openhands-adapter.ts
+      - daemon/worker/sandbox/container-cli-executor.ts
+      - daemon/pipeline/orchestrator.ts
+      - daemon/server.ts
+      - daemon/http/contract-routes.ts
+      - daemon/guard/baseline-gates.ts
+      - src/lib/evidence.schema.ts
+      - src/lib/contract.schema.ts
+      - scripts/manual/p150-model-gateway-measure.mts
+      - scripts/manual/p151-model-gateway-real-container-measure.mts
+      - tests/**
+      - docs/ledger/p1-49-model-gateway-eval.md
+      - docs/ledger/p1-50-model-gateway.md
+      - docs/ledger/p1-50-evidence/
+      - docs/ledger/p1-51-model-gateway-real-container.md
+      - docs/ledger/p1-51-evidence/
+      - docs/ledger/p1-53-g2-ipc-feasibility.md
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    实测型任务卡（需 Docker 环境；产品代码零 diff）：已交付 V0–C3 六变体重跑、证据与专项报告；结论只列事实与倾向；
+    ledger L173 补记、不核销阶段 2 与 G2 IPC。
+  touches:
+    - { path: docs/ledger/p1-65-g2-ipc-o0a-rerun.md, change: create, why: "专项实测报告（#683）", symbols: [] }
+    - { path: docs/ledger/p1-65-evidence/, change: create, why: "逐样本原始数据与环境信息（#683）", symbols: [] }
+    - { path: scripts/manual/p165-g2-ipc-o0a-rerun.mts, change: create, why: "O0a 判别测量脚本（#682）", symbols: [] }
+    - { path: scripts/manual/p165-g2-ipc-o0a-controls/, change: create, why: "Python / 裸 Node 对照服务（#682）", symbols: [] }
+    - { path: docs/ledger/README.md, change: modify, why: "L173 按结果补记（不核销）", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P165-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；直读结论写入专项报告 §1–§2 与 §11；门禁 npm run check:docs" }
+    - { acceptance_id: P165-P2, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；真容器六变体重跑由 scripts/manual/p165-g2-ipc-o0a-rerun.mts 在 Tina 本机 Docker 执行；原始数据落 docs/ledger/p1-65-evidence/（#683）；未新增 tests/** 用例" }
+    - { acceptance_id: P165-P3, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；专项报告随 #683 落盘" }
+    - { acceptance_id: P165-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；结论只列事实与倾向（超时根因 spawnSync 阻塞；O0a V1/V2 有效；supports_H1 机器预判仅供参考）；不选定后续路径" }
+    - { acceptance_id: P165-P5, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；ledger L173 于 P-511 按结果补记；G2 IPC 挂账与阶段 2 不核销" }
+governance:
+  delivered: { pr: 683, commit: 4a15f2ab746d2fce540b8a47a2a6ec87a5a90016 }
+  spec_refs:
+    - docs/specs/development-tasks-completed.md#task-p1.65
+    - docs/ledger/p1-65-g2-ipc-o0a-rerun.md
+    - docs/ledger/p1-53-g2-ipc-feasibility.md
+    - docs/ledger/p1-51-model-gateway-real-container.md
+    - docs/ledger/p1-50-model-gateway.md
+  depends_on:
+    - { id: TASK-P1.51, kind: hard }
+    - { id: TASK-P1.53, kind: hard }
+  code_facts:
+    - { ref: "daemon/worker/cli-host/model-gateway-proxy.ts:260-279", note: "readonly · start()：unix 档 unlinkSync 旧 socket 后 server.listen(socketPath)" }
+    - { ref: "daemon/worker/cli-host/docker-container-host.ts:490-494", note: "readonly · DENY → none" }
+    - { ref: "scripts/manual/p151-model-gateway-real-container-measure.mts:75-80", note: "readonly · dockerOut = spawnSync docker（阻塞事件循环）" }
+    - { ref: "scripts/manual/p165-g2-ipc-o0a-rerun.mts:1-80", note: "O0a 六变体测量脚本（#682）" }
+    - { ref: "docs/ledger/p1-65-g2-ipc-o0a-rerun.md:1-40", note: "专项报告（#683）" }
+  non_goals:
+    - "不改产品代码、门禁逻辑、登记表或 Evidence schema（readonly）"
+    - "不实施 O0b / O1 / O2 / O3 / O4；不改 DENY 默认；不兑现 EXPLICIT_TARGETS"
+    - "不真调供应商；不读 .stagent/；不读、拷贝、打印任何真实凭据值与名称"
+    - "不选定处置（只列事实与倾向）"
+    - "不核销阶段 2 与 G2 IPC 挂账；不宣称 MODEL_GATEWAY 已建立；不宣称独立验收；不升格独立证据；不推翻 P-392"
+  fail:
+    - "把倾向写成已确认结论，或擅自选定处置、核销阶段 2 / G2 IPC 挂账"
+    - "宣称独立验收已建立或升格独立证据"
+    - "改了 readonly 文件或读 .stagent/ / 凭据"
+  adr_revisions: []
+  defaults:
+    - "Q1：实测结论只列事实与倾向，不选定处置"
+    - "Q2：不算独立验收、不升格独立证据"
+    - "Q3：与 G2 IPC 挂账关系如实标注，不提前核销，阶段 2 仍不核销"
+  open_questions: []
+  estimate: S
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+* **背景**：P1.51 真容器补测未过、P1.53 评估路径 A（O0a）建议另立实测卡；本卡只改测量线束重跑并补全进程拓扑对照。
+* **取舍**：产品代码零 diff；不并入 O0b / O1–O4；不核销阶段 2 / G2 IPC；建议未选定。
+* **完工结论（P-511）**：O0a 判别实测完成；超时根因定位为 `spawnSync` 阻塞事件循环（与网关无关）；V1/V2 修正路径均有效；机器预判 `supports_H1` 仅供参考；不算独立验收；G2 IPC / 阶段 2 不核销；P0 风险未宣称解除。
+
 ### 3.4fa Baseline Gate 门禁接线挂账核销评估——9/9 已登记后 ledger L173 整行核销 / 收窄 / 维持（TASK-P1.64 · COMPLETED）
 
 #### 【Task P1.64】Baseline Gate 门禁接线挂账核销评估——9/9 已登记后 ledger L173 整行核销 / 收窄 / 维持 `[COMPLETED]`
