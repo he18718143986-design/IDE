@@ -21717,10 +21717,13 @@ design:
     - { path: docs/ledger/p1-70-evidence-command-shape.md, change: create, why: "专项报告（立卡不预建）", symbols: [] }
   interfaces: []
   test_plan:
-    - { acceptance_id: P170-P1, test_path: tests/daemon/p1-70-evidence-command-shape.test.ts, level: unit, case: "旧证据（无新字段）与新证据均通过 evidenceBundleSchema 解析" }
-    - { acceptance_id: P170-P2, test_path: tests/daemon/p1-70-evidence-command-shape.test.ts, level: integration, case: "子进程条目含 executable / args 且已脱敏；合成条目 baseline-real-check 无形状字段" }
-    - { acceptance_id: P170-P3, test_path: tests/daemon/p1-70-evidence-command-shape.test.ts, level: unit, case: "篡改 args 或绑定摘要后验签失败；绑定摘要与合同命令一致" }
-    - { acceptance_id: P170-P3, test_path: tests/daemon/p1-57-alias-bypass-fix.test.ts, level: integration, case: "P157-B8-2 键集合 = 六字段 + 新增可选字段，其余断言不变" }
+    - { acceptance_id: P170-P1, test_path: tests/daemon/p1-70-evidence-command-shape.test.ts, level: unit, case: "P170-S1：旧证据（无 executable/args/command_binding）仍通过 schema 解析" }
+    - { acceptance_id: P170-P1, test_path: tests/daemon/p1-70-evidence-command-shape.test.ts, level: unit, case: "P170-S2：新证据含形状与绑定字段可通过 schema 解析" }
+    - { acceptance_id: P170-P1, test_path: tests/daemon/p1-70-evidence-command-shape.test.ts, level: unit, case: "P170-SIG3：旧证据（无新字段）签名验签仍通过" }
+    - { acceptance_id: P170-P2, test_path: tests/daemon/p1-70-evidence-command-shape.test.ts, level: integration, case: "P170-I1：子进程条目含 executable/args；合成条目无形状；绑定摘要与盘上批准清单 / 执行期清单一致；args 脱敏" }
+    - { acceptance_id: P170-P3, test_path: tests/daemon/p1-70-evidence-command-shape.test.ts, level: unit, case: "P170-SIG1：篡改 args 后验签失败" }
+    - { acceptance_id: P170-P3, test_path: tests/daemon/p1-70-evidence-command-shape.test.ts, level: unit, case: "P170-SIG2：篡改 command_binding 后验签失败" }
+    - { acceptance_id: P170-P3, test_path: tests/daemon/p1-57-alias-bypass-fix.test.ts, level: integration, case: "P157-B8-2：LEGACY_DIRECT 零底线合同按 D-A 注入底线并进入真实层，不再豁免标注；Evidence 不含命令形状字段" }
     - { acceptance_id: P170-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "文档交付；专项报告与 ledger 补记，门禁 npm run check:docs" }
 governance:
   spec_refs:
