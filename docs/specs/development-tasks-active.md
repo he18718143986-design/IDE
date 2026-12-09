@@ -2694,12 +2694,14 @@ governance:
 > **迁出注记**：`TASK-P1.70` 已于 P-524 完工回写（施工 [#701](https://github.com/he18718143986-design/IDE/pull/701) → main `458304bccf5d3b992d72ea82fa9431b75deec84d`；立卡 P-521 · 完工回写 P-524），详细卡正文已迁入 [`development-tasks-completed.md#task-p1.70`](./development-tasks-completed.md#task-p1.70) §3.4fg。`delivered` 锚定 #701 / `458304bccf5d3b992d72ea82fa9431b75deec84d`。结论**F5 Evidence schema 扩展（executable / args + 合同命令绑定）已落地**：验证结果可选记命令形状；bundle 可选 `command_binding`；采集段脱敏写入并纳入既有签名；旧证据兼容；专项报告 [`p1-70-evidence-command-shape.md`](../ledger/p1-70-evidence-command-shape.md)。**扩展落地 ≠ F5 核销**——扩展效果未实测、事后审计面其余项继续挂账；不算独立验收；不升格独立证据。
 
 
-### 3.4fh F6 残余：Console 批准卡提示——零底线合同与非标准形状底线命令标注（TASK-P1.71 · NEW_TASK）
+### 3.4fh F6 残余：Console 批准卡提示——零底线合同与非标准形状底线命令标注（TASK-P1.71 · IN_PROGRESS）
 
-#### 【Task P1.71】F6 残余：Console 批准卡提示——零底线合同与非标准形状底线命令标注 `[NEW_TASK]`
+#### 【Task P1.71】F6 残余：Console 批准卡提示——零底线合同与非标准形状底线命令标注 `[IN_PROGRESS]`
 
 <a id="task-p1.71"></a>
 
+> **开工说明（2026-12-09）**：Tina 点名开工 TASK-P1.71。操作者由我执行。基线 official main `aeee34acec4cff493c59f483a21083eccfc56c60`（[#702](https://github.com/he18718143986-design/IDE/pull/702) / P-524）。施工分支 `feat/p1-71-approval-card-baseline-hint`。前端镜像 `src/lib/baseline-gate-display.ts` + 一致性测试；`ContractCard.tsx` 批准前提示；专项报告 [`p1-71-approval-card-baseline-hint.md`](../ledger/p1-71-approval-card-baseline-hint.md)。**提示落地 ≠ F6 核销**；不封 B3；B4 不确定；不算独立验收；施工 PR 全绿报授权，不自行合入、不用 `--admin`。
+>
 > **立卡说明（2026-12-08 · P-521）**：依 Tina 点名立卡（三卡同一立卡 PR，共用 P-521，编号核对见 §3.4ff 立卡说明）。操作者由我执行。纯 docs 变更，不改产品代码与测试，**立卡 ≠ 开工**。估算 M · 优先级 P1 · 施工型。基线 official main `215839f6e2189da31342b13d7ff8a895b9448f8c`。本立卡不预建专项报告、不改 ledger。
 >
 > **实现约束（立卡前直读后 Tina 拍板，留痕）**：底线 alias 登记表与标准形状在 `daemon/guard/baseline-gates.ts` L57–132，该文件 L19–21 引用 `node:fs` / `node:path` / `node:url`，渲染端不能直接 import。Tina 拍板**前端镜像常量 + 一致性测试**：新增渲染端纯模块镜像底线 alias 与标准形状，另加一致性测试逐项核对镜像与 `baseline-gates.ts`（`REQUIRED_BASELINE_GATES` / `baselineGateCommand`）相等；`baseline-gates.ts` 保持 readonly。
@@ -2733,14 +2735,14 @@ governance:
 
 ```yaml task-card
 id: TASK-P1.71
-status: NEW_TASK
+status: IN_PROGRESS
 contract:
   intent:
     title: "F6 Residual: Approval Card Hints for Zero-Baseline Contracts and Non-Standard Baseline Command Shapes"
     description: >-
       Tina 点名立卡（P-521，与 P1.69 / P1.70 同一立卡 PR）：Console 批准卡在批准前必显零底线合同提示，并逐条标注
       非标准形状底线命令；渲染端以镜像常量 + 一致性测试取得底线登记表（baseline-gates.ts readonly）。只做提示，
-      不改审批流程与门禁语义。立卡 ≠ 开工。
+      不改审批流程与门禁语义。Tina 点名开工（基线 main aeee34ac / P-524）；提示落地 ≠ F6 核销。
     risk_level: LOW
   acceptance:
     - id: P171-P1
@@ -2812,10 +2814,13 @@ design:
     - { path: docs/ledger/p1-71-approval-card-baseline-hint.md, change: create, why: "专项报告（立卡不预建）", symbols: [] }
   interfaces: []
   test_plan:
-    - { acceptance_id: P171-P1, test_path: tests/components/p1-71-contract-card-baseline-hint.test.tsx, level: unit, case: "零底线合同可批准时必显提示；底线合同不显" }
-    - { acceptance_id: P171-P2, test_path: tests/components/p1-71-contract-card-baseline-hint.test.tsx, level: unit, case: "非标准形状底线命令逐条标注；标准形状不标" }
-    - { acceptance_id: P171-P3, test_path: tests/components/p1-71-contract-card-baseline-hint.test.tsx, level: unit, case: "有提示时批准按钮可用性与 onApprove 回调不变" }
-    - { acceptance_id: P171-P4, test_path: tests/unit/p1-71-baseline-gate-mirror-parity.test.ts, level: unit, case: "镜像 alias 集合与标准形状与 baseline-gates.ts 逐项相等" }
+    - { acceptance_id: P171-P1, test_path: tests/components/p1-71-contract-card-baseline-hint.test.tsx, level: unit, case: "P171-C1：零底线合同可批准时必显零底线提示" }
+    - { acceptance_id: P171-P1, test_path: tests/components/p1-71-contract-card-baseline-hint.test.tsx, level: unit, case: "P171-C2：含标准底线命令的合同不显零底线提示" }
+    - { acceptance_id: P171-P2, test_path: tests/components/p1-71-contract-card-baseline-hint.test.tsx, level: unit, case: "P171-C4：非标准形状底线命令逐条标注" }
+    - { acceptance_id: P171-P2, test_path: tests/components/p1-71-contract-card-baseline-hint.test.tsx, level: unit, case: "P171-C5：标准形状底线命令不标非标准提示" }
+    - { acceptance_id: P171-P3, test_path: tests/components/p1-71-contract-card-baseline-hint.test.tsx, level: unit, case: "P171-C6：零底线提示下批准按钮仍可用且回调不变" }
+    - { acceptance_id: P171-P4, test_path: tests/unit/p1-71-baseline-gate-mirror-parity.test.ts, level: unit, case: "P171-PARITY-1：镜像 alias 集合与 REQUIRED_BASELINE_GATES 同序同值" }
+    - { acceptance_id: P171-P4, test_path: tests/unit/p1-71-baseline-gate-mirror-parity.test.ts, level: unit, case: "P171-PARITY-2：每个 alias 的标准形状 executable/args 与 baselineGateCommand 一致" }
     - { acceptance_id: P171-P5, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "文档交付；专项报告与 ledger 补记，门禁 npm run check:docs" }
 governance:
   spec_refs:

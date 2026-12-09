@@ -1,3 +1,10 @@
+## （施工中 · 无独立 P 号）· 2026-12-09 · feat: TASK-P1.71 Console 批准卡提示（前端镜像 + 一致性测试 · 提示落地 ≠ F6 核销）
+
+- **背景与授权**：Tina 点名开工 TASK-P1.71。操作者由我执行。基线 official main `aeee34acec4cff493c59f483a21083eccfc56c60`（[#702](https://github.com/he18718143986-design/IDE/pull/702) / P-524）。施工 PR 全绿报授权，不自行合入、不用 `--admin`。本条为施工提交台账留痕，**不占用 P 号**（完工回写另出 docs PR 预占 P-525）。
+- **交付摘要**：`src/lib/baseline-gate-display.ts` 镜像九 alias + 标准形状；`ContractCard.tsx` 零底线必显 / 非标准形状逐条标注；`canApprove`/`onApprove` 语义不动；一致性测试直读 `baseline-gates.ts`；组件测试；专项报告 [`p1-71-approval-card-baseline-hint.md`](../ledger/p1-71-approval-card-baseline-hint.md)。
+- **口径红线**：**提示落地 ≠ F6 核销**；不封 B3；B4 不确定；未实测；不算独立验收。
+- **同步**：active §3.4fh → `IN_PROGRESS`、索引 / §1.1 矩阵 / Sprint、ledger L174 行首补记（F6 提示施工中、残余不核销）、changelog 本条。completed 迁档与 P 号留待合入授权后的完工回写。
+
 ## P-524 · 2026-12-09 · docs: TASK-P1.70 完工回写（F5 Evidence schema 扩展落地 · 扩展落地 ≠ F5 核销）
 
 - **背景与授权**：Tina 授权 squash 合入施工 [#701](https://github.com/he18718143986-design/IDE/pull/701)，另出本完工回写 docs PR。操作者由我执行。纯 docs 变更，不改产品代码与测试。不自行合入、不用 `--admin`。
