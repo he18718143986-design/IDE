@@ -1,3 +1,12 @@
+## P-529 · 2026-12-10 · docs: F4/F5/F6 效果面短语核销收窄回写（Tina 选 A · 不整行核销）+ P-527 delivered 锚定更正留痕
+
+- **背景与授权**：Tina 拍板选 A——核销 F4/F5/F6 效果面短语（依 P-528 / [#707](https://github.com/he18718143986-design/IDE/pull/707) 复测报告 [`p1-72-f4f5f6-effect-retest.md`](../ledger/p1-72-f4f5f6-effect-retest.md) 倾向 A）。操作者由我执行。纯 docs 变更：ledger L174 收窄 + changelog + 版本头 + completed §3.4fi `delivered` 更正；**不回写**矩阵 / Sprint / 索引 / active。不改产品代码与测试。不自行合入、不用 `--admin`。
+- **编号**：当场实读 tip `80f201c1ad23d2c71abf8fb6ebece3f74cd3b53d` changelog 首条为 `## P-528`（第 512 条 / 可见 `343.`），全库无 `## P-529`；open PR 仅 #344 遗留、无预占冲突；本条 **P-529**（版本头第 **513** 条，可见 **`344.`**），与预占一致、不跳号；可见序号 `344.` ≠ 历史编号 P-344、亦 ≠ open PR #344；**P-285 未占用、不改号**。禁止写出标题 `## P-285`。
+- **L174 收窄（Baseline Gate 行）**：行首状态短语改为「**效果面已核销 · 残余项继续挂账 · 不整行核销（P-529）**」；后接「以下为 P-527 原记：」，P-527 及更早原记逐字保留；第 3 栏尾记追加 P-529 核销记录。**核销（三个效果面短语）**：「封堵效果未实测」「扩展效果未实测」「提示效果未实测」——本机复测 `all_effect_cases_ok=true`（F4 4/4；F5 落盘形状/绑定/签名通过；F6 组件 7/7）；证据 [`p1-72-evidence/`](../ledger/p1-72-evidence/)、报告 [`p1-72-f4f5f6-effect-retest.md`](../ledger/p1-72-f4f5f6-effect-retest.md)（#707 → main `80f201c1`）；「已实测」限定本机 Docker Desktop 4.80.0 / macOS arm64 / mock 上游 / 组件级。**继续挂账**：X-L Linux 原生 Docker 未验证；X-V 真供应商链路未验证；F5 事后审计面其余项（F2 不记被替换形状 / merger 独立核验 / 签名后 clamp）；F6 B3 不封与 B4 不确定；F4 `p0-4` / 慢例拆分留痕。**不整行核销**；不得写成「F4/F5/F6 已核销/已处置完成」；不算独立验收；不升格独立证据。
+- **P-527 delivered 锚定更正留痕**：completed §3.4fi `governance.delivered.commit` 由 #706 内容 tip `17961f61e80338859a16823f35482713f2ee2fef` 更正为 squash 合入 SHA `263fd325e2ee258d400ca55e3387abe053a6286f`（同 P-519 L216 笔误先例）；完工说明追加本更正注记。
+- **同步**：版本头第 513 条（可见 `344.`）、changelog P-529、ledger L174、completed §3.4fi delivered。矩阵 / Sprint / 索引 / active **不动**。第 512 条 / P-528 及更早条目原文逐字未改。
+- **状态维持**：合同 `MERGED`、第七次独立证据口径不变（`contract_1796382160293_2ujcu` / `f82781c4` / `94882522`；不推翻 P-392、第六次仍是 P-427）；CI.2 Hold、活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED、R23 暂缓、Console 未立卡、J.53–J.62 关闭、#344 不动；层 3 缺口 / 报告 P2/P3 / 阶段 3/4 挂账维持；Baseline Gate 收窄后残余项与 G2 IPC 残余项继续挂账；本线无 active 施工卡。
+
 ## P-528 · 2026-12-10 · docs: TASK-P1.72 证据落盘 + 专项报告（F4/F5/F6 效果面本机复测 · 核销前置 · 不回写卡状态 · 不核销）
 
 - **背景与授权**：Tina 确认本机效果面复测 `all_effect_cases_ok=true` 后，授权出证据落盘 / 专项报告 PR（预占 P-528）。操作者由我执行。纯 docs 变更，不改产品代码与测试；**本 PR 不回写**矩阵 / Sprint / 索引 / active / completed / ledger README（卡仍 `COMPLETED`；核销评估待报告倾向 + Tina 拍板后另回写）。

@@ -21607,7 +21607,7 @@ governance:
 
 <a id="task-p1.72"></a>
 
-> **完工说明（2026-12-09 · P-527）**：Tina 点名开工 TASK-P1.72（评估型——只读直读不施工）。操作者由我执行。基线 official main `2bc2f92f539c807266e95ba8039c492b8467e98e`（[#705](https://github.com/he18718143986-design/IDE/pull/705) / P-526）。专项报告与完工回写同 docs PR（评估 docs PR [#706](https://github.com/he18718143986-design/IDE/pull/706)（合入后补 squash SHA））；无 `--admin`；不自行合入。当场实读 changelog 首条为 `## P-526`（第 510 条 / 可见 `341.`），全库无 `## P-527`；open PR 仅 #344 遗留；本条 **P-527**（版本头第 **511** 条，可见 **`342.`**），与预占一致、不跳号；可见序号 `342.` ≠ 历史编号 P-342；**P-285 未占用、不改号**。`TASK-P1.72` 由 `[NEW_TASK]` → **`[COMPLETED]`**，正文迁入本文件 §3.4fi。诚实口径：**评估完成**——(a) 直读 L174 与三卡报告列出 F4-R1…R4 / F5-R1…R4 / F6-R1…R3 / X-L / X-V「未实测/未验证」清单；(b) 五项路径判定：封堵效果实测**可行**（沙箱单测）·现场需本机；扩展效果实测**可行**（沙箱）·现场需本机；提示效果**部分可行**（组件单测）·浏览器需本机；Linux 原生 Docker **需本机**；真供应商 **需真凭据→本卡不可执行**；(c) 处置选项只出不选定，总倾向维持挂账 + 效果面转本机复测、真供应商另立卡、不核销；(d) 专项报告 [`p1-72-f4-f5-f6-residual-empirical-eval.md`](../ledger/p1-72-f4-f5-f6-residual-empirical-eval.md) 落盘。**不核销** F4/F5/F6 收窄后残余；不算独立验收；不升格独立证据；ledger L174 行首补记经 Tina 本轮授权写入（评估完成、残余继续挂账不核销）；未读凭据。点名口径中的 `p1-70-evidence-schema-extension.md` 以仓内实读 [`p1-70-evidence-command-shape.md`](../ledger/p1-70-evidence-command-shape.md) 为准。本条仅文档回写，零产品代码改动。
+> **完工说明（2026-12-09 · P-527）**：Tina 点名开工 TASK-P1.72（评估型——只读直读不施工）。操作者由我执行。基线 official main `2bc2f92f539c807266e95ba8039c492b8467e98e`（[#705](https://github.com/he18718143986-design/IDE/pull/705) / P-526）。专项报告与完工回写同 docs PR（评估 docs PR [#706](https://github.com/he18718143986-design/IDE/pull/706)（合入后补 squash SHA））；无 `--admin`；不自行合入。当场实读 changelog 首条为 `## P-526`（第 510 条 / 可见 `341.`），全库无 `## P-527`；open PR 仅 #344 遗留；本条 **P-527**（版本头第 **511** 条，可见 **`342.`**），与预占一致、不跳号；可见序号 `342.` ≠ 历史编号 P-342；**P-285 未占用、不改号**。`TASK-P1.72` 由 `[NEW_TASK]` → **`[COMPLETED]`**，正文迁入本文件 §3.4fi。诚实口径：**评估完成**——(a) 直读 L174 与三卡报告列出 F4-R1…R4 / F5-R1…R4 / F6-R1…R3 / X-L / X-V「未实测/未验证」清单；(b) 五项路径判定：封堵效果实测**可行**（沙箱单测）·现场需本机；扩展效果实测**可行**（沙箱）·现场需本机；提示效果**部分可行**（组件单测）·浏览器需本机；Linux 原生 Docker **需本机**；真供应商 **需真凭据→本卡不可执行**；(c) 处置选项只出不选定，总倾向维持挂账 + 效果面转本机复测、真供应商另立卡、不核销；(d) 专项报告 [`p1-72-f4-f5-f6-residual-empirical-eval.md`](../ledger/p1-72-f4-f5-f6-residual-empirical-eval.md) 落盘。**不核销** F4/F5/F6 收窄后残余；不算独立验收；不升格独立证据；ledger L174 行首补记经 Tina 本轮授权写入（评估完成、残余继续挂账不核销）；未读凭据。点名口径中的 `p1-70-evidence-schema-extension.md` 以仓内实读 [`p1-70-evidence-command-shape.md`](../ledger/p1-70-evidence-command-shape.md) 为准。本条仅文档回写，零产品代码改动。 **P-529 delivered 锚定更正留痕**：`governance.delivered.commit` 由 #706 内容 tip `17961f61e80338859a16823f35482713f2ee2fef` 更正为 squash 合入 SHA `263fd325e2ee258d400ca55e3387abe053a6286f`（同 P-519 L216 笔误先例）。
 >
 > **立卡说明（2026-12-09 · P-526）**：依 Tina 点名立卡。操作者由我执行。纯 docs，**评估型——只读直读不施工**，**立卡 ≠ 开工**。估算 M · P1。基线 main `a3a245b117010018c383c8e536d3a79019d284aa`（#704 / P-525）。编号 P-526（第 510 条 / 可见 `341.`）；P-285 未占用、不改号。专项报告立卡不预建；ledger 不改。
 >
@@ -21688,7 +21688,7 @@ design:
     - { acceptance_id: P172-P3, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；处置选项与倾向写入 §3，只出不选定，门禁 npm run check:docs" }
     - { acceptance_id: P172-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；专项报告落盘，门禁 npm run check:docs" }
 governance:
-  delivered: { pr: 706, commit: 17961f61e80338859a16823f35482713f2ee2fef }
+  delivered: { pr: 706, commit: 263fd325e2ee258d400ca55e3387abe053a6286f }
   spec_refs:
     - docs/specs/development-tasks-completed.md#task-p1.72
     - docs/ledger/p1-72-f4-f5-f6-residual-empirical-eval.md
