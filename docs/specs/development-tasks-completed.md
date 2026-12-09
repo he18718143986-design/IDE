@@ -21601,6 +21601,172 @@ governance:
 - **继续挂账（不立卡）**：SDK 交付说明「下方施工图」文案失配（Q2 默认不改 SDK）；`TaskGraphPane` 内「确认原型并实施」「开工 / 核验节点」「运行 Worker」「接受 / 重扫基线」按钮随任务图日常不可达（只记录，是否另有可达入口未核实）。
 - **状态维持**：合同 `MERGED`、端到端闭环走通一次口径为第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c4` / tip `94882522`；不推翻 P-392，不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；#586（P-440）属另一会话、已由其自行合入，本线未碰；SDK 剩余面挂账未动；本线无其他 active 施工卡。
 
+### 3.4fg F5 残余：Evidence schema 扩展——验证结果记 executable / args + 合同命令绑定（TASK-P1.70 · COMPLETED）
+
+#### 【Task P1.70】F5 残余：Evidence schema 扩展——验证结果记 executable / args + 合同命令绑定 `[COMPLETED]`
+
+<a id="task-p1.70"></a>
+
+> **完工说明（2026-12-09 · P-524）**：Tina 授权 squash 合入施工 [#701](https://github.com/he18718143986-design/IDE/pull/701)，出本完工回写。操作者由我执行。施工 [#701](https://github.com/he18718143986-design/IDE/pull/701)（head `498ca1a302488e7c52f18fee1164135d011ea35c`）squash **`458304bccf5d3b992d72ea82fa9431b75deec84d`** 于 2026-12-09 11:21:54Z 合入（父提交 `eba8d7592d62f8cfef84b3149a33cec3b192f298` / [#700](https://github.com/he18718143986-design/IDE/pull/700) / P-523，线性历史）；无 `--admin`。CI 全绿（run `48187932332` 对 head `498ca1a3`，attempt 2，2026-12-08 23:34:09Z–23:57:44Z）：默认 Unit 三平台 success——ubuntu 5m40s、macOS 9m30s、windows 9m57s（**均真跑非 skipped**；attempt 1 Lint 已修、macOS `merge-decision-d4` 抖动与 Windows `arch-graph` 1519ms>1500 性能抖经 failed-jobs rerun 归零如实记录）；**慢速 job 三平台 success**——ubuntu 1m36s、macOS 1m20s、windows 2m03s，非 allow-failure 同样挡合入；Detect / Docs / Knowledge / Perf / Lint / Typecheck 通过；Cursor Bugbot NEUTRAL「usage limit」按先例记为服务侧异常、未审查、不挡；`mergeable=MERGEABLE` / `mergeable_state=CLEAN`。当场实读 changelog 首条为施工期占位条（无独立 P 号）其后 `## P-523`（第 507 条 / 可见 `338.`），全库无 `## P-524`；open PR 仅 #344 遗留；本条 **P-524**（版本头第 **508** 条，可见 **`339.`**），与预占一致、不跳号；可见序号 `339.` ≠ 历史编号 P-339；**P-285 未占用、不改号**。`TASK-P1.70` 由 `[IN_PROGRESS]` → **`[COMPLETED]`**，正文迁入本文件 §3.4fg，`delivered` 锚定 #701 / `458304bccf5d3b992d72ea82fa9431b75deec84d`。诚实口径：**F5 Evidence schema 扩展（executable / args + 合同命令绑定）已落地**；**扩展落地 ≠ F5 核销**——扩展效果未实测、事后审计面其余项继续挂账；不算独立验收；不升格独立证据。合入后 main 落点（`458304bc`）：`evidence.schema.ts` L133 `executable` / L138 `args` / L146–151 binding schema / L330 `command_binding`；`orchestrator.ts` 采集段 L3255–3273 形状、L3276–3302 绑定、签名 L3318–3319；P157-B8-2 键集合 L403–412；新测 `tests/daemon/p1-70-evidence-command-shape.test.ts`；专项报告 [`p1-70-evidence-command-shape.md`](../ledger/p1-70-evidence-command-shape.md)。本条仅文档回写，不改产品代码。
+>
+> **开工说明（2026-12-09）**：Tina 点名开工 TASK-P1.70。操作者由我执行。基线 official main `eba8d7592d62f8cfef84b3149a33cec3b192f298`（[#700](https://github.com/he18718143986-design/IDE/pull/700) / P-523）。施工分支 `feat/p1-70-evidence-schema-extension`。schema 增可选 `executable` / `args` + `command_binding`；采集段填充；P157-B8-2 键集合改为六字段 + 可选字段；新测 `p1-70-evidence-command-shape.test.ts`；专项报告 [`p1-70-evidence-command-shape.md`](../ledger/p1-70-evidence-command-shape.md)。**扩展落地 ≠ F5 核销**；不算独立验收；施工 PR 全绿报授权，不自行合入、不用 `--admin`。
+>
+> **立卡说明（2026-12-08 · P-521）**：依 Tina 点名立卡（三卡同一立卡 PR，共用 P-521，编号核对见 §3.4ff 立卡说明）。操作者由我执行。纯 docs 变更，不改产品代码与测试，**立卡 ≠ 开工**。估算 M · 优先级 P1 · 施工型。基线 official main `215839f6e2189da31342b13d7ff8a895b9448f8c`。本立卡不预建专项报告、不改 ledger。
+>
+> **范围修订（立卡前直读后 Tina 拍板，留痕）**：点名口径把「编排」与「既有 tests」列为 readonly。立卡前直读发现：(1) 采集侧在 `daemon/pipeline/orchestrator.ts` L3228–3246，把 Evidence 验证结果显式映射为六个字段，编排 readonly 则新字段写不进去；(2) `tests/daemon/p1-57-alias-bypass-fix.test.ts` P157-B8-2 L371–381 断言 Evidence 结果对象键集合恰为六个（注释「F5 排除」），加字段必然失败。Tina 拍板**两者都放开**：`orchestrator.ts` 仅限 Evidence 采集段与中间形态注释；P157-B8-2 仅改键集合断言为「六字段 + 新增可选字段」，该用例其余断言不动。
+>
+> **立卡来源**：P-520 / [#696](https://github.com/he18718143986-design/IDE/pull/696) 收窄——F5 运行期面（F1 / F2 / F3 fail-closed，未实测）核销，事后审计面继续挂账：F5-1 Evidence 验证结果不含 executable / args；F5-2 签名不核命令来源；F5-3 Evidence 与合同命令无绑定（仅 `contract_revision`）；报告 [`p1-68-f4-f5-f6-debt-eval.md`](../ledger/p1-68-f4-f5-f6-debt-eval.md) §2.2、§3.1 F5 事后审计面、§4.2。
+>
+> **立卡直读锚点（main `215839f6`）**：
+>
+> - `src/lib/evidence.schema.ts`：L122–129 `verificationResultSchema` 仅 `command_alias / exit_code / stdout_tail / stderr_tail / duration_ms / passed`；L179 / L277 `contract_revision` 可选；L272 `evidenceBundleSchema`（`z.object`，非 strict）。
+> - `daemon/pipeline/orchestrator.ts`：L402–415 `VerificationResultInput`（`executable?` / `args?` 仅供 F1 聚合核对，注释「不写入 Evidence」）；L3228–3246 Evidence `verification_results` 按六字段映射（stdout / stderr 经 `redactSensitiveText` 脱敏）；L3265 `signEvidencePayload(bundle, …)`；L3268 `evidenceBundleSchema.parse(clampEvidenceSize(bundle))`；L3356–3360 尾截 2000 字符 / 最多 20 条 / 512 KiB 上限。
+> - `daemon/pipeline/evidence-signer.ts`（readonly）：L41 `canonicalizeJson`（RFC 8785）；L64–83 `stripUnsignedFields` 只剥 `signature` / `manual_confirmation` / `verdict.can_merge`——bundle 新字段在签名前写入即自动纳入签名，无需改签名器。
+> - **直读观察（未实测，本卡不处置）**：`clampEvidenceSize`（L3268）在签名（L3265）之后执行；当 bundle 超过 512 KiB 触发收缩时，落盘内容与签名载荷可能不一致。新增 args 字段会增大体积，施工时须核对；如确认影响签名校验，按停工点报审，不在本卡改签名顺序。
+>
+> **DoD 预估**：
+> (a) `src/lib/evidence.schema.ts` 扩展：验证结果增可选 `executable` / `args`；bundle 增可选合同命令绑定字段（默认：批准时合同 `verification_spec.commands` 的规范化摘要与执行期实际清单——含底线注入 / 覆盖后——的规范化摘要，复用 `canonicalizeJson` 只 import 不改签名器）；字段均可选，旧证据（无新字段）仍可解析与验签；
+> (b) 采集侧：子进程条目写入 executable / args，args 与 stdout 走同一脱敏（`redactSensitiveText` + 本合同密钥集合），尾截与条数上限不放宽；合成条目 `baseline-real-check`（非子进程）不写形状；绑定摘要在签名前写入 bundle；
+> (c) 测试：schema 新旧两种证据解析；新字段进签名载荷（篡改 args / 绑定摘要后验签失败）；args 脱敏；合成条目无形状；绑定摘要与合同命令一致；P157-B8-2 键集合断言改为「六字段 + 新增可选字段」；
+> (d) 专项报告 `docs/ledger/p1-70-evidence-command-shape.md`（立卡只定名，不预建）与 ledger 补记。
+>
+> **writable（11）**：`src/lib/evidence.schema.ts`；`daemon/pipeline/orchestrator.ts`（**仅限** L402–415 中间形态注释与 L3200–3270 Evidence 采集段，含绑定摘要的最小接线）；`tests/daemon/p1-57-alias-bypass-fix.test.ts`（**仅限** P157-B8-2 L371–381 键集合断言）；新增 `tests/daemon/p1-70-evidence-command-shape.test.ts`；专项报告 `docs/ledger/p1-70-evidence-command-shape.md`；ledger `docs/ledger/README.md`；changelog / `development-tasks.md` / 索引 / active / completed。
+>
+> **readonly**：`daemon/server.ts`、`daemon/http/contract-routes.ts`、`daemon/guard/baseline-gates.ts`、`daemon/pipeline/evidence-signer.ts`、`daemon/pipeline/merger.ts`、`daemon/supervisor/scope-plan-builder.ts`、`src/lib/contract.schema.ts`、`src/components/contract/ContractCard.tsx`、`bin/stagent.ts`；`orchestrator.ts` 采集段以外（含门禁判定段 L1284–1760）；其他全部既有测试。
+>
+> **停工点**：schema 变更破坏既有证据兼容性（旧证据解析或验签失败）；需改门禁判定（含 `baselineRequired` / `allPassed` / status 优先级）；需改 `evidence-signer.ts` / `merger.ts` 或签名顺序；需改 P157-B8-2 键集合断言以外的既有测试；args 无法可靠脱敏——任一出现先推 WIP 再停工报审。
+>
+> **开放问题默认**：Q1 新字段一律可选、只增不改，旧证据兼容；字段名施工时定，报告写明。Q2 绑定对象默认为「批准合同命令摘要 + 执行期清单摘要」两项；merger 侧独立核验绑定不在本卡（merger readonly），如需另立卡。Q3 各卡独立施工、独立 PR、互不阻塞；开工逐张点名。Q4 不核销 F5 残余挂账（核销待落地 + 实测后另行评估）；不算独立验收。
+>
+> **明确排除**：不核销 F4 / F5 / F6 收窄后残余挂账；不改门禁逻辑语义；不改签名器、merger、签名顺序；不放宽尾截 / 条数 / 体积上限；不宣称独立验收、不升格独立证据；不读 `.stagent/`、不读取 / 拷贝 / 打印任何真实凭据值与名称（测试只用假值）。**立卡 ≠ 开工**。
+
+```yaml task-card
+id: TASK-P1.70
+status: COMPLETED
+contract:
+  intent:
+    title: "F5 Residual: Evidence Schema Extension (executable/args + contract command binding)"
+    description: >-
+      Tina 点名开工（基线 main eba8d759 / P-523）：Evidence 验证结果增可选 executable / args，bundle 增
+      合同命令绑定摘要，在签名前写入从而纳入既有签名；采集侧 args 与 stdout 同一脱敏。只增可选字段、旧证据兼容；
+      不改门禁判定、签名器与 merger。扩展落地 ≠ F5 核销；不算独立验收。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P170-P1
+      check: auto
+      text: >-
+        evidence.schema.ts 验证结果增可选 executable / args，bundle 增可选合同命令绑定字段；旧证据（无新字段）仍可解析与验签。
+    - id: P170-P2
+      check: auto
+      text: >-
+        采集侧子进程条目写入 executable / args（与 stdout 同一脱敏，上限不放宽），合成条目 baseline-real-check 不写形状；绑定摘要在签名前写入。
+    - id: P170-P3
+      check: auto
+      text: >-
+        测试覆盖新旧证据解析、新字段纳入签名（篡改即验签失败）、args 脱敏、合成条目无形状、绑定摘要与合同一致；P157-B8-2 仅改键集合断言。
+    - id: P170-P4
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-70-evidence-command-shape.md 落盘（立卡不预建）并补记 ledger；不核销 F5 残余挂账，不宣称独立验收。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - src/lib/evidence.schema.ts
+      - daemon/pipeline/orchestrator.ts
+      - tests/daemon/p1-57-alias-bypass-fix.test.ts
+      - tests/daemon/p1-70-evidence-command-shape.test.ts
+      - docs/ledger/p1-70-evidence-command-shape.md
+      - docs/ledger/README.md
+      - docs/specs/development-tasks-changelog.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+    readonly_paths:
+      - daemon/server.ts
+      - daemon/http/contract-routes.ts
+      - daemon/guard/baseline-gates.ts
+      - daemon/pipeline/evidence-signer.ts
+      - daemon/pipeline/merger.ts
+      - daemon/supervisor/scope-plan-builder.ts
+      - src/lib/contract.schema.ts
+      - src/components/contract/ContractCard.tsx
+      - bin/stagent.ts
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: p1-70-tests, executable: npx, args: [vitest, run, tests/daemon/p1-70-evidence-command-shape.test.ts] }
+      - { alias: p1-57-regression, executable: npx, args: [vitest, run, tests/daemon/p1-57-alias-bypass-fix.test.ts] }
+      - { alias: typecheck, executable: npm, args: [run, typecheck] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    施工型任务卡（立卡未开工）：
+    1) evidence.schema.ts 只增可选字段（验证结果 executable / args；bundle 合同命令绑定摘要）。
+    2) orchestrator.ts 仅改 Evidence 采集段：子进程条目写形状（同一脱敏），合成条目不写；绑定摘要复用
+       canonicalizeJson（只 import），在 signEvidencePayload 前写入 bundle。门禁判定段不动。
+    3) 新测试 + P157-B8-2 键集合断言改写；专项报告；ledger 补记。
+       破坏旧证据兼容 / 需改签名器或 merger / 需改门禁判定：先推 WIP，停工报审。
+  touches:
+    - { path: src/lib/evidence.schema.ts, change: modify, why: "验证结果与 bundle 增可选字段", symbols: [verificationResultSchema, evidenceBundleSchema] }
+    - { path: daemon/pipeline/orchestrator.ts, change: modify, why: "仅 Evidence 采集段写入形状与绑定摘要", symbols: [] }
+    - { path: tests/daemon/p1-57-alias-bypass-fix.test.ts, change: modify, why: "仅 P157-B8-2 键集合断言", symbols: [] }
+    - { path: tests/daemon/p1-70-evidence-command-shape.test.ts, change: create, why: "专项测试", symbols: [] }
+    - { path: docs/ledger/p1-70-evidence-command-shape.md, change: create, why: "专项报告（立卡不预建）", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P170-P1, test_path: tests/daemon/p1-70-evidence-command-shape.test.ts, level: unit, case: "P170-S1：旧证据（无 executable/args/command_binding）仍通过 schema 解析" }
+    - { acceptance_id: P170-P1, test_path: tests/daemon/p1-70-evidence-command-shape.test.ts, level: unit, case: "P170-S2：新证据含形状与绑定字段可通过 schema 解析" }
+    - { acceptance_id: P170-P1, test_path: tests/daemon/p1-70-evidence-command-shape.test.ts, level: unit, case: "P170-SIG3：旧证据（无新字段）签名验签仍通过" }
+    - { acceptance_id: P170-P2, test_path: tests/daemon/p1-70-evidence-command-shape.test.ts, level: integration, case: "P170-I1：子进程条目含 executable/args；合成条目无形状；绑定摘要与盘上批准清单 / 执行期清单一致；args 脱敏" }
+    - { acceptance_id: P170-P3, test_path: tests/daemon/p1-70-evidence-command-shape.test.ts, level: unit, case: "P170-SIG1：篡改 args 后验签失败" }
+    - { acceptance_id: P170-P3, test_path: tests/daemon/p1-70-evidence-command-shape.test.ts, level: unit, case: "P170-SIG2：篡改 command_binding 后验签失败" }
+    - { acceptance_id: P170-P3, test_path: tests/daemon/p1-57-alias-bypass-fix.test.ts, level: integration, case: "P157-B8-2：LEGACY_DIRECT 零底线合同按 D-A 注入底线并进入真实层，不再豁免标注；Evidence 不含命令形状字段" }
+    - { acceptance_id: P170-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "文档交付；专项报告与 ledger 补记，门禁 npm run check:docs" }
+governance:
+  spec_refs:
+    - docs/specs/development-tasks-active.md#task-p1.70
+    - docs/ledger/p1-68-f4-f5-f6-debt-eval.md
+    - docs/ledger/p1-57-alias-bypass-fix.md
+  depends_on:
+    - { id: TASK-P1.68, kind: hard }
+    - { id: TASK-P1.57, kind: hard }
+  code_facts:
+    - { ref: "src/lib/evidence.schema.ts:122-129", note: "writable · verificationResultSchema 仅六字段（F5-1）" }
+    - { ref: "daemon/pipeline/orchestrator.ts:402-415", note: "writable（仅注释）· VerificationResultInput 内部形状不外流" }
+    - { ref: "daemon/pipeline/orchestrator.ts:3228-3246", note: "writable（采集段）· Evidence 六字段显式映射" }
+    - { ref: "daemon/pipeline/orchestrator.ts:3265-3268", note: "直读观察 · 签名后才 clampEvidenceSize（未实测，本卡不处置）" }
+    - { ref: "daemon/pipeline/evidence-signer.ts:64-83", note: "readonly · stripUnsignedFields 只剥三处，新字段自动纳入签名" }
+    - { ref: "tests/daemon/p1-57-alias-bypass-fix.test.ts:371-381", note: "writable（仅此断言）· 键集合恰六字段" }
+  non_goals:
+    - "不改门禁判定、签名器、merger、签名顺序"
+    - "不放宽尾截 / 条数 / 体积上限"
+    - "不核销 F4 / F5 / F6 收窄后残余挂账；不宣称独立验收；不升格独立证据"
+    - "不读 .stagent/；不读、拷贝、打印任何真实凭据值与名称"
+  fail:
+    - "旧证据解析或验签失败（破坏兼容）"
+    - "args 未脱敏写入 Evidence；合成条目伪造子进程形状"
+    - "改了采集段以外的 orchestrator 代码或 P157-B8-2 键集合以外的既有断言"
+  adr_revisions: []
+  defaults:
+    - "Q1：新字段一律可选、只增不改；字段名施工时定、报告写明"
+    - "Q2：绑定 = 批准合同命令摘要 + 执行期清单摘要；merger 独立核验不在本卡"
+    - "Q3：三卡独立施工、独立 PR、互不阻塞；开工逐张点名"
+    - "Q4：不核销 F5 残余挂账；不算独立验收"
+  open_questions: []
+  estimate: M
+  delivered: { pr: 701, commit: 458304bccf5d3b992d72ea82fa9431b75deec84d }
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+* **取舍**：只补事后审计面（Evidence 自证命令形状与合同绑定），运行期判定不动；签名器无需改动即可覆盖新字段；merger 独立核验与签名 / 收缩顺序问题留待另卡。施工已合入 #701 / main `458304bc`。**扩展落地 ≠ F5 核销**。
+
 ### 3.4ff F4 残余：零底线豁免封堵——LEGACY_DIRECT 零底线合同豁免收口（TASK-P1.69 · COMPLETED）
 
 #### 【Task P1.69】F4 残余：零底线豁免封堵——LEGACY_DIRECT 零底线合同豁免收口 `[COMPLETED]`
