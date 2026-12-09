@@ -2789,7 +2789,10 @@ design:
     - { path: docs/ledger/p1-72-f4-f5-f6-residual-empirical-eval.md, change: create, why: "专项报告（立卡不预建）", symbols: [] }
   interfaces: []
   test_plan:
-    - { acceptance_id: P172-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "文档交付；专项报告落盘，门禁 npm run check:docs" }
+    - { acceptance_id: P172-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "立卡未开工；直读残余清单写入专项报告，门禁 npm run check:docs" }
+    - { acceptance_id: P172-P2, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "立卡未开工；五项实测可行路径判定写入专项报告，门禁 npm run check:docs" }
+    - { acceptance_id: P172-P3, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "立卡未开工；处置选项与倾向只出不选定，门禁 npm run check:docs" }
+    - { acceptance_id: P172-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "立卡未开工；专项报告落盘（立卡不预建），门禁 npm run check:docs" }
 governance:
   spec_refs:
     - docs/specs/development-tasks-active.md#task-p1.72
