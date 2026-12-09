@@ -1,9 +1,9 @@
 ## P-527 · 2026-12-09 · docs: TASK-P1.72 开工评估完成与完工回写（F4/F5/F6 残余项实测评估 · 评估完成 ≠ 核销）
 
-- **背景与授权**：Tina 点名开工 TASK-P1.72（估算 M · 优先级 P1 · **评估型——只读直读不施工**）。操作者由我执行。纯 docs 变更（专项报告 + 台账五文件），不改产品代码与测试；**ledger README 不改**（补记须另授权）。不自行合入、不用 `--admin`。基线 official main `2bc2f92f539c807266e95ba8039c492b8467e98e`（[#705](https://github.com/he18718143986-design/IDE/pull/705) / P-526）。
+- **背景与授权**：Tina 点名开工 TASK-P1.72（估算 M · 优先级 P1 · **评估型——只读直读不施工**）。操作者由我执行。纯 docs 变更（专项报告 + 台账五文件 + ledger README L174 行首补记；Tina 本轮授权 ledger 进 writable）。不改产品代码与测试。不自行合入、不用 `--admin`。基线 official main `2bc2f92f539c807266e95ba8039c492b8467e98e`（[#705](https://github.com/he18718143986-design/IDE/pull/705) / P-526）。
 - **编号**：当场实读 main `2bc2f92f` changelog 首条为 `## P-526`（第 510 条 / 可见 `341.`），全库无 `## P-527` / `p1-72-f4-f5-f6-residual-empirical-eval`；open PR 仅 #344 遗留、无预占冲突；本条 **P-527**（版本头第 **511** 条，可见 **`342.`**），与预占一致、不跳号；可见序号 `342.` ≠ 历史编号 P-342；**P-285 未占用、不改号**。
 - **评估摘要**：专项报告 [`p1-72-f4-f5-f6-residual-empirical-eval.md`](../ledger/p1-72-f4-f5-f6-residual-empirical-eval.md)。(a) 残余清单 F4-R1…R4 / F5-R1…R4 / F6-R1…R3 / X-L / X-V；(b) 封堵/扩展效果实测沙箱可行、提示部分可行、Linux 需本机、真供应商需真凭据；(c) 倾向维持挂账 + 效果面转本机复测、真供应商另立卡、不核销；(d) 专报落盘。点名曾写 `p1-70-evidence-schema-extension.md`，以实读 `p1-70-evidence-command-shape.md` 为准。
-- **同步**：版本头第 511 条（可见 `342.`）、§1.1 矩阵 TASK-P1.72 → COMPLETED、索引 COMPLETED 并指向 completed §3.4fi、active §3.4fi 仅迁出注记、completed §3.4fi 收纳、Sprint（P-527，P-526 转前序）、changelog P-527。**ledger 不改**。第 510 条 / P-526 及更早条目原文逐字未改。
+- **同步**：版本头第 511 条（可见 `342.`）、§1.1 矩阵 TASK-P1.72 → COMPLETED、索引 COMPLETED 并指向 completed §3.4fi、active §3.4fi 仅迁出注记、completed §3.4fi 收纳、Sprint（P-527，P-526 转前序）、ledger L174 行首补记（评估完成、残余继续挂账不核销）、changelog P-527。第 510 条 / P-526 及更早条目原文逐字未改。
 - **状态维持**：合同 `MERGED`、第七次独立证据口径不变（`contract_1796382160293_2ujcu` / `f82781c4` / `94882522`；不推翻 P-392、第六次仍是 P-427）；CI.2 Hold、活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED、R23 暂缓、Console 未立卡、J.53–J.62 关闭、#344 不动；层 3 缺口 / 报告 P2/P3 / 阶段 3/4 挂账维持；Baseline Gate 收窄后残余项与 G2 IPC 残余项继续挂账；F4 / F5 / F6 收窄后残余项继续挂账、不提前核销；本线无其他 active 施工卡。
 
 ## P-526 · 2026-12-09 · docs: 立卡 TASK-P1.72（F4/F5/F6 残余项实测评估——封堵/扩展/提示效果实测 + Linux/真供应商验证可行性评估）
