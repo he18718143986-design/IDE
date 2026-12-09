@@ -1,4 +1,10 @@
 import type { SoftwareContract } from "@/lib/contract.schema";
+import {
+  isZeroBaselineCommands,
+  listNonStandardBaselineCommands,
+  nonStandardShapeHint,
+  ZERO_BASELINE_APPROVAL_HINT,
+} from "@/lib/baseline-gate-display";
 import { projectContractState } from "@/lib/state/contract-state-projection";
 
 export interface ContractCardProps {
@@ -32,6 +38,11 @@ export function ContractCard({
     !readonly &&
     contract.lifecycle_state === "AUDITED" &&
     contract.approval.status === "APPROVED";
+
+  // TASK-P1.71（F6）：批准前可见性提示——不改 canApprove / onApprove / 审批接线。
+  const commands = contract.verification_spec.commands;
+  const showZeroBaselineHint = canApprove && isZeroBaselineCommands(commands);
+  const nonStandardCommands = listNonStandardBaselineCommands(commands);
 
   return (
     <section className="rounded border border-border bg-card p-3">
@@ -76,10 +87,25 @@ export function ContractCard({
         <div>
           <dt className="text-muted-foreground">验证命令</dt>
           <dd>
-            {contract.verification_spec.commands
+            {commands
               .map((c) => `${c.alias}: ${[c.executable, ...c.args].join(" ")}`)
               .join(" · ")}
           </dd>
+          {nonStandardCommands.length > 0 ? (
+            <ul
+              className="mt-1 list-disc pl-4 text-[10px] text-amber-700 dark:text-amber-400"
+              data-testid="baseline-nonstandard-hints"
+            >
+              {nonStandardCommands.map((c) => (
+                <li
+                  key={c.alias}
+                  data-testid={`baseline-nonstandard-${c.alias}`}
+                >
+                  {nonStandardShapeHint(c.alias)}
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </div>
         <div>
           <dt className="text-muted-foreground">文件/时长预算</dt>
@@ -96,6 +122,15 @@ export function ContractCard({
           </dd>
         </div>
       </dl>
+
+      {showZeroBaselineHint ? (
+        <p
+          className="mt-2 text-[11px] text-amber-700 dark:text-amber-400"
+          data-testid="zero-baseline-approval-hint"
+        >
+          {ZERO_BASELINE_APPROVAL_HINT}
+        </p>
+      ) : null}
 
       <div className="mt-3 flex items-center gap-2">
         <button
