@@ -2804,9 +2804,9 @@ governance:
     - { id: TASK-P1.68, kind: soft }
   code_facts:
     - { ref: "docs/ledger/README.md:174", note: "readonly · F4/F5/F6 收窄后残余挂账行（当场实读）" }
-    - { ref: "docs/ledger/p1-69-f4-baseline-exemption-closure.md", note: "readonly · F4 封堵落地报告（落地 ≠ 核销）" }
-    - { ref: "docs/ledger/p1-70-evidence-command-shape.md", note: "readonly · F5 扩展落地报告（落地 ≠ 核销）" }
-    - { ref: "docs/ledger/p1-71-approval-card-baseline-hint.md", note: "readonly · F6 提示落地报告（落地 ≠ 核销）" }
+    - { ref: "docs/ledger/p1-69-f4-baseline-exemption-closure.md:1-140", note: "readonly · F4 封堵落地报告（落地 ≠ 核销）" }
+    - { ref: "docs/ledger/p1-70-evidence-command-shape.md:1-103", note: "readonly · F5 扩展落地报告（落地 ≠ 核销）" }
+    - { ref: "docs/ledger/p1-71-approval-card-baseline-hint.md:1-55", note: "readonly · F6 提示落地报告（落地 ≠ 核销）" }
   non_goals:
     - "不施工、不改产品代码与测试"
     - "不核销任何挂账；不算独立验收；不升格独立证据"
