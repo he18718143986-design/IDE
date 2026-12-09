@@ -1,9 +1,12 @@
-## （施工中 · 无独立 P 号）· 2026-12-09 · feat: TASK-P1.70 Evidence schema 扩展（executable / args + 合同命令绑定 · 扩展落地 ≠ F5 核销）
+## P-524 · 2026-12-09 · docs: TASK-P1.70 完工回写（F5 Evidence schema 扩展落地 · 扩展落地 ≠ F5 核销）
 
-- **背景与授权**：Tina 点名开工 TASK-P1.70。操作者由我执行。基线 official main `eba8d7592d62f8cfef84b3149a33cec3b192f298`（[#700](https://github.com/he18718143986-design/IDE/pull/700) / P-523）。施工 PR 全绿报授权，不自行合入、不用 `--admin`。本条为施工提交台账留痕，**不占用 P 号**（完工回写另出 docs PR 再编号）。
-- **交付摘要**：`verificationResultSchema` 增可选 `executable` / `args`；bundle 增可选 `command_binding`（`approved_commands_canonical` + `executed_commands_canonical`，`canonicalizeJson` 只 import）；采集段子进程写形状并脱敏、合成条目不写；P157-B8-2 键集合改为六字段 + 可选字段；新测 6 例；专项报告 [`p1-70-evidence-command-shape.md`](../ledger/p1-70-evidence-command-shape.md)。
-- **口径红线**：**扩展落地 ≠ F5 核销**——事后审计面继续挂账；不算独立验收；不升格独立证据。
-- **同步**：active §3.4fg → `IN_PROGRESS`、索引 / §1.1 矩阵 / Sprint、ledger L174 行首补记（扩展落地、残余不核销）、changelog 本条。completed 迁档与 P 号留待合入授权后的完工回写。
+- **背景与授权**：Tina 授权 squash 合入施工 [#701](https://github.com/he18718143986-design/IDE/pull/701)，另出本完工回写 docs PR。操作者由我执行。纯 docs 变更，不改产品代码与测试。不自行合入、不用 `--admin`。
+- **编号**：当场实读 main `458304bc` changelog 首条为施工期占位条（无独立 P 号）其后 `## P-523`（第 507 条 / 可见 `338.`），全库无 `## P-524`；open PR 仅 #344 遗留、无预占冲突；本条 **P-524**（版本头第 **508** 条，可见 **`339.`**），与预占一致、不跳号；可见序号 `339.` ≠ 历史编号 P-339；**P-285 未占用、不改号**。
+- **施工合入**：[#701](https://github.com/he18718143986-design/IDE/pull/701)（head `498ca1a302488e7c52f18fee1164135d011ea35c`）squash **`458304bccf5d3b992d72ea82fa9431b75deec84d`** 于 2026-12-09 11:21:54Z 合入（父 `eba8d7592d62f8cfef84b3149a33cec3b192f298` / [#700](https://github.com/he18718143986-design/IDE/pull/700) / P-523）；无 `--admin`。CI 全绿（run `48187932332` 对 head `498ca1a3`，attempt 2，2026-12-08 23:34:09Z–23:57:44Z）：默认 Unit 三平台 success——ubuntu 5m40s、macOS 9m30s、windows 9m57s（**均真跑非 skipped**；attempt 1 Lint 已修、macOS `merge-decision-d4` 抖动与 Windows `arch-graph` 1519ms>1500 性能抖经 failed-jobs rerun 归零如实记录）；**慢速 job 三平台 success**——ubuntu 1m36s、macOS 1m20s、windows 2m03s，非 allow-failure 同样挡合入；Detect / Docs / Knowledge / Perf / Lint / Typecheck 通过；Cursor Bugbot NEUTRAL「usage limit」按先例记为服务侧异常、未审查、不挡；`mergeable=MERGEABLE` / `mergeable_state=CLEAN`。
+- **交付摘要**：`verificationResultSchema` 增可选 `executable` / `args`；bundle 增可选 `command_binding`（`approved_commands_canonical` + `executed_commands_canonical`，`canonicalizeJson` 只 import）；采集段子进程写形状并脱敏、合成条目不写；P157-B8-2 键集合扩为八字段；新测 6/6；专项报告 [`p1-70-evidence-command-shape.md`](../ledger/p1-70-evidence-command-shape.md)。合入后 main 落点：`evidence.schema.ts` L133 / L138 / L146–151 / L330；`orchestrator.ts` L3255–3273 / L3276–3302 / 签名 L3318–3319。
+- **口径红线**：**扩展落地 ≠ F5 核销**——扩展效果未实测、事后审计面其余项继续挂账；不算独立验收；不升格独立证据。
+- **同步**：版本头第 508 条（可见 `339.`）、§1.1 矩阵 TASK-P1.70 → COMPLETED、索引 TASK-P1.70 → COMPLETED 并指向 completed §3.4fg、active §3.4fg 仅迁出注记、completed §3.4fg 收纳（`delivered` 锚定 #701/458304bccf5d3b992d72ea82fa9431b75deec84d）、Sprint（P-524）、ledger L174 行首补记（F5 扩展落地、残余挂账不核销）、changelog P-524 本条。第 507 条 / P-523 及更早条目原文逐字未改。
+- **状态维持**：合同 `MERGED`、第七次独立证据口径不变（`contract_1796382160293_2ujcu` / `f82781c4` / `94882522`；不推翻 P-392、第六次仍是 P-427）；CI.2 Hold、活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED、R23 暂缓、Console 未立卡、J.53–J.62 关闭、#344 不动；层 3 缺口 / 报告 P2/P3 / 阶段 3/4 挂账维持；Baseline Gate 收窄后残余项与 G2 IPC 残余项继续挂账；F4 / F5 / F6 收窄后残余继续挂账（F5 扩展落地后残余仍挂账不核销）；本线 active 卡仅 P1.71（`NEW_TASK`）。Daemon 3002/3003/3005–3012、试玩目录、B 线、`/Users/tina/IDE`、`.stagent/` 与密钥、P1.65/P1.67 产物不动。未读取、拷贝、打印任何真实凭据值与名称。
 
 ## P-523 · 2026-12-09 · docs: TASK-P1.69 完工回写（F4 零底线豁免封堵 D-A+D-C 落地 · 封堵落地 ≠ 核销）
 
