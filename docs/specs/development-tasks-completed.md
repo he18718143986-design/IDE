@@ -21688,7 +21688,7 @@ design:
     - { acceptance_id: P172-P3, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；处置选项与倾向写入 §3，只出不选定，门禁 npm run check:docs" }
     - { acceptance_id: P172-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；专项报告落盘，门禁 npm run check:docs" }
 governance:
-  delivered: { pr: 706, commit: "PENDING_SQUASH" }
+  delivered: { pr: 706, commit: 17961f61e80338859a16823f35482713f2ee2fef }
   spec_refs:
     - docs/specs/development-tasks-completed.md#task-p1.72
     - docs/ledger/p1-72-f4-f5-f6-residual-empirical-eval.md
