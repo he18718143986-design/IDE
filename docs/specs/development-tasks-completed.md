@@ -21601,6 +21601,135 @@ governance:
 - **继续挂账（不立卡）**：SDK 交付说明「下方施工图」文案失配（Q2 默认不改 SDK）；`TaskGraphPane` 内「确认原型并实施」「开工 / 核验节点」「运行 Worker」「接受 / 重扫基线」按钮随任务图日常不可达（只记录，是否另有可达入口未核实）。
 - **状态维持**：合同 `MERGED`、端到端闭环走通一次口径为第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c4` / tip `94882522`；不推翻 P-392，不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；#586（P-440）属另一会话、已由其自行合入，本线未碰；SDK 剩余面挂账未动；本线无其他 active 施工卡。
 
+### 3.4fi F4/F5/F6 残余项实测评估——封堵/扩展/提示效果实测 + Linux/真供应商验证可行性评估（TASK-P1.72 · COMPLETED）
+
+#### 【Task P1.72】F4/F5/F6 残余项实测评估——封堵/扩展/提示效果实测 + Linux/真供应商验证可行性评估 `[COMPLETED]`
+
+<a id="task-p1.72"></a>
+
+> **完工说明（2026-12-09 · P-527）**：Tina 点名开工 TASK-P1.72（评估型——只读直读不施工）。操作者由我执行。基线 official main `2bc2f92f539c807266e95ba8039c492b8467e98e`（[#705](https://github.com/he18718143986-design/IDE/pull/705) / P-526）。专项报告与完工回写同 docs PR（评估 docs PR [#706](https://github.com/he18718143986-design/IDE/pull/706)（合入后补 squash SHA））；无 `--admin`；不自行合入。当场实读 changelog 首条为 `## P-526`（第 510 条 / 可见 `341.`），全库无 `## P-527`；open PR 仅 #344 遗留；本条 **P-527**（版本头第 **511** 条，可见 **`342.`**），与预占一致、不跳号；可见序号 `342.` ≠ 历史编号 P-342；**P-285 未占用、不改号**。`TASK-P1.72` 由 `[NEW_TASK]` → **`[COMPLETED]`**，正文迁入本文件 §3.4fi。诚实口径：**评估完成**——(a) 直读 L174 与三卡报告列出 F4-R1…R4 / F5-R1…R4 / F6-R1…R3 / X-L / X-V「未实测/未验证」清单；(b) 五项路径判定：封堵效果实测**可行**（沙箱单测）·现场需本机；扩展效果实测**可行**（沙箱）·现场需本机；提示效果**部分可行**（组件单测）·浏览器需本机；Linux 原生 Docker **需本机**；真供应商 **需真凭据→本卡不可执行**；(c) 处置选项只出不选定，总倾向维持挂账 + 效果面转本机复测、真供应商另立卡、不核销；(d) 专项报告 [`p1-72-f4-f5-f6-residual-empirical-eval.md`](../ledger/p1-72-f4-f5-f6-residual-empirical-eval.md) 落盘。**不核销** F4/F5/F6 收窄后残余；不算独立验收；不升格独立证据；ledger L174 行首补记经 Tina 本轮授权写入（评估完成、残余继续挂账不核销）；未读凭据。点名口径中的 `p1-70-evidence-schema-extension.md` 以仓内实读 [`p1-70-evidence-command-shape.md`](../ledger/p1-70-evidence-command-shape.md) 为准。本条仅文档回写，零产品代码改动。
+>
+> **立卡说明（2026-12-09 · P-526）**：依 Tina 点名立卡。操作者由我执行。纯 docs，**评估型——只读直读不施工**，**立卡 ≠ 开工**。估算 M · P1。基线 main `a3a245b117010018c383c8e536d3a79019d284aa`（#704 / P-525）。编号 P-526（第 510 条 / 可见 `341.`）；P-285 未占用、不改号。专项报告立卡不预建；ledger 不改。
+>
+> **DoD（已兑现）**：
+> (a) 直读 F4/F5/F6 收窄后残余项，逐项列「未实测/未验证」；
+> (b) 五项可行路径判定与理由；
+> (c) 每项处置选项与倾向，只列事实与倾向不选定；
+> (d) 专项报告 `docs/ledger/p1-72-f4-f5-f6-residual-empirical-eval.md` 落盘。
+>
+> **writable**：专项报告；台账五文件；ledger `README.md`（Tina 本轮授权 L174 行首补记）。
+>
+> **readonly**：全部产品代码与测试；ledger README；既有 p1-68 / p1-69 / p1-70-evidence-command-shape / p1-71 报告；门禁 / Evidence / 编排 / Daemon / 前端。
+>
+> **停工点 / 开放问题默认 / 明确排除**：与卡面一致；本轮未改代码、未读凭据、未核销、未并其他卡。
+
+```yaml task-card
+id: TASK-P1.72
+status: COMPLETED
+contract:
+  intent:
+    title: "F4/F5/F6 Residual Empirical Evaluation (closure/extension/hint effects + Linux/real-vendor feasibility)"
+    description: >-
+      Tina 点名开工（P-527）：评估型只读直读不施工。直读 ledger L174 与三卡落地锚点及专项报告，
+      列出 F4/F5/F6 收窄后「未实测/未验证」残余项；评估封堵/扩展/提示效果实测与 Linux 原生 Docker /
+      真供应商链路验证的可行路径；处置选项只出不选定。不核销。
+    risk_level: LOW
+  acceptance:
+    - id: P172-P1
+      check: auto
+      text: >-
+        直读 F4/F5/F6 收窄后残余项清单，逐项列明「未实测/未验证」具体内容（以 ledger L174 与三卡报告为限、不扩大）。
+    - id: P172-P2
+      check: auto
+      text: >-
+        对封堵效果、扩展效果、提示效果、Linux 原生 Docker、真供应商链路五项，给出可行/不可行/需本机/需真凭据判定与理由。
+    - id: P172-P3
+      check: auto
+      text: >-
+        每项给出处置选项（核销/收窄/维持/转施工卡/转本机复测）与倾向理由；只列事实与倾向，不替 Tina 选定。
+    - id: P172-P4
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-72-f4-f5-f6-residual-empirical-eval.md 落盘；写明不核销、不算独立验收、不升格独立证据、未读凭据。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - docs/ledger/p1-72-f4-f5-f6-residual-empirical-eval.md
+      - docs/ledger/README.md
+      - docs/specs/development-tasks-changelog.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+    readonly_paths:
+      - docs/ledger/p1-68-f4-f5-f6-debt-eval.md
+      - docs/ledger/p1-69-f4-baseline-exemption-closure.md
+      - docs/ledger/p1-70-evidence-command-shape.md
+      - docs/ledger/p1-71-approval-card-baseline-hint.md
+      - daemon/**
+      - src/**
+      - tests/**
+      - bin/**
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    评估型：只读直读 ledger L174 与三卡落地锚点/专项报告/p1-68；列残余清单；评估五项路径与处置选项（只出不选定）；专项报告落盘。
+  touches:
+    - { path: docs/ledger/p1-72-f4-f5-f6-residual-empirical-eval.md, change: create, why: "专项报告", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P172-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；残余清单写入专项报告 §1，门禁 npm run check:docs" }
+    - { acceptance_id: P172-P2, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；五项路径判定写入 §2，门禁 npm run check:docs" }
+    - { acceptance_id: P172-P3, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；处置选项与倾向写入 §3，只出不选定，门禁 npm run check:docs" }
+    - { acceptance_id: P172-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；专项报告落盘，门禁 npm run check:docs" }
+governance:
+  delivered: { pr: 706, commit: 17961f61e80338859a16823f35482713f2ee2fef }
+  spec_refs:
+    - docs/specs/development-tasks-completed.md#task-p1.72
+    - docs/ledger/p1-72-f4-f5-f6-residual-empirical-eval.md
+    - docs/ledger/p1-68-f4-f5-f6-debt-eval.md
+    - docs/ledger/p1-69-f4-baseline-exemption-closure.md
+    - docs/ledger/p1-70-evidence-command-shape.md
+    - docs/ledger/p1-71-approval-card-baseline-hint.md
+  depends_on:
+    - { id: TASK-P1.69, kind: soft }
+    - { id: TASK-P1.70, kind: soft }
+    - { id: TASK-P1.71, kind: soft }
+    - { id: TASK-P1.68, kind: soft }
+  code_facts:
+    - { ref: "docs/ledger/README.md:174", note: "readonly · F4/F5/F6 收窄后残余挂账行（当场实读）" }
+    - { ref: "docs/ledger/p1-69-f4-baseline-exemption-closure.md:1-140", note: "readonly · F4 封堵落地报告（落地 ≠ 核销）" }
+    - { ref: "docs/ledger/p1-70-evidence-command-shape.md:1-103", note: "readonly · F5 扩展落地报告（落地 ≠ 核销）" }
+    - { ref: "docs/ledger/p1-71-approval-card-baseline-hint.md:1-55", note: "readonly · F6 提示落地报告（落地 ≠ 核销）" }
+  non_goals:
+    - "不施工、不改产品代码与测试"
+    - "不核销任何挂账；不算独立验收；不升格独立证据"
+    - "不读 .stagent/；不读、拷贝、打印任何真实凭据值与名称"
+    - "不并其他卡；不替 Tina 选定处置选项；ledger README 仅 L174 行首补记（Tina 本轮授权），不整行核销"
+  fail:
+    - "改了产品代码或测试；核销了挂账"
+    - "读取或写入真实凭据值/名称；把「待本机复测」写成已实测；擅自整行核销 L174"
+  adr_revisions: []
+  defaults:
+    - "Q1：沙箱不可行项标「待本机复测」，不假装已实测"
+    - "Q2：真供应商验证是否另立卡——只评估倾向，不选定"
+    - "Q3：只列事实与倾向；不提前核销；不算独立验收"
+  open_questions: []
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+* **取舍**：三卡落地后的核销前置是「效果是否经实测/验证」；本卡只评估可行路径与处置选项，不施工、不核销。ledger 补记须 Tina 另授权。
+
 ### 3.4fh F6 残余：Console 批准卡提示——零底线合同与非标准形状底线命令标注（TASK-P1.71 · COMPLETED）
 
 #### 【Task P1.71】F6 残余：Console 批准卡提示——零底线合同与非标准形状底线命令标注 `[COMPLETED]`
