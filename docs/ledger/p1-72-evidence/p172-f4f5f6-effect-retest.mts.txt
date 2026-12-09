@@ -1,0 +1,586 @@
+/**
+ * TASK-P1.72 后续 · F4/F5/F6 效果面本机复测（核销前置验证）。
+ *
+ * - 不修改仓库任何文件（本脚本在 worktree 外）
+ * - 上游一律 mock；仅使用测试夹具常量；不读现场 `.stagent/` / 真实凭据
+ * - 不启停现场 Daemon 3002–3012
+ * - 复用 P1.69 / P1.70 编排器路径（与授权单测同形），额外落盘 Evidence 样本到 OUT
+ *
+ * 用法：
+ *   REPO_ROOT=/private/tmp/p172-f4f5f6-effect-retest-20261210 \
+ *   P172_OUT=/private/tmp/p172-f4f5f6-effect-retest-out-20261210 \
+ *   npx --prefix "$REPO_ROOT" tsx /private/tmp/p172-f4f5f6-effect-retest-runner/p172-f4f5f6-effect-retest.mts
+ */
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { pathToFileURL } from "node:url";
+
+const REPO_ROOT =
+  process.env["REPO_ROOT"] ??
+  "/private/tmp/p172-f4f5f6-effect-retest-20261210";
+const OUT =
+  process.env["P172_OUT"] ??
+  path.join(os.tmpdir(), "p172-f4f5f6-effect-retest-out");
+
+// 与 vitest.global-setup 同形：TMPDIR 必须落在 package/worktree 内，
+// 否则威胁守卫会因 stagent 包路径在临时仓 Worktree 外而拒跑底线命令。
+const TMP_IN_WT = path.join(REPO_ROOT, ".tmp", "p172-effect-retest");
+fs.mkdirSync(TMP_IN_WT, { recursive: true });
+process.env["TMPDIR"] = TMP_IN_WT;
+process.env["TMP"] = TMP_IN_WT;
+process.env["TEMP"] = TMP_IN_WT;
+
+fs.mkdirSync(OUT, { recursive: true });
+fs.mkdirSync(path.join(OUT, "repos"), { recursive: true });
+fs.mkdirSync(path.join(OUT, "evidence-samples"), { recursive: true });
+
+const logLines: string[] = [];
+function log(msg: string) {
+  const line = `[${new Date().toISOString()}] ${msg}`;
+  logLines.push(line);
+  console.log(line);
+}
+
+function writeJson(rel: string, value: unknown) {
+  const p = path.join(OUT, rel);
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  fs.writeFileSync(p, JSON.stringify(value, null, 2) + "\n");
+}
+
+/** 递归收集对象键路径；对疑似敏感字符串只记长度与是否含 REDACTED */
+function fieldInventory(obj: unknown, prefix = ""): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (obj === null || obj === undefined) {
+    out[prefix || "(root)"] = String(obj);
+    return out;
+  }
+  if (typeof obj !== "object") {
+    const s = String(obj);
+    const redacted = s.includes("[REDACTED]");
+    out[prefix || "(root)"] = redacted
+      ? `string(len=${s.length},contains_REDACTED=true)`
+      : `string(len=${s.length})`;
+    return out;
+  }
+  if (Array.isArray(obj)) {
+    out[prefix || "(root)"] = `array(len=${obj.length})`;
+    obj.slice(0, 3).forEach((item, i) => {
+      Object.assign(out, fieldInventory(item, `${prefix}[${i}]`));
+    });
+    if (obj.length > 3) out[`${prefix}…`] = `truncated_${obj.length - 3}_more`;
+    return out;
+  }
+  for (const [k, v] of Object.entries(obj as Record<string, unknown>)) {
+    const key = prefix ? `${prefix}.${k}` : k;
+    if (k.toLowerCase().includes("key") || k.toLowerCase().includes("secret")) {
+      out[key] = `omitted_sensitive_key_name_check(type=${typeof v})`;
+      continue;
+    }
+    if (typeof v === "string") {
+      out[key] = v.includes("[REDACTED]")
+        ? `string(len=${v.length},contains_REDACTED=true)`
+        : `string(len=${v.length})`;
+    } else if (typeof v === "number" || typeof v === "boolean") {
+      out[key] = `${typeof v}:${v}`;
+    } else if (v === null || v === undefined) {
+      out[key] = String(v);
+    } else {
+      Object.assign(out, fieldInventory(v, key));
+    }
+  }
+  return out;
+}
+
+const baselineGates = await import(
+  pathToFileURL(path.join(REPO_ROOT, "daemon/guard/baseline-gates.ts")).href
+);
+const contractStoreMod = await import(
+  pathToFileURL(path.join(REPO_ROOT, "daemon/pipeline/contract-store.ts")).href
+);
+const orchestratorMod = await import(
+  pathToFileURL(path.join(REPO_ROOT, "daemon/pipeline/orchestrator.ts")).href
+);
+const evidenceSignerMod = await import(
+  pathToFileURL(path.join(REPO_ROOT, "daemon/pipeline/evidence-signer.ts")).href
+);
+const vaultMod = await import(
+  pathToFileURL(path.join(REPO_ROOT, "daemon/vault/index.ts")).href
+);
+const threatGuardMod = await import(
+  pathToFileURL(path.join(REPO_ROOT, "daemon/worker/threat-guard.ts")).href
+);
+const contractSchema = await import(
+  pathToFileURL(path.join(REPO_ROOT, "src/lib/contract.schema.ts")).href
+);
+
+const {
+  BASELINE_REAL_CHECK_SYNTHETIC_ALIAS,
+  REQUIRED_BASELINE_GATES,
+} = baselineGates as any;
+const { ContractStore } = contractStoreMod as any;
+const { ContractOrchestrator, BASELINE_EXEMPTION_SUMMARY_NOTE } =
+  orchestratorMod as any;
+const { canonicalizeJson, verifyEvidenceSignature } = evidenceSignerMod as any;
+const { MemoryVaultBackend, createVault, setActiveVault } = vaultMod as any;
+const { writeRepoTrustRecord } = threatGuardMod as any;
+const { createContractDraft, softwareContractSchema } = contractSchema as any;
+
+const FIXTURE_SECRET = "Qz7vK9xWLr4jT8nB"; // 固定夹具，非真实凭据
+
+function git(repo: string, args: string[]) {
+  const r = spawnSync("git", args, { cwd: repo, encoding: "utf8" });
+  if (r.status !== 0) {
+    throw new Error(`git ${args.join(" ")} failed: ${r.stderr || r.stdout}`);
+  }
+  return r.stdout.trim();
+}
+
+function makeRepo(tag: string): string {
+  // 仓体建在 worktree 内 TMPDIR；OUT/repos 只放 symlink 指针便于交回定位
+  const repo = fs.mkdtempSync(path.join(TMP_IN_WT, `stagent-${tag}-`));
+  git(repo, ["init", "-q", "-b", "main"]);
+  // 与 tests/helpers/git.ts 同形：P1.31 后 .git ≠ 信任，夹具仓需显式信任记录
+  writeRepoTrustRecord({
+    repoRoot: repo,
+    confirmedBy: "p172-effect-retest-fixture",
+    source: "cli:stagent-trust",
+  });
+  git(repo, ["config", "user.email", "p172-retest@example.com"]);
+  git(repo, ["config", "user.name", "P172 Retest"]);
+  fs.mkdirSync(path.join(repo, "src"), { recursive: true });
+  fs.writeFileSync(path.join(repo, "src", "a.ts"), "export const a = 1;\n");
+  git(repo, ["add", "."]);
+  git(repo, ["commit", "-q", "-m", "init"]);
+  const link = path.join(OUT, "repos", path.basename(repo));
+  try {
+    fs.symlinkSync(repo, link);
+  } catch {
+    fs.writeFileSync(link + ".path.txt", repo + "\n");
+  }
+  return repo;
+}
+
+function pendingContract(
+  title: string,
+  commands: unknown[],
+  options?: { creationMode?: "SEALED_SPEC" | "LEGACY_DIRECT" },
+) {
+  const draft = createContractDraft({
+    title,
+    description: "P1.72 F4/F5/F6 effect retest",
+    acceptanceCriteria: ["command passes"],
+    writablePaths: ["src/**"],
+    commands,
+  });
+  return softwareContractSchema.parse({
+    ...draft,
+    ...(options?.creationMode ? { creation_mode: options.creationMode } : {}),
+    lifecycle_state: "PENDING_APPROVAL",
+    approval: { status: "PENDING_REVIEW" },
+  });
+}
+
+const VERIFY = {
+  alias: "verify",
+  executable: "node",
+  args: ["-e", "process.exit(0)"],
+  expected_exit_code: 0,
+  timeout_seconds: 30,
+};
+
+async function withVault<T>(fn: () => Promise<T>): Promise<T> {
+  const backend = new MemoryVaultBackend();
+  const vault = await createVault({ repoRoot: os.tmpdir(), backend });
+  await vault.setSecret("P172_FIXTURE_SAMPLE_NAME", FIXTURE_SECRET);
+  setActiveVault(vault);
+  try {
+    return await fn();
+  } finally {
+    setActiveVault(null);
+  }
+}
+
+type CaseResult = {
+  id: string;
+  ok: boolean;
+  observations: Record<string, unknown>;
+  error?: string;
+};
+
+const results: {
+  f4: CaseResult[];
+  f5: CaseResult[];
+  f6: CaseResult[];
+  xl: CaseResult[];
+  xv: CaseResult[];
+} = { f4: [], f5: [], f6: [], xl: [], xv: [] };
+
+function record(
+  bucket: keyof typeof results,
+  id: string,
+  ok: boolean,
+  observations: Record<string, unknown>,
+  error?: string,
+) {
+  results[bucket].push({ id, ok, observations, ...(error ? { error } : {}) });
+  log(`${bucket}/${id}: ${ok ? "PASS" : "FAIL"}${error ? ` — ${error}` : ""}`);
+}
+
+// ---------- F4 ----------
+log("=== F4 封堵效果实测开始 ===");
+await withVault(async () => {
+  // F4-A: 缺 creation_mode（LEGACY_DIRECT 语义）+ 命令非空 → 注入九条 + 真实层
+  {
+    const id = "F4-A-missing-creation-mode-inject";
+    const repo = makeRepo("f4a");
+    try {
+      const store = new ContractStore(repo);
+      const orch = new ContractOrchestrator({ repoRoot: repo });
+      const contract = pendingContract("f4a-legacy-missing", [VERIFY]);
+      store.save(contract);
+      await orch.approve(contract.contract_id, "tina");
+      const outcome = await orch.execute(contract.contract_id);
+      const aliases = outcome.evidence.verification_results.map(
+        (r: any) => r.command_alias,
+      );
+      const hasSynthetic = aliases.includes(
+        BASELINE_REAL_CHECK_SYNTHETIC_ALIAS,
+      );
+      const gateCount = REQUIRED_BASELINE_GATES.filter((g: any) =>
+        aliases.includes(g.alias),
+      ).length;
+      const noExemption = !String(outcome.evidence.verdict.summary).includes(
+        BASELINE_EXEMPTION_SUMMARY_NOTE,
+      );
+      const realLayer = /已登记 \d+\/9 项真实/.test(
+        String(outcome.evidence.verdict.summary),
+      );
+      const ok =
+        hasSynthetic &&
+        gateCount === 9 &&
+        noExemption &&
+        realLayer &&
+        outcome.evidence.verdict.status === "PASSED";
+      record("f4", id, ok, {
+        repo,
+        status: outcome.evidence.verdict.status,
+        hasSynthetic,
+        gateCount,
+        noExemption,
+        realLayer,
+        summary_excerpt: String(outcome.evidence.verdict.summary).slice(0, 240),
+        alias_count: aliases.length,
+        expected_impl_lines:
+          "orchestrator.ts L1291–1311 inject; L1640–1645 real layer; L1734–1741 D-C",
+      });
+    } catch (e: any) {
+      record("f4", id, false, { repo }, String(e?.stack || e));
+    }
+  }
+
+  // F4-B: 显式 LEGACY_DIRECT
+  {
+    const id = "F4-B-explicit-LEGACY_DIRECT";
+    const repo = makeRepo("f4b");
+    try {
+      const store = new ContractStore(repo);
+      const orch = new ContractOrchestrator({ repoRoot: repo });
+      const contract = pendingContract("f4b-legacy-explicit", [VERIFY], {
+        creationMode: "LEGACY_DIRECT",
+      });
+      store.save(contract);
+      await orch.approve(contract.contract_id, "tina");
+      const outcome = await orch.execute(contract.contract_id);
+      const aliases = outcome.evidence.verification_results.map(
+        (r: any) => r.command_alias,
+      );
+      const ok =
+        aliases.includes(BASELINE_REAL_CHECK_SYNTHETIC_ALIAS) &&
+        !String(outcome.evidence.verdict.summary).includes(
+          BASELINE_EXEMPTION_SUMMARY_NOTE,
+        ) &&
+        outcome.evidence.verdict.status === "PASSED";
+      record("f4", id, ok, {
+        repo,
+        status: outcome.evidence.verdict.status,
+        hasSynthetic: aliases.includes(BASELINE_REAL_CHECK_SYNTHETIC_ALIAS),
+        summary_excerpt: String(outcome.evidence.verdict.summary).slice(0, 240),
+      });
+    } catch (e: any) {
+      record("f4", id, false, { repo }, String(e?.stack || e));
+    }
+  }
+
+  // F4-C: 零命令不注入
+  {
+    const id = "F4-C-zero-commands-no-inject";
+    const repo = makeRepo("f4c");
+    try {
+      const store = new ContractStore(repo);
+      const orch = new ContractOrchestrator({ repoRoot: repo });
+      const draft = createContractDraft({
+        title: "f4c-zero-commands",
+        description: "zero command G1",
+        acceptanceCriteria: ["manual"],
+        writablePaths: ["src/**"],
+        commands: [],
+        manualConfirmation: {
+          reason_required: true,
+          capture_evidence: ["actor", "confirmed_at", "reason"],
+        },
+      });
+      const contract = softwareContractSchema.parse({
+        ...draft,
+        lifecycle_state: "PENDING_APPROVAL",
+        approval: { status: "PENDING_REVIEW" },
+      });
+      store.save(contract);
+      await orch.approve(contract.contract_id, "tina");
+      const outcome = await orch.execute(contract.contract_id);
+      const hasSynthetic = outcome.evidence.verification_results.some(
+        (r: any) => r.command_alias === BASELINE_REAL_CHECK_SYNTHETIC_ALIAS,
+      );
+      const ok =
+        outcome.evidence.verdict.status === "BLOCKED" &&
+        String(outcome.evidence.verdict.summary).includes("零命令合同") &&
+        !hasSynthetic;
+      record("f4", id, ok, {
+        repo,
+        status: outcome.evidence.verdict.status,
+        hasSynthetic,
+        summary_excerpt: String(outcome.evidence.verdict.summary).slice(0, 240),
+      });
+    } catch (e: any) {
+      record("f4", id, false, { repo }, String(e?.stack || e));
+    }
+  }
+
+  // F4-D: D-C reserved alias outside baseline
+  {
+    const id = "F4-D-reservedAliasTakenOutsideBaseline";
+    const repo = makeRepo("f4d");
+    try {
+      const store = new ContractStore(repo);
+      const orch = new ContractOrchestrator({ repoRoot: repo });
+      const contract = pendingContract(
+        "f4d-reserved-alias",
+        [VERIFY, { ...VERIFY, alias: BASELINE_REAL_CHECK_SYNTHETIC_ALIAS }],
+        { creationMode: "SEALED_SPEC" },
+      );
+      store.save(contract);
+      await orch.approve(contract.contract_id, "tina");
+      const outcome = await orch.execute(contract.contract_id);
+      const ok =
+        outcome.evidence.verdict.status !== "PASSED" &&
+        outcome.evidence.verdict.can_merge === false &&
+        outcome.evidence.verification_results.some(
+          (r: any) =>
+            r.command_alias === BASELINE_REAL_CHECK_SYNTHETIC_ALIAS,
+        );
+      record("f4", id, ok, {
+        repo,
+        status: outcome.evidence.verdict.status,
+        can_merge: outcome.evidence.verdict.can_merge,
+        expected_impl:
+          "orchestrator.ts L1734–1741 reservedAliasTakenOutsideBaseline → baselineBlocked",
+      });
+    } catch (e: any) {
+      record("f4", id, false, { repo }, String(e?.stack || e));
+    }
+  }
+});
+
+// ---------- F5 ----------
+log("=== F5 扩展效果实测开始 ===");
+await withVault(async () => {
+  const id = "F5-A-evidence-on-disk-shape-and-binding";
+  const repo = makeRepo("f5a");
+  try {
+    const store = new ContractStore(repo);
+    const orch = new ContractOrchestrator({ repoRoot: repo });
+    const contract = pendingContract("f5a-shape", [
+      {
+        alias: "verify",
+        executable: "node",
+        args: [
+          "-e",
+          `console.log(${JSON.stringify(FIXTURE_SECRET)}); process.exit(0)`,
+        ],
+        expected_exit_code: 0,
+        timeout_seconds: 30,
+      },
+    ]);
+    store.save(contract);
+    const approvedCanonical = canonicalizeJson(
+      [...contract.verification_spec.commands]
+        .map((c: any) => ({
+          alias: c.alias,
+          executable: c.executable,
+          args: c.args.map((a: string) =>
+            a.includes(FIXTURE_SECRET)
+              ? a.split(FIXTURE_SECRET).join("[REDACTED]")
+              : a,
+          ),
+        }))
+        .sort((a: any, b: any) => a.alias.localeCompare(b.alias)),
+    );
+    await orch.approve(contract.contract_id, "tina");
+    const outcome = await orch.execute(contract.contract_id);
+    const evidence = outcome.evidence;
+
+    const evidenceDir = path.join(repo, ".stagent", "evidence");
+    const files = fs.existsSync(evidenceDir)
+      ? fs.readdirSync(evidenceDir).filter((f) => f.endsWith(".json"))
+      : [];
+    if (files.length === 0) {
+      throw new Error("no evidence json on disk");
+    }
+    const onDiskPath = path.join(evidenceDir, files[0]!);
+    const onDisk = JSON.parse(fs.readFileSync(onDiskPath, "utf8"));
+
+    // 复制样本到 OUT（完整 JSON 可能含脱敏后尾巴；再写一份 inventory）
+    const samplePath = path.join(
+      OUT,
+      "evidence-samples",
+      "f5a-evidence-on-disk.json",
+    );
+    fs.copyFileSync(onDiskPath, samplePath);
+    writeJson(
+      "evidence-samples/f5a-field-inventory.json",
+      fieldInventory(onDisk),
+    );
+
+    const verify = evidence.verification_results.find(
+      (r: any) => r.command_alias === "verify",
+    );
+    const synthetic = evidence.verification_results.find(
+      (r: any) => r.command_alias === BASELINE_REAL_CHECK_SYNTHETIC_ALIAS,
+    );
+    const sigOk = verifyEvidenceSignature(evidence, evidence.signature);
+    const ok =
+      verify?.executable === "node" &&
+      Array.isArray(verify?.args) &&
+      !verify.args.some((a: string) => a.includes(FIXTURE_SECRET)) &&
+      verify.args.some((a: string) => a.includes("[REDACTED]")) &&
+      !String(verify.stdout_tail || "").includes(FIXTURE_SECRET) &&
+      synthetic &&
+      synthetic.executable === undefined &&
+      synthetic.args === undefined &&
+      evidence.command_binding?.approved_commands_canonical ===
+        approvedCanonical &&
+      evidence.command_binding?.executed_commands_canonical !==
+        evidence.command_binding?.approved_commands_canonical &&
+      String(
+        evidence.command_binding?.executed_commands_canonical || "",
+      ).includes("verify") &&
+      sigOk.valid === true &&
+      onDisk.command_binding?.approved_commands_canonical &&
+      onDisk.command_binding?.executed_commands_canonical &&
+      // 签名在 clamp/落盘路径内：磁盘文件含 signature，且与内存一致可验
+      !!onDisk.signature;
+
+    // 签名顺序核对：源码 L3318–3329 先 signEvidencePayload 再 clampEvidenceSize 再写盘
+    record("f5", id, ok, {
+      repo,
+      on_disk_path: onDiskPath,
+      sample_copy: samplePath,
+      verify_executable: verify?.executable,
+      verify_args_has_redacted: verify?.args?.some((a: string) =>
+        a.includes("[REDACTED]"),
+      ),
+      verify_args_has_fixture_secret: verify?.args?.some((a: string) =>
+        a.includes(FIXTURE_SECRET),
+      ),
+      synthetic_has_shape: synthetic?.executable !== undefined,
+      approved_eq_expected:
+        evidence.command_binding?.approved_commands_canonical ===
+        approvedCanonical,
+      executed_differs_from_approved:
+        evidence.command_binding?.executed_commands_canonical !==
+        evidence.command_binding?.approved_commands_canonical,
+      signature_valid: sigOk.valid,
+      on_disk_has_command_binding: !!onDisk.command_binding,
+      on_disk_has_signature: !!onDisk.signature,
+      expected_impl_lines:
+        "orchestrator.ts L3255–3301 shape+binding; L3318–3329 sign then clamp then write",
+      evidence_json_keys: Object.keys(onDisk).sort(),
+      verification_result_keys_sample: Object.keys(
+        onDisk.verification_results?.[0] || {},
+      ).sort(),
+    });
+  } catch (e: any) {
+    record("f5", id, false, { repo }, String(e?.stack || e));
+  }
+});
+
+// ---------- F6（组件级；浏览器另记）----------
+log("=== F6 提示效果实测（组件级 vitest）===");
+{
+  const vitestBin = path.join(REPO_ROOT, "node_modules/.bin/vitest");
+  const r = spawnSync(
+    vitestBin,
+    [
+      "run",
+      "tests/components/p1-71-contract-card-baseline-hint.test.tsx",
+      "--reporter=verbose",
+    ],
+    {
+      cwd: REPO_ROOT,
+      encoding: "utf8",
+      env: { ...process.env, CI: "1" },
+      timeout: 180_000,
+    },
+  );
+  fs.writeFileSync(
+    path.join(OUT, "f6-vitest-stdout.txt"),
+    r.stdout || "",
+  );
+  fs.writeFileSync(
+    path.join(OUT, "f6-vitest-stderr.txt"),
+    r.stderr || "",
+  );
+  const ok = r.status === 0;
+  record(
+    "f6",
+    "F6-A-component-vitest-p1-71",
+    ok,
+    {
+      exit_status: r.status,
+      mode: "component_jsdom_vitest",
+      browser_playtest: "not_run_degraded_to_component",
+      note: "浏览器试玩未启独立 UI 会话；按点名降级为组件级验证并如实记录",
+      stdout_tail: (r.stdout || "").slice(-1500),
+    },
+    ok ? undefined : `vitest exit ${r.status}`,
+  );
+}
+
+// ---------- X-L / X-V ----------
+record(
+  "xl",
+  "X-L-linux-native-docker",
+  true,
+  {
+    host: "macOS Darwin arm64 + Docker Desktop 4.80.0 / Engine 29.6.1",
+    verdict: "仍待 Linux 环境",
+    note: "本机非 Linux 原生 Docker；不强行测",
+  },
+);
+record(
+  "xv",
+  "X-V-real-vendor",
+  true,
+  {
+    verdict: "需真凭据另立卡",
+    note: "本轮按边界不测真供应商链路",
+  },
+);
+
+writeJson("results.json", results);
+fs.writeFileSync(path.join(OUT, "console.log"), logLines.join("\n") + "\n");
+
+const allOk = [...results.f4, ...results.f5, ...results.f6].every((c) => c.ok);
+log(`=== DONE all_effect_cases_ok=${allOk} ===`);
+process.exit(allOk ? 0 : 1);

@@ -1,0 +1,93 @@
+{
+  "card": "TASK-P1.72",
+  "all_effect_cases_ok": true,
+  "retest_tip": "263fd325e2ee258d400ca55e3387abe053a6286f",
+  "environment": {
+    "docker": "Desktop 4.80.0 / Engine 29.6.1",
+    "host": "macOS Darwin arm64",
+    "node": "v22.23.4"
+  },
+  "cases": {
+    "f4": [
+      {
+        "id": "F4-A-missing-creation-mode-inject",
+        "ok": true,
+        "status": "PASSED",
+        "mode": null,
+        "verdict": null
+      },
+      {
+        "id": "F4-B-explicit-LEGACY_DIRECT",
+        "ok": true,
+        "status": "PASSED",
+        "mode": null,
+        "verdict": null
+      },
+      {
+        "id": "F4-C-zero-commands-no-inject",
+        "ok": true,
+        "status": "BLOCKED",
+        "mode": null,
+        "verdict": null
+      },
+      {
+        "id": "F4-D-reservedAliasTakenOutsideBaseline",
+        "ok": true,
+        "status": "FAILED",
+        "mode": null,
+        "verdict": null
+      }
+    ],
+    "f5": [
+      {
+        "id": "F5-A-evidence-on-disk-shape-and-binding",
+        "ok": true,
+        "status": null,
+        "mode": null,
+        "verdict": null
+      }
+    ],
+    "f6": [
+      {
+        "id": "F6-A-component-vitest-p1-71",
+        "ok": true,
+        "status": null,
+        "mode": "component_jsdom_vitest",
+        "verdict": null
+      }
+    ],
+    "xl": [
+      {
+        "id": "X-L-linux-native-docker",
+        "ok": true,
+        "status": null,
+        "mode": null,
+        "verdict": "仍待 Linux 环境"
+      }
+    ],
+    "xv": [
+      {
+        "id": "X-V-real-vendor",
+        "ok": true,
+        "status": null,
+        "mode": null,
+        "verdict": "需真凭据另立卡"
+      }
+    ]
+  },
+  "official_vitest": {
+    "p1_69": "6/6 PASS",
+    "p1_70": "6/6 PASS",
+    "p1_71_component": "7/7 PASS"
+  },
+  "f5_verdict_note": "FAILED due to intentional fixture string in contract args triggering credential_in_contract_text (same shape as P170-I1); shape/binding/signature on-disk still verified",
+  "f6_note": "browser playtest not started; degraded to component jsdom vitest",
+  "xl_note": "仍待 Linux 环境",
+  "xv_note": "需真凭据另立卡",
+  "red_lines": [
+    "not claiming write-off",
+    "not independent acceptance",
+    "not elevating independent evidence",
+    "measured_env_limited_to_macOS_Docker_Desktop_mock_upstream"
+  ]
+}
