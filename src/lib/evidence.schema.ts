@@ -126,8 +126,32 @@ export const verificationResultSchema = z.object({
   stderr_tail: z.string(),
   duration_ms: z.number().nonnegative(),
   passed: z.boolean(),
+  /**
+   * TASK-P1.70（F5）：实际执行的 executable（可选；旧证据无此字段仍合法）。
+   * 仅子进程条目写入；合成条目（如 baseline-real-check）不写。
+   */
+  executable: z.string().min(1).optional(),
+  /**
+   * TASK-P1.70（F5）：实际执行的 args（可选；已按本合同密钥集合脱敏）。
+   * 仅子进程条目写入；合成条目不写。
+   */
+  args: z.array(z.string()).optional(),
 });
 export type VerificationResult = z.infer<typeof verificationResultSchema>;
+
+/**
+ * TASK-P1.70（F5）：合同命令绑定——批准时清单与执行期清单的规范化摘要。
+ * 可选；旧证据无此字段仍合法。merger 侧独立核验不在本卡。
+ */
+export const evidenceCommandBindingSchema = z.object({
+  /** 批准时落盘合同 `verification_spec.commands` 的 RFC 8785 规范化摘要 */
+  approved_commands_canonical: z.string().min(1),
+  /** 执行期实际清单（含底线注入 / 覆盖后）的 RFC 8785 规范化摘要 */
+  executed_commands_canonical: z.string().min(1),
+});
+export type EvidenceCommandBinding = z.infer<
+  typeof evidenceCommandBindingSchema
+>;
 
 export const gitInfoSchema = z.object({
   base_commit_sha: z.string().min(1),
@@ -299,6 +323,11 @@ export const evidenceBundleSchema = z
     verdict: verdictSchema,
     scope_audit: scopeAuditSchema,
     verification_results: z.array(verificationResultSchema),
+    /**
+     * TASK-P1.70（F5）：合同命令绑定摘要（可选；旧证据无此字段仍合法）。
+     * 在签名前写入，自动纳入既有 Ed25519 签名载荷；不改签名器。
+     */
+    command_binding: evidenceCommandBindingSchema.optional(),
     git_info: gitInfoSchema,
     /**
      * 【非 §9.2 字段】测试完整性留痕（Test Integrity Guard）：本任务是否修改过测试文件。

@@ -1,4 +1,4 @@
-import { signEvidencePayload } from "./evidence-signer";
+import { canonicalizeJson, signEvidencePayload } from "./evidence-signer";
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync, spawn } from "node:child_process";
@@ -407,8 +407,8 @@ interface VerificationResultInput {
   durationMs: number;
   passed: boolean;
   /**
-   * TASK-P1.57（F1）：本条实际执行的命令形状（executable + 改写后 args）。
-   * 仅供底线聚合判定核对，**不写入 Evidence**（schema 无此字段，写入即 F5）。
+   * TASK-P1.57（F1）/ TASK-P1.70（F5）：本条实际执行的命令形状（executable + 改写后 args）。
+   * F1：底线聚合判定核对；F5：子进程条目可选写入 Evidence（合成条目不带此字段）。
    */
   executable?: string;
   args?: string[];
@@ -3252,6 +3252,16 @@ export class ContractOrchestrator {
             r.stderr,
             allEvidenceSecrets,
           ).text;
+          // TASK-P1.70（F5）：子进程条目写 executable/args；合成条目无形状字段则不写。
+          const shapeFields =
+            r.executable !== undefined
+              ? {
+                  executable: r.executable,
+                  args: (r.args ?? []).map(
+                    (a) => redactSensitiveText(a, allEvidenceSecrets).text,
+                  ),
+                }
+              : {};
           return {
             command_alias: r.alias,
             exit_code: r.exitCode,
@@ -3259,8 +3269,36 @@ export class ContractOrchestrator {
             stderr_tail: safeStderr.slice(-MAX_EVIDENCE_TAIL_CHARS),
             duration_ms: r.durationMs,
             passed: r.passed,
+            ...shapeFields,
           };
         }),
+      // TASK-P1.70（F5）：合同命令绑定——盘上批准清单 vs 执行期内存清单（注入不落盘，
+      // transition 重读盘后 save 只改生命周期，故 store.get 仍是批准时形状）。
+      command_binding: (() => {
+        const normalize = (
+          commands: SoftwareContract["verification_spec"]["commands"],
+        ) =>
+          [...commands]
+            .map((c) => ({
+              alias: c.alias,
+              executable: c.executable,
+              args: c.args.map(
+                (a) => redactSensitiveText(a, allEvidenceSecrets).text,
+              ),
+            }))
+            .sort((a, b) => a.alias.localeCompare(b.alias));
+        const approvedOnDisk =
+          this.store.get(contract.contract_id)?.verification_spec.commands ??
+          contract.verification_spec.commands;
+        return {
+          approved_commands_canonical: canonicalizeJson(
+            normalize(approvedOnDisk),
+          ),
+          executed_commands_canonical: canonicalizeJson(
+            normalize(contract.verification_spec.commands),
+          ),
+        };
+      })(),
       tests_modified: input.testsModified ?? false,
       // TASK-P0.2a & TASK-P0.1a: 受控执行落盘必须含完整 test_integrity 记录（区分占位与真实重跑）
       ...(effectiveTestIntegrity !== undefined

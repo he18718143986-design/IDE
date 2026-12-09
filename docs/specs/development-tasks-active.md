@@ -2687,12 +2687,14 @@ governance:
 
 > **迁出注记**：`TASK-P1.69` 已于 P-523 完工回写（施工 [#699](https://github.com/he18718143986-design/IDE/pull/699) → main `49bf862ed1562e995eeb00f47c0127fb7803730e`；立卡 P-521 · 修卡 P-522 · 完工回写 P-523），详细卡正文已迁入 [`development-tasks-completed.md#task-p1.69`](./development-tasks-completed.md#task-p1.69) §3.4ff。`delivered` 锚定 #699 / `49bf862ed1562e995eeb00f47c0127fb7803730e`。结论**F4 零底线豁免封堵（D-A + 附加 D-C）已落地**：`LEGACY_DIRECT`（含缺 `creation_mode`）且命令非空时注入九条底线并进真实层；保留别名 `baseline-real-check` 守卫移出 `baselineRequired` 分支；18 夹具 `SEALED_SPEC`、3 豁免断言改写、`p0-4` I4/I6 改写、慢速套件拆分与 CI Slow job 一并交付；专项报告 [`p1-69-f4-baseline-exemption-closure.md`](../ledger/p1-69-f4-baseline-exemption-closure.md)。**封堵落地 ≠ F4 核销**——封堵效果未实测、Linux / 真供应商未验证，F4 收窄后残余项继续挂账；不算独立验收；不升格独立证据。
 
-### 3.4fg F5 残余：Evidence schema 扩展——验证结果记 executable / args + 合同命令绑定（TASK-P1.70 · NEW_TASK）
+### 3.4fg F5 残余：Evidence schema 扩展——验证结果记 executable / args + 合同命令绑定（TASK-P1.70 · IN_PROGRESS）
 
-#### 【Task P1.70】F5 残余：Evidence schema 扩展——验证结果记 executable / args + 合同命令绑定 `[NEW_TASK]`
+#### 【Task P1.70】F5 残余：Evidence schema 扩展——验证结果记 executable / args + 合同命令绑定 `[IN_PROGRESS]`
 
 <a id="task-p1.70"></a>
 
+> **开工说明（2026-12-09）**：Tina 点名开工 TASK-P1.70。操作者由我执行。基线 official main `eba8d7592d62f8cfef84b3149a33cec3b192f298`（[#700](https://github.com/he18718143986-design/IDE/pull/700) / P-523）。施工分支 `feat/p1-70-evidence-schema-extension`。schema 增可选 `executable` / `args` + `command_binding`；采集段填充；P157-B8-2 键集合改为六字段 + 可选字段；新测 `p1-70-evidence-command-shape.test.ts`；专项报告 [`p1-70-evidence-command-shape.md`](../ledger/p1-70-evidence-command-shape.md)。**扩展落地 ≠ F5 核销**；不算独立验收；施工 PR 全绿报授权，不自行合入、不用 `--admin`。
+>
 > **立卡说明（2026-12-08 · P-521）**：依 Tina 点名立卡（三卡同一立卡 PR，共用 P-521，编号核对见 §3.4ff 立卡说明）。操作者由我执行。纯 docs 变更，不改产品代码与测试，**立卡 ≠ 开工**。估算 M · 优先级 P1 · 施工型。基线 official main `215839f6e2189da31342b13d7ff8a895b9448f8c`。本立卡不预建专项报告、不改 ledger。
 >
 > **范围修订（立卡前直读后 Tina 拍板，留痕）**：点名口径把「编排」与「既有 tests」列为 readonly。立卡前直读发现：(1) 采集侧在 `daemon/pipeline/orchestrator.ts` L3228–3246，把 Evidence 验证结果显式映射为六个字段，编排 readonly 则新字段写不进去；(2) `tests/daemon/p1-57-alias-bypass-fix.test.ts` P157-B8-2 L371–381 断言 Evidence 结果对象键集合恰为六个（注释「F5 排除」），加字段必然失败。Tina 拍板**两者都放开**：`orchestrator.ts` 仅限 Evidence 采集段与中间形态注释；P157-B8-2 仅改键集合断言为「六字段 + 新增可选字段」，该用例其余断言不动。
@@ -2724,14 +2726,14 @@ governance:
 
 ```yaml task-card
 id: TASK-P1.70
-status: NEW_TASK
+status: IN_PROGRESS
 contract:
   intent:
     title: "F5 Residual: Evidence Schema Extension (executable/args + contract command binding)"
     description: >-
-      Tina 点名立卡（P-521，与 P1.69 / P1.71 同一立卡 PR）：Evidence 验证结果增可选 executable / args，bundle 增
+      Tina 点名开工（基线 main eba8d759 / P-523）：Evidence 验证结果增可选 executable / args，bundle 增
       合同命令绑定摘要，在签名前写入从而纳入既有签名；采集侧 args 与 stdout 同一脱敏。只增可选字段、旧证据兼容；
-      不改门禁判定、签名器与 merger。立卡 ≠ 开工。
+      不改门禁判定、签名器与 merger。扩展落地 ≠ F5 核销；不算独立验收。
     risk_level: MEDIUM
   acceptance:
     - id: P170-P1

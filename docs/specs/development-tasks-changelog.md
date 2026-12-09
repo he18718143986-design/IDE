@@ -1,3 +1,10 @@
+## （施工中 · 无独立 P 号）· 2026-12-09 · feat: TASK-P1.70 Evidence schema 扩展（executable / args + 合同命令绑定 · 扩展落地 ≠ F5 核销）
+
+- **背景与授权**：Tina 点名开工 TASK-P1.70。操作者由我执行。基线 official main `eba8d7592d62f8cfef84b3149a33cec3b192f298`（[#700](https://github.com/he18718143986-design/IDE/pull/700) / P-523）。施工 PR 全绿报授权，不自行合入、不用 `--admin`。本条为施工提交台账留痕，**不占用 P 号**（完工回写另出 docs PR 再编号）。
+- **交付摘要**：`verificationResultSchema` 增可选 `executable` / `args`；bundle 增可选 `command_binding`（`approved_commands_canonical` + `executed_commands_canonical`，`canonicalizeJson` 只 import）；采集段子进程写形状并脱敏、合成条目不写；P157-B8-2 键集合改为六字段 + 可选字段；新测 6 例；专项报告 [`p1-70-evidence-command-shape.md`](../ledger/p1-70-evidence-command-shape.md)。
+- **口径红线**：**扩展落地 ≠ F5 核销**——事后审计面继续挂账；不算独立验收；不升格独立证据。
+- **同步**：active §3.4fg → `IN_PROGRESS`、索引 / §1.1 矩阵 / Sprint、ledger L174 行首补记（扩展落地、残余不核销）、changelog 本条。completed 迁档与 P 号留待合入授权后的完工回写。
+
 ## P-523 · 2026-12-09 · docs: TASK-P1.69 完工回写（F4 零底线豁免封堵 D-A+D-C 落地 · 封堵落地 ≠ 核销）
 
 - **背景与授权**：Tina 授权 squash 合入施工 [#699](https://github.com/he18718143986-design/IDE/pull/699)，另出本完工回写 docs PR。操作者由我执行。纯 docs 变更，不改产品代码与测试。不自行合入、不用 `--admin`。
