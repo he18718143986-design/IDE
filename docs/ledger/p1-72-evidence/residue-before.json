@@ -1,0 +1,8 @@
+{
+  "captured_at": "2026-12-09T21:49:18Z",
+  "docker_ps": "empty (no containers)",
+  "ports_3002_3012": "node       2448 tina   18u  IPv4  0xae1f0f39e8d02f0      0t0  TCP 127.0.0.1:3006 (LISTEN)\nnode       9246 tina   18u  IPv4 0xbcc89da4c52f58d5      0t0  TCP 127.0.0.1:3012 (LISTEN)\nnode      15647 tina   18u  IPv4 0xe6fd9818bfc53cf5      0t0  TCP 127.0.0.1:3007 (LISTEN)\nnode      17859 tina   18u  IPv4  0x5e067336165ec51      0t0  TCP 127.0.0.1:3002 (LISTEN)\nnode      20650 tina   18u  IPv4 0x497bf9f1b8fa0e5c      0t0  TCP 127.0.0.1:3008 (LISTEN)\nnode      28192 tina   14u  IPv4 0xc8d638621b89c46f      0t0  TCP 127.0.0.1:3003 (LISTEN)\nnode      35437 tina   18u  IPv4 0xd96547a96d16bae9      0t0  TCP 127.0.0.1:3009 (LISTEN)\nnode      45160 tina   14u  IPv4 0xee63359adba702a6      0t0  TCP 127.0.0.1:3004 (LISTEN)\nnode      64556 tina   18u  IPv4 0x8b4711942d59f241      0t0  TCP 127.0.0.1:3010 (LISTEN)\nnode      75617 tina   18u  IPv4 0xe3ad7ee461832162      0t0  TCP 127.0.0.1:3005 (LISTEN)\nnode      90038 tina   18u  IPv4 0x65707067a15bb709      0t0  TCP 127.0.0.1:3011 (LISTEN)\n",
+  "new_ports_3020_plus": "none",
+  "p172_containers": "none",
+  "note": "pre-retest snapshot; field daemons not touched; Listen set identical to residue-after"
+}

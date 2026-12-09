@@ -1,0 +1,54 @@
+======== HARNESS CONSOLE ========
+[2026-12-09T21:52:08.752Z] === F4 封堵效果实测开始 ===
+[2026-12-09T21:52:14.057Z] f4/F4-A-missing-creation-mode-inject: PASS
+[2026-12-09T21:52:19.001Z] f4/F4-B-explicit-LEGACY_DIRECT: PASS
+[2026-12-09T21:52:19.244Z] f4/F4-C-zero-commands-no-inject: PASS
+[2026-12-09T21:52:19.543Z] f4/F4-D-reservedAliasTakenOutsideBaseline: PASS
+[2026-12-09T21:52:19.543Z] === F5 扩展效果实测开始 ===
+[2026-12-09T21:52:24.497Z] f5/F5-A-evidence-on-disk-shape-and-binding: PASS
+[2026-12-09T21:52:24.497Z] === F6 提示效果实测（组件级 vitest）===
+[2026-12-09T21:52:24.964Z] f6/F6-A-component-vitest-p1-71: PASS
+[2026-12-09T21:52:24.964Z] xl/X-L-linux-native-docker: PASS
+[2026-12-09T21:52:24.964Z] xv/X-V-real-vendor: PASS
+[2026-12-09T21:52:24.964Z] === DONE all_effect_cases_ok=true ===
+
+======== OFFICIAL p1-69 + p1-70 VITEST ========
+
+ RUN  v4.1.12 /private/tmp/p172-f4f5f6-effect-retest-20261210
+
+ ✓ |node| tests/daemon/p1-70-evidence-command-shape.test.ts > TASK-P1.70 schema：新旧证据解析 > P170-S1：旧证据（无 executable/args/command_binding）仍通过 schema 解析 4ms
+ ✓ |node| tests/daemon/p1-70-evidence-command-shape.test.ts > TASK-P1.70 schema：新旧证据解析 > P170-S2：新证据含形状与绑定字段可通过 schema 解析 1ms
+ ✓ |node| tests/daemon/p1-70-evidence-command-shape.test.ts > TASK-P1.70 签名：新字段纳入载荷 > P170-SIG1：篡改 args 后验签失败 2ms
+ ✓ |node| tests/daemon/p1-70-evidence-command-shape.test.ts > TASK-P1.70 签名：新字段纳入载荷 > P170-SIG2：篡改 command_binding 后验签失败 0ms
+ ✓ |node| tests/daemon/p1-70-evidence-command-shape.test.ts > TASK-P1.70 签名：新字段纳入载荷 > P170-SIG3：旧证据（无新字段）签名验签仍通过 0ms
+ ✓ |node| tests/daemon/p1-70-evidence-command-shape.test.ts > TASK-P1.70 采集集成（orchestrator） > P170-I1：子进程条目含 executable/args；合成条目无形状；绑定摘要与盘上批准清单 / 执行期清单一致；args 脱敏 5726ms
+ ✓ |node| tests/daemon/p1-69-zero-baseline-exemption-closure.test.ts > TASK-P1.69 零底线豁免封堵（D-A + D-C） > P169-DA-1：缺 creation_mode（LEGACY_DIRECT 语义）零底线直签 → 注入底线并进真实层，summary 无豁免标注 5734ms
+ ✓ |node| tests/daemon/p1-69-zero-baseline-exemption-closure.test.ts > TASK-P1.69 零底线豁免封堵（D-A + D-C） > P169-DA-2：显式 creation_mode=LEGACY_DIRECT 零底线 → 同 D-A 注入与真实层 4982ms
+ ✓ |node| tests/daemon/p1-69-zero-baseline-exemption-closure.test.ts > TASK-P1.69 零底线豁免封堵（D-A + D-C） > P169-DA-3：SEALED_SPEC 零用户命令但经夹具已带底线 → 正常真实层路径，不写豁免标注 4976ms
+ ✓ |node| tests/daemon/p1-69-zero-baseline-exemption-closure.test.ts > TASK-P1.69 零底线豁免封堵（D-A + D-C） > P169-DA-4：零命令 LEGACY_DIRECT 合同仍 BLOCKED（G1 / N-⑩），不因 D-A 注入 247ms
+ ✓ |node| tests/daemon/p1-69-zero-baseline-exemption-closure.test.ts > TASK-P1.69 零底线豁免封堵（D-A + D-C） > P169-DA-5：既有底线合同判定不回归（显式带一条底线 alias） 4948ms
+ ✓ |node| tests/daemon/p1-69-zero-baseline-exemption-closure.test.ts > TASK-P1.69 零底线豁免封堵（D-A + D-C） > P169-DC-1：SEALED_SPEC 非底线合同占用保留别名 baseline-real-check → fail-closed 301ms
+
+ Test Files  2 passed (2)
+      Tests  12 passed (12)
+   Start at  05:50:52
+   Duration  21.86s (transform 683ms, setup 54ms, import 1.16s, tests 26.92s, environment 0ms)
+
+
+======== F6 COMPONENT VITEST (from harness capture) ========
+
+ RUN  v4.1.12 /private/tmp/p172-f4f5f6-effect-retest-20261210
+
+ ✓ |dom| tests/components/p1-71-contract-card-baseline-hint.test.tsx > TASK-P1.71 零底线合同可批准时必显提示；底线合同不显 > P171-C1：零底线合同可批准时必显零底线提示 15ms
+ ✓ |dom| tests/components/p1-71-contract-card-baseline-hint.test.tsx > TASK-P1.71 零底线合同可批准时必显提示；底线合同不显 > P171-C2：含标准底线命令的合同不显零底线提示 2ms
+ ✓ |dom| tests/components/p1-71-contract-card-baseline-hint.test.tsx > TASK-P1.71 零底线合同可批准时必显提示；底线合同不显 > P171-C3：不可批准状态即使零底线也不显提示 2ms
+ ✓ |dom| tests/components/p1-71-contract-card-baseline-hint.test.tsx > TASK-P1.71 非标准形状底线命令逐条标注；标准形状不标 > P171-C4：非标准形状底线命令逐条标注 3ms
+ ✓ |dom| tests/components/p1-71-contract-card-baseline-hint.test.tsx > TASK-P1.71 非标准形状底线命令逐条标注；标准形状不标 > P171-C5：标准形状底线命令不标非标准提示 2ms
+ ✓ |dom| tests/components/p1-71-contract-card-baseline-hint.test.tsx > TASK-P1.71 有提示时批准按钮可用性与 onApprove 回调不变 > P171-C6：零底线提示下批准按钮仍可用且回调不变 15ms
+ ✓ |dom| tests/components/p1-71-contract-card-baseline-hint.test.tsx > TASK-P1.71 有提示时批准按钮可用性与 onApprove 回调不变 > P171-C7：非标准形状提示下批准按钮仍可用且回调不变 5ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  05:52:24
+   Duration  327ms (transform 36ms, setup 23ms, import 87ms, tests 45ms, environment 112ms)
+

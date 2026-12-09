@@ -1,0 +1,236 @@
+{
+  "evidence_id": "evi_1796853144439_omlnf",
+  "contract_id": "contract_1796853139588_laeff",
+  "verdict": {
+    "status": "FAILED",
+    "can_merge": false,
+    "summary": "底线真实检查未通过（GATE_FAILED credential_in_contract_text: baseline-safety-secrets）：登记项本合同不合规，verdict 不得为 PASSED；底线真实检查层（聚合阶段进程内评估、非子进程）：已登记 9/9 项真实（通过 3、不适用 5、未通过 1），其余 0 项仍为自检口径",
+    "reason_code": "UNSAFE_EXECUTION",
+    "verification_retry_count": 1
+  },
+  "command_binding_keys": [
+    "approved_commands_canonical",
+    "executed_commands_canonical"
+  ],
+  "approved_commands_canonical_len": 101,
+  "executed_commands_canonical_len": 1280,
+  "executed_contains_baseline_aliases": true,
+  "signature_present": true,
+  "signature_keys": [
+    "algorithm",
+    "signature",
+    "canonical_hash",
+    "key_id",
+    "public_key",
+    "signed_at"
+  ],
+  "verification_results": [
+    {
+      "command_alias": "verify",
+      "passed": true,
+      "exit_code": 0,
+      "executable": "node",
+      "args_present": true,
+      "args_has_REDACTED": true,
+      "args_len": 2,
+      "keys": [
+        "args",
+        "command_alias",
+        "duration_ms",
+        "executable",
+        "exit_code",
+        "passed",
+        "stderr_tail",
+        "stdout_tail"
+      ]
+    },
+    {
+      "command_alias": "baseline-safety-writable-scope",
+      "passed": true,
+      "exit_code": 0,
+      "executable": "stagent",
+      "args_present": true,
+      "args_has_REDACTED": false,
+      "args_len": 4,
+      "keys": [
+        "args",
+        "command_alias",
+        "duration_ms",
+        "executable",
+        "exit_code",
+        "passed",
+        "stderr_tail",
+        "stdout_tail"
+      ]
+    },
+    {
+      "command_alias": "baseline-safety-test-integrity",
+      "passed": true,
+      "exit_code": 0,
+      "executable": "stagent",
+      "args_present": true,
+      "args_has_REDACTED": false,
+      "args_len": 4,
+      "keys": [
+        "args",
+        "command_alias",
+        "duration_ms",
+        "executable",
+        "exit_code",
+        "passed",
+        "stderr_tail",
+        "stdout_tail"
+      ]
+    },
+    {
+      "command_alias": "baseline-safety-secrets",
+      "passed": true,
+      "exit_code": 0,
+      "executable": "stagent",
+      "args_present": true,
+      "args_has_REDACTED": false,
+      "args_len": 4,
+      "keys": [
+        "args",
+        "command_alias",
+        "duration_ms",
+        "executable",
+        "exit_code",
+        "passed",
+        "stderr_tail",
+        "stdout_tail"
+      ]
+    },
+    {
+      "command_alias": "baseline-rollback-auto",
+      "passed": true,
+      "exit_code": 0,
+      "executable": "stagent",
+      "args_present": true,
+      "args_has_REDACTED": false,
+      "args_len": 4,
+      "keys": [
+        "args",
+        "command_alias",
+        "duration_ms",
+        "executable",
+        "exit_code",
+        "passed",
+        "stderr_tail",
+        "stdout_tail"
+      ]
+    },
+    {
+      "command_alias": "baseline-rollback-manual",
+      "passed": true,
+      "exit_code": 0,
+      "executable": "stagent",
+      "args_present": true,
+      "args_has_REDACTED": false,
+      "args_len": 4,
+      "keys": [
+        "args",
+        "command_alias",
+        "duration_ms",
+        "executable",
+        "exit_code",
+        "passed",
+        "stderr_tail",
+        "stdout_tail"
+      ]
+    },
+    {
+      "command_alias": "baseline-rollback-no-live",
+      "passed": true,
+      "exit_code": 0,
+      "executable": "stagent",
+      "args_present": true,
+      "args_has_REDACTED": false,
+      "args_len": 4,
+      "keys": [
+        "args",
+        "command_alias",
+        "duration_ms",
+        "executable",
+        "exit_code",
+        "passed",
+        "stderr_tail",
+        "stdout_tail"
+      ]
+    },
+    {
+      "command_alias": "baseline-path-exit-codes",
+      "passed": true,
+      "exit_code": 0,
+      "executable": "stagent",
+      "args_present": true,
+      "args_has_REDACTED": false,
+      "args_len": 4,
+      "keys": [
+        "args",
+        "command_alias",
+        "duration_ms",
+        "executable",
+        "exit_code",
+        "passed",
+        "stderr_tail",
+        "stdout_tail"
+      ]
+    },
+    {
+      "command_alias": "baseline-path-mainline-regression",
+      "passed": true,
+      "exit_code": 0,
+      "executable": "stagent",
+      "args_present": true,
+      "args_has_REDACTED": false,
+      "args_len": 4,
+      "keys": [
+        "args",
+        "command_alias",
+        "duration_ms",
+        "executable",
+        "exit_code",
+        "passed",
+        "stderr_tail",
+        "stdout_tail"
+      ]
+    },
+    {
+      "command_alias": "baseline-path-knowledge",
+      "passed": true,
+      "exit_code": 0,
+      "executable": "stagent",
+      "args_present": true,
+      "args_has_REDACTED": false,
+      "args_len": 4,
+      "keys": [
+        "args",
+        "command_alias",
+        "duration_ms",
+        "executable",
+        "exit_code",
+        "passed",
+        "stderr_tail",
+        "stdout_tail"
+      ]
+    },
+    {
+      "command_alias": "baseline-real-check",
+      "passed": false,
+      "exit_code": 1,
+      "executable": null,
+      "args_present": false,
+      "args_has_REDACTED": false,
+      "args_len": 0,
+      "keys": [
+        "command_alias",
+        "duration_ms",
+        "exit_code",
+        "passed",
+        "stderr_tail",
+        "stdout_tail"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "f4": [
+    {
+      "id": "F4-A-missing-creation-mode-inject",
+      "ok": true,
+      "observations": {
+        "repo": "/private/tmp/p172-f4f5f6-effect-retest-20261210/.tmp/p172-effect-retest/stagent-f4a-FswQX7",
+        "status": "PASSED",
+        "hasSynthetic": true,
+        "gateCount": 9,
+        "noExemption": true,
+        "realLayer": true,
+        "summary_excerpt": "All 10 verification command(s) passed；底线真实检查层（聚合阶段进程内评估、非子进程）：已登记 9/9 项真实（通过 4、不适用 5、未通过 0），其余 0 项仍为自检口径",
+        "alias_count": 11,
+        "expected_impl_lines": "orchestrator.ts L1291–1311 inject; L1640–1645 real layer; L1734–1741 D-C"
+      }
+    },
+    {
+      "id": "F4-B-explicit-LEGACY_DIRECT",
+      "ok": true,
+      "observations": {
+        "repo": "/private/tmp/p172-f4f5f6-effect-retest-20261210/.tmp/p172-effect-retest/stagent-f4b-I5SUV0",
+        "status": "PASSED",
+        "hasSynthetic": true,
+        "summary_excerpt": "All 10 verification command(s) passed；底线真实检查层（聚合阶段进程内评估、非子进程）：已登记 9/9 项真实（通过 4、不适用 5、未通过 0），其余 0 项仍为自检口径"
+      }
+    },
+    {
+      "id": "F4-C-zero-commands-no-inject",
+      "ok": true,
+      "observations": {
+        "repo": "/private/tmp/p172-f4f5f6-effect-retest-20261210/.tmp/p172-effect-retest/stagent-f4c-pDWCL6",
+        "status": "BLOCKED",
+        "hasSynthetic": false,
+        "summary_excerpt": "零命令合同处于兜底等待人工确认状态，未执行自动化验证；本合同无底线命令、底线判定未执行"
+      }
+    },
+    {
+      "id": "F4-D-reservedAliasTakenOutsideBaseline",
+      "ok": true,
+      "observations": {
+        "repo": "/private/tmp/p172-f4f5f6-effect-retest-20261210/.tmp/p172-effect-retest/stagent-f4d-4e9C85",
+        "status": "FAILED",
+        "can_merge": false,
+        "expected_impl": "orchestrator.ts L1734–1741 reservedAliasTakenOutsideBaseline → baselineBlocked"
+      }
+    }
+  ],
+  "f5": [
+    {
+      "id": "F5-A-evidence-on-disk-shape-and-binding",
+      "ok": true,
+      "observations": {
+        "repo": "/private/tmp/p172-f4f5f6-effect-retest-20261210/.tmp/p172-effect-retest/stagent-f5a-x8ZWhW",
+        "on_disk_path": "/private/tmp/p172-f4f5f6-effect-retest-20261210/.tmp/p172-effect-retest/stagent-f5a-x8ZWhW/.stagent/evidence/contract_1796853139588_laeff-evi_1796853144439_omlnf.json",
+        "sample_copy": "/private/tmp/p172-f4f5f6-effect-retest-out-20261210/evidence-samples/f5a-evidence-on-disk.json",
+        "verify_executable": "node",
+        "verify_args_has_redacted": true,
+        "verify_args_has_fixture_secret": false,
+        "synthetic_has_shape": false,
+        "approved_eq_expected": true,
+        "executed_differs_from_approved": true,
+        "signature_valid": true,
+        "on_disk_has_command_binding": true,
+        "on_disk_has_signature": true,
+        "expected_impl_lines": "orchestrator.ts L3255–3301 shape+binding; L3318–3329 sign then clamp then write",
+        "evidence_json_keys": [
+          "command_binding",
+          "contract_id",
+          "contract_revision",
+          "evidence_id",
+          "generated_at",
+          "git_info",
+          "scope_audit",
+          "signature",
+          "test_integrity",
+          "tests_modified",
+          "usage",
+          "verdict",
+          "verification_results",
+          "worker_control_mode",
+          "worktree_snapshot"
+        ],
+        "verification_result_keys_sample": [
+          "args",
+          "command_alias",
+          "duration_ms",
+          "executable",
+          "exit_code",
+          "passed",
+          "stderr_tail",
+          "stdout_tail"
+        ]
+      }
+    }
+  ],
+  "f6": [
+    {
+      "id": "F6-A-component-vitest-p1-71",
+      "ok": true,
+      "observations": {
+        "exit_status": 0,
+        "mode": "component_jsdom_vitest",
+        "browser_playtest": "not_run_degraded_to_component",
+        "note": "浏览器试玩未启独立 UI 会话；按点名降级为组件级验证并如实记录",
+        "stdout_tail": "\n RUN  v4.1.12 /private/tmp/p172-f4f5f6-effect-retest-20261210\n\n ✓ |dom| tests/components/p1-71-contract-card-baseline-hint.test.tsx > TASK-P1.71 零底线合同可批准时必显提示；底线合同不显 > P171-C1：零底线合同可批准时必显零底线提示 15ms\n ✓ |dom| tests/components/p1-71-contract-card-baseline-hint.test.tsx > TASK-P1.71 零底线合同可批准时必显提示；底线合同不显 > P171-C2：含标准底线命令的合同不显零底线提示 2ms\n ✓ |dom| tests/components/p1-71-contract-card-baseline-hint.test.tsx > TASK-P1.71 零底线合同可批准时必显提示；底线合同不显 > P171-C3：不可批准状态即使零底线也不显提示 2ms\n ✓ |dom| tests/components/p1-71-contract-card-baseline-hint.test.tsx > TASK-P1.71 非标准形状底线命令逐条标注；标准形状不标 > P171-C4：非标准形状底线命令逐条标注 3ms\n ✓ |dom| tests/components/p1-71-contract-card-baseline-hint.test.tsx > TASK-P1.71 非标准形状底线命令逐条标注；标准形状不标 > P171-C5：标准形状底线命令不标非标准提示 2ms\n ✓ |dom| tests/components/p1-71-contract-card-baseline-hint.test.tsx > TASK-P1.71 有提示时批准按钮可用性与 onApprove 回调不变 > P171-C6：零底线提示下批准按钮仍可用且回调不变 15ms\n ✓ |dom| tests/components/p1-71-contract-card-baseline-hint.test.tsx > TASK-P1.71 有提示时批准按钮可用性与 onApprove 回调不变 > P171-C7：非标准形状提示下批准按钮仍可用且回调不变 5ms\n\n Test Files  1 passed (1)\n      Tests  7 passed (7)\n   Start at  05:52:24\n   Duration  327ms (transform 36ms, setup 23ms, import 87ms, tests 45ms, environment 112ms)\n\n"
+      }
+    }
+  ],
+  "xl": [
+    {
+      "id": "X-L-linux-native-docker",
+      "ok": true,
+      "observations": {
+        "host": "macOS Darwin arm64 + Docker Desktop 4.80.0 / Engine 29.6.1",
+        "verdict": "仍待 Linux 环境",
+        "note": "本机非 Linux 原生 Docker；不强行测"
+      }
+    }
+  ],
+  "xv": [
+    {
+      "id": "X-V-real-vendor",
+      "ok": true,
+      "observations": {
+        "verdict": "需真凭据另立卡",
+        "note": "本轮按边界不测真供应商链路"
+      }
+    }
+  ]
+}
