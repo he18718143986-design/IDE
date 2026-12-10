@@ -21601,6 +21601,172 @@ governance:
 - **继续挂账（不立卡）**：SDK 交付说明「下方施工图」文案失配（Q2 默认不改 SDK）；`TaskGraphPane` 内「确认原型并实施」「开工 / 核验节点」「运行 Worker」「接受 / 重扫基线」按钮随任务图日常不可达（只记录，是否另有可达入口未核实）。
 - **状态维持**：合同 `MERGED`、端到端闭环走通一次口径为第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c4` / tip `94882522`；不推翻 P-392，不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；#586（P-440）属另一会话、已由其自行合入，本线未碰；SDK 剩余面挂账未动；本线无其他 active 施工卡。
 
+### 3.4fl 四幕旅程可视化——消费 journey_stage 渲染方案/施工/试玩/已合入进度条（TASK-P1.75 · COMPLETED）
+
+<a id="task-p1.75"></a>
+
+> **完工说明（2026-12-10 · P-535）**：Tina 先点名开工（施工型 · 估算 M · P1 · `risk_level: MEDIUM`），再授权 squash 合入。操作者由我执行。施工 PR [#713](https://github.com/he18718143986-design/IDE/pull/713)（head `f60c4018c7ea8e333bbec89493922897638184de`）squash **`2caeeb2227f15f4580ad11b2afbe161bcb5a739d`** 于 2026-12-10T04:55:10Z 合入（父 `154d7743`（[#715](https://github.com/he18718143986-design/IDE/pull/715) / P-534））；无 `--admin`。当场实读 main `2caeeb22` changelog 首条为 `## P-534`（第 518 条 / 可见 `349.`），全库无 `## P-535`；open PR 仅 #344 遗留；本条 **P-535**（版本头第 **519** 条，可见 **`350.`**）；可见序号 `350.` ≠ 历史编号 P-350；**P-285 未占用、不改号**。`TASK-P1.75` 由 `[NEW_TASK]` → **`[COMPLETED]`**，正文迁入本文件 §3.4fl。`governance.delivered` 锚定 **squash 合入提交** `2caeeb2227f15f4580ad11b2afbe161bcb5a739d`（不锚 PR 内容 tip `f60c4018`，按 P-529 更正后的口径）。诚实口径：**四幕 UI 已落地（纯前端消费已存投影）**，但**四幕 UI 落地 ≠ 交互审计缺口全核销**——G1 核销与否待 P1.74 报告处置倾向拍板后另行收窄；**不算独立验收、不升格独立证据**（第七次仍 `contract_1796382160293_2ujcu` / `f82781c4` / `94882522`；第六次仍是 P-427；不推翻 P-392）；**不核销任何挂账**；未读凭据。停工点核对：**未触发**——未改 Daemon 投影字段、未改规范、readonly 测试零红（`daemon/**`、`src/lib/state/journey-stage.ts`、`daemon/state/presentation-projector.ts`、`docs/specs/supervisor.md` 对 main 零 diff）。本条仅文档回写，零产品代码改动。
+>
+> **DoD（已兑现）**：
+> - **(a) 消费已存投影**：`src/routes/index.tsx` L517 / L2676 注释，L4279 / L4284 / L4290 向 `StudioViewportShell` 传 `journeyStage` / `journeySubstate` / `journeyArchived`（取 `presentationByContract[selectedId]?.journey_* ?? null`）；组件不调用 `projectJourneyStage`、不从 lifecycle/delivery 重算幕次。
+> - **(b) 四幕进度条**：新增 `src/components/studio/JourneyFourActProgress.tsx`（217 行；L20–25 `JOURNEY_FOUR_ACTS`；L73 `resolveJourneyActPresentation`；L104 组件，L124 `aria-label="四幕旅程进度"`），挂入 `StudioViewportShell.tsx` 中栏壳顶栏（L3 / L18–20 / L64–68）。Q1 落点 Studio 中栏壳顶栏；Q2 `aborted` 不占步进、旁挂「已放弃」。
+> - **(c) 测试**：`tests/components/p1-75-journey-four-act.test.tsx`（173 行）**14 例**全过——幕次高亮、缺省 missing、非法 invalid、aborted、archived、壳层挂载。
+> - **(d) 专项报告**：[`p1-75-journey-four-act-ui.md`](../ledger/p1-75-journey-four-act-ui.md)（59 行）落盘；台账五文件 + completed 回写（本 PR）。
+>
+> **交付与验证**：改动 5 文件 `+507 / −25`（组件 +217、壳 +39/−23、`index.tsx` +19/−2、测试 +173、报告 +59）。本地全量比对：分支 4099 例 / 5 失败、main `253cac1c` 4085 例 / 5 失败；两侧失败为同 5 条沙箱 dirty / 写保护类存量用例（`approve-acknowledge-dirty`、`baseline-c14` dirty、`baseline-c14d` dirty_exclusions、`write-protection` 探针、`task-h6-dirty-guidance`），**分支独有失败 0**；分支净增 14 例均为 P1.75 新测且全过。并入 main `154d7743` 后新 head 本地复跑：P1.75 专项 14/14、`tsc --noEmit` 0 错、ESLint 0 error（新组件 2 条 react-refresh warning 与 `index.tsx` 既有同类）；附带 `p1-66` 7/7、P1.73 五文件 13/13。CI 全绿（run `48471361262` 对 head `f60c4018`，attempt 2）：Unit 三平台**均真跑非 skipped**（ubuntu 557s / macOS 604s / windows 718s）、Slow 三平台通过（ubuntu 80s / macOS 75s / windows 98s）、Lint / Typecheck / Detect / Docs / Knowledge / Perf 通过；Bugbot `NEUTRAL`「Error」（用量上限未跑，按先例记为服务侧异常、未审查、不挡）；`mergeable=MERGEABLE` / `mergeable_state=CLEAN`。**偶发记录（如实）**：attempt 1（04:21:41Z–04:37:23Z）macOS Unit 红 `p1-66-model-gateway-child-host`（`egress_via` 期望 `model_gateway` 实得 `undefined`）、`openhands-sandbox` 见证 60s 超时×2、`merge-decision-d4` 120s 超时；Windows Unit 红 `openhands-sandbox` 60s 超时×2 与 `tests/daemon/merger.test.ts` P1.28 并发串行化 30s 超时；经 failed-jobs rerun（attempt 2，04:40:43Z–04:52:46Z，仅重跑 macOS / Windows Unit）全部归零。归因：`p1-66` 为 **main 存量 macOS 不稳定用例**（main `154d7743` 自身 run `48471133668` macOS 同例红；疑似 snapshot 写入/读取时序问题、未证实），与本卡无关；`openhands-sandbox` / `merge-decision-d4` 为已知存量超时；`merger.test` P1.28 记为**「单次超时、重跑归零、与 #710 相关性未证实」**——**不立排查卡**，留痕：若 P1.28 后续在 main 或其他 PR 再超时，届时再评估立卡。此前 run `48463274019`（base `253cac1c`，attempt 1–2）与 `48466680267`（head `52bda525`，attempt 1）macOS/Windows Unit 亦见同类存量抖动；期间分支两次以 merge（不 rebase、不改写已推送历史）并入 main `ddc1ebb9` 与 `154d7743`，无冲突，diff 始终仅本卡 5 文件。
+>
+> **残余（如实记录、不核销）**：(1) 未做浏览器整页试玩 / 现场 Daemon 注入，结论基于组件单测与源码接线；(2) 幕次点击回看路由不在本卡；(3) 交互审计 G1 等缺口核销与否待 P1.74 处置倾向拍板后另行收窄，本卡不宣称；(4) 不算独立验收。
+
+#### 【Task P1.75】四幕旅程可视化——消费 `journey_stage` 渲染四幕进度条 `[COMPLETED]`
+
+> **立卡说明（2026-12-10 · P-531）**：依 Tina 点名立卡。操作者由我执行。纯 docs 变更，不改产品代码与测试，**施工型卡，立卡 ≠ 开工**。估算 M · 优先级 P1 · 施工型。基线 official main `6b3a5a058eb80817d13b8ef416e5c52eaa49659c`（[#709](https://github.com/he18718143986-design/IDE/pull/709) / P-530）。当场实读 changelog 首条为 `## P-530`（第 514 条 / 可见 `345.`），全库无 `## P-531` / `TASK-P1.75` / `3.4fl` / `p1-75`；与 P1.74 / P1.76 共用 **P-531**（版本头第 **515** 条，可见 **`346.`**）；**P-285 未占用、不改号**。本立卡不预建专项报告、不改 ledger。
+>
+> **来源**：外部审计底稿「四幕进度未呈现」为首要差距 + J.8 留口（`index.tsx` L2676–2685「只存 Daemon 投影字段，本卡不改 UI」）+ `src/lib/state/journey-stage.ts` / `daemon/state/presentation-projector.ts` 投影已存在；Tina 已点名立卡。底稿结论以开工实读为准。
+>
+> **DoD**：
+> - **(a) 消费已存投影**：前端读取已存 `journey_stage`（及必要的 `journey_substate` / `journey_archived`），**不改 Daemon 投影字段与算法**。
+> - **(b) 四幕进度条**：渲染方案 / 施工 / 试玩 / 已合入四幕进度，把方案、施工、试玩、合入的入口和状态收回同一条主旅程。
+> - **(c) 测试**：新组件测试覆盖幕次高亮 / 缺省投影 / 非法态降级（以开工设计为准）。
+> - **(d) 专项报告**：`docs/ledger/p1-75-journey-four-act-ui.md`（立卡只定名不预建）+ 台账回写。
+>
+> **writable**：前端旅程进度相关新/改组件（路径开工时定，限 Console/Studio 壳层）、`src/routes/index.tsx` 限定行段（仅接入已存投影到 UI，不改 Daemon 字段形状）、新组件测试、专项报告、台账五文件 + `development-tasks-completed.md`。
+>
+> **readonly**：Daemon 全树、编排 / 门禁 / Evidence、其他路由、`src/lib/state/journey-stage.ts` 投影算法、`daemon/state/presentation-projector.ts`、P1.74 / P1.76 卡面与报告。
+>
+> **停工点**：需改 Daemon 投影字段即停工；需改规范即停工；readonly 测试变红即停工。
+>
+> **明确排除**：不改门禁语义、不动 Daemon、不核销任何挂账、不宣称独立验收、不升格独立证据、不改投影算法。
+>
+> **开放问题默认**：进度条落点（Studio 顶栏 vs 中栏壳）开工时定；`aborted` 幕是否单独呈现开工时定；子态文案粒度开工时定。
+>
+> **审批边界**：本审批不是代码施工授权、不是代码合并批准；**立卡 ≠ 开工**；后续施工须 Tina 单卡点名授权；PR 全绿且 CLEAN 后另行报授权合入。
+
+```yaml task-card
+id: TASK-P1.75
+status: COMPLETED
+contract:
+  intent:
+    title: "Journey Four-Act Progress UI — Consume journey_stage"
+    description: >-
+      施工型：纯前端消费已存 journey_stage 投影，渲染四幕进度条（方案/施工/试玩/已合入），
+      把入口与状态收回同一条主旅程。不改 Daemon 投影字段与门禁语义。立卡 ≠ 开工。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P175-A
+      check: auto
+      text: >-
+        UI 根据已存 journey_stage 高亮当前幕（scheme / construction / playtest / merged）；
+        不在前端自行从 lifecycle/delivery 重算幕次。
+    - id: P175-B
+      check: auto
+      text: >-
+        方案、施工、试玩、合入相关入口/状态在主旅程进度条语境下可理解；缺省投影有明确降级表现。
+    - id: P175-C
+      check: auto
+      text: >-
+        新组件测试覆盖幕次高亮与缺省/非法态降级；Daemon 与投影算法文件零 diff。
+    - id: P175-D
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-75-journey-four-act-ui.md 落盘；写明不改 Daemon/门禁、不核销、
+        不算独立验收；台账五文件 + completed 完工回写。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - src/routes/index.tsx
+      - src/components/studio/
+      - src/components/layout/
+      - tests/components/p1-75-journey-four-act.test.tsx
+      - docs/ledger/p1-75-journey-four-act-ui.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+      - docs/specs/development-tasks-changelog.md
+    readonly_paths:
+      - daemon/**
+      - src/lib/state/journey-stage.ts
+      - daemon/state/presentation-projector.ts
+      - src/lib/evidence.schema.ts
+      - daemon/guard/baseline-gates.ts
+      - daemon/pipeline/orchestrator.ts
+      - docs/specs/supervisor.md
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: p175-ui, executable: npx, args: [vitest, run, tests/components/p1-75-journey-four-act.test.tsx] }
+      - { alias: typecheck, executable: npx, args: [tsc, --noEmit] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    施工型纯前端：读取 presentationByContract 已存 journey_* 字段，新增四幕进度组件并挂入 Studio/中栏壳；
+    index.tsx 仅限定行段把字段传入组件。禁止改 presentation-projector / journey-stage 算法。
+    命中停工点（改 Daemon 投影字段 / 改规范 / readonly 变红）先推 WIP 报审。
+  touches:
+    - { path: src/routes/index.tsx, change: modify, why: "限定行段接入已存 journey_* 到 UI", symbols: [] }
+    - { path: src/components/studio/, change: create, why: "四幕进度组件（路径开工时定）", symbols: [] }
+    - { path: tests/components/p1-75-journey-four-act.test.tsx, change: create, why: "组件测试", symbols: [] }
+    - { path: docs/ledger/p1-75-journey-four-act-ui.md, change: create, why: "专项报告", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P175-A, test_path: tests/components/p1-75-journey-four-act.test.tsx, level: unit, case: "P175-A：四幕合法 stage 映射到对应步进下标" }
+    - { acceptance_id: P175-B, test_path: tests/components/p1-75-journey-four-act.test.tsx, level: unit, case: "P175-B：缺省投影降级 missing，不高亮" }
+    - { acceptance_id: P175-B, test_path: tests/components/p1-75-journey-four-act.test.tsx, level: unit, case: "缺省投影：四幕均非 current，显示「旅程投影未就绪」" }
+    - { acceptance_id: P175-B, test_path: tests/components/p1-75-journey-four-act.test.tsx, level: unit, case: "子态合法时展示白话标签" }
+    - { acceptance_id: P175-B, test_path: tests/components/p1-75-journey-four-act.test.tsx, level: unit, case: "merged + journey_archived 显示已归档标记" }
+    - { acceptance_id: P175-B, test_path: tests/components/p1-75-journey-four-act.test.tsx, level: unit, case: "壳层顶栏渲染进度条并传入 journey_*" }
+    - { acceptance_id: P175-C, test_path: tests/components/p1-75-journey-four-act.test.tsx, level: unit, case: "P175-C：非法 stage 降级 invalid，不高亮" }
+    - { acceptance_id: P175-C, test_path: tests/components/p1-75-journey-four-act.test.tsx, level: unit, case: "非法投影：显示「旅程投影异常」，不高亮" }
+    - { acceptance_id: P175-C, test_path: tests/components/p1-75-journey-four-act.test.tsx, level: unit, case: "P175-D：aborted 不占四幕步进，currentActIndex=-1" }
+    - { acceptance_id: P175-C, test_path: tests/components/p1-75-journey-four-act.test.tsx, level: unit, case: "aborted：四幕不高亮，旁挂「已放弃」" }
+    - { acceptance_id: P175-D, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "专项报告与台账回写属文档交付；门禁 npm run check:docs" }
+governance:
+  delivered: { pr: 713, commit: 2caeeb2227f15f4580ad11b2afbe161bcb5a739d }
+  spec_refs:
+    - docs/specs/development-tasks-completed.md#task-p1.75
+    - docs/ledger/p1-75-journey-four-act-ui.md
+    - docs/specs/supervisor.md
+  depends_on:
+    - { id: TASK-J.8, kind: soft }
+  code_facts:
+    - { ref: "src/routes/index.tsx:2676-2685", note: "readonly 实读 · J.8 只存 journey_stage/substate/archived，本卡做 UI 消费" }
+    - { ref: "src/lib/state/journey-stage.ts:16-22", note: "readonly · 投影算法本卡不改" }
+    - { ref: "daemon/state/presentation-projector.ts:224-242", note: "readonly · Daemon 投影下发 journey_stage 本卡不改" }
+    - { ref: "src/components/studio/JourneyFourActProgress.tsx:1-217", note: "writable 落地 · 四幕组件（L20-25 JOURNEY_FOUR_ACTS；L73 resolveJourneyActPresentation 降级；L104 组件本体）" }
+    - { ref: "src/components/studio/StudioViewportShell.tsx:3-68", note: "writable 落地 · L3 import、L18-20 journey_* props、L64-68 顶栏挂载" }
+    - { ref: "src/routes/index.tsx:517", note: "writable 落地 · 状态类型注释（TASK-P1.75 接入四幕进度 UI，不改 Daemon 字段形状）" }
+    - { ref: "src/routes/index.tsx:2676", note: "writable 落地 · onStateChanged 存投影字段注释（UI 由 JourneyFourActProgress 消费）" }
+    - { ref: "src/routes/index.tsx:4279-4295", note: "writable 落地 · StudioViewportShell 传入 journeyStage / journeySubstate / journeyArchived" }
+    - { ref: "tests/components/p1-75-journey-four-act.test.tsx:1-173", note: "writable 落地 · 组件测试 14 例" }
+    - { ref: "docs/ledger/p1-75-journey-four-act-ui.md:1-59", note: "writable 落地 · 专项报告（选型、落点、行为摘要、诚实边界、测试、readonly 核对）" }
+  non_goals:
+    - "不改 Daemon 投影字段/算法；不改门禁语义；不核销任何挂账；不算独立验收"
+    - "不读 .stagent/；不读、拷贝、打印任何真实凭据值与名称"
+    - "立卡 ≠ 开工；本 PR 不预建专项报告"
+  fail:
+    - "改了 Daemon 投影字段或 journey-stage 算法，或改了门禁语义"
+    - "readonly 测试变红未停工报审；报告宣称独立验收或挂账已核销"
+  adr_revisions: []
+  defaults:
+    - "Q1（开工选定）：进度条落点 = Studio 中栏壳顶栏（StudioViewportShell header），对齐 supervisor.md §16.1"
+    - "Q2（开工选定）：aborted 不占四幕步进位，旁挂「已放弃」标记，四幕均不高亮"
+    - "子态文案粒度：按 supervisor.md §16.2 白话；非法/缺省子态不展示标签"
+    - "不核销；不算独立验收；不升格独立证据；四幕 UI 落地 ≠ 交互审计缺口全核销"
+  open_questions: []
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+- **TASK-P1.75 writable 落地（5 文件）**：`src/components/studio/JourneyFourActProgress.tsx`（新增）、`src/components/studio/StudioViewportShell.tsx`、`src/routes/index.tsx`（限定行段）、`tests/components/p1-75-journey-four-act.test.tsx`（新增）、`docs/ledger/p1-75-journey-four-act-ui.md`（新增）；台账五文件 + completed 于本回写 PR。
+- **TASK-P1.75 readonly_paths**：`daemon/**` / `src/lib/state/journey-stage.ts` / `daemon/state/presentation-projector.ts` / `src/lib/evidence.schema.ts` / `daemon/guard/baseline-gates.ts` / `daemon/pipeline/orchestrator.ts` / `docs/specs/supervisor.md` —— 零 diff。
+- **状态维持**：合同 `MERGED`、第七次独立证据口径不变（`contract_1796382160293_2ujcu` / `f82781c4` / `94882522`；不推翻 P-392、第六次仍是 P-427）；CI.2 Hold、活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED、R23 暂缓、Console 未立卡、J.53–J.62 关闭、#344 不动；层 3 缺口 / 报告 P2/P3 / 阶段 3/4 挂账维持；Baseline Gate 收窄后残余项与 G2 IPC 残余项继续挂账；F4 / F5 / F6 收窄后残余项继续挂账、不提前核销；本线 active 卡 TASK-P1.76（`NEW_TASK` · 已修卡待点名开工）。
+
 ### 3.4fk Stagent 交互全面审计复核与优化清单（TASK-P1.74 · COMPLETED）
 
 #### 【Task P1.74】Stagent 交互全面审计复核与优化清单 `[COMPLETED]`
