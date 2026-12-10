@@ -2895,128 +2895,11 @@ governance:
 * **验收**：见 DoD (a)–(e) 与 acceptance P173-A…F；专项报告完工落盘。
 
 
-### 3.4fk Stagent 交互全面审计复核与优化清单（TASK-P1.74 · NEW_TASK）
+### 3.4fk Stagent 交互全面审计复核与优化清单（TASK-P1.74 · COMPLETED · 已迁出）
 
 <a id="task-p1.74"></a>
 
-#### 【Task P1.74】Stagent 交互全面审计复核与优化清单 `[NEW_TASK]`
-
-> **立卡说明（2026-12-10 · P-531）**：依 Tina 点名立卡。操作者由我执行。纯 docs 变更，不改产品代码与测试，**评估型卡——只读直读不施工，立卡 ≠ 开工**。估算 M · 优先级 P1 · 评估型。基线 official main `6b3a5a058eb80817d13b8ef416e5c52eaa49659c`（[#709](https://github.com/he18718143986-design/IDE/pull/709) / P-530）。当场实读 changelog 首条为 `## P-530`（第 514 条 / 可见 `345.`），全库无 `## P-531` / `TASK-P1.74` / `3.4fk` / `p1-74`；open PR 仅 #344 遗留 + #710（P1.73 施工）；本条与 P1.75 / P1.76 共用 **P-531**（版本头第 **515** 条，可见 **`346.`**），与预占一致、不跳号；可见序号 `346.` ≠ 历史编号 P-346；**P-285 未占用、不改号**。本立卡不预建专项报告、不改 ledger。
->
-> **来源**：外部报告《Stagent 现行用户旅程审计》（随附指令全文；**只作底稿不作结论**）+ 规范 [`docs/specs/supervisor.md`](./supervisor.md) / [`docs/user-journey.md`](../user-journey.md) + 当前 main `6b3a5a05` 前端接线；Tina 已点名立卡。底稿核心判断：主要构件已具备，但未串成规范描述的单页旅程；六条差距排序与三阶段实施建议仅作输入，复核后以实读为准。
->
-> **DoD**：
-> - **(a) 两层分开实读**：以外部审计报告为底稿，逐项核对「规范目标交互」与「前端代码实态」两层；**不把 `supervisor.md` 目标状态当作已交付体验**。
-> - **(b) 修正落盘**：复核结论（含对底稿差距排序 / 三阶段建议的修正或维持）写入专项报告 `docs/ledger/p1-74-interaction-audit.md`（立卡只定名不预建）。
-> - **(c) 处置选项**：每项优化建议给出处置选项（转施工卡 / 暂缓 / 不做）与倾向；**只列事实与倾向，不选定**。
-> - **(d) 台账回写**：评估完成后回写矩阵 / 索引 / active→completed / Sprint / changelog（含 completed）。
->
-> **writable**：专项报告 `docs/ledger/p1-74-interaction-audit.md` + 台账五文件 + `development-tasks-completed.md`（完工回写时）。
->
-> **readonly**：全部产品代码与测试、`docs/ledger/README.md`（评估期）、既有审计/评估报告、`docs/specs/supervisor.md`、`docs/user-journey.md`、Daemon / 编排 / 门禁 / Evidence。
->
-> **停工点**：需改代码即停工；需核销任何挂账即停工报审；需真凭据即停工（如实标「未读凭据」）。
->
-> **明确排除**：不施工、不改产品代码与测试、不核销任何挂账、不宣称独立验收、不升格独立证据、不把规范目标状态写成已交付、不选定处置。
->
-> **开放问题默认**：外部报告差距排序（四幕进度 > Mermaid 图形 > Demo 反馈环 > 任务图分散 > 元素级反馈 > 认可/合入分离）与三阶段建议仅作输入；复核后可修正排序与倾向，不选定施工顺序；P1.75 / P1.76 已按底稿高优先项并行立卡，本卡可建议后续卡但不强制。
->
-> **审批边界**：本审批不是代码施工授权、不是代码合并批准，也不是产品验收声明；**立卡 ≠ 开工**；后续评估开工须 Tina 单卡点名授权；PR 全绿且 CLEAN 后另行报授权合入。
-
-```yaml task-card
-id: TASK-P1.74
-status: NEW_TASK
-contract:
-  intent:
-    title: "Stagent Interaction Audit Recheck & Optimization Inventory"
-    description: >-
-      评估型（只读直读不施工）：以外部《Stagent 现行用户旅程审计》为底稿，逐项实读复核
-      「规范目标交互」vs「前端代码实态」两层（不把 supervisor.md 目标当作已交付），
-      落盘 docs/ledger/p1-74-interaction-audit.md；每项优化给处置选项（转施工卡/暂缓/不做）
-      与倾向，只列不选定。立卡 ≠ 开工；不核销；不施工。
-    risk_level: LOW
-  acceptance:
-    - id: P174-A
-      check: auto
-      text: >-
-        专项报告按底稿逐项列出规范目标 vs 前端实态两层对照；明确标注「目标状态 ≠ 已交付」；
-        不把 supervisor.md / user-journey.md 目标写成已接线体验。
-    - id: P174-B
-      check: auto
-      text: >-
-        对底稿六条差距与三阶段建议给出维持或修正后的事实与倾向；每项含处置选项
-        （转施工卡 / 暂缓 / 不做）与倾向；不选定。
-    - id: P174-C
-      check: auto
-      text: >-
-        专项报告 docs/ledger/p1-74-interaction-audit.md 落盘；写明底稿非结论、不核销、
-        不算独立验收、未读凭据；台账五文件 + completed 完工回写。
-  scheme_item_ids: []
-  scope:
-    writable_paths:
-      - docs/ledger/p1-74-interaction-audit.md
-      - docs/specs/development-tasks.md
-      - docs/specs/development-tasks-index.md
-      - docs/specs/development-tasks-active.md
-      - docs/specs/development-tasks-completed.md
-      - docs/specs/development-tasks-changelog.md
-    readonly_paths:
-      - src/**
-      - daemon/**
-      - tests/**
-      - docs/ledger/README.md
-      - docs/specs/supervisor.md
-      - docs/user-journey.md
-      - docs/ledger/p1-68-f4-f5-f6-debt-eval.md
-      - docs/ledger/p1-72-f4-f5-f6-residual-empirical-eval.md
-    strictly_forbidden_paths:
-      - .stagent/**
-      - /Users/tina/IDE/**
-  verification:
-    commands:
-      - { alias: check-docs, executable: npm, args: [run, check:docs] }
-design:
-  approach: >-
-    评估型：只读直读。以外部审计全文为底稿清单，对每一环（自由对话→方案→Demo→确认/开工→施工→试玩→合入）
-    与六条差距项，分别记录规范条款锚点与前端/Daemon 实读锚点；两层结论分开书写。
-    处置选项只出倾向；命中停工点（需改码/需核销/需真凭据）先推 WIP 报审。
-  touches:
-    - { path: docs/ledger/p1-74-interaction-audit.md, change: create, why: "专项报告", symbols: [] }
-  interfaces: []
-  test_plan:
-    - { acceptance_id: P174-A, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "专项报告两层对照；门禁 npm run check:docs" }
-    - { acceptance_id: P174-B, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "处置选项与倾向写入报告；门禁 npm run check:docs" }
-    - { acceptance_id: P174-C, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "专项报告与台账回写；门禁 npm run check:docs" }
-governance:
-  spec_refs:
-    - docs/specs/development-tasks-active.md#task-p1.74
-    - docs/specs/supervisor.md
-    - docs/user-journey.md
-  depends_on: []
-  code_facts:
-    - { ref: "src/routes/index.tsx:2676-2685", note: "readonly 实读 · journey_stage 只存不渲染（J.8 口子；供 P1.75）" }
-    - { ref: "src/components/studio/SchemeReviewPane.tsx:269-283", note: "readonly 实读 · MermaidCard 源码展示注释（供 P1.76）" }
-    - { ref: "src/lib/state/journey-stage.ts:16-22", note: "readonly 实读 · JOURNEY_STAGES 四幕+已合入/已放弃枚举已存在" }
-  non_goals:
-    - "不施工、不改产品代码与测试；不核销任何挂账；不算独立验收；不升格独立证据"
-    - "不把 supervisor.md 目标状态写成已交付体验；外部报告只作底稿不作结论"
-    - "不读 .stagent/；不读、拷贝、打印任何真实凭据值与名称"
-    - "立卡 ≠ 开工；本 PR 不预建专项报告；不并其他卡施工"
-  fail:
-    - "评估期改了产品代码或测试，或预建了专项报告以外的施工 diff"
-    - "报告把规范目标写成已交付，或选定了处置并宣称已核销/已验收"
-    - "代码/测试/报告出现真实凭据值或名称"
-  adr_revisions: []
-  defaults:
-    - "底稿差距排序与三阶段建议可修正；倾向只列不选定；P1.75/P1.76 已并行立卡不阻塞本卡"
-  open_questions: []
-  estimate: M
-  invariants:
-    auth: unchanged
-    demo_origin: unchanged
-    illumination: unchanged
-    gateway_write_scope: unchanged
-```
+> **迁出注记**：`TASK-P1.74` 已于 P-532 完工回写（评估报告与完工回写同 docs PR；立卡 P-531 · 开工基线 official main `253cac1ccd20f7f05dedb0d598bd65e6d4c4a45d` / [#711](https://github.com/he18718143986-design/IDE/pull/711)），详细卡正文已迁入 [`development-tasks-completed.md#task-p1.74`](./development-tasks-completed.md#task-p1.74) §3.4fk。结论**评估完成**：以外部《Stagent 现行用户旅程审计》为底稿（只作底稿不作结论），两层分开实读——规范目标（`supervisor.md` §13/§16/§18/§19、`user-journey.md`）≠ 前端实态；维持底稿核心判断与六条差距排序 G1>G2>G3>G4>G5>G6（G3/G5 收窄主语）；§19 L-10 投影已存在但前端未消费、§18 仍 `✅ 0` / `⏳ 39`；三阶段倾向维持（阶段 1=已立 P1.75/P1.76；阶段 2/3 暂缓后立卡）；处置只出不选定。专项报告 [`p1-74-interaction-audit.md`](../ledger/p1-74-interaction-audit.md)。**不核销**；不算独立验收；不升格独立证据；未读凭据；ledger README 未改；P1.75 / P1.76 仍 `NEW_TASK`。
 
 ### 3.4fl 四幕旅程可视化——消费 journey_stage 渲染方案/施工/试玩/已合入进度条（TASK-P1.75 · NEW_TASK）
 
@@ -3159,25 +3042,30 @@ governance:
 
 > **立卡说明（2026-12-10 · P-531）**：依 Tina 点名立卡。操作者由我执行。纯 docs 变更，不改产品代码与测试，**施工型卡，立卡 ≠ 开工**。估算 S · 优先级 P2 · 施工型。基线 official main `6b3a5a058eb80817d13b8ef416e5c52eaa49659c`（[#709](https://github.com/he18718143986-design/IDE/pull/709) / P-530）。当场实读 changelog 首条为 `## P-530`（第 514 条 / 可见 `345.`），全库无 `## P-531` / `TASK-P1.76` / `3.4fm` / `p1-76`；与 P1.74 / P1.75 共用 **P-531**（版本头第 **515** 条，可见 **`346.`**）；**P-285 未占用、不改号**。本立卡不预建专项报告、不改 ledger。
 >
-> **来源**：外部审计底稿「方案图形表达不足」+ 实读 `SchemeReviewPane.tsx`：`MermaidCard` 定义 L269 起，L283 注释「v0.1 先展示图表源码；后续可接 Mermaid 渲染」，调用点约 L500–515；Tina 已点名立卡。渲染方案（mermaid 依赖或自绘）开工时定。
+> **修卡说明（2026-12-10 · P-533）**：依 Tina 对 P1.74 处置 G2 拍板 **选 (i)——修 P1.76 卡面，纳入方案页数据接线**（不选 (ii) 另立数据接线卡、(iii) 改到 `PanoramaPane` 先做、(iv) 暂缓）。理由（Tina 原意）：G2 是「数据层 + 显示层」两层缺口，只修 `MermaidCard` 渲染不接数据，方案页仍看不到图，单做渲染等于做半张卡。操作者由我执行。纯 docs 变更，不改产品代码与测试，不动 P1.75 卡面；**修卡 ≠ 开工**，开工待 Tina 单卡点名。基线 official main `491f637016f002a50d9822affa7edb0bbd6f63b7`（[#712](https://github.com/he18718143986-design/IDE/pull/712) / P-532）。修卡实读锚点（main `491f6370`）：`scheme-draft.ts` L168 注释「mermaid 三图留空（不强交 renderSchemeDiagrams，不得用语料图冒充）」、L250–252 `mermaidArchitecture` / `mermaidFlow` / `mermaidMindmap` 写 `""`；同文件 L386–424 已有 `buildMermaidArchitecture` / `buildMermaidFlow` / `buildMermaidMindmap`（由 title / modules 生成，旧 `rebuildScheme` 路径 L888–899 使用）；`SchemeReviewPane.tsx` `MermaidCard` 定义 L269–288（L270 空源 `return null`、L279–281 `<pre>` 源码、L283 源码注释），调用点 L499–515；`render-scheme-diagrams.ts` L188 `renderSchemeDiagrams(SchemeDraftV2)` 输出 mindmap / swimlane / concept 三图，与方案页三卡（架构示意 / 主流程 / 脑图）不一一对应，现仅 `PanoramaPane` 使用。**估算 S → M**（DoD 由单层渲染扩为数据接线 + 渲染两层）；优先级 P2 不变。
 >
-> **DoD**：
-> - **(a) 图形渲染**：`MermaidCard` 将架构示意 / 主流程 / 功能业务模块脑图由源码文本改为图形渲染。
-> - **(b) 失败降级**：渲染失败时有明确降级（倾向回退源码展示），不得空白静默失败。
-> - **(c) 测试**：新测试覆盖成功渲染与失败降级（以开工方案为准）。
-> - **(d) 专项报告**：`docs/ledger/p1-76-mermaid-render.md`（立卡只定名不预建）+ 台账回写。
+> **来源**：外部审计底稿「方案图形表达不足」+ 实读 `SchemeReviewPane.tsx`：`MermaidCard` 定义 L269 起，L283 注释「v0.1 先展示图表源码；后续可接 Mermaid 渲染」，调用点约 L500–515；Tina 已点名立卡。渲染方案（mermaid 依赖或自绘）开工时定。**修卡补充（P-533）**：P1.74 专报 [`p1-74-interaction-audit.md`](../ledger/p1-74-interaction-audit.md) §9 G2 实质修正——方案页主路径经 `schemeDraftFromMidpane` 三图字段恒空、`MermaidCard` 空源不显示，**三图卡整块不出现**；按原卡只改渲染，主路径仍无图。
 >
-> **writable**：`src/components/studio/SchemeReviewPane.tsx` 中 `MermaidCard` 及相关行段、依赖声明（`package.json` / lock 如需）、新测试、专项报告、台账五文件 + `development-tasks-completed.md`。
+> **DoD**（P-533 修卡后）：
+> - **(a) 数据接线**：`schemeDraftFromMidpane` 三图字段（`mermaidArchitecture` / `mermaidFlow` / `mermaidMindmap`）接真实数据，限定 `src/lib/journey/scheme-draft.ts` L168（注释同步改写）、L250–252 行段；数据只能来自台账中栏投影（`SchemeMidpaneView`），**不得用语料图冒充**（维持 J.22a 约束）；中栏投影无对应内容时允许为空串（空态合法），不编造。
+> - **(b) 图形渲染**：`MermaidCard` 将架构示意 / 主流程 / 功能业务模块脑图由源码文本改为图形渲染，限定 `src/components/studio/SchemeReviewPane.tsx` L270、L283、L500–515 行段（`MermaidCard` 定义实读为 L269–288，`<pre>` 在 L279–281，调用点 L499–515）。
+> - **(c) 失败降级**：渲染失败时有明确降级（倾向回退源码展示），不得空白静默失败。
+> - **(d) 测试**：新测试覆盖数据接线（中栏投影 → 三图非空 / 空态）、成功渲染与失败降级（以开工方案为准）。
+> - **(e) 专项报告**：`docs/ledger/p1-76-mermaid-render.md`（立卡只定名不预建）+ 台账回写。
 >
-> **readonly**：Daemon / 编排 / 门禁 / Evidence / 其他路由、方案数据字段定义、P1.74 / P1.75 卡面与报告。
+> **writable**：`src/components/studio/SchemeReviewPane.tsx` 中 `MermaidCard` 及相关行段（L269–288 定义、L499–515 调用点）、**`src/lib/journey/scheme-draft.ts` 限定行段 L168、L250–252（P-533 扩入）**、依赖声明（`package.json` / lock 如需）、新测试、专项报告、台账五文件 + `development-tasks-completed.md`。
 >
-> **停工点**：需改规范即停工；需引入重型依赖无法评估即停工报审；readonly 测试变红即停工。
+> **readonly**：Daemon / 编排 / 门禁 / Evidence / 其他路由、方案数据字段定义（含 `scheme-draft.ts` L43–57 字段类型、`SchemeMidpaneView` L138 起）、`scheme-draft.ts` 限定行段以外全部（含 L386–424 三个 `buildMermaid*`——可调用不可改）、`src/lib/journey/render-scheme-diagrams.ts`、`PanoramaPane.tsx`、全部既有测试、P1.74 / P1.75 卡面与报告。
 >
-> **明确排除**：不改门禁语义、不动 Daemon、不核销任何挂账、不宣称独立验收、不升格独立证据、不改方案数据结构。
+> **停工点**（口径不变）：需改规范即停工；需引入重型依赖无法评估即停工报审；readonly 测试变红即停工；需改 Daemon 中栏投影或 `SchemeMidpaneView` 字段即停工。
 >
-> **开放问题默认**：mermaid 库 vs 自绘 vs 轻量 SVG 转换，开工时定；失败降级是否回退源码展示，倾向保留；SSR/测试环境如何桩渲染，开工时定。
+> **已知报审项（P-533 修卡实读，留痕，不扩 writable）**：既有测试 `tests/ui/scheme-source-unification.test.tsx` L48「J22A-P1：中栏内容来自台账投影（标题、目标、验收），mermaid 留空」在 L57–59 断言三图字段 `toBe("")`。DoD (a) 接线后该断言**必然变红**，命中「readonly 测试变红即停工」。本修卡**不**把该测试纳入 writable（同 P-522 `p0-4` 先例「不进 writable，开工报审」）；开工前或施工至此须报 Tina 拍板是否放开 L57–59 限定改写（改为断言来自中栏投影、非语料）。
 >
-> **审批边界**：本审批不是代码施工授权、不是代码合并批准；**立卡 ≠ 开工**；后续施工须 Tina 单卡点名授权；PR 全绿且 CLEAN 后另行报授权合入。
+> **明确排除**：不改门禁语义、不动 Daemon、不核销任何挂账、不宣称独立验收、不升格独立证据、不改方案数据结构、不改中栏投影字段、不用语料图冒充方案图。
+>
+> **开放问题默认**：mermaid 库 vs 自绘 vs 轻量 SVG 转换，开工时定；失败降级是否回退源码展示，倾向保留；SSR/测试环境如何桩渲染，开工时定。**（P-533 新增）** 数据源选型开工时定：(A) 调用同文件既有 `buildMermaid*` 由中栏投影 `title` / `modules` 生成，与三卡标题一一对应；(B) 接 `renderSchemeDiagrams`——输入为 `SchemeDraftV2`、输出 mindmap / swimlane / concept，与三卡不一一对应，且 L168 注释明写「不强交」；只列事实不选定。J22A-P1 断言处置见已知报审项。
+>
+> **审批边界**：本审批不是代码施工授权、不是代码合并批准；**立卡 ≠ 开工、修卡 ≠ 开工**；后续施工须 Tina 单卡点名授权；PR 全绿且 CLEAN 后另行报授权合入。
 
 ```yaml task-card
 id: TASK-P1.76
@@ -3186,32 +3074,39 @@ contract:
   intent:
     title: "Mermaid Source → Graphics — MermaidCard Render"
     description: >-
-      施工型：SchemeReviewPane MermaidCard 由展示源码文本改为渲染图形（mermaid 依赖或自绘，
-      开工时定）。不改 Daemon/门禁。立卡 ≠ 开工。
+      施工型：方案页三图两层缺口——(1) schemeDraftFromMidpane 三图字段接中栏投影真实数据
+      （scheme-draft.ts L168、L250–252 限定行段）；(2) SchemeReviewPane MermaidCard 由展示源码文本改为渲染图形
+      （mermaid 依赖或自绘，开工时定）。P-533 修卡纳入数据接线。不改 Daemon/门禁。立卡 ≠ 开工、修卡 ≠ 开工。
     risk_level: LOW
   acceptance:
     - id: P176-A
       check: auto
       text: >-
-        MermaidCard 对 architecture / flow / mindmap 三类源码渲染为图形（或开工选定的等价可视化），
-        不再以源码文本为默认主视图。
+        schemeDraftFromMidpane 三图字段（mermaidArchitecture / mermaidFlow / mermaidMindmap）由台账中栏投影生成，
+        不再恒为空串；中栏投影无对应内容时允许空串；不得用语料图冒充。
     - id: P176-B
       check: auto
       text: >-
-        渲染失败有明确降级（倾向回退源码展示）；不得空白静默失败。
+        MermaidCard 对 architecture / flow / mindmap 三类源码渲染为图形（或开工选定的等价可视化），
+        不再以源码文本为默认主视图；方案页主路径三图卡可见。
     - id: P176-C
       check: auto
       text: >-
-        新测试覆盖成功渲染与失败降级；Daemon 与门禁文件零 diff。
+        渲染失败有明确降级（倾向回退源码展示）；不得空白静默失败。
     - id: P176-D
       check: auto
       text: >-
-        专项报告 docs/ledger/p1-76-mermaid-render.md 落盘；写明依赖选型、不改 Daemon/门禁、
+        新测试覆盖数据接线、成功渲染与失败降级；Daemon 与门禁文件零 diff。
+    - id: P176-E
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-76-mermaid-render.md 落盘；写明数据源与依赖选型、不改 Daemon/门禁、
         不核销、不算独立验收；台账五文件 + completed 完工回写。
   scheme_item_ids: []
   scope:
     writable_paths:
       - src/components/studio/SchemeReviewPane.tsx
+      - src/lib/journey/scheme-draft.ts
       - package.json
       - package-lock.json
       - tests/components/p1-76-mermaid-card.test.tsx
@@ -3227,6 +3122,9 @@ contract:
       - daemon/guard/baseline-gates.ts
       - daemon/pipeline/orchestrator.ts
       - src/routes/index.tsx
+      - src/lib/journey/render-scheme-diagrams.ts
+      - src/components/studio/PanoramaPane.tsx
+      - tests/ui/scheme-source-unification.test.tsx
       - docs/specs/supervisor.md
     strictly_forbidden_paths:
       - .stagent/**
@@ -3234,43 +3132,57 @@ contract:
   verification:
     commands:
       - { alias: p176-ui, executable: npx, args: [vitest, run, tests/components/p1-76-mermaid-card.test.tsx] }
+      - { alias: p176-scheme-regress, executable: npx, args: [vitest, run, tests/ui/scheme-source-unification.test.tsx, tests/unit/task-c18-scheme-draft.test.ts, tests/unit/scheme-diagrams.test.ts] }
       - { alias: typecheck, executable: npx, args: [tsc, --noEmit] }
       - { alias: check-docs, executable: npm, args: [run, check:docs] }
 design:
   approach: >-
-    施工型：改造 MermaidCard 渲染路径；依赖选型开工时定（mermaid 官方库 / 自绘 / 轻量转换）。
-    失败降级倾向回退源码。命中停工点（改规范 / 重型依赖无法评估 / readonly 变红）先推 WIP 报审。
+    施工型：先接数据（scheme-draft.ts L168、L250–252：中栏投影 → 三图字段，数据源开工时定），
+    再改造 MermaidCard 渲染路径（依赖选型开工时定：mermaid 官方库 / 自绘 / 轻量转换）。
+    失败降级倾向回退源码。J22A-P1 L57–59 留空断言接线后必红，开工报审。
+    命中停工点（改规范 / 重型依赖无法评估 / readonly 变红 / 需改中栏投影）先推 WIP 报审。
   touches:
+    - { path: src/lib/journey/scheme-draft.ts, change: modify, why: "schemeDraftFromMidpane 三图字段接中栏投影数据（L168、L250–252）", symbols: ["schemeDraftFromMidpane"] }
     - { path: src/components/studio/SchemeReviewPane.tsx, change: modify, why: "MermaidCard 源码→图形", symbols: ["MermaidCard"] }
     - { path: package.json, change: modify, why: "如需引入 mermaid 渲染依赖", symbols: [] }
-    - { path: tests/components/p1-76-mermaid-card.test.tsx, change: create, why: "组件测试", symbols: [] }
+    - { path: tests/components/p1-76-mermaid-card.test.tsx, change: create, why: "数据接线与组件测试", symbols: [] }
     - { path: docs/ledger/p1-76-mermaid-render.md, change: create, why: "专项报告", symbols: [] }
   interfaces: []
   test_plan:
     - { acceptance_id: P176-A, test_path: tests/components/p1-76-mermaid-card.test.tsx, level: unit, debt: "待开工交付" }
     - { acceptance_id: P176-B, test_path: tests/components/p1-76-mermaid-card.test.tsx, level: unit, debt: "待开工交付" }
     - { acceptance_id: P176-C, test_path: tests/components/p1-76-mermaid-card.test.tsx, level: unit, debt: "待开工交付" }
-    - { acceptance_id: P176-D, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "专项报告与台账回写；门禁 npm run check:docs" }
+    - { acceptance_id: P176-D, test_path: tests/components/p1-76-mermaid-card.test.tsx, level: unit, debt: "待开工交付" }
+    - { acceptance_id: P176-E, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "专项报告与台账回写；门禁 npm run check:docs" }
 governance:
   spec_refs:
     - docs/specs/development-tasks-active.md#task-p1.76
+    - docs/ledger/p1-74-interaction-audit.md
   depends_on: []
   code_facts:
     - { ref: "src/components/studio/SchemeReviewPane.tsx:269-283", note: "readonly 实读 · MermaidCard 定义与源码展示注释" }
     - { ref: "src/components/studio/SchemeReviewPane.tsx:500-515", note: "readonly 实读 · 三处 MermaidCard 调用点" }
+    - { ref: "src/lib/journey/scheme-draft.ts:168", note: "P-533 实读 · J.22a 注释：mermaid 三图留空、不强交 renderSchemeDiagrams、不得用语料图冒充" }
+    - { ref: "src/lib/journey/scheme-draft.ts:250-252", note: "P-533 实读 · schemeDraftFromMidpane 三图字段写空串" }
+    - { ref: "src/lib/journey/scheme-draft.ts:386-424", note: "P-533 实读 · 既有 buildMermaidArchitecture/Flow/Mindmap（title/modules 生成）" }
+    - { ref: "src/lib/journey/render-scheme-diagrams.ts:188", note: "P-533 实读 · renderSchemeDiagrams(SchemeDraftV2) → mindmap/swimlane/concept，仅 PanoramaPane 使用" }
+    - { ref: "tests/ui/scheme-source-unification.test.tsx:48-59", note: "P-533 实读 · J22A-P1 断言三图 toBe(\"\")，接线后必红——开工报审" }
   non_goals:
     - "不改 Daemon；不改门禁语义；不核销任何挂账；不算独立验收"
-    - "不改方案数据结构；不读 .stagent/；不读凭据"
-    - "立卡 ≠ 开工；本 PR 不预建专项报告"
+    - "不改方案数据结构；不改中栏投影字段；不用语料图冒充；不读 .stagent/；不读凭据"
+    - "立卡 ≠ 开工；修卡 ≠ 开工；本 PR 不预建专项报告"
   fail:
     - "改了 Daemon 或门禁语义；引入无法评估的重型依赖未停工报审"
-    - "渲染失败空白静默；报告宣称独立验收或挂账已核销"
+    - "渲染失败空白静默；三图数据来自语料而非中栏投影；报告宣称独立验收或挂账已核销"
+    - "未报审改 J22A-P1 断言或其他 readonly 测试"
   adr_revisions: []
   defaults:
-    - "依赖选型开工时定；失败降级倾向回退源码展示"
+    - "依赖选型开工时定；失败降级倾向回退源码展示；数据源选型开工时定"
   open_questions:
     - "Q1：mermaid 库 vs 自绘 vs 轻量 SVG 转换，开工时定"
-  estimate: S
+    - "Q2（P-533）：数据源——(A) 同文件 buildMermaid* 由中栏投影 title/modules 生成 vs (B) renderSchemeDiagrams（输入 SchemeDraftV2、三图不对应、L168 注释不强交），开工时定"
+    - "Q3（P-533）：J22A-P1 L57–59 留空断言是否放开限定改写，开工报审 Tina 拍板"
+  estimate: M
   invariants:
     auth: unchanged
     demo_origin: unchanged
