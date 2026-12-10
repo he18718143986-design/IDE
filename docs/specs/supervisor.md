@@ -1087,7 +1087,7 @@ interface SchemeDraftV2 {
 | 用户旅程泳道 | 同上；3～5 步白话，非工程师时序图 | 同上；不得另起第二套「旅程」视图体系 |
 | 业务概念图 | 同上；方块与关系，不展示字段/索引细节 | 同上 |
 
-**纪律**：不得另起第二套视图体系；任一视图与 SSOT 不一致时以 SSOT 为准；C.10q 已交双视角壳 ≠ 三张真图已交付；`renderSchemeDiagrams`（J.9b / V-07）未交付，本条不把它写成已实现。
+**纪律**：不得另起第二套视图体系；任一视图与 SSOT 不一致时以 SSOT 为准；C.10q 已交双视角壳 ≠ 三张真图已交付；`renderSchemeDiagrams`（J.9b / V-07）已实现（`src/lib/journey/render-scheme-diagrams.ts`），现仅经 `panorama-projection.ts` 供 `PanoramaPane` 消费（`<pre>` 源码呈现），**未接线方案页**；方案页三图由中栏投影经 `scheme-draft.ts` 的 `buildMermaid*` 生成并图形渲染、失败回退源码（TASK-P1.76；真实浏览器图形渲染未实测）；V-07 未按「接线并有测」销 ⏳，本条不把 `renderSchemeDiagrams` 写成已接线方案页（P-539 修订）。
 
 ##### 已知缺口 · 失败 / 缺省语义（核对 J.36 后）
 
@@ -1802,7 +1802,7 @@ interface ScopePlan {
 | L-07 | `demoReady` 要求 ≥ 2 个模块 | `computeDemoReady` | §14.10 |
 | L-08 | `DELIVERED` 仍在交付主态枚举里 | `src/lib/state/delivery-state.ts::DELIVERY_STATES` 含 `DELIVERED` | ADR-0012：不作为状态呈现（§16.2） |
 | L-09 | 没有用户主动暂停接口 | 合同路由只有 `resume` / `abort`，无 `pause` | §16.4「暂停」按钮需要 `POST /api/contracts/:id/pause` |
-| L-10 | 没有 `JourneyStage` 投影 | 前端在 `index.tsx` 中自行组合合同、图谱与预览状态 | §16.2 由 Daemon 投影广播 |
+| L-10 | `JourneyStage` 投影已存在、四幕 UI 已落地；残余为幕次编排与同页连续呈现 | `daemon/state/presentation-projector.ts` 调 `projectJourneyStage` 投影 `journey_stage` / `journey_substate` 随呈现记录下发；前端 `JourneyFourActProgress` 只消费渲染四幕进度（TASK-P1.75）；方案、Demo、施工、试玩同页连续呈现未做 | §16.2 由 Daemon 投影广播（P-539 修订） |
 
 ---
 
