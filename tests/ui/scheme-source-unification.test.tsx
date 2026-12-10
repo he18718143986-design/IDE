@@ -54,9 +54,9 @@ describe("TASK-J.22a · 来源统一与无台账降级", () => {
     expect(draft!.acceptance).toEqual([
       { id: "AC-1", text: "首页显示逾期数", check: "playtest" },
     ]);
-    expect(draft!.mermaidArchitecture).toBe("");
-    expect(draft!.mermaidFlow).toBe("");
-    expect(draft!.mermaidMindmap).toBe("");
+    expect(draft!.mermaidArchitecture).toContain("首页看板");
+    expect(draft!.mermaidFlow).toContain("首页看板");
+    expect(draft!.mermaidMindmap).toContain("首页看板");
 
     render(<SchemeReviewPane scheme={draft} ledgerAbsent={false} />);
     expect(screen.getByTestId("scheme-title")).toHaveTextContent("逾期看板");

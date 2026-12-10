@@ -165,7 +165,7 @@ export interface SchemeMidpaneView {
  * TASK-J.22a：把台账中栏投影映射为 UI SchemeDraft。
  * - available=false → null（前端标「方案尚未生成」）；
  * - 已冻结的 previous 原样返回；
- * - mermaid 三图留空（不强交 renderSchemeDiagrams，不得用语料图冒充）；
+ * - mermaid 三图由中栏投影 title / modules 经同文件 buildMermaid* 生成（TASK-P1.76）；modules 为空时留空串（空态合法、不编造）；不强交 renderSchemeDiagrams，不得用语料图冒充；
  * - 同 revision 时保留本地点选的确认/抉择。
  */
 export function schemeDraftFromMidpane(
@@ -247,9 +247,24 @@ export function schemeDraftFromMidpane(
     title: view.title,
     summary: view.summary,
     modules: view.modules.map((m) => m.name),
-    mermaidArchitecture: "",
-    mermaidFlow: "",
-    mermaidMindmap: "",
+    mermaidArchitecture:
+      view.modules.length > 0
+        ? buildMermaidArchitecture(
+            view.title,
+            view.modules.map((m) => m.name),
+          )
+        : "",
+    mermaidFlow:
+      view.modules.length > 0
+        ? buildMermaidFlow(view.modules.map((m) => m.name))
+        : "",
+    mermaidMindmap:
+      view.modules.length > 0
+        ? buildMermaidMindmap(
+            view.title,
+            view.modules.map((m) => m.name),
+          )
+        : "",
     decisions,
     conflicts,
     frozen: projectSchemeFrozen(view.frozen),

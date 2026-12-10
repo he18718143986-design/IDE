@@ -266,7 +266,114 @@ export function schemeDecisionShownItems(
   ];
 }
 
-function MermaidCard(props: { title: string; source: string; testId: string }) {
+/** TASK-P1.76：渲染结果（成功 SVG 或失败原因）。测试可桩 `mermaid` 模块。 */
+type MermaidRenderResult =
+  | { ok: true; svg: string }
+  | { ok: false; reason: "unsupported" | "error"; message: string };
+
+/**
+ * TASK-P1.76：环境能力检测。Mermaid 布局依赖 SVG `getBBox`；缺失时（如 jsdom）
+ * 加载真实库必然失败回退，检测把必然结果提前、跳过慢路径。
+ * 按实例检测：浏览器中 `getBBox` 定义在 `SVGGraphicsElement.prototype`，
+ * 只查 `SVGElement.prototype` 会把真实浏览器误判为不支持。
+ */
+function mermaidEnvSupported(): boolean {
+  if (typeof document === "undefined" || typeof SVGElement === "undefined") {
+    return false;
+  }
+  try {
+    const probe = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    return typeof (probe as { getBBox?: unknown }).getBBox === "function";
+  } catch {
+    return false;
+  }
+}
+
+let mermaidInitialized = false;
+let mermaidModule: Promise<typeof import("mermaid")> | null = null;
+let mermaidRenderSeq = 0;
+
+async function renderMermaidSvg(
+  source: string,
+  renderId: string,
+): Promise<MermaidRenderResult> {
+  if (!mermaidEnvSupported()) {
+    // 不加载 mermaid，直接回退源码。
+    return {
+      ok: false,
+      reason: "unsupported",
+      message: "当前环境不支持图形渲染",
+    };
+  }
+  try {
+    // 动态导入：mermaid 只在方案页出现图卡时按需加载，不进首屏包。
+    // 三卡共用同一次加载（并发首屏只导入一次）。
+    mermaidModule ??= import("mermaid").catch((err: unknown) => {
+      mermaidModule = null; // 加载失败不缓存，下次重试
+      throw err;
+    });
+    const mod = await mermaidModule;
+    const mermaid = mod.default;
+    if (!mermaidInitialized) {
+      mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: "strict",
+        theme: "neutral",
+      });
+      mermaidInitialized = true;
+    }
+    const { svg } = await mermaid.render(renderId, source);
+    if (!svg || !String(svg).trim()) {
+      return { ok: false, reason: "error", message: "渲染结果为空" };
+    }
+    return { ok: true, svg: String(svg) };
+  } catch (err) {
+    const message =
+      err instanceof Error && err.message.trim() ? err.message : "未知渲染错误";
+    return { ok: false, reason: "error", message };
+  }
+}
+
+/**
+ * TASK-P1.76：架构示意 / 主流程 / 功能业务模块脑图卡片。
+ * 默认渲染 Mermaid 图形；失败（含空 SVG）时明确回退源码展示，不得空白静默。
+ * 空源码不出卡（空态合法）。
+ */
+export function MermaidCard(props: {
+  title: string;
+  source: string;
+  testId: string;
+}) {
+  const [renderKey] = useState(() => ++mermaidRenderSeq);
+  const [svg, setSvg] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [unsupported, setUnsupported] = useState(false);
+  const [phase, setPhase] = useState<"loading" | "ok" | "error">("loading");
+
+  useEffect(() => {
+    if (!props.source.trim()) return;
+    let cancelled = false;
+    setPhase("loading");
+    setSvg(null);
+    setErrorMessage(null);
+    setUnsupported(false);
+    const renderId = `mmd-${props.testId}-${renderKey}`;
+    void renderMermaidSvg(props.source, renderId).then((result) => {
+      if (cancelled) return;
+      if (result.ok) {
+        setSvg(result.svg);
+        setPhase("ok");
+      } else {
+        setErrorMessage(result.message);
+        setUnsupported(result.reason === "unsupported");
+        setPhase("error");
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [props.source, props.testId, renderKey]);
+
   if (!props.source.trim()) return null;
   return (
     <section
@@ -276,12 +383,41 @@ function MermaidCard(props: { title: string; source: string; testId: string }) {
       <h3 className="mb-2 text-xs font-semibold text-foreground">
         {props.title}
       </h3>
-      <pre className="overflow-auto whitespace-pre-wrap rounded bg-muted/40 p-2 font-mono text-[11px] leading-relaxed text-foreground">
-        {props.source}
-      </pre>
-      <p className="mt-1 text-[10px] text-muted-foreground">
-        （v0.1 先展示图表源码；后续可接 Mermaid 渲染）
-      </p>
+      {phase === "ok" && svg ? (
+        <div
+          data-testid={`${props.testId}-diagram`}
+          className="overflow-auto rounded bg-muted/20 p-2 text-foreground [&_svg]:mx-auto [&_svg]:max-w-full"
+          // mermaid securityLevel=strict 输出经其内置 sanitize；源码仅来自本卡受控生成。
+          dangerouslySetInnerHTML={{ __html: svg }}
+        />
+      ) : (
+        <>
+          {phase === "loading" ? (
+            <p
+              data-testid={`${props.testId}-loading`}
+              className="mb-1 text-[10px] text-muted-foreground"
+            >
+              正在渲染图表…
+            </p>
+          ) : (
+            <p
+              data-testid={`${props.testId}-fallback`}
+              role="status"
+              className="mb-1 text-[10px] text-amber-800 dark:text-amber-200"
+            >
+              {unsupported
+                ? "当前环境不支持图形渲染，已回退源码展示"
+                : `图表渲染失败，已回退源码展示${errorMessage ? `（${errorMessage}）` : ""}`}
+            </p>
+          )}
+          <pre
+            data-testid={`${props.testId}-source`}
+            className="overflow-auto whitespace-pre-wrap rounded bg-muted/40 p-2 font-mono text-[11px] leading-relaxed text-foreground"
+          >
+            {props.source}
+          </pre>
+        </>
+      )}
     </section>
   );
 }

@@ -2735,6 +2735,8 @@ governance:
 >
 > **修卡说明（2026-12-10 · P-533）**：依 Tina 对 P1.74 处置 G2 拍板 **选 (i)——修 P1.76 卡面，纳入方案页数据接线**（不选 (ii) 另立数据接线卡、(iii) 改到 `PanoramaPane` 先做、(iv) 暂缓）。理由（Tina 原意）：G2 是「数据层 + 显示层」两层缺口，只修 `MermaidCard` 渲染不接数据，方案页仍看不到图，单做渲染等于做半张卡。操作者由我执行。纯 docs 变更，不改产品代码与测试，不动 P1.75 卡面；**修卡 ≠ 开工**，开工待 Tina 单卡点名。基线 official main `491f637016f002a50d9822affa7edb0bbd6f63b7`（[#712](https://github.com/he18718143986-design/IDE/pull/712) / P-532）。修卡实读锚点（main `491f6370`）：`scheme-draft.ts` L168 注释「mermaid 三图留空（不强交 renderSchemeDiagrams，不得用语料图冒充）」、L250–252 `mermaidArchitecture` / `mermaidFlow` / `mermaidMindmap` 写 `""`；同文件 L386–424 已有 `buildMermaidArchitecture` / `buildMermaidFlow` / `buildMermaidMindmap`（由 title / modules 生成，旧 `rebuildScheme` 路径 L888–899 使用）；`SchemeReviewPane.tsx` `MermaidCard` 定义 L269–288（L270 空源 `return null`、L279–281 `<pre>` 源码、L283 源码注释），调用点 L499–515；`render-scheme-diagrams.ts` L188 `renderSchemeDiagrams(SchemeDraftV2)` 输出 mindmap / swimlane / concept 三图，与方案页三卡（架构示意 / 主流程 / 脑图）不一一对应，现仅 `PanoramaPane` 使用。**估算 S → M**（DoD 由单层渲染扩为数据接线 + 渲染两层）；优先级 P2 不变。
 >
+> **施工期修订（2026-12-10 · P-536 · 随施工 PR，不另开修卡 PR）**：Tina 点名开工并拍板 **Q3 放开 J22A-P1 限定改写**（按 P-522 `p0-4` 先例：只在拍板范围内扩 writable、改写前后对照写进专报留痕）。`tests/ui/scheme-source-unification.test.tsx` 由 readonly 移入 writable，**仅限 L57–59 三行**：`toBe("")` 改为断言三图含中栏投影模块名（数据来自中栏投影、不是语料图）；L48 用例标题「mermaid 留空」与该文件其余行**一字不动**，动其他行即停工。Q2 拍板 **(A)**：调用同文件 `buildMermaid*`（L386–424，只调用不改）；(A) 不可行即停工报审、不擅自转 (B)。Q1 施工选定 `mermaid` 官方库（动态导入、按需加载），评估见专报。基线 official main `a11fad9b3cfbfe5d778460567456804516dab050`（[#716](https://github.com/he18718143986-design/IDE/pull/716) / P-535）。旧分支 `cursor/p176-mermaid-render-9fa1`（`4550c27e`）保留不删，只取可用渲染部分，不带其提前迁 completed 的回写。
+>
 > **来源**：外部审计底稿「方案图形表达不足」+ 实读 `SchemeReviewPane.tsx`：`MermaidCard` 定义 L269 起，L283 注释「v0.1 先展示图表源码；后续可接 Mermaid 渲染」，调用点约 L500–515；Tina 已点名立卡。渲染方案（mermaid 依赖或自绘）开工时定。**修卡补充（P-533）**：P1.74 专报 [`p1-74-interaction-audit.md`](../ledger/p1-74-interaction-audit.md) §9 G2 实质修正——方案页主路径经 `schemeDraftFromMidpane` 三图字段恒空、`MermaidCard` 空源不显示，**三图卡整块不出现**；按原卡只改渲染，主路径仍无图。
 >
 > **DoD**（P-533 修卡后）：
@@ -2744,9 +2746,9 @@ governance:
 > - **(d) 测试**：新测试覆盖数据接线（中栏投影 → 三图非空 / 空态）、成功渲染与失败降级（以开工方案为准）。
 > - **(e) 专项报告**：`docs/ledger/p1-76-mermaid-render.md`（立卡只定名不预建）+ 台账回写。
 >
-> **writable**：`src/components/studio/SchemeReviewPane.tsx` 中 `MermaidCard` 及相关行段（L269–288 定义、L499–515 调用点）、**`src/lib/journey/scheme-draft.ts` 限定行段 L168、L250–252（P-533 扩入）**、依赖声明（`package.json` / lock 如需）、新测试、专项报告、台账五文件 + `development-tasks-completed.md`。
+> **writable**：`src/components/studio/SchemeReviewPane.tsx` 中 `MermaidCard` 及相关行段（L269–288 定义、L499–515 调用点）、**`src/lib/journey/scheme-draft.ts` 限定行段 L168、L250–252（P-533 扩入）**、依赖声明（`package.json` / lock 如需）、新测试、专项报告、台账五文件 + `development-tasks-completed.md`；**`tests/ui/scheme-source-unification.test.tsx` 仅 L57–59（P-536 施工期 Q3 拍板扩入）**。
 >
-> **readonly**：Daemon / 编排 / 门禁 / Evidence / 其他路由、方案数据字段定义（含 `scheme-draft.ts` L43–57 字段类型、`SchemeMidpaneView` L138 起）、`scheme-draft.ts` 限定行段以外全部（含 L386–424 三个 `buildMermaid*`——可调用不可改）、`src/lib/journey/render-scheme-diagrams.ts`、`PanoramaPane.tsx`、全部既有测试、P1.74 / P1.75 卡面与报告。
+> **readonly**：Daemon / 编排 / 门禁 / Evidence / 其他路由、方案数据字段定义（含 `scheme-draft.ts` L43–57 字段类型、`SchemeMidpaneView` L138 起）、`scheme-draft.ts` 限定行段以外全部（含 L386–424 三个 `buildMermaid*`——可调用不可改）、`src/lib/journey/render-scheme-diagrams.ts`、`PanoramaPane.tsx`、全部既有测试（`scheme-source-unification.test.tsx` 仅 L57–59 除外，P-536）、P1.74 / P1.75 卡面与报告。
 >
 > **停工点**（口径不变）：需改规范即停工；需引入重型依赖无法评估即停工报审；readonly 测试变红即停工；需改 Daemon 中栏投影或 `SchemeMidpaneView` 字段即停工。
 >
@@ -2801,6 +2803,7 @@ contract:
       - package.json
       - package-lock.json
       - tests/components/p1-76-mermaid-card.test.tsx
+      - tests/ui/scheme-source-unification.test.tsx
       - docs/ledger/p1-76-mermaid-render.md
       - docs/specs/development-tasks.md
       - docs/specs/development-tasks-index.md
@@ -2815,7 +2818,6 @@ contract:
       - src/routes/index.tsx
       - src/lib/journey/render-scheme-diagrams.ts
       - src/components/studio/PanoramaPane.tsx
-      - tests/ui/scheme-source-unification.test.tsx
       - docs/specs/supervisor.md
     strictly_forbidden_paths:
       - .stagent/**
@@ -2865,14 +2867,14 @@ governance:
   fail:
     - "改了 Daemon 或门禁语义；引入无法评估的重型依赖未停工报审"
     - "渲染失败空白静默；三图数据来自语料而非中栏投影；报告宣称独立验收或挂账已核销"
-    - "未报审改 J22A-P1 断言或其他 readonly 测试"
+    - "未报审改 J22A-P1 断言或其他 readonly 测试；改动 scheme-source-unification.test.tsx L57–59 以外任何行（P-536）"
   adr_revisions: []
   defaults:
     - "依赖选型开工时定；失败降级倾向回退源码展示；数据源选型开工时定"
   open_questions:
-    - "Q1：mermaid 库 vs 自绘 vs 轻量 SVG 转换，开工时定"
-    - "Q2（P-533）：数据源——(A) 同文件 buildMermaid* 由中栏投影 title/modules 生成 vs (B) renderSchemeDiagrams（输入 SchemeDraftV2、三图不对应、L168 注释不强交），开工时定"
-    - "Q3（P-533）：J22A-P1 L57–59 留空断言是否放开限定改写，开工报审 Tina 拍板"
+    - "Q1：mermaid 库 vs 自绘 vs 轻量 SVG 转换，开工时定 → P-536 施工选定 mermaid 官方库（动态导入）"
+    - "Q2（P-533 · P-536 拍板 (A)）：数据源——(A) 同文件 buildMermaid* 由中栏投影 title/modules 生成 vs (B) renderSchemeDiagrams（输入 SchemeDraftV2、三图不对应、L168 注释不强交），开工时定"
+    - "Q3（P-533）：J22A-P1 L57–59 留空断言是否放开限定改写，开工报审 Tina 拍板 → P-536 已拍板放开：仅 L57–59 改为断言来自中栏投影；L48 标题与其余行不动"
   estimate: M
   invariants:
     auth: unchanged
