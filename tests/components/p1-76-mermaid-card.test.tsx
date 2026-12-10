@@ -3,7 +3,15 @@
  * TASK-P1.76：方案页三图两层——数据接线（中栏投影 → 三图字段）+ MermaidCard 图形渲染与失败降级。
  * 桩 mermaid 模块；不改 Daemon / 门禁；不算独立验收。
  */
-import { describe, expect, it, vi, beforeEach } from "vitest";
+import {
+  describe,
+  expect,
+  it,
+  vi,
+  beforeEach,
+  beforeAll,
+  afterAll,
+} from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import { stubOfflineFetch } from "../../src/tests/setup";
 import {
@@ -29,6 +37,21 @@ vi.mock("mermaid", () => ({
 beforeEach(() => {
   renderMock.mockReset();
   initializeMock.mockReset();
+});
+
+// jsdom 无 SVG getBBox；MermaidCard 环境检测缺它即不加载 mermaid。
+// 本文件补桩以覆盖渲染路径；「不支持环境」用例临时撤桩。
+type BBoxProto = { getBBox?: () => DOMRect };
+const svgProto = SVGElement.prototype as unknown as BBoxProto;
+const getBBoxStub = () =>
+  ({ x: 0, y: 0, width: 100, height: 20 }) as unknown as DOMRect;
+
+beforeAll(() => {
+  svgProto.getBBox = getBBoxStub;
+});
+
+afterAll(() => {
+  delete svgProto.getBBox;
 });
 
 function midpane(over: Partial<SchemeMidpaneView> = {}): SchemeMidpaneView {
@@ -207,6 +230,35 @@ describe("TASK-P1.76 MermaidCard 图形渲染与失败降级", () => {
       screen.getByTestId("scheme-mermaid-mindmap-source").textContent,
     ).toContain("mindmap");
     expect(screen.queryByTestId("scheme-mermaid-mindmap-diagram")).toBeNull();
+  });
+
+  it("P176-C3：环境缺 getBBox 时不加载 mermaid，直接回退源码并写明不支持", async () => {
+    delete svgProto.getBBox;
+    try {
+      render(
+        <MermaidCard
+          title="主流程"
+          source={"flowchart LR\n  A --> B"}
+          testId="scheme-mermaid-nobbox"
+        />,
+      );
+      await waitFor(() => {
+        expect(
+          screen.getByTestId("scheme-mermaid-nobbox-fallback"),
+        ).toBeTruthy();
+      });
+      expect(
+        screen.getByTestId("scheme-mermaid-nobbox-fallback").textContent,
+      ).toContain("当前环境不支持图形渲染");
+      expect(
+        screen.getByTestId("scheme-mermaid-nobbox-source").textContent,
+      ).toContain("flowchart LR");
+      expect(screen.queryByTestId("scheme-mermaid-nobbox-diagram")).toBeNull();
+      expect(renderMock).not.toHaveBeenCalled();
+      expect(initializeMock).not.toHaveBeenCalled();
+    } finally {
+      svgProto.getBBox = getBBoxStub;
+    }
   });
 
   it("空源码不渲染卡片", () => {

@@ -268,7 +268,26 @@ export function schemeDecisionShownItems(
 
 /** TASK-P1.76：渲染结果（成功 SVG 或失败原因）。测试可桩 `mermaid` 模块。 */
 type MermaidRenderResult =
-  { ok: true; svg: string } | { ok: false; message: string };
+  | { ok: true; svg: string }
+  | { ok: false; reason: "unsupported" | "error"; message: string };
+
+/**
+ * TASK-P1.76：环境能力检测。Mermaid 布局依赖 SVG `getBBox`；缺失时（如 jsdom）
+ * 加载真实库必然失败回退，检测把必然结果提前、跳过慢路径。
+ * 按实例检测：浏览器中 `getBBox` 定义在 `SVGGraphicsElement.prototype`，
+ * 只查 `SVGElement.prototype` 会把真实浏览器误判为不支持。
+ */
+function mermaidEnvSupported(): boolean {
+  if (typeof document === "undefined" || typeof SVGElement === "undefined") {
+    return false;
+  }
+  try {
+    const probe = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    return typeof (probe as { getBBox?: unknown }).getBBox === "function";
+  } catch {
+    return false;
+  }
+}
 
 let mermaidInitialized = false;
 let mermaidModule: Promise<typeof import("mermaid")> | null = null;
@@ -278,6 +297,14 @@ async function renderMermaidSvg(
   source: string,
   renderId: string,
 ): Promise<MermaidRenderResult> {
+  if (!mermaidEnvSupported()) {
+    // 不加载 mermaid，直接回退源码。
+    return {
+      ok: false,
+      reason: "unsupported",
+      message: "当前环境不支持图形渲染",
+    };
+  }
   try {
     // 动态导入：mermaid 只在方案页出现图卡时按需加载，不进首屏包。
     // 三卡共用同一次加载（并发首屏只导入一次）。
@@ -297,13 +324,13 @@ async function renderMermaidSvg(
     }
     const { svg } = await mermaid.render(renderId, source);
     if (!svg || !String(svg).trim()) {
-      return { ok: false, message: "渲染结果为空" };
+      return { ok: false, reason: "error", message: "渲染结果为空" };
     }
     return { ok: true, svg: String(svg) };
   } catch (err) {
     const message =
       err instanceof Error && err.message.trim() ? err.message : "未知渲染错误";
-    return { ok: false, message };
+    return { ok: false, reason: "error", message };
   }
 }
 
@@ -320,6 +347,7 @@ export function MermaidCard(props: {
   const [renderKey] = useState(() => ++mermaidRenderSeq);
   const [svg, setSvg] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [unsupported, setUnsupported] = useState(false);
   const [phase, setPhase] = useState<"loading" | "ok" | "error">("loading");
 
   useEffect(() => {
@@ -328,6 +356,7 @@ export function MermaidCard(props: {
     setPhase("loading");
     setSvg(null);
     setErrorMessage(null);
+    setUnsupported(false);
     const renderId = `mmd-${props.testId}-${renderKey}`;
     void renderMermaidSvg(props.source, renderId).then((result) => {
       if (cancelled) return;
@@ -336,6 +365,7 @@ export function MermaidCard(props: {
         setPhase("ok");
       } else {
         setErrorMessage(result.message);
+        setUnsupported(result.reason === "unsupported");
         setPhase("error");
       }
     });
@@ -375,8 +405,9 @@ export function MermaidCard(props: {
               role="status"
               className="mb-1 text-[10px] text-amber-800 dark:text-amber-200"
             >
-              图表渲染失败，已回退源码展示
-              {errorMessage ? `（${errorMessage}）` : ""}
+              {unsupported
+                ? "当前环境不支持图形渲染，已回退源码展示"
+                : `图表渲染失败，已回退源码展示${errorMessage ? `（${errorMessage}）` : ""}`}
             </p>
           )}
           <pre
