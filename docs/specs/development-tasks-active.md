@@ -2707,3 +2707,189 @@ governance:
 
 > **迁出注记**：`TASK-P1.72` 已于 P-527 完工回写（评估报告与完工回写同 PR，评估 docs PR [#706](https://github.com/he18718143986-design/IDE/pull/706)（合入后补 squash SHA）；立卡 P-526 · 开工基线 main `2bc2f92f539c807266e95ba8039c492b8467e98e`），详细卡正文已迁入 [`development-tasks-completed.md#task-p1.72`](./development-tasks-completed.md#task-p1.72) §3.4fi。结论**评估完成、F4/F5/F6 收窄后残余「未实测/未验证」清单已落盘、五项可行路径已判定、处置选项只出不选定、不核销**：F4——封堵效果未实测、Linux/真供应商未验证（D-A+D-C 代码已落地，落地≠核销）；F5——扩展效果未实测，事后审计面其余项（F2 不记被替换形状 / merger 独立核验未做 / 签名后 clamp 观察）继续挂账；F6——提示效果未实测、B4 不确定、不封 B3。路径判定：封堵/扩展效果实测沙箱可行（完整核销前置倾向本机复测）；提示效果组件单测部分可行、浏览器需本机；Linux 需本机；真供应商需真凭据→另立卡。专项报告 [`p1-72-f4-f5-f6-residual-empirical-eval.md`](../ledger/p1-72-f4-f5-f6-residual-empirical-eval.md)。ledger L174 行首补记经 Tina 本轮授权（评估完成、残余继续挂账不核销）；不算独立验收；不升格独立证据；F4/F5/F6 收窄后残余继续挂账。
 
+### 3.4fj P0 安全路径闭环——Nonce 顺序 + Scope Digest + PASSED 负向验收 + 子进程边界 + TOCTOU 验证（TASK-P1.73 · NEW_TASK）
+
+<a id="task-p1.73"></a>
+
+#### 【Task P1.73】P0 安全路径闭环——Nonce 顺序 + Scope Digest + PASSED 负向验收 + 子进程边界 + TOCTOU 验证 `[NEW_TASK]`
+
+> **立卡说明（2026-12-10 · P-530）**：依 Tina 拍板合并为一张卡并点名立卡。操作者由我执行。纯 docs 变更，不改产品代码与测试，**施工型卡，立卡 ≠ 开工**。估算 L · 优先级 P0 · 施工型。基线 official main `b20c9b0913019872cffb88ec3323de8e937a670f`（[#708](https://github.com/he18718143986-design/IDE/pull/708) / P-529）。当场实读 changelog 首条为 `## P-529`（第 513 条 / 可见 `344.`），全库无 `## P-530` / `TASK-P1.73` / `3.4fj` / `p1-73`；open PR 仅 #344 遗留、无预占冲突；本条 **P-530**（版本头第 **514** 条，可见 **`345.`**），与预占一致、不跳号；可见序号 `345.` ≠ 历史编号 P-345；**P-285 未占用、不改号**。本立卡不预建专项报告、不改 ledger。
+>
+> **来源**：外部 P0 审查报告修订版（Nonce 提前消费已实读证实：`merger.ts` L1091 `assertEvidenceControlAndRevision` 的 `consumeNonce` 先于 L1124 `assertEvidenceSignatureGate`；`assertExecTokenForWrite` 校验 token/contract_id/worktree 但不校 Scope Digest）+ P1.47 评估报告 [`docs/ledger/p1-47-verification-worker-eval.md`](../ledger/p1-47-verification-worker-eval.md) + 当前 main `b20c9b09`；Tina 已点名立卡。
+>
+> **DoD 五项**：
+> - **(a) Nonce 消费顺序修复**：签名 / Evidence / Scope / 提交绑定等非破坏性校验全部前置，Nonce 消费移至合并互斥保护下、所有校验通过之后原子执行；新增测试覆盖「校验失败不消耗 Nonce」「重放同一 Nonce 被拒」。
+> - **(b) Scope Digest 校验**：`assertExecTokenForWrite` 增加 Scope Digest 比对（token 签发时绑定的 scope 与请求时一致），新增 Token Scope 变更测试。
+> - **(c) PASSED 负向验收测试**：零命令 / ENOENT / 非零退出 / 超时 / 拦截各路径不得生成可合并 PASSED——逐路径断言。
+> - **(d) 子进程边界测试**：哨兵目录实测普通子进程文件写入是否越 Scope——先证边界、如实记录实测结果（能越界则记录为架构缺口、不擅自改隔离模型）。
+> - **(e) TOCTOU 动态验证**：`resolveSafeWorktreePath` realpath 检查到 `writeFile` 的竞态窗口实测——能复现则记录、不能复现则如实记录窗口存在性。
+>
+> **writable**：`daemon/pipeline/merger.ts` 限定行段（Nonce 消费与校验顺序相关）、`daemon/core/exec-token.ts` 限定行段（Scope Digest 比对）、`daemon/mcp/gateway.ts` 写路径限定行段（如需传入/比对 digest）、新增测试文件、专项报告 `docs/ledger/p1-73-p0-security-path-closure.md`（立卡只定名不预建）、台账五文件 + `development-tasks-completed.md`。
+>
+> **readonly**：`daemon/guard/baseline-gates.ts` 门禁逻辑、`daemon/pipeline/orchestrator.ts`（本卡不涉及）、`src/lib/evidence.schema.ts` 既有字段、Daemon 其他路径、P1.65–P1.72 台账与证据。
+>
+> **停工点**：需改隔离模型（普通子进程→强制容器）即停工——边界测试只证事实不定架构方向；需改 `baseline-gates.ts` / Evidence 既有字段语义即停工；readonly 测试变红即停工。
+>
+> **明确排除**：不核销任何挂账、不宣称独立验收、不升格独立证据、不动真供应商链路、不读凭据。
+>
+> **开放问题默认**：子进程边界实测若证可越界 → 标「架构缺口待拍板」（强制容器 vs 文档声明边界），不在本卡定方向。R-11：估算 L 不得直接进入 READY / IN_PROGRESS，开工前须拆分或修卡改估算。
+>
+> **审批边界**：本审批不是代码施工授权、不是代码合并批准，也不是 P0 风险解除声明；**立卡 ≠ 开工**；后续施工须 Tina 单卡点名授权；PR 全绿且 CLEAN 后另行报授权合入。
+
+```yaml task-card
+id: TASK-P1.73
+status: NEW_TASK
+contract:
+  intent:
+    title: "P0 Security Path Closure — Nonce Order + Scope Digest + PASSED Negatives + Subprocess Boundary + TOCTOU"
+    description: >-
+      Tina 拍板合并为一张卡并点名立卡（P-530）：P0 安全路径闭环五项同属 merger/gateway 信任边界。
+      (a) Nonce 消费移至全部非破坏性校验通过之后、合并互斥下原子执行；(b) assertExecTokenForWrite
+      增加 Scope Digest 比对；(c) PASSED 负向验收逐路径断言；(d) 子进程 Scope 边界哨兵实测（只证事实）；
+      (e) resolveSafeWorktreePath→writeFile TOCTOU 窗口实测。立卡 ≠ 开工；不核销；不读凭据。
+    risk_level: HIGH
+  acceptance:
+    - id: P173-A
+      check: auto
+      text: >-
+        Nonce：签名/Evidence/Scope/提交绑定等非破坏性校验全部前置；Nonce 消费仅在合并互斥保护下、全部校验通过后原子执行；
+        测试覆盖「校验失败不消耗 Nonce」与「重放同一 Nonce 被拒」。
+    - id: P173-B
+      check: auto
+      text: >-
+        assertExecTokenForWrite 比对 token 签发时 writable_scope_digest 与请求时 scope digest；
+        Token Scope 变更用例断言不一致则拒写。
+    - id: P173-C
+      check: auto
+      text: >-
+        PASSED 负向：零命令 / ENOENT / 非零退出 / 超时 / 拦截各路径均不得生成可合并 PASSED——逐路径断言。
+    - id: P173-D
+      check: auto
+      text: >-
+        子进程边界：哨兵目录实测普通子进程文件写入是否越 Scope；能越界则报告记「架构缺口待拍板」，不擅自改隔离模型。
+    - id: P173-E
+      check: auto
+      text: >-
+        TOCTOU：实测 resolveSafeWorktreePath realpath 检查到 writeFile 的竞态窗口；能复现则记录、不能复现则如实记录窗口存在性。
+    - id: P173-F
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-73-p0-security-path-closure.md 落盘；写明不核销、不算独立验收、不升格独立证据、未读凭据；
+        台账五文件 + completed 完工回写。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - daemon/pipeline/merger.ts
+      - daemon/core/exec-token.ts
+      - daemon/mcp/gateway.ts
+      - tests/daemon/p1-73-nonce-consume-order.test.ts
+      - tests/daemon/p1-73-exec-token-scope-digest.test.ts
+      - tests/daemon/p1-73-passed-negative.test.ts
+      - tests/daemon/p1-73-subprocess-scope-boundary.test.ts
+      - tests/daemon/p1-73-toctou-worktree-path.test.ts
+      - docs/ledger/p1-73-p0-security-path-closure.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+      - docs/specs/development-tasks-changelog.md
+    readonly_paths:
+      - daemon/guard/baseline-gates.ts
+      - daemon/pipeline/orchestrator.ts
+      - daemon/mcp/path-resolver.ts
+      - src/lib/evidence.schema.ts
+      - docs/ledger/p1-47-verification-worker-eval.md
+      - docs/ledger/p1-65-g2-ipc-o0a-rerun.md
+      - docs/ledger/p1-66-g2-ipc-gateway-child-host.md
+      - docs/ledger/p1-67-g2-ipc-wiring.md
+      - docs/ledger/p1-68-f4-f5-f6-debt-eval.md
+      - docs/ledger/p1-69-f4-baseline-exemption-closure.md
+      - docs/ledger/p1-70-evidence-command-shape.md
+      - docs/ledger/p1-71-approval-card-baseline-hint.md
+      - docs/ledger/p1-72-f4-f5-f6-residual-empirical-eval.md
+      - docs/ledger/README.md
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: p173-nonce, executable: npx, args: [vitest, run, tests/daemon/p1-73-nonce-consume-order.test.ts] }
+      - { alias: p173-scope, executable: npx, args: [vitest, run, tests/daemon/p1-73-exec-token-scope-digest.test.ts] }
+      - { alias: p173-passed-neg, executable: npx, args: [vitest, run, tests/daemon/p1-73-passed-negative.test.ts] }
+      - { alias: p173-subprocess, executable: npx, args: [vitest, run, tests/daemon/p1-73-subprocess-scope-boundary.test.ts] }
+      - { alias: p173-toctou, executable: npx, args: [vitest, run, tests/daemon/p1-73-toctou-worktree-path.test.ts] }
+      - { alias: typecheck, executable: npx, args: [tsc, --noEmit] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    施工型：五项同属 merger/gateway 信任边界，一次施工一次回写。
+    (a) 重排 merger 合并路径：非破坏性校验（签名/Evidence/Scope/提交绑定）全部前置，
+        consumeNonce 移入合并互斥、校验全过之后原子执行；补「失败不耗」「重放拒」。
+    (b) assertExecTokenForWrite 增加请求侧 scope digest 入参并与 claims.writable_scope_digest 比对；
+        gateway 写路径如需则限定行段传入当前 writable_paths digest。
+    (c) 负向用例覆盖零命令/ENOENT/非零/超时/拦截 → 不得可合并 PASSED。
+    (d) 哨兵目录实测普通子进程是否越 Scope；只记事实，越界则标架构缺口待拍板，不停工改容器模型。
+    (e) 动态探测 realpath→writeFile TOCTOU 窗口；能复现记复现，不能复现记窗口存在性。
+    命中停工点（改隔离模型 / 改 baseline-gates 或 Evidence 字段语义 / readonly 测试变红）先推 WIP 报审。
+  touches:
+    - { path: daemon/pipeline/merger.ts, change: modify, why: "Nonce 消费移至校验全过之后", symbols: [] }
+    - { path: daemon/core/exec-token.ts, change: modify, why: "assertExecTokenForWrite 增加 Scope Digest 比对", symbols: ["assertExecTokenForWrite"] }
+    - { path: daemon/mcp/gateway.ts, change: modify, why: "写路径如需传入/比对 scope digest（限定行段）", symbols: [] }
+    - { path: tests/daemon/p1-73-nonce-consume-order.test.ts, change: create, why: "Nonce 顺序与重放负向", symbols: [] }
+    - { path: tests/daemon/p1-73-exec-token-scope-digest.test.ts, change: create, why: "Token Scope Digest 变更拒写", symbols: [] }
+    - { path: tests/daemon/p1-73-passed-negative.test.ts, change: create, why: "PASSED 五路径负向", symbols: [] }
+    - { path: tests/daemon/p1-73-subprocess-scope-boundary.test.ts, change: create, why: "子进程 Scope 边界哨兵实测", symbols: [] }
+    - { path: tests/daemon/p1-73-toctou-worktree-path.test.ts, change: create, why: "TOCTOU 窗口动态验证", symbols: [] }
+    - { path: docs/ledger/p1-73-p0-security-path-closure.md, change: create, why: "专项报告", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P173-A, test_path: tests/daemon/p1-73-nonce-consume-order.test.ts, level: unit, debt: "待开工交付" }
+    - { acceptance_id: P173-B, test_path: tests/daemon/p1-73-exec-token-scope-digest.test.ts, level: unit, debt: "待开工交付" }
+    - { acceptance_id: P173-C, test_path: tests/daemon/p1-73-passed-negative.test.ts, level: unit, debt: "待开工交付" }
+    - { acceptance_id: P173-D, test_path: tests/daemon/p1-73-subprocess-scope-boundary.test.ts, level: unit, debt: "待开工交付；越界仅记事实" }
+    - { acceptance_id: P173-E, test_path: tests/daemon/p1-73-toctou-worktree-path.test.ts, level: unit, debt: "待开工交付" }
+    - { acceptance_id: P173-F, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "专项报告与台账回写；门禁 npm run check:docs" }
+governance:
+  spec_refs:
+    - docs/specs/development-tasks-active.md#task-p1.73
+    - docs/ledger/p1-47-verification-worker-eval.md
+  depends_on:
+    - { id: TASK-P1.47, kind: soft }
+    - { id: TASK-P1.4, kind: soft }
+  code_facts:
+    - { ref: "daemon/pipeline/merger.ts:1091-1124", note: "readonly 实读 · assertEvidenceControlAndRevision(consumeNonce) 先于 assertEvidenceSignatureGate（Nonce 提前消费）" }
+    - { ref: "daemon/pipeline/merger.ts:463-555", note: "readonly 实读 · assertEvidenceControlAndRevision 定义与 consumeNonce 分支" }
+    - { ref: "daemon/core/exec-token.ts:119", note: "readonly 实读 · issueExecToken 写入 writable_scope_digest" }
+    - { ref: "daemon/core/exec-token.ts:224-258", note: "readonly 实读 · assertExecTokenForWrite 只校 token/contract_id/worktree，不校 Scope Digest" }
+    - { ref: "daemon/mcp/gateway.ts:443", note: "readonly 实读 · 写路径调用 assertExecTokenForWrite（当前未传 scope digest）" }
+    - { ref: "daemon/mcp/path-resolver.ts:35-112", note: "readonly 实读 · resolveSafeWorktreePath realpath 边界（TOCTOU 窗口上沿）" }
+    - { ref: "daemon/mcp/gateway.ts:906", note: "readonly 实读 · gateway 写路径 resolveSafeWorktreePath 后写文件（TOCTOU 窗口下沿候选）" }
+  non_goals:
+    - "不核销任何挂账；不算独立验收；不升格独立证据（第七次仍 contract_1796382160293_2ujcu / f82781c4 / 94882522；第六次仍 P-427）；不推翻 P-392"
+    - "不动真供应商链路；不读 .stagent/；不读、拷贝、打印任何真实凭据值与名称"
+    - "不改 baseline-gates.ts 门禁逻辑；不改 Evidence 既有字段语义；不改 orchestrator.ts"
+    - "不擅自把普通子进程隔离改成强制容器；边界测试只证事实不定架构方向"
+    - "立卡 ≠ 开工；本 PR 不预建专项报告；不并其他卡"
+  fail:
+    - "立卡 PR 预建了专项报告或新增了产品代码 / 测试文件"
+    - "施工改了 baseline-gates.ts / Evidence 既有字段语义 / orchestrator.ts，或擅自改隔离模型为强制容器"
+    - "readonly 测试变红未停工报审；代码/测试/报告出现真实凭据值或名称"
+    - "报告宣称独立验收已建立、挂账已核销、或 P0 风险完全解除"
+  adr_revisions: []
+  defaults:
+    - "子进程边界实测若证可越界 → 标「架构缺口待拍板」（强制容器 vs 文档声明边界），不在本卡定方向"
+    - "R-11：估算 L 不得直接进入 READY / IN_PROGRESS；开工前须拆分或修卡改估算"
+    - "不核销；不算独立验收；不升格独立证据；不动真供应商；不读凭据"
+  open_questions:
+    - "Q1：子进程边界实测若证可越界，隔离方向（强制容器 vs 文档声明边界）待 Tina 拍板——本卡不定方向"
+  estimate: L
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: "tightened — assertExecTokenForWrite 增 Scope Digest 比对（本卡 DoD-b）；其余写权语义不变"
+```
+
+* **背景**：外部 P0 审查修订版证实 Nonce 提前消费与 ExecToken 缺 Scope Digest 比对；与 PASSED 负向、子进程边界、TOCTOU 同属 merger/gateway 信任边界，合并一张卡一次回写最省。
+* **取舍**：五项同卡；边界/TOCTOU 只证事实；越界不定架构；不核销；立卡 ≠ 开工。
+* **验收**：见 DoD (a)–(e) 与 acceptance P173-A…F；专项报告完工落盘。
