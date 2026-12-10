@@ -2730,3 +2730,400 @@ governance:
 <a id="task-p1.76"></a>
 
 > **迁出注记**：`TASK-P1.76` 已于 P-536 完工回写（施工 [#717](https://github.com/he18718143986-design/IDE/pull/717) squash 合入 main `e1e283ae5f64255ff25ebb58ef1d1f6a8debb400`；立卡 P-531 · 修卡 P-533 · 施工期修订 P-536），详细卡正文已迁入 [`development-tasks-completed.md#task-p1.76`](./development-tasks-completed.md#task-p1.76) §3.4fm。结论**方案页三图已接数据并渲染为图形**：`schemeDraftFromMidpane` 三图经同文件 `buildMermaid*` 由中栏投影生成（空模块留空串），`MermaidCard` 动态导入 `mermaid@^12.4.1`（strict）渲染，抛错 / 空 SVG / 缺 `getBBox` 回退源码并明示；新测 9 例；J22A-P1 仅 L57–59 按 Q3 拍板限定改写（P-522 `p0-4` 先例留痕）；`elkjs` 按 EPL-2.0 使用（Tina 拍板）；专项报告 [`p1-76-mermaid-render.md`](../ledger/p1-76-mermaid-render.md)。Daemon / 门禁 / `render-scheme-diagrams.ts` / `PanoramaPane.tsx` 零 diff。**Mermaid 渲染落地 ≠ 交互审计缺口全核销**（G2 核销与否待 P1.74 处置倾向拍板后另行收窄）；真实图形渲染路径无自动化覆盖、未做浏览器实测；不算独立验收；不升格独立证据；不核销任何挂账；未读凭据。
+
+### 3.4fn Demo 反馈环——方案页 Demo 补「修改原型」回流（TASK-P1.77 · NEW_TASK）
+
+<a id="task-p1.77"></a>
+
+#### 【Task P1.77】Demo 反馈环——方案页 Demo 补「修改原型」回流 `[NEW_TASK]`
+
+> **立卡说明（2026-12-10 · P-537）**：依 Tina 对 P1.74 处置倾向拍板立卡。操作者由我执行。纯 docs 变更，不改产品代码与测试。基线 official main `81c2af82998e3b3bfb70a9fb541f41cc307a3ffe`（[#718](https://github.com/he18718143986-design/IDE/pull/718) / P-536）。当场实读 changelog 首条为 `## P-536`（第 520 条 / 可见 `351.`），全库无 `## P-537` 标题 / `TASK-P1.77` / `TASK-P1.78` / `TASK-P1.79` / `3.4fn` / `3.4fo` / `3.4fp`；与 P1.77 / P1.78 / P1.79 共用 **P-537**（版本头第 **521** 条，可见 **`352.`**）；**P-285 未占用、不改号**。本立卡不预建专项报告。估算 M · 优先级 P2 · **施工型**。**先澄清、后施工**：开工前须由 Tina 拍板 Q1（复活 `DemoPreviewPane` vs 增强 `scheme-demo-embed`），未拍板不写码。
+>
+> **来源**：P1.74 专报 [`p1-74-interaction-audit.md`](../ledger/p1-74-interaction-audit.md) §2 G3（部分维持）+ §10.1 拍板。立卡实读（main `81c2af82`）：方案页 Demo 闭环**已在**——`SchemeReviewPane.tsx` 内嵌 iframe `data-testid="scheme-demo-embed"`（L780–795，`sandbox="allow-scripts"`）、失败重试 / 显式降级（L797–828）、「确认此 Demo」（L830–850）、已确认提示（L852–862）、「生成 Demo」入口（L864–881）；回调 props L93–96；路由接线 `index.tsx` `handleGenerateSchemeDemo` L1627、`handleConfirmSchemeDemo` L1683、`SchemeReviewPane` Demo props L4409–4444。**缺**：「修改原型」回流面——`DemoPreviewPane.tsx`（101 行；`onRevise`「修改原型」L16–17 / L52–55、`onConfirm` L64–67、iframe 经 `demoIframeProps` L87）全库仅 `index.tsx` L152 import、**零挂载**；`viewport-routing.ts` L9 现行视口仅 `scheme`，旧 `demo` 一律映射回 `scheme`。
+>
+> **DoD**：
+> - **(a) Q1 澄清**：开工首步报审 Tina 拍板 Q1；拍板结论写进专报。
+> - **(b) 回流入口**：按拍板方向在方案页 Demo 区提供「修改原型」回流——回到右栏继续对话修改方案，**本卡不调 Daemon、不新增接口**（同 `DemoPreviewPane.onRevise` 语义）；确认后右栏锁定属 L-05，不在本卡。
+> - **(c) 既有闭环不回退**：生成 / 确认 / 失败重试 / 显式降级 / 过期（`demoStale`）的现行行为与 `data-testid` 不变；不改确认谓词与 Demo 门禁判定。
+> - **(d) 单一 Demo 面**：方案页不得同时出现两套 Demo 预览；选 (B) 时须沿用 `demoIframeProps`（`demo_origin` 不变）并移除重复内嵌，选 (A) 时 `DemoPreviewPane` 处置（保留零挂载 / 删除 import）开工时定，默认不删组件文件。
+> - **(e) 测试**：新测试覆盖回流入口出现条件与回调、既有闭环回归。
+> - **(f) 专项报告**：`docs/ledger/p1-77-demo-feedback-loop.md`（立卡只定名不预建）+ 台账回写。
+>
+> **writable**：`src/components/studio/SchemeReviewPane.tsx` 限 Demo 区段 L780–881 与 Demo 回调 props L93–96；`src/routes/index.tsx` 限 `SchemeReviewPane` Demo props 接线段 L4409–4444（如需接右栏回流，限传入已有右栏能力，不新建状态机）；`src/components/studio/DemoPreviewPane.tsx`（仅 Q1 选 (B) 时）；新测试 `tests/components/p1-77-demo-feedback-loop.test.tsx`；专项报告；台账五文件 + `development-tasks-completed.md`。
+>
+> **readonly**：`daemon/**`、`src/lib/ipc/demo-origin.ts`、`src/components/studio/viewport-routing.ts`（不新增视口）、`StudioViewportShell.tsx`、`JourneyFourActProgress.tsx`、`SchemeReviewPane.tsx` 限定行段以外全部、`index.tsx` 限定行段以外全部（含 L1627 / L1683 两个 handler 本体）、全部既有测试（含 `tests/ui/task-c18-scheme-single-pane.test.tsx`、`tests/ui/task-c22-confirm-wiring.test.tsx`）、`docs/specs/supervisor.md`、P1.74–P1.76 卡面与报告。
+>
+> **停工点**：Q1 未拍板即写码；需改 Daemon / Demo 生成或确认接口；需改确认谓词或 Demo 门禁；需新增视口 ID；需改 `demo_origin`；readonly 测试变红；需动 readonly——命中即停工报审。
+>
+> **明确排除**：不改 Daemon；不改门禁语义；不改 L-05 右栏锁定；不新增视口；不核销任何挂账（G3 收窄另评）；不宣称独立验收；不升格独立证据。
+>
+> **开放问题默认**：Q1——(A) 增强 `scheme-demo-embed`（**默认倾向**：内嵌闭环已在、`DemoPreviewPane` 零挂载已久）vs (B) 复活 `DemoPreviewPane`；开工报审 Tina 拍板，本卡不选定。回流后是否自动聚焦右栏输入框，开工时定。
+>
+> **审批边界**：本审批不是代码施工授权、不是代码合并批准；**立卡 ≠ 开工**；后续施工须 Tina 单卡点名授权；PR 全绿且 CLEAN 后另行报授权合入。
+
+```yaml task-card
+id: TASK-P1.77
+status: NEW_TASK
+contract:
+  intent:
+    title: "Demo Feedback Loop — Revise-Prototype Return Path"
+    description: >-
+      施工型：方案页 Demo 已有生成/确认/降级闭环，缺「修改原型」回流面（DemoPreviewPane 零挂载）。
+      先澄清 Q1（增强 scheme-demo-embed vs 复活 DemoPreviewPane，默认倾向增强内嵌）再施工。
+      不改 Daemon/门禁/确认谓词。立卡 ≠ 开工。
+    risk_level: LOW
+  acceptance:
+    - id: P177-A
+      check: auto
+      text: >-
+        Q1 方向经 Tina 拍板后再写码；拍板结论写入专项报告。
+    - id: P177-B
+      check: auto
+      text: >-
+        方案页 Demo 区提供「修改原型」回流入口，回到右栏继续对话；不调 Daemon、不新增接口。
+    - id: P177-C
+      check: auto
+      text: >-
+        生成 / 确认 / 失败重试 / 显式降级 / 过期的既有行为与 data-testid 不变；方案页只有一套 Demo 预览。
+    - id: P177-D
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-77-demo-feedback-loop.md 落盘；不核销、不算独立验收；台账五文件 + completed 完工回写。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - src/components/studio/SchemeReviewPane.tsx
+      - src/routes/index.tsx
+      - src/components/studio/DemoPreviewPane.tsx
+      - tests/components/p1-77-demo-feedback-loop.test.tsx
+      - docs/ledger/p1-77-demo-feedback-loop.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+      - docs/specs/development-tasks-changelog.md
+    readonly_paths:
+      - daemon/**
+      - src/lib/ipc/demo-origin.ts
+      - src/components/studio/viewport-routing.ts
+      - src/components/studio/StudioViewportShell.tsx
+      - src/components/studio/JourneyFourActProgress.tsx
+      - docs/specs/supervisor.md
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: p177-ui, executable: npx, args: [vitest, run, tests/components/p1-77-demo-feedback-loop.test.tsx] }
+      - { alias: p177-regress, executable: npx, args: [vitest, run, tests/ui/task-c18-scheme-single-pane.test.tsx, tests/ui/task-c22-confirm-wiring.test.tsx] }
+      - { alias: typecheck, executable: npx, args: [tsc, --noEmit] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    先报审 Q1（默认倾向增强 scheme-demo-embed）；拍板后在 SchemeReviewPane Demo 区段补「修改原型」回流，
+    路由侧只传已有右栏能力；既有闭环不回退；命中停工点先推 WIP 报审。
+  touches:
+    - { path: src/components/studio/SchemeReviewPane.tsx, change: modify, why: "Demo 区段补回流入口（L780–881 / props L93–96）", symbols: ["SchemeReviewPane"] }
+    - { path: src/routes/index.tsx, change: modify, why: "Demo props 接线段（L4409–4444）", symbols: [] }
+    - { path: tests/components/p1-77-demo-feedback-loop.test.tsx, change: create, why: "回流入口与回归测试", symbols: [] }
+    - { path: docs/ledger/p1-77-demo-feedback-loop.md, change: create, why: "专项报告", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P177-A, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "Q1 拍板属流程前置，拍板结论写入专项报告；门禁 npm run check:docs" }
+    - { acceptance_id: P177-B, test_path: tests/components/p1-77-demo-feedback-loop.test.tsx, level: unit, debt: "待开工交付" }
+    - { acceptance_id: P177-C, test_path: tests/components/p1-77-demo-feedback-loop.test.tsx, level: unit, debt: "待开工交付" }
+    - { acceptance_id: P177-D, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "专项报告与台账回写属文档交付；门禁 npm run check:docs" }
+governance:
+  spec_refs:
+    - docs/specs/development-tasks-active.md#task-p1.77
+    - docs/ledger/p1-74-interaction-audit.md
+  depends_on:
+    - { id: TASK-P1.75, kind: soft }
+  code_facts:
+    - { ref: "src/components/studio/SchemeReviewPane.tsx:780-881", note: "P-537 实读 · Demo 内嵌 / 失败 / 确认 / 生成区段" }
+    - { ref: "src/components/studio/SchemeReviewPane.tsx:93-96", note: "P-537 实读 · Demo 回调 props" }
+    - { ref: "src/components/studio/DemoPreviewPane.tsx:16-87", note: "P-537 实读 · onRevise「修改原型」/ onConfirm / demoIframeProps；零挂载" }
+    - { ref: "src/routes/index.tsx:4409-4444", note: "P-537 实读 · SchemeReviewPane Demo props 接线" }
+    - { ref: "src/components/studio/viewport-routing.ts:9", note: "P-537 实读 · 现行视口仅 scheme" }
+  non_goals:
+    - "不改 Daemon；不改门禁语义与确认谓词；不新增视口；不改 demo_origin"
+    - "不核销任何挂账；不算独立验收；不升格独立证据；不读 .stagent/；不读凭据"
+    - "立卡 ≠ 开工；本 PR 不预建专项报告"
+  fail:
+    - "Q1 未拍板即写码；改了 Daemon、门禁或确认谓词"
+    - "方案页同时出现两套 Demo 预览；既有闭环行为回退；报告宣称独立验收或挂账已核销"
+  adr_revisions: []
+  defaults:
+    - "Q1 默认倾向增强 scheme-demo-embed（待拍板）；DemoPreviewPane 组件文件默认不删"
+  open_questions:
+    - "Q1：增强 scheme-demo-embed（默认倾向）vs 复活 DemoPreviewPane——开工报审 Tina 拍板"
+    - "Q2：回流后是否自动聚焦右栏输入框——开工时定"
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+### 3.4fo 施工幕任务图收口——四处并列面收进「② 施工」幕位（TASK-P1.78 · NEW_TASK）
+
+<a id="task-p1.78"></a>
+
+#### 【Task P1.78】施工幕任务图收口——四处并列面收进「② 施工」幕位 `[NEW_TASK]`
+
+> **立卡说明（2026-12-10 · P-537）**：依 Tina 对 P1.74 处置倾向拍板立卡。操作者由我执行。纯 docs 变更，不改产品代码与测试。基线 official main `81c2af82998e3b3bfb70a9fb541f41cc307a3ffe`（[#718](https://github.com/he18718143986-design/IDE/pull/718) / P-536）。当场实读 changelog 首条为 `## P-536`（第 520 条 / 可见 `351.`），全库无 `## P-537` 标题 / `TASK-P1.77` / `TASK-P1.78` / `TASK-P1.79` / `3.4fn` / `3.4fo` / `3.4fp`；与 P1.77 / P1.78 / P1.79 共用 **P-537**（版本头第 **521** 条，可见 **`352.`**）；**P-285 未占用、不改号**。本立卡不预建专项报告。估算 M · 优先级 P2 · **施工型**。依赖 P1.75 四幕壳层，**不抢同一壳层**（四幕顶栏 readonly）。
+>
+> **来源**：P1.74 专报 §2 G4（维持「分散」事实）+ §10.1 拍板。立卡实读（main `81c2af82`）四处并列：(1) `TaskGraphPane` 挂 `index.tsx` `graphContent` L3963–3968，经 `WorkspaceLayout.tsx` `graphPane`（L401–412，`GRAPH_TAB_ID` L36）呈现，入口已并入合同操作台单门（C.16）；(2) `FileTreeSpecsSection` 在左侧合同栏「规范与资产」（`index.tsx` L4355）；(3)(4) `ProjectMapPane` / `SystemMapPane` 同嵌方案页（`SchemeReviewPane.tsx` L576–588，L.18「同页嵌系统地图、禁止另开 Tab」）。四幕壳：`StudioViewportShell.tsx` 顶栏 L58–92（`JourneyFourActProgress` L64–68），内容区 L94–110 只呈现 `dispute` / `scheme` / `contract` / `demo`；`graph` 插槽 L33 已声明**未渲染**。`journey-stage.ts` 枚举含 `construction`。
+>
+> **DoD**：
+> - **(a) 幕位收口**：`journey_stage` 处于「② 施工」时，中栏同一壳层内可达施工视图（任务图为主），四处并列面形成单一主入口；收口形态按 Q1 开工时定。
+> - **(b) 不抢壳层**：四幕顶栏与 `JourneyFourActProgress` 零 diff；只在 `StudioViewportShell` 内容区与插槽做文章；不新增视口 ID、不新增 ActivityBar Tab。
+> - **(c) 不改施工语义**：点亮 / 开工 / 核验按钮与 L-06 现状不变（自动推进不在本卡）；`TaskGraphPane` / `TaskGraphPanel` 组件内部不改。
+> - **(d) 测试**：新测试覆盖施工幕收口呈现、非施工幕不变、缺省 / 非法 `journey_stage` 降级。
+> - **(e) 专项报告**：`docs/ledger/p1-78-construction-act-graph.md`（立卡只定名不预建）+ 台账回写。
+>
+> **writable**：`src/components/studio/StudioViewportShell.tsx` 限 props L22–36 与内容区 L43–49 / L94–110（顶栏 L58–92 除外）；`src/routes/index.tsx` 限 `StudioViewportShell` props 段 L4268–4300 与 `graphContent` L3963–3968；`src/components/studio/SchemeReviewPane.tsx` 限 L576–588（`ProjectMapPane` / `SystemMapPane` 嵌入点）；新测试 `tests/components/p1-78-construction-act.test.tsx`；专项报告；台账五文件 + `development-tasks-completed.md`。
+>
+> **readonly**：`daemon/**`、`src/components/studio/JourneyFourActProgress.tsx`、`src/lib/state/journey-stage.ts`、`src/components/studio/TaskGraphPane.tsx`、`src/components/graph/TaskGraphPanel.tsx`、`src/components/FileTreeSpecsSection.tsx`、`src/components/project/ProjectMapPane.tsx`、`src/components/project/SystemMapPane.tsx`、`src/components/WorkspaceLayout.tsx`、`src/components/studio/viewport-routing.ts`、上列限定行段以外全部、全部既有测试（含 `tests/components/p1-75-journey-four-act.test.tsx`、`tests/ui/studio-viewport-switching.test.tsx`、`tests/ui/task-c18-scheme-single-pane.test.tsx`、`tests/ui/task-c16-single-door.test.tsx`、`tests/ui/left-boss-path.test.tsx`、`tests/ui/scheme-review-playtest.test.tsx`、`tests/ui/system-map-pane.test.tsx`、`tests/ui/project-map-pane.test.tsx`、`tests/ui/task-graph-illumination.test.tsx`、`tests/ui/studio-lens-shell.test.tsx`）、`docs/specs/supervisor.md`、P1.74–P1.77 卡面与报告。
+>
+> **停工点**：需改四幕顶栏 / `JourneyFourActProgress` / 投影；需新增视口 ID 或 ActivityBar Tab（C.16 单门 / L.18）；需改点亮 / 开工 / 核验语义；需动 readonly 组件内部；readonly 测试变红；需改 Daemon——命中即停工报审。
+>
+> **明确排除**：不改 Daemon；不改门禁语义；不做 L-06 自动推进；不做 G6 认可 / 合入编排；不核销任何挂账（G4 收窄另评）；不宣称独立验收；不升格独立证据。
+>
+> **开放问题默认**：Q1 收口形态——(A) 施工幕激活 `StudioViewportShell` `graph` 插槽、中栏直呈 `TaskGraphPane`，`ProjectMapPane` / `SystemMapPane` 随幕位迁入（**默认倾向**），`FileTreeSpecsSection` 留左栏、幕位内给入口；(B) 组件原位不动、只在施工幕内做入口聚合；开工时定，本卡不选定。`graphContent` 旧 Tab 路径是否保留为技术细节入口，开工时定，倾向保留。
+>
+> **审批边界**：本审批不是代码施工授权、不是代码合并批准；**立卡 ≠ 开工**；后续施工须 Tina 单卡点名授权；PR 全绿且 CLEAN 后另行报授权合入。
+
+```yaml task-card
+id: TASK-P1.78
+status: NEW_TASK
+contract:
+  intent:
+    title: "Construction Act — Consolidate Task Graph Surfaces"
+    description: >-
+      施工型：TaskGraphPane / FileTreeSpecsSection / ProjectMapPane / SystemMapPane 四处并列，
+      收口进四幕壳「② 施工」幕位；依赖 P1.75 壳层但不改四幕顶栏；不新增视口/Tab；不改施工语义。立卡 ≠ 开工。
+    risk_level: LOW
+  acceptance:
+    - id: P178-A
+      check: auto
+      text: >-
+        journey_stage 为 construction 时，中栏同一壳层内可达施工视图（任务图为主），四处并列面形成单一主入口。
+    - id: P178-B
+      check: auto
+      text: >-
+        四幕顶栏与 JourneyFourActProgress 零 diff；非施工幕呈现不变；缺省 / 非法 journey_stage 降级不崩。
+    - id: P178-C
+      check: auto
+      text: >-
+        不新增视口 ID 或 ActivityBar Tab；点亮 / 开工 / 核验语义不变；Daemon 零 diff。
+    - id: P178-D
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-78-construction-act-graph.md 落盘；不核销、不算独立验收；台账五文件 + completed 完工回写。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - src/components/studio/StudioViewportShell.tsx
+      - src/routes/index.tsx
+      - src/components/studio/SchemeReviewPane.tsx
+      - tests/components/p1-78-construction-act.test.tsx
+      - docs/ledger/p1-78-construction-act-graph.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+      - docs/specs/development-tasks-changelog.md
+    readonly_paths:
+      - daemon/**
+      - src/components/studio/JourneyFourActProgress.tsx
+      - src/lib/state/journey-stage.ts
+      - src/components/studio/TaskGraphPane.tsx
+      - src/components/graph/TaskGraphPanel.tsx
+      - src/components/FileTreeSpecsSection.tsx
+      - src/components/project/ProjectMapPane.tsx
+      - src/components/project/SystemMapPane.tsx
+      - src/components/WorkspaceLayout.tsx
+      - src/components/studio/viewport-routing.ts
+      - docs/specs/supervisor.md
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: p178-ui, executable: npx, args: [vitest, run, tests/components/p1-78-construction-act.test.tsx] }
+      - { alias: p178-regress, executable: npx, args: [vitest, run, tests/components/p1-75-journey-four-act.test.tsx, tests/ui/studio-viewport-switching.test.tsx, tests/ui/task-c18-scheme-single-pane.test.tsx, tests/ui/system-map-pane.test.tsx, tests/ui/project-map-pane.test.tsx] }
+      - { alias: typecheck, executable: npx, args: [tsc, --noEmit] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    Q1 开工时定（默认倾向激活 StudioViewportShell graph 插槽、施工幕中栏直呈任务图）；
+    只动壳层内容区与限定接线段，四幕顶栏零 diff；命中停工点先推 WIP 报审。
+  touches:
+    - { path: src/components/studio/StudioViewportShell.tsx, change: modify, why: "内容区按施工幕呈现（顶栏除外）", symbols: ["StudioViewportShell"] }
+    - { path: src/routes/index.tsx, change: modify, why: "StudioViewportShell props 与 graphContent 接线段", symbols: [] }
+    - { path: src/components/studio/SchemeReviewPane.tsx, change: modify, why: "ProjectMapPane / SystemMapPane 嵌入点（L576–588）", symbols: ["SchemeReviewPane"] }
+    - { path: tests/components/p1-78-construction-act.test.tsx, change: create, why: "施工幕收口测试", symbols: [] }
+    - { path: docs/ledger/p1-78-construction-act-graph.md, change: create, why: "专项报告", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P178-A, test_path: tests/components/p1-78-construction-act.test.tsx, level: unit, debt: "待开工交付" }
+    - { acceptance_id: P178-B, test_path: tests/components/p1-78-construction-act.test.tsx, level: unit, debt: "待开工交付" }
+    - { acceptance_id: P178-C, test_path: tests/components/p1-78-construction-act.test.tsx, level: unit, debt: "待开工交付" }
+    - { acceptance_id: P178-D, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "专项报告与台账回写属文档交付；门禁 npm run check:docs" }
+governance:
+  spec_refs:
+    - docs/specs/development-tasks-active.md#task-p1.78
+    - docs/ledger/p1-74-interaction-audit.md
+  depends_on:
+    - { id: TASK-P1.75, kind: soft }
+  code_facts:
+    - { ref: "src/routes/index.tsx:3963-3968", note: "P-537 实读 · graphContent 挂 TaskGraphPane" }
+    - { ref: "src/routes/index.tsx:4268-4300", note: "P-537 实读 · StudioViewportShell 接已存 journey_* 投影" }
+    - { ref: "src/routes/index.tsx:4355", note: "P-537 实读 · FileTreeSpecsSection 在左侧合同栏" }
+    - { ref: "src/components/studio/SchemeReviewPane.tsx:576-588", note: "P-537 实读 · ProjectMapPane / SystemMapPane 同嵌方案页" }
+    - { ref: "src/components/studio/StudioViewportShell.tsx:33", note: "P-537 实读 · graph 插槽已声明未渲染" }
+    - { ref: "src/components/studio/StudioViewportShell.tsx:58-92", note: "P-537 实读 · 四幕顶栏（readonly 行段）" }
+    - { ref: "src/components/WorkspaceLayout.tsx:401-412", note: "P-537 实读 · graphPane 呈现 graphContent" }
+  non_goals:
+    - "不改 Daemon；不改门禁语义；不改四幕顶栏与投影；不新增视口或 ActivityBar Tab"
+    - "不做 L-06 自动推进；不做 G6 编排；不核销任何挂账；不算独立验收；不读 .stagent/；不读凭据"
+    - "立卡 ≠ 开工；本 PR 不预建专项报告"
+  fail:
+    - "改了四幕顶栏 / JourneyFourActProgress / Daemon；新增视口或 Tab"
+    - "改了点亮 / 开工 / 核验语义；readonly 测试变红未停工；报告宣称独立验收或挂账已核销"
+  adr_revisions: []
+  defaults:
+    - "Q1 默认倾向激活 graph 插槽中栏直呈任务图；graphContent 旧路径倾向保留为技术细节入口"
+  open_questions:
+    - "Q1：收口形态——(A) 激活 graph 插槽中栏直呈（默认倾向）vs (B) 原位不动只做入口聚合——开工时定"
+    - "Q2：graphContent 旧 Tab 路径是否保留——开工时定，倾向保留"
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+### 3.4fp §19 L-10 规范修订——JourneyStage 投影表文与 renderSchemeDiagrams 表文对齐实态（TASK-P1.79 · NEW_TASK）
+
+<a id="task-p1.79"></a>
+
+#### 【Task P1.79】§19 L-10 规范修订——`JourneyStage` 投影表文与 `renderSchemeDiagrams` 表文对齐实态 `[NEW_TASK]`
+
+> **立卡说明（2026-12-10 · P-537）**：依 Tina 对 P1.74 处置倾向拍板立卡。操作者由我执行。纯 docs 变更，不改产品代码与测试。基线 official main `81c2af82998e3b3bfb70a9fb541f41cc307a3ffe`（[#718](https://github.com/he18718143986-design/IDE/pull/718) / P-536）。当场实读 changelog 首条为 `## P-536`（第 520 条 / 可见 `351.`），全库无 `## P-537` 标题 / `TASK-P1.77` / `TASK-P1.78` / `TASK-P1.79` / `3.4fn` / `3.4fo` / `3.4fp`；与 P1.77 / P1.78 / P1.79 共用 **P-537**（版本头第 **521** 条，可见 **`352.`**）；**P-285 未占用、不改号**。本立卡不预建专项报告。估算 S · 优先级 P2 · **docs 型**（规范修订走独立 docs 卡，不与施工卡混）。
+>
+> **来源**：P1.74 专报 §1 / §3 观察 + §10.1 拍板。立卡实读 `docs/specs/supervisor.md`（main `81c2af82`，1822 行）：
+> - **L1805**（§19 已知缺口表）：「| L-10 | 没有 `JourneyStage` 投影 | 前端在 `index.tsx` 中自行组合合同、图谱与预览状态 | §16.2 由 Daemon 投影广播 |」——过时：投影已在 Daemon 下发（`presentation-projector.ts`），前端经 `JourneyFourActProgress` 消费渲染（P1.75）。
+> - **L1090**（§14.x 视图纪律）：「……`renderSchemeDiagrams`（J.9b / V-07）未交付，本条不把它写成已实现。」——滞后：函数已实现（`render-scheme-diagrams.ts` L188）。**实读更正（报审）**：拍板原文写「已接线 P1.76」，但 P1.76 按 Q2 (A) 用同文件 `buildMermaid*` 生成方案页三图，**未**把 `renderSchemeDiagrams` 接到方案页；该函数现仅由 `panorama-projection.ts` L145 → `PanoramaPane` 消费（`<pre>` 源码，`PanoramaPane.tsx` L407）。修订表文须如实写这一点，不写「已接线」。
+> - 同源观察（不在本卡默认范围）：L1104（§14.x 条款表）「`renderSchemeDiagrams` | **未交付**（实现面）」同样滞后；§18 V-07（L1752）/ J-01（L1767）仍 ⏳。
+>
+> **DoD**：
+> - **(a) L1805 修订**：L-10 改为「投影已存在、四幕 UI 已落地（P1.75），残余为幕次编排与同页连续呈现」口径（措辞开工定稿，不改表结构与其他行）。
+> - **(b) L1090 修订**：改为「`renderSchemeDiagrams` 已实现、现仅供 `PanoramaPane`；方案页三图由中栏投影经 `buildMermaid*` 生成并图形渲染（P1.76）；V-07 未按『接线并有测』销 ⏳」口径。
+> - **(c) 不扩面**：只改上述两行表文；§18 矩阵状态、L1104、ADR 与规范语义不动。
+> - **(d) 留痕**：修订前后对照写进 changelog 与完工回写；本卡默认不出专项报告。
+>
+> **writable**：`docs/specs/supervisor.md` 限 L1090、L1805 两行；台账五文件 + `development-tasks-completed.md`。
+>
+> **readonly**：`src/**`、`daemon/**`、`tests/**`、`docs/user-journey.md`、`docs/ledger/**`、`supervisor.md` 两行以外全部（含 §18 矩阵 L1740–1786、L1104）、P1.74–P1.78 卡面与报告。
+>
+> **停工点**：需改两行以外的规范内容；需改 §18 矩阵状态；修订触及规范语义而非事实表文；`check:docs` 报错——命中即停工报审。
+>
+> **明确排除**：不改产品代码与测试；不改 §18 矩阵；不把规范目标写成已交付；不核销任何挂账；不宣称独立验收；不升格独立证据。
+>
+> **开放问题默认**：Q1——L1104 是否同卡处理，默认**不处理、只登记**，待 Tina 拍板；Q2——修订表文是否加「（P-xxx 修订）」尾注，倾向加。
+>
+> **审批边界**：本审批不是代码施工授权、不是代码合并批准；**立卡 ≠ 开工**；后续施工须 Tina 单卡点名授权；PR 全绿且 CLEAN 后另行报授权合入。
+
+```yaml task-card
+id: TASK-P1.79
+status: NEW_TASK
+contract:
+  intent:
+    title: "Spec Revision — §19 L-10 JourneyStage & renderSchemeDiagrams Statements"
+    description: >-
+      docs 型：supervisor.md L1805（L-10 没有 JourneyStage 投影）与 L1090（renderSchemeDiagrams 未交付）表文滞后，
+      修订为与实态一致（投影已下发、四幕 UI 已落地；renderSchemeDiagrams 已实现但仅供 PanoramaPane）。
+      只改两行；不改 §18 矩阵。立卡 ≠ 开工。
+    risk_level: LOW
+  acceptance:
+    - id: P179-A
+      check: auto
+      text: >-
+        supervisor.md L1805 L-10 表文改为投影已存在、四幕 UI 已落地（P1.75）、残余为幕次编排与同页连续呈现。
+    - id: P179-B
+      check: auto
+      text: >-
+        supervisor.md L1090 表文改为 renderSchemeDiagrams 已实现、仅供 PanoramaPane，方案页三图经 buildMermaid* 渲染（P1.76），V-07 仍 ⏳。
+    - id: P179-C
+      check: auto
+      text: >-
+        除两行外 supervisor.md 零 diff；§18 矩阵不动；check:docs 通过；台账五文件 + completed 完工回写。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - docs/specs/supervisor.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+      - docs/specs/development-tasks-changelog.md
+    readonly_paths:
+      - src/**
+      - daemon/**
+      - tests/**
+      - docs/user-journey.md
+      - docs/ledger/**
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+      - { alias: check-knowledge, executable: npm, args: [run, check:knowledge] }
+design:
+  approach: >-
+    只改 supervisor.md L1090 / L1805 两行事实表文；修订前后对照写 changelog；不扩面。
+  touches:
+    - { path: docs/specs/supervisor.md, change: modify, why: "L1090 / L1805 表文对齐实态", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P179-A, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "规范表文修订属文档交付；门禁 npm run check:docs" }
+    - { acceptance_id: P179-B, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "规范表文修订属文档交付；门禁 npm run check:docs" }
+    - { acceptance_id: P179-C, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "规范表文修订属文档交付；门禁 npm run check:docs" }
+governance:
+  spec_refs:
+    - docs/specs/development-tasks-active.md#task-p1.79
+    - docs/ledger/p1-74-interaction-audit.md
+  depends_on:
+    - { id: TASK-P1.75, kind: soft }
+    - { id: TASK-P1.76, kind: soft }
+  code_facts:
+    - { ref: "docs/specs/supervisor.md:1805", note: "P-537 实读 · L-10「没有 JourneyStage 投影」过时" }
+    - { ref: "docs/specs/supervisor.md:1090", note: "P-537 实读 · renderSchemeDiagrams「未交付」滞后" }
+    - { ref: "docs/specs/supervisor.md:1104", note: "P-537 实读 · 同源滞后，默认不处理只登记" }
+    - { ref: "src/lib/studio/panorama-projection.ts:145", note: "P-537 实读 · renderSchemeDiagrams 唯一产品调用方" }
+    - { ref: "src/lib/journey/render-scheme-diagrams.ts:188", note: "P-537 实读 · renderSchemeDiagrams 已实现" }
+  non_goals:
+    - "不改产品代码与测试；不改 §18 矩阵；不改两行以外规范内容"
+    - "不核销任何挂账；不算独立验收；不升格独立证据；不读 .stagent/；不读凭据"
+    - "立卡 ≠ 开工"
+  fail:
+    - "改了两行以外的规范内容或 §18 矩阵状态"
+    - "把 renderSchemeDiagrams 写成已接线方案页；把规范目标写成已交付"
+  adr_revisions: []
+  defaults:
+    - "L1104 默认不处理只登记；本卡默认不出专项报告"
+  open_questions:
+    - "Q1：L1104 是否同卡处理——默认不处理，待 Tina 拍板"
+    - "Q2：修订表文是否加 P 号尾注——倾向加"
+  estimate: S
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
