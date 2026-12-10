@@ -34,23 +34,24 @@ const STAGE_SET = new Set<string>(JOURNEY_STAGES);
 const SUBSTATE_SET = new Set<string>(JOURNEY_SUBSTATES);
 
 /** 子态白话（粒度：§16.2 表行名，开工默认） */
-export const JOURNEY_SUBSTATE_LABELS: Readonly<Record<JourneySubstate, string>> =
-  {
-    plan_chatting: "聊天中",
-    plan_demo: "Demo 试看",
-    plan_handoff: "交接中",
-    plan_project_mapping: "整理项目地图",
-    build_running: "进行中",
-    build_checking: "自动检查",
-    build_rework: "返工",
-    waiting_for_you: "等你决定",
-    build_stopping: "正在停止",
-    playtest_live: "体验中",
-    playtest_inspecting: "自查中",
-    playtest_conflict: "项目有新改动",
-    merged: "已合入",
-    aborted: "已放弃",
-  };
+export const JOURNEY_SUBSTATE_LABELS: Readonly<
+  Record<JourneySubstate, string>
+> = {
+  plan_chatting: "聊天中",
+  plan_demo: "Demo 试看",
+  plan_handoff: "交接中",
+  plan_project_mapping: "整理项目地图",
+  build_running: "进行中",
+  build_checking: "自动检查",
+  build_rework: "返工",
+  waiting_for_you: "等你决定",
+  build_stopping: "正在停止",
+  playtest_live: "体验中",
+  playtest_inspecting: "自查中",
+  playtest_conflict: "项目有新改动",
+  merged: "已合入",
+  aborted: "已放弃",
+};
 
 export type JourneyProjectionDegrade = "missing" | "invalid" | null;
 
@@ -76,7 +77,11 @@ export function resolveJourneyActPresentation(
   degrade: JourneyProjectionDegrade;
   currentActIndex: number; // -1 = 无高亮（缺省/非法/aborted）
 } {
-  if (journeyStage === undefined || journeyStage === null || journeyStage === "") {
+  if (
+    journeyStage === undefined ||
+    journeyStage === null ||
+    journeyStage === ""
+  ) {
     return { stage: null, degrade: "missing", currentActIndex: -1 };
   }
   if (!STAGE_SET.has(journeyStage)) {
