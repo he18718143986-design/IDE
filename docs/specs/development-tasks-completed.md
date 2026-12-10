@@ -21692,7 +21692,9 @@ governance:
   depends_on: []
   code_facts:
     - { ref: "src/routes/index.tsx:2676-2685", note: "readonly · journey_stage 只存不渲染" }
-    - { ref: "src/components/studio/SchemeReviewPane.tsx:269-286", note: "readonly · MermaidCard 源码展示" }
+    - { ref: "src/components/studio/SchemeReviewPane.tsx:269-286", note: "readonly · MermaidCard 空源 return null（L270）、非空展示源码" }
+    - { ref: "src/lib/journey/scheme-draft.ts:250-252", note: "readonly · schemeDraftFromMidpane 三图恒空 → 方案页主路径无图（续工修正 G2）" }
+    - { ref: "docs/specs/supervisor.md:1805", note: "readonly · §19 L-10 表文仍写无投影（规范滞后，本卡不改）" }
     - { ref: "daemon/state/presentation-projector.ts:224-244", note: "readonly · Daemon 已下发 journey_*" }
     - { ref: "docs/specs/supervisor.md:1786", note: "readonly · §18 统计 ✅ 0 / ⏳ 39" }
   non_goals:
@@ -21706,7 +21708,7 @@ governance:
     - "读取或写入真实凭据值/名称；把规范目标写成已交付"
   adr_revisions: []
   defaults:
-    - "底稿差距排序维持；G3/G5 收窄主语；阶段 1 走既有 P1.75/P1.76；阶段 2/3 暂缓后立卡"
+    - "底稿差距排序维持；G3/G5 收窄主语；G2 修正主语（主路径三图不出现，P1.76 现卡不含数据接线，倾向修卡后开工，不选定）；阶段 1 走既有 P1.75/P1.76；阶段 2/3 暂缓后立卡"
   open_questions: []
   estimate: M
   invariants:
@@ -21718,7 +21720,7 @@ governance:
 
 - **TASK-P1.74 writable_paths（6）**：`docs/ledger/p1-74-interaction-audit.md`、台账五文件含 `development-tasks-completed.md`。
 - **TASK-P1.74 readonly_paths**：`src/**` / `daemon/**` / `tests/**` / ledger README / `supervisor.md` / `user-journey.md` —— 零 diff。
-- `TASK-P1.74` 状态变更为 **`[COMPLETED]`**（评估 docs PR 合入后补 squash SHA；立卡 P-531 · 完工回写 P-532）。估算 M，P1，评估型。诚实口径：**评估完成**——主要构件已具备但未串成单页四幕旅程；六条差距排序维持；处置只出不选定；**评估完成 ≠ 核销 / ≠ 独立验收**。
+- `TASK-P1.74` 状态变更为 **`[COMPLETED]`**（评估 docs PR 合入后补 squash SHA；立卡 P-531 · 完工回写 P-532）。估算 M，P1，评估型。诚实口径：**评估完成**——主要构件已具备但未串成单页四幕旅程；六条差距排序维持；续工修正 G2 主语（方案页主路径三图卡不出现，P1.76 现卡范围不含数据接线，倾向修卡后开工、不选定）；处置只出不选定；**评估完成 ≠ 核销 / ≠ 独立验收**。
 - **状态维持**：合同 `MERGED`、第七次独立证据口径不变（`contract_1796382160293_2ujcu` / `f82781c4` / `94882522`；不推翻 P-392、第六次仍是 P-427）；CI.2 Hold、活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED、R23 暂缓、Console 未立卡、J.53–J.62 关闭、#344 不动；层 3 / 报告 P2/P3 / 阶段 3/4、Baseline Gate 残余、G2 IPC 残余、F4/F5/F6 收窄后残余继续挂账；本线还有 TASK-P1.73（施工中·#710）与并行的 P1.75 / P1.76（均 `NEW_TASK`）。
 
 ### 3.4fi F4/F5/F6 残余项实测评估——封堵/扩展/提示效果实测 + Linux/真供应商验证可行性评估（TASK-P1.72 · COMPLETED）

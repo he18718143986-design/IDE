@@ -24,10 +24,10 @@
 | | 规范目标（≠ 已交付） | 前端实态（直读） |
 | --- | --- | --- |
 | 单页四幕 | §16.1 中栏顶常驻 ①方案→②施工→③试玩→④已合入；§16.2 / D8 前端只消费 Daemon 投影 | `journey_stage` **只存不渲染**（`index.tsx` L2676–2685）；全库无以 `journey_stage` 驱动 UI 的渲染消费 |
-| 图表 | §3.2 / §14 业务图表流；V-07 三图由结构渲染 | `MermaidCard` **只展示源码文本**（`SchemeReviewPane.tsx` L269–286，L283 明文「后续可接 Mermaid 渲染」）；`package.json` **无** `mermaid` 依赖 |
+| 图表 | §3.2 / §14 业务图表流；V-07 三图由结构渲染 | **方案页主路径三图卡不出现**：前端 `SchemeDraft` 经 `schemeDraftFromMidpane` 生成时 `mermaid*` 三字段恒为空串（`scheme-draft.ts` L168 / L250–252），`MermaidCard` 遇空源 `return null`（`SchemeReviewPane.tsx` L270）；即便有源，`MermaidCard` 也**只展示源码文本**（L279–284，L283 明文「后续可接 Mermaid 渲染」）。`renderSchemeDiagrams` 已实现但只供 `PanoramaPane`（同样 `<pre>` 源码）；`package.json` **无** `mermaid` 依赖（续工修正，见 §9） |
 | Demo | §3.4 Demo 在图表与决议下、主按钮上；可生成/确认/降级 | 方案页内嵌 iframe + 生成/确认/降级按钮**在**；独立 `DemoPreviewPane`（含「修改原型」）**已实现但未挂载**（仅 `index.tsx` L152 import，无 JSX 使用） |
 | 验收矩阵 §18 | 接线并有测前不得 COMPLETED | **现行统计 `✅ 0` / `⏳ 39`**（`supervisor.md` L1786）——规范登记态，非本卡核销面 |
-| §19 L-10 | 原文仍写「没有 `JourneyStage` 投影」 | **Daemon 投影已存在**（J.8 / `journey-stage.ts` / `presentation-projector.ts` L224–244）；落差主语已变为「前端未消费投影做 UI」——**§19 表文过时，本卡不改规范（readonly）** |
+| §19 L-10 | 原文仍写「没有 `JourneyStage` 投影」（`supervisor.md` L1805） | **Daemon 投影已存在**（J.8 / `journey-stage.ts` / `presentation-projector.ts` L224–244）；落差主语已变为「前端未消费投影做 UI」——**§19 表文过时，本卡不改规范（readonly）** |
 
 ## 2. 六条差距逐项复核（DoD a + b）
 
@@ -43,22 +43,23 @@
 | **处置选项** | 转施工卡（已立 **TASK-P1.75**） / 暂缓 / 不做 |
 | **倾向（不选定）** | **转施工卡 · 走既有 P1.75**；不宜再并行另立同主题卡 |
 
-### G2 · Mermaid 图形未渲染（底稿 #2）
+### G2 · Mermaid 图形未渲染（底稿 #2 · 续工修正主语）
 
 | 面 | 内容 |
 | --- | --- |
-| **规范目标** | §3.2 业务图表流；§18 V-07（⏳）三图由 `renderSchemeDiagrams` 从结构渲染 |
-| **前端实态** | 源码生成：`scheme-draft.ts` / `render-scheme-diagrams.ts` 可产出三图字符串；展示：`MermaidCard` L269–286 用 `<pre>` 打源码，L283 注释承认未接渲染；调用点 L500–515（架构示意 / 主流程 / 脑图）；依赖面：`package.json` 无 mermaid |
-| **对底稿** | **维持**；属呈现层缺口，数据管线已部分具备 |
-| **处置选项** | 转施工卡（已立 **TASK-P1.76**） / 暂缓 / 不做 |
-| **倾向（不选定）** | **转施工卡 · 走既有 P1.76**；失败降级回退源码展示与卡面开放问题一致 |
+| **规范目标** | §3.2 业务图表流；§18 V-07（⏳，`supervisor.md` L1752）三图由 `renderSchemeDiagrams` 从结构渲染 |
+| **前端实态** | **数据面**：`renderSchemeDiagrams` 已实现（`src/lib/journey/render-scheme-diagrams.ts` L188），V-07 登记测试文件 `tests/unit/scheme-diagrams.test.ts` 存在；但其**唯一**产品调用方是 `src/lib/studio/panorama-projection.ts` L145 → `PanoramaPane`（挂在 `TaskGraphPane` L54），且以 `<pre>` 显示源码（`PanoramaPane.tsx` L406–412）。方案页主路径：`index.tsx` 只用 `schemeDraftFromMidpane`（L922 / L946）建 `SchemeDraft`，该函数把 `mermaidArchitecture` / `mermaidFlow` / `mermaidMindmap` 写成空串（`scheme-draft.ts` L168 注释、L250–252），Daemon 中栏投影亦声明「mermaid 三图不在此生成」（`scheme-midpane-projection.ts` L6）；`index.tsx` L1521 明文禁止 `rebuildSchemeFromCorpus` 作默认源（该函数仅 Daemon `compile-loop.ts` L1090 使用）。**呈现面**：`MermaidCard`（L269–286）空源即 `return null`（L270），非空时 `<pre>` 打源码（L279–284），调用点 L500–515；`package.json` 无 mermaid |
+| **对底稿** | **维持差距、修正主语**：方案页主路径并非「展示 Mermaid 源码」，而是**三图卡整块不出现**；缺口 = 「方案页未接 `renderSchemeDiagrams` 数据」+「无图形渲染」两层。首轮报告「MermaidCard 只展示源码文本」只描述了组件能力，不是主路径体验 |
+| **对既有 P1.76 的影响（事实）** | P1.76 卡面 writable 限 `MermaidCard` 及相关行段，readonly 含「方案数据字段定义」，明确排除「不改方案数据结构」；按现行卡面施工，`MermaidCard` 即便改为图形渲染，方案页主路径仍因空源 `return null` **看不到图**。是否把「给方案页喂 `renderSchemeDiagrams` 输出」纳入 P1.76，属卡面范围问题，本卡不改 P1.76（只读其卡面） |
+| **处置选项** | (i) 修卡 P1.76：扩 writable 至方案页数据接线（不改字段定义，只填值），估算可能由 S 上调；(ii) 维持 P1.76 只做组件渲染 + 另立「方案页三图数据接线」卡，两卡串行；(iii) P1.76 改投 `PanoramaPane` 已有数据的位置先见效；(iv) 暂缓 / 不做 |
+| **倾向（不选定）** | **倾向 (i) 修卡 P1.76 后再开工**——否则施工完成后主路径仍无可感知变化；次选 (ii)。排序仍维持 #2 |
 
 ### G3 · Demo 反馈环不完整（底稿 #3）
 
 | 面 | 内容 |
 | --- | --- |
 | **规范目标** | §3.4 Demo 位置与 can_sign；§5.4.1 失败呈现；§16.1 方案幕含 Demo（可选） |
-| **前端实态** | **在**：`SchemeReviewPane` 生成 Demo（L728–745）、内嵌 iframe（L644–658）、确认（L695–714）、失败重试/降级（L661–693）；路由侧 `handleGenerateSchemeDemo` / `handleConfirmSchemeDemo` 接线。**缺**：`DemoPreviewPane`（「修改原型」/「确认 Demo」完整条）**零挂载**；`viewport-routing.ts` 现行视口仅 `scheme` / `dispute`，无独立 Demo 视口 |
+| **前端实态** | **在**：`SchemeReviewPane` 生成 Demo（L728–745）、内嵌 iframe（L644–658）、确认（L695–714）、失败重试/降级（L661–693）；路由侧 `handleGenerateSchemeDemo` / `handleConfirmSchemeDemo` 接线。**缺**：`DemoPreviewPane`（「修改原型」/「确认 Demo」完整条）**零挂载**；`viewport-routing.ts` 现行视口仅 `scheme` / `dispute`（`STUDIO_VIEWPORT_IDS = ["scheme"]` L9；旧 `demo`「原型试玩」等 legacy 值一律映射回 `scheme`，L16–20 / L51–56），无独立 Demo 视口 |
 | **对底稿** | **部分维持**：生成→确认→降级闭环在方案页内存在；「改原型回流」专用面与独立 Demo 幕**未串上**；不宜写成「完全没有 Demo」 |
 | **处置选项** | 转施工卡（挂载/合并 DemoPreviewPane 或增强内嵌反馈） / 暂缓（等四幕 UI 落点后再定） / 不做 |
 | **倾向（不选定）** | **暂缓至 P1.75 幕次壳落地后再立卡**；先澄清「复活 DemoPreviewPane」vs「增强 scheme-demo-embed」二选一（本卡不选定） |
@@ -98,25 +99,26 @@
 | 底稿观察 | 实读 |
 | --- | --- |
 | §19 L-10 投影已存在但前端未消费 | **成立**（见 §1 / G1）；§19 表「没有投影」原文**过时**，属规范债，本卡不改 |
-| §18 矩阵仍全 ⏳ | **成立**（L1740–1786，`✅ 0` / `⏳ 39`） |
+| §18 矩阵仍全 ⏳ | **成立**（L1740–1786，`✅ 0` / `⏳ 39`）。续工补：V-07 相关函数 `renderSchemeDiagrams` 与其登记测试文件已存在但未接到方案页，按「接线并有测前不得 COMPLETED」维持 ⏳ 有据；另 `supervisor.md` L1090「`renderSchemeDiagrams`（J.9b / V-07）未交付」字面已落后于源码（函数在、未接线），与 L-10 同属规范表文滞后，本卡不改规范 |
+| §19 L-10 表文 | `supervisor.md` L1805「没有 `JourneyStage` 投影 / 前端自行组合」——投影已在 Daemon 下发；前端全库仅 `src/lib/ipc/frames.ts` L142 类型与 `index.tsx` L524 / L2677–2678 存取，无渲染消费（续工对 main 全量源码文本检索确认） |
 | 用户旅程文档诚实口径 | `user-journey.md` L179–183「还没交付的能力」明文北极星等未交付——与「目标 ≠ 已交付」一致 |
 
 ## 4. 三阶段实施建议（对底稿：维持并微调 · 不选定）
 
 | 阶段 | 底稿输入 | 实读后倾向（不选定） | 已有卡 / 建议 |
 | --- | --- | --- | --- |
-| **阶段 1** | 四幕进度 + Mermaid 图形 | **维持**为最先可感知主旅程缺口；两卡已立 | **P1.75**（G1）· **P1.76**（G2）；本卡不另立 |
+| **阶段 1** | 四幕进度 + Mermaid 图形 | **维持**为最先可感知主旅程缺口；两卡已立；**G2 须先解决 P1.76 范围（数据接线）否则阶段 1 对 G2 无可感知产出** | **P1.75**（G1）· **P1.76**（G2，倾向修卡后开工）；本卡不另立 |
 | **阶段 2** | Demo 反馈环 + 任务图分散 | **维持顺序**；建议在阶段 1 幕次壳落地后点名 | 建议后续卡（未立）：Demo 反馈面澄清卡；施工幕任务图收口卡 |
 | **阶段 3** | 元素级反馈 + 认可/合入同页仪式 | **维持后置**；依赖幕次与试玩/合入入口稳定 | 建议后续卡（未立）：V-14 深链；试玩/合入幕编排 |
 
-**对底稿六条排序**：实读**维持** G1>G2>G3>G4>G5>G6；仅对 G3/G5 收窄主语（见上），不改序。
+**对底稿六条排序**：实读**维持** G1>G2>G3>G4>G5>G6；对 G3/G5 收窄主语，对 G2 修正主语（三图卡主路径不出现，缺口含数据接线），不改序。
 
 ## 5. 处置汇总表（DoD c · 只列不选定）
 
 | ID | 转施工卡 | 暂缓 | 不做 | **倾向（不选定）** |
 | --- | --- | --- | --- | --- |
 | G1 四幕进度 | ✅ 已有 P1.75 | — | — | **走 P1.75** |
-| G2 Mermaid 图形 | ✅ 已有 P1.76 | — | — | **走 P1.76** |
+| G2 Mermaid 图形 | ✅ 已有 P1.76（范围不含数据接线）/ 修卡 / 另立接线卡 | 可 | 可 | **修卡 P1.76 后走 P1.76**（次选另立接线卡） |
 | G3 Demo 反馈环 | 可新立 | ✅ 等幕次壳 | 可 | **暂缓后立卡** |
 | G4 任务图分散 | 可新立 | ✅ 等施工幕位 | 可 | **暂缓后立卡** |
 | G5 元素级反馈 | 可新立（V-14） | ✅ | 可 | **暂缓 / 后置** |
@@ -143,3 +145,23 @@
 ## 8. 状态维持（回写同步口径）
 
 合同 `MERGED`、第七次独立证据口径不变（`contract_1796382160293_2ujcu` / `f82781c4` / `94882522`；不推翻 P-392、第六次仍是 P-427）；CI.2 Hold、活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED、R23 暂缓、Console 未立卡、J.53–J.62 关闭、#344 不动；层 3 / 报告 P2/P3 / 阶段 3/4、Baseline Gate 残余、G2 IPC 残余、F4/F5/F6 收窄后残余继续挂账；本线还有 TASK-P1.73（施工中·#710）与并行的 P1.75 / P1.76。
+
+## 9. 续工复核修正（2026-12-10 · 同 P-532 · 同 PR #712）
+
+续工会话按 Tina 指令对首轮报告逐项回读 main `253cac1c` 源码（只读；对 main 快照 `src/` / `daemon/` / `tests/` / `docs/` 做全文检索），结论：
+
+| 项 | 首轮 | 续工实读 | 处理 |
+| --- | --- | --- | --- |
+| G1 / L-10 锚点 | 行号成立 | `index.tsx` L2676–2685 / L524–526、`journey-stage.ts` L16–22、`presentation-projector.ts` L224–244 逐条对上；补 L-10 原文行 `supervisor.md` L1805、`frames.ts` L142 | 维持 + 补锚 |
+| **G2 前端实态** | 「`MermaidCard` 只展示源码文本」 | 方案页主路径 `mermaid*` 恒空 → `MermaidCard` `return null` → **三图卡不出现**；`renderSchemeDiagrams` 只供 `PanoramaPane` | **修正主语**；新增 P1.76 范围事实与处置选项 |
+| G3 | `DemoPreviewPane` 仅 import 未挂载 | 全库仅 `index.tsx` L152 import；成立；补 `viewport-routing.ts` legacy `demo` 映射锚点 | 维持 + 补锚 |
+| G4 | 四处并列 | `TaskGraphPane` L3968、`FileTreeSpecsSection` L4338、`ProjectMapPane` / `SystemMapPane` L440–452 成立 | 维持 |
+| G5 | 回链在、V-14 深链无 | `SchemeQuoteBacklinkBlock` L775；`SchemeReviewPane` 无 `scrollIntoView`；V-14 登记测试 `tests/ui/scheme-evidence-deep-link.test.tsx` **不存在** | 维持 + 补事实 |
+| G6 | 两入口物理分离 | `PlaytestAcceptBlock` L204–214「认可完成」、`EvidenceChecklist` L106–114「核准并合并至主分支」、`index.tsx` L3582 `mergeContract` 成立 | 维持 |
+| §18 / L1090 | 全 ⏳ 成立 | 成立；补 L1090 表文滞后观察 | 维持 + 补观察（不改规范） |
+| user-journey | L179–183 | 「还没交付的能力」段在 L179–181，成立 | 维持 |
+
+**底稿口径**：本续工会话未再获外部《Stagent 现行用户旅程审计》全文，底稿各条以首轮报告 §0 摘录与卡面「开放问题默认」所列排序为准；与底稿原文的逐字对照未在本会话重做，如需须由主会话补发全文。实读结论不受影响（均为源码 / 规范直读事实）。
+
+**红线不变**：不改产品代码与测试；不改 P1.75 / P1.76 卡面；不核销；不算独立验收；不升格独立证据；未读凭据；ledger README 未改。
+
