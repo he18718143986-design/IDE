@@ -1,16 +1,23 @@
 import type { ReactNode } from "react";
 import type { PresentationState } from "@/lib/state/presentation-state";
+import { JourneyFourActProgress } from "@/components/studio/JourneyFourActProgress";
 
 /**
- * Studio 工作台外壳（TASK-C.18：单页方案审阅；TASK-J.23：支持挂载与切入质疑自查）。
+ * Studio 工作台外壳（TASK-C.18：单页方案审阅；TASK-J.23：支持挂载与切入质疑自查；
+ * TASK-P1.75：中栏壳顶栏挂四幕旅程进度条）。
  *
  * - 中间主工作页默认挂「方案审阅」
  * - 支持在质疑触发或用户切换时切入「质疑自查」面板（J.23 纯接线挂载）
  * - 左侧「选合同 / 规范与资产」栏（C.16 保留）
+ * - 顶栏常驻四幕进度（只消费已存 journey_*，不重算）
  */
 export interface StudioViewportShellProps {
   presentationState?: PresentationState | null | undefined;
   presentationMessage?: string | null | undefined;
+  /** TASK-P1.75：Daemon 已存旅程投影（缺省则进度条降级） */
+  journeyStage?: string | null | undefined;
+  journeySubstate?: string | null | undefined;
+  journeyArchived?: boolean | null | undefined;
   /** 活动视口标识（"scheme" | "dispute" 等） */
   activeViewport?: string | undefined;
   onViewportChange?: ((viewport: string) => void) | undefined;
@@ -51,30 +58,39 @@ export function StudioViewportShell(props: StudioViewportShellProps) {
     >
       <div
         data-testid="studio-viewport-header"
-        className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border px-3 py-1.5"
+        className="flex shrink-0 flex-col gap-1 border-b border-border px-3 py-1.5"
       >
-        <span className="text-xs font-medium text-foreground">
-          {isDispute ? "质疑自查" : "方案审阅"}
-        </span>
-        {isDispute && props.onViewportChange ? (
-          <button
-            type="button"
-            data-testid="studio-back-to-scheme"
-            onClick={() => props.onViewportChange?.("scheme")}
-            className="rounded border border-border px-2 py-0.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground"
-          >
-            返回方案审阅
-          </button>
-        ) : null}
-        {props.presentationMessage ? (
-          <span
-            data-testid="studio-presentation-message"
-            className="ml-auto max-w-[60%] truncate text-[11px] text-muted-foreground"
-            title={props.presentationMessage}
-          >
-            {props.presentationMessage}
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <JourneyFourActProgress
+            journeyStage={props.journeyStage}
+            journeySubstate={props.journeySubstate}
+            journeyArchived={props.journeyArchived}
+          />
+          {props.presentationMessage ? (
+            <span
+              data-testid="studio-presentation-message"
+              className="ml-auto max-w-[40%] truncate text-[11px] text-muted-foreground"
+              title={props.presentationMessage}
+            >
+              {props.presentationMessage}
+            </span>
+          ) : null}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-medium text-foreground">
+            {isDispute ? "质疑自查" : "方案审阅"}
           </span>
-        ) : null}
+          {isDispute && props.onViewportChange ? (
+            <button
+              type="button"
+              data-testid="studio-back-to-scheme"
+              onClick={() => props.onViewportChange?.("scheme")}
+              className="rounded border border-border px-2 py-0.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground"
+            >
+              返回方案审阅
+            </button>
+          ) : null}
+        </div>
       </div>
 
       <div
