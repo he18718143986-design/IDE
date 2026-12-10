@@ -21601,6 +21601,126 @@ governance:
 - **继续挂账（不立卡）**：SDK 交付说明「下方施工图」文案失配（Q2 默认不改 SDK）；`TaskGraphPane` 内「确认原型并实施」「开工 / 核验节点」「运行 Worker」「接受 / 重扫基线」按钮随任务图日常不可达（只记录，是否另有可达入口未核实）。
 - **状态维持**：合同 `MERGED`、端到端闭环走通一次口径为第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c4` / tip `94882522`；不推翻 P-392，不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；#586（P-440）属另一会话、已由其自行合入，本线未碰；SDK 剩余面挂账未动；本线无其他 active 施工卡。
 
+### 3.4fk Stagent 交互全面审计复核与优化清单（TASK-P1.74 · COMPLETED）
+
+#### 【Task P1.74】Stagent 交互全面审计复核与优化清单 `[COMPLETED]`
+
+<a id="task-p1.74"></a>
+
+> **完工说明（2026-12-10 · P-532）**：Tina 点名开工 TASK-P1.74（评估型——只读直读不施工）。操作者由我执行。基线 official main `253cac1ccd20f7f05dedb0d598bd65e6d4c4a45d`（[#711](https://github.com/he18718143986-design/IDE/pull/711) / P-531）。专项报告与完工回写同 docs PR（合入后补 squash SHA）；无 `--admin`；不自行合入。当场实读 changelog 首条为 `## P-531`（第 515 条 / 可见 `346.`），全库无 `## P-532` / `p1-74-interaction-audit`；open PR 仅 #344 遗留 + #710（P1.73 施工，不预占本号）；本条 **P-532**（版本头第 **516** 条，可见 **`347.`**），与预占一致、不跳号；可见序号 `347.` ≠ 历史编号 P-347；**P-285 未占用、不改号**。`TASK-P1.74` 由 `[NEW_TASK]` → **`[COMPLETED]`**，正文迁入本文件 §3.4fk。诚实口径：**评估完成**——(a) 规范目标 vs 前端实态两层对照，明确目标 ≠ 已交付；(b) 六条差距排序维持 G1>G2>G3>G4>G5>G6（G3/G5 收窄主语），三阶段倾向维持，处置只出不选定；(c) 专项报告 [`p1-74-interaction-audit.md`](../ledger/p1-74-interaction-audit.md) 落盘。**不核销**；不算独立验收；不升格独立证据；未读凭据；ledger README 未改；P1.75 / P1.76 仍 `NEW_TASK`。本条仅文档回写，零产品代码改动。
+>
+> **立卡说明（2026-12-10 · P-531）**：依 Tina 点名立卡。操作者由我执行。纯 docs，**评估型——只读直读不施工**，**立卡 ≠ 开工**。估算 M · P1。基线 main `6b3a5a058eb80817d13b8ef416e5c52eaa49659c`（#709 / P-530）。与 P1.75 / P1.76 共用立卡编号 P-531。专项报告立卡不预建；ledger 不改。
+>
+> **DoD（已兑现）**：
+> (a) 两层分开实读（规范目标 ≠ 前端实态）；
+> (b) 六条差距与三阶段建议维持/收窄后的事实与倾向，处置只出不选定；
+> (c) 专项报告 `docs/ledger/p1-74-interaction-audit.md` 落盘；
+> (d) 台账五文件 + completed 完工回写。
+>
+> **writable**：专项报告；台账五文件；`development-tasks-completed.md`。
+>
+> **readonly**：全部产品代码与测试；ledger README；既有审计/评估报告；`supervisor.md`；`user-journey.md`；Daemon 全树。
+>
+> **停工点 / 开放问题默认 / 明确排除**：与卡面一致；本轮未改代码、未读凭据、未核销、未选定处置、未并其他卡施工。
+
+```yaml task-card
+id: TASK-P1.74
+status: COMPLETED
+contract:
+  intent:
+    title: "Stagent Interaction Audit Recheck & Optimization Inventory"
+    description: >-
+      Tina 点名开工（P-532）：评估型只读直读不施工。以外部《Stagent 现行用户旅程审计》为底稿，
+      逐项实读复核规范目标 vs 前端实态两层；落盘 p1-74-interaction-audit.md；处置选项只出不选定。
+      不核销。不施工。
+    risk_level: LOW
+  acceptance:
+    - id: P174-A
+      check: auto
+      text: >-
+        专项报告按底稿逐项列出规范目标 vs 前端实态两层对照；明确标注「目标状态 ≠ 已交付」；
+        不把 supervisor.md / user-journey.md 目标写成已接线体验。
+    - id: P174-B
+      check: auto
+      text: >-
+        对底稿六条差距与三阶段建议给出维持或修正后的事实与倾向；每项含处置选项
+        （转施工卡 / 暂缓 / 不做）与倾向；不选定。
+    - id: P174-C
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-74-interaction-audit.md 落盘；写明底稿非结论、不核销、
+        不算独立验收、未读凭据；台账五文件 + completed 完工回写。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - docs/ledger/p1-74-interaction-audit.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+      - docs/specs/development-tasks-changelog.md
+    readonly_paths:
+      - src/**
+      - daemon/**
+      - tests/**
+      - docs/ledger/README.md
+      - docs/specs/supervisor.md
+      - docs/user-journey.md
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    评估型：只读直读。底稿六条差距 + §13/§16/§18/§19 与前端锚点两层对照；处置只出不选定；专项报告落盘。
+  touches:
+    - { path: docs/ledger/p1-74-interaction-audit.md, change: create, why: "专项报告", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P174-A, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；两层对照写入专项报告，门禁 npm run check:docs" }
+    - { acceptance_id: P174-B, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；处置选项与倾向写入报告，只出不选定，门禁 npm run check:docs" }
+    - { acceptance_id: P174-C, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；专项报告与台账回写，门禁 npm run check:docs" }
+governance:
+  delivered: { pr: 711, commit: 253cac1ccd20f7f05dedb0d598bd65e6d4c4a45d }
+  spec_refs:
+    - docs/specs/development-tasks-completed.md#task-p1.74
+    - docs/ledger/p1-74-interaction-audit.md
+    - docs/specs/supervisor.md
+    - docs/user-journey.md
+  depends_on: []
+  code_facts:
+    - { ref: "src/routes/index.tsx:2676-2685", note: "readonly · journey_stage 只存不渲染" }
+    - { ref: "src/components/studio/SchemeReviewPane.tsx:269-286", note: "readonly · MermaidCard 源码展示" }
+    - { ref: "daemon/state/presentation-projector.ts:224-244", note: "readonly · Daemon 已下发 journey_*" }
+    - { ref: "docs/specs/supervisor.md:1786", note: "readonly · §18 统计 ✅ 0 / ⏳ 39" }
+  non_goals:
+    - "不施工、不改产品代码与测试"
+    - "不核销任何挂账；不算独立验收；不升格独立证据"
+    - "不把 supervisor.md 目标状态写成已交付；外部报告只作底稿不作结论"
+    - "不读 .stagent/；不读、拷贝、打印任何真实凭据值与名称"
+    - "不替 Tina 选定处置；不改 ledger README；不并 P1.75/P1.76 施工"
+  fail:
+    - "改了产品代码或测试；核销了挂账；选定了处置并宣称已验收"
+    - "读取或写入真实凭据值/名称；把规范目标写成已交付"
+  adr_revisions: []
+  defaults:
+    - "底稿差距排序维持；G3/G5 收窄主语；阶段 1 走既有 P1.75/P1.76；阶段 2/3 暂缓后立卡"
+  open_questions: []
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+- **TASK-P1.74 writable_paths（6）**：`docs/ledger/p1-74-interaction-audit.md`、台账五文件含 `development-tasks-completed.md`。
+- **TASK-P1.74 readonly_paths**：`src/**` / `daemon/**` / `tests/**` / ledger README / `supervisor.md` / `user-journey.md` —— 零 diff。
+- `TASK-P1.74` 状态变更为 **`[COMPLETED]`**（评估 docs PR 合入后补 squash SHA；立卡 P-531 · 完工回写 P-532）。估算 M，P1，评估型。诚实口径：**评估完成**——主要构件已具备但未串成单页四幕旅程；六条差距排序维持；处置只出不选定；**评估完成 ≠ 核销 / ≠ 独立验收**。
+- **状态维持**：合同 `MERGED`、第七次独立证据口径不变（`contract_1796382160293_2ujcu` / `f82781c4` / `94882522`；不推翻 P-392、第六次仍是 P-427）；CI.2 Hold、活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED、R23 暂缓、Console 未立卡、J.53–J.62 关闭、#344 不动；层 3 / 报告 P2/P3 / 阶段 3/4、Baseline Gate 残余、G2 IPC 残余、F4/F5/F6 收窄后残余继续挂账；本线还有 TASK-P1.73（施工中·#710）与并行的 P1.75 / P1.76（均 `NEW_TASK`）。
+
 ### 3.4fi F4/F5/F6 残余项实测评估——封堵/扩展/提示效果实测 + Linux/真供应商验证可行性评估（TASK-P1.72 · COMPLETED）
 
 #### 【Task P1.72】F4/F5/F6 残余项实测评估——封堵/扩展/提示效果实测 + Linux/真供应商验证可行性评估 `[COMPLETED]`

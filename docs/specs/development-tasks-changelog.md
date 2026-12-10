@@ -1,3 +1,11 @@
+## P-532 · 2026-12-10 · docs: TASK-P1.74 开工评估完成与完工回写（Stagent 交互全面审计复核与优化清单 · 评估完成 ≠ 核销）
+
+- **背景与授权**：Tina 点名开工 TASK-P1.74（估算 M · 优先级 P1 · **评估型——只读直读不施工**）。操作者由我执行。纯 docs 变更（专项报告 + 台账五文件 + `development-tasks-completed.md`）。不改产品代码与测试。不自行合入、不用 `--admin`。基线 official main `253cac1ccd20f7f05dedb0d598bd65e6d4c4a45d`（[#711](https://github.com/he18718143986-design/IDE/pull/711) / P-531）。外部《Stagent 现行用户旅程审计》只作底稿不作结论。
+- **编号**：当场实读 tip `253cac1ccd20f7f05dedb0d598bd65e6d4c4a45d` changelog 首条为 `## P-531`（第 515 条 / 可见 `346.`），全库无 `## P-532` / `p1-74-interaction-audit`；open PR 仅 #344 遗留 + #710（P1.73 施工，不预占本号）；本条 **P-532**（版本头第 **516** 条，可见 **`347.`**），与预占一致、不跳号；可见序号 `347.` ≠ 历史编号 P-347；**P-285 未占用、不改号**。禁止写出标题 `## P-285`。
+- **评估摘要**：专项报告 [`p1-74-interaction-audit.md`](../ledger/p1-74-interaction-audit.md)。(a) 两层分开：规范目标（`supervisor.md` §13/§16/§18/§19、`user-journey.md`）≠ 前端实态；(b) 维持底稿核心判断与六条差距排序 G1>G2>G3>G4>G5>G6（G3 Demo 反馈环收窄为「内嵌闭环在、专用 DemoPreviewPane 未挂载」；G5 元素级收窄为「回链对照在、V-14 深链无」）；§19 L-10 投影已存在（J.8 / `presentation-projector.ts`）但前端只存不渲染（`index.tsx` L2676–2685）；§18 仍 `✅ 0` / `⏳ 39`；(c) 处置倾向：G1→既有 P1.75、G2→既有 P1.76、G3–G6 暂缓后立卡；三阶段维持；只出不选定；(d) 专报落盘。**不核销**；不算独立验收；不升格独立证据；未读凭据；ledger README 未改。
+- **同步**：版本头第 516 条（可见 `347.`）、§1.1 矩阵 TASK-P1.74 → COMPLETED、索引 COMPLETED 并指向 completed §3.4fk、active §3.4fk 仅迁出注记、completed §3.4fk 收纳、Sprint（P-532，P-531 转前序）、changelog P-532。第 515 条 / P-531 及更早条目原文逐字未改。P1.75 / P1.76 卡面与状态本条不动（仍 `NEW_TASK`）。
+- **状态维持**：合同 `MERGED`、第七次独立证据口径不变（`contract_1796382160293_2ujcu` / `f82781c4` / `94882522`；不推翻 P-392、第六次仍是 P-427）；CI.2 Hold、活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED、R23 暂缓、Console 未立卡、J.53–J.62 关闭、#344 不动；层 3 缺口 / 报告 P2/P3 / 阶段 3/4 挂账维持；Baseline Gate 收窄后残余项与 G2 IPC 残余项继续挂账；F4 / F5 / F6 收窄后残余项继续挂账、不提前核销；本线 active 卡 TASK-P1.73（施工中 · #710）+ TASK-P1.75 / P1.76（均 `NEW_TASK`）。现场维持：Daemon 3002/3003/3005–3012 及试玩目录原样；B 线目录保留、3004 已停；`/Users/tina/IDE` 不切换不重置；`.stagent/` 与密钥不拷离现场；任何真实凭据值与名称不读取、不拷贝、不打印、不写入报告与测试。
+
 ## P-531 · 2026-12-10 · docs: 立卡 TASK-P1.74 / TASK-P1.75 / TASK-P1.76（用户旅程审计复核 + 四幕可视化 + Mermaid 图形 · 三卡共用立卡编号）
 
 - **背景与授权**：依 Tina 点名立卡三张卡（评估型 1 + 施工型 2），同一立卡 PR、共用 P-531，卡号顺序 TASK-P1.74 / P1.75 / P1.76。操作者由我执行。纯 docs 变更，不改产品代码与测试，**立卡 ≠ 开工**。外部报告《Stagent 现行用户旅程审计》只作底稿不作结论；卡面结论以开工实读为准。先例 P-521 / [#697](https://github.com/he18718143986-design/IDE/pull/697)。不自行合入、不用 `--admin`。
