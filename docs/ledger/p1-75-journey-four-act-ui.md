@@ -2,7 +2,7 @@
 
 > **卡面**：`docs/specs/development-tasks-active.md` §3.4fl → 完工后迁 `development-tasks-completed.md` §3.4fl  
 > **基线 main**：`253cac1ccd20f7f05dedb0d598bd65e6d4c4a45d`（[#711](https://github.com/he18718143986-design/IDE/pull/711) / P-531）  
-> **施工分支**：`cursor/p175-journey-four-act-9fa1`  
+> **施工分支**：`cursor/p175-journey-four-act-9fa1`（head 施工 tip 见 git；台账 COMPLETED / `delivered` 待开 PR 后回填）  
 > **口径红线**：**不改 Daemon 投影字段 / 算法**；**不改门禁语义**；**不核销任何挂账**；**不算独立验收**；不升格独立证据；不读 `.stagent/`、不读取 / 拷贝 / 打印任何真实凭据值与名称。
 
 ## 1. 开放问题选型（开工默认）
