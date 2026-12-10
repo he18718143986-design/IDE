@@ -19,34 +19,22 @@ const baseOk = {
 describe("TASK-P1.73 PASSED negatives", () => {
   it("P173-C1 零命令：status=BLOCKED → can_merge=false（对齐 G1 / N-⑩）", () => {
     // orchestrator：zeroCommands → status BLOCKED，不得 PASSED
-    expect(
-      deriveCanMerge({ ...baseOk, status: "BLOCKED" }),
-    ).toBe(false);
-    expect(
-      deriveCanMerge({ ...baseOk, status: "PASSED" }),
-    ).toBe(true); // 对照：仅真实 PASSED 可合并
+    expect(deriveCanMerge({ ...baseOk, status: "BLOCKED" })).toBe(false);
+    expect(deriveCanMerge({ ...baseOk, status: "PASSED" })).toBe(true); // 对照：仅真实 PASSED 可合并
   });
 
   it("P173-C2 ENOENT：命令缺失 → status=FAILED → can_merge=false", () => {
     // orchestrator：子进程 ENOENT → passed:false → allPassed:false → FAILED
-    expect(
-      deriveCanMerge({ ...baseOk, status: "FAILED" }),
-    ).toBe(false);
+    expect(deriveCanMerge({ ...baseOk, status: "FAILED" })).toBe(false);
   });
 
   it("P173-C3 非零退出：passed:false → status=FAILED → can_merge=false", () => {
-    expect(
-      deriveCanMerge({ ...baseOk, status: "FAILED" }),
-    ).toBe(false);
+    expect(deriveCanMerge({ ...baseOk, status: "FAILED" })).toBe(false);
   });
 
   it("P173-C4 超时：timedOut → passed:false → status=FAILED/BLOCKED → can_merge=false", () => {
-    expect(
-      deriveCanMerge({ ...baseOk, status: "FAILED" }),
-    ).toBe(false);
-    expect(
-      deriveCanMerge({ ...baseOk, status: "BLOCKED" }),
-    ).toBe(false);
+    expect(deriveCanMerge({ ...baseOk, status: "FAILED" })).toBe(false);
+    expect(deriveCanMerge({ ...baseOk, status: "BLOCKED" })).toBe(false);
   });
 
   it("P173-C5 拦截：interceptorBlocked → status=BLOCKED + UNCONTROLLED → can_merge=false", () => {

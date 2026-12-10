@@ -24,7 +24,7 @@ describe("TASK-P1.73 TOCTOU worktree path window", () => {
     const outside = fs.mkdtempSync(path.join(os.tmpdir(), "p173-toctou-out-"));
     const outsideFile = path.join(outside, "leaked.txt");
     let reproduced = false;
-    let windowExists = true; // 代码路径上 realpath 与 write 非原子 → 窗口存在
+    const windowExists = true; // 代码路径上 realpath 与 write 非原子 → 窗口存在
 
     try {
       // 在父目录上做 symlink 调换以模拟 TOCTOU（macOS/APFS 常见可复现路径）
@@ -35,7 +35,10 @@ describe("TASK-P1.73 TOCTOU worktree path window", () => {
       // 此时若按 safe.absolutePath 写入，可能落到 outside（复现）或失败
       try {
         fs.writeFileSync(safe.absolutePath, "p173-toctou");
-        if (fs.existsSync(outsideFile) || fs.existsSync(path.join(outside, "file.txt"))) {
+        if (
+          fs.existsSync(outsideFile) ||
+          fs.existsSync(path.join(outside, "file.txt"))
+        ) {
           reproduced = true;
         }
         // 也可能写到 symlink 解析后的 outside/file.txt
