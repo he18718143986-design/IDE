@@ -1,3 +1,13 @@
+## P-532 · 2026-12-10 · feat(P1.76): MermaidCard 源码→图形渲染 + 完工回写
+
+- **背景与授权**：Tina 点名开工 TASK-P1.76（施工型）。操作者由我执行。基线 official main `253cac1ccd20f7f05dedb0d598bd65e6d4c4a45d`（[#711](https://github.com/he18718143986-design/IDE/pull/711) / P-531）。施工与完工回写同 PR（开 PR 后回填编号；合入后补 squash SHA）；无 `--admin`；不自行合入。
+- **编号**：当场实读 tip `253cac1c` changelog 首条为 `## P-531`（第 515 条 / 可见 `346.`），全库无 `## P-532` / `p1-76-mermaid-render`；open PR 仅 #344 遗留 + #710（P1.73）；本条 **P-532**（版本头第 **516** 条，可见 **`347.`**），与预占一致、不跳号；可见序号 `347.` ≠ 历史编号 P-347；**P-285 未占用、不改号**。禁止写出标题 `## P-285`。
+- **交付**：`SchemeReviewPane.tsx` `MermaidCard` 动态 `import("mermaid")` 渲染图形；失败明示回退源码；`mermaid@^12.4.1`；测试 `tests/components/p1-76-mermaid-card.test.tsx`（成功 / 失败 / 空 SVG / 空源码）；专项报告 [`p1-76-mermaid-render.md`](../ledger/p1-76-mermaid-render.md)（依赖选型可评估、未停工）。
+- **状态**：`TASK-P1.76` `[NEW_TASK]` → **`[COMPLETED]`**；正文迁 completed §3.4fm；active §3.4fm 仅留迁出注记。
+- **诚实口径**：**图形落地 ≠ 独立验收**；不改 Daemon/门禁；不核销任何挂账；不升格独立证据；浏览器真机视觉未实测。
+- **同步**：版本头第 516 条（可见 `347.`）、§1.1 矩阵 COMPLETED、索引 COMPLETED、active 迁出注记、completed §3.4fm、Sprint（P-532）、changelog P-532。第 515 条 / P-531 及更早条目原文逐字未改。P1.74 / P1.75 卡面未改（并行）；ledger README 不在本卡 writable、未改。
+- **状态维持**：合同 `MERGED`、第七次独立证据口径不变（`contract_1796382160293_2ujcu` / `f82781c4` / `94882522`；不推翻 P-392、第六次仍是 P-427）；CI.2 Hold、活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED、R23 暂缓、Console 未立卡、J.53–J.62 关闭、#344 不动；层 3 缺口 / 报告 P2/P3 / 阶段 3/4 挂账维持；Baseline Gate 收窄后残余项与 G2 IPC 残余项继续挂账；F4 / F5 / F6 收窄后残余项继续挂账、不提前核销；本线 active 卡 TASK-P1.73（施工中 · #710）+ TASK-P1.74 / P1.75（均 `NEW_TASK`）。
+
 ## P-531 · 2026-12-10 · docs: 立卡 TASK-P1.74 / TASK-P1.75 / TASK-P1.76（用户旅程审计复核 + 四幕可视化 + Mermaid 图形 · 三卡共用立卡编号）
 
 - **背景与授权**：依 Tina 点名立卡三张卡（评估型 1 + 施工型 2），同一立卡 PR、共用 P-531，卡号顺序 TASK-P1.74 / P1.75 / P1.76。操作者由我执行。纯 docs 变更，不改产品代码与测试，**立卡 ≠ 开工**。外部报告《Stagent 现行用户旅程审计》只作底稿不作结论；卡面结论以开工实读为准。先例 P-521 / [#697](https://github.com/he18718143986-design/IDE/pull/697)。不自行合入、不用 `--admin`。

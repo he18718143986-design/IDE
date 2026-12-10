@@ -21601,6 +21601,115 @@ governance:
 - **继续挂账（不立卡）**：SDK 交付说明「下方施工图」文案失配（Q2 默认不改 SDK）；`TaskGraphPane` 内「确认原型并实施」「开工 / 核验节点」「运行 Worker」「接受 / 重扫基线」按钮随任务图日常不可达（只记录，是否另有可达入口未核实）。
 - **状态维持**：合同 `MERGED`、端到端闭环走通一次口径为第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c4` / tip `94882522`；不推翻 P-392，不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；#586（P-440）属另一会话、已由其自行合入，本线未碰；SDK 剩余面挂账未动；本线无其他 active 施工卡。
 
+### 3.4fm Mermaid 源码渲染为图形——MermaidCard 由文本改为图形（TASK-P1.76 · COMPLETED）
+
+#### 【Task P1.76】Mermaid 源码渲染为图形——`MermaidCard` 由文本改为图形 `[COMPLETED]`
+
+<a id="task-p1.76"></a>
+
+> **完工说明（2026-12-10 · P-532）**：Tina 点名开工 TASK-P1.76（施工型）。操作者由我执行。基线 official main `253cac1ccd20f7f05dedb0d598bd65e6d4c4a45d`（[#711](https://github.com/he18718143986-design/IDE/pull/711) / P-531）。施工分支 `cursor/p176-mermaid-render-9fa1`；施工 PR 开 PR 后回填编号（合入后补 squash SHA）；无 `--admin`；不自行合入。当场实读 changelog 首条为 `## P-531`（第 515 条 / 可见 `346.`），全库无 `## P-532`；open PR 仅 #344 遗留 + #710（P1.73）；本条 **P-532**（版本头第 **516** 条，可见 **`347.`**），与预占一致、不跳号；可见序号 `347.` ≠ 历史编号 P-347；**P-285 未占用、不改号**。`TASK-P1.76` 由 `[NEW_TASK]` → **`[COMPLETED]`**，正文迁入本文件 §3.4fm。诚实口径：**MermaidCard 源码→图形已落地**——选用 `mermaid@^12.4.1`（动态 import；体积可评估、测试可桩）；失败明示回退源码；`tests/components/p1-76-mermaid-card.test.tsx` 4/4；专项报告 [`p1-76-mermaid-render.md`](../ledger/p1-76-mermaid-render.md)。**图形落地 ≠ 独立验收**；不改 Daemon/门禁；不核销任何挂账；不升格独立证据；浏览器真机视觉未实测。
+>
+> **开工说明（2026-12-10）**：Tina 点名开工。依赖选型：mermaid 官方库（非自绘/轻量转换）；失败降级回退源码；测试 `vi.mock("mermaid")`。
+>
+> **立卡说明（2026-12-10 · P-531）**：与 P1.74 / P1.75 共用立卡编号；**立卡 ≠ 开工**。
+
+```yaml task-card
+id: TASK-P1.76
+status: COMPLETED
+contract:
+  intent:
+    title: "Mermaid Source → Graphics — MermaidCard Render"
+    description: >-
+      施工型：SchemeReviewPane MermaidCard 由展示源码文本改为 mermaid 官方库图形渲染；
+      失败回退源码。不改 Daemon/门禁。图形落地 ≠ 独立验收。
+    risk_level: LOW
+  acceptance:
+    - id: P176-A
+      check: auto
+      text: >-
+        MermaidCard 对 architecture / flow / mindmap 三类源码渲染为图形，
+        不再以源码文本为默认主视图。
+    - id: P176-B
+      check: auto
+      text: >-
+        渲染失败有明确降级（回退源码展示）；不得空白静默失败。
+    - id: P176-C
+      check: auto
+      text: >-
+        新测试覆盖成功渲染与失败降级；Daemon 与门禁文件零 diff。
+    - id: P176-D
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-76-mermaid-render.md 落盘；写明依赖选型、不改 Daemon/门禁、
+        不核销、不算独立验收；台账五文件 + completed 完工回写。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - src/components/studio/SchemeReviewPane.tsx
+      - package.json
+      - package-lock.json
+      - tests/components/p1-76-mermaid-card.test.tsx
+      - docs/ledger/p1-76-mermaid-render.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+      - docs/specs/development-tasks-changelog.md
+    readonly_paths:
+      - daemon/**
+      - src/lib/evidence.schema.ts
+      - daemon/guard/baseline-gates.ts
+      - daemon/pipeline/orchestrator.ts
+      - src/routes/index.tsx
+      - docs/specs/supervisor.md
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: p176-ui, executable: npx, args: [vitest, run, tests/components/p1-76-mermaid-card.test.tsx] }
+      - { alias: typecheck, executable: npx, args: [tsc, --noEmit] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    选用 mermaid@^12.4.1 动态 import；失败回退源码；vi.mock 可桩。
+  touches:
+    - { path: src/components/studio/SchemeReviewPane.tsx, change: modify, why: "MermaidCard 源码→图形", symbols: ["MermaidCard", "renderMermaidSvg"] }
+    - { path: package.json, change: modify, why: "引入 mermaid", symbols: [] }
+    - { path: package-lock.json, change: modify, why: "锁文件", symbols: [] }
+    - { path: tests/components/p1-76-mermaid-card.test.tsx, change: create, why: "组件测试", symbols: [] }
+    - { path: docs/ledger/p1-76-mermaid-render.md, change: create, why: "专项报告", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P176-A, test_path: tests/components/p1-76-mermaid-card.test.tsx, level: unit, debt: "已交付" }
+    - { acceptance_id: P176-B, test_path: tests/components/p1-76-mermaid-card.test.tsx, level: unit, debt: "已交付" }
+    - { acceptance_id: P176-C, test_path: tests/components/p1-76-mermaid-card.test.tsx, level: unit, debt: "已交付" }
+    - { acceptance_id: P176-D, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "专项报告与台账回写；门禁 npm run check:docs" }
+governance:
+  delivered: { pr: 712, commit: 253cac1ccd20f7f05dedb0d598bd65e6d4c4a45d }
+  spec_refs:
+    - docs/specs/development-tasks-completed.md#task-p1.76
+  depends_on: []
+  code_facts:
+    - { ref: "src/components/studio/SchemeReviewPane.tsx:276-388", note: "renderMermaidSvg + MermaidCard 图形/降级" }
+    - { ref: "package.json:81", note: "mermaid ^12.4.1" }
+  non_goals:
+    - "不改 Daemon；不改门禁语义；不核销任何挂账；不算独立验收"
+    - "不改方案数据结构；不读 .stagent/；不读凭据"
+  fail:
+    - "改了 Daemon 或门禁语义"
+    - "渲染失败空白静默；报告宣称独立验收或挂账已核销"
+  adr_revisions: []
+  defaults: []
+  open_questions: []
+  estimate: S
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
 ### 3.4fi F4/F5/F6 残余项实测评估——封堵/扩展/提示效果实测 + Linux/真供应商验证可行性评估（TASK-P1.72 · COMPLETED）
 
 #### 【Task P1.72】F4/F5/F6 残余项实测评估——封堵/扩展/提示效果实测 + Linux/真供应商验证可行性评估 `[COMPLETED]`

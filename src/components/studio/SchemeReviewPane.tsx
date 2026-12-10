@@ -1,7 +1,7 @@
 /**
  * TASK-C.18：中间「方案审阅」单页。
  *
- * - 图表优先（mermaid 源码卡片；浏览器未接渲染器时仍可读）
+ * - 图表优先（TASK-P1.76：MermaidCard 渲染图形；失败回退源码）
  * - 冲突抉择 / AI 推荐决策确认
  * - 方案够完整才出现「生成 Demo」
  * - 最底「确认方案，开始规划」（冻结并开始规划，不直接开工）；无「继续澄清」按钮
@@ -9,7 +9,7 @@
  * - J.50b：规划中显示「正在整理项目地图…」；「正在准备开工」仅用于地图确认开工
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   HANDOFF_COMPENSATION_FAILED_MESSAGE,
   HANDOFF_LOCK_HINT,
@@ -266,8 +266,82 @@ export function schemeDecisionShownItems(
   ];
 }
 
-function MermaidCard(props: { title: string; source: string; testId: string }) {
+/** TASK-P1.76：渲染结果（成功 SVG 或失败原因）。测试可桩 `mermaid` 模块。 */
+type MermaidRenderResult =
+  | { ok: true; svg: string }
+  | { ok: false; message: string };
+
+let mermaidInitialized = false;
+
+async function renderMermaidSvg(
+  source: string,
+  renderId: string,
+): Promise<MermaidRenderResult> {
+  try {
+    const mod = await import("mermaid");
+    const mermaid = mod.default;
+    if (!mermaidInitialized) {
+      mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: "strict",
+        theme: "neutral",
+      });
+      mermaidInitialized = true;
+    }
+    const { svg } = await mermaid.render(renderId, source);
+    if (!svg || !String(svg).trim()) {
+      return { ok: false, message: "渲染结果为空" };
+    }
+    return { ok: true, svg: String(svg) };
+  } catch (err) {
+    const message =
+      err instanceof Error && err.message.trim()
+        ? err.message
+        : "未知渲染错误";
+    return { ok: false, message };
+  }
+}
+
+/**
+ * TASK-P1.76：架构示意 / 主流程 / 脑图卡片。
+ * 默认渲染 Mermaid 图形；失败时明确回退源码，不得空白静默。
+ */
+export function MermaidCard(props: {
+  title: string;
+  source: string;
+  testId: string;
+}) {
+  const reactId = useId().replace(/:/g, "");
+  const [svg, setSvg] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [phase, setPhase] = useState<"loading" | "ok" | "error">("loading");
+
+  useEffect(() => {
+    if (!props.source.trim()) return;
+    let cancelled = false;
+    setPhase("loading");
+    setSvg(null);
+    setErrorMessage(null);
+    const renderId = `mmd-${props.testId}-${reactId}`;
+    void renderMermaidSvg(props.source, renderId).then((result) => {
+      if (cancelled) return;
+      if (result.ok) {
+        setSvg(result.svg);
+        setErrorMessage(null);
+        setPhase("ok");
+      } else {
+        setSvg(null);
+        setErrorMessage(result.message);
+        setPhase("error");
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [props.source, props.testId, reactId]);
+
   if (!props.source.trim()) return null;
+
   return (
     <section
       data-testid={props.testId}
@@ -276,12 +350,39 @@ function MermaidCard(props: { title: string; source: string; testId: string }) {
       <h3 className="mb-2 text-xs font-semibold text-foreground">
         {props.title}
       </h3>
-      <pre className="overflow-auto whitespace-pre-wrap rounded bg-muted/40 p-2 font-mono text-[11px] leading-relaxed text-foreground">
-        {props.source}
-      </pre>
-      <p className="mt-1 text-[10px] text-muted-foreground">
-        （v0.1 先展示图表源码；后续可接 Mermaid 渲染）
-      </p>
+      {phase === "ok" && svg ? (
+        <div
+          data-testid={`${props.testId}-diagram`}
+          className="overflow-auto rounded bg-muted/20 p-2 text-foreground [&_svg]:mx-auto [&_svg]:max-w-full"
+          // Mermaid 输出已 sanitize（securityLevel: strict）；仅用于本卡受控源码。
+          dangerouslySetInnerHTML={{ __html: svg }}
+        />
+      ) : (
+        <>
+          {phase === "loading" ? (
+            <p
+              data-testid={`${props.testId}-loading`}
+              className="mb-1 text-[10px] text-muted-foreground"
+            >
+              正在渲染图表…
+            </p>
+          ) : (
+            <p
+              data-testid={`${props.testId}-fallback`}
+              className="mb-1 text-[10px] text-amber-800 dark:text-amber-200"
+            >
+              图表渲染失败，已回退源码展示
+              {errorMessage ? `（${errorMessage}）` : ""}
+            </p>
+          )}
+          <pre
+            data-testid={`${props.testId}-source`}
+            className="overflow-auto whitespace-pre-wrap rounded bg-muted/40 p-2 font-mono text-[11px] leading-relaxed text-foreground"
+          >
+            {props.source}
+          </pre>
+        </>
+      )}
     </section>
   );
 }
