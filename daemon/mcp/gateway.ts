@@ -440,10 +440,12 @@ export class ScopedWorktreeGateway {
   private assertExecTokenOrDeny(tool: string): MCPToolCallResult | null {
     if (!this.execToken) return null;
     try {
+      // TASK-P1.73：传入当前有效 writable_paths，供 Scope Digest 比对
       this.execToken.store.assertExecTokenForWrite({
         token: this.execToken.getToken(),
         contract_id: this.contract.contract_id,
         worktree: this.worktreeRoot,
+        writable_paths: this.effectiveWriteScope().writable_paths,
       });
       return null;
     } catch (err) {

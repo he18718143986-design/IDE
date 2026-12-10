@@ -1088,13 +1088,15 @@ async function mergeInternal(
 
   // 2b. TASK-P0.1 / TASK-P0.3a 第二道封锁（合并时）：不信任快照里的 can_merge，
   // 直接读真实 Evidence Snapshot 独立重核控制模式、合同版本与沙箱见证，任一缺失即拒。
+  // TASK-P1.73：此处只做非破坏性校验（含 Nonce 格式/绑定/见证），**不消费** Nonce——
+  // 消费推迟到 withTargetBranchLock 内、全部校验通过之后，避免签名/Scope 等失败已烧 Nonce。
   assertEvidenceControlAndRevision(
     snapshot,
     contract.contract_revision,
     worktreePath,
     {
       contractId: contract.contract_id,
-      consumeNonce: Boolean(snapshot.sandbox_witness?.nonce),
+      consumeNonce: false,
     },
   );
 
@@ -1219,6 +1221,20 @@ async function mergeInternal(
         baseBranch,
         baseCommitSha: snapshot.git_info.base_commit_sha,
       });
+
+      // TASK-P1.73：Nonce 原子消费——合并互斥保护下、前置非破坏性校验与锁内基线重核均已通过后执行。
+      // 校验失败路径（签名/Scope/指纹/候选提交/目标分支前进等）不会到达此处，故不会消耗 Nonce。
+      if (snapshot.sandbox_witness?.nonce) {
+        assertEvidenceControlAndRevision(
+          snapshot,
+          contract.contract_revision,
+          worktreePath,
+          {
+            contractId: contract.contract_id,
+            consumeNonce: true,
+          },
+        );
+      }
 
       // 4. Squash merge（-X ours 兜底用户优先；冲突清场用 reset --merge）
       let merge = await execGit(["merge", "--squash", branch], repoRoot);
