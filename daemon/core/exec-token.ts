@@ -218,13 +218,15 @@ export class ExecTokenStore {
   }
 
   /**
-   * Gateway 写路径校验：必须持有未吊销、合同/worktree 匹配的 exec_token。
+   * Gateway 写路径校验：必须持有未吊销、合同/worktree/Scope Digest 匹配的 exec_token。
    * session-token 不得冒充施工写权。
+   * TASK-P1.73：签发时绑定的 writable_scope_digest 必须与请求时 writable_paths 摘要一致。
    */
   assertExecTokenForWrite(input: {
     token: string | null | undefined;
     contract_id: string;
     worktree: string;
+    writable_paths: readonly string[];
   }): ExecTokenClaims {
     if (!input.token) {
       throw new ExecTokenError(
@@ -253,6 +255,13 @@ export class ExecTokenStore {
       throw new ExecTokenError(
         E_EXEC_TOKEN_MISMATCH,
         "exec_token 与 contract_id/worktree 不匹配",
+      );
+    }
+    const requestDigest = digestWritableScope(input.writable_paths);
+    if (!safeEqual(claims.writable_scope_digest, requestDigest)) {
+      throw new ExecTokenError(
+        E_EXEC_TOKEN_MISMATCH,
+        "exec_token writable_scope_digest 与请求 Scope 不一致（签发后 Scope 已变更或伪造）",
       );
     }
     return claims;
