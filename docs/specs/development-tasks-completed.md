@@ -21686,7 +21686,7 @@ design:
     - { acceptance_id: P176-C, test_path: tests/components/p1-76-mermaid-card.test.tsx, level: unit, debt: "已交付" }
     - { acceptance_id: P176-D, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "专项报告与台账回写；门禁 npm run check:docs" }
 governance:
-  delivered: { pr: 712, commit: 253cac1ccd20f7f05dedb0d598bd65e6d4c4a45d }
+  delivered: { pr: 712, commit: f449c50bd3828f3b2ab6027c4f715fe323b63299 }
   spec_refs:
     - docs/specs/development-tasks-completed.md#task-p1.76
   depends_on: []
