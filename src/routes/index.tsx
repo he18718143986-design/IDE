@@ -514,7 +514,7 @@ function Console() {
   const [specsOpen, setSpecsOpen] = useState(true); // C.10f：审阅页内默认展开本轮依据
 
   /** TASK-C.2：Daemon 权威展示态（STATE_CHANGED），驱动 Studio 默认视口 */
-  /** TASK-J.8：附带 journey_*，只存不渲染（四幕 UI 另卡） */
+  /** TASK-J.8：附带 journey_*；TASK-P1.75：接入四幕进度 UI（仍不改 Daemon 字段形状） */
   const [presentationByContract, setPresentationByContract] = useState<
     Record<
       string,
@@ -2673,7 +2673,7 @@ function Console() {
         [p.contract_id]: {
           state: state as PresentationState,
           message: p.message?.trim() || "",
-          // TASK-J.8：只存 Daemon 投影字段，本卡不改 UI
+          // TASK-J.8 / TASK-P1.75：存 Daemon 投影字段；UI 由 JourneyFourActProgress 消费
           ...(p.journey_stage !== undefined
             ? { journey_stage: p.journey_stage }
             : {}),
@@ -4274,6 +4274,23 @@ function Console() {
               presentationMessage={
                 selectedId
                   ? presentationByContract[selectedId]?.message || null
+                  : null
+              }
+              journeyStage={
+                selectedId
+                  ? (presentationByContract[selectedId]?.journey_stage ?? null)
+                  : null
+              }
+              journeySubstate={
+                selectedId
+                  ? (presentationByContract[selectedId]?.journey_substate ??
+                    null)
+                  : null
+              }
+              journeyArchived={
+                selectedId
+                  ? (presentationByContract[selectedId]?.journey_archived ??
+                    null)
                   : null
               }
               activeViewport={studioViewportOverride ?? "scheme"}
