@@ -21601,6 +21601,158 @@ governance:
 - **继续挂账（不立卡）**：SDK 交付说明「下方施工图」文案失配（Q2 默认不改 SDK）；`TaskGraphPane` 内「确认原型并实施」「开工 / 核验节点」「运行 Worker」「接受 / 重扫基线」按钮随任务图日常不可达（只记录，是否另有可达入口未核实）。
 - **状态维持**：合同 `MERGED`、端到端闭环走通一次口径为第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c4` / tip `94882522`；不推翻 P-392，不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；#586（P-440）属另一会话、已由其自行合入，本线未碰；SDK 剩余面挂账未动；本线无其他 active 施工卡。
 
+### 3.4fo 施工幕任务图收口——四处并列面收进「② 施工」幕位（TASK-P1.78 · COMPLETED）
+
+<a id="task-p1.78"></a>
+
+#### 【Task P1.78】施工幕任务图收口——四处并列面收进「② 施工」幕位 `[COMPLETED]`
+
+> **完工说明（2026-12-11 · P-542）**：Tina 点名开工 TASK-P1.78（施工型 · 估算 M · P2），开工前拍板 Q1 选 A′、Q2 保留旧 Tab、Q3 选本地切换；施工中命中 L1 导入行放开（越出限定行段 1 行），Tina 拍板选 1 仅限此一行纳入 writable，按 P-522 `p0-4` 先例留痕，不出修卡 docs PR；CI 全绿后 Tina 授权 squash 合入 #727 与完工回写。操作者由我执行。施工 PR [#727](https://github.com/he18718143986-design/IDE/pull/727)（head `f86b7d41f89d4cd5cd3485ee63f2d46a8d24eb1b`，分支 `wip/p1-78-construction-act`）squash **`75eb927bd20cf5a6fbc9a97f9e793b4963693d49`** 于 2026-12-11T14:30:13Z（UTC）合入 main（父 `e8ed6a31` / [#725](https://github.com/he18718143986-design/IDE/pull/725) P-541）；无 `--admin`。当场实读 main `75eb927b` changelog 首条为 `## P-541`（第 525 条 / 可见 `356.`），全库无 `## P-542` 标题；本条 **P-542**（版本头第 **526** 条，可见 **`357.`**）；可见序号 `357.` ≠ 历史编号 P-357；**P-285 未占用、不改号**。
+>
+> **DoD（已兑现）**：
+> - (a) **幕位收口**：`journey_stage` 为 `construction` 时中栏直呈任务图（A′）；`ProjectMapPane` / `SystemMapPane` 原位保留在方案页，避免只读测试变红与规范冲突；
+> - (b) **本地切换**：施工幕内提供「查看方案 / 回到任务图」本地切换（组件本地 state），离开施工幕即复位，不改动视口系统与 `activeViewport`；
+> - (c) **不抢壳层**：四幕顶栏与 `JourneyFourActProgress` 零 diff；不新增视口 ID、不新增 ActivityBar Tab；
+> - (d) **不改施工语义**：点亮 / 开工 / 核验按钮与 L-06 现状不变；`TaskGraphPane` / `TaskGraphPanel` 组件内部零 diff；
+> - (e) **测试**：新建 `tests/components/p1-78-construction-act.test.tsx` 8 例全过；
+> - (f) **专项报告**：`docs/ledger/p1-78-construction-act-graph.md` 落盘。
+>
+> **交付物清单（PR #727 / 75eb927b）**：
+> - `src/components/studio/StudioViewportShell.tsx`（+53/−8）：L1 导入 `useState`/`useEffect`；L34–38 `graph` prop 说明；L48–66 施工幕判定与本地切换 state；L120–132 aria-label / testid；L136–155 施工幕提示与切换按钮。
+> - `src/routes/index.tsx`（+95/−0）：L4296–4302 传入 `graph={<TaskGraphPane graph={taskGraph} ... />}` 插槽。
+> - `tests/components/p1-78-construction-act.test.tsx`（+217/−0）：8 例组件测试。
+> - `docs/ledger/p1-78-construction-act-graph.md`（+85/−0）：专项报告。
+>
+> **交付与验证**：
+> - CI run `48795893996`（#1442，head `f86b7d41`，attempt 1）：17 项 16 SUCCESS + Bugbot NEUTRAL（用量上限未跑、服务侧异常不挡）；三平台 Unit 真跑 0 失败（Ubuntu 5m33s、macOS 3m24s、Windows 12m11s）；专项 8/8、`multi-worktree-cross-talk` 4/4、`chaos-crash-recovery` 9/9 三平台全过；Lint/Typecheck/Slow 三平台与 Docs/Knowledge/Perf/Detect 实跑通过。
+> - 同沙箱顺序全量比对（专报 §5）：分支 4129 例 / 18 失败 vs main 4121 例 / 41 失败，`golden-slice.test.ts` 计时超时经单核交替取证 5 轮（10/10 过）确认无回归，交替后分支独有失败为 0。
+>
+> **口径红线**：
+> - **施工幕任务图落地 ≠ 交互审计缺口全核销**：G4 项核销与否待后续拍板收窄，本卡不宣称；
+> - **不算独立验收、不升格独立证据**（第七次仍 `contract_1796382160293_2ujcu` / `f82781c4` / `94882522`；第六次仍 P-427；不推翻 P-392）；
+> - **施工幕顶栏「方案审阅」标签瑕疵挂账**（L1842 规范声明施工幕中栏为任务图，但中栏壳顶栏标签未分幕定制）；
+> - 不核销任何挂账；未读凭据，未读 `.stagent/`。
+
+```yaml task-card
+id: TASK-P1.78
+status: COMPLETED
+contract:
+  intent:
+    title: "Construction Act — Consolidate Task Graph Surfaces"
+    description: >-
+      施工型：TaskGraphPane / FileTreeSpecsSection / ProjectMapPane / SystemMapPane 四处并列，
+      收口进四幕壳「② 施工」幕位；依赖 P1.75 壳层但不改四幕顶栏；不新增视口/Tab；不改施工语义。立卡 ≠ 开工。
+    risk_level: LOW
+  acceptance:
+    - id: P178-A
+      check: auto
+      text: >-
+        journey_stage 为 construction 时，中栏同一壳层内可达施工视图（任务图为主），四处并列面形成单一主入口。
+    - id: P178-B
+      check: auto
+      text: >-
+        四幕顶栏与 JourneyFourActProgress 零 diff；非施工幕呈现不变；缺省 / 非法 journey_stage 降级不崩。
+    - id: P178-C
+      check: auto
+      text: >-
+        不新增视口 ID 或 ActivityBar Tab；点亮 / 开工 / 核验语义不变；Daemon 零 diff。
+    - id: P178-D
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-78-construction-act-graph.md 落盘；不核销、不算独立验收；台账五文件 + completed 完工回写。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - src/components/studio/StudioViewportShell.tsx
+      - src/routes/index.tsx
+      - src/components/studio/SchemeReviewPane.tsx
+      - tests/components/p1-78-construction-act.test.tsx
+      - docs/ledger/p1-78-construction-act-graph.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+      - docs/specs/development-tasks-changelog.md
+    readonly_paths:
+      - daemon/**
+      - src/components/studio/JourneyFourActProgress.tsx
+      - src/lib/state/journey-stage.ts
+      - src/components/studio/TaskGraphPane.tsx
+      - src/components/graph/TaskGraphPanel.tsx
+      - src/components/FileTreeSpecsSection.tsx
+      - src/components/project/ProjectMapPane.tsx
+      - src/components/project/SystemMapPane.tsx
+      - src/components/WorkspaceLayout.tsx
+      - src/components/studio/viewport-routing.ts
+      - docs/specs/supervisor.md
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: p178-ui, executable: npx, args: [vitest, run, tests/components/p1-78-construction-act.test.tsx] }
+      - { alias: p178-regress, executable: npx, args: [vitest, run, tests/components/p1-75-journey-four-act.test.tsx, tests/ui/studio-viewport-switching.test.tsx, tests/ui/task-c18-scheme-single-pane.test.tsx, tests/ui/system-map-pane.test.tsx, tests/ui/project-map-pane.test.tsx] }
+      - { alias: typecheck, executable: npx, args: [tsc, --noEmit] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    Q1 开工时定（默认倾向激活 StudioViewportShell graph 插槽、施工幕中栏直呈任务图）；
+    只动壳层内容区与限定接线段，四幕顶栏零 diff；命中停工点先推 WIP 报审。
+  touches:
+    - { path: src/components/studio/StudioViewportShell.tsx, change: modify, why: "内容区按施工幕呈现（顶栏除外）", symbols: ["StudioViewportShell"] }
+    - { path: src/routes/index.tsx, change: modify, why: "StudioViewportShell props 与 graphContent 接线段", symbols: [] }
+    - { path: src/components/studio/SchemeReviewPane.tsx, change: modify, why: "ProjectMapPane / SystemMapPane 嵌入点（L576–588）", symbols: ["SchemeReviewPane"] }
+    - { path: tests/components/p1-78-construction-act.test.tsx, change: create, why: "施工幕收口测试", symbols: [] }
+    - { path: docs/ledger/p1-78-construction-act-graph.md, change: create, why: "专项报告", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P178-A, test_path: tests/components/p1-78-construction-act.test.tsx, level: unit, case: "P178-A：journeyStage=construction 且传 graph 时中栏呈任务图" }
+    - { acceptance_id: P178-B, test_path: tests/components/p1-78-construction-act.test.tsx, level: unit, case: "P178-B：非施工幕呈现不变（scheme / demo / merged 仍呈方案页）" }
+    - { acceptance_id: P178-B, test_path: tests/components/p1-78-construction-act.test.tsx, level: unit, case: "P178-B：缺省 / 非法 / 大小写不符的 journeyStage 降级回方案页、不崩" }
+    - { acceptance_id: P178-B, test_path: tests/components/p1-78-construction-act.test.tsx, level: unit, case: "P178-B：施工幕但未传 graph（null / undefined）时回现行方案页" }
+    - { acceptance_id: P178-B, test_path: tests/components/p1-78-construction-act.test.tsx, level: unit, case: "优先级：dispute 视口优先于施工幕" }
+    - { acceptance_id: P178-B, test_path: tests/components/p1-78-construction-act.test.tsx, level: unit, case: "Q3：本地「查看方案」切换——默认任务图，可切到方案再切回，不动 activeViewport" }
+    - { acceptance_id: P178-B, test_path: tests/components/p1-78-construction-act.test.tsx, level: unit, case: "Q3：离开施工幕后本地切换复位，回到施工幕默认任务图" }
+    - { acceptance_id: P178-C, test_path: tests/components/p1-78-construction-act.test.tsx, level: unit, case: "P178-C：不新增视口 ID / Tab；四幕顶栏仍渲染并标施工幕" }
+    - { acceptance_id: P178-D, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "专项报告与台账回写属文档交付；门禁 npm run check:docs" }
+governance:
+  delivered: { pr: 727, commit: 75eb927bd20cf5a6fbc9a97f9e793b4963693d49 }
+  spec_refs:
+    - docs/specs/development-tasks-completed.md#task-p1.78
+    - docs/ledger/p1-74-interaction-audit.md
+  depends_on:
+    - { id: TASK-P1.75, kind: soft }
+  code_facts:
+    - { ref: "src/routes/index.tsx:3963-3968", note: "P-537 实读 · graphContent 挂 TaskGraphPane" }
+    - { ref: "src/routes/index.tsx:4268-4300", note: "P-537 实读 · StudioViewportShell 接已存 journey_* 投影" }
+    - { ref: "src/routes/index.tsx:4355", note: "P-537 实读 · FileTreeSpecsSection 在左侧合同栏" }
+    - { ref: "src/components/studio/SchemeReviewPane.tsx:576-588", note: "P-537 实读 · ProjectMapPane / SystemMapPane 同嵌方案页" }
+    - { ref: "src/components/studio/StudioViewportShell.tsx:33", note: "P-537 实读 · graph 插槽已声明未渲染" }
+    - { ref: "src/components/studio/StudioViewportShell.tsx:58-92", note: "P-537 实读 · 四幕顶栏（readonly 行段）" }
+    - { ref: "src/components/WorkspaceLayout.tsx:401-412", note: "P-537 实读 · graphPane 呈现 graphContent" }
+  non_goals:
+    - "不改 Daemon；不改门禁语义；不改四幕顶栏与投影；不新增视口或 ActivityBar Tab"
+    - "不做 L-06 自动推进；不做 G6 编排；不核销任何挂账；不算独立验收；不读 .stagent/；不读凭据"
+    - "立卡 ≠ 开工；本 PR 不预建专项报告"
+  fail:
+    - "改了四幕顶栏 / JourneyFourActProgress / Daemon；新增视口或 Tab"
+    - "改了点亮 / 开工 / 核验语义；readonly 测试变红未停工；报告宣称独立验收或挂账已核销"
+  adr_revisions: []
+  defaults:
+    - "Q1 默认倾向激活 graph 插槽中栏直呈任务图；graphContent 旧路径倾向保留为技术细节入口"
+    - "Q1（Tina 拍板）：选 A′——激活 graph 插槽中栏直呈 TaskGraphPane，两地图原位保留在方案页"
+    - "Q2（Tina 拍板）：graphContent 旧 Tab 路径保留"
+    - "Q3（Tina 拍板）：施工幕内「查看方案」本地切换（组件本地 state，离开复位）"
+  open_questions: []
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+
 ### 3.4fq 子进程 OS 级边界方向与 TOCTOU 窗口处置评估——P1.73 遗留两项（TASK-P1.80 · COMPLETED）
 
 <a id="task-p1.80"></a>
