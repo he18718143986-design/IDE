@@ -1,3 +1,19 @@
+## P-549 · 2026-12-12 · docs: 合并清账——G3/G4 收窄核销 + 四项滞后处置 + decision-backlog 落账 + P1.84 规范首次试运行
+
+- **背景与授权**：Tina 点名开工合并清账 docs PR（纯 docs，不立施工卡）。操作者由我执行。基线 official main `805093be4a5fe8d5e4a6b0e6261e997ac3111cca`（[#736](https://github.com/he18718143986-design/IDE/pull/736) / P-548）。不自行合入、不用 `--admin`；#344 不动。
+- **编号**：当场实读 main `805093be` changelog 首条为 `## P-548`（第 531 条 / 可见 `362.`），全库无 `## P-549` 标题；本条 **P-549**（版本头第 **532** 条，可见 **`363.`**）；可见序号 `363.` ≠ 历史编号 P-363；**P-285 未占用、不改号**。
+- **(1) G3 / G4 收窄核销**（落点 [`p1-74-interaction-audit.md`](../ledger/p1-74-interaction-audit.md) §11；§0–§10 原文不改）：核销短语「Demo 区无回流入口」（依据 [#726](https://github.com/he18718143986-design/IDE/pull/726)/`1545aee1608fb6dd80144b26a712c3c3872398a0`）与「施工幕无任务图呈现」（依据 [#727](https://github.com/he18718143986-design/IDE/pull/727)/`75eb927bd20cf5a6fbc9a97f9e793b4963693d49`）；**不整行核销**；G3 残余：`onReviseDemo` 未接线，写明「日后右栏加聚焦/回流接口再评估接线」；G4 残余：施工幕顶栏「方案审阅」标签瑕疵等继续挂；**核销 ≠ 交互审计缺口全清零**；G5/G6 仍暂缓不立卡。
+- **(2) 四项滞后处置**：
+  - `supervisor.md`：指令指 L1104；实读 L1104 为 `acceptance.check`/`notes`（非滞后）；同源「`renderSchemeDiagrams` | 未交付」现位于 **L1111**，已按实态修订为「已实现、仅供 PanoramaPane…（P-549 修订）」；
+  - `docs/ledger/README.md`：指令指 L197；本 PR 在清单表新增 `decision-backlog` 行后该行现为 **L198**，已补记 P-541「已声明、待边界方向定后收窄」，**不整行核销**；
+  - 施工幕顶栏「方案审阅」标签瑕疵：产品代码，本 PR 不修，登记 DB-LAG-01；
+  - D4 吞错可观测性（`daemon/guard/state-store.ts` L28–30）：产品代码，本 PR 不修，登记 DB-LAG-02。
+- **(3) 新建** [`decision-backlog.md`](../ledger/decision-backlog.md)：§1 待拍板（空）/ §2 方向挂账（CI×3、商业×4、质量×4、长期×9）/ §3 滞后登记×4 / §4 已消化×4；商业方向 DB-BIZ-01/02/04 出处「待补」。`docs/README.md` L5 台账格与 ledger README 清单各加指针；**`docs/specs/README.md` 零 diff**。
+- **(4) P1.84 首次试运行**：按治理规范三方分工口径执行本 PR；独立复核记录落盘 [`p1-84-first-trial-review.md`](../ledger/p1-84-first-trial-review.md)（模板 06；总评 **INCONCLUSIVE**——复核方与施工方同一执行体，不升格独立验收）。试运行结论：模板够用；发现行号漂移与待补出处；**暂缓**把独立复核纳入 `task-card-standard.md` DoD。
+- **同步**：版本头第 532 条（可见 `363.`）、Sprint 当前主线 P-549、矩阵 TASK-P1.74/P1.77/P1.78 旁注 G3/G4 短语收窄（P-549）；**不改** TASK-P1.81（仍 `NEW_TASK` 暂缓）；不迁 active/completed 卡正文。
+- **口径红线**：**核销 ≠ 交互审计缺口全清零**；**治理规范试运行 ≠ 独立验收**；不算独立验收、不升格独立证据（第七次仍 `contract_1796382160293_2ujcu` / `f82781c4` / `94882522`；第六次仍 P-427；不推翻 P-392）；「CI 全绿」不是产品验收。
+- **状态维持**：合同 `MERGED`、第七次独立证据口径不变；CI.2 Hold、活发送/§3.3/D.1e/S.3 Hold·DEFERRED、R23 暂缓、Console 未立卡、J.53–J.62 关闭、#344 不动；层 3 缺口/报告 P2/P3/阶段 3/4 挂账维持；Baseline Gate 收窄后残余项与 G2 IPC 残余项继续挂账；F4/F5/F6 收窄后残余项继续挂账不提前核销；G5/G6 暂缓不立卡继续挂账；方向挂账已落 `decision-backlog.md`（未立卡）；本线 active 卡仅 TASK-P1.81（`NEW_TASK` 暂缓）。现场原样维持；未读 `.stagent/`、未读凭据。
+
 ## P-548 · 2026-12-12 · docs: TASK-P1.84 施工合入与完工回写（AI 协作工程治理规范——三方分工正式化 · 文档治理型 · 治理规范落地 ≠ 流程已试运行）
 
 - **背景与授权**：Tina 点名开工 TASK-P1.84（文档治理型 · 纯 docs · 估算 M · P2），裁定开工指令与已合入卡面冲突时以卡面为准；授权 squash 合入施工 PR [#735](https://github.com/he18718143986-design/IDE/pull/735)（锁 head `c9a87b6f`，无 `--admin`）；完工回写本 PR 待授权。操作者由我执行。本条仅 docs 变更，零产品代码与测试改动。施工 PR [#735](https://github.com/he18718143986-design/IDE/pull/735)（head `c9a87b6f05a43501fe63c3256beff73a007a6b1e`，分支 `docs/p547-task-p184-governance`）squash **`7faf71e4f872ee3ae722cf70ceb6ace9214b514f`** 于 2026-12-11T22:02:40Z（UTC；香港时间 2026-12-12 06:02:40）合入 main（父 `4cff4a6de99a751f27053848c5cacc576fcb0bb7` / [#734](https://github.com/he18718143986-design/IDE/pull/734) P-546）；5 文件 +274/−3。
