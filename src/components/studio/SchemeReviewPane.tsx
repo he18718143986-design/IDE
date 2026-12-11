@@ -94,6 +94,8 @@ export interface SchemeReviewPaneProps {
   onConfirmDemo?: (() => void) | undefined;
   onRetryDemo?: (() => void) | undefined;
   onAcceptDegradedDemo?: (() => void) | undefined;
+  /** P1.77「修改原型」：只回到右栏对话改方案，不调 Daemon、不直接生成。 */
+  onReviseDemo?: (() => void) | undefined;
   onConfirmScheme?: (() => void) | undefined;
   /**
    * J.7：交接进行中的当前人话步骤；有值时按钮区改为三步进度。
@@ -792,6 +794,31 @@ export function SchemeReviewPane(props: SchemeReviewPaneProps) {
             sandbox="allow-scripts"
           />
         </section>
+      ) : null}
+
+      {/* P1.77：「修改原型」回流只给白话引导并回到右栏对话；新版本仍由「重新生成 Demo」生成。 */}
+      {!frozen && props.demoUrl ? (
+        <details
+          data-testid="scheme-demo-revise"
+          className="mb-3 rounded border border-border px-2 py-1 text-[11px]"
+          onToggle={(event) => {
+            if (event.currentTarget.open) props.onReviseDemo?.();
+          }}
+        >
+          <summary
+            data-testid="scheme-demo-revise-toggle"
+            className="cursor-pointer text-muted-foreground hover:text-foreground"
+          >
+            修改原型
+          </summary>
+          <p
+            data-testid="scheme-demo-revise-guide"
+            className="mt-1 text-muted-foreground"
+          >
+            在右栏说想怎么改；方案改完后点「重新生成
+            Demo」生成新版本，再试玩确认。
+          </p>
+        </details>
       ) : null}
 
       {/* Demo 是可选增强项；失败只能重试或显式降级，不静默偷换。 */}
