@@ -1108,7 +1108,7 @@ interface SchemeDraftV2 {
 | deprecated 无墓地语义 | **已有**（墓地 / reject 链） | 不得引入第二套 deprecated 语义绕过墓地 |
 | 缺 ChangeOrder | **另立不决**（商业层） | 本条**不定**冷静期 / 计价 / 责任归因；不得写入可签执行层 |
 | 测试目标自生成 | **仍开** | 规格允许将来由加层/投影**建议**测试目标，但须标 `ai_inferred`；**不得**自动写入硬门禁或冒充用户验收；缺省 = 不生成；实现归后续卡 |
-| `renderSchemeDiagrams` | **未交付**（实现面） | 本条不交付；缺省 = 无图 / 占位；不得宣称已渲染 |
+| `renderSchemeDiagrams` | **已实现、仅供 `PanoramaPane`**（实现面；方案页三图经 `buildMermaid*`，P1.76） | 本条不把 `renderSchemeDiagrams` 写成已接线方案页；缺省 = 无图 / 占位；不得宣称已接线方案页（P-549 修订；指令指 L1104 滞后，实读同源滞后现位于本行） |
 
 ### 14.3 补丁协议 `SchemePatch`
 
