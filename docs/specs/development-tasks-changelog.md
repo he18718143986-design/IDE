@@ -1,3 +1,22 @@
+## P-548 · 2026-12-12 · docs: TASK-P1.84 施工合入与完工回写（AI 协作工程治理规范——三方分工正式化 · 文档治理型 · 治理规范落地 ≠ 流程已试运行）
+
+- **背景与授权**：Tina 点名开工 TASK-P1.84（文档治理型 · 纯 docs · 估算 M · P2），裁定开工指令与已合入卡面冲突时以卡面为准；授权 squash 合入施工 PR [#735](https://github.com/he18718143986-design/IDE/pull/735)（锁 head `c9a87b6f`，无 `--admin`）与完工回写。操作者由我执行。本条仅 docs 变更，零产品代码与测试改动。施工 PR [#735](https://github.com/he18718143986-design/IDE/pull/735)（head `c9a87b6f05a43501fe63c3256beff73a007a6b1e`，分支 `docs/p547-task-p184-governance`）squash **`7faf71e4f872ee3ae722cf70ceb6ace9214b514f`** 于 2026-12-11T22:02:40Z（UTC；香港时间 2026-12-12 06:02:40）合入 main（父 `4cff4a6de99a751f27053848c5cacc576fcb0bb7` / [#734](https://github.com/he18718143986-design/IDE/pull/734) P-546）；5 文件 +274/−3。
+- **编号**：当场实读 main `7faf71e4` changelog 首条为 `## P-546`（第 530 条 / 可见 `361.`）；施工 [#735](https://github.com/he18718143986-design/IDE/pull/735) 预占 **P-547**，但施工 PR 按先例未写 changelog，全库无 `## P-547` / `## P-548` 标题；按 Tina 口径回写自 P-548 起，本条 **P-548**（P-547 为施工预占号，不作 changelog 标题）；版本头第 **531** 条，可见 **`362.`**；可见序号 `362.` ≠ 历史编号 P-362；**P-285 未占用、不改号**。
+- **指令与卡面差异（Tina 裁定，以卡面为准）**：① 六节按卡面 L2953–2959，不写「例外与豁免」「变更管理」；② 文档地图只改 `docs/README.md`，`docs/specs/README.md` 不在 writable、零 diff；③ 专报按卡面定名 `docs/ledger/p1-84-ai-assisted-governance.md`；④ Q1「与方案 §七 一致」按实读修正。四项裁定留痕于专报首节 §0 L11。
+- **DoD 落地逐项（新 main `7faf71e4` 直读）**：
+  - (a) **规范** `docs/specs/ai-assisted-development-governance.md`（+124）：§1 角色与权限 L10、§2 授权边界 L32、§3 证据采信规则 L46、§4 独立复核记录 L65、§5 人工流程 ↔ 产品运行时映射 L81、§6 与现有规范的关系 L95；文首 L6 三原则；
+  - (b) **模板** `docs/templates/06-independent-review.md`（+43）：三态 L5；「未验证项」必填 L6 / L31；
+  - (c) **文档地图与指针**：`docs/README.md`（+3/−3）L33 / L60 / L99；`docs/specs/playtest-self-check.md` 新增 L198 扩展指针（+2/−0），既有行零改动；
+  - (d) **附录 A**（规范 L106 起）：独立复核有出处（P1.47 评估，层 3 未建立）；拍板留痕、停工报审、merge main 裁决、failed-jobs 重跑取证注明「待补」；
+  - (e) **专报** `docs/ledger/p1-84-ai-assisted-governance.md`（+102）；
+  - (f) **台账同步**：本回写落地（索引 / active §3.4fu 迁出 / completed §3.4fu / changelog / 版本头 / 矩阵 / Sprint）。
+- **开放问题落定**：Q1（施工落定）：列出「产品目标 / 业务取舍 / 未决问题 / 风险接受 / 授权」五项清单（规范 L20–26）；出处按实读修正为「与 conf-5 及 `system-architecture.md` L240 / L243–245 的授权分离原则一致」，五项清单标注「本卡新增、仓库无既有出处」；不沿用未核实的「与方案 §七 一致」；Q2（施工落定）：本卡只定义模板与规则；独立复核记录是否强制每卡必填（纳入 DoD）留给后续卡试运行后定；Q3（施工落定）：豁免规则本卡不写，试运行后随 DoD 修改卡一并定。completed 卡 `open_questions: []`（R-10）。
+- **验证（CI run `48882936608` · #735 · head `c9a87b6f`）**：attempt 1 结论 success，窗口 05:48:50–05:59:08 HKT，无取消、无重跑。实跑通过：Detect code changes、Docs check、Knowledge check、Perf threshold gate。ubuntu / windows / macOS 的 Lint / Typecheck / Unit / Slow 共 12 项显示 success 但主步骤 skipped（纯 docs 路径过滤，不当全量跑过）；macOS Slow tests 与 Typecheck 排队后 skipped 形态完成。Cursor Bugbot NEUTRAL，无有效审查结论（按先例记为服务侧异常、未审查、不挡）。合入前 `mergeable=MERGEABLE` / `mergeStateStatus=CLEAN`。**CI 全绿 ≠ 产品验收**。
+- **越界项登记**：`docs/specs/README.md` 若要挂本规范指针，不在 writable 内，未改，登记于专报 L86，待审。
+- **口径红线**：**治理规范落地 ≠ 流程已试运行**——规范与模板已落库，但尚未在真实卡上跑过一遍，试运行验证留待后续；**不算独立验收、不升格独立证据**（第七次仍 `contract_1796382160293_2ujcu` / `f82781c4` / `94882522`；第六次仍 P-427；不推翻 P-392）；不核销任何挂账；未读凭据，未读 `.stagent/`。
+- **同步**：版本头第 531 条（可见 `362.`）、§1.1 矩阵 TASK-P1.84 → COMPLETED、索引 TASK-P1.84 → COMPLETED、active §3.4fu 留迁出注记、completed §3.4fu 收纳（`delivered: { pr: 735, commit: 7faf71e4f872ee3ae722cf70ceb6ace9214b514f }`）、Sprint（P-548 当前，P-546 转前序）、changelog P-548。
+- **状态维持**：合同 `MERGED`、第七次独立证据口径不变（`contract_1796382160293_2ujcu` / `f82781c4` / `94882522`；不推翻 P-392；第六次仍是 P-427）；CI.2 Hold、活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED、R23 暂缓、Console 未立卡、J.53–J.62 关闭、#344 不动；层 3 缺口 / 报告 P2/P3 / 阶段 3/4 挂账维持；Baseline Gate 收窄后残余项与 G2 IPC 残余项继续挂账；F4 / F5 / F6 收窄后残余项继续挂账、不提前核销；G5 / G6 暂缓不立卡继续挂账；L1104 / 施工幕顶栏标签 / ledger README L197 / D4 吞错可观测性四项滞后登记挂账；G3 / G4 核销待拍板；方向挂账（CI 治理、商业方向、质量方向、长期候选）维持未立卡；`decision-backlog.md` 提案待定；本线 active 卡仅 TASK-P1.81（`NEW_TASK` 暂缓）。现场原样维持；未读 `.stagent/`、未读凭据。
+
 ## P-546 · 2026-12-12 · docs: 立卡 TASK-P1.84（AI 协作工程治理规范——三方分工正式化 · 文档治理型 · 立卡 ≠ 开工）
 
 - **背景与授权**：依 Tina 点名立卡 TASK-P1.84（估算 M · 优先级 P2 · **文档治理型——纯 docs，零产品代码**）。操作者由我执行。本立卡 PR 纯 docs 变更，只改台账文件，不改产品代码与测试，**立卡 ≠ 开工**。基线 official main `cabc75d860ced23e013226af7e71c8fd73f62e36`（[#733](https://github.com/he18718143986-design/IDE/pull/733) / P-545）。不自行合入、不用 `--admin`。本会话已拍板：不把人工开发流程追加成「AI 协作约定」，而是提升为正式工程治理规范——明确角色权限、授权边界、证据采信规则、人工流程与未来产品运行时的映射。
