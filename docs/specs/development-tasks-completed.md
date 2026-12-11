@@ -21601,6 +21601,144 @@ governance:
 - **继续挂账（不立卡）**：SDK 交付说明「下方施工图」文案失配（Q2 默认不改 SDK）；`TaskGraphPane` 内「确认原型并实施」「开工 / 核验节点」「运行 Worker」「接受 / 重扫基线」按钮随任务图日常不可达（只记录，是否另有可达入口未核实）。
 - **状态维持**：合同 `MERGED`、端到端闭环走通一次口径为第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c4` / tip `94882522`；不推翻 P-392，不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；#586（P-440）属另一会话、已由其自行合入，本线未碰；SDK 剩余面挂账未动；本线无其他 active 施工卡。
 
+### 3.4fp §19 L-10 规范修订——JourneyStage 投影表文与 renderSchemeDiagrams 表文对齐实态（TASK-P1.79 · COMPLETED）
+
+<a id="task-p1.79"></a>
+
+> **完工说明（2026-12-10 · P-539）**：Tina 点名开工（docs 型 · 估算 S · P2），授权 squash 合入。操作者由我执行。施工 PR [#721](https://github.com/he18718143986-design/IDE/pull/721)（head `bf3ced9d13ae1a1933c425aab2d278431ddd357c`，分支 `wip/p1-79-spec-revision`）squash **`e5e0c77aed97feaef6ac8e4d1dcea5750d7c4fd6`** 于 2026-12-10T21:06:55Z 合入（父 `bf83162b099a3d20e65092559391f9604e43b0a6`）；锁 head 合入，无 `--admin`。当场实读 main `e5e0c77a` changelog 首条为 `## P-537`（第 521 条 / 可见 `352.`），全库无 `## P-538` / `## P-539` 标题。**P-538 已由立卡 PR [#720](https://github.com/he18718143986-design/IDE/pull/720)（TASK-P1.80，第 522 条 / 可见 `353.`）预占、尚未合入**；本条按 Tina 口径登记 **P-539**（版本头第 **523** 条，可见 **`354.`**），因 #721 先于 #720 合入，main 上暂时 P-539 在前、P-538 / `353.` 缺位，待 #720 合入后补齐（#720 与本 PR 同改 changelog 首部与版本头，后合入者需按当场 main 变基）；可见序号 `354.` ≠ 历史编号 P-354；**P-285 未占用、不改号**。禁止写出标题 `## P-285`。
+>
+> **DoD（已兑现）**：(a) **L1805**（§19 L-10）修订前「| L-10 | 没有 `JourneyStage` 投影 | 前端在 `index.tsx` 中自行组合合同、图谱与预览状态 | §16.2 由 Daemon 投影广播 |」→ 修订后「| L-10 | `JourneyStage` 投影已存在、四幕 UI 已落地；残余为幕次编排与同页连续呈现 | `daemon/state/presentation-projector.ts` 调 `projectJourneyStage` 投影 `journey_stage` / `journey_substate` 随呈现记录下发；前端 `JourneyFourActProgress` 只消费渲染四幕进度（TASK-P1.75）；方案、Demo、施工、试玩同页连续呈现未做 | §16.2 由 Daemon 投影广播（P-539 修订） |」。(b) **L1090**（§14.x 视图纪律）末句修订前「`renderSchemeDiagrams`（J.9b / V-07）未交付，本条不把它写成已实现。」→ 修订后「`renderSchemeDiagrams`（J.9b / V-07）已实现（`src/lib/journey/render-scheme-diagrams.ts`），现仅经 `panorama-projection.ts` 供 `PanoramaPane` 消费（`<pre>` 源码呈现），**未接线方案页**；方案页三图由中栏投影经 `scheme-draft.ts` 的 `buildMermaid*` 生成并图形渲染、失败回退源码（TASK-P1.76；真实浏览器图形渲染未实测）；V-07 未按「接线并有测」销 ⏳，本条不把 `renderSchemeDiagrams` 写成已接线方案页（P-539 修订）。」。(c) **不扩面**——只改两行；§18 矩阵（L1740–1786，含 V-07 L1752 / J-01 L1767）、L1104、ADR 与规范语义零 diff，表结构不变。(d) **留痕**——前后对照写入 changelog P-539 与本完工说明；本卡不出专项报告。
+>
+> **交付与验证**：施工 PR 仅 `docs/specs/supervisor.md` +2/−2，全在卡面 writable（两行）内；`src/**` / `daemon/**` / `tests/**` / `docs/user-journey.md` / `docs/ledger/**` 零 diff；停工点未触发。CI run `48644819596`（对 head `bf3ced9d`，attempt 1，2026-12-10T20:52:00–21:02:20Z，结论 success，无重跑无取消）：17 项 16 SUCCESS + Cursor Bugbot `NEUTRAL`「Error」（用量上限未跑，按先例记为服务侧异常、未审查、不挡）；**三平台 Lint / Typecheck / Unit / Slow 各仅 2–6 秒、为纯 docs 路径过滤跳过实跑，不当全量跑过**；实跑通过 Docs / Knowledge / Perf / Detect；macOS Typecheck / Lint runner 分配延后约 5 / 10 分钟、无排队超时取消；合入前 `mergeable=true` / `mergeable_state=clean`。
+>
+> **口径红线**：**规范措辞修订 ≠ 功能交付核销**：本卡只把两行事实表文对齐实态，不交付任何功能、不核销任何挂账；**V-07 维持 ⏳ 不销**（§18 矩阵 L1752 V-07 / L1767 J-01 零 diff）；`renderSchemeDiagrams` 不写成已接线方案页；方案页图形渲染真实浏览器路径未实测；同页连续呈现未做。
+>
+> **开放问题落地**：Q1——L1104 按拍板**不处理、登记挂账**；Q2——两行加「（P-539 修订）」尾注。
+>
+> **遗留（如实记录、不核销）**：(1) **L1104 同源滞后登记挂账（Q1 按拍板不改）**：`supervisor.md` L1104（§14.x 条款表）「`renderSchemeDiagrams` | **未交付**（实现面）」仍与实态不符（函数已实现、仅供 `PanoramaPane`），本卡不改、登记挂账，处置待 Tina 另行点名；(2) V-07 / J-01 仍 ⏳，`renderSchemeDiagrams` 接线方案页与否未定；(3) 幕次编排与同页连续呈现未做（与 P1.74 G1 残余 / G3 / G4 / G6 同源）；(4) Bugbot 未审查；(5) 不算独立验收。
+
+#### 【Task P1.79】§19 L-10 规范修订——`JourneyStage` 投影表文与 `renderSchemeDiagrams` 表文对齐实态 `[COMPLETED]`
+
+> **立卡说明（2026-12-10 · P-537）**：依 Tina 对 P1.74 处置倾向拍板立卡。操作者由我执行。纯 docs 变更，不改产品代码与测试。基线 official main `81c2af82998e3b3bfb70a9fb541f41cc307a3ffe`（[#718](https://github.com/he18718143986-design/IDE/pull/718) / P-536）。当场实读 changelog 首条为 `## P-536`（第 520 条 / 可见 `351.`），全库无 `## P-537` 标题 / `TASK-P1.77` / `TASK-P1.78` / `TASK-P1.79` / `3.4fn` / `3.4fo` / `3.4fp`；与 P1.77 / P1.78 / P1.79 共用 **P-537**（版本头第 **521** 条，可见 **`352.`**）；**P-285 未占用、不改号**。本立卡不预建专项报告。估算 S · 优先级 P2 · **docs 型**（规范修订走独立 docs 卡，不与施工卡混）。
+>
+> **来源**：P1.74 专报 §1 / §3 观察 + §10.1 拍板。立卡实读 `docs/specs/supervisor.md`（main `81c2af82`，1822 行）：
+> - **L1805**（§19 已知缺口表）：「| L-10 | 没有 `JourneyStage` 投影 | 前端在 `index.tsx` 中自行组合合同、图谱与预览状态 | §16.2 由 Daemon 投影广播 |」——过时：投影已在 Daemon 下发（`presentation-projector.ts`），前端经 `JourneyFourActProgress` 消费渲染（P1.75）。
+> - **L1090**（§14.x 视图纪律）：「……`renderSchemeDiagrams`（J.9b / V-07）未交付，本条不把它写成已实现。」——滞后：函数已实现（`render-scheme-diagrams.ts` L188）。**实读更正（报审）**：拍板原文写「已接线 P1.76」，但 P1.76 按 Q2 (A) 用同文件 `buildMermaid*` 生成方案页三图，**未**把 `renderSchemeDiagrams` 接到方案页；该函数现仅由 `panorama-projection.ts` L145 → `PanoramaPane` 消费（`<pre>` 源码，`PanoramaPane.tsx` L407）。修订表文须如实写这一点，不写「已接线」。
+> - 同源观察（不在本卡默认范围）：L1104（§14.x 条款表）「`renderSchemeDiagrams` | **未交付**（实现面）」同样滞后；§18 V-07（L1752）/ J-01（L1767）仍 ⏳。
+>
+> **DoD**：
+> - **(a) L1805 修订**：L-10 改为「投影已存在、四幕 UI 已落地（P1.75），残余为幕次编排与同页连续呈现」口径（措辞开工定稿，不改表结构与其他行）。
+> - **(b) L1090 修订**：改为「`renderSchemeDiagrams` 已实现、现仅供 `PanoramaPane`；方案页三图由中栏投影经 `buildMermaid*` 生成并图形渲染（P1.76）；V-07 未按『接线并有测』销 ⏳」口径。
+> - **(c) 不扩面**：只改上述两行表文；§18 矩阵状态、L1104、ADR 与规范语义不动。
+> - **(d) 留痕**：修订前后对照写进 changelog 与完工回写；本卡默认不出专项报告。
+>
+> **writable**：`docs/specs/supervisor.md` 限 L1090、L1805 两行；台账五文件 + `development-tasks-completed.md`。
+>
+> **readonly**：`src/**`、`daemon/**`、`tests/**`、`docs/user-journey.md`、`docs/ledger/**`、`supervisor.md` 两行以外全部（含 §18 矩阵 L1740–1786、L1104）、P1.74–P1.78 卡面与报告。
+>
+> **停工点**：需改两行以外的规范内容；需改 §18 矩阵状态；修订触及规范语义而非事实表文；`check:docs` 报错——命中即停工报审。
+>
+> **明确排除**：不改产品代码与测试；不改 §18 矩阵；不把规范目标写成已交付；不核销任何挂账；不宣称独立验收；不升格独立证据。
+>
+> **开放问题默认**：Q1——L1104 是否同卡处理，默认**不处理、只登记**，待 Tina 拍板；Q2——修订表文是否加「（P-xxx 修订）」尾注，倾向加。
+>
+> **审批边界**：本审批不是代码施工授权、不是代码合并批准；**立卡 ≠ 开工**；后续施工须 Tina 单卡点名授权；PR 全绿且 CLEAN 后另行报授权合入。
+
+```yaml task-card
+id: TASK-P1.79
+status: COMPLETED
+contract:
+  intent:
+    title: "Spec Revision — §19 L-10 JourneyStage & renderSchemeDiagrams Statements"
+    description: >-
+      docs 型：supervisor.md L1805（L-10 没有 JourneyStage 投影）与 L1090（renderSchemeDiagrams 未交付）表文滞后，
+      修订为与实态一致（投影已下发、四幕 UI 已落地；renderSchemeDiagrams 已实现但仅供 PanoramaPane）。
+      只改两行；不改 §18 矩阵。立卡 ≠ 开工。
+    risk_level: LOW
+  acceptance:
+    - id: P179-A
+      check: auto
+      text: >-
+        supervisor.md L1805 L-10 表文改为投影已存在、四幕 UI 已落地（P1.75）、残余为幕次编排与同页连续呈现。
+    - id: P179-B
+      check: auto
+      text: >-
+        supervisor.md L1090 表文改为 renderSchemeDiagrams 已实现、仅供 PanoramaPane，方案页三图经 buildMermaid* 渲染（P1.76），V-07 仍 ⏳。
+    - id: P179-C
+      check: auto
+      text: >-
+        除两行外 supervisor.md 零 diff；§18 矩阵不动；check:docs 通过；台账五文件 + completed 完工回写。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - docs/specs/supervisor.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+      - docs/specs/development-tasks-changelog.md
+    readonly_paths:
+      - src/**
+      - daemon/**
+      - tests/**
+      - docs/user-journey.md
+      - docs/ledger/**
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+      - { alias: check-knowledge, executable: npm, args: [run, check:knowledge] }
+design:
+  approach: >-
+    只改 supervisor.md L1090 / L1805 两行事实表文；修订前后对照写 changelog；不扩面。
+  touches:
+    - { path: docs/specs/supervisor.md, change: modify, why: "L1090 / L1805 表文对齐实态", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P179-A, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；规范表文修订属文档交付（#721）；门禁 npm run check:docs" }
+    - { acceptance_id: P179-B, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；规范表文修订属文档交付（#721）；门禁 npm run check:docs" }
+    - { acceptance_id: P179-C, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；规范表文修订属文档交付（#721）；门禁 npm run check:docs" }
+governance:
+  delivered: { pr: 721, commit: e5e0c77aed97feaef6ac8e4d1dcea5750d7c4fd6 }
+  spec_refs:
+    - docs/specs/development-tasks-completed.md#task-p1.79
+    - docs/ledger/p1-74-interaction-audit.md
+  depends_on:
+    - { id: TASK-P1.75, kind: soft }
+    - { id: TASK-P1.76, kind: soft }
+  code_facts:
+    - { ref: "docs/specs/supervisor.md:1805", note: "P-537 实读 · L-10「没有 JourneyStage 投影」过时" }
+    - { ref: "docs/specs/supervisor.md:1090", note: "P-537 实读 · renderSchemeDiagrams「未交付」滞后" }
+    - { ref: "docs/specs/supervisor.md:1104", note: "P-537 实读 · 同源滞后，默认不处理只登记" }
+    - { ref: "src/lib/studio/panorama-projection.ts:145", note: "P-537 实读 · renderSchemeDiagrams 唯一产品调用方" }
+    - { ref: "src/lib/journey/render-scheme-diagrams.ts:188", note: "P-537 实读 · renderSchemeDiagrams 已实现" }
+  non_goals:
+    - "不改产品代码与测试；不改 §18 矩阵；不改两行以外规范内容"
+    - "不核销任何挂账；不算独立验收；不升格独立证据；不读 .stagent/；不读凭据"
+    - "立卡 ≠ 开工"
+  fail:
+    - "改了两行以外的规范内容或 §18 矩阵状态"
+    - "把 renderSchemeDiagrams 写成已接线方案页；把规范目标写成已交付"
+  adr_revisions: []
+  defaults:
+    - "本卡不出专项报告"
+    - "Q1（Tina 拍板）：L1104 同源滞后不处理、登记挂账"
+    - "Q2（开工选定）：两行修订加「（P-539 修订）」尾注"
+  open_questions: []
+  estimate: S
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+- **TASK-P1.79 writable 落地（1 文件）**：`docs/specs/supervisor.md`（仅 L1090 / L1805 两行，+2/−2）；台账五文件 + completed 由本完工回写（P-539）落地。
+- **TASK-P1.79 readonly_paths**：`src/**` / `daemon/**` / `tests/**` / `docs/user-journey.md` / `docs/ledger/**` / `supervisor.md` 两行以外（含 §18 矩阵、L1104）—— 零 diff。
+- **状态维持**：合同 `MERGED`、第七次独立证据口径不变（`contract_1796382160293_2ujcu` / `f82781c4` / `94882522`；不推翻 P-392、第六次仍是 P-427）；CI.2 Hold、活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED、R23 暂缓、Console 未立卡、J.53–J.62 关闭、#344 不动；层 3 缺口 / 报告 P2/P3 / 阶段 3/4 挂账维持；Baseline Gate 收窄后残余项与 G2 IPC 残余项继续挂账；F4 / F5 / F6 收窄后残余项继续挂账、不提前核销；G5 / G6 暂缓不立卡继续挂账；TASK-P1.79 本条迁出；TASK-P1.80 立卡中（#720 未合入）；TASK-P1.77 / P1.78 仍为 `NEW_TASK`（未开工）。 现场维持：Daemon 3002/3003/3005/3006/3007/3008/3009/3010/3011/3012 及各试玩目录原样；B 线目录保留、3004 已停；`/Users/tina/IDE` 不拉取不重置（仍 `b893b1f5`）；`.stagent/` 与密钥不拷离现场；P1.65/P1.67/P1.72 隔离目录与产物保留待指示再清理；任何真实凭据值与名称不读取、不拷贝、不打印、不写入报告与测试。
+
 ### 3.4fm Mermaid 源码渲染为图形——MermaidCard 由文本改为图形（TASK-P1.76 · COMPLETED）
 
 <a id="task-p1.76"></a>
