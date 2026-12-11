@@ -42,10 +42,11 @@ async function waitForEvidenceStatus(
     }
     await new Promise((r) => setTimeout(r, 20));
   }
-  if (!lastContent) {
-    throw new Error(`Timed out waiting for evidence at ${evidencePath}`);
-  }
-  return lastContent;
+  const elapsedMs = Date.now() - start;
+  const lastStatus = lastContent?.verdict?.status ?? "(missing)";
+  throw new Error(
+    `超时等待证据状态：path=${evidencePath} expected=${expectedStatus} last=${lastStatus} elapsedMs=${elapsedMs}`,
+  );
 }
 
 function createPassedEvidence(contractId: string, evidenceId: string) {
@@ -148,6 +149,14 @@ describe("TASK-B.2 跨任务 Worktree 串扰负例与独立生命周期测试", 
     watchersToClean.push(watcherA, watcherB);
     watcherA.start();
     watcherB.start();
+    expect(
+      await watcherA.waitUntilReady(),
+      "watcherA 未在超时内就绪（ready 未触发）",
+    ).toBe(true);
+    expect(
+      await watcherB.waitUntilReady(),
+      "watcherB 未在超时内就绪（ready 未触发）",
+    ).toBe(true);
 
     await new Promise((r) => setTimeout(r, 100));
 
@@ -197,7 +206,7 @@ describe("TASK-B.2 跨任务 Worktree 串扰负例与独立生命周期测试", 
       { watcher: WorktreeWatcher; engine: EvidenceInvalidationEngine }
     >();
 
-    const arm = (contractId: string, wt: string, ev: string) => {
+    const arm = async (contractId: string, wt: string, ev: string) => {
       const engine = new EvidenceInvalidationEngine(wt);
       engine.register(contractId, ev);
       const watcher = new WorktreeWatcher({
@@ -206,16 +215,20 @@ describe("TASK-B.2 跨任务 Worktree 串扰负例与独立生命周期测试", 
         onChange: (paths) => engine.handleChanges(paths),
       });
       watcher.start();
+      expect(
+        await watcher.waitUntilReady(),
+        `${contractId} watcher 未在超时内就绪（ready 未触发）`,
+      ).toBe(true);
       activeMap.set(contractId, { watcher, engine });
       watchersToClean.push(watcher);
     };
 
     // 先武装 A
-    arm("keep-A", wtA, evA);
+    await arm("keep-A", wtA, evA);
     expect(activeMap.get("keep-A")?.watcher.isWatching).toBe(true);
 
     // 再武装 B（旧单实例实现会无条件踢掉 A，新 Map 实现保留 A）
-    arm("keep-B", wtB, evB);
+    await arm("keep-B", wtB, evB);
     expect(activeMap.get("keep-A")?.watcher.isWatching).toBe(true);
     expect(activeMap.get("keep-B")?.watcher.isWatching).toBe(true);
 
@@ -271,6 +284,14 @@ describe("TASK-B.2 跨任务 Worktree 串扰负例与独立生命周期测试", 
     watchersToClean.push(watcherA, watcherB);
     watcherA.start();
     watcherB.start();
+    expect(
+      await watcherA.waitUntilReady(),
+      "watcherA 未在超时内就绪（ready 未触发）",
+    ).toBe(true);
+    expect(
+      await watcherB.waitUntilReady(),
+      "watcherB 未在超时内就绪（ready 未触发）",
+    ).toBe(true);
 
     // 解除 A
     await watcherA.stop();
@@ -334,6 +355,10 @@ describe("TASK-B.2 跨任务 Worktree 串扰负例与独立生命周期测试", 
         onChange: (paths) => engine.handleChanges(paths),
       });
       watcher.start();
+      expect(
+        await watcher.waitUntilReady(),
+        `${contractId}/${evidenceId} watcher 未在超时内就绪（ready 未触发）`,
+      ).toBe(true);
       armedMap.set(contractId, { watcher, engine, evidenceId });
       watchersToClean.push(watcher);
     };
