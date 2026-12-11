@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { PresentationState } from "@/lib/state/presentation-state";
 import { JourneyFourActProgress } from "@/components/studio/JourneyFourActProgress";
 
@@ -30,6 +30,10 @@ export interface StudioViewportShellProps {
   dispute?: ReactNode | undefined;
   /** @deprecated C.18 日常不再展示；仅 fallback */
   demo?: ReactNode | undefined;
+  /**
+   * TASK-P1.78：施工幕任务图。仅当 journeyStage === "construction" 且传入时，
+   * 中栏改呈此插槽（任务图为主）；未传 / 非施工幕 / 缺省或非法 stage 时回现行方案页。
+   */
   graph?: ReactNode | undefined;
   contract?: ReactNode | undefined;
   playtest?: ReactNode | undefined;
@@ -40,13 +44,30 @@ export function StudioViewportShell(props: StudioViewportShellProps) {
   const activeViewport = props.activeViewport ?? "scheme";
   const isDispute = activeViewport === "dispute" && Boolean(props.dispute);
 
+  // TASK-P1.78：施工幕收口——只认 Daemon 已存 journey_stage 精确值 "construction"，
+  // 且必须传入 graph 插槽；dispute 优先。不新增视口 ID、不动 activeViewport。
+  const isConstructionAct =
+    !isDispute &&
+    props.journeyStage === "construction" &&
+    props.graph !== undefined &&
+    props.graph !== null &&
+    props.graph !== false;
+  // 施工幕内「查看方案」本地切换（组件本地 state，非视口 / 非 Tab）；离开施工幕即复位。
+  const [constructionPeekScheme, setConstructionPeekScheme] = useState(false);
+  useEffect(() => {
+    if (!isConstructionAct) setConstructionPeekScheme(false);
+  }, [isConstructionAct]);
+  const showConstructionGraph = isConstructionAct && !constructionPeekScheme;
+
   const mainContent = isDispute
     ? props.dispute
-    : (props.scheme ??
-      props.contract ??
-      props.demo ?? (
-        <div className="p-4 text-xs text-muted-foreground">暂无方案内容</div>
-      ));
+    : showConstructionGraph
+      ? props.graph
+      : (props.scheme ??
+        props.contract ??
+        props.demo ?? (
+          <div className="p-4 text-xs text-muted-foreground">暂无方案内容</div>
+        ));
 
   const main = (
     <div
@@ -99,15 +120,39 @@ export function StudioViewportShell(props: StudioViewportShellProps) {
       >
         <div
           role="region"
-          aria-label={isDispute ? "质疑自查" : "方案审阅"}
+          aria-label={
+            isDispute ? "质疑自查" : showConstructionGraph ? "施工" : "方案审阅"
+          }
           data-testid={
             isDispute
               ? "studio-viewport-panel-dispute"
-              : "studio-viewport-panel-scheme"
+              : showConstructionGraph
+                ? "studio-viewport-panel-construction"
+                : "studio-viewport-panel-scheme"
           }
           data-active="true"
           className="absolute inset-0 flex min-h-0 flex-col overflow-auto"
         >
+          {isConstructionAct ? (
+            <div
+              data-testid="studio-construction-entry"
+              className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border bg-muted/20 px-3 py-1 text-[11px] text-muted-foreground"
+            >
+              <span data-testid="studio-construction-hint">
+                ②
+                施工：任务图为主视图。项目地图与系统地图在方案页，规范与资产在左栏。
+              </span>
+              <button
+                type="button"
+                data-testid="studio-construction-toggle"
+                aria-pressed={constructionPeekScheme}
+                onClick={() => setConstructionPeekScheme((v) => !v)}
+                className="ml-auto rounded border border-border px-2 py-0.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground"
+              >
+                {constructionPeekScheme ? "回到任务图" : "查看方案"}
+              </button>
+            </div>
+          ) : null}
           {mainContent}
         </div>
       </div>
