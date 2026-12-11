@@ -21613,8 +21613,10 @@ governance:
 > - (a) **就绪门控**：`tests/unit/multi-worktree-cross-talk.test.ts` 4 个子用例在每个 `watcher.start()` 后补 `expect(await watcher.waitUntilReady(), "…未在超时内就绪…").toBe(true)`（L153–158 / L219–220 / L288–293 / L359–360）；固定 100ms 睡眠保留；
 > - (b) **超时显式报错**：`waitForEvidenceStatus` 超时抛含「超时」、期望状态、最后状态与耗时的错误（L48），预算保持 3000ms；
 > - (c) **断言语义不变**：既有 STALE / PASSED / `can_merge` 断言保留；无 vitest retry、未放宽断言；
-> - (d) **验证**：CI run `48843655393` attempt 5 success——macOS Unit 4109 过 / 0 败 / 32 跳；本文件 4/4 三平台通过；attempt 1–2 含 `p1-66` L153 败，attempt 3–4 macOS 败但 **`p1-66` 已通过**（日志计次 p1-66 仅 2/5 败，不得写连续四次失败）；
+> - (d) **验证**：CI run `48843655393` attempt 5 success——macOS Unit 4109 过 / 0 败 / 32 跳；本文件 4/4 三平台通过；attempt 1–2 含 `p1-66` L153 败，attempt 3–4 macOS 败但 **`p1-66` 已通过**（日志：`p1-66` 仅 attempt 1–2 失败，attempt 3–5 通过）；
 > - (e) **专项报告**：`docs/ledger/p1-83-multi-worktree-cross-talk-hardening.md`（+51/−0）落盘。
+>
+> **开放问题落定**：Q1 超时预算**保持 3000ms**；Q2 固定 100ms 睡眠**保留**（与专报 §1 / 施工 #732 一致）。
 >
 > **交付物清单（PR #732 / 183635a6）**：
 > - `tests/unit/multi-worktree-cross-talk.test.ts`（+32/−7 净；stat +39/−7）：就绪门控 4 处 + 超时抛错；
@@ -21748,9 +21750,9 @@ governance:
   adr_revisions: []
   defaults:
     - "Q1 默认超时预算保持 3000ms；Q2 默认保留固定睡眠"
-  open_questions:
-    - "Q1：超时预算是否调整——开工时如需调整先报审"
-    - "Q2：门控后固定睡眠是否移除——默认保留"
+    - "Q1（施工落定）：超时预算保持 3000ms"
+    - "Q2（施工落定）：保留固定 100ms 睡眠"
+  open_questions: []
   estimate: S
   invariants:
     auth: unchanged

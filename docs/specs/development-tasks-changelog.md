@@ -11,10 +11,10 @@
 - **验证（CI run `48843655393` · #732 · head `c015a149`；macOS Unit 逐次实读）**：
   - attempt 1：macOS Unit **1 败**——`p1-66-model-gateway-child-host` L153（`egress_via` 期望 `model_gateway`、实得 `undefined`）；本卡 `multi-worktree-cross-talk` 通过。
   - attempt 2：macOS Unit **2 败**——`p1-66` L153 再败 + `openhands-sandbox` L755 超时 60000ms；本卡 4/4 通过。
-  - attempt 3：macOS Unit **3 败**——`openhands-sandbox` L749 / L755 超时 + `merge-decision-d4`「REPLAY_ON_CURRENT_BASELINE」超时 120000ms；**`p1-66` 本轮 7/7 通过**（不得写 attempt 1–4 均败 p1-66）。
+  - attempt 3：macOS Unit **3 败**——`openhands-sandbox` L749 / L755 超时 + `merge-decision-d4`「REPLAY_ON_CURRENT_BASELINE」超时 120000ms；**`p1-66` 本轮 7/7 通过**。
   - attempt 4：macOS Unit **4 败**——上三项超时类失败 +「REPLAY 撞上真实冲突」期望 200、实际 400；**`p1-66` 本轮 7/7 通过**。
   - attempt 5（香港时间 03:29:38–03:33:46 / 19:29:38–19:33:46Z）结论 **success**：macOS Unit 4109 过 / 0 败 / 32 跳；`multi-worktree-cross-talk` 4/4、`openhands-sandbox` 35/35、`merge-decision-d4` 6/6、`p1-66` 通过；其余检查沿用 attempt 1 成功结果；Windows Unit SUCCESS（attempt 1）。13 项 SUCCESS；Bugbot NEUTRAL「Error」（用量上限未跑，按先例记为服务侧异常、未审查、不挡）。
-  - **p1-66 计次（日志）**：仅 attempt 1–2 失败，attempt 3–5 通过——**不得写「p1-66 连续四次失败」**。若沿用 Tina 口头「连续四次」表述，须标明为她的措辞，并并排写明日志计次为 2/5。
+  - **p1-66 计次（日志）**：仅 attempt 1–2 失败，attempt 3–5 通过；整次 CI run 则 attempt 1–4 失败、attempt 5 通过。
   - 未触发停工点；产品代码 / `daemon/**` / `src/**` 零 diff。
 - **D3 过渡结束**：`multi-worktree-cross-talk` **从存量偶发清单移除**，登记「**P1.83 合入后按加固生效**」。若日后同签名失败再现，说明机理判断有误，重新评估。D4（`writeStateFile` 吞错可观测性）挂账维持。
 - **p1-66 升格重点观察**：`tests/unit/p1-66-model-gateway-child-host.test.ts`（点名 L153 `egress_via`）由「存量偶发」**升格为重点观察项**——此后任一 PR 再出现该文件失败（尤其 L153），须**停工报审**，不得再按单次偶发直接 failed-jobs 重跑消化；**本条不另立排查卡**。
