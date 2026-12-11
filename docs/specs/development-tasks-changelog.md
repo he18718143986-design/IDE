@@ -1,3 +1,16 @@
+## P-550 · 2026-12-12 · docs: 战略笔记入库——strategy-notes 归档 + 治理规范附录 A 填「新增需求」+ 流程讨论落点 + DB-BIZ 出处补齐
+
+- **背景与授权**：Tina 点名开工纯 docs PR（不立施工卡）。操作者由我执行。基线 official main `ab412b28aed34b41a0c92c7319c9f5a80b7770ca`（[#737](https://github.com/he18718143986-design/IDE/pull/737) / P-549）。不自行合入、不用 `--admin`；#344 不动。
+- **编号**：当场实读 main `ab412b28` changelog 首条为 `## P-549`（第 532 条 / 可见 `363.`），全库无 `## P-550` 标题；本条 **P-550**（版本头第 **533** 条，可见 **`364.`**）；可见序号 `364.` ≠ 历史编号 P-364；**P-285 未占用、不改号**。
+- **(1) 新建** [`strategy-notes.md`](../ledger/strategy-notes.md)：§0 归档说明（来源与限度）、§1 Anything 事件分析（2026-12-06 报道关闭 AI 应用构建服务；启示四点：生成能力 ≠ 可持续业务、复用率是关键指标、资产归属是差异化优势、供应商依赖是 Stagent 版「平台关闭」风险）、§2 市场定位论证（独立开发者 / 小交付团队优先、以本地 Git 项目为中心的受控交付工作台、早期砍掉非技术业务用户——**待 Tina 拍板后写进 README / 路线图**）、§3 复用率与成本测量建议、§4 质量方向四条、§5 流程对照概念辨析。全文标注**会话讨论归档、未经独立验证**。早先讨论推理原文在施工时未能取得，只按 Tina t1809u 所列要点归档，不补写、不虚构出处。
+- **(2) 治理规范附录 A**：[`ai-assisted-development-governance.md`](./ai-assisted-development-governance.md) 附录 A 第 2–5 项（拍板留痕 L113、停工报审 L114、merge main 裁决 L115、failed-jobs 重跑取证 L116）由「待补」改为「**无既有出处、本规范新增需求**」，并登记为**产品化候选**；第 1 项独立复核的 P1.47 出处（L112）不动；附录说明 L108 补 P-550 注记；修订表新增一行。正文六节不改。
+- **(3) 流程讨论落点**：三条已拍板口径落 `strategy-notes.md` **§5**（不落治理规范附录，避免把会话归档口径写进现行规范正文）：(a) 两道门串联——Stagent 证据门与 GitHub 规则集独立串联、互不替代（流程安排，非规则本身）；(b) 三层边界模型——Gateway 写 / 删工具当场拒绝（工具级）→ 普通子进程 OS 边界与 TOCTOU 窗口（声明级缺口）→ 合并时 `assertWorktreeCandidateScope` 范围复核兜底；(c) 指纹检查 vs 基线漂移——副本被再改 → 证据标 `STALE`（`assertEvidenceIntegrity`）；主线前进 → `TargetBranchAdvancedError` 交人裁决重演 / 放弃，证据不作废。三方分工角色映射已在规范正文，不重复落点。
+- **(4)** [`decision-backlog.md`](../ledger/decision-backlog.md)：DB-BIZ-01（L32）、DB-BIZ-02（L33）出处由「待补」改为 strategy-notes §3；DB-BIZ-04（L35）改为 strategy-notes §2。DB-BIZ-03（L34）Tina 未点名，strategy-notes 未含「真供应商适配卡」的直接出处（§1 仅列「供应商依赖是风险」），**保持原样**。登记簿无与 §5 流程对照对应的条目，不新增 DB 条目。
+- **指针**：按 P-549 decision-backlog 指针先例，`docs/README.md` L36 与 `docs/ledger/README.md` L15 各加 strategy-notes 指针；**`docs/specs/README.md` 零 diff**。
+- **同步**：版本头第 533 条（可见 `364.`）、Sprint 当前主线 P-550（P-549 转前序）、changelog P-550；索引 / 矩阵 / active 无卡变动，不动。
+- **口径红线**：**归档 ≠ 拍板 ≠ 立卡 ≠ 开工**；§2 市场定位待 Tina 拍板；不算独立验收、不升格独立证据（第七次仍 `contract_1796382160293_2ujcu` / `f82781c4` / `94882522`；第六次仍 P-427；不推翻 P-392）；不核销任何挂账；「CI 全绿」不是产品验收。
+- **状态维持**：合同 `MERGED`、第七次独立证据口径不变；CI.2 Hold、活发送/§3.3/D.1e/S.3 Hold·DEFERRED、R23 暂缓、Console 未立卡、J.53–J.62 关闭、#344 不动；层 3 缺口/报告 P2/P3/阶段 3/4 挂账维持；Baseline Gate 收窄后残余项与 G2 IPC 残余项继续挂账；F4/F5/F6 收窄后残余项继续挂账不提前核销；G5/G6 暂缓不立卡继续挂账；G3/G4 已收窄核销、残余项挂账；方向挂账在 `decision-backlog.md`（未立卡）；本线 active 卡仅 TASK-P1.81（`NEW_TASK` 暂缓）。现场原样维持；未读 `.stagent/`、未读凭据。
+
 ## P-549 · 2026-12-12 · docs: 合并清账——G3/G4 收窄核销 + 四项滞后处置 + decision-backlog 落账 + P1.84 规范首次试运行
 
 - **背景与授权**：Tina 点名开工合并清账 docs PR（纯 docs，不立施工卡）。操作者由我执行。基线 official main `805093be4a5fe8d5e4a6b0e6261e997ac3111cca`（[#736](https://github.com/he18718143986-design/IDE/pull/736) / P-548）。不自行合入、不用 `--admin`；#344 不动。
