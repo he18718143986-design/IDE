@@ -30,7 +30,7 @@ Stagent 是一个本地优先的软件开发工作台：用户用日常语言提
 | 术语表 | 一句话白话定义，并链到现行规格或 ADR | — | [`glossary.md`](./glossary.md) | 定义必须带权威出处链接，不另造定义层 |
 | 操作规程 | 业主确认密封与试玩的分步怎么做 | — | [`runbooks/owner-confirm-and-playtest.md`](./runbooks/owner-confirm-and-playtest.md) | 走任务卡修订；不改产品代码；规格仍以 supervisor / playtest-self-check 为准 |
 | **L1 决策** | 已拍板、难逆转的技术选择 | `decisions[]`（已确认） | [`adr/`](./adr/README.md) | 只能 SUPERSEDE，不能删改原文 |
-| **L2 规格** | 系统必须怎样表现（契约） | 冻结快照 + `ScopePlan` | `specs/`（见 [`specs/README.md`](./specs/README.md)） | 走规格修订任务卡 |
+| **L2 规格** | 系统必须怎样表现（契约） | 冻结快照 + `ScopePlan` | `specs/`（见 [`specs/README.md`](./specs/README.md)）；AI 协作工程治理见 [`specs/ai-assisted-development-governance.md`](./specs/ai-assisted-development-governance.md)（TASK-P1.84） | 走规格修订任务卡 |
 | **L3 任务卡** | 交给 Worker 的机器指令 | [合同](./glossary.md#合同) + 任务图节点 | [`specs/development-tasks.md`](./specs/development-tasks.md)（就绪标准 [`specs/task-card-standard.md`](./specs/task-card-standard.md)） | 按卡施工；开工前过就绪标准；按 supervisor §10 判定口径回写状态 |
 | **L4 证据** | 做到了没有，凭什么说做到了 | [`EvidenceBundle`](./glossary.md#evidencebundle) | [`reports/`](./reports/README.md)、[`specs/evidence-and-acceptance-criteria.md`](./specs/evidence-and-acceptance-criteria.md)（现行规格） | 只追加；证据绑定 head SHA |
 | **L5 台账** | 还欠什么、谁来定 | `conflicts` / `open_questions` / [挂账](./glossary.md#挂账) | [`ledger/`](./ledger/README.md) | 只追加；销项要注明 PR |
@@ -57,7 +57,7 @@ Stagent 是一个本地优先的软件开发工作台：用户用日常语言提
 8. [`adr/README.md`](./adr/README.md) — 已拍板决策的索引（篇数以该索引为准，此处不维护数字）
 9. [`specs/development-tasks.md`](./specs/development-tasks.md) §3.4c（J 系列，含 ADR-0014 修订块）与 §3.4d（L 系列）— 当前要做的卡
 
-**要施工的 Worker**：只读第 5、7、9 项加卡内引用的规格节；开工前用 [`specs/task-card-standard.md`](./specs/task-card-standard.md) 核对卡是否就绪，未就绪不开工；有疑问先查 [`ledger/`](./ledger/README.md) 是否已挂账，不要自行补全。
+**要施工的 Worker**：只读第 5、7、9 项加卡内引用的规格节；开工前用 [`specs/task-card-standard.md`](./specs/task-card-standard.md) 核对卡是否就绪，未就绪不开工；有疑问先查 [`ledger/`](./ledger/README.md) 是否已挂账，不要自行补全。涉及 AI 协作施工时，另读 [`specs/ai-assisted-development-governance.md`](./specs/ai-assisted-development-governance.md)（三方分工、授权边界、证据采信与独立复核；TASK-P1.84）。
 
 **要审阅的用户**：先看 [`user-journey.md`](./user-journey.md)、[`glossary.md`](./glossary.md) 与 [`runbooks/owner-confirm-and-playtest.md`](./runbooks/owner-confirm-and-playtest.md)，再看 [`ledger/scheme-settled-decisions.md`](./ledger/scheme-settled-decisions.md)（原 `scheme.md` §6～§8：决定、分歧、待澄清）。其余是 Agent 的活。
 
@@ -96,7 +96,7 @@ Stagent 是一个本地优先的软件开发工作台：用户用日常语言提
 
 ## 6. 模板（`templates/`）
 
-空白的传统五件套（填写说明、PRD、系统设计、验收矩阵、追溯矩阵），加 [`05-task-card.md`](./templates/05-task-card.md)（任务卡模板，**施工时要用**）。它们与 Supervisor 产物的字段对应关系见 supervisor §14.11 小节 3；**本仓自己的「填好的样板」是 [`scheme.md`](./scheme.md)**，不是这里的空表。写代码、写卡、写验收都不要引用本目录。
+空白的传统五件套（填写说明、PRD、系统设计、验收矩阵、追溯矩阵），加 [`05-task-card.md`](./templates/05-task-card.md)（任务卡模板，**施工时要用**），再加 [`06-independent-review.md`](./templates/06-independent-review.md)（独立复核记录模板，TASK-P1.84）。它们与 Supervisor 产物的字段对应关系见 supervisor §14.11 小节 3；**本仓自己的「填好的样板」是 [`scheme.md`](./scheme.md)**，不是这里的空表。写代码、写卡、写验收都不要引用本目录。
 
 ---
 
