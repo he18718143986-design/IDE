@@ -21601,6 +21601,172 @@ governance:
 - **继续挂账（不立卡）**：SDK 交付说明「下方施工图」文案失配（Q2 默认不改 SDK）；`TaskGraphPane` 内「确认原型并实施」「开工 / 核验节点」「运行 Worker」「接受 / 重扫基线」按钮随任务图日常不可达（只记录，是否另有可达入口未核实）。
 - **状态维持**：合同 `MERGED`、端到端闭环走通一次口径为第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c4` / tip `94882522`；不推翻 P-392，不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；#586（P-440）属另一会话、已由其自行合入，本线未碰；SDK 剩余面挂账未动；本线无其他 active 施工卡。
 
+### 3.4ft multi-worktree-cross-talk 测试就绪门控加固（TASK-P1.83 · COMPLETED）
+
+<a id="task-p1.83"></a>
+
+#### 【Task P1.83】`multi-worktree-cross-talk` 测试就绪门控加固 `[COMPLETED]`
+
+> **完工说明（2026-12-12 · P-545）**：Tina 点名开工 TASK-P1.83（施工型 · 估算 S · P2），授权 squash 合入施工 PR 与完工回写。操作者由我执行。施工 PR [#732](https://github.com/he18718143986-design/IDE/pull/732)（head `c015a149ecbcdd23a284ff8628c10d0673c776cf`，分支 `feat/p545-task-p183-cross-talk-hardening`）squash **`183635a6961a4dfbb2949750aaa874cf06718128`** 于 2026-12-11T19:46:29Z（UTC；香港时间 2026-12-12 03:46:29）合入 main（父 `220c02b9d85d2995bac134198b5c50b587735c20` / [#731](https://github.com/he18718143986-design/IDE/pull/731) P-544）；无 `--admin`。2 文件 +83/−7。
+>
+> **DoD（已兑现）**：
+> - (a) **就绪门控**：`tests/unit/multi-worktree-cross-talk.test.ts` 4 个子用例在每个 `watcher.start()` 后补 `expect(await watcher.waitUntilReady(), "…未在超时内就绪…").toBe(true)`（L153–158 / L219–220 / L288–293 / L359–360）；固定 100ms 睡眠保留；
+> - (b) **超时显式报错**：`waitForEvidenceStatus` 超时抛含「超时」、期望状态、最后状态与耗时的错误（L48），预算保持 3000ms；
+> - (c) **断言语义不变**：既有 STALE / PASSED / `can_merge` 断言保留；无 vitest retry、未放宽断言；
+> - (d) **验证**：CI run `48843655393` attempt 5 success——macOS Unit 4109 过 / 0 败 / 32 跳；本文件 4/4 三平台通过；attempt 1–2 含 `p1-66` L153 败，attempt 3–4 macOS 败但 **`p1-66` 已通过**（日志：`p1-66` 仅 attempt 1–2 失败，attempt 3–5 通过）；
+> - (e) **专项报告**：`docs/ledger/p1-83-multi-worktree-cross-talk-hardening.md`（+51/−0）落盘。
+>
+> **开放问题落定**：Q1 超时预算**保持 3000ms**；Q2 固定 100ms 睡眠**保留**（与专报 §1 / 施工 #732 一致）。
+>
+> **交付物清单（PR #732 / 183635a6）**：
+> - `tests/unit/multi-worktree-cross-talk.test.ts`（+32/−7 净；stat +39/−7）：就绪门控 4 处 + 超时抛错；
+> - `docs/ledger/p1-83-multi-worktree-cross-talk-hardening.md`（+51/−0）：专项报告。
+>
+> **交付与验证**：CI run `48843655393`（对 head `c015a149`）attempt 5 结论 success（19:29:38–19:33:46Z 重跑 macOS Unit）；13 项 SUCCESS；Bugbot NEUTRAL「Error」（用量上限未跑，按先例记为服务侧异常、未审查、不挡）；`mergeable=true` / `mergeable_state=clean`。未触发停工点；`daemon/**` / `src/**` 零 diff。
+>
+> **D3 过渡结束**：`multi-worktree-cross-talk` **从存量偶发清单移除**，登记「**P1.83 合入后按加固生效**」。若日后同签名失败再现，说明机理判断有误，重新评估。D4 吞错可观测性挂账维持。
+>
+> **p1-66 升格重点观察**：`tests/unit/p1-66-model-gateway-child-host.test.ts`（点名 L153 `egress_via`）由「存量偶发」升格为**重点观察项**——此后再失败须停工报审，不得按单次偶发直接重跑消化；**不另立排查卡**。
+>
+> **口径红线**：**测试加固落地 ≠ 生产缺陷已修复**；不算独立验收；不升格独立证据（第七次仍 `contract_1796382160293_2ujcu` / `f82781c4` / `94882522`；第六次仍 P-427；不推翻 P-392）；不核销任何挂账；未读凭据，未读 `.stagent/`；未做 Windows 真机实测；CI 绿 ≠ 真机验收。
+
+> **立卡说明（2026-12-11 · P-543）**：依 Tina 对 P1.82 处置拍板（采纳 D1 + D3）立卡。操作者由我执行。纯 docs 变更，不改产品代码与测试。估算 S · 优先级 P2 · 施工型。基线 official main `fb0a76377b47305f6a54290a5e38b9f351b55d27`（#729 / P1.82 评估报告）。当场实读 changelog 首条为 `## P-542`，本条随 P-543 一并登记（版本头第 **527** 条，可见 **`358.`**）；**P-285 未占用、不改号**。**立卡 ≠ 开工**；本立卡不预建专项报告。
+>
+> **来源**：P1.82 专报 [`p1-82-multi-worktree-cross-talk-windows.md`](../ledger/p1-82-multi-worktree-cross-talk-windows.md) §3（判定窗口拆解）、§4 M1（监听未就绪即写入，证据中—强，推断未实测）、§5 D1；Tina 拍板 D1 + D3（D1 立本卡；D3 过渡期存量偶发登记见 completed §3.4fs）。
+>
+> **DoD**：
+> - **(a) 就绪门控**：`tests/unit/multi-worktree-cross-talk.test.ts` 4 个子用例在每个 `watcher.start()` 之后补 `expect(await watcher.waitUntilReady()).toBe(true)`（与生产 `daemon/server.ts` L2780、对照 `tests/unit/multi-worktree-watcher.test.ts` L295–307 一致）；固定睡眠（L152 / L222 / L280 / L358）可保留或移除，以门控为准。
+> - **(b) 超时显式报错**：`waitForEvidenceStatus`（L23–49）超时时抛出含「超时」、期望状态、最后读到状态与耗时的错误，不再静默返回旧内容（L45–48）；预算按 Q1 默认保持 3000ms。
+> - **(c) 断言语义不变**：既有 STALE / PASSED / `can_merge` 断言全部保留；不加 vitest `retry`、不放宽断言、不跳过用例。
+> - **(d) 验证**：本地该文件 4/4 通过；本地全量对干净 main 逐条比对 0 新增失败；PR CI 三平台 Unit **实跑**（逐步骤核对非 skipped）且该文件三平台通过。
+> - **(e) 专项报告与回写**：`docs/ledger/p1-83-multi-worktree-cross-talk-hardening.md`（立卡只定名不预建）+ 台账五文件完工回写；回写时登记 D3 存量偶发是否收窄（以合入后 CI 观察为据，不提前核销）。
+>
+> **writable**：`tests/unit/multi-worktree-cross-talk.test.ts`；专项报告 `docs/ledger/p1-83-multi-worktree-cross-talk-hardening.md`；台账五文件（changelog / `development-tasks.md` / 索引 / active / completed）。
+>
+> **readonly**：`daemon/**`（点名 `daemon/watcher/fs-watcher.ts`、`daemon/watcher/invalidation-engine.ts`、`daemon/guard/state-store.ts`、`daemon/server.ts`）、`src/**`（点名 `src/lib/state-machine.ts`）、本文件以外的 `tests/**`、`docs/ledger/README.md`、`docs/ledger/p1-82-multi-worktree-cross-talk-windows.md`。
+>
+> **停工点**：需改产品代码（含 watcher / invalidation-engine / state-store / state-machine）或其他测试文件；加门控后 CI 该文件仍复现同签名失败（M2 等次要机理可能成立，停工报审，不叠加重试掩盖）；需读真凭据或 `.stagent/`；需 Windows 真机实测——命中即先推 WIP 再停工报审。
+>
+> **明确排除**：不修产品代码（D4 吞错可观测性另议挂账）；不加重试、不放大预算掩盖（D2 不采纳）；不宣称生产缺陷已修复；不核销任何挂账；不算独立验收；不升格独立证据。
+>
+> **开放问题默认**：Q1——超时预算保持 3000ms（对照组 5000ms，放大与否开工时如需调整先报审）；Q2——固定睡眠在门控后是否移除（默认保留，零语义影响）。
+>
+> **审批边界**：本审批不是代码施工授权、不是代码合并批准；**立卡 ≠ 开工**；后续施工须 Tina 单卡点名授权；PR 全绿且 CLEAN 后另行报授权合入。
+
+```yaml task-card
+id: TASK-P1.83
+status: COMPLETED
+contract:
+  intent:
+    title: "Multi-Worktree Cross-Talk Test Readiness Gating Hardening"
+    description: >-
+      施工型：P1.82 处置拍板 D1 + D3。tests/unit/multi-worktree-cross-talk.test.ts 4 个子用例在 watcher.start()
+      后补 waitUntilReady 门控，waitForEvidenceStatus 超时显式报错；断言语义不变、不加重试；
+      不改产品代码。立卡 ≠ 开工。
+    risk_level: LOW
+  acceptance:
+    - id: P183-A
+      check: auto
+      text: >-
+        4 个子用例每个 watcher.start() 后 await waitUntilReady() 并断言为 true。
+    - id: P183-B
+      check: auto
+      text: >-
+        waitForEvidenceStatus 超时抛出含期望状态、最后状态与耗时的显式错误，不再静默返回旧内容。
+    - id: P183-C
+      check: auto
+      text: >-
+        既有 STALE / PASSED / can_merge 断言保留；不加 retry、不放宽断言；本地全量对干净 main 0 新增失败，PR CI 三平台 Unit 实跑该文件通过。
+    - id: P183-D
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-83-multi-worktree-cross-talk-hardening.md 落盘；台账五文件完工回写；不核销、不算独立验收。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - tests/unit/multi-worktree-cross-talk.test.ts
+      - docs/ledger/p1-83-multi-worktree-cross-talk-hardening.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+      - docs/specs/development-tasks-changelog.md
+    readonly_paths:
+      - daemon/watcher/fs-watcher.ts
+      - daemon/watcher/invalidation-engine.ts
+      - daemon/guard/state-store.ts
+      - daemon/server.ts
+      - src/lib/state-machine.ts
+      - tests/unit/multi-worktree-watcher.test.ts
+      - daemon/**
+      - src/**
+      - docs/ledger/README.md
+      - docs/ledger/p1-82-multi-worktree-cross-talk-windows.md
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: p183-unit, executable: npx, args: [vitest, run, tests/unit/multi-worktree-cross-talk.test.ts] }
+      - { alias: typecheck, executable: npx, args: [tsc, --noEmit] }
+      - { alias: lint, executable: npm, args: [run, lint] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    只改测试文件：start() 后补 waitUntilReady 门控；waitForEvidenceStatus 超时改显式抛错；
+    断言不动、不加重试。门控后 CI 仍复现即停工报审（可能为 M2 次要机理），不改产品代码。
+  touches:
+    - { path: tests/unit/multi-worktree-cross-talk.test.ts, change: modify, why: "就绪门控 + 超时显式报错", symbols: [waitForEvidenceStatus] }
+    - { path: docs/ledger/p1-83-multi-worktree-cross-talk-hardening.md, change: create, why: "专项报告（立卡不预建）", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P183-A, test_path: tests/unit/multi-worktree-cross-talk.test.ts, level: unit, debt: "已交付（#732）" }
+    - { acceptance_id: P183-B, test_path: tests/unit/multi-worktree-cross-talk.test.ts, level: unit, debt: "已交付（#732）" }
+    - { acceptance_id: P183-C, test_path: tests/unit/multi-worktree-cross-talk.test.ts, level: unit, debt: "已交付（#732）；三平台 CI 实跑核对" }
+    - { acceptance_id: P183-D, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；专项报告（#732）与台账回写（P-545）；门禁 npm run check:docs" }
+governance:
+  delivered: { pr: 732, commit: 183635a6961a4dfbb2949750aaa874cf06718128 }
+  spec_refs:
+    - docs/specs/development-tasks-active.md#task-p1.83
+    - docs/specs/development-tasks-completed.md#task-p1.82
+    - docs/ledger/p1-82-multi-worktree-cross-talk-windows.md
+  depends_on:
+    - { id: TASK-P1.82, kind: hard }
+  code_facts:
+    - { ref: "tests/unit/multi-worktree-cross-talk.test.ts:23-49", note: "P-543 实读 · waitForEvidenceStatus 3000ms 轮询，超时 L45-48 静默返回旧内容" }
+    - { ref: "tests/unit/multi-worktree-cross-talk.test.ts:272-288", note: "P-543 实读 · start() 后无 waitUntilReady，L280 固定 100ms 即写，L288 断言" }
+    - { ref: "daemon/watcher/fs-watcher.ts:218-240", note: "P-543 实读 · readonly · waitUntilReady" }
+    - { ref: "daemon/watcher/fs-watcher.ts:26-32", note: "P-543 实读 · readonly · ready 前写入被静默丢失的同类根因注释与 armSettleMs" }
+    - { ref: "daemon/server.ts:2780", note: "P-543 实读 · readonly · 生产路径 start() 后 await waitUntilReady()" }
+    - { ref: "tests/unit/multi-worktree-watcher.test.ts:295-307", note: "P-543 实读 · readonly · 对照组就绪门控" }
+  non_goals:
+    - "不改产品代码；D4 吞错可观测性另议挂账"
+    - "不加 retry、不放大预算掩盖；不放宽或删除断言"
+    - "不核销任何挂账；不算独立验收；不升格独立证据；不读 .stagent/；不读凭据"
+    - "施工与专报已交付；完工回写本条"
+  fail:
+    - "改了产品代码或本文件以外的测试；加 retry 或放宽断言"
+    - "门控后 CI 仍复现却未停工报审；报告宣称生产缺陷已修复或挂账已核销"
+  adr_revisions: []
+  defaults:
+    - "Q1 默认超时预算保持 3000ms；Q2 默认保留固定睡眠"
+    - "Q1（施工落定）：超时预算保持 3000ms"
+    - "Q2（施工落定）：保留固定 100ms 睡眠"
+  open_questions: []
+  estimate: S
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+* **取舍**：只改测试就绪门控与超时显式报错；不改产品代码；不加 retry；D3 过渡结束；`p1-66` 升格重点观察、不另立排查卡；D4 继续挂账。
+
+- **TASK-P1.83 writable 落地（2 文件）**：`tests/unit/multi-worktree-cross-talk.test.ts`（#732）；`docs/ledger/p1-83-multi-worktree-cross-talk-hardening.md`（#732）；台账五文件由本完工回写（P-545）落地。
+- **TASK-P1.83 readonly_paths**：`daemon/**` / `src/**` / 本文件以外 `tests/**` / `docs/ledger/README.md` / `docs/ledger/p1-82-multi-worktree-cross-talk-windows.md`——零 diff。
+- **状态维持**：合同 `MERGED`、第七次独立证据口径不变（`contract_1796382160293_2ujcu` / `f82781c4` / `94882522`；不推翻 P-392、第六次仍是 P-427）；CI.2 Hold、活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED、R23 暂缓、Console 未立卡、J.53–J.62 关闭、#344 不动；层 3 / 报告 P2/P3 / 阶段 3/4 / Baseline Gate 残余 / G2 IPC 残余 / F4/F5/F6 残余 / G5/G6 / L1104 / 施工幕顶栏标签 / ledger README L197 / D4 继续挂账；G3/G4 核销待拍板；方向挂账未立卡；本线 active 卡仅 TASK-P1.81（`NEW_TASK` 暂缓）。
+
 ### 3.4fn Demo 反馈环——方案页 Demo 补「修改原型」回流（TASK-P1.77 · COMPLETED）
 
 <a id="task-p1.77"></a>
@@ -21787,11 +21953,11 @@ governance:
 >
 > **交付与验证**：CI run `48811916419`（对 head `02ba4563`）：attempt 1（2026-12-11T15:17:55Z 起）macOS Lint / Unit 两项排队约 15 分钟未分配 runner 被取消、0 步骤执行，其余 15 项完成无失败；attempt 2 按 failed-jobs 重跑两项（15:33:52–15:33:58Z），run 结论 success。17 项 16 SUCCESS + Cursor Bugbot `NEUTRAL`「Error」（Bugbot run failed，按先例记为服务侧异常、未审查、不挡）；**三平台 Lint / Typecheck / Slow / Unit 共 12 个 job 步骤全 skipped、为纯 docs 路径过滤，不当全量跑过**；实跑通过仅 Detect / Docs / Knowledge / Perf 四项。`mergeable=true` / `mergeable_state=clean`；本地 `check:docs` error 0 / warn 363（main 362，+1 为「TASK-P1.82 声明新建的文件已经存在」预期提示），`check:knowledge` ok。
 >
-> **处置拍板（Tina · 2026-12-11）**：采纳 **D1 + D3**——另立施工卡 [`TASK-P1.83`](./development-tasks-active.md#task-p1.83)（加固 `multi-worktree-cross-talk` 测试：补 `waitUntilReady` + 超时显式报错；估算 S · P2 · 施工型 · `NEW_TASK`）；P1.83 合入前该文件 4 个子用例按**存量偶发**登记（不挡评审、不折抵、不当已修复）；**D4**（`writeStateFile` 吞错可观测性）另议、登记挂账；D2 / D5 不采纳。**P1.77 解挂**：依据 main 历史 4 次同签名失败 + 机理定位为测试时序缺陷 + #726 改动与该链路零交集，#726 恢复合入流程（`mergeable_state` 另行核对，Windows `continue-on-error` 标红不阻断）。
+> **处置拍板（Tina · 2026-12-11）**：采纳 **D1 + D3**——另立施工卡 [`TASK-P1.83`](./development-tasks-active.md#task-p1.83)（加固 `multi-worktree-cross-talk` 测试：补 `waitUntilReady` + 超时显式报错；估算 S · P2 · 施工型 · `NEW_TASK`）；P1.83 合入前该文件 4 个子用例曾按**存量偶发**登记（不挡评审、不折抵、不当已修复）；**P-545 起 D3 过渡结束**（清单移除 · 按加固生效）；**D4**（`writeStateFile` 吞错可观测性）另议、登记挂账；D2 / D5 不采纳。**P1.77 解挂**：依据 main 历史 4 次同签名失败 + 机理定位为测试时序缺陷 + #726 改动与该链路零交集，#726 恢复合入流程（`mergeable_state` 另行核对，Windows `continue-on-error` 标红不阻断）。
 >
 > **口径红线**：**评估落地 ≠ 修复生效**——机理为直读与日志推断，未在 Windows 实测、未插桩、本地未运行该测试；不算独立验收；不升格独立证据（第七次仍 `contract_1796382160293_2ujcu` / `f82781c4` / `94882522`；第六次仍 P-427；不推翻 P-392）；不核销任何挂账；未读凭据，未读 `.stagent/`。
 >
-> **遗留（如实记录、不核销）**：(1) D3 存量偶发登记——P1.83 合入前该文件 4 个子用例在 Windows / macOS 偶发失败按存量处理；(2) D4 `writeStateFile` 吞错可观测性挂账（生产路径同样存在、无证据表明发生过）；(3) 取证窗口外历史 CI 未统计；(4) Bugbot 服务侧异常未审查。
+> **遗留（如实记录、不核销）**：(1) **D3 过渡结束（P-545）**：`multi-worktree-cross-talk` 已从存量偶发清单移除，登记「P1.83 合入后按加固生效」；若日后同签名失败再现，说明机理判断有误，重新评估（原「P1.83 合入前按存量偶发」过渡口径废止）；`p1-66-model-gateway-child-host`（尤 L153）由存量偶发**升格重点观察**——再失败须停工报审，不得按单次偶发直接重跑，不另立排查卡；(2) D4 `writeStateFile` 吞错可观测性挂账（生产路径同样存在、无证据表明发生过）；(3) 取证窗口外历史 CI 未统计；(4) Bugbot 服务侧异常未审查。
 
 #### 【Task P1.82】排查 `multi-worktree-cross-talk` Windows 两次复现 `[COMPLETED]`
 

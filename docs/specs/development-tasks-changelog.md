@@ -1,3 +1,27 @@
+## P-545 · 2026-12-12 · docs: TASK-P1.83 施工合入与完工回写（multi-worktree-cross-talk 就绪门控加固 · D3 过渡结束 · 按加固生效）
+
+- **背景与授权**：Tina 授权 squash 合入 [#732](https://github.com/he18718143986-design/IDE/pull/732)（锁 head `c015a149`，无 `--admin`）与完工回写。操作者由我执行。本条仅 docs 变更，零产品代码与测试改动。施工 PR [#732](https://github.com/he18718143986-design/IDE/pull/732)（head `c015a149ecbcdd23a284ff8628c10d0673c776cf`，分支 `feat/p545-task-p183-cross-talk-hardening`）squash **`183635a6961a4dfbb2949750aaa874cf06718128`** 于 2026-12-11T19:46:29Z（UTC；香港时间 2026-12-12 03:46:29）合入 main（父 `220c02b9d85d2995bac134198b5c50b587735c20` / [#731](https://github.com/he18718143986-design/IDE/pull/731) P-544）；2 文件 +83/−7。
+- **编号**：当场实读 main `183635a6` changelog 首条为 `## P-544`（第 528 条 / 可见 `359.`），全库无 `## P-545` 标题；施工 squash 标题已用 `feat(P-545)`；open PR 仅 #344（及本 PR）；本条 **P-545**（版本头第 **529** 条，可见 **`360.`**）；可见序号 `360.` ≠ 历史编号 P-360；**P-285 未占用、不改号**。禁止写出标题 `## P-285`。
+- **DoD 落地逐项（新 main `183635a6` 直读）**：
+  - (a) **就绪门控**：`tests/unit/multi-worktree-cross-talk.test.ts` 4 个子用例在每个 `watcher.start()` 后 `expect(await watcher.waitUntilReady(), "…未在超时内就绪…").toBe(true)`——L153–158、L219–220、L288–293、L359–360；固定 100ms 睡眠保留；
+  - (b) **超时显式报错**：`waitForEvidenceStatus` 超时抛含「超时」、期望状态、最后状态与耗时的错误（L48），不再静默返回旧内容；预算保持 3000ms；
+  - (c) **断言语义不变**：既有 STALE / PASSED / `can_merge` 断言保留；无 vitest retry、未放宽断言；
+  - (d) **验证**：本地该文件 4/4；PR CI 三平台 Unit 实跑该文件通过（见下）；
+  - (e) **专项报告**：`docs/ledger/p1-83-multi-worktree-cross-talk-hardening.md`（+51/−0）落盘。
+- **验证（CI run `48843655393` · #732 · head `c015a149`；macOS Unit 逐次实读）**：
+  - attempt 1：macOS Unit **1 败**——`p1-66-model-gateway-child-host` L153（`egress_via` 期望 `model_gateway`、实得 `undefined`）；本卡 `multi-worktree-cross-talk` 通过。
+  - attempt 2：macOS Unit **2 败**——`p1-66` L153 再败 + `openhands-sandbox` L755 超时 60000ms；本卡 4/4 通过。
+  - attempt 3：macOS Unit **3 败**——`openhands-sandbox` L749 / L755 超时 + `merge-decision-d4`「REPLAY_ON_CURRENT_BASELINE」超时 120000ms；**`p1-66` 本轮 7/7 通过**。
+  - attempt 4：macOS Unit **4 败**——上三项超时类失败 +「REPLAY 撞上真实冲突」期望 200、实际 400；**`p1-66` 本轮 7/7 通过**。
+  - attempt 5（香港时间 03:29:38–03:33:46 / 19:29:38–19:33:46Z）结论 **success**：macOS Unit 4109 过 / 0 败 / 32 跳；`multi-worktree-cross-talk` 4/4、`openhands-sandbox` 35/35、`merge-decision-d4` 6/6、`p1-66` 通过；其余检查沿用 attempt 1 成功结果；Windows Unit SUCCESS（attempt 1）。13 项 SUCCESS；Bugbot NEUTRAL「Error」（用量上限未跑，按先例记为服务侧异常、未审查、不挡）。
+  - **p1-66 计次（日志）**：仅 attempt 1–2 失败，attempt 3–5 通过；整次 CI run 则 attempt 1–4 失败、attempt 5 通过。
+  - 未触发停工点；产品代码 / `daemon/**` / `src/**` 零 diff。
+- **D3 过渡结束**：`multi-worktree-cross-talk` **从存量偶发清单移除**，登记「**P1.83 合入后按加固生效**」。若日后同签名失败再现，说明机理判断有误，重新评估。D4（`writeStateFile` 吞错可观测性）挂账维持。
+- **p1-66 升格重点观察**：`tests/unit/p1-66-model-gateway-child-host.test.ts`（点名 L153 `egress_via`）由「存量偶发」**升格为重点观察项**——此后任一 PR 再出现该文件失败（尤其 L153），须**停工报审**，不得再按单次偶发直接 failed-jobs 重跑消化；**本条不另立排查卡**。
+- **口径红线**：**测试加固落地 ≠ 生产缺陷已修复**；**不算独立验收、不升格独立证据**（第七次仍 `contract_1796382160293_2ujcu` / `f82781c4` / `94882522`；第六次仍 P-427；不推翻 P-392）；不核销任何挂账（含层 3 / 报告 P2/P3 / 阶段 3/4 / Baseline Gate 残余 / G2 IPC 残余 / F4/F5/F6 残余 / G5/G6 / L1104 / 施工幕顶栏标签 / ledger README L197 / D4）；G3/G4 核销待拍板；方向挂账未立卡；未读凭据，未读 `.stagent/`；未做 Windows 真机实测；CI 绿 ≠ 真机验收 / ≠ 产品验收。
+- **同步**：版本头第 529 条（可见 `360.`）、§1.1 矩阵 TASK-P1.83 → COMPLETED、索引 TASK-P1.83 → COMPLETED、active §3.4ft 留迁出注记、completed §3.4ft 收纳（`delivered: { pr: 732, commit: 183635a6961a4dfbb2949750aaa874cf06718128 }`）、Sprint（P-545，P-544 转前序）、changelog P-545；completed §3.4fs 遗留 (1) D3 改为过渡结束注记。
+- **状态维持**：合同 `MERGED`、第七次独立证据口径不变；CI.2 Hold、活发送/§3.3/D.1e/S.3 Hold·DEFERRED、R23 暂缓、Console 未立卡、J.53–J.62 关闭、#344 不动；层 3 缺口/报告 P2/P3/阶段 3/4 挂账维持；Baseline Gate 收窄后残余项与 G2 IPC 残余项继续挂账；F4/F5/F6 收窄后残余项继续挂账不提前核销；G5/G6 暂缓不立卡继续挂账；L1104/施工幕顶栏标签/ledger README L197/D4 吞错可观测性四项滞后登记挂账；G3/G4 核销待拍板；方向挂账（CI 治理、商业方向、质量方向、长期候选）维持未立卡；本线 active 卡仅 P1.81（`NEW_TASK` 暂缓）。现场原样维持。
+
 ## P-544 · 2026-12-11 · docs: TASK-P1.77 施工合入与完工回写（Demo 反馈环 · 方案页 Demo「修改原型」回流 · Q1 选 A + Q2 不自动聚焦 · 反馈循环落地 ≠ G3 缺口全核销）
 
 - **背景与授权**：Tina 授权 squash 合入 [#726](https://github.com/he18718143986-design/IDE/pull/726)（锁 head `f5929351`，无 `--admin`）与完工回写。操作者由我执行。本条仅 docs 变更，零产品代码与测试改动。施工 PR [#726](https://github.com/he18718143986-design/IDE/pull/726)（head `f592935199f73f3a153c20bd1e535272fd247cf4`，分支 `wip/p1-77-demo-feedback-loop`）squash **`1545aee1608fb6dd80144b26a712c3c3872398a0`** 于 2026-12-11T17:30:03Z（UTC）合入 main（父 `cf7a0ff5` / [#730](https://github.com/he18718143986-design/IDE/pull/730) P-543）；3 文件 +357/−0。
