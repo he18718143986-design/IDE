@@ -1,3 +1,20 @@
+## P-544 · 2026-12-11 · docs: TASK-P1.77 施工合入与完工回写（Demo 反馈环 · 方案页 Demo「修改原型」回流 · Q1 选 A + Q2 不自动聚焦 · 反馈循环落地 ≠ G3 缺口全核销）
+
+- **背景与授权**：Tina 授权 squash 合入 [#726](https://github.com/he18718143986-design/IDE/pull/726)（锁 head `f5929351`，无 `--admin`）与完工回写。操作者由我执行。本条仅 docs 变更，零产品代码与测试改动。施工 PR [#726](https://github.com/he18718143986-design/IDE/pull/726)（head `f592935199f73f3a153c20bd1e535272fd247cf4`，分支 `wip/p1-77-demo-feedback-loop`）squash **`1545aee1608fb6dd80144b26a712c3c3872398a0`** 于 2026-12-11T17:30:03Z（UTC）合入 main（父 `cf7a0ff5` / [#730](https://github.com/he18718143986-design/IDE/pull/730) P-543）；3 文件 +357/−0。
+- **编号**：当场实读 main `1545aee1` changelog 首条为 `## P-543`（第 527 条 / 可见 `358.`），全库无 `## P-544` 标题；open PR 仅 #344（及本 PR）；本条 **P-544**（版本头第 **528** 条，可见 **`359.`**）；可见序号 `359.` ≠ 历史编号 P-359；**P-285 未占用、不改号**。禁止写出标题 `## P-285`。
+- **拍板留痕（Tina · 开工前）**：Q1 选 **(A)** 增强 `scheme-demo-embed`（`DemoPreviewPane` 零挂载、不删不改）；Q2 **不自动聚焦**（右栏 `AgentChatPane` 无聚焦接口且不在 writable，改为 Demo 区白话引导）；「回流生成新版本」= 点「修改原型」只回右栏对话改方案，本身不调 Daemon、不直接生成，新版本仍由「重新生成 Demo」生成。
+- **挂起与解挂**：#726 CI 曾在 Windows Unit 两次复现 `multi-worktree-cross-talk` 失败，P-542 立卡 TASK-P1.82 评估，#726 挂起；P1.82 评估（#729/`fb0a7637`）结论同签名失败在 #726 之前已见于 main、未见因果关联，P-543 解挂。Tina 授权以 GitHub「更新分支」锁旧 head `3ed6857f` merge main `cf7a0ff5`，新 head `f5929351`（合并提交，父 `3ed6857f` + `cf7a0ff5`），无冲突、PR 净 diff 不变。
+- **DoD 落地逐项（新 main `1545aee1` 直读）**：
+  - (b) **回流入口**：`src/components/studio/SchemeReviewPane.tsx` L97–98 新增可选 `onReviseDemo`；L799–822 新增 `scheme-demo-revise`（`!frozen && props.demoUrl`）原生 `<details>`，`<summary data-testid="scheme-demo-revise-toggle">修改原型</summary>` 展开 `scheme-demo-revise-guide` 白话引导，`onToggle` 展开时回调 `onReviseDemo`；
+  - (c) **既有闭环不回退**：`SchemeReviewPane.tsx` +27/−0 纯新增，`demoStale`（L516–519）与既有 `data-testid`（含 L784 `scheme-demo-embed`）零改动；
+  - (d) **单一 Demo 面**：仍只有一个 iframe；`DemoPreviewPane.tsx` 零 diff、零挂载；
+  - **路由接线**：`src/routes/index.tsx` **零 diff**——右栏无可传入的回流能力（无聚焦接口），未接 `onReviseDemo`，入口缺省时仍给白话引导，如实记录；
+  - (e) **测试**：`tests/components/p1-77-demo-feedback-loop.test.tsx` 新建 12 例；(f) **专项报告** `docs/ledger/p1-77-demo-feedback-loop.md` 落盘。
+- **验证**：CI run `48829468740`（#1450，head `f5929351`）：attempt 1（16:50:18–17:10:01Z）Typecheck (macOS) 排队约 19.5 分钟未分配 runner 被取消、0 步骤，failed-jobs 重跑；attempt 2（17:10:05–17:20:38Z）结论 success。17 项 16 SUCCESS + Bugbot NEUTRAL「Error」（用量上限未跑，按先例记为服务侧异常、未审查、不挡）；三平台 Unit 真跑 0 失败（macOS vitest 362.1s 4109 过 / 32 跳、Ubuntu 352.1s 4109 过 / 32 跳、Windows 620.9s 4103 过 / 38 跳，均 4141 例）；P1.77 专项 12/12 与 `multi-worktree-cross-talk` 4/4 三平台全过；存量偶发本轮零出现；Lint / Typecheck / Slow 三平台与 Detect / Docs / Knowledge / Perf 实跑通过。
+- **口径红线**：**反馈循环落地 ≠ G3 缺口全核销**——G3 核销与否待 Tina 拍板，按 G1 / G2 / G4 先例收窄，本卡不宣称；**不算独立验收、不升格独立证据**（第七次仍 `contract_1796382160293_2ujcu` / `f82781c4` / `94882522`；第六次仍 P-427；不推翻 P-392）；不核销任何挂账；未读凭据，未读 `.stagent/`。
+- **同步**：版本头第 528 条（可见 `359.`）、§1.1 矩阵 TASK-P1.77 → COMPLETED、索引 TASK-P1.77 → COMPLETED、active §3.4fn 留迁出注记、completed §3.4fn 收纳（`delivered: { pr: 726, commit: 1545aee1608fb6dd80144b26a712c3c3872398a0 }`）、Sprint（P-544，P-543 转前序）、changelog P-544。
+- **状态维持**：合同 `MERGED`、第七次独立证据口径不变；CI.2 Hold、活发送/§3.3/D.1e/S.3 Hold·DEFERRED、R23 暂缓、Console 未立卡、J.53–J.62 关闭、#344 不动；层 3 缺口/报告 P2/P3/阶段 3/4 挂账维持；Baseline Gate 收窄后残余项与 G2 IPC 残余项继续挂账；F4/F5/F6 收窄后残余项继续挂账不提前核销；G5/G6 暂缓不立卡继续挂账；L1104/施工幕顶栏标签/ledger README L197/D4 吞错可观测性四项滞后登记挂账；G3/G4 核销待拍板；本线 active 卡 P1.81 / P1.83（`NEW_TASK`）。现场原样维持。
+
 ## P-543 · 2026-12-11 · docs: TASK-P1.82 评估报告合入与完工回写（multi-worktree-cross-talk Windows 两次复现排查 · 评估落地 ≠ 修复生效）+ 处置拍板 D1 + D3（立卡 TASK-P1.83 · 立卡 ≠ 开工）+ P1.77 解挂
 
 - **背景与授权**：Tina 授权 squash 合入 [#729](https://github.com/he18718143986-design/IDE/pull/729)（锁 head `02ba4563`，无 `--admin`）与完工回写，并对报告处置拍板。操作者由我执行。本条仅 docs 变更，零产品代码与测试改动。评估 PR [#729](https://github.com/he18718143986-design/IDE/pull/729)（head `02ba45632aaeb745cdf427d99e047cc8d323b5a8`，分支 `docs/p1-82-multi-worktree-cross-talk-windows`）squash **`fb0a76377b47305f6a54290a5e38b9f351b55d27`** 于 2026-12-11T15:39:46Z（UTC）合入 main（父 `e21c1a17` / #728 P-542）。

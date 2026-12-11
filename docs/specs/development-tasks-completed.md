@@ -21601,6 +21601,178 @@ governance:
 - **继续挂账（不立卡）**：SDK 交付说明「下方施工图」文案失配（Q2 默认不改 SDK）；`TaskGraphPane` 内「确认原型并实施」「开工 / 核验节点」「运行 Worker」「接受 / 重扫基线」按钮随任务图日常不可达（只记录，是否另有可达入口未核实）。
 - **状态维持**：合同 `MERGED`、端到端闭环走通一次口径为第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c4` / tip `94882522`；不推翻 P-392，不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；#586（P-440）属另一会话、已由其自行合入，本线未碰；SDK 剩余面挂账未动；本线无其他 active 施工卡。
 
+### 3.4fn Demo 反馈环——方案页 Demo 补「修改原型」回流（TASK-P1.77 · COMPLETED）
+
+<a id="task-p1.77"></a>
+
+#### 【Task P1.77】Demo 反馈环——方案页 Demo 补「修改原型」回流 `[COMPLETED]`
+
+> **完工说明（2026-12-11 · P-544）**：Tina 点名开工 TASK-P1.77（施工型 · 估算 M · P2），开工首步报审拍板：Q1 选 **(A)** 增强 `scheme-demo-embed`（`DemoPreviewPane` 零挂载、不删不改）；Q2 **不自动聚焦**（右栏 `AgentChatPane` 无聚焦接口且不在 writable，改为 Demo 区白话引导）；「回流生成新版本」= 点「修改原型」只回右栏对话改方案，本身不调 Daemon、不直接生成，新版本仍由「重新生成 Demo」生成。施工期 #726 因 `multi-worktree-cross-talk` Windows 两次复现挂起，立卡 TASK-P1.82 评估（#729/`fb0a7637`：同签名失败在 #726 之前已见于 main、未见因果关联）后 P-543 解挂；按 Tina 授权以 GitHub「更新分支」锁旧 head `3ed6857f` merge main `cf7a0ff5`（新 head `f592935199f73f3a153c20bd1e535272fd247cf4`，无冲突、PR 净 diff 不变），全绿后 Tina 授权 squash 合入。施工 PR [#726](https://github.com/he18718143986-design/IDE/pull/726)（head `f592935199f73f3a153c20bd1e535272fd247cf4`，分支 `wip/p1-77-demo-feedback-loop`）squash **`1545aee1608fb6dd80144b26a712c3c3872398a0`** 于 2026-12-11T17:30:03Z（UTC）合入 main（父 `cf7a0ff5` / [#730](https://github.com/he18718143986-design/IDE/pull/730) P-543）；无 `--admin`。操作者由我执行。
+>
+> **DoD（已兑现）**：
+> - (a) **Q1 澄清**：开工首步报审，Tina 拍板 Q1 选 (A)、Q2 不自动聚焦；拍板结论写入专报 §1；
+> - (b) **回流入口**：`SchemeReviewPane.tsx` Demo 区新增「修改原型」入口（`!frozen && props.demoUrl` 时出现，原生 `<details>` 展开白话引导并回调可选 `onReviseDemo`）；不调 Daemon、不新增接口；
+> - (c) **既有闭环不回退**：生成 / 确认 / 失败重试 / 显式降级 / 过期（`demoStale`）行为与既有 `data-testid` 零改动（`SchemeReviewPane.tsx` +27/−0，纯新增）；确认谓词与 Demo 门禁未改；
+> - (d) **单一 Demo 面**：方案页仍只有一个 iframe；`DemoPreviewPane` 保持零挂载、不删不改；
+> - (e) **测试**：新建 `tests/components/p1-77-demo-feedback-loop.test.tsx` 12 例全过；
+> - (f) **专项报告**：`docs/ledger/p1-77-demo-feedback-loop.md` 落盘。
+>
+> **交付物清单（PR #726 / 1545aee1）**：
+> - `src/components/studio/SchemeReviewPane.tsx`（+27/−0）：L97–98 新增可选 `onReviseDemo?: (() => void) | undefined`；L799–822 回流入口（`scheme-demo-revise` / `scheme-demo-revise-toggle`「修改原型」/ `scheme-demo-revise-guide` 白话引导），插在内嵌区段 `scheme-demo-embed`（L782–797）之后、失败区段之前。
+> - `src/routes/index.tsx`：**零 diff**——现有右栏无可传入的回流能力（无聚焦接口），按「只传已有右栏能力、不新建状态机」不接线；`onReviseDemo` 为可选 prop，缺省时入口仍给白话引导（专报 §2）。
+> - `src/components/studio/DemoPreviewPane.tsx`：零 diff，仍零挂载。
+> - `tests/components/p1-77-demo-feedback-loop.test.tsx`（+274/−0）：12 例组件测试（回流入口 6 例 + 既有闭环回归 6 例）。
+> - `docs/ledger/p1-77-demo-feedback-loop.md`（+56/−0）：专项报告。
+>
+> **交付与验证**：
+> - CI run `48829468740`（#1450，head `f5929351`）：attempt 1（16:50:18–17:10:01Z）Typecheck (macOS) 排队约 19.5 分钟未分配 runner 被取消、0 步骤，failed-jobs 重跑；attempt 2（17:10:05–17:20:38Z）结论 success。17 项 16 SUCCESS + Bugbot NEUTRAL「Error」（用量上限未跑，按先例记为服务侧异常、未审查、不挡）；三平台 Unit 真跑 0 失败（macOS vitest 362.1s 4109 过 / 32 跳、Ubuntu 352.1s 4109 过 / 32 跳、Windows 620.9s 4103 过 / 38 跳，均 4141 例）；P1.77 专项 12/12 与 `multi-worktree-cross-talk` 4/4 三平台全过；存量偶发本轮零出现；Lint / Typecheck / Slow 三平台与 Detect / Docs / Knowledge / Perf 实跑通过；
+> - 测试局限（专报 §4）：jsdom 点击 `<summary>` 不派发 `toggle` 事件，测试手动派发验证回调；真实浏览器中的 `toggle` 派发未实测。
+>
+> **口径红线**：
+> - **反馈循环落地 ≠ G3 缺口全核销**：G3 核销与否待 Tina 拍板，按 G1 / G2 / G4 先例收窄，本卡不宣称；
+> - **不算独立验收、不升格独立证据**（第七次仍 `contract_1796382160293_2ujcu` / `f82781c4` / `94882522`；第六次仍 P-427；不推翻 P-392）；
+> - 确认后右栏锁定属 L-05，不在本卡；`index.tsx` 未接 `onReviseDemo` 如实记录（右栏无聚焦接口），不另立卡；
+> - 不核销任何挂账；未读凭据，未读 `.stagent/`。
+>
+> **立卡说明（2026-12-10 · P-537）**：依 Tina 对 P1.74 处置倾向拍板立卡。操作者由我执行。纯 docs 变更，不改产品代码与测试。基线 official main `81c2af82998e3b3bfb70a9fb541f41cc307a3ffe`（[#718](https://github.com/he18718143986-design/IDE/pull/718) / P-536）。当场实读 changelog 首条为 `## P-536`（第 520 条 / 可见 `351.`），全库无 `## P-537` 标题 / `TASK-P1.77` / `TASK-P1.78` / `TASK-P1.79` / `3.4fn` / `3.4fo` / `3.4fp`；与 P1.77 / P1.78 / P1.79 共用 **P-537**（版本头第 **521** 条，可见 **`352.`**）；**P-285 未占用、不改号**。本立卡不预建专项报告。估算 M · 优先级 P2 · **施工型**。**先澄清、后施工**：开工前须由 Tina 拍板 Q1（复活 `DemoPreviewPane` vs 增强 `scheme-demo-embed`），未拍板不写码。
+>
+> **来源**：P1.74 专报 [`p1-74-interaction-audit.md`](../ledger/p1-74-interaction-audit.md) §2 G3（部分维持）+ §10.1 拍板。立卡实读（main `81c2af82`）：方案页 Demo 闭环**已在**——`SchemeReviewPane.tsx` 内嵌 iframe `data-testid="scheme-demo-embed"`（L780–795，`sandbox="allow-scripts"`）、失败重试 / 显式降级（L797–828）、「确认此 Demo」（L830–850）、已确认提示（L852–862）、「生成 Demo」入口（L864–881）；回调 props L93–96；路由接线 `index.tsx` `handleGenerateSchemeDemo` L1627、`handleConfirmSchemeDemo` L1683、`SchemeReviewPane` Demo props L4409–4444。**缺**：「修改原型」回流面——`DemoPreviewPane.tsx`（101 行；`onRevise`「修改原型」L16–17 / L52–55、`onConfirm` L64–67、iframe 经 `demoIframeProps` L87）全库仅 `index.tsx` L152 import、**零挂载**；`viewport-routing.ts` L9 现行视口仅 `scheme`，旧 `demo` 一律映射回 `scheme`。
+>
+> **DoD**：
+> - **(a) Q1 澄清**：开工首步报审 Tina 拍板 Q1；拍板结论写进专报。
+> - **(b) 回流入口**：按拍板方向在方案页 Demo 区提供「修改原型」回流——回到右栏继续对话修改方案，**本卡不调 Daemon、不新增接口**（同 `DemoPreviewPane.onRevise` 语义）；确认后右栏锁定属 L-05，不在本卡。
+> - **(c) 既有闭环不回退**：生成 / 确认 / 失败重试 / 显式降级 / 过期（`demoStale`）的现行行为与 `data-testid` 不变；不改确认谓词与 Demo 门禁判定。
+> - **(d) 单一 Demo 面**：方案页不得同时出现两套 Demo 预览；选 (B) 时须沿用 `demoIframeProps`（`demo_origin` 不变）并移除重复内嵌，选 (A) 时 `DemoPreviewPane` 处置（保留零挂载 / 删除 import）开工时定，默认不删组件文件。
+> - **(e) 测试**：新测试覆盖回流入口出现条件与回调、既有闭环回归。
+> - **(f) 专项报告**：`docs/ledger/p1-77-demo-feedback-loop.md`（立卡只定名不预建）+ 台账回写。
+>
+> **writable**：`src/components/studio/SchemeReviewPane.tsx` 限 Demo 区段 L780–881 与 Demo 回调 props L93–96；`src/routes/index.tsx` 限 `SchemeReviewPane` Demo props 接线段 L4409–4444（如需接右栏回流，限传入已有右栏能力，不新建状态机）；`src/components/studio/DemoPreviewPane.tsx`（仅 Q1 选 (B) 时）；新测试 `tests/components/p1-77-demo-feedback-loop.test.tsx`；专项报告；台账五文件 + `development-tasks-completed.md`。
+>
+> **readonly**：`daemon/**`、`src/lib/ipc/demo-origin.ts`、`src/components/studio/viewport-routing.ts`（不新增视口）、`StudioViewportShell.tsx`、`JourneyFourActProgress.tsx`、`SchemeReviewPane.tsx` 限定行段以外全部、`index.tsx` 限定行段以外全部（含 L1627 / L1683 两个 handler 本体）、全部既有测试（含 `tests/ui/task-c18-scheme-single-pane.test.tsx`、`tests/ui/task-c22-confirm-wiring.test.tsx`）、`docs/specs/supervisor.md`、P1.74–P1.76 卡面与报告。
+>
+> **停工点**：Q1 未拍板即写码；需改 Daemon / Demo 生成或确认接口；需改确认谓词或 Demo 门禁；需新增视口 ID；需改 `demo_origin`；readonly 测试变红；需动 readonly——命中即停工报审。
+>
+> **明确排除**：不改 Daemon；不改门禁语义；不改 L-05 右栏锁定；不新增视口；不核销任何挂账（G3 收窄另评）；不宣称独立验收；不升格独立证据。
+>
+> **开放问题默认**：Q1——(A) 增强 `scheme-demo-embed`（**默认倾向**：内嵌闭环已在、`DemoPreviewPane` 零挂载已久）vs (B) 复活 `DemoPreviewPane`；开工报审 Tina 拍板，本卡不选定。回流后是否自动聚焦右栏输入框，开工时定。
+>
+> **审批边界**：本审批不是代码施工授权、不是代码合并批准；**立卡 ≠ 开工**；后续施工须 Tina 单卡点名授权；PR 全绿且 CLEAN 后另行报授权合入。
+
+```yaml task-card
+id: TASK-P1.77
+status: COMPLETED
+contract:
+  intent:
+    title: "Demo Feedback Loop — Revise-Prototype Return Path"
+    description: >-
+      施工型：方案页 Demo 已有生成/确认/降级闭环，缺「修改原型」回流面（DemoPreviewPane 零挂载）。
+      先澄清 Q1（增强 scheme-demo-embed vs 复活 DemoPreviewPane，默认倾向增强内嵌）再施工。
+      不改 Daemon/门禁/确认谓词。立卡 ≠ 开工。
+    risk_level: LOW
+  acceptance:
+    - id: P177-A
+      check: auto
+      text: >-
+        Q1 方向经 Tina 拍板后再写码；拍板结论写入专项报告。
+    - id: P177-B
+      check: auto
+      text: >-
+        方案页 Demo 区提供「修改原型」回流入口，回到右栏继续对话；不调 Daemon、不新增接口。
+    - id: P177-C
+      check: auto
+      text: >-
+        生成 / 确认 / 失败重试 / 显式降级 / 过期的既有行为与 data-testid 不变；方案页只有一套 Demo 预览。
+    - id: P177-D
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-77-demo-feedback-loop.md 落盘；不核销、不算独立验收；台账五文件 + completed 完工回写。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - src/components/studio/SchemeReviewPane.tsx
+      - src/routes/index.tsx
+      - src/components/studio/DemoPreviewPane.tsx
+      - tests/components/p1-77-demo-feedback-loop.test.tsx
+      - docs/ledger/p1-77-demo-feedback-loop.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+      - docs/specs/development-tasks-changelog.md
+    readonly_paths:
+      - daemon/**
+      - src/lib/ipc/demo-origin.ts
+      - src/components/studio/viewport-routing.ts
+      - src/components/studio/StudioViewportShell.tsx
+      - src/components/studio/JourneyFourActProgress.tsx
+      - docs/specs/supervisor.md
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: p177-ui, executable: npx, args: [vitest, run, tests/components/p1-77-demo-feedback-loop.test.tsx] }
+      - { alias: p177-regress, executable: npx, args: [vitest, run, tests/ui/task-c18-scheme-single-pane.test.tsx, tests/ui/task-c22-confirm-wiring.test.tsx] }
+      - { alias: typecheck, executable: npx, args: [tsc, --noEmit] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    先报审 Q1（默认倾向增强 scheme-demo-embed）；拍板后在 SchemeReviewPane Demo 区段补「修改原型」回流，
+    路由侧只传已有右栏能力；既有闭环不回退；命中停工点先推 WIP 报审。
+  touches:
+    - { path: src/components/studio/SchemeReviewPane.tsx, change: modify, why: "Demo 区段补回流入口（L780–881 / props L93–96）", symbols: ["SchemeReviewPane"] }
+    - { path: src/routes/index.tsx, change: modify, why: "Demo props 接线段（L4409–4444）", symbols: [] }
+    - { path: tests/components/p1-77-demo-feedback-loop.test.tsx, change: create, why: "回流入口与回归测试", symbols: [] }
+    - { path: docs/ledger/p1-77-demo-feedback-loop.md, change: create, why: "专项报告", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P177-A, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "Q1 拍板属流程前置，拍板结论已写入专项报告 §1；门禁 npm run check:docs" }
+    - { acceptance_id: P177-B, test_path: tests/components/p1-77-demo-feedback-loop.test.tsx, level: unit, case: "没有 Demo 地址时不出现回流入口" }
+    - { acceptance_id: P177-B, test_path: tests/components/p1-77-demo-feedback-loop.test.tsx, level: unit, case: "方案已冻结时不出现回流入口" }
+    - { acceptance_id: P177-B, test_path: tests/components/p1-77-demo-feedback-loop.test.tsx, level: unit, case: "有 Demo 地址时出现「修改原型」，默认收起引导" }
+    - { acceptance_id: P177-B, test_path: tests/components/p1-77-demo-feedback-loop.test.tsx, level: unit, case: "点击「修改原型」展开白话引导并回调 onReviseDemo，不触发生成/重试/确认" }
+    - { acceptance_id: P177-B, test_path: tests/components/p1-77-demo-feedback-loop.test.tsx, level: unit, case: "收起时不回调；未传 onReviseDemo 时展开不抛错" }
+    - { acceptance_id: P177-C, test_path: tests/components/p1-77-demo-feedback-loop.test.tsx, level: unit, case: "内嵌 iframe 写法与 testid 不变；只有一套 Demo 预览，DemoPreviewPane 不挂载" }
+    - { acceptance_id: P177-C, test_path: tests/components/p1-77-demo-feedback-loop.test.tsx, level: unit, case: "就绪未确认：确认按钮可用并回调" }
+    - { acceptance_id: P177-C, test_path: tests/components/p1-77-demo-feedback-loop.test.tsx, level: unit, case: "过期：提示重新生成、确认禁用，回流入口仍在" }
+    - { acceptance_id: P177-C, test_path: tests/components/p1-77-demo-feedback-loop.test.tsx, level: unit, case: "失败：重试与显式降级按钮不变" }
+    - { acceptance_id: P177-C, test_path: tests/components/p1-77-demo-feedback-loop.test.tsx, level: unit, case: "已确认：提示不变" }
+    - { acceptance_id: P177-C, test_path: tests/components/p1-77-demo-feedback-loop.test.tsx, level: unit, case: "生成中：生成按钮禁用并显示生成中" }
+    - { acceptance_id: P177-D, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "专项报告与台账回写属文档交付；门禁 npm run check:docs" }
+governance:
+  delivered: { pr: 726, commit: 1545aee1608fb6dd80144b26a712c3c3872398a0 }
+  spec_refs:
+    - docs/specs/development-tasks-completed.md#task-p1.77
+    - docs/ledger/p1-74-interaction-audit.md
+  depends_on:
+    - { id: TASK-P1.75, kind: soft }
+  code_facts:
+    - { ref: "src/components/studio/SchemeReviewPane.tsx:780-881", note: "P-537 实读 · Demo 内嵌 / 失败 / 确认 / 生成区段" }
+    - { ref: "src/components/studio/SchemeReviewPane.tsx:93-96", note: "P-537 实读 · Demo 回调 props" }
+    - { ref: "src/components/studio/DemoPreviewPane.tsx:16-87", note: "P-537 实读 · onRevise「修改原型」/ onConfirm / demoIframeProps；零挂载" }
+    - { ref: "src/routes/index.tsx:4409-4444", note: "P-537 实读 · SchemeReviewPane Demo props 接线" }
+    - { ref: "src/components/studio/viewport-routing.ts:9", note: "P-537 实读 · 现行视口仅 scheme" }
+  non_goals:
+    - "不改 Daemon；不改门禁语义与确认谓词；不新增视口；不改 demo_origin"
+    - "不核销任何挂账；不算独立验收；不升格独立证据；不读 .stagent/；不读凭据"
+    - "立卡 ≠ 开工；本 PR 不预建专项报告"
+  fail:
+    - "Q1 未拍板即写码；改了 Daemon、门禁或确认谓词"
+    - "方案页同时出现两套 Demo 预览；既有闭环行为回退；报告宣称独立验收或挂账已核销"
+  adr_revisions: []
+  defaults:
+    - "Q1 默认倾向增强 scheme-demo-embed（待拍板）；DemoPreviewPane 组件文件默认不删"
+    - "Q1（Tina 拍板）：选 (A) 增强 scheme-demo-embed；DemoPreviewPane 保持零挂载、不删不改"
+    - "Q2（Tina 拍板）：不自动聚焦右栏；Demo 区显示白话引导"
+  open_questions: []
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
 ### 3.4fs multi-worktree-cross-talk Windows 两次复现排查（TASK-P1.82 · COMPLETED）
 
 <a id="task-p1.82"></a>
