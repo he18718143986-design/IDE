@@ -1,3 +1,24 @@
+## P-542 · 2026-12-11 · docs: TASK-P1.78 施工合入与完工回写（施工幕任务图收口 · A′ 方案 graph 插槽 + Q3 本地「查看方案」切换）+ 立卡 TASK-P1.82（排查 multi-worktree-cross-talk Windows 两次复现 · 评估型 · 立卡 ≠ 开工）
+
+- **背景与授权**：Tina 指令授权 squash 合入 [#727](https://github.com/he18718143986-design/IDE/pull/727)（锁 head `f86b7d41`，无 `--admin`）与完工回写 + 立卡 TASK-P1.82。操作者由我执行。本条仅 docs 变更，零产品代码改动。施工 PR [#727](https://github.com/he18718143986-design/IDE/pull/727)（head `f86b7d41f89d4cd5cd3485ee63f2d46a8d24eb1b`，分支 `wip/p1-78-construction-act`）squash **`75eb927bd20cf5a6fbc9a97f9e793b4963693d49`** 于 2026-12-11T14:30:13Z（UTC）合入 main（父 `e8ed6a31` / [#725](https://github.com/he18718143986-design/IDE/pull/725) P-541）；无 `--admin`。
+- **编号**：当场实读 main `75eb927b` changelog 首条为 `## P-541`（第 525 条 / 可见 `356.`），全库无 `## P-542` / `TASK-P1.82` / `3.4fs` / `p1-82`；open PR 仅 #726（挂起）与 #344；本条 **P-542**（版本头第 **526** 条，可见 **`357.`**）；可见序号 `357.` ≠ 历史编号 P-357；**P-285 未占用、不改号**。禁止写出标题 `## P-285`。
+- **拍板留痕（Tina · 开工前与施工期）**：① Q1 拍板选 **A′**——施工幕激活 `StudioViewportShell` `graph` 插槽，中栏直呈 `TaskGraphPane`；`ProjectMapPane` / `SystemMapPane` 原位保留在方案页，避免只读测试变红与规范冲突；② Q2 拍板保留 `graphContent` 旧 Tab 路径；③ Q3 拍板选本地切换——中栏顶部「② 施工：任务图为主视图...」白话提示行 +「查看方案 / 回到任务图」原生 button 切换，组件本地 state，离开施工幕即复位，不改动视口系统与 `activeViewport`；④ 施工期命中 `StudioViewportShell.tsx` L1 导入行放开（props L22–36 与内容区 L43–49/L94–110 之外 1 行），Tina 拍板选 1——仅限此一行纳入 writable，按 P-522 `p0-4` 先例留痕，不出修卡 docs PR，专报 §2 记录。
+- **DoD 落地逐项（新 main `75eb927b` 直读）**：
+  - (a) **幕位收口**：`src/components/studio/StudioViewportShell.tsx` L48–66 实现 `isConstructionAct` 判定（`!isDispute && props.journeyStage === "construction" && props.graph != null`），中栏在施工幕默认呈 `props.graph`；
+  - (b) **本地切换**：`StudioViewportShell.tsx` L56–60 `useState(false)` + `useEffect` 离开复位；L136–155 渲染 `studio-construction-entry` 提示与 `studio-construction-toggle` 按钮；
+  - (c) **接线**：`src/routes/index.tsx` L4296–4302 段为 `StudioViewportShell` 传入 `graph={<TaskGraphPane graph={taskGraph} ... />}` 插槽；
+  - (d) **不抢壳层**：四幕顶栏与 `JourneyFourActProgress` 零 diff；内容区 aria-label 与 testid 施工幕下呈「施工」/ `studio-viewport-panel-construction`；`activeViewport` 视口系统与 ActivityBar Tab 零改动；
+  - (e) **测试**：`tests/components/p1-78-construction-act.test.tsx` 新建 8 例，覆盖施工幕呈现任务图、非施工幕方案页呈现、缺省/非法 stage 降级、未传 graph 降级、dispute 视口优先、Q3 本地切换与切回、离开施工幕复位、四幕顶栏仍渲染。
+  - (f) **专项报告**：`docs/ledger/p1-78-construction-act-graph.md` 落盘。
+- **验证与比对（专报 §5 最终口径）**：
+  - CI run `48795893996`（#1442，head `f86b7d41`，attempt 1，13:49:39–14:02:07Z）：17 项 16 SUCCESS + Bugbot NEUTRAL（用量上限未跑、按先例记为服务侧异常、未审查、不挡）；三平台 Unit 真跑 0 失败（Ubuntu 5m33s 4097过/32跳、macOS 3m24s 4097过/32跳、Windows 12m11s 4091过/38跳）；P1.78 专项 8/8、`multi-worktree-cross-talk` 4/4、`chaos-crash-recovery` 9/9 三平台全过；存量偶发本轮零出现；Lint/Typecheck/Slow 三平台与 Docs/Knowledge/Perf/Detect 实跑通过；
+  - 同沙箱顺序全量比对（专报 §5）：分支（`762a3707`）4129 例 / 18 失败 vs 干净 main（`e8ed6a31`）4121 例 / 41 失败；共同失败 17 项（存量/超时类）；main 独有 24 项（高并发超时）；分支独有 1 项（`golden-slice.test.ts` 满并发 195.8s 超时），按 P1.76 先例单核交替取证 5 轮（50.3–78.6s vs 51.0–78.6s），10/10 通过，交替取证后**分支独有失败为 0**；
+  - #727 上 `multi-worktree-cross-talk` 4/4 通过不计入 #726 的两红一绿——P1.82 立卡决定不变，P1.77 维持挂起。
+- **立卡 TASK-P1.82**：依 Tina 点名，立卡 `TASK-P1.82`（排查 `multi-worktree-cross-talk` Windows 两次复现 · `NEW_TASK` · 估算 M · P1 · **评估型——只读直读不施工，立卡 ≠ 开工**），正文见 active §3.4fs。来源：#726 CI run `48771539616`（attempt 1）与 `48773697959`（attempt 1）Windows Unit 两次复现 `tests/unit/multi-worktree-cross-talk.test.ts` > `解除 task-A 不干扰 task-B 的监听` 失败（`AssertionError: expected 'PASSED' to be 'STALE'`，L288 状态轮询超时）。DoD：排查 Windows 平台下文件变更监听时序、防抖与轮询机制根因，出专项报告 `docs/ledger/p1-82-multi-worktree-cross-talk-windows.md`（立卡不预建），处置只出不选定。
+- **口径红线**：**施工幕任务图落地 ≠ 交互审计缺口全核销**——G4 项核销与否待后续拍板收窄，本卡不宣称；**不算独立验收、不升格独立证据**（第七次仍 `contract_1796382160293_2ujcu` / `f82781c4` / `94882522`；第六次仍 P-427；不推翻 P-392）；施工幕顶栏「方案审阅」标签瑕疵继续挂账（L1842 规范声明施工幕中栏为任务图，但中栏壳顶栏标签未分幕定制）；不核销任何挂账；未读凭据，未读 `.stagent/`。
+- **同步**：版本头第 526 条（可见 `357.`）、§1.1 矩阵 TASK-P1.78 → COMPLETED 并新增 TASK-P1.82（NEW_TASK）、索引 TASK-P1.78 → COMPLETED 并新增 TASK-P1.82、active §3.4fo 留迁出注记并新增 active §3.4fs、completed §3.4fo 收纳（`delivered: { pr: 727, commit: 75eb927bd20cf5a6fbc9a97f9e793b4963693d49 }`）、Sprint（P-542，P-541 转前序）、changelog P-542。
+- **状态维持**：合同 `MERGED`、第七次独立证据口径不变；CI.2 Hold、活发送/§3.3/D.1e/S.3 Hold·DEFERRED、R23 暂缓、Console 未立卡、J.53–J.62 关闭、#344 不动；层 3 缺口/报告 P2/P3/阶段 3/4 挂账维持；Baseline Gate 收窄后残余项与 G2 IPC 残余项继续挂账；F4/F5/F6 收窄后残余项继续挂账不提前核销；G5/G6 暂缓不立卡继续挂账；L1104/施工幕顶栏标签/ledger README L197 三项滞后登记挂账；本线 active 卡 P1.77（挂起 · #726）+ P1.81（`NEW_TASK` 暂缓）+ P1.82（`NEW_TASK` · 待开工）。现场原样维持。
+
 ## P-541 · 2026-12-11 · docs: P1.80 处置拍板落地——子进程边界文档声明 + TOCTOU 文档声明 + 立卡 TASK-P1.81（验证命令进容器 · 暂缓）+ P1.73 遗留两项收窄登记
 
 - **背景与授权**：Tina 对 P1.80 专报 §5 处置逐项拍板：(1) 子进程边界选 **D**——先做 B（文档声明边界），再把 A 收窄为「验证命令进容器」立卡暂缓；(2) TOCTOU 选 **T4**（文档声明）先做，T1（fd 级写入）+ T3（inode 核对）暂缓、随边界方向一起定（若日后 A 收窄卡开工走向容器化，T1 / T3 可能被整体替代，届时再评）。合一 docs PR。操作者由我执行。纯 docs 变更，不改产品代码与测试。不自行合入、不用 `--admin`。

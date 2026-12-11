@@ -2866,146 +2866,11 @@ governance:
     gateway_write_scope: unchanged
 ```
 
-### 3.4fo 施工幕任务图收口——四处并列面收进「② 施工」幕位（TASK-P1.78 · NEW_TASK）
+### 3.4fo 施工幕任务图收口——四处并列面收进「② 施工」幕位（TASK-P1.78 · COMPLETED · 已迁出）
 
 <a id="task-p1.78"></a>
 
-#### 【Task P1.78】施工幕任务图收口——四处并列面收进「② 施工」幕位 `[NEW_TASK]`
-
-> **立卡说明（2026-12-10 · P-537）**：依 Tina 对 P1.74 处置倾向拍板立卡。操作者由我执行。纯 docs 变更，不改产品代码与测试。基线 official main `81c2af82998e3b3bfb70a9fb541f41cc307a3ffe`（[#718](https://github.com/he18718143986-design/IDE/pull/718) / P-536）。当场实读 changelog 首条为 `## P-536`（第 520 条 / 可见 `351.`），全库无 `## P-537` 标题 / `TASK-P1.77` / `TASK-P1.78` / `TASK-P1.79` / `3.4fn` / `3.4fo` / `3.4fp`；与 P1.77 / P1.78 / P1.79 共用 **P-537**（版本头第 **521** 条，可见 **`352.`**）；**P-285 未占用、不改号**。本立卡不预建专项报告。估算 M · 优先级 P2 · **施工型**。依赖 P1.75 四幕壳层，**不抢同一壳层**（四幕顶栏 readonly）。
->
-> **来源**：P1.74 专报 §2 G4（维持「分散」事实）+ §10.1 拍板。立卡实读（main `81c2af82`）四处并列：(1) `TaskGraphPane` 挂 `index.tsx` `graphContent` L3963–3968，经 `WorkspaceLayout.tsx` `graphPane`（L401–412，`GRAPH_TAB_ID` L36）呈现，入口已并入合同操作台单门（C.16）；(2) `FileTreeSpecsSection` 在左侧合同栏「规范与资产」（`index.tsx` L4355）；(3)(4) `ProjectMapPane` / `SystemMapPane` 同嵌方案页（`SchemeReviewPane.tsx` L576–588，L.18「同页嵌系统地图、禁止另开 Tab」）。四幕壳：`StudioViewportShell.tsx` 顶栏 L58–92（`JourneyFourActProgress` L64–68），内容区 L94–110 只呈现 `dispute` / `scheme` / `contract` / `demo`；`graph` 插槽 L33 已声明**未渲染**。`journey-stage.ts` 枚举含 `construction`。
->
-> **DoD**：
-> - **(a) 幕位收口**：`journey_stage` 处于「② 施工」时，中栏同一壳层内可达施工视图（任务图为主），四处并列面形成单一主入口；收口形态按 Q1 开工时定。
-> - **(b) 不抢壳层**：四幕顶栏与 `JourneyFourActProgress` 零 diff；只在 `StudioViewportShell` 内容区与插槽做文章；不新增视口 ID、不新增 ActivityBar Tab。
-> - **(c) 不改施工语义**：点亮 / 开工 / 核验按钮与 L-06 现状不变（自动推进不在本卡）；`TaskGraphPane` / `TaskGraphPanel` 组件内部不改。
-> - **(d) 测试**：新测试覆盖施工幕收口呈现、非施工幕不变、缺省 / 非法 `journey_stage` 降级。
-> - **(e) 专项报告**：`docs/ledger/p1-78-construction-act-graph.md`（立卡只定名不预建）+ 台账回写。
->
-> **writable**：`src/components/studio/StudioViewportShell.tsx` 限 props L22–36 与内容区 L43–49 / L94–110（顶栏 L58–92 除外）；`src/routes/index.tsx` 限 `StudioViewportShell` props 段 L4268–4300 与 `graphContent` L3963–3968；`src/components/studio/SchemeReviewPane.tsx` 限 L576–588（`ProjectMapPane` / `SystemMapPane` 嵌入点）；新测试 `tests/components/p1-78-construction-act.test.tsx`；专项报告；台账五文件 + `development-tasks-completed.md`。
->
-> **readonly**：`daemon/**`、`src/components/studio/JourneyFourActProgress.tsx`、`src/lib/state/journey-stage.ts`、`src/components/studio/TaskGraphPane.tsx`、`src/components/graph/TaskGraphPanel.tsx`、`src/components/FileTreeSpecsSection.tsx`、`src/components/project/ProjectMapPane.tsx`、`src/components/project/SystemMapPane.tsx`、`src/components/WorkspaceLayout.tsx`、`src/components/studio/viewport-routing.ts`、上列限定行段以外全部、全部既有测试（含 `tests/components/p1-75-journey-four-act.test.tsx`、`tests/ui/studio-viewport-switching.test.tsx`、`tests/ui/task-c18-scheme-single-pane.test.tsx`、`tests/ui/task-c16-single-door.test.tsx`、`tests/ui/left-boss-path.test.tsx`、`tests/ui/scheme-review-playtest.test.tsx`、`tests/ui/system-map-pane.test.tsx`、`tests/ui/project-map-pane.test.tsx`、`tests/ui/task-graph-illumination.test.tsx`、`tests/ui/studio-lens-shell.test.tsx`）、`docs/specs/supervisor.md`、P1.74–P1.77 卡面与报告。
->
-> **停工点**：需改四幕顶栏 / `JourneyFourActProgress` / 投影；需新增视口 ID 或 ActivityBar Tab（C.16 单门 / L.18）；需改点亮 / 开工 / 核验语义；需动 readonly 组件内部；readonly 测试变红；需改 Daemon——命中即停工报审。
->
-> **明确排除**：不改 Daemon；不改门禁语义；不做 L-06 自动推进；不做 G6 认可 / 合入编排；不核销任何挂账（G4 收窄另评）；不宣称独立验收；不升格独立证据。
->
-> **开放问题默认**：Q1 收口形态——(A) 施工幕激活 `StudioViewportShell` `graph` 插槽、中栏直呈 `TaskGraphPane`，`ProjectMapPane` / `SystemMapPane` 随幕位迁入（**默认倾向**），`FileTreeSpecsSection` 留左栏、幕位内给入口；(B) 组件原位不动、只在施工幕内做入口聚合；开工时定，本卡不选定。`graphContent` 旧 Tab 路径是否保留为技术细节入口，开工时定，倾向保留。
->
-> **审批边界**：本审批不是代码施工授权、不是代码合并批准；**立卡 ≠ 开工**；后续施工须 Tina 单卡点名授权；PR 全绿且 CLEAN 后另行报授权合入。
-
-```yaml task-card
-id: TASK-P1.78
-status: NEW_TASK
-contract:
-  intent:
-    title: "Construction Act — Consolidate Task Graph Surfaces"
-    description: >-
-      施工型：TaskGraphPane / FileTreeSpecsSection / ProjectMapPane / SystemMapPane 四处并列，
-      收口进四幕壳「② 施工」幕位；依赖 P1.75 壳层但不改四幕顶栏；不新增视口/Tab；不改施工语义。立卡 ≠ 开工。
-    risk_level: LOW
-  acceptance:
-    - id: P178-A
-      check: auto
-      text: >-
-        journey_stage 为 construction 时，中栏同一壳层内可达施工视图（任务图为主），四处并列面形成单一主入口。
-    - id: P178-B
-      check: auto
-      text: >-
-        四幕顶栏与 JourneyFourActProgress 零 diff；非施工幕呈现不变；缺省 / 非法 journey_stage 降级不崩。
-    - id: P178-C
-      check: auto
-      text: >-
-        不新增视口 ID 或 ActivityBar Tab；点亮 / 开工 / 核验语义不变；Daemon 零 diff。
-    - id: P178-D
-      check: auto
-      text: >-
-        专项报告 docs/ledger/p1-78-construction-act-graph.md 落盘；不核销、不算独立验收；台账五文件 + completed 完工回写。
-  scheme_item_ids: []
-  scope:
-    writable_paths:
-      - src/components/studio/StudioViewportShell.tsx
-      - src/routes/index.tsx
-      - src/components/studio/SchemeReviewPane.tsx
-      - tests/components/p1-78-construction-act.test.tsx
-      - docs/ledger/p1-78-construction-act-graph.md
-      - docs/specs/development-tasks.md
-      - docs/specs/development-tasks-index.md
-      - docs/specs/development-tasks-active.md
-      - docs/specs/development-tasks-completed.md
-      - docs/specs/development-tasks-changelog.md
-    readonly_paths:
-      - daemon/**
-      - src/components/studio/JourneyFourActProgress.tsx
-      - src/lib/state/journey-stage.ts
-      - src/components/studio/TaskGraphPane.tsx
-      - src/components/graph/TaskGraphPanel.tsx
-      - src/components/FileTreeSpecsSection.tsx
-      - src/components/project/ProjectMapPane.tsx
-      - src/components/project/SystemMapPane.tsx
-      - src/components/WorkspaceLayout.tsx
-      - src/components/studio/viewport-routing.ts
-      - docs/specs/supervisor.md
-    strictly_forbidden_paths:
-      - .stagent/**
-      - /Users/tina/IDE/**
-  verification:
-    commands:
-      - { alias: p178-ui, executable: npx, args: [vitest, run, tests/components/p1-78-construction-act.test.tsx] }
-      - { alias: p178-regress, executable: npx, args: [vitest, run, tests/components/p1-75-journey-four-act.test.tsx, tests/ui/studio-viewport-switching.test.tsx, tests/ui/task-c18-scheme-single-pane.test.tsx, tests/ui/system-map-pane.test.tsx, tests/ui/project-map-pane.test.tsx] }
-      - { alias: typecheck, executable: npx, args: [tsc, --noEmit] }
-      - { alias: check-docs, executable: npm, args: [run, check:docs] }
-design:
-  approach: >-
-    Q1 开工时定（默认倾向激活 StudioViewportShell graph 插槽、施工幕中栏直呈任务图）；
-    只动壳层内容区与限定接线段，四幕顶栏零 diff；命中停工点先推 WIP 报审。
-  touches:
-    - { path: src/components/studio/StudioViewportShell.tsx, change: modify, why: "内容区按施工幕呈现（顶栏除外）", symbols: ["StudioViewportShell"] }
-    - { path: src/routes/index.tsx, change: modify, why: "StudioViewportShell props 与 graphContent 接线段", symbols: [] }
-    - { path: src/components/studio/SchemeReviewPane.tsx, change: modify, why: "ProjectMapPane / SystemMapPane 嵌入点（L576–588）", symbols: ["SchemeReviewPane"] }
-    - { path: tests/components/p1-78-construction-act.test.tsx, change: create, why: "施工幕收口测试", symbols: [] }
-    - { path: docs/ledger/p1-78-construction-act-graph.md, change: create, why: "专项报告", symbols: [] }
-  interfaces: []
-  test_plan:
-    - { acceptance_id: P178-A, test_path: tests/components/p1-78-construction-act.test.tsx, level: unit, debt: "待开工交付" }
-    - { acceptance_id: P178-B, test_path: tests/components/p1-78-construction-act.test.tsx, level: unit, debt: "待开工交付" }
-    - { acceptance_id: P178-C, test_path: tests/components/p1-78-construction-act.test.tsx, level: unit, debt: "待开工交付" }
-    - { acceptance_id: P178-D, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "专项报告与台账回写属文档交付；门禁 npm run check:docs" }
-governance:
-  spec_refs:
-    - docs/specs/development-tasks-active.md#task-p1.78
-    - docs/ledger/p1-74-interaction-audit.md
-  depends_on:
-    - { id: TASK-P1.75, kind: soft }
-  code_facts:
-    - { ref: "src/routes/index.tsx:3963-3968", note: "P-537 实读 · graphContent 挂 TaskGraphPane" }
-    - { ref: "src/routes/index.tsx:4268-4300", note: "P-537 实读 · StudioViewportShell 接已存 journey_* 投影" }
-    - { ref: "src/routes/index.tsx:4355", note: "P-537 实读 · FileTreeSpecsSection 在左侧合同栏" }
-    - { ref: "src/components/studio/SchemeReviewPane.tsx:576-588", note: "P-537 实读 · ProjectMapPane / SystemMapPane 同嵌方案页" }
-    - { ref: "src/components/studio/StudioViewportShell.tsx:33", note: "P-537 实读 · graph 插槽已声明未渲染" }
-    - { ref: "src/components/studio/StudioViewportShell.tsx:58-92", note: "P-537 实读 · 四幕顶栏（readonly 行段）" }
-    - { ref: "src/components/WorkspaceLayout.tsx:401-412", note: "P-537 实读 · graphPane 呈现 graphContent" }
-  non_goals:
-    - "不改 Daemon；不改门禁语义；不改四幕顶栏与投影；不新增视口或 ActivityBar Tab"
-    - "不做 L-06 自动推进；不做 G6 编排；不核销任何挂账；不算独立验收；不读 .stagent/；不读凭据"
-    - "立卡 ≠ 开工；本 PR 不预建专项报告"
-  fail:
-    - "改了四幕顶栏 / JourneyFourActProgress / Daemon；新增视口或 Tab"
-    - "改了点亮 / 开工 / 核验语义；readonly 测试变红未停工；报告宣称独立验收或挂账已核销"
-  adr_revisions: []
-  defaults:
-    - "Q1 默认倾向激活 graph 插槽中栏直呈任务图；graphContent 旧路径倾向保留为技术细节入口"
-  open_questions:
-    - "Q1：收口形态——(A) 激活 graph 插槽中栏直呈（默认倾向）vs (B) 原位不动只做入口聚合——开工时定"
-    - "Q2：graphContent 旧 Tab 路径是否保留——开工时定，倾向保留"
-  estimate: M
-  invariants:
-    auth: unchanged
-    demo_origin: unchanged
-    illumination: unchanged
-    gateway_write_scope: unchanged
-```
+> **迁出注记**：`TASK-P1.78` 已于 P-542 完工回写（施工 [#727](https://github.com/he18718143986-design/IDE/pull/727) squash 合入 main `75eb927bd20cf5a6fbc9a97f9e793b4963693d49`），详细卡正文已迁入 [`development-tasks-completed.md#task-p1.78`](./development-tasks-completed.md#task-p1.78)。施工幕任务图落地 ≠ 交互审计缺口全核销；不算独立验收；不升格独立证据；不核销。
 
 ### 3.4fp §19 L-10 规范修订——JourneyStage 投影表文与 renderSchemeDiagrams 表文对齐实态（TASK-P1.79 · COMPLETED · 已迁出）
 
@@ -3175,6 +3040,122 @@ governance:
     - "Q2：容器不可用时处置语义（默认 fail-closed）——开工报审 Tina 拍板"
     - "Q3：镜像工具链与 node_modules 供给方式——开工时定"
     - "Q4：T1+T3 是否被容器化整体替代——完工时评估"
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+### 3.4fs multi-worktree-cross-talk Windows 两次复现排查（TASK-P1.82 · NEW_TASK）
+
+<a id="task-p1.82"></a>
+
+#### 【Task P1.82】排查 `multi-worktree-cross-talk` Windows 两次复现 `[NEW_TASK]`
+
+> **立卡说明（2026-12-11 · P-542）**：依 Tina 点名立卡。操作者由我执行。纯 docs 变更，不改产品代码与测试，**评估型卡，只读直读不施工，立卡 ≠ 开工**。估算 M · 优先级 P1 · 评估型。基线 official main `75eb927bd20cf5a6fbc9a97f9e793b4963693d49`（[#727](https://github.com/he18718143986-design/IDE/pull/727) / P-542）。当场实读 changelog 首条为 `## P-541`，本条随 P-542 一并登记（版本头第 **526** 条，可见 **`357.`**）；**P-285 未占用、不改号**。本立卡不预建专项报告。
+>
+> **来源**：#726（`wip/p1-77-demo-feedback-loop`）CI run `48771539616`（attempt 1）与 run `48773697959`（attempt 1）在 `windows-latest` 环境下均出现 `tests/unit/multi-worktree-cross-talk.test.ts` > `解除 task-A 不干扰 task-B 的监听` 断言失败：
+> ```
+> AssertionError: expected 'PASSED' to be 'STALE'
+> Expected: "STALE"
+> Received: "PASSED"
+>  ❯ tests/unit/multi-worktree-cross-talk.test.ts:288:37
+> ```
+> 虽然在 run `48773697959` attempt 2 与 #727 run `48795893996` Windows Unit 均 4/4 绿，但 Tina 拍板：#727 通过不计入 #726 的两红一绿，必须立卡排查。TASK-P1.77 维持挂起。
+>
+> **DoD**：
+> - **(a) 根因排查**：排查 Windows 平台下文件变更监听（`chokidar` / `fs.watch`）、防抖计时、EvidenceInvalidationEngine 状态轮询及 worktree 路径隔离在 Windows NTFS / 调度环境下的时序脆弱点；
+> - **(b) 专项报告**：`docs/ledger/p1-82-multi-worktree-cross-talk-windows.md`（立卡只定名不预建）落盘，明确两红一绿的发生机理、复现条件与影响范围；
+> - **(c) 处置建议**：给出修复方向（如 Windows 下轮询超时放宽、防抖时间调整、watcher 事件等待加固或平台差异化处理），处置只出不选定，待 Tina 拍板后再另立施工卡。
+>
+> **writable**：专项报告 `docs/ledger/p1-82-multi-worktree-cross-talk-windows.md`；台账五文件。
+>
+> **readonly**：全部产品代码与测试（点名 `tests/unit/multi-worktree-cross-talk.test.ts`、`daemon/watcher/invalidation-engine.ts`、`daemon/watcher/fs-watcher.ts`、`daemon/**`）；`docs/ledger/README.md`。
+>
+> **停工点**：需改产品代码或测试；需读真凭据或 `.stagent/`——命中即停工报审。
+>
+> **明确排除**：不改产品代码；不改既有测试；不改门禁断言；不宣称已修复；不算独立验收；不升格独立证据；不核销任何挂账。
+>
+> **开放问题默认**：Q1 排查方法——优先通过源码直读、CI 日志分析与本地跨平台时序推断，若需在 Windows 真机实测须先报审。
+
+```yaml task-card
+id: TASK-P1.82
+status: NEW_TASK
+contract:
+  intent:
+    title: "Multi-Worktree Cross-Talk Windows Failure Investigation"
+    description: >-
+      Tina 点名立卡：排查 #726 CI run 48771539616 / 48773697959 Windows Unit 两次复现
+      tests/unit/multi-worktree-cross-talk.test.ts 解除 task-A 不干扰 task-B 监听断言失败（expected 'PASSED' to be 'STALE'）。
+      评估型，只读直读不改产品代码与测试；立卡 ≠ 开工；不核销任何挂账。
+    risk_level: LOW
+  acceptance:
+    - id: P182-A
+      check: auto
+      text: >-
+        根因排查：排查 Windows 平台下文件变更监听、防抖计时、状态轮询与路径隔离在 NTFS 调度环境下的时序脆弱点。
+    - id: P182-B
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-82-multi-worktree-cross-talk-windows.md（立卡只定名不预建）落盘，明确发生机理与复现条件。
+    - id: P182-C
+      check: auto
+      text: >-
+        处置建议：给出修复方向，处置只出不选定，待 Tina 拍板后再另立施工卡。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - docs/ledger/p1-82-multi-worktree-cross-talk-windows.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+      - docs/specs/development-tasks-changelog.md
+    readonly_paths:
+      - src/**
+      - daemon/**
+      - tests/**
+      - docs/ledger/README.md
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+      - { alias: check-knowledge, executable: npm, args: [run, check:knowledge] }
+design:
+  approach: >-
+    纯评估型：直读源码、分析 CI 日志与时序推断；不改动任何产品代码与测试。
+  touches:
+    - { path: docs/ledger/p1-82-multi-worktree-cross-talk-windows.md, change: create, why: "专项评估报告（立卡不预建）", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P182-A, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "专项报告属文档交付；门禁 npm run check:docs" }
+    - { acceptance_id: P182-B, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "专项报告属文档交付；门禁 npm run check:docs" }
+    - { acceptance_id: P182-C, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "专项报告属文档交付；门禁 npm run check:docs" }
+governance:
+  spec_refs:
+    - docs/specs/development-tasks-active.md#task-p1.82
+    - docs/ledger/p1-78-construction-act-graph.md
+  depends_on:
+    - { id: TASK-P1.77, kind: soft }
+  code_facts:
+    - { ref: "tests/unit/multi-worktree-cross-talk.test.ts:288", note: "#726 Windows 两次复现 L288 状态轮询 expected 'PASSED' to be 'STALE'" }
+    - { ref: "daemon/watcher/invalidation-engine.ts:77", note: "EvidenceInvalidationEngine 变更路径增量判定" }
+  non_goals:
+    - "不改产品代码与测试；不改门禁断言；不宣称已修复"
+    - "不核销任何挂账；不算独立验收；不升格独立证据；不读 .stagent/；不读凭据"
+    - "立卡 ≠ 开工；本 PR 不预建专项报告"
+  fail:
+    - "改了产品代码或测试；改了门禁断言；未获授权选定处置方案"
+    - "报告宣称已修复或宣称独立验收"
+  adr_revisions: []
+  defaults:
+    - "Q1 默认：优先通过源码直读、CI 日志分析与本地跨平台时序推断，若需在 Windows 真机实测须先报审"
+  open_questions:
+    - "Q1：排查方法——优先通过源码直读、CI 日志分析与本地跨平台时序推断，若需在 Windows 真机实测须先报审"
   estimate: M
   invariants:
     auth: unchanged
