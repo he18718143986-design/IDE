@@ -21618,6 +21618,8 @@ governance:
 > **待拍板项登记（不催）**：P1.80 处置——子进程边界方向（A / B / C / D，报告倾向 D）与 TOCTOU 处置（T1–T6，报告倾向 T4 先做、T1+T3 暂缓随边界定）——待 Tina 逐项选定后再立施工卡或收窄。
 >
 > **遗留（如实记录、不核销）**：(1) P1.73 遗留两项继续挂账；(2) 报告 §6 U1–U8 未实测 / 不确定项（Stagent 路径越界写、直连 socket 绕过 `DENY`、TOCTOU 测试当次值、命令后代残留并发、容器写与宿主检查时间重叠、macOS Docker Desktop 挂载语义、`sandbox-exec` 现场可应用性、Evidence 能否记录执行位置）；(3) Bugbot 未审查；(4) 不算独立验收。
+>
+> **处置拍板注记（2026-12-11 · P-541）**：Tina 已选定——子进程边界 **D**（先 B 文档声明，落点 [`supervisor.md`](./supervisor.md) §4.4，尾注「（P-541 修订）」；A 收窄为「验证命令进容器」立卡 [`TASK-P1.81`](./development-tasks-active.md#task-p1.81)，`NEW_TASK` 暂缓）；TOCTOU **T4** 文档声明先做，T1+T3 暂缓、随边界方向定（若 P1.81 开工走向容器化，T1/T3 可能被整体替代，届时再评）。P1.73 遗留两项收窄为「已声明、待边界方向定后收窄」，不整行核销。上文原文逐字保留。
 
 #### 【Task P1.80】子进程 OS 级边界方向与 TOCTOU 窗口处置评估——P1.73 遗留两项 `[COMPLETED]`
 
@@ -22409,6 +22411,8 @@ governance:
 > **交付与验证**：新增 `tests/daemon/p1-73-{nonce-consume-order,exec-token-scope-digest,passed-negative,subprocess-scope-boundary,toctou-worktree-path}.test.ts` 五文件 **13 例**（3+3+5+1+1）；专项报告 [`p1-73-p0-security-path-closure.md`](../ledger/p1-73-p0-security-path-closure.md)。改动 9 文件 `+623 / −2`。本地全量比对：分支 4067 passed / 6 failed、基线 `6b3a5a05` 同形 worktree 4055 passed / 5 failed；共有失败为环境存量（`git-cwd-isolation`×3、`create-empty-project-api`×1、`ws-security`×1），分支独有 `chaos-crash-recovery`×1 单独复跑分支/基线各 3/3 通过 → **分支独有失败归零**。CI：Unit 三平台**均真跑非 skipped**（ubuntu 8m51s / macOS 9m50s / windows 9m20s，`p1-73` 五文件在两端日志均 ✓）、Slow 三平台通过；此前多轮 macOS/windows Unit 抖动均为**存量偶发**（`merge-decision-d4` REPLAY 120s 超时、`openhands-sandbox` 60s 见证超时、`p1-66-model-gateway` `model_gateway` 断言、`RadarGraph` 16.32>16、`pre-merge-fingerprint` 105.7>80），并入 main `ddc1ebb9` 后 run `48466796715` attempt 1 归零；Bugbot `NEUTRAL`（未审查、不挡）。
 >
 > **残余（如实记录、不核销）**：(1) 普通子进程**无 OS 级 Scope 强制隔离** → 架构缺口待拍板（强制容器 vs 文档声明边界）；(2) TOCTOU 窗口仍在（解析与写入非原子，本卡未改 `path-resolver.ts`）；(3) 本卡只证事实与修复落地，**未构成安全认证、未做独立验收**；(4) 上述两项方向/收敛均待 Tina 另拍，本卡不扩面。
+>
+> **收窄注记（2026-12-11 · P-541）**：Tina 对 P1.80 处置拍板（子进程边界选 D、TOCTOU 选 T4）。残余 (1)(2) 由「架构缺口待拍板」收窄为「**已声明、待边界方向定后收窄**」：边界性质、Stagent 执行路径未证明受 Scope 约束、TOCTOU 窗口存在性 / 利用前提 / 与边界缺口的从属关系，已写入 [`supervisor.md`](./supervisor.md) §4.4「子进程 OS 级边界与路径检查原子性（文档声明级、非 OS 强制）」段（P-541 修订）；A 收窄版立卡 [`TASK-P1.81`](./development-tasks-active.md#task-p1.81)（验证命令进容器，`NEW_TASK` 暂缓）；TOCTOU 的 T1（fd 级写入）+ T3（inode 核对）继续挂账，**随 A 收窄卡一并评估**。本注记**不整行核销**、不算独立验收、不升格独立证据；文档声明 ≠ OS 级强制，残余风险原样保留；上文残余原文逐字保留。
 
 #### 【Task P1.73】P0 安全路径闭环——Nonce 顺序 + Scope Digest + PASSED 负向验收 + 子进程边界 + TOCTOU 验证 `[COMPLETED]`
 
