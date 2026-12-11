@@ -195,6 +195,8 @@ verification_results：「类型检查通过；自动测试 12 项全部通过�
 | 输出 | 结构化：`{ item_id: enum \| null, drift: "none" \| "possible" \| "likely", unmet: "none" \| "possible" \| "likely" }`；`item_id` 只能从候选枚举里选 |
 | 权力 | 只能**降低**置信度或把 `item_ref` 置空（§4.4），不能新增归因方向 |
 
+> **扩展指针**：工程协作侧的防自证、证据采信三态与独立复核总则见 [`ai-assisted-development-governance.md`](./ai-assisted-development-governance.md)（TASK-P1.84）。
+
 ---
 
 ## 4. 问题三：归因裁决状态机
