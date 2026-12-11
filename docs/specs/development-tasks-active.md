@@ -3012,3 +3012,163 @@ governance:
 <a id="task-p1.79"></a>
 
 > **迁出注记**：`TASK-P1.79` 已于 P-539 完工回写（施工 [#721](https://github.com/he18718143986-design/IDE/pull/721) squash 合入 main `e5e0c77aed97feaef6ac8e4d1dcea5750d7c4fd6`；立卡 P-537），详细卡正文已迁入 [`development-tasks-completed.md#task-p1.79`](./development-tasks-completed.md#task-p1.79) §3.4fp。结论**两行规范措辞已对齐实态**：`supervisor.md` L1090 改述 `renderSchemeDiagrams` 已实现、仅供 `PanoramaPane`、未接线方案页（方案页三图经 `buildMermaid*`，P1.76）；L1805（§19 L-10）改述 `journey_stage` 投影已下发、`JourneyFourActProgress` 只消费渲染（P1.75）、同页连续呈现未做；两行带「（P-539 修订）」尾注；§18 矩阵 / L1104 零 diff。**规范措辞修订 ≠ 功能交付核销，V-07 维持 ⏳ 不销**；L1104 同源滞后登记挂账不改；不算独立验收；不升格独立证据；不核销任何挂账；未读凭据。
+
+
+### 3.4fq 子进程 OS 级边界方向与 TOCTOU 窗口处置评估——P1.73 遗留两项（TASK-P1.80 · NEW_TASK）
+
+#### 【Task P1.80】子进程 OS 级边界方向与 TOCTOU 窗口处置评估——P1.73 遗留两项 `[NEW_TASK]`
+
+<a id="task-p1.80"></a>
+
+> **立卡说明（2026-12-10 · P-538）**：依 Tina 点名立卡 TASK-P1.80。操作者由我执行。纯 docs 变更，不改产品代码与测试，**评估型卡，只读直读不施工，立卡 ≠ 开工**。估算 M · 优先级 P1。基线 official main `bf83162b099a3d20e65092559391f9604e43b0a6`（[#719](https://github.com/he18718143986-design/IDE/pull/719) / P-537）。当场实读 main `bf83162b`（[#719](https://github.com/he18718143986-design/IDE/pull/719) / P-537 已于 2026-12-10T20:11:07Z 合入）changelog 首条为 `## P-537`（第 521 条 / 可见 `352.`），全库无 `## P-538` / `TASK-P1.80` / `p1-80`；§3.4fn–§3.4fp 已由 P-537（TASK-P1.77 / P1.78 / P1.79）占用，本卡取 §3.4fq；open PR 仅 #344 遗留（及本 PR）。本条 **P-538**（版本头第 **522** 条，可见 **`353.`**），与 Tina 预占一致。可见序号 `353.` ≠ 历史编号 P-353；**P-285 未占用、不改号**。
+>
+> **立卡来源**：(1) TASK-P1.73 专项报告 [`p1-73-p0-security-path-closure.md`](../ledger/p1-73-p0-security-path-closure.md) 遗留两项——§0 / §4 DoD-(d) 子进程边界：哨兵实测普通子进程可越 Scope 写成功，结论标号 `ARCHITECTURE_GAP_PENDING_DECISION`（强制容器 vs 文档声明边界，P1.73 不定方向）；§0 / §5 DoD-(e) TOCTOU：`resolveSafeWorktreePath` realpath 检查到 `writeFile` 非原子、`window_exists=true`，尽力复现未稳定复现；completed §3.4fj 完工说明「残余（如实记录、不核销）」(1)(2) 同口径（P-534 / [#710](https://github.com/he18718143986-design/IDE/pull/710) + [#715](https://github.com/he18718143986-design/IDE/pull/715)）。(2) 外部 P0 安全路径验证报告（修订版）——**仓库内未归档原文**（全库 grep「安全路径验证」0 命中；P1.73 立卡 P-530 以「外部 P0 审查报告修订版」引用），立卡只按 Tina 指令转述其结论：Gateway 工具级写权限控制 ≠ 普通子进程 OS 级文件访问控制；评估时如需逐条引用，须 Tina 提供原文或注明转述。
+>
+> **立卡直读锚点（main `bf83162b`，只读核对行号，非评估结论）**：
+>
+> - `daemon/mcp/path-resolver.ts`（readonly）：L35 `resolveSafeWorktreePath`；L99–132 symlink 防御——向上找到已存在的 probe 路径后 `fs.realpathSync`（L111–112）比对 worktree 根，返回绝对路径字符串（不持有 fd）。
+> - `daemon/mcp/gateway.ts`（readonly）：`handleWriteFile` L1386 起，L1436 调 `resolveSafeWorktreePath`，L1626–1633 `mkdir` + `fs.promises.writeFile(safe.absolutePath, …)`——解析与写入之间无 fd 绑定（TOCTOU 上 / 下沿）；同函数族另有 L908（读）/ L2217（删，L2373 `unlink`）/ L2424（列目录）三处调用。`handleExecCommand` L1677 起，L2023–2025 `runCommand(command, { cwd: this.worktreeRoot, allowedCommands })`——Gateway 层控制的是**命令白名单与工作目录**，不约束子进程自身的文件访问。
+> - `daemon/runner/command-runner.ts`（readonly）：L548 `spawn(executable, args, { cwd, env, shell: false, detached: true })`，无 OS 级文件访问围栏。
+> - `src/lib/contract.schema.ts`（readonly）：L268–272 `workerControlModeSchema` = `GATEWAY_ENFORCED` / `SANDBOX_ENFORCED` / `UNCONTROLLED_EXTERNAL`；`daemon/pipeline/orchestrator.ts`（readonly）L220–221「未注入容器宿主时 `SANDBOX_ENFORCED` 一律拒绝派工（不静默降级）」——即「强制容器」方向已有档位与 fail-closed 前提，缺省档位与覆盖面待评估。
+> - `daemon/worker/sandbox/container-host.ts`（readonly）：L55–61 `SandboxMount`（source 须在 worktree 内）、L469 `assertMountAllowed`；`daemon/worker/cli-host/docker-container-host.ts`（readonly）L235 `DockerContainerHost`。
+> - `daemon/baseline/os-sandbox.ts`（readonly）：文件头 Darwin `sandbox-exec` / Linux `unshare -n` + 只读 bind mount / logical_fallback——既有 OS 级沙盒仅用于扫描器（TASK-C.14e），可作为「强制容器」之外第三条路径的事实参照，是否纳入由评估列出、不预设。
+> - `tests/daemon/p1-73-subprocess-scope-boundary.test.ts`（readonly）：L12–36 哨兵用通用 `spawnSync(process.execPath, …)` 在临时目录模拟「Scope 内 cwd 启动的普通子进程」，**未经 Stagent `runCommand` / Gateway 执行路径**——评估时须如实区分「通用子进程事实」与「Stagent 执行路径事实」。
+> - `tests/daemon/p1-73-toctou-worktree-path.test.ts`（readonly）：L12–66 记录 `window_exists=true` 与当次 `reproduced` 布尔，不断言稳定复现。
+> - `docs/ledger/README.md`（readonly）：L59 [`executor-independence-host-boundary-assessment.md`](../ledger/executor-independence-host-boundary-assessment.md) 与 L197 P0 独立验收专项行为相关前序，评估期只读。
+>
+> **DoD 预估（留给后续评估会话，本立卡 PR 不做）**：
+> (a) **子进程边界方向评估**——强制容器 vs 文档声明边界两条路径，逐项列出可行性、改动面（涉及模块 / 档位 / 缺省值 / 跨平台）、风险与对既有行为的影响；如发现第三条路径（如既有 OS 级沙盒）一并列出；**只列事实与倾向，不替 Tina 选定**。
+> (b) **TOCTOU 窗口处置评估**——窗口实测复现可能性（以 P1.73 测试与直读为据，未实测如实标注）；可选处置方案（fd 级写入 / 二次校验 / 文档声明，及其他直读可见方案）逐项列出改动面与残余风险。
+> (c) 专项报告落 `docs/ledger/p1-80-subprocess-boundary-toctou-eval.md`（立卡只定名，不预建）。
+> (d) 每项给出处置选项（转施工卡 / 暂缓 / 不做）与倾向理由，只列事实与倾向，不替 Tina 选定。
+>
+> **writable**：专项报告 `docs/ledger/p1-80-subprocess-boundary-toctou-eval.md`（立卡不预建）；docs 台账五文件 changelog / `development-tasks.md` / 索引 / active / completed（回写时用）。
+>
+> **readonly**：全部产品代码（`daemon/**`、`src/**`、`scripts/**`、`bin/**`）与测试（`tests/**`），其中点名 `daemon/pipeline/merger.ts` / `daemon/core/exec-token.ts` / `daemon/mcp/gateway.ts` / `daemon/worker/sandbox/container-host.ts`，以及 `daemon/mcp/path-resolver.ts` / `daemon/runner/command-runner.ts`；`docs/ledger/README.md`（评估期只读）；既有专项报告 `docs/ledger/p1-73-p0-security-path-closure.md` 与 `executor-independence-host-boundary-assessment.md`。
+>
+> **停工点**：需改代码才能判断；需读真凭据或 `.stagent/`；需容器环境实测（Docker / 沙盒实跑）才能判定——任一出现先推 WIP 再停工报审，不强行结论（如实标「未实测」）。
+>
+> **开放问题默认**：Q1 只列事实与倾向、不替 Tina 选定；Q2 不算独立验收、不升格独立证据；Q3 P1.73 遗留两项不提前核销，评估结论经 Tina 拍板后另出回写；Q4 ledger `README.md` 本卡 readonly，是否补记拍板时另定；Q5 外部验证报告原文未入库，引用以转述标注；Q6 只列方向与影响面，不设计实现。
+>
+> **明确排除**：不施工；不改隔离模型、门禁逻辑或任何产品代码 / 测试；不做容器实测；不读 `.stagent/`、不读取 / 拷贝 / 打印任何真实凭据值与名称；不动真供应商；不核销任何挂账；不宣称独立验收已建立；不升格独立证据；不并其他卡。**立卡 ≠ 开工**。
+
+```yaml task-card
+id: TASK-P1.80
+status: NEW_TASK
+contract:
+  intent:
+    title: "Subprocess OS-Level Boundary Direction & TOCTOU Window Disposition Evaluation (P1.73 Residuals)"
+    description: >-
+      Tina 点名立卡：P1.73 遗留两项——普通子进程无 OS 级 Scope 强制隔离（ARCHITECTURE_GAP_PENDING_DECISION，
+      强制容器 vs 文档声明边界）与 resolveSafeWorktreePath→writeFile TOCTOU 窗口（window_exists=true、未稳定复现）——
+      逐项评估方向可行性、改动面、风险与处置选项（转施工卡 / 暂缓 / 不做），只出不选定。评估型，只读直读不施工；
+      立卡 ≠ 开工；不核销任何挂账。
+    risk_level: LOW
+  acceptance:
+    - id: P180-P1
+      check: auto
+      text: >-
+        子进程边界方向评估：强制容器 vs 文档声明边界逐项列出可行性、改动面、风险；区分通用子进程事实与 Stagent 执行路径事实；只列事实与倾向。
+    - id: P180-P2
+      check: auto
+      text: >-
+        TOCTOU 窗口处置评估：复现可能性（未实测如实标注）与 fd 级写入 / 二次校验 / 文档声明等方案逐项列出改动面与残余风险。
+    - id: P180-P3
+      check: auto
+      text: >-
+        每项给出处置选项（转施工卡 / 暂缓 / 不做）与倾向理由，不替 Tina 选定。
+    - id: P180-P4
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-80-subprocess-boundary-toctou-eval.md 落盘（立卡阶段不预建）；评估期不改 ledger README，不提前核销。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - docs/ledger/p1-80-subprocess-boundary-toctou-eval.md
+      - docs/specs/development-tasks-changelog.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+    readonly_paths:
+      - docs/ledger/README.md
+      - daemon/pipeline/merger.ts
+      - daemon/core/exec-token.ts
+      - daemon/mcp/gateway.ts
+      - daemon/worker/sandbox/container-host.ts
+      - daemon/mcp/path-resolver.ts
+      - daemon/runner/command-runner.ts
+      - daemon/**
+      - src/**
+      - scripts/**
+      - bin/**
+      - tests/**
+      - docs/ledger/p1-73-p0-security-path-closure.md
+      - docs/ledger/executor-independence-host-boundary-assessment.md
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    评估型任务卡（立卡未开工，只读直读不施工）：
+    1) 直读 P1.73 报告 §4 / §5 与两份哨兵 / TOCTOU 测试，区分通用子进程事实与 Stagent 执行路径（gateway runCommand / command-runner spawn）事实。
+    2) 直读 control_mode 三档、SANDBOX_ENFORCED fail-closed 前提、container-host / docker-container-host、os-sandbox，列强制容器与文档声明边界两条路径的可行性、改动面、风险。
+    3) 直读 path-resolver 与 gateway 写 / 删路径，列 TOCTOU 复现可能性与 fd 级写入 / 二次校验 / 文档声明方案。
+    4) 处置选项只出不选定；专项报告落盘。需改代码、需真凭据或 .stagent/、需容器实测才能判定：先推 WIP，停工报审。
+  touches:
+    - { path: docs/ledger/p1-80-subprocess-boundary-toctou-eval.md, change: create, why: "专项评估报告（立卡不预建）", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P180-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "评估型文档交付；方向评估写入专项报告；门禁 npm run check:docs，不写成产品行为 it()" }
+    - { acceptance_id: P180-P2, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "评估型文档交付；TOCTOU 复现可能性未实测如实标注" }
+    - { acceptance_id: P180-P3, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "评估型文档交付；处置选项只出不选定，待 Tina 拍板" }
+    - { acceptance_id: P180-P4, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "评估型文档交付；立卡阶段不预建报告、不改 ledger README" }
+governance:
+  spec_refs:
+    - docs/specs/development-tasks-active.md#task-p1.80
+    - docs/specs/development-tasks-completed.md#task-p1.73
+    - docs/ledger/p1-73-p0-security-path-closure.md
+  depends_on:
+    - { id: TASK-P1.73, kind: hard }
+  code_facts:
+    - { ref: "docs/ledger/p1-73-p0-security-path-closure.md:90-95", note: "readonly · DoD-(d) 子进程越 Scope 写成功，ARCHITECTURE_GAP_PENDING_DECISION" }
+    - { ref: "docs/ledger/p1-73-p0-security-path-closure.md:101-106", note: "readonly · DoD-(e) TOCTOU 窗口存在、未稳定复现" }
+    - { ref: "daemon/mcp/path-resolver.ts:99-132", note: "readonly · realpath 检查返回路径字符串，不持 fd" }
+    - { ref: "daemon/mcp/gateway.ts:1626-1633", note: "readonly · mkdir + writeFile(safe.absolutePath)，TOCTOU 下沿" }
+    - { ref: "daemon/mcp/gateway.ts:2023-2025", note: "readonly · runCommand 仅约束命令白名单与 cwd" }
+    - { ref: "daemon/runner/command-runner.ts:548", note: "readonly · spawn 无 OS 级文件访问围栏" }
+    - { ref: "src/lib/contract.schema.ts:268-272", note: "readonly · control_mode 三档（含 SANDBOX_ENFORCED）" }
+    - { ref: "daemon/pipeline/orchestrator.ts:220-221", note: "readonly · 未注入容器宿主时 SANDBOX_ENFORCED 拒绝派工" }
+    - { ref: "tests/daemon/p1-73-subprocess-scope-boundary.test.ts:12-36", note: "readonly · 哨兵为通用 spawnSync 模拟，未经 Stagent 执行路径" }
+  non_goals:
+    - "不施工；不改隔离模型、门禁逻辑或任何产品代码 / 测试（readonly）"
+    - "不做容器 / 沙盒实测；不读 .stagent/；不读、拷贝、打印任何真实凭据值与名称；不动真供应商"
+    - "不改 ledger README.md（本卡 readonly）"
+    - "不选定处置（只列事实与倾向）；不核销任何挂账；不并其他卡"
+    - "不宣称独立验收；不升格独立证据；不推翻 P-392"
+  fail:
+    - "把倾向写成已确认结论，或擅自选定方向、核销 P1.73 遗留或其他挂账"
+    - "未实测项写成已验证，或把通用子进程哨兵事实写成 Stagent 执行路径已实测"
+    - "改了 readonly 文件（含 ledger README.md）或读 .stagent/ / 凭据"
+  adr_revisions: []
+  defaults:
+    - "Q1：只列事实与倾向，不替 Tina 选定"
+    - "Q2：不算独立验收、不升格独立证据"
+    - "Q3：P1.73 遗留两项不提前核销，评估结论经 Tina 拍板后另出回写"
+    - "Q4：ledger README.md 本卡 readonly，是否补记拍板时另定"
+    - "Q5：外部 P0 安全路径验证报告（修订版）原文未入库，引用以转述标注"
+    - "Q6：只列方向与影响面，不设计实现"
+  open_questions: []
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+* **取舍**：只评估不施工；子进程边界方向与 TOCTOU 处置是否转施工卡由 Tina 拍板后另出回写；ledger 本卡只读。
