@@ -3019,3 +3019,166 @@ governance:
 <a id="task-p1.80"></a>
 
 > **迁出注记**：`TASK-P1.80` 已于 P-540 完工回写（评估报告 [#723](https://github.com/he18718143986-design/IDE/pull/723) squash 合入 main `a3addeb518747837632cfcbeb7cc5ba7746170f2`；立卡 P-538），详细卡正文已迁入 [`development-tasks-completed.md#task-p1.80`](./development-tasks-completed.md#task-p1.80) §3.4fq，专项报告 [`p1-80-subprocess-boundary-toctou-eval.md`](../ledger/p1-80-subprocess-boundary-toctou-eval.md)。结论为**评估完成、处置待拍板**：子进程边界 A 强制容器 / B 文档声明 / C 逐命令 OS 沙盒 / D 先 B 再 A 收窄，报告倾向 D；TOCTOU 处置 T1–T6，报告倾向 T4 先做、T1+T3 暂缓随边界方向定；Stagent 执行路径事实均为直读推断、未实测。**评估落地 ≠ 缺口核销**：P1.73 遗留两项继续挂账，处置待 Tina 拍板后另行立施工卡或收窄；不算独立验收；不升格独立证据；不核销任何挂账；未读凭据。
+
+### 3.4fr 验证命令进容器——验证 / 义务测试命令改经容器宿主执行（子进程边界 A 收窄版）（TASK-P1.81 · NEW_TASK · 暂缓）
+
+<a id="task-p1.81"></a>
+
+#### 【Task P1.81】验证命令进容器——验证 / 义务测试命令改经容器宿主执行（子进程边界 A 收窄版） `[NEW_TASK]`
+
+> **立卡说明（2026-12-11 · P-541）**：依 Tina 对 P1.80 处置拍板立卡（子进程边界选 D：先 B 文档声明，再把 A 收窄为「验证命令进容器」立卡**暂缓**）。操作者由我执行。纯 docs 变更，不改产品代码与测试。基线 official main `ddf2422731129d8e0e7600a10f50d377185393d5`（[#724](https://github.com/he18718143986-design/IDE/pull/724) / P-540）。当场实读 changelog 首条为 `## P-540`（第 524 条 / 可见 `355.`），全库无 `## P-541` 标题 / `TASK-P1.81` / `3.4fr` / `p1-81`；与文档声明及收窄登记共用 **P-541**（版本头第 **525** 条，可见 **`356.`**）；可见序号 `356.` ≠ 历史编号 P-356；**P-285 未占用、不改号**。本立卡不预建专项报告。估算 M · 优先级 P2 · **施工型** · **暂缓**：立卡 ≠ 开工，开工须 Tina 单卡点名。
+>
+> **来源**：P1.80 专报 [`p1-80-subprocess-boundary-toctou-eval.md`](../ledger/p1-80-subprocess-boundary-toctou-eval.md) §3.1 / §3.4 / §5.1（路径 A 收窄版）与 §2.3 暴露面 E1 / E2；P1.73 专报 [`p1-73-p0-security-path-closure.md`](../ledger/p1-73-p0-security-path-closure.md) §4 子进程边界（`ARCHITECTURE_GAP_PENDING_DECISION`）；`supervisor.md` §4.4「子进程 OS 级边界与路径检查原子性（文档声明级、非 OS 强制）」段（P-541 修订）。立卡实读（main `ddf24227`，行号与 P1.80 基线 `b70dd06a` 一致）：验证阶段 `daemon/pipeline/orchestrator.ts` L1419–1426、义务测试阶段 L2044–2051 均经 `gateway.callTool("stagent_exec_command", …, { internal: true })` 在宿主执行；`daemon/mcp/gateway.ts` L2021–2056 传给 `runCommand` 的只有 cwd / 白名单 / 超时 / 网络策略 / 环境，无文件系统围栏；容器宿主端口 `daemon/worker/sandbox/container-host.ts` L166–175（`ContainerHostPort.run`）；`daemon/worker/cli-host/docker-container-host.ts` L338–358 已有 `--network` / `--cap-drop ALL` / `no-new-privileges` / pids 限制；`daemon/server.ts` L758 `STAGENT_DISABLE_CONTAINER=1` 逃生口。
+>
+> **DoD**：
+> - **(a) 范围只到验证命令**：仅把**验证阶段与义务测试阶段**执行 Worker 产出代码的命令改走容器执行路径（经 `ContainerHostPort` 一类既有端口），**非全量派工容器化**：Worker 自身派工形态、Gateway 写工具、`exec_command` 对 Worker 的入口均不在本卡改动内。
+> - **(b) 覆盖档位**：先覆盖 `SANDBOX_ENFORCED` 合同；`GATEWAY_ENFORCED` 合同是否跟进按 Q1 开工报审，未拍板不扩。
+> - **(c) 不静默回落**：容器不可用（含 `STAGENT_DISABLE_CONTAINER=1`）时，已纳入本卡的合同其验证不得静默回落宿主执行并照常点亮；处置语义按 Q2 开工报审，默认 fail-closed 并写明原因。
+> - **(d) 证据语义不变**：不改 Evidence schema；若「命令执行位置」需要新字段（P1.80 U8）即停工报审另卡。
+> - **(e) 测试**：新测试覆盖验证命令经容器端口执行、容器不可用不回落、`GATEWAY_ENFORCED` 未纳入时行为不变；既有容器 / 沙盒测试回归。
+> - **(f) TOCTOU 联动评估**：完工时在专报中评估 T1（fd 级写入）+ T3（inode 核对）是否因容器化被整体替代或仍需另卡，只评估不施工。
+> - **(g) 专项报告**：`docs/ledger/p1-81-verification-command-container.md`（立卡只定名不预建）+ 台账回写。
+>
+> **已知限制（登记、本卡排除）**：
+> - **macOS `sandbox-exec`**：`daemon/baseline/os-sandbox.ts` L50–74 注释记载 macOS 26.6 上只要 seatbelt 配置含 `deny` 子句即 `sandbox_apply: Operation not permitted`、退出码 71；且该模块是基线扫描自证工具、不是执行沙箱。本卡不走此路径。
+> - **Linux 特权方案**：`unshare` 只读挂载等需特权，无权限即回落 `logical_fallback`。本卡不走此路径。
+> - **Windows**：逐命令 OS 沙盒无对应实现。本卡不走此路径；Windows 上容器路径依赖 WSL2 / Docker Desktop，未实测。
+> - **macOS Docker Desktop**：Worktree 挂载的性能与 symlink / inode 语义未实测（P1.80 U6），开工后如需实测按停工点报审。
+>
+> **writable**：`daemon/pipeline/orchestrator.ts` 限验证阶段执行入口 L1419–1426 与义务测试阶段执行入口 L2044–2051 两段（及其就近的必要分支判定）；新模块 `daemon/worker/sandbox/verification-container-runner.ts`；新测试 `tests/daemon/p1-81-verification-in-container.test.ts`；专项报告；台账五文件 + `development-tasks-completed.md`。
+>
+> **readonly**：`daemon/mcp/gateway.ts`、`daemon/runner/command-runner.ts`、`daemon/worker/sandbox/container-host.ts`、`daemon/worker/cli-host/docker-container-host.ts`、`daemon/mcp/path-resolver.ts`、`daemon/baseline/os-sandbox.ts`、`daemon/pipeline/merger.ts`、`daemon/core/exec-token.ts`、`daemon/worker/default-worker-registry.ts`、`daemon/server.ts`、Evidence / 合同 schema、`orchestrator.ts` 限定行段以外全部、全部既有测试（含 `tests/daemon/p0-3a-container-wiring-and-witness.test.ts`、`tests/daemon/p0-3b-container-scope-fail-closed.test.ts`、`tests/daemon/p1-36-sandbox-dispatch-remediation.test.ts`、`tests/daemon/p1-73-*.test.ts`）、`docs/specs/supervisor.md`、`docs/ledger/README.md`、既有专项报告。
+>
+> **停工点**：需改 Evidence / 合同 schema；需改 readonly 文件（含 Gateway、`runCommand`、Docker 宿主）；需把范围扩到 Worker 派工或 Gateway 写工具（全量容器化）；Q1 / Q2 未拍板即写对应分支；需读真凭据或 `.stagent/`；需在 Tina 现场容器环境实测才能判定；readonly 测试变红——命中即停工报审。
+>
+> **明确排除**：不做全量派工容器化；不走 macOS `sandbox-exec` / Linux 特权方案 / Windows 逐命令沙盒；不改 Gateway 权限模型与证据信任语义；不改 Evidence schema；不施工 T1 / T3（只评估）；不核销任何挂账（P1.73 遗留两项收窄另评）；不宣称独立验收；不升格独立证据；不动真供应商。
+>
+> **开放问题默认**：Q1——是否同时覆盖 `GATEWAY_ENFORCED` 合同（默认只覆盖 `SANDBOX_ENFORCED`，`GATEWAY_ENFORCED` 另拍）；Q2——容器不可用时的处置（默认 fail-closed、验证不点亮并写明原因，不静默回落宿主）；Q3——镜像工具链与 `node_modules` 供给方式（挂载 vs 镜像内安装），开工时定；Q4——T1+T3 是否被容器化整体替代，完工时评估。均开工报审 Tina 拍板，本卡不选定。
+>
+> **审批边界**：本审批不是代码施工授权、不是代码合并批准；**立卡 ≠ 开工**，本卡**暂缓**；后续施工须 Tina 单卡点名授权；PR 全绿且 CLEAN 后另行报授权合入。
+
+```yaml task-card
+id: TASK-P1.81
+status: NEW_TASK
+contract:
+  intent:
+    title: "Verification Commands in Container — Narrowed Path A"
+    description: >-
+      施工型（暂缓）：P1.80 处置选 D，把路径 A 收窄为「验证命令进容器」——仅验证阶段与义务测试阶段
+      执行 Worker 产出代码的命令改走容器执行路径，非全量派工容器化。容器不可用不静默回落宿主；
+      不改 Evidence schema。macOS sandbox-exec / Linux 特权方案 / Windows 登记为已知限制并排除。
+      立卡 ≠ 开工。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P181-A
+      check: auto
+      text: >-
+        验证阶段与义务测试阶段的命令经容器宿主端口执行；Worker 派工形态、Gateway 写工具不变（非全量容器化）。
+    - id: P181-B
+      check: auto
+      text: >-
+        容器不可用时已纳入合同的验证不静默回落宿主执行，按 Q2 拍板处置并写明原因。
+    - id: P181-C
+      check: auto
+      text: >-
+        GATEWAY_ENFORCED 合同在 Q1 未拍板纳入前行为不变；既有容器 / 沙盒测试回归不变红。
+    - id: P181-D
+      check: auto
+      text: >-
+        不改 Evidence / 合同 schema；需改即停工另卡。
+    - id: P181-E
+      check: auto
+      text: >-
+        专项报告 docs/ledger/p1-81-verification-command-container.md 落盘，含 T1+T3 联动评估；不核销、不算独立验收；台账五文件 + completed 完工回写。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - daemon/pipeline/orchestrator.ts
+      - daemon/worker/sandbox/verification-container-runner.ts
+      - tests/daemon/p1-81-verification-in-container.test.ts
+      - docs/ledger/p1-81-verification-command-container.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+      - docs/specs/development-tasks-changelog.md
+    readonly_paths:
+      - daemon/mcp/gateway.ts
+      - daemon/runner/command-runner.ts
+      - daemon/worker/sandbox/container-host.ts
+      - daemon/worker/cli-host/docker-container-host.ts
+      - daemon/mcp/path-resolver.ts
+      - daemon/baseline/os-sandbox.ts
+      - daemon/pipeline/merger.ts
+      - daemon/core/exec-token.ts
+      - daemon/worker/default-worker-registry.ts
+      - daemon/server.ts
+      - docs/specs/supervisor.md
+      - docs/ledger/README.md
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: p181-unit, executable: npx, args: [vitest, run, tests/daemon/p1-81-verification-in-container.test.ts] }
+      - { alias: p181-regress, executable: npx, args: [vitest, run, tests/daemon/p0-3a-container-wiring-and-witness.test.ts, tests/daemon/p0-3b-container-scope-fail-closed.test.ts, tests/daemon/p1-36-sandbox-dispatch-remediation.test.ts] }
+      - { alias: typecheck, executable: npx, args: [tsc, --noEmit] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    开工首步报审 Q1 / Q2；拍板后新增验证命令容器执行模块，经既有 ContainerHostPort 运行，
+    orchestrator 仅在验证 / 义务测试两处执行入口按档位分流；容器不可用按拍板处置、不静默回落；
+    Evidence schema 不动；命中停工点先推 WIP 报审。
+  touches:
+    - { path: daemon/pipeline/orchestrator.ts, change: modify, why: "验证阶段 L1419–1426 与义务测试阶段 L2044–2051 执行入口分流", symbols: [] }
+    - { path: daemon/worker/sandbox/verification-container-runner.ts, change: create, why: "验证命令经容器宿主端口执行", symbols: [] }
+    - { path: tests/daemon/p1-81-verification-in-container.test.ts, change: create, why: "容器执行 / 不回落 / 档位不扩测试", symbols: [] }
+    - { path: docs/ledger/p1-81-verification-command-container.md, change: create, why: "专项报告", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P181-A, test_path: tests/daemon/p1-81-verification-in-container.test.ts, level: unit, debt: "待开工交付（暂缓）" }
+    - { acceptance_id: P181-B, test_path: tests/daemon/p1-81-verification-in-container.test.ts, level: unit, debt: "待开工交付（暂缓）；处置语义待 Q2 拍板" }
+    - { acceptance_id: P181-C, test_path: tests/daemon/p1-81-verification-in-container.test.ts, level: unit, debt: "待开工交付（暂缓）；回归见 p181-regress" }
+    - { acceptance_id: P181-D, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "schema 不改属范围约束，由 diff 核对；门禁 npm run check:docs" }
+    - { acceptance_id: P181-E, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "专项报告与台账回写属文档交付；门禁 npm run check:docs" }
+governance:
+  spec_refs:
+    - docs/specs/development-tasks-active.md#task-p1.81
+    - docs/ledger/p1-80-subprocess-boundary-toctou-eval.md
+    - docs/ledger/p1-73-p0-security-path-closure.md
+    - docs/specs/supervisor.md
+  depends_on:
+    - { id: TASK-P1.80, kind: soft }
+    - { id: TASK-P1.73, kind: soft }
+  code_facts:
+    - { ref: "daemon/pipeline/orchestrator.ts:1419-1426", note: "P-541 实读 · 验证阶段经 gateway.callTool internal 在宿主执行" }
+    - { ref: "daemon/pipeline/orchestrator.ts:2044-2051", note: "P-541 实读 · 义务测试阶段经 gateway.callTool internal 在宿主执行" }
+    - { ref: "daemon/mcp/gateway.ts:2021-2056", note: "P-541 实读 · runCommand 只传 cwd / 白名单 / 超时 / 网络策略 / 环境，无文件系统围栏" }
+    - { ref: "daemon/worker/sandbox/container-host.ts:166-175", note: "P-541 实读 · ContainerHostPort.run" }
+    - { ref: "daemon/worker/cli-host/docker-container-host.ts:338-358", note: "P-541 实读 · --network / --cap-drop ALL / no-new-privileges / pids 限制" }
+    - { ref: "daemon/baseline/os-sandbox.ts:50-74", note: "P-541 实读 · macOS 26.6 含 deny 配置应用失败（退出码 71）注释；已知限制" }
+    - { ref: "daemon/server.ts:758", note: "P-541 实读 · STAGENT_DISABLE_CONTAINER=1 逃生口" }
+  non_goals:
+    - "不做全量派工容器化；不改 Worker 派工形态与 Gateway 写工具"
+    - "不走 macOS sandbox-exec / Linux 特权方案 / Windows 逐命令沙盒（已知限制）"
+    - "不改 Evidence / 合同 schema；不施工 T1 / T3（只评估）"
+    - "不核销任何挂账；不算独立验收；不升格独立证据；不读 .stagent/；不读凭据；不动真供应商"
+    - "立卡 ≠ 开工；本卡暂缓；本 PR 不预建专项报告"
+  fail:
+    - "范围扩到 Worker 派工或 Gateway 写工具；容器不可用时静默回落宿主并点亮"
+    - "改了 Evidence / 合同 schema 或 readonly 文件；报告宣称独立验收或挂账已核销"
+  adr_revisions: []
+  defaults:
+    - "Q1 默认只覆盖 SANDBOX_ENFORCED（GATEWAY_ENFORCED 另拍）；Q2 默认 fail-closed 不回落（待拍板）"
+  open_questions:
+    - "Q1：是否同时覆盖 GATEWAY_ENFORCED 合同——开工报审 Tina 拍板"
+    - "Q2：容器不可用时处置语义（默认 fail-closed）——开工报审 Tina 拍板"
+    - "Q3：镜像工具链与 node_modules 供给方式——开工时定"
+    - "Q4：T1+T3 是否被容器化整体替代——完工时评估"
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
