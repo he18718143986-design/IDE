@@ -21601,6 +21601,204 @@ governance:
 - **继续挂账（不立卡）**：SDK 交付说明「下方施工图」文案失配（Q2 默认不改 SDK）；`TaskGraphPane` 内「确认原型并实施」「开工 / 核验节点」「运行 Worker」「接受 / 重扫基线」按钮随任务图日常不可达（只记录，是否另有可达入口未核实）。
 - **状态维持**：合同 `MERGED`、端到端闭环走通一次口径为第七次独立证据（`contract_1796382160293_2ujcu` / 项目 main `f82781c4` / tip `94882522`；不推翻 P-392，不宣称产品验收或端到端闭环已稳定；第六次仍是 P-427）；P0/P1 收敛口径维持（专项收敛、剩余项挂账、不宣称风险完全解除）；CI.2 继续 Hold（P-245）；活发送 / §3.3 / D.1e / S.3 维持 Hold·DEFERRED；R23 暂缓；Console 拆分与第二批未立卡；J.53–J.62 保持关闭；J.16 已 COMPLETED；J.22 无可开工对象；#344 遗留分支不动；#586（P-440）属另一会话、已由其自行合入，本线未碰；SDK 剩余面挂账未动；本线无其他 active 施工卡。
 
+### 3.4fu AI 协作工程治理规范——三方分工正式化（TASK-P1.84 · COMPLETED）
+
+<a id="task-p1.84"></a>
+
+#### 【Task P1.84】AI 协作工程治理规范（三方分工正式化） `[COMPLETED]`
+
+> **完工说明（2026-12-12 · P-548）**：Tina 点名开工 TASK-P1.84（文档治理型 · 纯 docs · 估算 M · P2），并裁定开工指令与已合入卡面冲突时以卡面为准；授权 squash 合入施工 #735；完工回写本 PR 待授权。操作者由我执行。施工 PR [#735](https://github.com/he18718143986-design/IDE/pull/735)（head `c9a87b6f05a43501fe63c3256beff73a007a6b1e`，分支 `docs/p547-task-p184-governance`）squash **`7faf71e4f872ee3ae722cf70ceb6ace9214b514f`** 于 2026-12-11T22:02:40Z（UTC；香港时间 2026-12-12 06:02:40）合入 main（父 `4cff4a6de99a751f27053848c5cacc576fcb0bb7` / [#734](https://github.com/he18718143986-design/IDE/pull/734) P-546）；无 `--admin`。5 文件 +274/−3。施工预占 P-547，施工 PR 未改台账；本完工回写登记 **P-548**。
+>
+> **DoD（已兑现 · 新 main `7faf71e4` 直读）**：
+> - (a) **规范** `docs/specs/ai-assisted-development-governance.md`（+124）六节：§1 角色与权限 L10、§2 授权边界 L32、§3 证据采信规则 L46、§4 独立复核记录 L65、§5 人工流程 ↔ 产品运行时映射 L81、§6 与现有规范的关系 L95——与卡面 L2953–2959 一致；**无**「例外与豁免」「变更管理」；文首 L6 三原则（施工方不自证、只读方不施工、用户是唯一授权源）；
+> - (b) **模板** `docs/templates/06-independent-review.md`（+43）：三态 L5；「未验证项」必填 L6 / L31；
+> - (c) **文档地图与指针**：`docs/README.md`（+3/−3）L33 / L60 / L99 原有行增补规范与模板链接；`docs/specs/playtest-self-check.md` §3 末尾新增 L198 扩展指针（+2/−0），既有行零改动；`docs/specs/README.md` 零 diff（越界项登记专报 L86，未改，待审）；
+> - (d) **附录 A**（规范 L106 起）：独立复核有出处（P1.47 评估，层 3 未建立）；拍板留痕、停工报审、merge main 裁决、failed-jobs 重跑取证注明「待补」（停工报审、merge main 裁决另记产品侧近似，不作正式出处）；不虚构；
+> - (e) **专报** `docs/ledger/p1-84-ai-assisted-governance.md`（+102，卡面定名）；首节 §0 L11「指令与卡面差异处置」留痕四项裁定（六节结构、文档地图范围、专报名、Q1 出处）；
+> - (f) **台账五文件同步**：由本完工回写（P-548）落地——索引、active §3.4fu 迁出、completed §3.4fu、changelog、版本头、矩阵、Sprint。
+>
+> **指令与卡面差异（Tina 裁定，以卡面为准）**：六节按卡面；文档地图只改 `docs/README.md`；专报按卡面定名 `p1-84-ai-assisted-governance.md`；Q1 出处按实读修正。详见专报 §0。
+>
+> **开放问题落定**：Q1（施工落定）：列出「产品目标 / 业务取舍 / 未决问题 / 风险接受 / 授权」五项清单（规范 L20–26）；出处按实读修正为「与 conf-5 及 `system-architecture.md` L240 / L243–245 的授权分离原则一致」，五项清单标注「本卡新增、仓库无既有出处」；不沿用未核实的「与方案 §七 一致」；Q2（施工落定）：本卡只定义模板与规则；独立复核记录是否强制每卡必填（纳入 DoD）留给后续卡试运行后定；Q3（施工落定）：豁免规则本卡不写，试运行后随 DoD 修改卡一并定。R-10：落定后 `open_questions: []`。
+>
+> **交付物清单（PR #735 / 7faf71e4）**：
+> - `docs/specs/ai-assisted-development-governance.md`（+124/−0）：治理规范六节 + 附录 A；
+> - `docs/templates/06-independent-review.md`（+43/−0）：独立复核记录模板；
+> - `docs/ledger/p1-84-ai-assisted-governance.md`（+102/−0）：专报；
+> - `docs/README.md`（+3/−3）：文档地图增补；
+> - `docs/specs/playtest-self-check.md`（+2/−0）：§3 末尾扩展指针。
+>
+> **交付与验证**：CI run `48882936608`（对 head `c9a87b6f`）attempt 1 结论 success，窗口 05:48:50–05:59:08 HKT，无取消、无重跑。实跑通过：Detect code changes、Docs check、Knowledge check、Perf threshold gate。ubuntu、windows、macOS 的 Lint / Typecheck / Unit / Slow 共 12 项显示 success 但主步骤 skipped（纯 docs 路径过滤，不当全量跑过）；macOS Slow tests 与 Typecheck 排队后于 05:59:06 HKT 开始、05:59:08 HKT 以 skipped 形态结束。Cursor Bugbot NEUTRAL，无有效审查结论（按先例记为服务侧异常、未审查、不挡）。合入前 `mergeable=MERGEABLE` / `mergeStateStatus=CLEAN`。未触发停工点；产品代码与测试、`task-card-standard.md`、templates 00–05、`docs/specs/README.md`、`docs/ledger/README.md` 零 diff。**CI 全绿 ≠ 产品验收**。
+>
+> **口径红线**：**治理规范落地 ≠ 流程已试运行**——规范与模板已落库，但尚未在真实卡上跑过一遍，试运行验证留待后续；不算独立验收；不升格独立证据（第七次仍 `contract_1796382160293_2ujcu` / `f82781c4` / `94882522`；第六次仍 P-427；不推翻 P-392）；不核销任何挂账；未读凭据，未读 `.stagent/`。
+
+> **立卡说明（2026-12-12 · P-546）**：依 Tina 点名立卡 TASK-P1.84。操作者由我执行。本立卡 PR 纯 docs 变更，只改台账文件，不改产品代码与测试。估算 M · 优先级 P2 · **文档治理型（纯 docs，零产品代码）**。基线 official main `cabc75d860ced23e013226af7e71c8fd73f62e36`（[#733](https://github.com/he18718143986-design/IDE/pull/733) / P-545）。当场实读 changelog 首条为 `## P-545`（第 529 条 / 可见 `360.`），全库无 `## P-546` / `TASK-P1.84` / `3.4fu` / `p1-84`；§3.4ft 已由 TASK-P1.83 占用，本卡取 §3.4fu；open PR 仅 #344（及本 PR）。本条 **P-546**（版本头第 **530** 条，可见 **`361.`**）；可见序号 `361.` ≠ 历史编号 P-361；**P-285 未占用、不改号**。**立卡 ≠ 开工**；本立卡不新建规范、不新建模板、不预建专报，不改 `docs/README.md` 与 `playtest-self-check.md`——上述均为本卡施工 DoD 的计划交付物。
+>
+> **背景**：本会话已拍板——不把人工开发流程追加成「AI 协作约定」，而是提升为正式工程治理规范：明确角色权限、授权边界、证据采信规则，以及人工流程与未来产品运行时的映射。
+>
+> **已有基础（立卡实读 main `cabc75d8`，只读核对，非规范结论）**：
+> - `docs/specs/playtest-self-check.md` §3.1：L140 为 `## 3. 问题二：共享错误源隔离（防自证清白）`，L142 为 `### 3.1 原则`，L144 为「**自查者不得使用施工 Worker 能够影响其内容的「叙述」作为正向证据。**」，L146–149 为叙述 / 产物分类表——与 Tina 所引 L144–149 一致；§3 末尾为 L196（§3.4 表末行），L198 `---`，L200 `## 4.`。
+> - `docs/specs/task-card-standard.md`：§1 就绪定义 DoR R-1～R-12（L16 起）；§2 完成定义 DoD D-1～D-7（L37 起）。
+> - `docs/templates/`：现有 `00-filling-guide.md`、`01-prd.md`、`02-system-design-and-api-contract.md`、`03-acceptance-matrix.md`、`04-traceability-matrix.md`、`05-task-card.md` 六份（00–05），06 命名顺延。
+> - 引用节存在：`supervisor.md` L265 `### 4.4 执行凭证与越界熔断（已定案 / 多卡落地）`；`delivery-lifecycle.md` L110 `## 6. 追踪链`；P1.47 评估报告 `docs/ledger/p1-47-verification-worker-eval.md`。
+>
+> **DoD（计划交付，本立卡不执行）**：
+> - **(a) 新增规范** `docs/specs/ai-assisted-development-governance.md`，六节结构：
+>   1. 角色与权限——用户 = 唯一授权源 / 可写 AI = 施工方 / 只读 AI = 独立复核方；施工方不自证、只读方不施工、用户不替做技术判断；
+>   2. 授权边界——writable / readonly / 停工点 与合同 `writable_paths` 的映射；越界处置 = 停工报审；
+>   3. 证据采信规则——三态 `VERIFIED` / `INCONCLUSIVE` / `REJECTED`；施工方自报数据默认 `INCONCLUSIVE`，只读方独立直读复核后方可 `VERIFIED`；**CI 全绿 ≠ 产品验收**；实跑 / skipped 必须区分；
+>   4. 独立复核记录——产物结构：复核方、核对项、证据出处、结论、未验证项；
+>   5. 人工流程 ↔ 产品运行时映射——卡面 ≈ Contract、`open_questions` 拍板 ≈ 冻结授权、专报 ≈ Evidence、回写 ≈ 追踪链落账、只读复核 ≈ P1.47 评估的独立验证层；
+>   6. 与现有规范的关系——引用不重复：`task-card-standard` DoR / DoD、`playtest-self-check` §3.1、`supervisor` §4.4 声明级边界、`delivery-lifecycle` §6 追踪链。
+> - **(b) 新增模板** `docs/templates/06-independent-review.md`——独立复核记录模板，含三态结论与「未验证项」必填栏。
+> - **(c) 文档地图与指针**：`docs/README.md` 文档地图增补新规范与模板条目；`docs/specs/playtest-self-check.md` §3 末尾加一行扩展指针指向新规范（既有行零改动）。
+> - **(d) 附录：人工补位清单**——本会话已执行的人工代行项逐项登记：① 独立复核；② 拍板留痕；③ 停工报审；④ merge main 裁决；⑤ failed-jobs 重跑取证。每项注明对应的产品化需求来源；立卡实读仓库内未见可直接对应的产品化需求出处，**需求来源施工时据实填写，找不到的注明「待补」，不预填、不虚构**。
+> - **(e) 专报** `docs/ledger/p1-84-ai-assisted-governance.md`（立卡只定名不预建）。
+> - **(f) 台账五文件同步**（索引 / active / changelog / 版本头 / 矩阵 / Sprint）。
+>
+> **writable（施工）**：`docs/specs/ai-assisted-development-governance.md`、`docs/templates/06-independent-review.md`（两个新文件）；`docs/README.md` 限定行段；`docs/specs/playtest-self-check.md` 仅 §3 末尾追加一行；专报 `docs/ledger/p1-84-ai-assisted-governance.md`；台账五文件。
+>
+> **readonly**：全部产品代码与测试；`docs/specs/task-card-standard.md`（DoD 修改属后续卡）；`docs/ledger/README.md`；其他专报与模板。
+>
+> **停工点**：需改代码 / 需改 `task-card-standard.md` / 需读凭据 / 规范内容与现有文件冲突无法调和 → 停工报审。
+>
+> **明确排除**：不改产品代码与测试；不改 `task-card-standard.md` DoR / DoD；不把独立复核记录纳入 DoD（留后续卡）；不核销任何挂账；不算独立验收；不升格独立证据；不读 `.stagent/`、不读凭据。
+>
+> **开放问题（开工时定）**：
+> - **Q1**：规范中「用户不替做技术判断」的边界写法——是否列出「用户只需处理产品目标 / 业务取舍 / 未决问题 / 风险接受 / 授权」五项清单（倾向：列出，与方案 §七 一致）；开工时定。
+> - **Q2**：独立复核记录是否强制每卡必填（倾向：本卡只定义模板与规则，是否纳入 DoD 留给后续卡试运行后定）；开工时定。
+> - **Q3**：豁免规则（哪些情况可降级复核）是否本卡写（倾向：不写，试运行后随 DoD 修改卡一并定）；开工时定。
+>
+> **审批边界**：本审批不是施工授权、不是合并批准；**立卡 ≠ 开工**；后续施工须 Tina 单卡点名授权；立卡 PR 全绿且 CLEAN 后另行报授权合入。
+
+```yaml task-card
+id: TASK-P1.84
+status: COMPLETED
+contract:
+  intent:
+    title: "AI-Assisted Development Governance Specification (Formalizing Three-Party Division)"
+    description: >-
+      Tina 点名立卡：把人工开发流程提升为正式工程治理规范（AI 协作工程治理规范——三方分工正式化），
+      新增 docs/specs/ai-assisted-development-governance.md（六节）与 docs/templates/06-independent-review.md，
+      增补 docs/README.md 文档地图与 playtest-self-check.md §3 末尾扩展指针，附录登记人工补位清单，落专报。
+      文档治理型（纯 docs，零产品代码）；立卡 ≠ 开工；不核销任何挂账。
+    risk_level: LOW
+  acceptance:
+    - id: P184-A
+      check: auto
+      text: >-
+        新增 docs/specs/ai-assisted-development-governance.md，含六节：角色与权限、授权边界、证据采信规则（三态 VERIFIED / INCONCLUSIVE / REJECTED）、独立复核记录、人工流程与产品运行时映射、与现有规范的关系。
+    - id: P184-B
+      check: auto
+      text: >-
+        新增 docs/templates/06-independent-review.md 独立复核记录模板，含三态结论与「未验证项」必填栏。
+    - id: P184-C
+      check: auto
+      text: >-
+        docs/README.md 文档地图增补新规范与模板条目；docs/specs/playtest-self-check.md §3 末尾追加一行扩展指针，既有行零改动。
+    - id: P184-D
+      check: auto
+      text: >-
+        附录人工补位清单逐项登记独立复核、拍板留痕、停工报审、merge main 裁决、failed-jobs 重跑取证，并注明对应产品化需求来源（找不到的注明待补，不虚构）。
+    - id: P184-E
+      check: auto
+      text: >-
+        专报 docs/ledger/p1-84-ai-assisted-governance.md 落盘；台账五文件同步；不核销、不算独立验收。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - docs/specs/ai-assisted-development-governance.md
+      - docs/templates/06-independent-review.md
+      - docs/README.md
+      - docs/specs/playtest-self-check.md
+      - docs/ledger/p1-84-ai-assisted-governance.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+      - docs/specs/development-tasks-changelog.md
+    readonly_paths:
+      - src/**
+      - daemon/**
+      - tests/**
+      - docs/specs/task-card-standard.md
+      - docs/ledger/README.md
+      - docs/templates/05-task-card.md
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+      - { alias: check-knowledge, executable: npm, args: [run, check:knowledge] }
+design:
+  approach: >-
+    纯文档治理型：新增治理规范与独立复核模板，限定行段增补文档地图与扩展指针，附录登记人工补位清单；
+    引用现有规范不重复；不改产品代码与测试，不改 task-card-standard.md。
+  touches:
+    - { path: docs/specs/ai-assisted-development-governance.md, change: create, why: "AI 协作工程治理规范（六节 + 附录，立卡不预建）", symbols: [] }
+    - { path: docs/templates/06-independent-review.md, change: create, why: "独立复核记录模板（立卡不预建）", symbols: [] }
+    - { path: docs/README.md, change: modify, why: "文档地图增补新规范与模板条目（限定行段）", symbols: [] }
+    - { path: docs/specs/playtest-self-check.md, change: modify, why: "§3 末尾追加一行扩展指针，既有行零改动", symbols: [] }
+    - { path: docs/ledger/p1-84-ai-assisted-governance.md, change: create, why: "专项报告（立卡不预建）", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P184-A, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付（#735）；规范属文档交付；门禁 npm run check:docs" }
+    - { acceptance_id: P184-B, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付（#735）；模板属文档交付；门禁 npm run check:docs" }
+    - { acceptance_id: P184-C, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付（#735）；文档地图与指针属文档交付；门禁 npm run check:docs 链接与锚点检查" }
+    - { acceptance_id: P184-D, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付（#735）；附录属文档交付；门禁 npm run check:docs" }
+    - { acceptance_id: P184-E, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "已交付；专报（#735）与台账回写（P-548）；门禁 npm run check:docs" }
+governance:
+  delivered: { pr: 735, commit: 7faf71e4f872ee3ae722cf70ceb6ace9214b514f }
+  spec_refs:
+    - docs/specs/development-tasks-active.md#task-p1.84
+    - docs/specs/playtest-self-check.md
+    - docs/specs/task-card-standard.md
+    - docs/specs/delivery-lifecycle.md
+  depends_on: []
+  code_facts:
+    - { ref: "docs/specs/playtest-self-check.md:144-149", note: "P-546 实读 · readonly · §3.1 防自证原则与叙述 / 产物分类表" }
+    - { ref: "docs/specs/playtest-self-check.md:196-200", note: "P-546 实读 · §3 末尾 L196，L198 分隔线，L200 起 §4；施工仅在 §3 末尾追加一行" }
+    - { ref: "docs/specs/task-card-standard.md:16", note: "P-546 实读 · readonly · DoR R-1～R-12" }
+    - { ref: "docs/specs/task-card-standard.md:37", note: "P-546 实读 · readonly · DoD D-1～D-7" }
+    - { ref: "docs/templates/05-task-card.md:1", note: "P-546 实读 · readonly · docs/templates/ 现有 00–05，06 顺延" }
+    - { ref: "docs/specs/supervisor.md:265", note: "P-546 实读 · readonly · §4.4" }
+    - { ref: "docs/specs/delivery-lifecycle.md:110", note: "P-546 实读 · readonly · §6 追踪链" }
+    - { ref: "docs/ledger/p1-47-verification-worker-eval.md:1", note: "P-546 实读 · readonly · P1.47 独立 Verification Worker 可行性评估" }
+  non_goals:
+    - "不改产品代码与测试；不改 task-card-standard.md（DoD 修改属后续卡）"
+    - "不改 docs/ledger/README.md、其他专报与其他模板"
+    - "不把独立复核记录纳入 DoD；不在本卡写豁免规则（随 Q2 / Q3 开工时定）"
+    - "不核销任何挂账；不算独立验收；不升格独立证据；不读 .stagent/；不读凭据"
+    - "立卡 ≠ 开工；本立卡 PR 不新建规范、模板、专报，不改 docs/README.md 与 playtest-self-check.md"
+  fail:
+    - "改了产品代码或测试，或改了 task-card-standard.md"
+    - "playtest-self-check.md 既有行被改动，或 docs/README.md 改动超出限定行段"
+    - "规范内容与现有规范冲突却未停工报审；附录需求来源被虚构"
+    - "宣称独立验收、升格独立证据或核销挂账"
+  adr_revisions: []
+  defaults:
+    - "Q1 倾向：列出「产品目标 / 业务取舍 / 未决问题 / 风险接受 / 授权」五项清单（与方案 §七 一致）；开工时定"
+    - "Q2 倾向：本卡只定义模板与规则，是否纳入 DoD 留给后续卡试运行后定；开工时定"
+    - "Q3 倾向：豁免规则本卡不写，试运行后随 DoD 修改卡一并定；开工时定"
+    - "Q1（施工落定）：列出「产品目标 / 业务取舍 / 未决问题 / 风险接受 / 授权」五项清单（规范 L20–26）；出处按实读修正为「与 conf-5 及 `system-architecture.md` L240 / L243–245 的授权分离原则一致」，五项清单标注「本卡新增、仓库无既有出处」；不沿用未核实的「与方案 §七 一致」"
+    - "Q2（施工落定）：本卡只定义模板与规则；独立复核记录是否强制每卡必填（纳入 DoD）留给后续卡试运行后定"
+    - "Q3（施工落定）：豁免规则本卡不写，试运行后随 DoD 修改卡一并定"
+  open_questions: []
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+* **取舍**：按已合入卡面交付六节规范与模板 06；Q1 列出五项（本卡新增）并修正出处；Q2 只定义模板与规则；Q3 不写豁免规则；`docs/specs/README.md` 不改、越界项登记待审；治理规范落地 ≠ 流程已试运行。
+
+- **TASK-P1.84 writable 落地（5 文件）**：`docs/specs/ai-assisted-development-governance.md`、`docs/templates/06-independent-review.md`、`docs/ledger/p1-84-ai-assisted-governance.md`、`docs/README.md`、`docs/specs/playtest-self-check.md`（#735）；台账五文件由本完工回写（P-548）落地。
+- **TASK-P1.84 readonly_paths**：全部产品代码与测试、`docs/specs/task-card-standard.md`、`docs/ledger/README.md`、其他专报与模板——零 diff；`docs/specs/README.md` 零 diff（越界项登记专报 L86，未改）。
+- **状态维持**：合同 `MERGED`、第七次独立证据口径不变（`contract_1796382160293_2ujcu` / `f82781c4` / `94882522`；不推翻 P-392；第六次仍是 P-427）；CI.2 Hold、活发送 / §3.3 / D.1e / S.3 Hold·DEFERRED、R23 暂缓、Console 未立卡、J.53–J.62 关闭、#344 不动；层 3 缺口 / 报告 P2/P3 / 阶段 3/4 挂账维持；Baseline Gate 收窄后残余项与 G2 IPC 残余项继续挂账；F4 / F5 / F6 收窄后残余项继续挂账、不提前核销；G5 / G6 暂缓不立卡继续挂账；L1104 / 施工幕顶栏标签 / ledger README L197 / D4 吞错可观测性四项滞后登记挂账；G3 / G4 核销待拍板；方向挂账（CI 治理、商业方向、质量方向、长期候选）维持未立卡；`decision-backlog.md` 提案待定；本线 active 卡仅 TASK-P1.81（`NEW_TASK` 暂缓）。现场原样维持；未读 `.stagent/`、未读凭据。
+
 ### 3.4ft multi-worktree-cross-talk 测试就绪门控加固（TASK-P1.83 · COMPLETED）
 
 <a id="task-p1.83"></a>
