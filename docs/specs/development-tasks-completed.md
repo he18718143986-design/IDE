@@ -21607,7 +21607,7 @@ governance:
 
 #### 【Task P1.84】AI 协作工程治理规范（三方分工正式化） `[COMPLETED]`
 
-> **完工说明（2026-12-12 · P-548）**：Tina 点名开工 TASK-P1.84（文档治理型 · 纯 docs · 估算 M · P2），并裁定开工指令与已合入卡面冲突时以卡面为准；授权 squash 合入施工 PR 与完工回写。操作者由我执行。施工 PR [#735](https://github.com/he18718143986-design/IDE/pull/735)（head `c9a87b6f05a43501fe63c3256beff73a007a6b1e`，分支 `docs/p547-task-p184-governance`）squash **`7faf71e4f872ee3ae722cf70ceb6ace9214b514f`** 于 2026-12-11T22:02:40Z（UTC；香港时间 2026-12-12 06:02:40）合入 main（父 `4cff4a6de99a751f27053848c5cacc576fcb0bb7` / [#734](https://github.com/he18718143986-design/IDE/pull/734) P-546）；无 `--admin`。5 文件 +274/−3。施工预占 P-547，施工 PR 未改台账；本完工回写登记 **P-548**。
+> **完工说明（2026-12-12 · P-548）**：Tina 点名开工 TASK-P1.84（文档治理型 · 纯 docs · 估算 M · P2），并裁定开工指令与已合入卡面冲突时以卡面为准；授权 squash 合入施工 #735；完工回写本 PR 待授权。操作者由我执行。施工 PR [#735](https://github.com/he18718143986-design/IDE/pull/735)（head `c9a87b6f05a43501fe63c3256beff73a007a6b1e`，分支 `docs/p547-task-p184-governance`）squash **`7faf71e4f872ee3ae722cf70ceb6ace9214b514f`** 于 2026-12-11T22:02:40Z（UTC；香港时间 2026-12-12 06:02:40）合入 main（父 `4cff4a6de99a751f27053848c5cacc576fcb0bb7` / [#734](https://github.com/he18718143986-design/IDE/pull/734) P-546）；无 `--admin`。5 文件 +274/−3。施工预占 P-547，施工 PR 未改台账；本完工回写登记 **P-548**。
 >
 > **DoD（已兑现 · 新 main `7faf71e4` 直读）**：
 > - (a) **规范** `docs/specs/ai-assisted-development-governance.md`（+124）六节：§1 角色与权限 L10、§2 授权边界 L32、§3 证据采信规则 L46、§4 独立复核记录 L65、§5 人工流程 ↔ 产品运行时映射 L81、§6 与现有规范的关系 L95——与卡面 L2953–2959 一致；**无**「例外与豁免」「变更管理」；文首 L6 三原则（施工方不自证、只读方不施工、用户是唯一授权源）；
