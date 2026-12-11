@@ -48,7 +48,34 @@
 
 ## 5. 全量比对
 
-（待同沙箱顺序全量完成后回填：分支先、干净 main 后，不并行。）
+> **最终口径**：本节为同一沙箱顺序全量数据（2026-12-11，分支先、干净 main 后，不并行，期间无其他重任务）。PR #727 描述中基线 `ddf24227` 的旧沙箱比对仅作参考。
+
+- **分支**：`762a3707b2c4bd3381c0b8cec71c2486c0a1297f`（`12b4ca28` 合入 main `e8ed6a31` 后），12:40:02–13:02:35Z
+- **干净 main**：`e8ed6a31eec5805aec1f956834ab43bf492717c5`（#725 / P-541），13:02:35–13:30:50Z
+- 命令：`CI=true npx vitest run --reporter=json`
+
+|      | 文件 | 用例 | 通过 | 失败 | 跳过 |
+| ---- | ---- | ---- | ---- | ---- | ---- |
+| 分支 | 436  | 4129 | 4076 | 18   | 35   |
+| main | 435  | 4121 | 4045 | 41   | 35   |
+
+- **用例增减**：分支多出 8 例，均为 `tests/components/p1-78-construction-act.test.tsx`，全过；无用例消失。
+- **共同失败 17 项**（存量 / 计时 / 超时类）：`approve-acknowledge-dirty`、`baseline-c14`、`baseline-c14d`、`write-protection`、`task-h6-dirty-guidance`；`arch-graph` 冷启动、`pre-merge-fingerprint-fallback` 性能门禁③、`p1-66-model-gateway-child-host`、`app-preview-runner` 外来监听；`openhands-sandbox` 记实不记名 ×2、`merge-decision-d4` ×3（REPLAY、REPLAY 冲突、Bearer）、`p1-69` DA-2、`e2e/happy-path`、`partner-readonly` 既有文件不许改。
+- **main 独有失败 24 项**：几乎都是约 120s 的超时（`p0-4`、`p1-57`、`p1-58`、`p1-63` ×3、`p1-69` ×2、`contract-api` ×2、`chaos-concurrency`、`merge-decision-d4` ×3、`partner-readonly` ×2、`task-c15b`、`j62`、`create-empty-project-api` 等），另有 `RadarGraph.perf`、`arch-graph-benchmark`、`watcher-invalidation`、`multi-worktree-cross-talk` 收紧点 1。这些在分支轮都通过，属 main 那一轮负载更重的环境噪声。
+- **分支独有失败 1 项**：`tests/e2e/golden-slice.test.ts` L348（预算 180s）。分支 195.8s 超时，main 165.4s 通过；属计时门禁形态，非断言失败。
+- **P1.76 先例单核交替取证**（`taskset -c 0`，分支 / main 交替 5 轮，仅跑该用例）：
+
+| 轮次 | 分支       | main       |
+| ---- | ---------- | ---------- |
+| r1   | 通过 78.6s | 通过 70.3s |
+| r2   | 通过 73.0s | 通过 78.6s |
+| r3   | 通过 64.1s | 通过 55.4s |
+| r4   | 通过 54.0s | 通过 61.5s |
+| r5   | 通过 50.3s | 通过 51.0s |
+
+两边各 5/5 通过，区间重叠（分支 50.3–78.6s、main 51.0–78.6s），远低于 180s 预算。同一 head 在 CI 三平台也都通过（run `48777005527`：Ubuntu 74.7s、macOS 72.3s、Windows 106.9s）。判为满并发负载抖动，登记为环境抖动。**交替取证后分支独有失败为 0**。
+
+- **CI 存量记录**（run `48777005527`）：attempt 1 macOS `merge-decision-d4` REPLAY 超时（128s），attempt 2 归零；Windows Unit（continue-on-error）`openhands-sandbox` L755 两次超时（64.4s / 61.9s，预算 60s），按存量照记（Tina 拍板）。
 
 ## 6. 诚实边界
 
