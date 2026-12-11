@@ -267,6 +267,13 @@ Stagent 的灵魂不是「另一个能写码的聊天框」，而是：**自由�
 - **双层 Token**：外部 `session-token` + 内部 `exec_token`（绑定 `contract_id` + worktree）；`PAUSED` **硬吊销**；恢复用一次性 `resume_token`+`jti`（Top5 #1 / EO-07 / C.12a）。
 - **越界原子拦截**：阻断当次 IO → `SIGINT` 软停 **3s** 释锁 → 超时 `SIGKILL` → 吊销 `exec_token` → 清锁 → 交付态 **`PAUSED`** 问人；**禁止静默放行**（Top5 #3 / C.12c）。
 - Worker **只挂载** `.stagent/worktrees/{contract_id}/`；禁符号链接穿出、禁 `../`（EO-02）。
+- **子进程 OS 级边界与路径检查原子性（文档声明级、非 OS 强制）**：
+  - **边界性质**：Gateway 控制的是**工具级写权限**（写工具受合同 `writable_paths` 与 `exec_token` Scope Digest 约束）与**命令白名单**（`command_alias` 精确匹配、cwd、环境变量），**不是进程级文件隔离**。上条「只挂载 Worktree、禁符号链接穿出、禁 `../`」约束的是 Gateway 自身的路径操作，不约束 Gateway 启动的子进程。
+  - **普通子进程**：cwd 设在 Scope 内**不限制**其写 Scope 外、Worktree 外路径（TASK-P1.73 哨兵实测，结论标号 `ARCHITECTURE_GAP_PENDING_DECISION`）。
+  - **Stagent 自身执行路径**：`daemon/mcp/gateway.ts` → `daemon/runner/command-runner.ts` 的 `runCommand` → `spawn`，只约束命令白名单 / cwd / 环境变量，无文件访问围栏；验证与义务测试命令经 Gateway 内部调用在**宿主**以 Daemon 用户身份执行 Worker 写进 Worktree 的代码（`SANDBOX_ENFORCED` 合同亦然，容器只包 Worker 自身）。该路径**未证明受 Scope 约束**（TASK-P1.80 直读推断、未实测）；网络 `DENY` 在该路径上为代理环境变量级，不是 OS 级断网。
+  - **TOCTOU 窗口**：`resolveSafeWorktreePath` 的 realpath 检查与随后的写 / 读 / 删**非原子**（只返回路径字符串、不持有 fd，其间多次 `await`），窗口存在（`window_exists=true`）；窗口内改写 Worktree 目录结构（如把父目录换成 symlink）的并发进程可让写入落到 Worktree 外。Gateway 不防同用户并发方。
+  - **利用前提与从属关系**：利用 TOCTOU 需要一个能与 Gateway 并发改写 Worktree 的同用户进程抢跑；而这样的进程（如验证命令派生的子进程）本来就能直接写 Scope 外。因此在现行架构下 TOCTOU 是上述子进程边界缺口的**子集**，**不构成独立新增风险**；只有当子进程被关进 OS 围栏、而宿主 Gateway 仍对其可写目录做路径操作时，才会成为独立通道，届时随边界方向一并评估。
+  - **使用前提与口径**：只在可信仓库与可信模型输出上运行。本条只声明边界，不改任何既有行为与证据语义；不得把 Gateway 写 Scope 表述为进程隔离或 OS 级强制。边界收窄方向见 TASK-P1.81（「验证命令进容器」，暂缓）；TOCTOU 的 fd 级写入（T1）与 inode 核对（T3）暂缓，随 TASK-P1.81 一并评估（P-541 修订）。
 
 ### 4.5 验收断言与证据
 
