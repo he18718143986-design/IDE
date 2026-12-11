@@ -4293,6 +4293,101 @@ function Console() {
                     null)
                   : null
               }
+              graph={
+                /*
+                TASK-P1.78：施工幕中栏任务图（A′）。与 graphContent 旧 Tab 同一组件、同一 props 与回调，
+                点亮 / 开工 / 核验语义不变；旧 Tab 保留（Q2），二者由 WorkspaceLayout 互斥渲染、不同时挂载。
+              */
+                <TaskGraphPane
+                  graph={taskGraph}
+                  loading={taskGraphLoading}
+                  error={confirmPrototypeError ?? taskGraphError}
+                  deliveryNote={
+                    projectContractState(
+                      consoleDeliverySource(
+                        selected,
+                        resolveConsoleArchiveOk(
+                          selectedId,
+                          presentationByContract,
+                        ),
+                      ),
+                    ).ui_copy.deliveryNote
+                  }
+                  onRefresh={() => void loadTaskGraph(selectedId ?? undefined)}
+                  onConfirmPrototype={() => {
+                    void handleConfirmPrototype();
+                  }}
+                  confirmPrototypeBusy={confirmPrototypeBusy}
+                  onStartNode={(nodeId) => {
+                    void handleStartGraphNode(nodeId);
+                  }}
+                  onVerifyNode={(nodeId) => {
+                    void handleVerifyGraphNode(nodeId);
+                  }}
+                  actionBusy={graphActionBusy}
+                  onRunWorker={() => {
+                    if (!selected) return;
+                    void runAction("worker", async () => {
+                      const result = await runWorker(
+                        conn,
+                        selected.contract_id,
+                      );
+                      setWorkerResult(result);
+                      if (
+                        result.design?.status === "suspended" &&
+                        result.design.reason === "DESIGN_NEEDS_DEPENDENCY"
+                      ) {
+                        const res = await fetchDesignDependencySurprise(
+                          conn,
+                          selected.contract_id,
+                        );
+                        if (res) {
+                          setDesignDepSurprise({
+                            contract_id: res.surprise.contract_id,
+                            detail: res.surprise.detail,
+                            dependencies: res.surprise.dependencies,
+                          });
+                        }
+                      }
+                      const restored = await fetchEvidence(
+                        conn,
+                        selected.contract_id,
+                      );
+                      setEvidence(restored);
+                    });
+                  }}
+                  canRunWorker={
+                    selected?.lifecycle_state === "EXECUTING" &&
+                    evidence?.verdict.status !== "PASSED"
+                  }
+                  runWorkerBusy={busy === "worker"}
+                  runWorkerLabel={
+                    evidence?.verdict.status === "FAILED"
+                      ? "再跑 Worker"
+                      : "运行 Worker"
+                  }
+                  baseline={baselinePayload}
+                  baselineBusy={baselineBusy}
+                  onAcceptBaseline={() => {
+                    void handleAcceptBaseline();
+                  }}
+                  onRescanBaseline={() => {
+                    void handleRescanBaseline();
+                  }}
+                  panoramaSummary={
+                    selected
+                      ? {
+                          contractTitle: selected.intent.title,
+                          contractDescription: selected.intent.description,
+                          acceptanceCriteria:
+                            selected.intent.acceptance_criteria,
+                          requirementsHint,
+                          riskLevel: selected.intent.risk_level,
+                        }
+                      : null
+                  }
+                />
+              }
               activeViewport={studioViewportOverride ?? "scheme"}
               onViewportChange={(vp) =>
                 setStudioViewportOverride(vp as StudioViewportId)
