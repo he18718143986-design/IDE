@@ -28,7 +28,8 @@ function gatewayContract(): SoftwareContract {
 }
 
 afterEach(() => {
-  for (const root of roots.splice(0)) fs.rmSync(root, { recursive: true, force: true });
+  for (const root of roots.splice(0))
+    fs.rmSync(root, { recursive: true, force: true });
 });
 
 describe("Worker RFI Gateway", () => {
@@ -54,12 +55,21 @@ describe("Worker RFI Gateway", () => {
       },
     });
 
-    const definition = gateway.getToolDefinitions().find((tool) => tool.name === "stagent_raise_rfi");
+    const definition = gateway
+      .getToolDefinitions()
+      .find((tool) => tool.name === "stagent_raise_rfi");
     expect(definition).toBeDefined();
-    expect(definition?.inputSchema["required"]).toEqual(["question", "impact_assessment"]);
-    expect(definition?.inputSchema["properties"]).not.toHaveProperty("contract_id");
+    expect(definition?.inputSchema["required"]).toEqual([
+      "question",
+      "impact_assessment",
+    ]);
+    expect(definition?.inputSchema["properties"]).not.toHaveProperty(
+      "contract_id",
+    );
     expect(definition?.inputSchema["properties"]).not.toHaveProperty("answer");
-    expect(definition?.inputSchema["properties"]).not.toHaveProperty("resolution");
+    expect(definition?.inputSchema["properties"]).not.toHaveProperty(
+      "resolution",
+    );
 
     const result = await gateway.callTool("stagent_raise_rfi", {
       question: "接口的默认分页大小没有写明，应按什么值处理？",
@@ -76,7 +86,10 @@ describe("Worker RFI Gateway", () => {
       affected_nodes: ["node-3"],
       impact_assessment: "可能影响接口性能和验收行为",
     });
-    const response = JSON.parse(result.content[0]?.text ?? "{}") as Record<string, unknown>;
+    const response = JSON.parse(result.content[0]?.text ?? "{}") as Record<
+      string,
+      unknown
+    >;
     expect(response).toMatchObject({
       rfi_id: record.rfi_id,
       contract_id: "contract-current",

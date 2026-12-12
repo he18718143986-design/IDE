@@ -238,7 +238,8 @@ export interface ScopedGatewayOptions {
   /** TASK-L.17a: 受控只读外网代理（缺省按合同 references[] 自动构建） */
   webIngestProxy?: WebIngestProxy | undefined;
   /** Nonblocking RFI registration; never changes contract scope or pauses execution. */
-  onRaiseRfi?: ((input: RaiseRfiInput) => RfiRecord | Promise<RfiRecord>) | undefined;
+  onRaiseRfi?:
+    ((input: RaiseRfiInput) => RfiRecord | Promise<RfiRecord>) | undefined;
   /** TASK-C.12c：写/删越界被阻断后回调（调用方可跑 SIGINT→…→PAUSED） */
   onScopeBlocked?:
     | ((info: {
@@ -793,10 +794,25 @@ export class ScopedWorktreeGateway {
         inputSchema: {
           type: "object",
           properties: {
-            question: { type: "string", description: "The ambiguity or missing specification to clarify" },
-            evidence_refs: { type: "array", items: { type: "string" }, description: "Relevant evidence or scheme item references" },
-            affected_nodes: { type: "array", items: { type: "string" }, description: "Affected task graph node ids; audit labels only in v0.1" },
-            impact_assessment: { type: "string", description: "Potential impact if unresolved" },
+            question: {
+              type: "string",
+              description: "The ambiguity or missing specification to clarify",
+            },
+            evidence_refs: {
+              type: "array",
+              items: { type: "string" },
+              description: "Relevant evidence or scheme item references",
+            },
+            affected_nodes: {
+              type: "array",
+              items: { type: "string" },
+              description:
+                "Affected task graph node ids; audit labels only in v0.1",
+            },
+            impact_assessment: {
+              type: "string",
+              description: "Potential impact if unresolved",
+            },
           },
           required: ["question", "impact_assessment"],
         },
@@ -1101,7 +1117,12 @@ export class ScopedWorktreeGateway {
     if (!parsed.success) {
       return {
         isError: true,
-        content: [{ type: "text", text: `Invalid raise_rfi input: ${parsed.error.message}` }],
+        content: [
+          {
+            type: "text",
+            text: `Invalid raise_rfi input: ${parsed.error.message}`,
+          },
+        ],
         error: { code: "INVALID_INPUT", message: parsed.error.message },
       };
     }
@@ -1115,8 +1136,16 @@ export class ScopedWorktreeGateway {
       });
       return {
         isError: true,
-        content: [{ type: "text", text: "[E_RFI_NOT_WIRED] RFI registration is unavailable" }],
-        error: { code: "E_RFI_NOT_WIRED", message: "RFI registration is unavailable" },
+        content: [
+          {
+            type: "text",
+            text: "[E_RFI_NOT_WIRED] RFI registration is unavailable",
+          },
+        ],
+        error: {
+          code: "E_RFI_NOT_WIRED",
+          message: "RFI registration is unavailable",
+        },
       };
     }
     try {
@@ -1129,16 +1158,18 @@ export class ScopedWorktreeGateway {
       });
       return {
         isError: false,
-        content: [{
-          type: "text",
-          text: JSON.stringify({
-            rfi_id: record.rfi_id,
-            contract_id: record.contract_id,
-            status: record.status,
-            authorization_granted: false,
-            note: "RFI recorded only. A SCOPE_CHANGE answer does not authorize contract changes.",
-          }),
-        }],
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify({
+              rfi_id: record.rfi_id,
+              contract_id: record.contract_id,
+              status: record.status,
+              authorization_granted: false,
+              note: "RFI recorded only. A SCOPE_CHANGE answer does not authorize contract changes.",
+            }),
+          },
+        ],
       };
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);

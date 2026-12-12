@@ -1,6 +1,9 @@
 import type * as http from "node:http";
 import type { StagentDaemon } from "../server";
-import { answerRfiInputSchema, rejectRfiInputSchema } from "../../src/lib/rfi.schema";
+import {
+  answerRfiInputSchema,
+  rejectRfiInputSchema,
+} from "../../src/lib/rfi.schema";
 
 function pathParts(pathname: string): string[] {
   return pathname.split("/").filter(Boolean).map(decodeURIComponent);
@@ -19,17 +22,26 @@ export async function handleRfiRoutes(
   if (method === "GET" && pathname === "/api/rfis") {
     const contractId = url.searchParams.get("contract_id") ?? "";
     if (!contractId) {
-      server.sendJson(res, 400, { code: "E_RFI_CONTRACT_REQUIRED", error: "contract_id is required" });
+      server.sendJson(res, 400, {
+        code: "E_RFI_CONTRACT_REQUIRED",
+        error: "contract_id is required",
+      });
       return;
     }
     if (!server.orchestrator.getStore().get(contractId)) {
-      server.sendJson(res, 404, { code: "E_CONTRACT_NOT_FOUND", error: "Contract not found" });
+      server.sendJson(res, 404, {
+        code: "E_CONTRACT_NOT_FOUND",
+        error: "Contract not found",
+      });
       return;
     }
     try {
       server.sendJson(res, 200, { rfis: store.list(contractId) });
     } catch (error) {
-      server.sendJson(res, 400, { code: "E_RFI_INVALID_PATH", error: error instanceof Error ? error.message : String(error) });
+      server.sendJson(res, 400, {
+        code: "E_RFI_INVALID_PATH",
+        error: error instanceof Error ? error.message : String(error),
+      });
     }
     return;
   }
@@ -40,8 +52,16 @@ export async function handleRfiRoutes(
     return;
   }
   const [, , contractId, rfiId, action] = parts;
-  if (!contractId || !rfiId || !action || !server.orchestrator.getStore().get(contractId)) {
-    server.sendJson(res, 404, { code: "E_CONTRACT_NOT_FOUND", error: "Contract not found" });
+  if (
+    !contractId ||
+    !rfiId ||
+    !action ||
+    !server.orchestrator.getStore().get(contractId)
+  ) {
+    server.sendJson(res, 404, {
+      code: "E_CONTRACT_NOT_FOUND",
+      error: "Contract not found",
+    });
     return;
   }
 

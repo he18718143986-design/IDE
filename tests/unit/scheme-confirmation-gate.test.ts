@@ -432,15 +432,21 @@ describe("T-GATE J.3/J.5 范围纳入唯一确认谓词（恒开启）", () => {
         rejected: [],
         acceptance_quality: {
           ok: false,
-          issues: [{
-            acceptance_id: "ac-1",
-            code: "UNMAPPED_MANUAL_ACCEPTANCE",
-            message: "验收项未绑定人工试玩确认",
-          }],
+          issues: [
+            {
+              acceptance_id: "ac-1",
+              code: "UNMAPPED_MANUAL_ACCEPTANCE",
+              message: "验收项未绑定人工试玩确认",
+            },
+          ],
         },
       },
     });
-    const decision = evaluateSchemeConfirmation(makeDraft(), EMPTY_DEMO_GATE, plan);
+    const decision = evaluateSchemeConfirmation(
+      makeDraft(),
+      EMPTY_DEMO_GATE,
+      plan,
+    );
     expect(decision.ok).toBe(false);
     expect(decision.code).toBe("E_WEAK_ACCEPTANCE");
     expect(decision.message).toContain("人工试玩确认");

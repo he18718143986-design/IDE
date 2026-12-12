@@ -464,7 +464,6 @@ export async function listContracts(
   return body.contracts;
 }
 
-
 // ---------------------------------------------------------------------------
 // RFI: nonblocking clarification records (same authenticated Daemon listener)
 // ---------------------------------------------------------------------------

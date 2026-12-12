@@ -21,20 +21,20 @@ v0.1 仅提供登记、答复、状态流转和审计展示。它不提供节点
 
 记录至少包含：
 
-| 字段 | 含义 |
-| --- | --- |
-| `rfi_id` | RFI UUID |
-| `contract_id` | 所属合同，由 Daemon 从当前 Gateway 合同上下文注入 |
-| `raised_by` | v0.1 固定为 `WORKER` |
-| `question` | 需要解释的规格问题 |
-| `evidence_refs` | 相关方案、合同或证据引用 |
-| `affected_nodes` | 可能受影响的 TaskNode ID；v0.1 仅审计标签 |
-| `impact_assessment` | 若不澄清可能产生的影响 |
-| `answer` | 用户答复；未答复时为 null |
-| `resolution` | `CLARIFICATION`、`SCOPE_CHANGE` 或 null |
-| `status` | `OPEN`、`ANSWERED`、`REJECTED`、`CLOSED` |
-| `authorization_granted` | 固定为 `false`，禁止将 RFI 当作授权 |
-| `history` | 只追加的状态事件与参与者、时间和说明 |
+| 字段                    | 含义                                              |
+| ----------------------- | ------------------------------------------------- |
+| `rfi_id`                | RFI UUID                                          |
+| `contract_id`           | 所属合同，由 Daemon 从当前 Gateway 合同上下文注入 |
+| `raised_by`             | v0.1 固定为 `WORKER`                              |
+| `question`              | 需要解释的规格问题                                |
+| `evidence_refs`         | 相关方案、合同或证据引用                          |
+| `affected_nodes`        | 可能受影响的 TaskNode ID；v0.1 仅审计标签         |
+| `impact_assessment`     | 若不澄清可能产生的影响                            |
+| `answer`                | 用户答复；未答复时为 null                         |
+| `resolution`            | `CLARIFICATION`、`SCOPE_CHANGE` 或 null           |
+| `status`                | `OPEN`、`ANSWERED`、`REJECTED`、`CLOSED`          |
+| `authorization_granted` | 固定为 `false`，禁止将 RFI 当作授权               |
+| `history`               | 只追加的状态事件与参与者、时间和说明              |
 
 RFI 的业务状态更新采用原子文件替换；历史事件数组只追加，不删除既有事件。RFI 记录不是 Evidence，不替代现有证据追加策略。
 

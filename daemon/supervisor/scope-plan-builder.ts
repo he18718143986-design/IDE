@@ -600,7 +600,9 @@ export function buildScopePlan(
         ? {
             manual_confirmation: {
               reason_required: true as const,
-              capture_evidence: ["actor", "confirmed_at", "reason"] as Array<"actor" | "confirmed_at" | "reason">,
+              capture_evidence: ["actor", "confirmed_at", "reason"] as Array<
+                "actor" | "confirmed_at" | "reason"
+              >,
             },
           }
         : {}),
@@ -647,7 +649,9 @@ export function buildScopePlan(
         acceptance: scheme.acceptance ?? [],
         commands: plan.verification.commands,
         manualConfirmation: plan.verification.manual_confirmation ?? null,
-        highRisk: (scheme.decisions ?? []).some((decision) => decision.risk === "high"),
+        highRisk: (scheme.decisions ?? []).some(
+          (decision) => decision.risk === "high",
+        ),
         packageScripts: readPackageScripts(repoRoot),
       }),
     },
@@ -779,7 +783,9 @@ export function withSystemScope(
         ? {
             manual_confirmation: {
               reason_required: true as const,
-              capture_evidence: ["actor", "confirmed_at", "reason"] as Array<"actor" | "confirmed_at" | "reason">,
+              capture_evidence: ["actor", "confirmed_at", "reason"] as Array<
+                "actor" | "confirmed_at" | "reason"
+              >,
               acceptance_ids: [...manualAcceptanceIds],
             },
           }
@@ -787,9 +793,15 @@ export function withSystemScope(
           ? {
               manual_confirmation: {
                 ...plan.verification.manual_confirmation,
-                capture_evidence: [...plan.verification.manual_confirmation.capture_evidence],
+                capture_evidence: [
+                  ...plan.verification.manual_confirmation.capture_evidence,
+                ],
                 ...(plan.verification.manual_confirmation.acceptance_ids
-                  ? { acceptance_ids: [...plan.verification.manual_confirmation.acceptance_ids] }
+                  ? {
+                      acceptance_ids: [
+                        ...plan.verification.manual_confirmation.acceptance_ids,
+                      ],
+                    }
                   : {}),
               },
             }
@@ -885,10 +897,12 @@ export function withSystemScope(
         const existing = next.verification.commands[existingIndex]!;
         next.verification.commands[existingIndex] = {
           ...existing,
-          acceptance_ids: Array.from(new Set([
-            ...(existing.acceptance_ids ?? []),
-            ...(c.acceptance_ids ?? []),
-          ])),
+          acceptance_ids: Array.from(
+            new Set([
+              ...(existing.acceptance_ids ?? []),
+              ...(c.acceptance_ids ?? []),
+            ]),
+          ),
         };
         continue;
       }

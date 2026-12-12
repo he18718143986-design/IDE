@@ -781,7 +781,8 @@ export function SchemeReviewPane(props: SchemeReviewPaneProps) {
         >
           <h4 className="font-semibold text-foreground">验收条件还需要补充</h4>
           <p className="mt-1 text-muted-foreground">
-            请让 Supervisor 为每条验收补上自动验证命令或人工试玩确认；高风险方案还需要至少一个负向场景。补齐后才能密封方案。
+            请让 Supervisor
+            为每条验收补上自动验证命令或人工试玩确认；高风险方案还需要至少一个负向场景。补齐后才能密封方案。
           </p>
           <ul className="mt-2 list-disc space-y-1 pl-4 text-destructive">
             {(props.confirmation.reasons ?? []).map((reason, index) => (

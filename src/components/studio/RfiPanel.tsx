@@ -38,7 +38,8 @@ export function RfiPanel({ conn, contractId }: RfiPanelProps) {
           setError(null);
         }
       } catch (cause) {
-        if (!cancelled) setError(cause instanceof Error ? cause.message : "读取澄清请求失败");
+        if (!cancelled)
+          setError(cause instanceof Error ? cause.message : "读取澄清请求失败");
       }
     };
     void load();
@@ -49,16 +50,15 @@ export function RfiPanel({ conn, contractId }: RfiPanelProps) {
     };
   }, [conn, contractId]);
 
-  const run = async (
-    rfiId: string,
-    action: () => Promise<RfiRecord>,
-  ) => {
+  const run = async (rfiId: string, action: () => Promise<RfiRecord>) => {
     setBusyId(rfiId);
     setError(null);
     try {
       const changed = await action();
       setRfis((current) =>
-        current.map((item) => item.rfi_id === changed.rfi_id ? changed : item),
+        current.map((item) =>
+          item.rfi_id === changed.rfi_id ? changed : item,
+        ),
       );
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "更新澄清请求失败");
@@ -87,11 +87,19 @@ export function RfiPanel({ conn, contractId }: RfiPanelProps) {
       </header>
 
       {!conn ? (
-        <p className="text-xs text-muted-foreground">连接 Daemon 后显示施工澄清请求。</p>
+        <p className="text-xs text-muted-foreground">
+          连接 Daemon 后显示施工澄清请求。
+        </p>
       ) : null}
-      {error ? <p role="alert" className="text-xs text-destructive">{error}</p> : null}
+      {error ? (
+        <p role="alert" className="text-xs text-destructive">
+          {error}
+        </p>
+      ) : null}
       {conn && rfis.length === 0 ? (
-        <p className="text-xs text-muted-foreground">目前没有 Worker 提交的澄清请求。</p>
+        <p className="text-xs text-muted-foreground">
+          目前没有 Worker 提交的澄清请求。
+        </p>
       ) : null}
 
       {rfis.map((rfi) => {
@@ -105,33 +113,46 @@ export function RfiPanel({ conn, contractId }: RfiPanelProps) {
           >
             <div className="flex flex-wrap items-center gap-2">
               <strong className="text-xs">RFI {rfi.rfi_id.slice(0, 8)}</strong>
-              <span className="text-[10px] text-muted-foreground">{rfi.status}</span>
-              <span className="ml-auto text-[10px] text-muted-foreground">{formatTime(rfi.created_at)}</span>
+              <span className="text-[10px] text-muted-foreground">
+                {rfi.status}
+              </span>
+              <span className="ml-auto text-[10px] text-muted-foreground">
+                {formatTime(rfi.created_at)}
+              </span>
             </div>
             <p className="whitespace-pre-wrap text-xs">{rfi.question}</p>
-            <p className="text-[11px] text-muted-foreground">影响评估：{rfi.impact_assessment}</p>
+            <p className="text-[11px] text-muted-foreground">
+              影响评估：{rfi.impact_assessment}
+            </p>
             {rfi.affected_nodes.length > 0 ? (
               <p className="text-[10px] text-muted-foreground">
-                相关节点（审计标记，不自动暂停）：{rfi.affected_nodes.join("、")}
+                相关节点（审计标记，不自动暂停）：
+                {rfi.affected_nodes.join("、")}
               </p>
             ) : null}
             {rfi.evidence_refs.length > 0 ? (
-              <p className="break-all text-[10px] text-muted-foreground">依据：{rfi.evidence_refs.join(" · ")}</p>
+              <p className="break-all text-[10px] text-muted-foreground">
+                依据：{rfi.evidence_refs.join(" · ")}
+              </p>
             ) : null}
 
             {rfi.status === "OPEN" ? (
               <div className="space-y-2 border-t border-border pt-2">
                 <label className="block space-y-1">
-                  <span className="text-[11px] text-muted-foreground">答复</span>
+                  <span className="text-[11px] text-muted-foreground">
+                    答复
+                  </span>
                   <textarea
                     value={answerText}
                     rows={2}
                     maxLength={4000}
                     disabled={busy}
-                    onChange={(event) => setAnswers((current) => ({
-                      ...current,
-                      [rfi.rfi_id]: event.target.value,
-                    }))}
+                    onChange={(event) =>
+                      setAnswers((current) => ({
+                        ...current,
+                        [rfi.rfi_id]: event.target.value,
+                      }))
+                    }
                     className="w-full rounded border border-border bg-background p-2 text-xs"
                     placeholder="说明现有合同下应如何理解，或指出这属于范围变更。"
                   />
@@ -140,10 +161,14 @@ export function RfiPanel({ conn, contractId }: RfiPanelProps) {
                   <button
                     type="button"
                     disabled={busy || answerText.trim().length < 2}
-                    onClick={() => void run(rfi.rfi_id, () => answerRfi(conn!, contractId, rfi.rfi_id, {
-                      answer: answerText,
-                      resolution: "CLARIFICATION",
-                    }))}
+                    onClick={() =>
+                      void run(rfi.rfi_id, () =>
+                        answerRfi(conn!, contractId, rfi.rfi_id, {
+                          answer: answerText,
+                          resolution: "CLARIFICATION",
+                        }),
+                      )
+                    }
                     className="rounded bg-primary px-3 py-1.5 text-[11px] text-primary-foreground disabled:opacity-40"
                   >
                     按现有合同澄清
@@ -151,10 +176,14 @@ export function RfiPanel({ conn, contractId }: RfiPanelProps) {
                   <button
                     type="button"
                     disabled={busy || answerText.trim().length < 2}
-                    onClick={() => void run(rfi.rfi_id, () => answerRfi(conn!, contractId, rfi.rfi_id, {
-                      answer: answerText,
-                      resolution: "SCOPE_CHANGE",
-                    }))}
+                    onClick={() =>
+                      void run(rfi.rfi_id, () =>
+                        answerRfi(conn!, contractId, rfi.rfi_id, {
+                          answer: answerText,
+                          resolution: "SCOPE_CHANGE",
+                        }),
+                      )
+                    }
                     className="rounded border border-amber-500/60 px-3 py-1.5 text-[11px] disabled:opacity-40"
                   >
                     属于范围变更
@@ -162,7 +191,16 @@ export function RfiPanel({ conn, contractId }: RfiPanelProps) {
                   <button
                     type="button"
                     disabled={busy}
-                    onClick={() => void run(rfi.rfi_id, () => rejectRfi(conn!, contractId, rfi.rfi_id, answerText.trim() || "暂不答复该问题。"))}
+                    onClick={() =>
+                      void run(rfi.rfi_id, () =>
+                        rejectRfi(
+                          conn!,
+                          contractId,
+                          rfi.rfi_id,
+                          answerText.trim() || "暂不答复该问题。",
+                        ),
+                      )
+                    }
                     className="rounded border border-border px-3 py-1.5 text-[11px] disabled:opacity-40"
                   >
                     暂不答复
@@ -180,13 +218,18 @@ export function RfiPanel({ conn, contractId }: RfiPanelProps) {
                   </p>
                 ) : (
                   <p className="text-[11px] text-amber-700 dark:text-amber-400">
-                    这是范围变更记录，不构成施工授权。必须另行通过 SchemePatch 和合同修订/重签。
+                    这是范围变更记录，不构成施工授权。必须另行通过 SchemePatch
+                    和合同修订/重签。
                   </p>
                 )}
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={() => void run(rfi.rfi_id, () => closeRfi(conn!, contractId, rfi.rfi_id))}
+                  onClick={() =>
+                    void run(rfi.rfi_id, () =>
+                      closeRfi(conn!, contractId, rfi.rfi_id),
+                    )
+                  }
                   className="rounded border border-border px-3 py-1 text-[11px] disabled:opacity-40"
                 >
                   关闭 RFI
@@ -200,7 +243,11 @@ export function RfiPanel({ conn, contractId }: RfiPanelProps) {
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={() => void run(rfi.rfi_id, () => closeRfi(conn!, contractId, rfi.rfi_id))}
+                  onClick={() =>
+                    void run(rfi.rfi_id, () =>
+                      closeRfi(conn!, contractId, rfi.rfi_id),
+                    )
+                  }
                   className="rounded border border-border px-3 py-1 text-[11px] disabled:opacity-40"
                 >
                   关闭 RFI
@@ -209,7 +256,9 @@ export function RfiPanel({ conn, contractId }: RfiPanelProps) {
             ) : null}
 
             {rfi.status === "CLOSED" ? (
-              <p className="text-[11px] text-muted-foreground">已关闭；历史答复与事件记录保留。</p>
+              <p className="text-[11px] text-muted-foreground">
+                已关闭；历史答复与事件记录保留。
+              </p>
             ) : null}
           </article>
         );

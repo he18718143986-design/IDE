@@ -676,7 +676,8 @@ function evaluateScopeGate(
   }
   const acceptanceQuality = scopePlan.grade.acceptance_quality;
   if (!acceptanceQuality || !acceptanceQuality.ok) {
-    const details = acceptanceQuality?.issues.map((issue) => issue.message) ?? [];
+    const details =
+      acceptanceQuality?.issues.map((issue) => issue.message) ?? [];
     const message =
       details[0] ??
       "验收条件尚未完成质量预审，请补充自动验证命令或人工试玩确认后再密封。";

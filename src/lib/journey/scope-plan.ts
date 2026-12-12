@@ -7,7 +7,11 @@
  *   已结构化的 ScopePlan，不读聊天。
  */
 
-import type { BudgetLimits, ManualConfirmationSpec, VerificationCommand } from "../contract.schema";
+import type {
+  BudgetLimits,
+  ManualConfirmationSpec,
+  VerificationCommand,
+} from "../contract.schema";
 import type { AcceptanceQualityResult } from "../verification/acceptance-quality";
 
 /** SSOT §15.3 ScopePlan */
@@ -398,9 +402,15 @@ export function scopePlanToContractScope(
   if (plan.verification.manual_confirmation) {
     verification_spec.manual_confirmation = {
       ...plan.verification.manual_confirmation,
-      capture_evidence: [...plan.verification.manual_confirmation.capture_evidence],
+      capture_evidence: [
+        ...plan.verification.manual_confirmation.capture_evidence,
+      ],
       ...(plan.verification.manual_confirmation.acceptance_ids
-        ? { acceptance_ids: [...plan.verification.manual_confirmation.acceptance_ids] }
+        ? {
+            acceptance_ids: [
+              ...plan.verification.manual_confirmation.acceptance_ids,
+            ],
+          }
         : {}),
     };
   } else if (plan.verification.manual_only) {

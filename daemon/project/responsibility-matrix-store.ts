@@ -11,7 +11,9 @@ import {
  * Ensure the v0.1 descriptive responsibility matrix exists.
  * Existing user-edited files are validated and never overwritten.
  */
-export function ensureDefaultResponsibilityMatrix(repoRoot: string): ResponsibilityMatrix {
+export function ensureDefaultResponsibilityMatrix(
+  repoRoot: string,
+): ResponsibilityMatrix {
   const directory = path.resolve(repoRoot, ".stagent", "project");
   const file = path.join(directory, "responsibility-matrix.json");
   if (fs.existsSync(file)) {
@@ -39,6 +41,10 @@ export function ensureDefaultResponsibilityMatrix(repoRoot: string): Responsibil
       );
     }
   } finally {
-    try { fs.rmSync(temp, { force: true }); } catch { /* best effort temp cleanup */ }
+    try {
+      fs.rmSync(temp, { force: true });
+    } catch {
+      /* best effort temp cleanup */
+    }
   }
 }

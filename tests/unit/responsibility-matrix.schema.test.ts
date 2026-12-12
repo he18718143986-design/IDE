@@ -10,11 +10,24 @@ import { ensureDefaultResponsibilityMatrix } from "../../daemon/project/responsi
 
 describe("responsibility matrix schema", () => {
   it("generates the four single-worker principals with distinct authority", () => {
-    const matrix = defaultSingleWorkerResponsibilityMatrix("2026-01-01T00:00:00.000Z");
-    expect(matrix.entries.map((entry) => entry.role)).toEqual(["SUPERVISOR", "WORKER", "DAEMON", "USER"]);
-    expect(matrix.entries.find((entry) => entry.role === "SUPERVISOR")?.authority).toEqual(["PROPOSE"]);
-    expect(matrix.entries.find((entry) => entry.role === "WORKER")?.authority).toEqual([]);
-    expect(matrix.entries.find((entry) => entry.role === "USER")?.authority).toContain("APPROVE");
+    const matrix = defaultSingleWorkerResponsibilityMatrix(
+      "2026-01-01T00:00:00.000Z",
+    );
+    expect(matrix.entries.map((entry) => entry.role)).toEqual([
+      "SUPERVISOR",
+      "WORKER",
+      "DAEMON",
+      "USER",
+    ]);
+    expect(
+      matrix.entries.find((entry) => entry.role === "SUPERVISOR")?.authority,
+    ).toEqual(["PROPOSE"]);
+    expect(
+      matrix.entries.find((entry) => entry.role === "WORKER")?.authority,
+    ).toEqual([]);
+    expect(
+      matrix.entries.find((entry) => entry.role === "USER")?.authority,
+    ).toContain("APPROVE");
     expect(matrix.activation).toBe("DESCRIPTIVE_ONLY");
   });
 
@@ -22,17 +35,26 @@ describe("responsibility matrix schema", () => {
     const matrix = defaultSingleWorkerResponsibilityMatrix();
     const invalid = {
       ...matrix,
-      entries: matrix.entries.map((entry) => entry.role === "WORKER"
-        ? { ...entry, principal: { kind: "HUMAN", id: "user:worker" } }
-        : entry),
+      entries: matrix.entries.map((entry) =>
+        entry.role === "WORKER"
+          ? { ...entry, principal: { kind: "HUMAN", id: "user:worker" } }
+          : entry,
+      ),
     };
     expect(responsibilityMatrixSchema.safeParse(invalid).success).toBe(false);
   });
 
   it("persists the default artifact once and never overwrites an existing matrix", () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "stagent-responsibility-"));
+    const root = fs.mkdtempSync(
+      path.join(os.tmpdir(), "stagent-responsibility-"),
+    );
     try {
-      const file = path.join(root, ".stagent", "project", "responsibility-matrix.json");
+      const file = path.join(
+        root,
+        ".stagent",
+        "project",
+        "responsibility-matrix.json",
+      );
       const first = ensureDefaultResponsibilityMatrix(root);
       const original = fs.readFileSync(file, "utf8");
       const second = ensureDefaultResponsibilityMatrix(root);

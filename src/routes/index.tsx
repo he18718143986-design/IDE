@@ -3364,7 +3364,10 @@ function Console() {
             }
           />
 
-          <RfiPanel conn={connected ? conn : null} contractId={selected.contract_id} />
+          <RfiPanel
+            conn={connected ? conn : null}
+            contractId={selected.contract_id}
+          />
 
           <div className="grid gap-3 md:grid-cols-2">
             <ScopeList scope={selected.authorization.file_system_scope} />

@@ -210,12 +210,15 @@ export function projectSchemeMidpane(
     seenAcc.add(id);
     const row: WithText = a;
     acceptance.push(
-      withFiveFields({
-        id,
-        text,
-        ...(a.check ? { check: a.check } : {}),
-        ...(a.scenario ? { scenario: a.scenario } : {}),
-      }, attachFiveFields(row, frozen, fineLayer)),
+      withFiveFields(
+        {
+          id,
+          text,
+          ...(a.check ? { check: a.check } : {}),
+          ...(a.scenario ? { scenario: a.scenario } : {}),
+        },
+        attachFiveFields(row, frozen, fineLayer),
+      ),
     );
   }
 
