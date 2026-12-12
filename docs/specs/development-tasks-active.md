@@ -3341,13 +3341,14 @@ design:
     - { path: daemon/worker/session-task-injector.ts, change: modify, why: "Worker 工具清单与说明", symbols: [] }
     - { path: daemon/worker/worker-toolset.ts, change: modify, why: "raiseRfi 封装", symbols: [] }
     - { path: docs/specs/rfi.md, change: create, why: "RFI 规格", symbols: [] }
+    - { path: tests/daemon/m2-hardening.test.ts, change: modify, why: "新增 RFI Gateway 工具后同步既有工具目录数量与包含性回归断言", symbols: [] }
   interfaces: []
   test_plan:
     - { acceptance_id: P187-A, test_path: tests/unit/p1-87-rfi-state-machine.test.ts, level: unit, debt: "实现已提交；CI / PR 合入验收待完成" }
     - { acceptance_id: P187-B, test_path: tests/unit/p1-87-rfi-state-machine.test.ts, level: unit, debt: "实现已提交；CI / PR 合入验收待完成" }
-    - { acceptance_id: P187-C, test_path: tests/daemon/p1-87-rfi-gateway-and-routes.test.ts, level: integration, debt: "待开工交付" }
-    - { acceptance_id: P187-D, test_path: tests/daemon/p1-87-rfi-gateway-and-routes.test.ts, level: integration, debt: "待开工交付" }
-    - { acceptance_id: P187-E, test_path: tests/daemon/p1-87-rfi-gateway-and-routes.test.ts, level: integration, debt: "待开工交付" }
+    - { acceptance_id: P187-C, test_path: tests/daemon/p1-87-rfi-gateway-and-routes.test.ts, level: integration, debt: "实现已提交；CI / PR 合入验收待完成" }
+    - { acceptance_id: P187-D, test_path: tests/daemon/p1-87-rfi-gateway-and-routes.test.ts, level: integration, debt: "实现已提交；CI / PR 合入验收待完成" }
+    - { acceptance_id: P187-E, test_path: tests/daemon/p1-87-rfi-gateway-and-routes.test.ts, level: integration, debt: "实现已提交；CI / PR 合入验收待完成" }
     - { acceptance_id: P187-F, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "规格与台账属文档交付；门禁 npm run check:docs" }
 governance:
   spec_refs:
