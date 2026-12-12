@@ -81,9 +81,9 @@ describe("TASK-P1.87 RFI state machine", () => {
     });
     const closed = transitionRfi(answered, { action: "CLOSE" });
 
-    expect(() =>
-      transitionRfi(opened, { action: "CLOSE" }),
-    ).toThrowError(RfiIllegalTransitionError);
+    expect(() => transitionRfi(opened, { action: "CLOSE" })).toThrowError(
+      RfiIllegalTransitionError,
+    );
     expect(() =>
       transitionRfi(answered, {
         action: "ANSWER",
@@ -98,9 +98,9 @@ describe("TASK-P1.87 RFI state machine", () => {
         resolution: "CLARIFICATION",
       }),
     ).toThrowError(RfiIllegalTransitionError);
-    expect(() =>
-      transitionRfi(closed, { action: "CLOSE" }),
-    ).toThrowError(RfiIllegalTransitionError);
+    expect(() => transitionRfi(closed, { action: "CLOSE" })).toThrowError(
+      RfiIllegalTransitionError,
+    );
   });
 
   it("keeps history append-only and classifies SCOPE_CHANGE without granting scope", () => {
@@ -150,9 +150,7 @@ describe("TASK-P1.87 RFI state machine", () => {
     expect(() =>
       RfiRecordSchema.parse({
         ...opened,
-        history: [
-          { event: "ANSWERED", actor: "USER", at: opened.created_at },
-        ],
+        history: [{ event: "ANSWERED", actor: "USER", at: opened.created_at }],
       }),
     ).toThrow();
   });
