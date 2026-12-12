@@ -70,6 +70,7 @@ export const DEFAULT_CONTROLLED_TOOLS = [
   "stagent_list_directory",
   "stagent_delete_file",
   "stagent_declare_complete",
+  "stagent_raise_rfi",
 ] as const;
 
 export interface ToolGuardResult {

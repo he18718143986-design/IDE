@@ -1,4 +1,9 @@
 import { WebIngestProxy } from "../web-ingest/proxy";
+import {
+  raiseRfiInputSchema,
+  type RaiseRfiInput,
+  type RfiRecord,
+} from "../../src/lib/rfi.schema";
 import fs from "node:fs";
 import path from "node:path";
 import type { SoftwareContract } from "../../src/lib/contract.schema";
@@ -232,6 +237,8 @@ export interface ScopedGatewayOptions {
     | undefined;
   /** TASK-L.17a: 受控只读外网代理（缺省按合同 references[] 自动构建） */
   webIngestProxy?: WebIngestProxy | undefined;
+  /** Nonblocking RFI registration; never changes contract scope or pauses execution. */
+  onRaiseRfi?: ((input: RaiseRfiInput) => RfiRecord | Promise<RfiRecord>) | undefined;
   /** TASK-C.12c：写/删越界被阻断后回调（调用方可跑 SIGINT→…→PAUSED） */
   onScopeBlocked?:
     | ((info: {
@@ -294,6 +301,7 @@ export class ScopedWorktreeGateway {
   private readonly deadlock?: CommandTimeoutTracker | undefined;
   private readonly execToken?: ScopedGatewayOptions["execToken"];
   private readonly webIngestProxy?: WebIngestProxy | undefined;
+  private readonly onRaiseRfi?: ScopedGatewayOptions["onRaiseRfi"];
   private readonly onScopeBlocked?: ScopedGatewayOptions["onScopeBlocked"];
   private readonly dirtyExclusions: readonly string[];
   private graveyardGate: GraveyardGateContext | undefined;
@@ -331,6 +339,7 @@ export class ScopedWorktreeGateway {
     this.execToken = options.execToken;
     this.onScopeBlocked = options.onScopeBlocked;
     this.webIngestProxy = options.webIngestProxy;
+    this.onRaiseRfi = options.onRaiseRfi;
     this.dirtyExclusions = options.dirtyExclusions ?? [];
     this.graveyardGate = options.graveyardGate;
     this.phaseOverlay = options.phaseOverlay;
@@ -778,6 +787,21 @@ export class ScopedWorktreeGateway {
         },
       },
       {
+        name: "stagent_raise_rfi",
+        description:
+          "Register a nonblocking clarification request against this contract. This tool only records a question; it never pauses the worker, changes the contract, or grants permission.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            question: { type: "string", description: "The ambiguity or missing specification to clarify" },
+            evidence_refs: { type: "array", items: { type: "string" }, description: "Relevant evidence or scheme item references" },
+            affected_nodes: { type: "array", items: { type: "string" }, description: "Affected task graph node ids; audit labels only in v0.1" },
+            impact_assessment: { type: "string", description: "Potential impact if unresolved" },
+          },
+          required: ["question", "impact_assessment"],
+        },
+      },
+      {
         name: "stagent_web_ingest",
         description:
           "Fetch read-only content (HTML/DOM/summary) from an allowed reference URL through Stagent Daemon proxy. Target domain must match references[] in contract/scheme whitelist.",
@@ -869,6 +893,8 @@ export class ScopedWorktreeGateway {
         return this.handleDeclareComplete(rawInput);
       case "stagent_web_ingest":
         return this.handleWebIngest(rawInput);
+      case "stagent_raise_rfi":
+        return this.handleRaiseRfi(rawInput);
       default:
         this.logAudit({
           tool: name,
@@ -1069,6 +1095,67 @@ export class ScopedWorktreeGateway {
    * TASK-W.8 / TASK-L.17a：受管外网只读抓取工具。
    * 严格验证目标域名在合同/方案 references[] 白名单内。
    */
+  /** Register an RFI without pausing execution or changing authorization. */
+  private async handleRaiseRfi(rawInput: unknown): Promise<MCPToolCallResult> {
+    const parsed = raiseRfiInputSchema.safeParse(rawInput);
+    if (!parsed.success) {
+      return {
+        isError: true,
+        content: [{ type: "text", text: `Invalid raise_rfi input: ${parsed.error.message}` }],
+        error: { code: "INVALID_INPUT", message: parsed.error.message },
+      };
+    }
+    if (!this.onRaiseRfi) {
+      this.logAudit({
+        tool: "stagent_raise_rfi",
+        input: rawInput,
+        outcome: "FAILED",
+        violationCode: "E_RFI_NOT_WIRED",
+        details: "RFI registration callback is not configured",
+      });
+      return {
+        isError: true,
+        content: [{ type: "text", text: "[E_RFI_NOT_WIRED] RFI registration is unavailable" }],
+        error: { code: "E_RFI_NOT_WIRED", message: "RFI registration is unavailable" },
+      };
+    }
+    try {
+      const record = await this.onRaiseRfi(parsed.data);
+      this.logAudit({
+        tool: "stagent_raise_rfi",
+        input: rawInput,
+        outcome: "SUCCESS",
+        details: `RFI ${record.rfi_id} recorded; no pause or authorization was granted`,
+      });
+      return {
+        isError: false,
+        content: [{
+          type: "text",
+          text: JSON.stringify({
+            rfi_id: record.rfi_id,
+            contract_id: record.contract_id,
+            status: record.status,
+            authorization_granted: false,
+            note: "RFI recorded only. A SCOPE_CHANGE answer does not authorize contract changes.",
+          }),
+        }],
+      };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      this.logAudit({
+        tool: "stagent_raise_rfi",
+        input: rawInput,
+        outcome: "FAILED",
+        details: message,
+      });
+      return {
+        isError: true,
+        content: [{ type: "text", text: `[E_RFI_CREATE_FAILED] ${message}` }],
+        error: { code: "E_RFI_CREATE_FAILED", message },
+      };
+    }
+  }
+
   private async handleWebIngest(rawInput: unknown): Promise<MCPToolCallResult> {
     const parsed = StagentWebIngestSchema.safeParse(rawInput);
     if (!parsed.success) {

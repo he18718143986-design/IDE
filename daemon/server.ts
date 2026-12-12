@@ -260,6 +260,7 @@ import {
 } from "../src/lib/contract.schema";
 import { DeadlockResilience } from "./state/deadlock-resilience";
 import { handleContractRoutes } from "./http/contract-routes";
+import { handleRfiRoutes } from "./http/rfi-routes";
 import {
   loadPresentationSnapshot,
   persistPresentation,
@@ -6960,6 +6961,18 @@ export class StagentDaemon {
         return;
       }
       await this.handleChat(req, res, method, pathname);
+      return;
+    }
+
+    if (pathname === "/api/rfis" || pathname.startsWith("/api/rfis/")) {
+      if (!this.isAuthorized(req)) {
+        this.sendJson(res, 401, {
+          error: "Unauthorized",
+          message: "Bearer session token required",
+        });
+        return;
+      }
+      await handleRfiRoutes(this, req, res, method, pathname);
       return;
     }
 

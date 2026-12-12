@@ -24,6 +24,7 @@ import {
 } from "../../src/lib/evidence.schema";
 import { ContractStore } from "./contract-store";
 import { ScopedWorktreeGateway } from "../mcp/gateway";
+import { RfiStore } from "../rfi/rfi-store";
 import {
   getExecTokenStore,
   tokenFingerprint,
@@ -477,6 +478,7 @@ function resolveKnowledgeCheckArgs(
 export class ContractOrchestrator {
   private readonly repoRoot: string;
   private readonly store: ContractStore;
+  private readonly rfiStore: RfiStore;
   private readonly acknowledgeDirty: boolean;
   private readonly onTerminalLine?:
     | ((contractId: string, stream: "stdout" | "stderr", line: string) => void)
@@ -518,6 +520,7 @@ export class ContractOrchestrator {
   constructor(options: OrchestratorOptions) {
     this.repoRoot = path.resolve(options.repoRoot);
     this.store = new ContractStore(this.repoRoot);
+    this.rfiStore = new RfiStore(this.repoRoot);
     this.acknowledgeDirty = options.acknowledgeDirty ?? false;
     this.onTerminalLine = options.onTerminalLine;
     this.onGatewayViolation = options.onGatewayViolation;
@@ -591,6 +594,11 @@ export class ContractOrchestrator {
   /** TASK-W.8：活动 Gateway 实例（供 Daemon MCP HTTP 端点动态调用与审计） */
   private activeGateway: ScopedWorktreeGateway | null = null;
   private readonly activeGateways = new Map<string, ScopedWorktreeGateway>();
+
+  /** Shared RFI store used by Worker registration and local authenticated UI routes. */
+  public getRfiStore(): RfiStore {
+    return this.rfiStore;
+  }
 
   public getActiveGateway(contractId?: string): ScopedWorktreeGateway | null {
     if (contractId) {
@@ -2651,6 +2659,7 @@ export class ContractOrchestrator {
         store: this.execTokenStore,
         getToken: () => this.activeExecTokens.get(contract.contract_id) ?? null,
       },
+      onRaiseRfi: (input) => this.rfiStore.create(contract.contract_id, input),
       // TASK-C.12c / C.14d：越界（含脏区）→ 原子拦截序列
       onScopeBlocked: (_info) => {
         // TASK-C.12c：阻断当次 IO 后跑软停序列；吊销 token 并进入 PENDING_RESUME
