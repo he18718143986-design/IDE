@@ -165,6 +165,36 @@ describe("TASK-P1.85 共享检测模块", () => {
     expect(isPlaceholderCommand(cmd("node", "-e", "process.exit(0)"))).toBe(
       true,
     );
+    expect(
+      isPlaceholderCommand(cmd("node", "-e", "console.log('tests passed')")),
+    ).toBe(true);
+    expect(
+      isPlaceholderCommand(
+        cmd("node", "-e", "console.info('ok'); console.warn('done')"),
+      ),
+    ).toBe(true);
+    expect(
+      isPlaceholderCommand(
+        cmd("node", "-e", "console.log('ok'); process.exit(0)"),
+      ),
+    ).toBe(true);
+    expect(
+      isPlaceholderCommand(
+        cmd("node", "-e", "console.log('ok'); assert.equal(1, 1)"),
+      ),
+    ).toBe(false);
+    expect(
+      isPlaceholderCommand(
+        cmd("npm", "test"),
+        { test: "node -e \"console.log('tests passed')\"" },
+      ),
+    ).toBe(true);
+    expect(
+      isPlaceholderCommand(
+        cmd("npm", "test"),
+        { test: "node -e \"console.log('tests passed'); assert.ok(true)\"" },
+      ),
+    ).toBe(false);
     expect(isPlaceholderCommand(cmd("sh", "-c", "echo hi && true"))).toBe(true);
     const npmDefault = { test: 'echo "Error: no test specified" && exit 1' };
     expect(isPlaceholderCommand(cmd("npm", "test"), npmDefault)).toBe(true);
