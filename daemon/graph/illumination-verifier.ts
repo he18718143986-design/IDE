@@ -3,6 +3,7 @@ import type {
   TaskGraphFingerprint,
   TaskNode,
 } from "../../src/lib/graph/task-graph";
+import { hasVerificationDeclarations } from "../../src/lib/verification/acceptance-quality";
 import {
   isGlobPattern,
   normalizeTargetPath,
@@ -136,7 +137,7 @@ function blocked(
 /** 声明了验证命令，但结果集为空 / 缺项 —— C-04 的两种触发形态之一 */
 function verificationSetBlocked(node: TaskNode): IlluminationBlocked | null {
   if (node.verification_mode !== "COMMAND") return null;
-  if (node.verification_commands.length === 0) {
+  if (!hasVerificationDeclarations(node.verification_commands)) {
     return blocked(
       E_EMPTY_VERIFICATION_BLOCKED,
       `节点 ${node.node_id} 的验证命令集为空：COMMAND 节点严禁无证据点亮，请补充至少一条可执行验证命令`,

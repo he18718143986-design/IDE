@@ -282,6 +282,8 @@ Stagent 的灵魂不是「另一个能写码的聊天框」，而是：**自由�
 - 红队质询：查假测试/空断言、既有回归、未跟踪文件是否进 Scope；超时 **不静默放行**（暂停/标黄+审计；扩 Scope 必须新卡重签）。
 - 无 Git 时审计侧车：`.stagent/records/{contract_id}/audit-manifest.json`（脱敏后哈希；Top5 #5）。**永久保留 = 脱敏后完整记录**，不是明文原声（EO-04/10）。
 
+- **密封前验收条件预审（J.60）**：`ScopePlan.grade.acceptance_quality` 对每条 `acceptance[]` 做 ID 级映射检查：`auto` 必须绑定非占位 `verification_spec.commands[]`，`playtest` 必须绑定 `manual_confirmation.acceptance_ids`，`both` 两者都必须具备；纯 `echo` / `exit 0` 等无操作命令拒绝作为证明。结果参与 `plan_digest`，唯一确认谓词报 `E_WEAK_ACCEPTANCE`。这是密封前的考题质量检查，不替代施工后红队质询、测试完整性和 Evidence 核销。
+
 ### 4.6 Demo / 归档隔离与 `can_sign`（v2.0.1）
 
 - 活跃 Demo：`.stagent/prototypes/`（gitignore，不进主干）。
@@ -1788,6 +1790,7 @@ interface ScopePlan {
 | J-12 | 质询台三栏并排渲染 + 双白话按钮；低置信度不替用户裁决且界面无技术分类字样 | `tests/ui/dispute-triad-pane.test.tsx` | ⏳ |
 | J-13 | 自动重试期内节点不渲染红色失败态；重试耗尽才出现意外卡 | `tests/ui/construction-retry-presentation.test.tsx` | ⏳ |
 | J-14 | MERGED 后展示白话交付卡（改动摘要+用时+继续入口），非仅状态标签 | `tests/ui/delivery-complete-card.test.tsx` | ⏳ |
+| S2-05 | 每条 acceptance 按 id 绑定非占位自动命令或人工确认；缺失映射/echo 占位导致 `E_WEAK_ACCEPTANCE`，质量结果进入 plan_digest | `tests/unit/acceptance-quality.test.ts` + `tests/unit/scheme-confirmation-gate.test.ts` | ⏳ |
 | J-15 | 低置信度分流默认按 A 类处理，不产生任何施工副作用 | `tests/unit/construction-message-routing.test.ts` | ⏳ |
 
 **统计**：本节 39 条，`✅ 0` / `⏳ 39`。

@@ -113,7 +113,11 @@ describe("TASK-J.2 ScopePlan 纯函数", () => {
           max_duration_seconds: 1800,
         }),
       },
-      grade: { ok: true, rejected: [] },
+      grade: {
+        ok: true,
+        rejected: [],
+        acceptance_quality: { ok: true, issues: [] },
+      },
     };
     plan.plan_digest = scopePlanDigest(plan);
     return plan;

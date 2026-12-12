@@ -102,7 +102,11 @@ function compliantScopePlan(partial: Partial<ScopePlan> = {}): ScopePlan {
         max_duration_seconds: 1800,
       }),
     },
-    grade: { ok: true, rejected: [] },
+    grade: {
+      ok: true,
+      rejected: [],
+      acceptance_quality: { ok: true, issues: [] },
+    },
     ...partial,
   };
   const withDigest: ScopePlan = { ...plan, plan_digest: "" };
@@ -419,6 +423,27 @@ describe("T-GATE J.3/J.5 范围纳入唯一确认谓词（恒开启）", () => {
     );
     expect(decision.ok).toBe(true);
     expect(decision.code).toBe("OK");
+  });
+
+  it("T-GATE-017 弱验收映射在密封前以 E_WEAK_ACCEPTANCE 拒签", () => {
+    const plan = compliantScopePlan({
+      grade: {
+        ok: true,
+        rejected: [],
+        acceptance_quality: {
+          ok: false,
+          issues: [{
+            acceptance_id: "ac-1",
+            code: "UNMAPPED_MANUAL_ACCEPTANCE",
+            message: "验收项未绑定人工试玩确认",
+          }],
+        },
+      },
+    });
+    const decision = evaluateSchemeConfirmation(makeDraft(), EMPTY_DEMO_GATE, plan);
+    expect(decision.ok).toBe(false);
+    expect(decision.code).toBe("E_WEAK_ACCEPTANCE");
+    expect(decision.message).toContain("人工试玩确认");
   });
 
   it("T-GATE-016 全部满足 → ok", () => {

@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { VerificationCommand } from "../../src/lib/contract.schema";
+import { countTestAssertions } from "../../src/lib/verification/acceptance-quality";
 import {
   classifyTestAssetKind,
   isTestAsset,
@@ -77,16 +78,6 @@ export interface TestWeakeningResult {
   candidate_assertion_count: number;
 }
 
-const ASSERTION_PATTERNS: Record<string, RegExp[]> = {
-  ts: [/\bexpect\s*\(/g, /\bassert\s*\(/g, /\bassert\.\w+\s*\(/g],
-  js: [/\bexpect\s*\(/g, /\bassert\s*\(/g, /\bassert\.\w+\s*\(/g],
-  tsx: [/\bexpect\s*\(/g, /\bassert\s*\(/g],
-  jsx: [/\bexpect\s*\(/g, /\bassert\s*\(/g],
-  py: [/\bassert\b/g, /\bself\.assert\w+\s*\(/g, /\bpytest\.raises\s*\(/g],
-  go: [/\b(?:assert|require|assertEq)\w*\s*\(/g, /\bt\.(?:Fatal|Error|Fail)/g],
-  rs: [/\bassert(?:_eq|_ne|_lt|_gt)?!\s*\(/g],
-};
-
 const WEAKEN_INSERT_PATTERNS: RegExp[] = [
   /\bit\.only\s*\(/g,
   /\btest\.only\s*\(/g,
@@ -103,19 +94,6 @@ const WEAKEN_INSERT_PATTERNS: RegExp[] = [
   /\bpytest\.skip\s*\(/g,
   /\bt\.Skip\s*\(/g,
 ];
-
-function countMatches(text: string, patterns: RegExp[]): number {
-  let total = 0;
-  for (const pattern of patterns) {
-    const flags = pattern.flags.includes("g")
-      ? pattern.flags
-      : `${pattern.flags}g`;
-    const re = new RegExp(pattern.source, flags);
-    const hits = text.match(re);
-    total += hits?.length ?? 0;
-  }
-  return total;
-}
 
 function collectInsertHits(text: string): string[] {
   const hits: string[] = [];
@@ -144,10 +122,8 @@ export function detectTestWeakening(
   candidateText: string,
   lang: TestIntegrityLang,
 ): TestWeakeningResult {
-  const key = lang in ASSERTION_PATTERNS ? lang : "ts";
-  const patterns = ASSERTION_PATTERNS[key] ?? ASSERTION_PATTERNS["ts"]!;
-  const baseCount = countMatches(baseText, patterns);
-  const candidateCount = countMatches(candidateText, patterns);
+  const baseCount = countTestAssertions(baseText, lang);
+  const candidateCount = countTestAssertions(candidateText, lang);
   const reasons: string[] = [];
 
   if (candidateCount < baseCount) {
