@@ -716,7 +716,7 @@ export function evaluateSchemeAcceptanceQuality(
   const recomputed = evaluateAcceptanceQuality({
     acceptance: draft.acceptance,
     commands: scopePlan.verification.commands,
-    manualOnly: null,
+    manualOnly: scopePlan.verification.manual_only,
   });
   const supplied = scopePlan.grade.acceptance;
   const weak = new Map<string, string>();
