@@ -24,7 +24,9 @@ export class RfiStoreCorruptError extends Error {
   constructor(filePath: string, cause?: unknown) {
     super(`RFI record is unreadable: ${filePath}`);
     this.name = "RfiStoreCorruptError";
-    if (cause !== undefined) (this as Error & { cause?: unknown }).cause = cause;
+    if (cause !== undefined) {
+      (this as Error & { cause?: unknown }).cause = cause;
+    }
   }
 }
 
