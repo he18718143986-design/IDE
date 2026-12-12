@@ -9,10 +9,7 @@ import {
 } from "../../src/lib/journey/scheme-draft";
 
 beforeEach(() => {
-  stubOfflineFetch([
-    "/api/knowledge/modules",
-    "/api/supervisor/surface-log",
-  ]);
+  stubOfflineFetch(["/api/knowledge/modules", "/api/supervisor/surface-log"]);
 });
 
 function confirmation(
