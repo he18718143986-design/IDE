@@ -98,11 +98,11 @@ export const RfiRecordSchema = z
         message: "ANSWERED RFI requires a user answer and resolution",
       });
     }
-    if (
-      rfi.state === "REJECTED" &&
-      (!rfi.rejection_reason || !rfi.rejected_at ||
-        rfi.rejected_by !== "USER")
-    ) {
+    const rejectedMetadataMissing =
+      !rfi.rejection_reason ||
+      !rfi.rejected_at ||
+      rfi.rejected_by !== "USER";
+    if (rfi.state === "REJECTED" && rejectedMetadataMissing) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["state"],
