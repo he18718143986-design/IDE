@@ -338,7 +338,8 @@ export type SchemeConfirmationCode =
   /** J.3：自动收敛后范围仍不合规 */
   | "E_SCOPE_POLICY"
   /** J.3 / ADR-0014：提交的 ScopePlan 仍有未授权敏感项 */
-  | "E_SCOPE_APPROVAL_REQUIRED";
+  | "E_SCOPE_APPROVAL_REQUIRED"
+  | "E_WEAK_ACCEPTANCE";
 
 export interface SchemeConfirmationDecision {
   ok: boolean;
@@ -718,7 +719,7 @@ function evaluateScopeGate(
  * - 生成/确认后方案又改过（revision 不一致）；
  * - 已生成但未确认；
  * - building / failed 尚未处置；
- * - E_SCOPE_NOT_READY / E_SCOPE_POLICY / E_SCOPE_APPROVAL_REQUIRED。
+ * - E_SCOPE_NOT_READY / E_SCOPE_POLICY / E_SCOPE_APPROVAL_REQUIRED / E_WEAK_ACCEPTANCE。
  *
  * 判定顺序：冻结 → 冲突 → 可审 → Demo 四码 → 三条范围码 → 验收非空。
  */
