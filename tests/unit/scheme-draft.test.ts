@@ -140,7 +140,6 @@ describe("TASK-P1.25 scheme-draft summary gate and fallback remediation", () => 
   });
 });
 
-
 describe("TASK-P1.85 / L-11 shared acceptance quality preflight", () => {
   const makeDraft = () => {
     const draft = emptySchemeDraft({
@@ -182,7 +181,9 @@ describe("TASK-P1.85 / L-11 shared acceptance quality preflight", () => {
       }),
     );
     expect(result.ok).toBe(false);
-    expect(result.reasons).toContain("验收「验收条件需要有可执行验证」：只有占位命令");
+    expect(result.reasons).toContain(
+      "验收「验收条件需要有可执行验证」：只有占位命令",
+    );
   });
 
   it("does not let an unknown manual-only origin become a false rejection", () => {
