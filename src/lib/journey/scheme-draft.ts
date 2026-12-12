@@ -12,6 +12,7 @@
  */
 
 import { projectSchemeFrozen } from "../state/contract-state-projection";
+import { gradeAcceptanceQuality } from "../verification/test-quality";
 import { plainAreaLabel, type ScopePlan } from "./scope-plan";
 
 export interface SchemeDecision {
@@ -327,7 +328,8 @@ export type SchemeConfirmationCode =
   /** J.3：自动收敛后范围仍不合规 */
   | "E_SCOPE_POLICY"
   /** J.3 / ADR-0014：提交的 ScopePlan 仍有未授权敏感项 */
-  | "E_SCOPE_APPROVAL_REQUIRED";
+  | "E_SCOPE_APPROVAL_REQUIRED"
+  | "E_WEAK_ACCEPTANCE";
 
 export interface SchemeConfirmationDecision {
   ok: boolean;
@@ -797,6 +799,23 @@ export function evaluateSchemeConfirmation(
       code: "E_SCHEME_ACCEPTANCE_EMPTY",
       message: SCHEME_ACCEPTANCE_EMPTY_MESSAGE,
       reasons: ["方案还没有验收标准"],
+      demo_mode: demoMode,
+    };
+  }
+
+  const acceptanceQuality = gradeAcceptanceQuality(
+    draft.acceptance ?? [],
+    scopePlan!.verification.commands,
+    scopePlan!.verification.manual_only,
+    scopePlan!.verification.scripts,
+  );
+  if (!acceptanceQuality.ok) {
+    const reasons = acceptanceQuality.weak.map((item) => `${item.id}：${item.reason}`);
+    return {
+      ok: false,
+      code: "E_WEAK_ACCEPTANCE",
+      message: `还有 ${acceptanceQuality.weak.length} 条验收条件缺少有效检查方式，请补充可执行验证或明确改为试玩确认。`,
+      reasons,
       demo_mode: demoMode,
     };
   }

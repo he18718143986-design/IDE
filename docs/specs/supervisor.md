@@ -278,8 +278,9 @@ Stagent 的灵魂不是「另一个能写码的聊天框」，而是：**自由�
 ### 4.5 验收断言与证据
 
 - 合同须带可执行验证命令；绿野/主路径常用 **`npm run typecheck`** 与 **`npm test`**（时限由合同预算约束）。
+- **密封前验收条件质量预审**：唯一确认谓词 `evaluateSchemeConfirmation` 在 `E_SCHEME_ACCEPTANCE_EMPTY` 之后、允许签署之前，独立重算每条 `acceptance[]` 是否有非占位验证命令，或是否明确采用 `manual_confirmation`。纯 `echo` / `true` / `exit 0` / `node -e process.exit(0)` 等占位命令不能满足预审；不满足返回 `E_WEAK_ACCEPTANCE`，提示 Supervisor 补充条件。`ScopePlan.grade.acceptance` 是审计摘要；`grade.ok` 语义不变，仍只代表写路径分级。
+- **与施工后红队质询分离**：上述预审检查合同密封前的考题质量，不代表代码已通过测试；施工后红队质询仍须查假测试/空断言、既有回归、未跟踪文件是否进 Scope。超时 **不静默放行**（暂停/标黄+审计；扩 Scope 必须新卡重签）。
 - **空验证集不得点亮**；Worker「我说完成」不够——须 Evidence 核销后由 Supervisor **提案**点亮，Daemon 裁决。
-- 红队质询：查假测试/空断言、既有回归、未跟踪文件是否进 Scope；超时 **不静默放行**（暂停/标黄+审计；扩 Scope 必须新卡重签）。
 - 无 Git 时审计侧车：`.stagent/records/{contract_id}/audit-manifest.json`（脱敏后哈希；Top5 #5）。**永久保留 = 脱敏后完整记录**，不是明文原声（EO-04/10）。
 
 ### 4.6 Demo / 归档隔离与 `can_sign`（v2.0.1）
@@ -1790,7 +1791,11 @@ interface ScopePlan {
 | J-14 | MERGED 后展示白话交付卡（改动摘要+用时+继续入口），非仅状态标签 | `tests/ui/delivery-complete-card.test.tsx` | ⏳ |
 | J-15 | 低置信度分流默认按 A 类处理，不产生任何施工副作用 | `tests/unit/construction-message-routing.test.ts` | ⏳ |
 
-**统计**：本节 39 条，`✅ 0` / `⏳ 39`。
+| V-15 | 密封前逐条预审验收条件：每条 acceptance 有非占位命令或 manual_confirmation；占位 `echo` / `true` / `exit 0` / `node -e process.exit(0)` 拒签 | `tests/unit/p1-85-acceptance-quality.test.ts` | ⏳ |
+| V-16 | `evaluateSchemeConfirmation` 在空验收拒绝之后独立重算质量；弱验收返回 `E_WEAK_ACCEPTANCE`，不信任输入 grade | 同上 | ⏳ |
+| V-17 | `ScopePlan.grade.ok` 仍只表示路径分级；旧 plan 无新增可选字段时保持既有 digest 语义 | `tests/unit/p1-85-acceptance-quality.test.ts` + `tests/unit/scope-plan.test.ts` | ⏳ |
+
+**统计**：本节 42 条，`✅ 0` / `⏳ 42`。
 
 ---
 

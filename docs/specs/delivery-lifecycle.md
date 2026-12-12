@@ -44,7 +44,7 @@ Release ── 引用一个已合并提交，可覆盖多份合同（.stagent/re
 | **S3 项目分解** | 已密封方案 + ready PAB（standard/large） | `ProjectPlan`：里程碑、合同桩、依赖 DAG（引用 PAB digest） | Supervisor（分解器） | 计划补丁校验 + PAB 引用一致性 | 同页嵌「项目地图」（非第二套导航）；下一份旁 **「确认开工」** | [`project-decomposition.md`](./project-decomposition.md) |
 | **S3→合同** | 计划中的下一份合同桩 + 已密封 MachineFace | `ScopePlan` → 合同（`.stagent/contracts/<id>.json`） | Daemon | 唯一确认谓词 `evaluateSchemeConfirmation`；§3 可编译判定；ADR-0018 密封门禁 | **「确认开工」**（**该份合同**施工授权；含 SA-1） | supervisor §15、§16.3、§17 D7；runtime §2；ADR-0018 |
 | **S4 技术方案** | 已签合同 + ready PAB + 系统知识库 | [`DesignNote`](../glossary.md#designnote)（`.stagent/records/<id>/design-note.json`）+ 知识库增量计划 | 设计步骤（中栏组件或专用 Agent，形态开放） | DesignNote Schema 与 PAB 一致性校验；五类决策升级规则 | 仅在五类决策时弹意外卡 | [`technical-design-and-knowledge.md`](./technical-design-and-knowledge.md) |
-| **S5 施工** | 合同 + DesignNote + 测试义务 | Worktree 内的改动（`.stagent/worktrees/task-<id>`，分支 `task/<id>`） | Worker | 网关写范围；预算三维熔断；[墓地](../glossary.md#墓地)门禁 | 无（看步骤点亮） | runtime §1～§5；ADR-0003、0013；[`worker-graveyard-gate.md`](./worker-graveyard-gate.md) |
+| **S5 施工** | 合同 + DesignNote + 测试义务 | Worktree 内的改动（`.stagent/worktrees/task-<id>`，分支 `task/<id>`）；澄清另记 `.stagent/rfis/<contract_id>/<rfi_id>.json` | Worker | 网关写范围；预算三维熔断；墓地门禁；Worker 可经 `raise_rfi` 登记非阻断澄清；`SCOPE_CHANGE` 不授权且须走 SchemePatch/合同重签；受保护路径仍由既有保护门禁阻断 | 无（看步骤点亮；RFI 由用户经 Daemon API 答复） | runtime §1～§5；ADR-0003、0013；[`worker-graveyard-gate.md`](./worker-graveyard-gate.md)；[`rfi.md`](./rfi.md) |
 | **S6 验证与验收** | 候选提交 | [`EvidenceBundle`](../glossary.md#evidencebundle)（`.stagent/evidence/<contractId>-<evidenceId>.json`）；试玩记录；合并提交 + Trailer | Daemon（判卷）+ 用户（试玩） | `can_merge` 只由退出码派生；测试义务红→绿；知识库漂移检查 | 试玩；**「合入」**（第 2 次点击） | ADR-0005；[`verification-strategy.md`](./verification-strategy.md)；[`evidence-and-acceptance-criteria.md`](./evidence-and-acceptance-criteria.md)；[`playtest-self-check.md`](./playtest-self-check.md) |
 | **S7 发布与运维** | 已合并提交 | `ReleaseRecord`（`.stagent/releases/<id>.json`）；健康检查证据；`live_incident` 回流 | Daemon | 构建与健康检查退出码；失败自动回滚；LIVE 监测 → 线上卡 | **「发布」**（独立点击）；回滚；「让 AI 看看」 | [`release-and-operations.md`](./release-and-operations.md) |
 
@@ -63,7 +63,7 @@ S2→Seal 冻结时，Daemon 按 TASK-J.32a 把方案项与已登记原话做回
 | **可观察** | 改动会产生用户或程序能看见的结果 | 合同桩绑定的方案 `acceptance[]` 至少 1 条 | 画布显示「这一份还说不清做完是什么样」，编译器补问 |
 | **有边界** | 改哪里、花多少有上限 | `ScopePlan.grade.ok === true`，且 `budget_limits` 为合同默认值或更小 | `E_SCOPE_POLICY`（白话区域名） |
 | **可冻结** | 影响施工的分歧已拍板 | 方案 `conflicts[]` 中 `chosen_id === null` 的条数为 0 | `E_SCHEME_CONFLICTS_OPEN` |
-| **可验证** | 有机器能跑的判据，或明确只能试玩 | `verification_spec.commands.length > 0`，或 `manual_confirmation` 已声明（`src/lib/contract.schema.ts` 既有规则） | 方案为 `large` 时，计划在前面插入「测试底座」合同（project-decomposition D-8）；其余情况按 `manual_confirmation` 走试玩验收，并在合入卡上白话提示 |
+| **可验证且验收条件有效** | 每条验收都有可核对的自动命令，或明确只能试玩 | 密封前由 `evaluateSchemeConfirmation` 重算：每条 `acceptance[]` 对应合同验证命令集中的至少一条非占位命令，或声明 `manual_confirmation`；纯 `echo`、`true`、`exit 0`、`node -e process.exit(0)` 等不算有效命令。`ScopePlan.grade.acceptance` 是摘要，`grade.ok` 仍只表示写路径分级 | 不满足返回 `E_WEAK_ACCEPTANCE`，提示 Supervisor 补充可执行验证或明确采用人工试玩；大方案仍可按 D-8 插入测试底座合同 |
 
 ---
 

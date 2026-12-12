@@ -38,6 +38,8 @@ export interface ScopePlanVerification {
   commands: VerificationCommand[];
   plain: string[];
   manual_only: boolean;
+  /** Relevant package scripts used for deterministic pre-seal placeholder checks. */
+  scripts?: Record<string, string>;
 }
 
 export interface ScopePlanBudget {
@@ -46,8 +48,11 @@ export interface ScopePlanBudget {
 }
 
 export interface ScopePlanGrade {
+  /** Path-scope grading only; acceptance quality must not change this bit. */
   ok: boolean;
   rejected: { path: string; kind: string }[];
+  /** Optional pre-seal acceptance quality summary; omitted by legacy plans. */
+  acceptance?: { ok: boolean; weak: { id: string; reason: string }[] };
 }
 
 export interface ScopePlan {
@@ -283,8 +288,10 @@ export function applyScopeDecisions(
   );
   const rejected = plan.grade.rejected.filter((r) => activePaths.has(r.path));
   const grade: ScopePlanGrade = {
+    ...plan.grade,
     ok: rejected.length === 0,
     rejected: rejected.map((r) => ({ ...r })),
+    ...(plan.grade.acceptance ? { acceptance: { ok: plan.grade.acceptance.ok, weak: plan.grade.acceptance.weak.map((item) => ({ ...item })) } } : {}),
   };
 
   // delivery-lifecycle §5：排除区域 / 明确未授权的敏感项 → 追加进 never_touch

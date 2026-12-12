@@ -24,6 +24,7 @@ import {
   type ScopePlanNeverTouch,
 } from "../../src/lib/journey/scope-plan";
 import { applyStubKindScopeRules } from "../../src/lib/project/stub-scope-rules";
+import { gradeAcceptanceQuality } from "../../src/lib/verification/test-quality";
 import type { SchemeDraft } from "../../src/lib/journey/scheme-draft";
 import type {
   BudgetLimits,
@@ -303,6 +304,7 @@ export function verificationFromPackageJson(repoRoot: string): {
   commands: VerificationCommand[];
   plain: string[];
   manual_only: boolean;
+  scripts: Record<string, string>;
 } {
   const pkgPath = path.join(repoRoot, "package.json");
   let scripts: Record<string, string> = {};
@@ -312,6 +314,7 @@ export function verificationFromPackageJson(repoRoot: string): {
         commands: [],
         plain: ["这个项目没有自动检查，完成后需要你试玩确认"],
         manual_only: true,
+        scripts: {},
       };
     }
     const raw = fs.readFileSync(pkgPath, "utf8");
@@ -322,6 +325,7 @@ export function verificationFromPackageJson(repoRoot: string): {
       commands: [],
       plain: ["这个项目没有自动检查，完成后需要你试玩确认"],
       manual_only: true,
+      scripts: {},
     };
   }
 
@@ -353,9 +357,14 @@ export function verificationFromPackageJson(repoRoot: string): {
       commands: [],
       plain: ["这个项目没有自动检查，完成后需要你试玩确认"],
       manual_only: true,
+      scripts: {},
     };
   }
-  return { commands, plain, manual_only: false };
+  const scriptBodies: Record<string, string> = {};
+  for (const key of ["test", "typecheck"]) {
+    if (typeof scripts[key] === "string") scriptBodies[key] = scripts[key]!;
+  }
+  return { commands, plain, manual_only: false, scripts: scriptBodies };
 }
 
 function buildNeverTouch(
@@ -576,6 +585,7 @@ export function buildScopePlan(
       commands: verification.commands,
       plain: verification.plain,
       manual_only: verification.manual_only,
+      scripts: { ...verification.scripts },
     },
     budget: {
       limits,
@@ -587,6 +597,7 @@ export function buildScopePlan(
         path: r.path,
         kind: r.kind,
       })),
+      acceptance: gradeAcceptanceQuality(scheme.acceptance ?? [], verification.commands, verification.manual_only, verification.scripts),
     },
   };
 
@@ -610,6 +621,11 @@ export function buildScopePlan(
   }
   // TASK-J.20：确认路径授权清单——同项未失效则自动放行（不碰复活路径）
   plan = applyRepoAllowlistToScopePlan(repoRoot, plan);
+  plan.grade = {
+    ...plan.grade,
+    acceptance: gradeAcceptanceQuality(scheme.acceptance ?? [], plan.verification.commands, plan.verification.manual_only, plan.verification.scripts),
+  };
+  plan.plan_digest = scopePlanDigest(plan);
   return plan;
 }
 
@@ -727,14 +743,16 @@ export function withSystemScope(
       })),
       plain: [...plan.verification.plain],
       manual_only: plan.verification.manual_only,
+      ...(plan.verification.scripts ? { scripts: { ...plan.verification.scripts } } : {}),
     },
     budget: {
       limits: { ...plan.budget.limits },
       plain: plan.budget.plain,
     },
     grade: {
-      ok: plan.grade.ok,
+      ...plan.grade,
       rejected: plan.grade.rejected.map((r) => ({ ...r })),
+      ...(plan.grade.acceptance ? { acceptance: { ok: plan.grade.acceptance.ok, weak: plan.grade.acceptance.weak.map((item) => ({ ...item })) } } : {}),
     },
     plan_digest: "",
   };
@@ -887,6 +905,10 @@ export function withSystemScope(
     next.verification.commands,
   );
   next.verification.manual_only = false;
+  next.grade = {
+    ...next.grade,
+    acceptance: gradeAcceptanceQuality(ctx.scheme.acceptance ?? [], next.verification.commands, next.verification.manual_only, next.verification.scripts),
+  };
   if (!next.verification.plain.includes(BASELINE_GATE_PLAIN)) {
     next.verification.plain.push(BASELINE_GATE_PLAIN);
   }
