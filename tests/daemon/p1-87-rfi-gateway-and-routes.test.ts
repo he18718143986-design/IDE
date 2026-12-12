@@ -233,13 +233,23 @@ describe("TASK-P1.87 RFI Gateway and authenticated routes", () => {
       {},
     );
 
-    const gateway = new ScopedWorktreeGateway(worktreeRoot, contract);
+    const allowedInterceptor = {
+      isStopped: () => false,
+      checkToolCall: vi.fn().mockReturnValue({ allowed: true }),
+    } as unknown as RuntimeInterceptor;
+    const gateway = new ScopedWorktreeGateway(worktreeRoot, contract, {
+      runtimeInterceptor: allowedInterceptor,
+    });
     const raised = await gateway.callTool("stagent_raise_rfi", {
       kind: "CLARIFICATION",
       question: "Does the protected login path need to change?",
       impact_assessment: "The current plan may be insufficient.",
     });
     expect(raised.isError).toBe(false);
+    expect(allowedInterceptor.checkToolCall).toHaveBeenCalledWith(
+      "stagent_declare_complete",
+      {},
+    );
 
     const write = await gateway.callTool("stagent_write_file", {
       path: "src/auth/login.ts",
