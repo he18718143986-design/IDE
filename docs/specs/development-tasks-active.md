@@ -3248,7 +3248,7 @@ governance:
 >
 > **明确排除**：不做前端（P1.88）；不做节点暂停；不让 RFI 构成授权；不实现 `WAITING_EXTERNAL_APPROVAL`；不给 Worker 读答复工具（见 Q2）。
 >
-> **开放问题默认**：Q1——谁能答复：默认仅用户经 HTTP 答复（Supervisor 代拟另卡）；Q2——Worker 是否可读答复：默认 v0.1 不提供（工具只写）；Q3——RFI 是否要求 `evidence_refs` 非空：默认可空。均开工报审。
+> **开工记录（2026-12-13）**：采用任务卡原已登记 defaults：Q1 仅用户经主 Session Token HTTP 答复；Q2 Worker 不可读取答复；Q3 `evidence_refs` 可空。此为使用卡片默认值的实施记录，不改变架构决策。
 >
 > **审批边界**：同 §3.4fv。
 
