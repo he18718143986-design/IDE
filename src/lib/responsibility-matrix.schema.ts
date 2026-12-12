@@ -45,7 +45,10 @@ export const ResponsibilityMatrixEntrySchema = z
         message: "WORKER principal requires worker_id",
       });
     }
-    if (entry.role !== "WORKER" && entry.principal.worker_id !== undefined) {
+    if (
+      entry.role !== "WORKER" &&
+      entry.principal.worker_id !== undefined
+    ) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["principal", "worker_id"],
