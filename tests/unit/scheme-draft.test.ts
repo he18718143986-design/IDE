@@ -186,9 +186,17 @@ describe("TASK-P1.85 / L-11 shared acceptance quality preflight", () => {
     );
   });
 
-  it("does not let an unknown manual-only origin become a false rejection", () => {
-    const result = evaluateSchemeAcceptanceQuality(makeDraft(), makePlan());
+  it("allows explicitly declared manual-only verification", () => {
+    const plan = makePlan();
+    plan.verification.manual_only = true;
+    const result = evaluateSchemeAcceptanceQuality(makeDraft(), plan);
     expect(result).toEqual({ ok: true, reasons: [] });
+  });
+
+  it("rejects empty automatic verification when manual-only is not declared", () => {
+    const result = evaluateSchemeAcceptanceQuality(makeDraft(), makePlan());
+    expect(result.ok).toBe(false);
+    expect(result.reasons[0]).toContain("没有声明手动确认");
   });
 
   it("does not allow a supplied rejection to be washed away by a fresh recomputation", () => {
