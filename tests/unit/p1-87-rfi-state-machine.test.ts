@@ -139,6 +139,25 @@ describe("TASK-P1.87 RFI state machine", () => {
     ).toThrow();
   });
 
+  it("requires history actors and final state metadata to match the event", () => {
+    const opened = openRfi();
+    expect(() =>
+      RfiRecordSchema.parse({
+        ...opened,
+        history: [{ event: "OPENED", actor: "USER", at: opened.created_at }],
+      }),
+    ).toThrow();
+
+    const answered = transitionRfi(opened, {
+      action: "ANSWER",
+      answer: "Clarified.",
+      resolution: "CLARIFICATION",
+    });
+    const closed = transitionRfi(answered, { action: "CLOSE" });
+    const { closed_by: _closedBy, ...missingClosedBy } = closed;
+    expect(() => RfiRecordSchema.parse(missingClosedBy)).toThrow();
+  });
+
   it("rejects a record with non-append-only or malformed history", () => {
     const opened = openRfi();
     expect(() =>
