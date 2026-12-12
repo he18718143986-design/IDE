@@ -791,7 +791,11 @@ export class ScopedWorktreeGateway {
               enum: ["CLARIFICATION", "SCOPE_CHANGE"],
             },
             question: { type: "string", minLength: 1, maxLength: 4000 },
-            impact_assessment: { type: "string", minLength: 1, maxLength: 4000 },
+            impact_assessment: {
+              type: "string",
+              minLength: 1,
+              maxLength: 4000,
+            },
             affected_nodes: {
               type: "array",
               items: { type: "string" },
@@ -864,13 +868,14 @@ export class ScopedWorktreeGateway {
       // P1.87：RFI 是唯一的受限控制面追加工具，不读写 Worktree、命令或合同。
       // 不改 RuntimeInterceptor 的全局工具白名单；执行停止时仍借用其既有
       // protocol-only 检查路径，保留 EXECUTION_STOPPED 失败关闭行为。
+      const isRfiTool = name === "stagent_raise_rfi";
+      const executionStopped = this.runtimeInterceptor.isStopped();
       const guard =
-        name === "stagent_raise_rfi" &&
-        !this.runtimeInterceptor.isStopped()
+        isRfiTool && !executionStopped
           ? { allowed: true as const }
           : this.runtimeInterceptor.checkToolCall(
-              name === "stagent_raise_rfi" ? "stagent_declare_complete" : name,
-              name === "stagent_raise_rfi" ? {} : rawInput,
+              isRfiTool ? "stagent_declare_complete" : name,
+              isRfiTool ? {} : rawInput,
             );
       if (!guard.allowed) {
         const violation = guard.violation;
@@ -1156,7 +1161,8 @@ export class ScopedWorktreeGateway {
         },
       };
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Failed to create RFI";
+      const message =
+        err instanceof Error ? err.message : "Failed to create RFI";
       this.logAudit({
         tool: "stagent_raise_rfi",
         input: parsed.data,
