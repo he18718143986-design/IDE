@@ -99,8 +99,7 @@ export const RfiRecordSchema = z
       });
     }
     const rejectedMetadataMissing =
-      !rfi.rejection_reason ||
-      !rfi.rejected_at ||
+      !rfi.rejection_reason || !rfi.rejected_at ||
       rfi.rejected_by !== "USER";
     if (rfi.state === "REJECTED" && rejectedMetadataMissing) {
       ctx.addIssue({
