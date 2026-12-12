@@ -22,16 +22,7 @@ function routeContractId(value: unknown): string {
 }
 
 function recordBody(value: unknown): Record<string, unknown> {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    throw new z.ZodError([
-      {
-        code: z.ZodIssueCode.custom,
-        path: [],
-        message: "JSON object required",
-      },
-    ]);
-  }
-  return value as Record<string, unknown>;
+  return z.object({}).passthrough().parse(value) as Record<string, unknown>;
 }
 
 export async function handleRfiRoutes(
