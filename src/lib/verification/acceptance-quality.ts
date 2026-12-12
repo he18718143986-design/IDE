@@ -49,8 +49,8 @@ export function isPlaceholderVerificationCommand(
   if (["echo", "printf", "exit", "true", ":"].includes(executable)) return true;
   const joined = command.args.join(" ").trim().toLowerCase();
   const inlineNoop =
-    /^(?:echo(?:\\s|$)|printf(?:\\s|$)|exit(?:\\s+0)?$|true$|:)$/.test(joined) ||
-    /^(?:-c\\s+)?(?:echo(?:\\s|$)|printf(?:\\s|$)|exit\\s+0$|true$|:)$/s.test(joined);
+    /^(?:echo(?:\s|$)|printf(?:\s|$)|exit(?:\s+0)?$|true$|:)$/.test(joined) ||
+    /^(?:-c\s+)?(?:echo(?:\s|$)|printf(?:\s|$)|exit\s+0$|true$|:)$/s.test(joined);
   if (inlineNoop) return true;
 
   // Resolve package-manager aliases so npm test cannot hide a package.json no-op script.
@@ -62,7 +62,7 @@ export function isPlaceholderVerificationCommand(
     undefined;
   if (!scriptName) return false;
   const script = packageScripts[scriptName]?.trim() ?? "";
-  return /^(?:echo\\b.*|printf\\b.*|exit(?:\\s+0)?|true|:)$/s.test(script);
+  return /^(?:echo\b.*|printf\b.*|exit(?:\s+0)?|true|:)$/s.test(script);
 }
 
 /** Stable acceptance-id mapping; generic green commands do not imply requirement coverage. */
