@@ -144,6 +144,8 @@ jobs:
   lint:
     name: Lint (${{ matrix.os }})
     needs: changes
+    # Always materialize the required check; classify failure must fail closed.
+    if: ${{ always() }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -151,31 +153,41 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
     continue-on-error: ${{ matrix.os == 'windows-latest' }}
     steps:
+      - name: Fail closed if change classification did not succeed
+        if: ${{ needs.changes.result != 'success' }}
+        run: node -e "console.error('Change classification failed; refusing to skip required CI.'); process.exit(1)"
+
       - uses: actions/checkout@v4
-        if: needs.changes.outputs.code == 'true'
+        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'true' }}
 
       - uses: actions/setup-node@v4
-        if: needs.changes.outputs.code == 'true'
+        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'true' }}
         with:
           # 22 = 当前 LTS，同时与开发机一致；20 已在 runner 上标记弃用
           node-version: 22
           cache: npm
 
       - name: Verify environment (Node >= 20, Git >= 2.30)
-        if: needs.changes.outputs.code == 'true'
+        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'true' }}
         run: node scripts/verify-env.mjs --env-only
 
       - name: Install dependencies (locked)
-        if: needs.changes.outputs.code == 'true'
+        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'true' }}
         run: npm ci
 
       - name: Lint
-        if: needs.changes.outputs.code == 'true'
+        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'true' }}
         run: npm run lint
+
+      - name: Docs-only — code checks intentionally not applicable
+        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code != 'true' }}
+        run: node -e "console.log('Docs-only change; required code-check job completed without running code checks.')"
 
   typecheck:
     name: Typecheck (${{ matrix.os }})
     needs: changes
+    # Always materialize the required check; classify failure must fail closed.
+    if: ${{ always() }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -183,30 +195,40 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
     continue-on-error: ${{ matrix.os == 'windows-latest' }}
     steps:
+      - name: Fail closed if change classification did not succeed
+        if: ${{ needs.changes.result != 'success' }}
+        run: node -e "console.error('Change classification failed; refusing to skip required CI.'); process.exit(1)"
+
       - uses: actions/checkout@v4
-        if: needs.changes.outputs.code == 'true'
+        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'true' }}
 
       - uses: actions/setup-node@v4
-        if: needs.changes.outputs.code == 'true'
+        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'true' }}
         with:
           node-version: 22
           cache: npm
 
       - name: Verify environment (Node >= 20, Git >= 2.30)
-        if: needs.changes.outputs.code == 'true'
+        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'true' }}
         run: node scripts/verify-env.mjs --env-only
 
       - name: Install dependencies (locked)
-        if: needs.changes.outputs.code == 'true'
+        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'true' }}
         run: npm ci
 
       - name: Typecheck
-        if: needs.changes.outputs.code == 'true'
+        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'true' }}
         run: npm run typecheck
+
+      - name: Docs-only — code checks intentionally not applicable
+        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code != 'true' }}
+        run: node -e "console.log('Docs-only change; required code-check job completed without running code checks.')"
 
   test:
     name: Unit tests (${{ matrix.os }})
     needs: changes
+    # Always materialize the required check; classify failure must fail closed.
+    if: ${{ always() }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -214,30 +236,40 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
     continue-on-error: ${{ matrix.os == 'windows-latest' }}
     steps:
+      - name: Fail closed if change classification did not succeed
+        if: ${{ needs.changes.result != 'success' }}
+        run: node -e "console.error('Change classification failed; refusing to skip required CI.'); process.exit(1)"
+
       - uses: actions/checkout@v4
-        if: needs.changes.outputs.code == 'true'
+        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'true' }}
 
       - uses: actions/setup-node@v4
-        if: needs.changes.outputs.code == 'true'
+        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'true' }}
         with:
           node-version: 22
           cache: npm
 
       - name: Verify environment (Node >= 20, Git >= 2.30)
-        if: needs.changes.outputs.code == 'true'
+        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'true' }}
         run: node scripts/verify-env.mjs --env-only
 
       - name: Install dependencies (locked)
-        if: needs.changes.outputs.code == 'true'
+        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'true' }}
         run: npm ci
 
       - name: Unit tests
-        if: needs.changes.outputs.code == 'true'
+        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'true' }}
         run: npx vitest run --project node --project dom
+
+      - name: Docs-only — code checks intentionally not applicable
+        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code != 'true' }}
+        run: node -e "console.log('Docs-only change; required code-check job completed without running code checks.')"
 
   test-slow:
     name: Slow tests (${{ matrix.os }})
     needs: changes
+    # Always materialize the required check; classify failure must fail closed.
+    if: ${{ always() }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -245,26 +277,35 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
     continue-on-error: ${{ matrix.os == 'windows-latest' }}
     steps:
+      - name: Fail closed if change classification did not succeed
+        if: ${{ needs.changes.result != 'success' }}
+        run: node -e "console.error('Change classification failed; refusing to skip required CI.'); process.exit(1)"
+
       - uses: actions/checkout@v4
-        if: needs.changes.outputs.code == 'true'
+        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'true' }}
 
       - uses: actions/setup-node@v4
-        if: needs.changes.outputs.code == 'true'
+        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'true' }}
         with:
           node-version: 22
           cache: npm
 
       - name: Verify environment (Node >= 20, Git >= 2.30)
-        if: needs.changes.outputs.code == 'true'
+        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'true' }}
         run: node scripts/verify-env.mjs --env-only
 
       - name: Install dependencies (locked)
-        if: needs.changes.outputs.code == 'true'
+        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'true' }}
         run: npm ci
 
       - name: Slow tests
-        if: needs.changes.outputs.code == 'true'
+        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'true' }}
         env:
           CI: true
           VITEST_SLOW: "1"
         run: npx vitest run tests/unit/task-c15b-rework-live-path.slow.test.ts --project node --maxWorkers 1 --testTimeout 600000 --hookTimeout 600000
+
+      - name: Docs-only — code checks intentionally not applicable
+        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code != 'true' }}
+        run: node -e "console.log('Docs-only change; required code-check job completed without running code checks.')"
+
