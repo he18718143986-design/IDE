@@ -9,9 +9,7 @@ import {
 } from "../../src/lib/contract.schema";
 import { createDaemon, type StagentDaemon } from "../../daemon/server";
 import { ScopedWorktreeGateway } from "../../daemon/mcp/gateway";
-import {
-  mountWorkerTools,
-} from "../../daemon/worker/worker-toolset";
+import { mountWorkerTools } from "../../daemon/worker/worker-toolset";
 import { resolveExposedTools } from "../../daemon/worker/session-task-injector";
 import { createRfi, readRfi, RFI_DIRECTORY } from "../../daemon/rfi/rfi-store";
 import type { RuntimeInterceptor } from "../../daemon/worker/runtime-interceptor";
@@ -49,7 +47,7 @@ function requestJson<T = Record<string, unknown>>(
   return new Promise((resolve, reject) => {
     const rawBody = body === undefined ? undefined : JSON.stringify(body);
     const headers: Record<string, string> = {};
-    if (token) headers.authorization = `Bearer ${token}`;
+    if (token) headers["authorization"] = `Bearer ${token}`;
     if (rawBody !== undefined) {
       headers["content-type"] = "application/json";
       headers["content-length"] = String(Buffer.byteLength(rawBody));
@@ -150,7 +148,11 @@ describe("TASK-P1.87 RFI Gateway and authenticated routes", () => {
     });
 
     expect(result.isError).toBe(false);
-    const data = result.data as { rfi_id: string; contract_id: string; state: string };
+    const data = result.data as {
+      rfi_id: string;
+      contract_id: string;
+      state: string;
+    };
     expect(data.contract_id).toBe(contract.contract_id);
     expect(data.state).toBe("OPEN");
 
@@ -160,12 +162,22 @@ describe("TASK-P1.87 RFI Gateway and authenticated routes", () => {
     expect(record?.history.map((entry) => entry.event)).toEqual(["OPENED"]);
     expect(
       fs.existsSync(
-        path.join(repoRoot, RFI_DIRECTORY, contract.contract_id, `${data.rfi_id}.json`),
+        path.join(
+          repoRoot,
+          RFI_DIRECTORY,
+          contract.contract_id,
+          `${data.rfi_id}.json`,
+        ),
       ),
     ).toBe(true);
     expect(
       fs.existsSync(
-        path.join(worktreeRoot, RFI_DIRECTORY, contract.contract_id, `${data.rfi_id}.json`),
+        path.join(
+          worktreeRoot,
+          RFI_DIRECTORY,
+          contract.contract_id,
+          `${data.rfi_id}.json`,
+        ),
       ),
     ).toBe(false);
     expect(fs.existsSync(path.join(repoRoot, ".stagent", "evidence"))).toBe(
@@ -184,9 +196,11 @@ describe("TASK-P1.87 RFI Gateway and authenticated routes", () => {
 
     expect(result.isError).toBe(true);
     expect(result.error?.code).toBe("INVALID_INPUT");
-    expect(fs.existsSync(path.join(repoRoot, RFI_DIRECTORY, "contract-someone-else"))).toBe(
-      false,
-    );
+    expect(
+      fs.existsSync(
+        path.join(repoRoot, RFI_DIRECTORY, "contract-someone-else"),
+      ),
+    ).toBe(false);
     const exposed = resolveExposedTools(contract);
     expect(exposed).toContain("stagent_raise_rfi");
     expect(exposed).not.toContain("stagent_answer_rfi");
@@ -204,11 +218,9 @@ describe("TASK-P1.87 RFI Gateway and authenticated routes", () => {
         },
       }),
     } as unknown as RuntimeInterceptor;
-    const stoppedGateway = new ScopedWorktreeGateway(
-      worktreeRoot,
-      contract,
-      { runtimeInterceptor: stoppedInterceptor },
-    );
+    const stoppedGateway = new ScopedWorktreeGateway(worktreeRoot, contract, {
+      runtimeInterceptor: stoppedInterceptor,
+    });
     const stopped = await stoppedGateway.callTool("stagent_raise_rfi", {
       kind: "CLARIFICATION",
       question: "A clarification is needed.",
