@@ -154,7 +154,7 @@ jobs:
     continue-on-error: ${{ matrix.os == 'windows-latest' }}
     steps:
       - name: Fail closed if change classification did not succeed
-        if: ${{ needs.changes.result != 'success' }}
+        if: ${{ needs.changes.result != 'success' || (needs.changes.outputs.code != 'true' && needs.changes.outputs.code != 'false') }}
         run: node -e "console.error('Change classification failed; refusing to skip required CI.'); process.exit(1)"
 
       - uses: actions/checkout@v4
@@ -180,7 +180,7 @@ jobs:
         run: npm run lint
 
       - name: Docs-only — code checks intentionally not applicable
-        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code != 'true' }}
+        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'false' }}
         run: node -e "console.log('Docs-only change; required code-check job completed without running code checks.')"
 
   typecheck:
@@ -196,7 +196,7 @@ jobs:
     continue-on-error: ${{ matrix.os == 'windows-latest' }}
     steps:
       - name: Fail closed if change classification did not succeed
-        if: ${{ needs.changes.result != 'success' }}
+        if: ${{ needs.changes.result != 'success' || (needs.changes.outputs.code != 'true' && needs.changes.outputs.code != 'false') }}
         run: node -e "console.error('Change classification failed; refusing to skip required CI.'); process.exit(1)"
 
       - uses: actions/checkout@v4
@@ -221,7 +221,7 @@ jobs:
         run: npm run typecheck
 
       - name: Docs-only — code checks intentionally not applicable
-        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code != 'true' }}
+        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'false' }}
         run: node -e "console.log('Docs-only change; required code-check job completed without running code checks.')"
 
   test:
@@ -237,7 +237,7 @@ jobs:
     continue-on-error: ${{ matrix.os == 'windows-latest' }}
     steps:
       - name: Fail closed if change classification did not succeed
-        if: ${{ needs.changes.result != 'success' }}
+        if: ${{ needs.changes.result != 'success' || (needs.changes.outputs.code != 'true' && needs.changes.outputs.code != 'false') }}
         run: node -e "console.error('Change classification failed; refusing to skip required CI.'); process.exit(1)"
 
       - uses: actions/checkout@v4
@@ -262,7 +262,7 @@ jobs:
         run: npx vitest run --project node --project dom
 
       - name: Docs-only — code checks intentionally not applicable
-        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code != 'true' }}
+        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'false' }}
         run: node -e "console.log('Docs-only change; required code-check job completed without running code checks.')"
 
   test-slow:
@@ -278,7 +278,7 @@ jobs:
     continue-on-error: ${{ matrix.os == 'windows-latest' }}
     steps:
       - name: Fail closed if change classification did not succeed
-        if: ${{ needs.changes.result != 'success' }}
+        if: ${{ needs.changes.result != 'success' || (needs.changes.outputs.code != 'true' && needs.changes.outputs.code != 'false') }}
         run: node -e "console.error('Change classification failed; refusing to skip required CI.'); process.exit(1)"
 
       - uses: actions/checkout@v4
@@ -306,6 +306,6 @@ jobs:
         run: npx vitest run tests/unit/task-c15b-rework-live-path.slow.test.ts --project node --maxWorkers 1 --testTimeout 600000 --hookTimeout 600000
 
       - name: Docs-only — code checks intentionally not applicable
-        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code != 'true' }}
+        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'false' }}
         run: node -e "console.log('Docs-only change; required code-check job completed without running code checks.')"
 
