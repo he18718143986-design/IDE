@@ -179,10 +179,9 @@ describe("TASK-P1.85 共享检测模块", () => {
       isPlaceholderCommand(cmd("node", "-e", "console.log('tests; passed')")),
     ).toBe(true);
     expect(
-      isPlaceholderCommand(
-        cmd("npm", "test"),
-        { test: "node -e \"console.log('tests; passed')\"" },
-      ),
+      isPlaceholderCommand(cmd("npm", "test"), {
+        test: "node -e \"console.log('tests; passed')\"",
+      }),
     ).toBe(true);
     // 日志调用中的真实函数表达式不能被误判成无副作用打印。
     expect(
@@ -199,16 +198,14 @@ describe("TASK-P1.85 共享检测模块", () => {
       ),
     ).toBe(false);
     expect(
-      isPlaceholderCommand(
-        cmd("npm", "test"),
-        { test: "node -e \"console.log('tests passed')\"" },
-      ),
+      isPlaceholderCommand(cmd("npm", "test"), {
+        test: "node -e \"console.log('tests passed')\"",
+      }),
     ).toBe(true);
     expect(
-      isPlaceholderCommand(
-        cmd("npm", "test"),
-        { test: "node -e \"console.log('tests passed'); assert.ok(true)\"" },
-      ),
+      isPlaceholderCommand(cmd("npm", "test"), {
+        test: "node -e \"console.log('tests passed'); assert.ok(true)\"",
+      }),
     ).toBe(false);
     expect(isPlaceholderCommand(cmd("sh", "-c", "echo hi && true"))).toBe(true);
     const npmDefault = { test: 'echo "Error: no test specified" && exit 1' };
