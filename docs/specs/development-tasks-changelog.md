@@ -2835,3 +2835,5 @@
 - 新增中栏白话卡，逐条展示 `reasons[]`，隐藏技术错误码；补充入口经现有 `chatSession.send()` 发送固定提示，不新增后端接口。
 - 授权范围扩展仅限 `src/routes/index.tsx` 中 `SchemeReviewPane` 的两个 props 接线；不触碰 #741、P1.87 或 P1.89。
 - PR 与 CI 验收待完成，故当前状态为 `IN_PROGRESS`，不提前标记 COMPLETED。
+
+- TASK-P1.85 closeout prerequisite for P1.86: PR #742 squash `7861bcbe07467c3094e00eb9210c1a9773cf8b8c` merged; Q1/Q2/Q3 resolved as recorded defaults; P1.85 status updated to COMPLETED so its hard-dependent P1.86 card may proceed.
