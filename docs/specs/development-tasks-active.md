@@ -3507,7 +3507,7 @@ governance:
 
 <a id="task-p1.89"></a>
 
-#### 【Task P1.89】责任矩阵五元 Schema + 默认生成 + RFC §7 修订（只定义、不接门禁） `[NEW_TASK]`
+#### 【Task P1.89】责任矩阵五元 Schema + 默认生成 + RFC §7 修订（只定义、不接门禁） `[IN_PROGRESS]`
 
 > **立卡说明（2026-12-12 · P-551）**：与 P1.85 同批立卡（治理缺口三）。基线、编号与审批口径同 §3.4fv。估算 S · 优先级 P3 · **施工型（纯函数 + Daemon store，无接线）**：立卡 ≠ 开工。**授权留痕**：`docs/rfc/v0.2-multi-agent-pipeline.md` 文件头标 `[DEFERRED / 非现行]`、不得当施工依据（DOC-8）；Tina 本会话明确授权「修订其 §7，并在 v0.1 落责任矩阵 Schema 代码——只定义不接门禁」。本卡据此只划出 §7 一节，RFC 其余部分 DEFERRED 状态不变。
 >
