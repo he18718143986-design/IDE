@@ -127,8 +127,8 @@ describe("T-HTTP S205–S207 范围预检与快照漂移（真 Daemon）", () =>
       acceptance: [
         {
           id: "ac-1",
-          text: "页面能打开并看到进度数字",
-          check: "playtest",
+          text: "自动化测试验证页面进度数字正确渲染",
+          check: "auto",
         },
       ],
     });
