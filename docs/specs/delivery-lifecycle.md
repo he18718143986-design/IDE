@@ -63,7 +63,7 @@ S2→Seal 冻结时，Daemon 按 TASK-J.32a 把方案项与已登记原话做回
 | **可观察** | 改动会产生用户或程序能看见的结果 | 合同桩绑定的方案 `acceptance[]` 至少 1 条 | 画布显示「这一份还说不清做完是什么样」，编译器补问 |
 | **有边界** | 改哪里、花多少有上限 | `ScopePlan.grade.ok === true`，且 `budget_limits` 为合同默认值或更小 | `E_SCOPE_POLICY`（白话区域名） |
 | **可冻结** | 影响施工的分歧已拍板 | 方案 `conflicts[]` 中 `chosen_id === null` 的条数为 0 | `E_SCHEME_CONFLICTS_OPEN` |
-| **可验证且验收条件有效** | 每条验收都有可核对的自动命令，或明确只能试玩 | 密封前由 `evaluateSchemeConfirmation` 重算：每条 `acceptance[]` 对应合同验证命令集中的至少一条非占位命令，或声明 `manual_confirmation`；纯 `echo`、`true`、`exit 0`、`node -e process.exit(0)` 等不算有效命令。`ScopePlan.grade.acceptance` 是摘要，`grade.ok` 仍只表示写路径分级 | 不满足返回 `E_WEAK_ACCEPTANCE`，提示 Supervisor 补充可执行验证或明确采用人工试玩；大方案仍可按 D-8 插入测试底座合同 |
+| **可验证且验收条件有效** | 每条验收都有可核对的自动命令，或明确只能试玩 | 密封前由 `evaluateSchemeConfirmation` 重算：v0.1 尚无逐条命令绑定字段，全部 `acceptance[]` 共用合同级命令集，至少一条非占位产品验证命令或声明 `manual_confirmation`；Daemon `stagent check ...` 治理门禁不计作产品验收命令；纯 `echo`、`true`、`exit 0`、`node -e process.exit(0)` 等不算有效命令。`ScopePlan.grade.acceptance` 是摘要，`grade.ok` 仍只表示写路径分级 | 不满足返回 `E_WEAK_ACCEPTANCE`，提示 Supervisor 补充可执行验证或明确采用人工试玩；大方案仍可按 D-8 插入测试底座合同 |
 
 ---
 

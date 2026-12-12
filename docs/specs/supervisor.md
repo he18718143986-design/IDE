@@ -278,7 +278,7 @@ Stagent 的灵魂不是「另一个能写码的聊天框」，而是：**自由�
 ### 4.5 验收断言与证据
 
 - 合同须带可执行验证命令；绿野/主路径常用 **`npm run typecheck`** 与 **`npm test`**（时限由合同预算约束）。
-- **密封前验收条件质量预审**：唯一确认谓词 `evaluateSchemeConfirmation` 在 `E_SCHEME_ACCEPTANCE_EMPTY` 之后、允许签署之前，独立重算每条 `acceptance[]` 是否有非占位验证命令，或是否明确采用 `manual_confirmation`。纯 `echo` / `true` / `exit 0` / `node -e process.exit(0)` 等占位命令不能满足预审；不满足返回 `E_WEAK_ACCEPTANCE`，提示 Supervisor 补充条件。`ScopePlan.grade.acceptance` 是审计摘要；`grade.ok` 语义不变，仍只代表写路径分级。
+- **密封前验收条件质量预审**：唯一确认谓词 `evaluateSchemeConfirmation` 在 `E_SCHEME_ACCEPTANCE_EMPTY` 之后、允许签署之前，独立重算验收质量。v0.1 尚无逐条命令绑定字段，因此全部 `acceptance[]` 共用合同级命令集：至少一条非占位产品验证命令，或明确采用 `manual_confirmation`；Daemon `stagent check ...` 治理门禁不计作产品验收命令。纯 `echo` / `true` / `exit 0` / `node -e process.exit(0)` 等占位命令不能满足预审；不满足返回 `E_WEAK_ACCEPTANCE`，提示 Supervisor 补充条件。`ScopePlan.grade.acceptance` 是审计摘要；`grade.ok` 语义不变，仍只代表写路径分级。
 - **与施工后红队质询分离**：上述预审检查合同密封前的考题质量，不代表代码已通过测试；施工后红队质询仍须查假测试/空断言、既有回归、未跟踪文件是否进 Scope。超时 **不静默放行**（暂停/标黄+审计；扩 Scope 必须新卡重签）。
 - **空验证集不得点亮**；Worker「我说完成」不够——须 Evidence 核销后由 Supervisor **提案**点亮，Daemon 裁决。
 - 无 Git 时审计侧车：`.stagent/records/{contract_id}/audit-manifest.json`（脱敏后哈希；Top5 #5）。**永久保留 = 脱敏后完整记录**，不是明文原声（EO-04/10）。

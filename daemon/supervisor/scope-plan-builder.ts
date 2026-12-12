@@ -894,7 +894,6 @@ export function withSystemScope(
     ) {
       next.verification.commands.push(knowledgeCmd);
     }
-    next.verification.manual_only = false;
     if (!next.verification.plain.includes("系统知识库检查全部通过")) {
       next.verification.plain.push("系统知识库检查全部通过");
     }
@@ -904,11 +903,6 @@ export function withSystemScope(
   next.verification.commands = injectBaselineGateCommands(
     next.verification.commands,
   );
-  next.verification.manual_only = false;
-  next.grade = {
-    ...next.grade,
-    acceptance: gradeAcceptanceQuality(ctx.scheme.acceptance ?? [], next.verification.commands, next.verification.manual_only, next.verification.scripts),
-  };
   if (!next.verification.plain.includes(BASELINE_GATE_PLAIN)) {
     next.verification.plain.push(BASELINE_GATE_PLAIN);
   }
