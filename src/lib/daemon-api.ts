@@ -3,6 +3,7 @@ import type { EvidenceBundle } from "./evidence.schema";
 import type { SupervisorProposalV1, TaskGraph } from "./graph/task-graph";
 import type { DemoGate, SchemeDraft } from "./journey/scheme-draft";
 import type { ScopePlan, ScopePlanDecisions } from "./journey/scope-plan";
+import type { AnswerRfiInput, RfiRecord } from "./rfi.schema";
 
 /**
  * Daemon REST 客户端（浏览器侧唯一数据入口）。
@@ -461,6 +462,62 @@ export async function listContracts(
     "/api/contracts",
   );
   return body.contracts;
+}
+
+
+// ---------------------------------------------------------------------------
+// RFI: nonblocking clarification records (same authenticated Daemon listener)
+// ---------------------------------------------------------------------------
+export async function fetchRfis(
+  conn: DaemonConnection,
+  contractId: string,
+): Promise<RfiRecord[]> {
+  const body = await request<{ rfis: RfiRecord[] }>(
+    conn,
+    `/api/rfis?contract_id=${encodeURIComponent(contractId)}`,
+  );
+  return body.rfis;
+}
+
+export async function answerRfi(
+  conn: DaemonConnection,
+  contractId: string,
+  rfiId: string,
+  input: AnswerRfiInput,
+): Promise<RfiRecord> {
+  const body = await request<{ rfi: RfiRecord }>(
+    conn,
+    `/api/rfis/${encodeURIComponent(contractId)}/${encodeURIComponent(rfiId)}/answer`,
+    { method: "POST", body: JSON.stringify(input) },
+  );
+  return body.rfi;
+}
+
+export async function rejectRfi(
+  conn: DaemonConnection,
+  contractId: string,
+  rfiId: string,
+  reason: string,
+): Promise<RfiRecord> {
+  const body = await request<{ rfi: RfiRecord }>(
+    conn,
+    `/api/rfis/${encodeURIComponent(contractId)}/${encodeURIComponent(rfiId)}/reject`,
+    { method: "POST", body: JSON.stringify({ reason }) },
+  );
+  return body.rfi;
+}
+
+export async function closeRfi(
+  conn: DaemonConnection,
+  contractId: string,
+  rfiId: string,
+): Promise<RfiRecord> {
+  const body = await request<{ rfi: RfiRecord }>(
+    conn,
+    `/api/rfis/${encodeURIComponent(contractId)}/${encodeURIComponent(rfiId)}/close`,
+    { method: "POST" },
+  );
+  return body.rfi;
 }
 
 export async function createContract(

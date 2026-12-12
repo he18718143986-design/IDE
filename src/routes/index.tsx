@@ -112,6 +112,7 @@ import {
   compensateContractArchive,
 } from "@/lib/daemon-api";
 import { ContractCard } from "@/components/contract/ContractCard";
+import { RfiPanel } from "@/components/studio/RfiPanel";
 import { ScopeList } from "@/components/contract/ScopeList";
 import { BudgetVisualizer } from "@/components/contract/BudgetVisualizer";
 import { RadarGraph } from "@/components/radar/RadarGraph";
@@ -3362,6 +3363,8 @@ function Console() {
               })
             }
           />
+
+          <RfiPanel conn={connected ? conn : null} contractId={selected.contract_id} />
 
           <div className="grid gap-3 md:grid-cols-2">
             <ScopeList scope={selected.authorization.file_system_scope} />
