@@ -109,8 +109,8 @@ describe("TASK-L.6 黄金切片 E2E（一句需求 → 合入）", () => {
           type: "commonjs",
           scripts: {
             dev: "node server.js",
-            test: 'node -e "process.exit(0)"',
-            typecheck: 'node -e "process.exit(0)"',
+            test: "node -e \"const fs=require('node:fs'); const assert=require('node:assert/strict'); assert.ok(fs.readFileSync('server.js','utf8').includes('GOLDEN_SLICE_APP'))\"",
+            typecheck: "node -e \"const fs=require('node:fs'); const assert=require('node:assert/strict'); assert.match(fs.readFileSync('src/App.tsx','utf8'), /export default function App/)\"",
           },
           devDependencies: { vitest: "^3.0.0" },
         },

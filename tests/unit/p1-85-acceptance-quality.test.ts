@@ -26,12 +26,31 @@ describe("P1.85 acceptance quality pre-seal", () => {
     expect(isPlaceholderCommand({ executable: "node", args: ["-e", "process.exit(0)"] })).toBe(true);
     expect(isPlaceholderCommand({ executable: "npm", args: ["test"] }, { test: 'echo "Error: no test specified" && exit 1' })).toBe(true);
     expect(isPlaceholderCommand({ executable: "npm", args: ["run", "test"] }, { test: "vitest run" })).toBe(false);
+    expect(isPlaceholderCommand({ executable: "npm", args: ["run", "test"] }, { test: "echo preparing && vitest run" })).toBe(false);
+    expect(isPlaceholderCommand({ executable: "npm", args: ["run", "test"] }, { test: 'echo "Error: no test specified" && exit 1' })).toBe(true);
   });
   it("marks each acceptance weak if only placeholder commands exist", () => {
     const grade = gradeAcceptanceQuality([{ id: "a1" }, { id: "a2" }], [{ executable: "echo", args: ["todo"] }], false);
     expect(grade.ok).toBe(false);
     expect(grade.weak.map((x) => x.id)).toEqual(["a1", "a2"]);
   });
+  it("does not let Daemon-only checks satisfy product acceptance", () => {
+    const quality = gradeAcceptanceQuality(
+      [{ id: "a1" }],
+      [{ executable: "stagent", args: ["check", "baseline-gate", "--all"] }],
+      false,
+    );
+    expect(quality.ok).toBe(false);
+  });
+
+  it("keeps path grade independent from acceptance grade", () => {
+    const plan = makePlan([{ alias: "noop", executable: "echo", args: ["ok"], expected_exit_code: 0, timeout_seconds: 5 }]);
+    const quality = gradeAcceptanceQuality([{ id: "a1" }], plan.verification.commands, false);
+    plan.grade.acceptance = quality;
+    expect(plan.grade.acceptance.ok).toBe(false);
+    expect(plan.grade.ok).toBe(true);
+  });
+
   it("permits explicit manual confirmation", () => {
     expect(gradeAcceptanceQuality([{ id: "a1" }], [], true).ok).toBe(true);
   });
