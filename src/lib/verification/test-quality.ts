@@ -165,10 +165,40 @@ function splitShellSegments(script: string): string[][] {
 }
 
 /** node -e 代码体是否只有无副作用的日志 / 正常退出语句。 */
+function splitNodeStatements(code: string): string[] {
+  const statements: string[] = [];
+  let start = 0;
+  let quote: "'" | '"' | null = null;
+  let escaped = false;
+
+  // 只在字符串之外按分号切分；日志文案中的分号不是语句边界。
+  for (let i = 0; i < code.length; i++) {
+    const ch = code[i]!;
+    if (quote !== null) {
+      if (escaped) {
+        escaped = false;
+      } else if (ch === "\\") {
+        escaped = true;
+      } else if (ch === quote) {
+        quote = null;
+      }
+      continue;
+    }
+    if (ch === "'" || ch === '"') {
+      quote = ch;
+    } else if (ch === ";") {
+      statements.push(code.slice(start, i));
+      start = i + 1;
+    }
+  }
+  statements.push(code.slice(start));
+  return statements;
+}
+
+/** node -e 代码体是否只有无副作用的日志 / 正常退出语句。 */
 function isNoopNodeCode(code: string): boolean {
-  const statements = code
-    .replace(/\s+/g, "")
-    .split(";")
+  const statements = splitNodeStatements(code)
+    .map((statement) => statement.replace(/\s+/g, ""))
     .filter((statement) => statement.length > 0);
   if (statements.length === 0) return true;
 
