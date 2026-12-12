@@ -1795,7 +1795,15 @@ interface ScopePlan {
 | V-16 | `evaluateSchemeConfirmation` 在空验收拒绝之后独立重算质量；弱验收返回 `E_WEAK_ACCEPTANCE`，不信任输入 grade | 同上 | ⏳ |
 | V-17 | `ScopePlan.grade.ok` 仍只表示路径分级；旧 plan 无新增可选字段时保持既有 digest 语义 | `tests/unit/p1-85-acceptance-quality.test.ts` + `tests/unit/scope-plan.test.ts` | ⏳ |
 
-**统计**：本节 42 条，`✅ 0` / `⏳ 42`。
+| RFI-01 | Worker 通过只写 MCP 工具创建 OPEN RFI；contract_id 取自绑定合同，rfi_id 由 Daemon 生成；记录不进入 Evidence | `tests/daemon/p1-87-rfi-gateway-and-routes.test.ts` | ⏳ |
+| RFI-02 | RFI 状态只允许 OPEN→ANSWERED/REJECTED→CLOSED；history 只追加，非法边返回 `E_RFI_ILLEGAL_TRANSITION` | `tests/unit/p1-87-rfi-state-machine.test.ts` | ⏳ |
+| RFI-03 | SCOPE_CHANGE 答复返回 requires_scheme_patch=true，不写合同、Scope、plan_digest 或 exec_token | `tests/unit/p1-87-rfi-state-machine.test.ts` + `tests/daemon/p1-87-rfi-gateway-and-routes.test.ts` | ⏳ |
+| RFI-04 | API 复用现有 Bearer 授权 Listener；受保护路径拒绝语义不变，不新增网络监听 | `tests/daemon/p1-87-rfi-gateway-and-routes.test.ts` | ⏳ |
+| RM-01 | Responsibility Matrix 五元 Schema 校验完整；缺角色、重复 Principal 或非法类型拒绝 | `tests/unit/p1-89-responsibility-matrix.test.ts` | ⏳ |
+| RM-02 | 单 Worker 默认生成 Supervisor/Worker/Daemon/User 四角；显式 Store 原子读写往返，不自动触发 | `tests/unit/p1-89-responsibility-matrix.test.ts` | ⏳ |
+
+
+**统计**：本节 48 条，`✅ 0` / `⏳ 48`。
 
 ---
 

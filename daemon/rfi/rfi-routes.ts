@@ -1,6 +1,6 @@
 import type http from "node:http";
 import type { StagentDaemon } from "../server";
-import { answerRfi, closeRfi, listRfis, readRfi, rejectRfi, RfiStoreError } from "../rfi/rfi-store";
+import { answerRfi, closeRfi, listRfis, readRfi, rejectRfi, RfiStoreError } from "./rfi-store";
 import { RfiTransitionError } from "../../src/lib/rfi.schema";
 
 /** Mounted by the existing authenticated Daemon HTTP server; this module opens no listener. */
