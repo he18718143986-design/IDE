@@ -175,7 +175,9 @@ describe("TASK-P1.85 共享检测模块", () => {
     ).toBe(true);
 
     // 分号位于日志字符串内部时，仍应按纯打印占位命令处理。
-    expect(isPlaceholderCommand(cmd("node", "-e", "console.log('tests; passed')"))).toBe(true);
+    expect(
+      isPlaceholderCommand(cmd("node", "-e", "console.log('tests; passed')")),
+    ).toBe(true);
     expect(
       isPlaceholderCommand(
         cmd("npm", "test"),
@@ -183,7 +185,9 @@ describe("TASK-P1.85 共享检测模块", () => {
       ),
     ).toBe(true);
     // 日志调用中的真实函数表达式不能被误判成无副作用打印。
-    expect(isPlaceholderCommand(cmd("node", "-e", "console.log(runChecks())"))).toBe(false);
+    expect(
+      isPlaceholderCommand(cmd("node", "-e", "console.log(runChecks())")),
+    ).toBe(false);
     expect(
       isPlaceholderCommand(
         cmd("node", "-e", "console.log('ok'); process.exit(0)"),
