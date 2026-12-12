@@ -164,14 +164,22 @@ function splitShellSegments(script: string): string[][] {
   return segments;
 }
 
-/** node -e 代码体是否只做退出 / 空操作。 */
+/** node -e 代码体是否只有无副作用的日志 / 正常退出语句。 */
 function isNoopNodeCode(code: string): boolean {
-  const normalized = code.replace(/\s+/g, "").replace(/;+$/g, "");
-  return (
-    normalized === "" ||
-    normalized === "process.exit(0)" ||
-    normalized === "process.exit()" ||
-    normalized === "process.exitCode=0"
+  const statements = code
+    .replace(/\s+/g, "")
+    .split(";")
+    .filter((statement) => statement.length > 0);
+  if (statements.length === 0) return true;
+
+  // 有意只接受不含嵌套括号的简单日志实参；复杂表达式按真实命令处理，
+  // 避免用宽泛正则把日志之后的断言或其他执行逻辑吞掉。
+  return statements.every(
+    (statement) =>
+      /^console\.(?:log|info|warn|error)\([^()]*\)$/.test(statement) ||
+      statement === "process.exit(0)" ||
+      statement === "process.exit()" ||
+      statement === "process.exitCode=0",
   );
 }
 
