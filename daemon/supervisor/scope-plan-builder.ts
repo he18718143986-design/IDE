@@ -50,6 +50,7 @@ import {
   BASELINE_GATE_PLAIN,
   injectBaselineGateCommands,
 } from "../guard/baseline-gates";
+import { evaluateAcceptanceQuality } from "../../src/lib/verification/acceptance-quality";
 
 /** 构建器接受的方案输入：兼容现行 SchemeDraft 与未来 SchemeDraftV2 子集 */
 export type SchemeAcceptanceItem = {
@@ -576,6 +577,14 @@ export function buildScopePlan(
       commands: verification.commands,
       plain: verification.plain,
       manual_only: verification.manual_only,
+      ...(verification.manual_only
+        ? {
+            manual_confirmation: {
+              reason_required: true as const,
+              capture_evidence: ["actor", "confirmed_at", "reason"] as Array<"actor" | "confirmed_at" | "reason">,
+            },
+          }
+        : {}),
     },
     budget: {
       limits,
@@ -610,6 +619,20 @@ export function buildScopePlan(
   }
   // TASK-J.20：确认路径授权清单——同项未失效则自动放行（不碰复活路径）
   plan = applyRepoAllowlistToScopePlan(repoRoot, plan);
+  // Seal-bound preflight: recompute after all path / scope transformations.
+  plan = {
+    ...plan,
+    grade: {
+      ...plan.grade,
+      acceptance_quality: evaluateAcceptanceQuality({
+        acceptance: scheme.acceptance ?? [],
+        commands: plan.verification.commands,
+        manualConfirmation: plan.verification.manual_confirmation ?? null,
+      }),
+    },
+    plan_digest: "",
+  };
+  plan.plan_digest = scopePlanDigest(plan);
   return plan;
 }
 
@@ -697,6 +720,9 @@ export function withSystemScope(
     ctx.stub?.kind === "knowledge_bootstrap" || fs.existsSync(modulesYamlPath);
 
   const wantsTests = hasAutoAcceptance(ctx.scheme);
+  const manualAcceptanceIds = (ctx.scheme.acceptance ?? [])
+    .filter((a) => a.check === "playtest" || a.check === "both")
+    .map((a) => a.id);
   const facts = wantsTests
     ? (ctx.repoFacts ?? readRepoFacts(ctx.repoRoot))
     : (ctx.repoFacts ?? {});
@@ -724,16 +750,36 @@ export function withSystemScope(
       commands: plan.verification.commands.map((c) => ({
         ...c,
         args: [...c.args],
+        ...(c.acceptance_ids ? { acceptance_ids: [...c.acceptance_ids] } : {}),
       })),
       plain: [...plan.verification.plain],
       manual_only: plan.verification.manual_only,
+      ...(manualAcceptanceIds.length > 0
+        ? {
+            manual_confirmation: {
+              reason_required: true as const,
+              capture_evidence: ["actor", "confirmed_at", "reason"] as Array<"actor" | "confirmed_at" | "reason">,
+              acceptance_ids: [...manualAcceptanceIds],
+            },
+          }
+        : plan.verification.manual_confirmation
+          ? {
+              manual_confirmation: {
+                ...plan.verification.manual_confirmation,
+                capture_evidence: [...plan.verification.manual_confirmation.capture_evidence],
+                ...(plan.verification.manual_confirmation.acceptance_ids
+                  ? { acceptance_ids: [...plan.verification.manual_confirmation.acceptance_ids] }
+                  : {}),
+              },
+            }
+          : {}),
     },
     budget: {
       limits: { ...plan.budget.limits },
       plain: plan.budget.plain,
     },
     grade: {
-      ok: plan.grade.ok,
+      ...plan.grade,
       rejected: plan.grade.rejected.map((r) => ({ ...r })),
     },
     plan_digest: "",
@@ -771,6 +817,9 @@ export function withSystemScope(
         args: cmd.args,
         expected_exit_code: 0,
         timeout_seconds: 300,
+        acceptance_ids: (ctx.scheme.acceptance ?? [])
+          .filter((a) => a.check === "auto" || a.check === "both")
+          .map((a) => a.id),
       });
     }
     extraCommands.push(
@@ -808,7 +857,20 @@ export function withSystemScope(
       next.verification.commands.map((c) => c.alias),
     );
     for (const c of extraCommands) {
-      if (existingAliases.has(c.alias)) continue;
+      const existingIndex = next.verification.commands.findIndex(
+        (candidate) => candidate.alias === c.alias,
+      );
+      if (existingIndex >= 0) {
+        const existing = next.verification.commands[existingIndex]!;
+        next.verification.commands[existingIndex] = {
+          ...existing,
+          acceptance_ids: Array.from(new Set([
+            ...(existing.acceptance_ids ?? []),
+            ...(c.acceptance_ids ?? []),
+          ])),
+        };
+        continue;
+      }
       next.verification.commands.push(c);
       existingAliases.add(c.alias);
     }

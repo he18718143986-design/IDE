@@ -211,6 +211,8 @@ export type ManualConfirmationEvidenceField = z.infer<
 
 export const manualConfirmationSpecSchema = z.object({
   reason_required: z.literal(true),
+  /** Scheme acceptance ids explicitly covered by the human confirmation. */
+  acceptance_ids: z.array(z.string().min(1)).optional(),
   capture_evidence: z
     .array(manualConfirmationEvidenceFieldSchema)
     .superRefine((items, ctx) => {
@@ -236,6 +238,8 @@ export type ManualConfirmationSpec = z.infer<
 
 export const verificationCommandSchema = z.object({
   alias: z.string().min(1),
+  /** Scheme acceptance ids explicitly covered by this verification command. */
+  acceptance_ids: z.array(z.string().min(1)).optional(),
   executable: z.string().min(1),
   args: z.array(z.string()), // 已分离 argv；禁止 shell 字符串解析/拼接
   expected_exit_code: z.number().int().default(0),

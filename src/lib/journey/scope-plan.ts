@@ -7,7 +7,8 @@
  *   已结构化的 ScopePlan，不读聊天。
  */
 
-import type { BudgetLimits, VerificationCommand } from "../contract.schema";
+import type { BudgetLimits, ManualConfirmationSpec, VerificationCommand } from "../contract.schema";
+import type { AcceptanceQualityResult } from "../verification/acceptance-quality";
 
 /** SSOT §15.3 ScopePlan */
 export interface ScopePlanArea {
@@ -38,6 +39,8 @@ export interface ScopePlanVerification {
   commands: VerificationCommand[];
   plain: string[];
   manual_only: boolean;
+  /** Separate from manual_only because baseline commands can turn manual_only off. */
+  manual_confirmation?: ManualConfirmationSpec;
 }
 
 export interface ScopePlanBudget {
@@ -46,8 +49,11 @@ export interface ScopePlanBudget {
 }
 
 export interface ScopePlanGrade {
+  /** Path-policy result only; acceptance quality has its own error code. */
   ok: boolean;
   rejected: { path: string; kind: string }[];
+  /** Pre-seal acceptance quality; included in plan_digest. */
+  acceptance_quality?: AcceptanceQualityResult;
 }
 
 export interface ScopePlan {
@@ -84,10 +90,7 @@ export interface ContractScopeFromPlan {
   forbidden_paths: string[];
   verification_spec: {
     commands: VerificationCommand[];
-    manual_confirmation?: {
-      reason_required: true;
-      capture_evidence: Array<"actor" | "confirmed_at" | "reason">;
-    };
+    manual_confirmation?: ManualConfirmationSpec;
   };
   budget: BudgetLimits;
   /** L.9：从 ScopePlan 投影的执行权限片段 */
@@ -283,6 +286,7 @@ export function applyScopeDecisions(
   );
   const rejected = plan.grade.rejected.filter((r) => activePaths.has(r.path));
   const grade: ScopePlanGrade = {
+    ...plan.grade,
     ok: rejected.length === 0,
     rejected: rejected.map((r) => ({ ...r })),
   };
@@ -391,7 +395,15 @@ export function scopePlanToContractScope(
       args: [...c.args],
     })),
   };
-  if (plan.verification.manual_only) {
+  if (plan.verification.manual_confirmation) {
+    verification_spec.manual_confirmation = {
+      ...plan.verification.manual_confirmation,
+      capture_evidence: [...plan.verification.manual_confirmation.capture_evidence],
+      ...(plan.verification.manual_confirmation.acceptance_ids
+        ? { acceptance_ids: [...plan.verification.manual_confirmation.acceptance_ids] }
+        : {}),
+    };
+  } else if (plan.verification.manual_only) {
     verification_spec.manual_confirmation = {
       reason_required: true,
       capture_evidence: ["actor", "confirmed_at", "reason"],

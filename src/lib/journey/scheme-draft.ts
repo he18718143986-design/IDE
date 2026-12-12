@@ -662,6 +662,21 @@ function evaluateScopeGate(
       demo_mode: demoMode,
     };
   }
+  const acceptanceQuality = scopePlan.grade.acceptance_quality;
+  if (!acceptanceQuality || !acceptanceQuality.ok) {
+    const details = acceptanceQuality?.issues.map((issue) => issue.message) ?? [];
+    const message =
+      details[0] ??
+      "验收条件尚未完成质量预审，请补充自动验证命令或人工试玩确认后再密封。";
+    return {
+      ok: false,
+      code: "E_WEAK_ACCEPTANCE",
+      message,
+      reasons: details.length > 0 ? details : [message],
+      demo_mode: demoMode,
+    };
+  }
+
   // SSOT §15.5 / SA-1：仅「尚未表态」(null) 阻断；approved===false 表示已拒绝并入 never_touch。
   const pending = scopePlan.needs_approval.filter(
     (item) => item.approved === null,
