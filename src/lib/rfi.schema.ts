@@ -17,10 +17,7 @@ export const RfiStateSchema = z.enum([
   "REJECTED",
   "CLOSED",
 ]);
-export const RfiResolutionSchema = z.enum([
-  "CLARIFICATION",
-  "SCOPE_CHANGE",
-]);
+export const RfiResolutionSchema = z.enum(["CLARIFICATION", "SCOPE_CHANGE"]);
 
 export const RfiHistoryEntrySchema = z.object({
   event: z.enum(["OPENED", "ANSWERED", "REJECTED", "CLOSED"]),
@@ -62,14 +59,23 @@ export const RfiRecordSchema = z
         message: "RFI history must begin with OPENED",
       });
     }
-    if (rfi.state === "ANSWERED" && (!rfi.answer || !rfi.resolution || !rfi.answered_at || rfi.answered_by !== "USER")) {
+    if (
+      rfi.state === "ANSWERED" &&
+      (!rfi.answer ||
+        !rfi.resolution ||
+        !rfi.answered_at ||
+        rfi.answered_by !== "USER")
+    ) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["state"],
         message: "ANSWERED RFI requires a user answer and resolution",
       });
     }
-    if (rfi.state === "REJECTED" && (!rfi.rejection_reason || !rfi.rejected_at || rfi.rejected_by !== "USER")) {
+    if (
+      rfi.state === "REJECTED" &&
+      (!rfi.rejection_reason || !rfi.rejected_at || rfi.rejected_by !== "USER")
+    ) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["state"],
@@ -95,12 +101,18 @@ export const StagentRaiseRfiSchema = z
     kind: RfiKindSchema,
     question: z.string().trim().min(1).max(4000),
     impact_assessment: z.string().trim().min(1).max(4000),
-    affected_nodes: z.array(z.string().trim().min(1).max(128)).max(100).default([]),
-    evidence_refs: z.array(z.string().trim().min(1).max(256)).max(100).default([]),
+    affected_nodes: z
+      .array(z.string().trim().min(1).max(128))
+      .max(100)
+      .default([]),
+    evidence_refs: z
+      .array(z.string().trim().min(1).max(256))
+      .max(100)
+      .default([]),
   })
   .strict();
 
-export type StagentRaiseRfiInput = z.infer<typeof StagentRaiseRfiSchema>;
+export type StagentRaiseRfiInput = z.input<typeof StagentRaiseRfiSchema>;
 
 export const RfiAnswerInputSchema = z
   .object({
