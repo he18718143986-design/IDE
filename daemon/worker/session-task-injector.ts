@@ -45,6 +45,7 @@ export const WORKER_MCP_TOOLS = [
 /** 协议与历史兼容工具（非 W.2 五席位） */
 export const WORKER_PROTOCOL_TOOLS = [
   "stagent_declare_complete",
+  "stagent_raise_rfi",
   "stagent_list_dir",
 ] as const;
 
@@ -70,6 +71,7 @@ const TOOL_DESCRIPTIONS: Readonly<Record<WorkerStandardTool, string>> = {
   stagent_exec_command:
     "按合同命令别名执行（结构化 argv、shell:false；含 shell 元字符的参数一律拒绝）",
   stagent_declare_complete: "声明任务完成，由 Daemon 判定是否可进入审计",
+  stagent_raise_rfi: "登记当前合同的非阻断式澄清请求；不能读取答复或修改合同范围。",
   stagent_list_dir: "stagent_list_directory 的历史命名别名，行为完全一致",
 };
 

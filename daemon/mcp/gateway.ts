@@ -14,6 +14,7 @@ import {
   StagentListDirSchema,
   StagentDeleteFileSchema,
   StagentDeclareCompleteSchema,
+  StagentRaiseRfiSchema,
   StagentWebIngestSchema,
   E_INGEST_NOT_WIRED,
   E_WEB_INGEST_FORBIDDEN_DOMAIN,
@@ -23,7 +24,8 @@ import {
   type DeclareCompleteBlocker,
   type DeclareCompleteResult,
 } from "./types";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
+import { createRfi } from "../rfi/rfi-store";
 import {
   resolveSafeWorktreePath,
   PathTraversalError,
@@ -762,6 +764,20 @@ export class ScopedWorktreeGateway {
         },
       },
       {
+        name: "stagent_raise_rfi",
+        description: "Register a non-blocking clarification request for the active contract. This opens an RFI only; it cannot read answers, change scope, or grant authorization.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            question: { type: "string", minLength: 1, maxLength: 4000 },
+            evidence_refs: { type: "array", items: { type: "string" } },
+            affected_nodes: { type: "array", items: { type: "string" } },
+            impact_assessment: { type: "string", maxLength: 4000 },
+          },
+          required: ["question"],
+        },
+      },
+      {
         name: "stagent_declare_complete",
         description:
           "Declare the coding task complete. The server verifies actual scope, budget and verification results, then returns { ready_for_audit, blockers }.",
@@ -867,6 +883,8 @@ export class ScopedWorktreeGateway {
         return this.handleDeleteFile(rawInput);
       case "stagent_declare_complete":
         return this.handleDeclareComplete(rawInput);
+      case "stagent_raise_rfi":
+        return this.handleRaiseRfi(rawInput);
       case "stagent_web_ingest":
         return this.handleWebIngest(rawInput);
       default:
@@ -1065,6 +1083,42 @@ export class ScopedWorktreeGateway {
    * 第 5 个工具：服务端依据真实 Scope、预算与验证结果判定是否可进入审计。
    * 规范 TASK-A.2 PASS-4：返回 { ready_for_audit, blockers }。
    */
+  /** Worker-only host mailbox write. Contract and RFI identifiers are supplied by the Daemon. */
+  private handleRaiseRfi(rawInput: unknown): MCPToolCallResult {
+    const parsed = StagentRaiseRfiSchema.safeParse(rawInput);
+    if (!parsed.success) {
+      return {
+        isError: true,
+        content: [{ type: "text", text: "Invalid raise_rfi input: " + parsed.error.message }],
+        error: { code: "E_RFI_INVALID", message: parsed.error.message },
+      };
+    }
+    try {
+      const rfi = createRfi(mainRepoRootOf(this.worktreeRoot), {
+        rfi_id: randomUUID(),
+        contract_id: this.contract.contract_id,
+        raised_by: "worker",
+        ...parsed.data,
+      });
+      this.logAudit({
+        tool: "stagent_raise_rfi",
+        input: parsed.data,
+        outcome: "SUCCESS",
+        details: "Opened RFI " + rfi.rfi_id + " for contract " + rfi.contract_id,
+      });
+      const data = {
+        rfi_id: rfi.rfi_id,
+        contract_id: rfi.contract_id,
+        status: rfi.status,
+        message: "澄清请求已登记；RFI 本身不会暂停任务或更改合同授权。",
+      };
+      return { isError: false, content: [{ type: "text", text: JSON.stringify(data) }], data };
+    } catch (error) {
+      const message = (error as Error).message;
+      this.logAudit({ tool: "stagent_raise_rfi", input: parsed.data, outcome: "FAILED", details: message });
+      return { isError: true, content: [{ type: "text", text: message }], error: { code: "E_RFI_STORE_FAILED", message } };
+    }
+  }
   /**
    * TASK-W.8 / TASK-L.17a：受管外网只读抓取工具。
    * 严格验证目标域名在合同/方案 references[] 白名单内。

@@ -62,6 +62,15 @@ export const StagentDeleteFileSchema = z.object({
 });
 export type StagentDeleteFileInput = z.infer<typeof StagentDeleteFileSchema>;
 
+/** Worker-only write tool: opens an RFI; it cannot answer or alter the signed contract. */
+export const StagentRaiseRfiSchema = z.object({
+  question: z.string().trim().min(1).max(4000),
+  evidence_refs: z.array(z.string().min(1).max(512)).max(100).optional(),
+  affected_nodes: z.array(z.string().min(1).max(256)).max(100).optional(),
+  impact_assessment: z.string().max(4000).optional(),
+}).strict();
+export type StagentRaiseRfiInput = z.infer<typeof StagentRaiseRfiSchema>;
+
 /** 第 5 个工具：由服务端依据实际 Scope / 预算 / 测试结果判定是否可进入审计 */
 export const StagentDeclareCompleteSchema = z.object({
   summary: z.string().max(2000).optional(),
