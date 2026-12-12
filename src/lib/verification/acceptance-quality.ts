@@ -68,7 +68,10 @@ export function isPlaceholderVerificationCommand(
     undefined;
   if (!scriptName) return false;
   const script = packageScripts[scriptName]?.trim() ?? "";
-  return /^(?:echo\b.*|printf\b.*|exit(?:\s+0)?|true|:)$/s.test(script);
+  const segments = script.split(/&&|\|\||;|\n/).map((part) => part.trim()).filter(Boolean);
+  return segments.length > 0 && segments.every((part) =>
+    /^(?:echo\b.*|printf\b.*|exit(?:\s+0)?|true|:)$/s.test(part),
+  );
 }
 
 /** Stable acceptance-id mapping; generic green commands do not imply requirement coverage. */

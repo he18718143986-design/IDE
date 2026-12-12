@@ -62,6 +62,10 @@ describe("acceptance quality pre-seal", () => {
       { executable: "npm", args: ["test"] },
       { test: "vitest run" },
     )).toBe(false);
+    expect(isPlaceholderVerificationCommand(
+      { executable: "npm", args: ["test"] },
+      { test: "echo test runner starts && vitest run" },
+    )).toBe(false);
   });
 
   it("detects no-op commands but not real test runners", () => {
