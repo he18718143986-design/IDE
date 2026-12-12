@@ -2837,3 +2837,10 @@
 - PR 与 CI 验收待完成，故当前状态为 `IN_PROGRESS`，不提前标记 COMPLETED。
 
 - TASK-P1.85 closeout prerequisite for P1.86: PR #742 squash `7861bcbe07467c3094e00eb9210c1a9773cf8b8c` merged; Q1/Q2/Q3 resolved as recorded defaults; P1.85 status updated to COMPLETED so its hard-dependent P1.86 card may proceed.
+
+## 2026-12-13 · TASK-P1.89 开工
+
+- 按用户「继续完成 P1.87、P1.88、P1.89」的整体推进要求，在独立分支 `feat/p1-89-responsibility-matrix-schema` 施工；基于 main（#744 合并提交 `a27426e34cb4bc7928cb2ee629dded223dbd67f3`）。
+- 采用任务卡原已登记 defaults：Q1 不新增按需生成入口；Q2 `Authority.adr_ref` 可选。仅落实说明性 Schema、单 Worker 四角默认生成与独立 Store。
+- 在 DEFERRED RFC 中仅追加 §7.4；保留文件头 DEFERRED 状态与 §7.1～§7.3 内容。Gateway 不引用矩阵，不接门禁。
+- PR 与 CI 待验证；P1.89 与 P1.87/P1.88 分离，不取用 #741 代码。
