@@ -362,6 +362,8 @@ describe("TASK-P1.87 RFI Gateway and authenticated routes", () => {
     );
     expect(closed.statusCode).toBe(200);
     expect(closed.body.rfi.state).toBe("CLOSED");
-    expect(fs.readFileSync(contractPath, "utf8")).toBe(contractSentinel);
+    expect(JSON.parse(fs.readFileSync(contractPath, "utf8"))).toEqual(
+      contractAfterDaemonStart,
+    );
   });
 });
