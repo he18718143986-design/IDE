@@ -863,3 +863,14 @@ sequenceDiagram
 6. `reject_item` 的指代（原话是否真的指向这个条目）引擎不核对，只核对否定与非问句。这是生成端的 P 类纪律，由 §4.5 发射条件与 G 组把关。
 7. `revival_keys` 的英文元素（如 `mongodb`）会放大 (d) 命中面：「MongoDB 备份」这类无关改写也会触发 `S_REVIVAL_AMBIGUOUS` 卡。这是 K-10 的已知代价，J.11 须监控卡片数（§8.3）。
 8. `remove_item` 是否保留在生成 Schema 中待定（J.10 实施时决定）。本版只规定：否决不用它。
+
+
+## 验收场景分类（密封门禁输入）
+
+编译验收条目时，除填写 `check` 外，应显式给出 `scenario`：
+
+- `POSITIVE`：正常路径或预期成功行为。
+- `NEGATIVE`：拒绝、失败、越权、无效输入或其他必须安全处理的情形。
+- `BOUNDARY`：边界值、容量上限、空值/极值等边界行为。
+
+若方案任一决策的 `risk` 为 `high`，至少一条验收必须标记为 `NEGATIVE`，并按其 `check` 绑定自动命令或人工试玩；缺失时密封门禁返回 `E_WEAK_ACCEPTANCE`。

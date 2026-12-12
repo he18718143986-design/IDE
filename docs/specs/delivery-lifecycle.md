@@ -64,7 +64,7 @@ S2→Seal 冻结时，Daemon 按 TASK-J.32a 把方案项与已登记原话做回
 | **有边界** | 改哪里、花多少有上限 | `ScopePlan.grade.ok === true`，且 `budget_limits` 为合同默认值或更小 | `E_SCOPE_POLICY`（白话区域名） |
 | **可冻结** | 影响施工的分歧已拍板 | 方案 `conflicts[]` 中 `chosen_id === null` 的条数为 0 | `E_SCHEME_CONFLICTS_OPEN` |
 | **可验证** | 有机器能跑的判据，或明确只能试玩 | `verification_spec.commands.length > 0`，或 `manual_confirmation` 已声明（`src/lib/contract.schema.ts` 既有规则） | 方案为 `large` 时，计划在前面插入「测试底座」合同（project-decomposition D-8）；其余情况按 `manual_confirmation` 走试玩验收，并在合入卡上白话提示 |
-| **验收条件质量** | 每条方案验收均有对应验证方式，且无空命令占位 | `ScopePlan.grade.acceptance_quality.ok === true`；自动验收按 acceptance id 绑定非占位命令，试玩验收绑定 `manual_confirmation.acceptance_ids`；结果进入 `plan_digest` | `E_WEAK_ACCEPTANCE`，中栏提示 Supervisor 补齐映射；检查发生在密封前，区别于 S6 施工后测试完整性与红队质询 |
+| **验收条件质量** | 每条方案验收均有对应验证方式；高风险决策另须明确负向场景 | `ScopePlan.grade.acceptance_quality.ok === true`；自动验收按 acceptance id 绑定非占位命令，试玩验收绑定 `manual_confirmation.acceptance_ids`；高风险由 `decisions[].risk=high` 判定，至少一条 `acceptance[].scenario=NEGATIVE`；结果进入 `plan_digest` | `E_WEAK_ACCEPTANCE`，密封前提示 Supervisor 补齐映射/负向场景；区别于 S6 施工后测试完整性与红队质询 |
 
 ---
 

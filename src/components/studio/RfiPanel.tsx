@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import type { DaemonConnection } from "../../lib/daemon-api";
 import {
   answerRfi,
@@ -23,20 +23,6 @@ export function RfiPanel({ conn, contractId }: RfiPanelProps) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  const refresh = useCallback(async () => {
-    if (!conn || !contractId) {
-      setRfis([]);
-      return;
-    }
-    try {
-      const next = await fetchRfis(conn, contractId);
-      setRfis(next);
-      setError(null);
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "读取澄清请求失败");
-    }
-  }, [conn, contractId]);
 
   useEffect(() => {
     let cancelled = false;

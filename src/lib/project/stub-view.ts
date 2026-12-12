@@ -160,7 +160,20 @@ export function schemeViewForStub(
                 a.check === "both")
                 ? a.check
                 : ("both" as const),
+            ...("scenario" in a &&
+            (a.scenario === "POSITIVE" ||
+              a.scenario === "NEGATIVE" ||
+              a.scenario === "BOUNDARY")
+              ? { scenario: a.scenario }
+              : {}),
           })),
+        }
+      : {}),
+    ...("decisions" in scheme && Array.isArray(scheme.decisions)
+      ? {
+          decisions: scheme.decisions
+            .filter((decision) => ids.has(decision.id))
+            .map((decision) => ({ risk: decision.risk })),
         }
       : {}),
     ...(outOfScope.length > 0 ? { out_of_scope: outOfScope } : {}),
