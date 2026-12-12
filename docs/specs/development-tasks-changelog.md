@@ -2837,3 +2837,10 @@
 - PR 与 CI 验收待完成，故当前状态为 `IN_PROGRESS`，不提前标记 COMPLETED。
 
 - TASK-P1.85 closeout prerequisite for P1.86: PR #742 squash `7861bcbe07467c3094e00eb9210c1a9773cf8b8c` merged; Q1/Q2/Q3 resolved as recorded defaults; P1.85 status updated to COMPLETED so its hard-dependent P1.86 card may proceed.
+
+## 2026-12-13 · TASK-P1.87 开工
+
+- 前置 P1.86 已由 PR #744 合入 main（`a27426e34cb4bc7928cb2ee629dded223dbd67f3`）；在独立分支 `feat/p1-87-rfi-backend` 施工。
+- 采用任务卡原已登记 defaults：Q1 仅用户经主 Session Token HTTP 答复；Q2 Worker 不可读取答复；Q3 evidence_refs 可空。未新增方案决策。
+- 实现 RFI Schema / 状态机 / 主仓库 store / 鉴权 HTTP routes / Gateway 绑定合同的 stagent_raise_rfi / Worker 工具封装；不接入 EvidenceBundle、SchemePatch 自动生成或节点暂停。
+- PR / CI 待验证，状态维持 IN_PROGRESS；P1.88 因硬依赖 P1.87 合入，尚未开工。

@@ -260,6 +260,7 @@ import {
 } from "../src/lib/contract.schema";
 import { DeadlockResilience } from "./state/deadlock-resilience";
 import { handleContractRoutes } from "./http/contract-routes";
+import { handleRfiRoutes } from "./rfi/rfi-routes";
 import {
   loadPresentationSnapshot,
   persistPresentation,
