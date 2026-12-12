@@ -4525,6 +4525,12 @@ function Console() {
                     onConfirmDecision={handleSchemeConfirmDecision}
                     onResolveConflict={handleSchemeResolveConflict}
                     onNotesChange={handleSchemeNotesChange}
+                    supplementAvailable={Boolean(chatSession.sessionId)}
+                    onRequestSupplement={() => {
+                      void chatSession.send(
+                        "请根据当前方案，补充可验证、非占位且逐条对应的验收条件。先提出建议，不要自动修改方案，等我确认。",
+                      );
+                    }}
                     onGenerateDemo={() => {
                       void handleGenerateSchemeDemo();
                     }}
