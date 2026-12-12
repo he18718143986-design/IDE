@@ -280,8 +280,8 @@ describe("TASK-P1.87 RFI Gateway and authenticated routes", () => {
 
     daemon = createDaemon({
       repoRoot,
-      startPort: 3650,
-      endPort: 3655,
+      startPort: 3870,
+      endPort: 3875,
       autoShutdownSignals: false,
     });
     const info = await daemon.start();
