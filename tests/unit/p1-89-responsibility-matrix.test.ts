@@ -53,6 +53,30 @@ describe("TASK-P1.89 Responsibility Matrix five-tuple", () => {
     ).toThrow();
   });
 
+  it("rejects every missing tuple dimension and duplicate roles", () => {
+    const valid = buildDefaultResponsibilityMatrix();
+
+    for (const dimension of [
+      "role",
+      "principal",
+      "permission",
+      "accountability",
+      "authority",
+    ] as const) {
+      const malformed = structuredClone(valid) as unknown as {
+        entries: Array<Record<string, unknown>>;
+      };
+      delete malformed.entries[0]![dimension];
+      expect(() => ResponsibilityMatrixSchema.parse(malformed)).toThrow();
+    }
+
+    const duplicateRole = structuredClone(valid);
+    duplicateRole.entries[1]!.role = duplicateRole.entries[0]!.role;
+    expect(() =>
+      ResponsibilityMatrixSchema.parse(duplicateRole),
+    ).toThrow();
+  });
+
   it("builds the single Worker four-corner default and passes the same Schema", () => {
     const matrix = buildDefaultResponsibilityMatrix({
       workerId: "worker-main",
