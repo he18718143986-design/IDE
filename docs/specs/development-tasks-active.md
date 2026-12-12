@@ -3254,7 +3254,7 @@ governance:
 
 ```yaml task-card
 id: TASK-P1.87
-status: NEW_TASK
+status: IN_PROGRESS
 contract:
   intent:
     title: "RFI Non-Blocking Clarification — Skeleton (Daemon)"
@@ -3342,8 +3342,8 @@ design:
     - { path: docs/specs/rfi.md, change: create, why: "RFI 规格", symbols: [] }
   interfaces: []
   test_plan:
-    - { acceptance_id: P187-A, test_path: tests/unit/p1-87-rfi-state-machine.test.ts, level: unit, debt: "待开工交付" }
-    - { acceptance_id: P187-B, test_path: tests/unit/p1-87-rfi-state-machine.test.ts, level: unit, debt: "待开工交付" }
+    - { acceptance_id: P187-A, test_path: tests/unit/p1-87-rfi-state-machine.test.ts, level: unit, debt: "实现已提交；CI / PR 合入验收待完成" }
+    - { acceptance_id: P187-B, test_path: tests/unit/p1-87-rfi-state-machine.test.ts, level: unit, debt: "实现已提交；CI / PR 合入验收待完成" }
     - { acceptance_id: P187-C, test_path: tests/daemon/p1-87-rfi-gateway-and-routes.test.ts, level: integration, debt: "待开工交付" }
     - { acceptance_id: P187-D, test_path: tests/daemon/p1-87-rfi-gateway-and-routes.test.ts, level: integration, debt: "待开工交付" }
     - { acceptance_id: P187-E, test_path: tests/daemon/p1-87-rfi-gateway-and-routes.test.ts, level: integration, debt: "待开工交付" }
@@ -3374,10 +3374,7 @@ governance:
   adr_revisions: []
   defaults:
     - "Q1 默认仅用户答复；Q2 默认 Worker 不可读答复；Q3 默认 evidence_refs 可空"
-  open_questions:
-    - "Q1：答复主体——开工报审 Tina 拍板"
-    - "Q2：Worker 是否可读答复——开工报审 Tina 拍板"
-    - "Q3：evidence_refs 是否必填——开工报审 Tina 拍板"
+  open_questions: []
   estimate: M
   invariants:
     auth: unchanged
