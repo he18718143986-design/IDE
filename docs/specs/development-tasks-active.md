@@ -2970,13 +2970,13 @@ governance:
 >
 > **明确排除**：不做前端白话卡（属 P1.86）；不改施工后红队质询与点亮三证；不给验收条目加命令绑定字段（逐条显式绑定另卡）；不改合同 `verification_spec` 结构；不核销挂账；不算独立验收。
 >
-> **施工决策（P1.85 / PR #742）**：Q1 不按 `check` 分型；Q2 采用 A，golden-slice 占位夹具改为带真实断言的最小脚本；Q3 仅覆盖 npm/node/shell 三类。实现已随 #742 合入，任务卡保持 IN_PROGRESS 以待完工台账回写。
+> **施工决策（P1.85 / PR #742）**：Q1 不按 `check` 分型；Q2 采用 A，golden-slice 占位夹具改为带真实断言的最小脚本；Q3 仅覆盖 npm/node/shell 三类。实现已随 #742 合入，三项开放问题均按施工决策关闭；实现已随 #742 合入，状态记为 COMPLETED。
 >
 > **审批边界**：本审批不是代码施工授权、不是代码合并批准；**立卡 ≠ 开工**；后续施工须 Tina 单卡点名授权；PR 全绿且 CLEAN 后另行报授权合入。
 
 ```yaml task-card
 id: TASK-P1.85
-status: IN_PROGRESS
+status: COMPLETED
 contract:
   intent:
     title: "Acceptance Quality Pre-Seal Check — E_WEAK_ACCEPTANCE"
@@ -3096,10 +3096,7 @@ governance:
   adr_revisions: []
   defaults:
     - "Q1 默认不按 check 分型；Q2 默认 A（改 golden-slice 夹具、断言不动）；Q3 默认只覆盖 npm/node/shell"
-  open_questions:
-    - "Q1：是否按 check 分型细化映射——开工报审 Tina 拍板 → P-551 施工期按默认不分型"
-    - "Q2：golden-slice 占位夹具处置（A 改夹具 / B 放宽 node -e）——开工报审 Tina 拍板 → P-551 施工期拍板 A（L112–113 改为真实断言最小脚本）"
-    - "Q3：占位判定覆盖的语言范围——开工报审 Tina 拍板 → P-551 施工期按默认只覆盖 npm/node/shell"
+  open_questions: []
   estimate: M
   invariants:
     auth: unchanged
