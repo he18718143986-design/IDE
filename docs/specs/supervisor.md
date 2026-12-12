@@ -1791,11 +1791,15 @@ interface ScopePlan {
 | J-14 | MERGED 后展示白话交付卡（改动摘要+用时+继续入口），非仅状态标签 | `tests/ui/delivery-complete-card.test.tsx` | ⏳ |
 | J-15 | 低置信度分流默认按 A 类处理，不产生任何施工副作用 | `tests/unit/construction-message-routing.test.ts` | ⏳ |
 | J-16 | `E_WEAK_ACCEPTANCE` 在中栏显示白话卡并逐条列出原因；补充入口经现有方案对话发送提示，不显示错误码且不新增接口（TASK-P1.86） | `tests/ui/p1-86-weak-acceptance-card.test.tsx` | ⏳ |
+| RFI-01 | 状态机仅允许 OPEN→ANSWERED/REJECTED、ANSWERED/REJECTED→CLOSED，其余拒绝；历史只追加 | `tests/unit/p1-87-rfi-state-machine.test.ts` | ⏳ |
+| RFI-02 | SCOPE_CHANGE 答复只返回 requires_scheme_patch，不改合同范围 / plan_digest / exec_token，不生成 SchemePatch | `tests/unit/p1-87-rfi-state-machine.test.ts` + `tests/daemon/p1-87-rfi-gateway-and-routes.test.ts` | ⏳ |
+| RFI-03 | Worker 仅可为 Gateway 绑定合同创建 OPEN RFI，落主仓库 .stagent/rfis；不进 EvidenceBundle，且不改变 PROTECTED_PATH 拒绝 | `tests/daemon/p1-87-rfi-gateway-and-routes.test.ts` | ⏳ |
+| RFI-04 | /api/rfis 使用主 Session Token、无会话令牌返回 401，复用既有 Daemon listener | `tests/daemon/p1-87-rfi-gateway-and-routes.test.ts` | ⏳ |
 | V-15 | 占位命令判定识别纯 `echo` / `true` / `exit N` / `node -e "process.exit(0)"` 与 npm 默认 test 脚本，真实测试命令不误判（TASK-P1.85） | `tests/unit/p1-85-acceptance-quality.test.ts` | ⏳ |
 | V-16 | 验收只映射到占位命令且未声明手动确认 → `E_WEAK_ACCEPTANCE`；空验收先报 `E_SCHEME_ACCEPTANCE_EMPTY`，路径不合规仍报 `E_SCOPE_POLICY`（TASK-P1.85） | 同上 | ⏳ |
 | V-17 | Daemon 端 `grade.acceptance` 不并入 `grade.ok`，`stagent check` 不算映射、`obligation-tests` 参与判定；确认谓词只信「拒」方向；缺省该字段的旧方案 `plan_digest` 不变（TASK-P1.85） | 同上 | ⏳ |
 
-**统计**：本节 43 条，`✅ 0` / `⏳ 43`。
+**统计**：本节 47 条，`✅ 0` / `⏳ 47`。
 
 ---
 

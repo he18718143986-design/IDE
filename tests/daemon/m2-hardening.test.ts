@@ -127,7 +127,8 @@ describe("M2 / TASK-A.2 stagent_declare_complete", () => {
     expect(names).toContain("stagent_declare_complete");
     expect(names).toContain("stagent_delete_file");
     expect(names).toContain("stagent_web_ingest");
-    expect(names).toHaveLength(7);
+    expect(names).toContain("stagent_raise_rfi");
+    expect(names).toHaveLength(8);
   });
 
   it("未运行验证时返回 VERIFICATION_NOT_RUN blocker", async () => {

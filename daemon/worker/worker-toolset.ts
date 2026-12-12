@@ -1,5 +1,6 @@
 import type { ScopedWorktreeGateway } from "../mcp/gateway";
 import type { MCPToolCallResult } from "../mcp/types";
+import type { StagentRaiseRfiInput } from "../../src/lib/rfi.schema";
 import {
   WORKER_MCP_TOOLS,
   WORKER_STANDARD_TOOLS,
@@ -58,6 +59,7 @@ export interface WorkerToolset {
     summary?: string | undefined;
     touched_paths?: string[] | undefined;
   }): Promise<MCPToolCallResult>;
+  raiseRfi(input: StagentRaiseRfiInput): Promise<MCPToolCallResult>;
 }
 
 export interface MountWorkerToolsOptions {
@@ -131,6 +133,11 @@ export function mountWorkerTools(
     declareComplete: async (input = {}) => {
       assertMounted("stagent_declare_complete");
       return gateway.callTool("stagent_declare_complete", input);
+    },
+
+    raiseRfi: async (input) => {
+      assertMounted("stagent_raise_rfi");
+      return gateway.callTool("stagent_raise_rfi", input);
     },
   };
 }

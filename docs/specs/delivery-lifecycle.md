@@ -44,7 +44,7 @@ Release ── 引用一个已合并提交，可覆盖多份合同（.stagent/re
 | **S3 项目分解** | 已密封方案 + ready PAB（standard/large） | `ProjectPlan`：里程碑、合同桩、依赖 DAG（引用 PAB digest） | Supervisor（分解器） | 计划补丁校验 + PAB 引用一致性 | 同页嵌「项目地图」（非第二套导航）；下一份旁 **「确认开工」** | [`project-decomposition.md`](./project-decomposition.md) |
 | **S3→合同** | 计划中的下一份合同桩 + 已密封 MachineFace | `ScopePlan` → 合同（`.stagent/contracts/<id>.json`） | Daemon | 唯一确认谓词 `evaluateSchemeConfirmation`；§3 可编译判定；ADR-0018 密封门禁 | **「确认开工」**（**该份合同**施工授权；含 SA-1） | supervisor §15、§16.3、§17 D7；runtime §2；ADR-0018 |
 | **S4 技术方案** | 已签合同 + ready PAB + 系统知识库 | [`DesignNote`](../glossary.md#designnote)（`.stagent/records/<id>/design-note.json`）+ 知识库增量计划 | 设计步骤（中栏组件或专用 Agent，形态开放） | DesignNote Schema 与 PAB 一致性校验；五类决策升级规则 | 仅在五类决策时弹意外卡 | [`technical-design-and-knowledge.md`](./technical-design-and-knowledge.md) |
-| **S5 施工** | 合同 + DesignNote + 测试义务 | Worktree 内的改动（`.stagent/worktrees/task-<id>`，分支 `task/<id>`） | Worker | 网关写范围；预算三维熔断；[墓地](../glossary.md#墓地)门禁 | 无（看步骤点亮） | runtime §1～§5；ADR-0003、0013；[`worker-graveyard-gate.md`](./worker-graveyard-gate.md) |
+| **S5 施工** | 合同 + DesignNote + 测试义务 | Worktree 内的改动（`.stagent/worktrees/task-<id>`，分支 `task/<id>`）；非阻断 RFI sidecar（`.stagent/rfis/<contract_id>/<rfi_id>.json`） | Worker（提 RFI）+ Daemon（落盘/校验）+ 用户（答复/驳回） | 网关写范围；预算三维熔断；RFI 不授予权限、不暂停节点，SCOPE_CHANGE 只登记并要求另行 SchemePatch / 重签 | 中栏后续由 P1.88 呈现；本任务只交付后端 | runtime §1～§5；TASK-P1.87 `rfi.md`；[`worker-graveyard-gate.md`](./worker-graveyard-gate.md) |
 | **S6 验证与验收** | 候选提交 | [`EvidenceBundle`](../glossary.md#evidencebundle)（`.stagent/evidence/<contractId>-<evidenceId>.json`）；试玩记录；合并提交 + Trailer | Daemon（判卷）+ 用户（试玩） | `can_merge` 只由退出码派生；测试义务红→绿；知识库漂移检查 | 试玩；**「合入」**（第 2 次点击） | ADR-0005；[`verification-strategy.md`](./verification-strategy.md)；[`evidence-and-acceptance-criteria.md`](./evidence-and-acceptance-criteria.md)；[`playtest-self-check.md`](./playtest-self-check.md) |
 | **S7 发布与运维** | 已合并提交 | `ReleaseRecord`（`.stagent/releases/<id>.json`）；健康检查证据；`live_incident` 回流 | Daemon | 构建与健康检查退出码；失败自动回滚；LIVE 监测 → 线上卡 | **「发布」**（独立点击）；回滚；「让 AI 看看」 | [`release-and-operations.md`](./release-and-operations.md) |
 
@@ -146,6 +146,7 @@ q<n>（原话） → scheme item id（goal-* / mod-* / acc-*） → milestone_id
 | 架构基线 | `.stagent/project/architecture-baseline.json` + `revisions/` | 否 | 新增（ADR-0019，L.7 前置） |
 | 项目计划 | `.stagent/project/plan.json` + `plan.revisions/` | 否 | 新增（L.7） |
 | 设计说明 | `.stagent/records/<contract_id>/design-note.json` | 否 | 新增（L.11） |
+| RFI（非阻断澄清） | `.stagent/rfis/<contract_id>/<rfi_id>.json` | 否 | 新增（TASK-P1.87；不进入 EvidenceBundle） |
 | 系统知识库 | 目标仓库 `docs/system/` | **是** | 新增（ADR-0016，L.12） |
 | 发布记录 | `.stagent/releases/<release_id>.json` | 否 | **L.15 COMPLETED**（#52 / `9829385`） |
 | 凭据 | 保险库（后端见 OQ-REL-1；Keychain / 加密文件回退） | 否，且不落明文 | **L.14 COMPLETED**（#31 / `ae57543`） |

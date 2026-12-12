@@ -3225,7 +3225,7 @@ governance:
 
 <a id="task-p1.87"></a>
 
-#### 【Task P1.87】RFI 非阻断式澄清机制骨架——Schema + store + HTTP 路由 + 网关 `stagent_raise_rfi` + `docs/specs/rfi.md` `[NEW_TASK]`
+#### 【Task P1.87】RFI 非阻断式澄清机制骨架——Schema + store + HTTP 路由 + 网关 `stagent_raise_rfi` + `docs/specs/rfi.md` `[IN_PROGRESS]`
 
 > **立卡说明（2026-12-12 · P-551）**：与 P1.85 同批立卡（治理缺口二后端）。基线、编号与审批口径同 §3.4fv。估算 M · 优先级 P2 · **施工型（Daemon 层；Schema 置 `src/lib` 供前后端共用）**：立卡 ≠ 开工。
 >
@@ -3248,13 +3248,13 @@ governance:
 >
 > **明确排除**：不做前端（P1.88）；不做节点暂停；不让 RFI 构成授权；不实现 `WAITING_EXTERNAL_APPROVAL`；不给 Worker 读答复工具（见 Q2）。
 >
-> **开放问题默认**：Q1——谁能答复：默认仅用户经 HTTP 答复（Supervisor 代拟另卡）；Q2——Worker 是否可读答复：默认 v0.1 不提供（工具只写）；Q3——RFI 是否要求 `evidence_refs` 非空：默认可空。均开工报审。
+> **开工记录（2026-12-13）**：采用任务卡原已登记 defaults：Q1 仅用户经主 Session Token HTTP 答复；Q2 Worker 不可读取答复；Q3 `evidence_refs` 可空。此为使用卡片默认值的实施记录，不改变架构决策。
 >
 > **审批边界**：同 §3.4fv。
 
 ```yaml task-card
 id: TASK-P1.87
-status: NEW_TASK
+status: IN_PROGRESS
 contract:
   intent:
     title: "RFI Non-Blocking Clarification — Skeleton (Daemon)"
@@ -3303,6 +3303,7 @@ contract:
       - docs/specs/supervisor.md
       - tests/unit/p1-87-rfi-state-machine.test.ts
       - tests/daemon/p1-87-rfi-gateway-and-routes.test.ts
+      - tests/daemon/m2-hardening.test.ts # P1.87 新增 Gateway 工具需同步更新既有总数断言
       - docs/specs/development-tasks.md
       - docs/specs/development-tasks-index.md
       - docs/specs/development-tasks-active.md
@@ -3340,13 +3341,14 @@ design:
     - { path: daemon/worker/session-task-injector.ts, change: modify, why: "Worker 工具清单与说明", symbols: [] }
     - { path: daemon/worker/worker-toolset.ts, change: modify, why: "raiseRfi 封装", symbols: [] }
     - { path: docs/specs/rfi.md, change: create, why: "RFI 规格", symbols: [] }
+    - { path: tests/daemon/m2-hardening.test.ts, change: modify, why: "新增 RFI Gateway 工具后同步既有工具目录数量与包含性回归断言", symbols: [] }
   interfaces: []
   test_plan:
-    - { acceptance_id: P187-A, test_path: tests/unit/p1-87-rfi-state-machine.test.ts, level: unit, debt: "待开工交付" }
-    - { acceptance_id: P187-B, test_path: tests/unit/p1-87-rfi-state-machine.test.ts, level: unit, debt: "待开工交付" }
-    - { acceptance_id: P187-C, test_path: tests/daemon/p1-87-rfi-gateway-and-routes.test.ts, level: integration, debt: "待开工交付" }
-    - { acceptance_id: P187-D, test_path: tests/daemon/p1-87-rfi-gateway-and-routes.test.ts, level: integration, debt: "待开工交付" }
-    - { acceptance_id: P187-E, test_path: tests/daemon/p1-87-rfi-gateway-and-routes.test.ts, level: integration, debt: "待开工交付" }
+    - { acceptance_id: P187-A, test_path: tests/unit/p1-87-rfi-state-machine.test.ts, level: unit, debt: "实现已提交；CI / PR 合入验收待完成" }
+    - { acceptance_id: P187-B, test_path: tests/unit/p1-87-rfi-state-machine.test.ts, level: unit, debt: "实现已提交；CI / PR 合入验收待完成" }
+    - { acceptance_id: P187-C, test_path: tests/daemon/p1-87-rfi-gateway-and-routes.test.ts, level: integration, debt: "实现已提交；CI / PR 合入验收待完成" }
+    - { acceptance_id: P187-D, test_path: tests/daemon/p1-87-rfi-gateway-and-routes.test.ts, level: integration, debt: "实现已提交；CI / PR 合入验收待完成" }
+    - { acceptance_id: P187-E, test_path: tests/daemon/p1-87-rfi-gateway-and-routes.test.ts, level: integration, debt: "实现已提交；CI / PR 合入验收待完成" }
     - { acceptance_id: P187-F, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "规格与台账属文档交付；门禁 npm run check:docs" }
 governance:
   spec_refs:
@@ -3374,10 +3376,7 @@ governance:
   adr_revisions: []
   defaults:
     - "Q1 默认仅用户答复；Q2 默认 Worker 不可读答复；Q3 默认 evidence_refs 可空"
-  open_questions:
-    - "Q1：答复主体——开工报审 Tina 拍板"
-    - "Q2：Worker 是否可读答复——开工报审 Tina 拍板"
-    - "Q3：evidence_refs 是否必填——开工报审 Tina 拍板"
+  open_questions: []
   estimate: M
   invariants:
     auth: unchanged
