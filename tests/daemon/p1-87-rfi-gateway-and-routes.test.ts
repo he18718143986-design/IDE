@@ -23,7 +23,15 @@ function makeContract(): SoftwareContract {
     writablePaths: ["src/**"],
     readonlyPaths: [],
     strictlyForbiddenPaths: [],
-    commands: [],
+    commands: [
+      {
+        alias: "test",
+        executable: "npm",
+        args: ["test"],
+        expected_exit_code: 0,
+        timeout_seconds: 60,
+      },
+    ],
   });
   return softwareContractSchema.parse({
     ...draft,
