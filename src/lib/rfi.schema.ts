@@ -31,11 +31,57 @@ export const RfiSchema = z.object({
   updated_at: z.string().datetime(),
   history: z.array(RfiHistoryEntrySchema).min(1),
 }).strict().superRefine((rfi, ctx) => {
-  if (rfi.history.some((entry) => entry.action === "ANSWERED") && !rfi.answer) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "answered RFI must retain answer" });
+  const actions = rfi.history.map((entry) => entry.action);
+  if (actions[0] !== "OPENED") {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "RFI history must start with OPENED" });
   }
-  if (rfi.resolution && !rfi.history.some((entry) => entry.action === "ANSWERED")) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "resolution is only valid after an answer" });
+  if (rfi.created_at !== rfi.history[0]?.at) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "created_at must match the opening event" });
+  }
+  if (rfi.updated_at !== rfi.history[rfi.history.length - 1]?.at) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "updated_at must match the latest history event" });
+  }
+
+  for (let index = 1; index < actions.length; index += 1) {
+    const previous = actions[index - 1];
+    const current = actions[index];
+    const legal = (previous === "OPENED" && (current === "ANSWERED" || current === "REJECTED")) ||
+      ((previous === "ANSWERED" || previous === "REJECTED") && current === "CLOSED");
+    if (!legal) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "RFI history contains an illegal state transition" });
+      break;
+    }
+  }
+
+  const hasAnswerEvent = actions.includes("ANSWERED");
+  const hasRejectEvent = actions.includes("REJECTED");
+  if (hasAnswerEvent && hasRejectEvent) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "RFI cannot be both answered and rejected" });
+  }
+  if (hasAnswerEvent !== (typeof rfi.answer === "string" && rfi.answer.trim().length > 0 && rfi.resolution !== undefined)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "answer and resolution must exist exactly when an answer event exists" });
+  }
+  if (!hasAnswerEvent && (rfi.answer !== undefined || rfi.resolution !== undefined)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "unanswered RFI cannot carry an answer or resolution" });
+  }
+
+  const last = actions[actions.length - 1];
+  const expectedLast: Record<RfiStatus, string> = {
+    OPEN: "OPENED",
+    ANSWERED: "ANSWERED",
+    REJECTED: "REJECTED",
+    CLOSED: "CLOSED",
+  };
+  if (last !== expectedLast[rfi.status]) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "RFI status does not match its latest history event" });
+  }
+  if (rfi.status === "CLOSED" && actions[actions.length - 2] !== "ANSWERED" && actions[actions.length - 2] !== "REJECTED") {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "CLOSED must follow ANSWERED or REJECTED" });
+  }
+  if (rfi.status === "REJECTED" || (rfi.status === "CLOSED" && actions[actions.length - 2] === "REJECTED")) {
+    if (rfi.answer !== undefined || rfi.resolution !== undefined) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "rejected RFI cannot carry an answer or resolution" });
+    }
   }
 });
 

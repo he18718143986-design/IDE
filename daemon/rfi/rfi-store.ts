@@ -51,6 +51,7 @@ export function createRfi(repoRoot: string, input: {
       action: "OPENED",
     }],
   });
+  fs.mkdirSync(path.dirname(target), { recursive: true });
   writeJsonAtomic(target, rfi);
   return rfi;
 }

@@ -144,7 +144,10 @@ describe("P1.87 RFI Worker gateway and routes", () => {
       end(body?: string) { this.body = body ?? ""; return this; },
     } as unknown as http.ServerResponse & { statusCode: number; body: string };
 
-    await daemon.handleHttpRequest(
+    const invokeHttpRequest = (daemon as unknown as {
+      handleHttpRequest(req: http.IncomingMessage, res: http.ServerResponse): Promise<void>;
+    }).handleHttpRequest.bind(daemon);
+    await invokeHttpRequest(
       { url: "/api/rfis?contract_id=c-unauthorized", method: "GET", headers: { host: "127.0.0.1" } } as http.IncomingMessage,
       response,
     );
