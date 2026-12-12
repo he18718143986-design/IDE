@@ -1790,10 +1790,12 @@ interface ScopePlan {
 | J-12 | 质询台三栏并排渲染 + 双白话按钮；低置信度不替用户裁决且界面无技术分类字样 | `tests/ui/dispute-triad-pane.test.tsx` | ⏳ |
 | J-13 | 自动重试期内节点不渲染红色失败态；重试耗尽才出现意外卡 | `tests/ui/construction-retry-presentation.test.tsx` | ⏳ |
 | J-14 | MERGED 后展示白话交付卡（改动摘要+用时+继续入口），非仅状态标签 | `tests/ui/delivery-complete-card.test.tsx` | ⏳ |
-| S2-05 | 每条 acceptance 按 id 绑定非占位自动命令或人工确认；缺失映射/echo 占位导致 `E_WEAK_ACCEPTANCE`，质量结果进入 plan_digest | `tests/unit/acceptance-quality.test.ts` + `tests/unit/scheme-confirmation-gate.test.ts` | ⏳ |
+| S2-10 | 每条 acceptance 按 id 绑定非占位自动命令或人工确认；缺失映射/echo 占位导致 `E_WEAK_ACCEPTANCE`，质量结果进入 plan_digest | `tests/unit/acceptance-quality.test.ts` + `tests/unit/scheme-confirmation-gate.test.ts` | ⏳ |
 | J-15 | 低置信度分流默认按 A 类处理，不产生任何施工副作用 | `tests/unit/construction-message-routing.test.ts` | ⏳ |
+| S5-01 | Worker 通过 `stagent_raise_rfi` 登记非阻断澄清；状态转换合法，`SCOPE_CHANGE` 不授予范围或施工权限 | `tests/unit/rfi-state-machine.test.ts` + `tests/unit/rfi-gateway.test.ts` | ⏳ |
+| V2-01 | 单 Worker 默认责任矩阵 Schema 覆盖 Supervisor/Worker/Daemon/User 五元模型；仅落盘为描述性产物，不接 Gateway 门禁 | `tests/unit/responsibility-matrix.schema.test.ts` | ⏳ |
 
-**统计**：本节 39 条，`✅ 0` / `⏳ 39`。
+**统计**：本节 42 条，`✅ 0` / `⏳ 42`。
 
 ---
 
