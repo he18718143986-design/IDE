@@ -1,11 +1,19 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { SchemeReviewPane } from "../../src/components/studio/SchemeReviewPane";
+import { stubOfflineFetch } from "../../src/tests/setup";
 import {
   emptySchemeDraft,
   type SchemeConfirmationDecision,
 } from "../../src/lib/journey/scheme-draft";
+
+beforeEach(() => {
+  stubOfflineFetch([
+    "/api/knowledge/modules",
+    "/api/supervisor/surface-log",
+  ]);
+});
 
 function confirmation(
   code: SchemeConfirmationDecision["code"],
