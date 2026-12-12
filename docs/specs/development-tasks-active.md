@@ -3225,7 +3225,7 @@ governance:
 
 <a id="task-p1.87"></a>
 
-#### 【Task P1.87】RFI 非阻断式澄清机制骨架——Schema + store + HTTP 路由 + 网关 `stagent_raise_rfi` + `docs/specs/rfi.md` `[NEW_TASK]`
+#### 【Task P1.87】RFI 非阻断式澄清机制骨架——Schema + store + HTTP 路由 + 网关 `stagent_raise_rfi` + `docs/specs/rfi.md` `[IN_PROGRESS]`
 
 > **立卡说明（2026-12-12 · P-551）**：与 P1.85 同批立卡（治理缺口二后端）。基线、编号与审批口径同 §3.4fv。估算 M · 优先级 P2 · **施工型（Daemon 层；Schema 置 `src/lib` 供前后端共用）**：立卡 ≠ 开工。
 >
