@@ -369,7 +369,7 @@ describe("T-HTTP S205–S207 范围预检与快照漂移（真 Daemon）", () =>
         JSON.stringify({
           name: "legacy",
           private: true,
-          scripts: { test: 'node -e "process.exit(0)"' },
+          scripts: { test: "node --test" },
         }),
       );
       fs.mkdirSync(path.join(repo, "src", "pages"), { recursive: true });
