@@ -73,7 +73,7 @@ const TOOL_DESCRIPTIONS: Readonly<Record<WorkerStandardTool, string>> = {
   stagent_declare_complete: "声明任务完成，由 Daemon 判定是否可进入审计",
   stagent_list_dir: "stagent_list_directory 的历史命名别名，行为完全一致",
   stagent_raise_rfi:
-    "向 Daemon 登记一条 OPEN RFI（澄清或范围变更请求）；只记录问题，不会暂停节点、修改合同范围或授予权限。"
+    "向 Daemon 登记一条 OPEN RFI（澄清或范围变更请求）；只记录问题，不会暂停节点、修改合同范围或授予权限。",
 };
 
 /** Worktree 边界违规：复用 §9.3 的 SCOPE_VIOLATION 归因，不新增野码 */
