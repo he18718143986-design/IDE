@@ -283,8 +283,7 @@ describe("TASK-P1.87 RFI Gateway and authenticated routes", () => {
     fs.mkdirSync(contractDir, { recursive: true });
     const contractPath = path.join(contractDir, `${contract.contract_id}.json`);
     // 使用完整合法合同夹具，避免 Daemon 启动恢复时读到非合同哨兵对象。
-    const contractSentinel = JSON.stringify(contract);
-    fs.writeFileSync(contractPath, contractSentinel);
+    fs.writeFileSync(contractPath, JSON.stringify(contract));
 
     daemon = createDaemon({
       repoRoot,
@@ -293,6 +292,11 @@ describe("TASK-P1.87 RFI Gateway and authenticated routes", () => {
       autoShutdownSignals: false,
     });
     const info = await daemon.start();
+    // Daemon 启动恢复可能规范化合同序列化或收敛运行态；以启动完成后的完整合同为基线，
+    // 再验证 RFI 答复本身没有改写范围、版本或任何合同字段。
+    const contractAfterDaemonStart = JSON.parse(
+      fs.readFileSync(contractPath, "utf8"),
+    );
     const unauthenticated = await requestJson(
       info.port,
       "GET",
@@ -342,7 +346,9 @@ describe("TASK-P1.87 RFI Gateway and authenticated routes", () => {
     expect(answered.body.rfi.state).toBe("ANSWERED");
     expect(answered.body.rfi.resolution).toBe("SCOPE_CHANGE");
     expect(answered.body.requires_scheme_patch).toBe(true);
-    expect(fs.readFileSync(contractPath, "utf8")).toBe(contractSentinel);
+    expect(JSON.parse(fs.readFileSync(contractPath, "utf8"))).toEqual(
+      contractAfterDaemonStart,
+    );
     expect(
       fs.existsSync(path.join(repoRoot, ".stagent", "scheme-patches")),
     ).toBe(false);
