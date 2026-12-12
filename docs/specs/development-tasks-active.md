@@ -2938,3 +2938,685 @@ governance:
 <a id="task-p1.84"></a>
 
 > **迁出注记**：`TASK-P1.84` 已于 P-548 完工回写（施工 [#735](https://github.com/he18718143986-design/IDE/pull/735) squash 合入 main `7faf71e4f872ee3ae722cf70ceb6ace9214b514f`；立卡 P-546；施工预占 P-547），详细卡正文已迁入 [`development-tasks-completed.md#task-p1.84`](./development-tasks-completed.md#task-p1.84) §3.4fu，专报 [`p1-84-ai-assisted-governance.md`](../ledger/p1-84-ai-assisted-governance.md)。DoD：(a) 规范六节按卡面（无「例外与豁免」「变更管理」）；(b) 模板 06 三态 +「未验证项」必填；(c) `docs/README.md` 文档地图增补 + `playtest-self-check.md` L198 指针；(d) 附录 A 人工补位五项（独立复核有 P1.47 出处，其余四项待补）；(e) 专报落盘（首节留痕指令与卡面差异四项裁定）；(f) 台账五文件由本回写同步。Q1 列出五项并修正出处（conf-5 + `system-architecture.md` L240 / L243–245）；Q2 只定义模板与规则；Q3 不写豁免规则；`open_questions: []`。**治理规范落地 ≠ 流程已试运行**——规范与模板已落库，但尚未在真实卡上跑过一遍，试运行验证留待后续；不算独立验收；不升格独立证据（第七次仍 `contract_1796382160293_2ujcu` / `f82781c4` / `94882522`；第六次仍 P-427；不推翻 P-392）；不核销任何挂账；未读凭据，未读 `.stagent/`。
+
+
+### 3.4fv 验收条件质量密封前预审——`E_WEAK_ACCEPTANCE`（TASK-P1.85 · NEW_TASK）
+
+<a id="task-p1.85"></a>
+
+#### 【Task P1.85】验收条件质量密封前预审——共享检测模块 + `grade.acceptance` + 确认谓词 `E_WEAK_ACCEPTANCE` `[NEW_TASK]`
+
+> **立卡说明（2026-12-12 · P-551）**：依 Tina 点名（治理缺口一，优先级最高、无外部依赖）与本会话拍板「按五卡拆分立卡」立卡。操作者由我执行。纯 docs 变更，不改产品代码与测试。基线 official main `ff3c536486a0da23dbde542e177b6968dbb2f5c6`（[#738](https://github.com/he18718143986-design/IDE/pull/738) / P-550）。当场实读 changelog 首条为 `## P-550`（第 533 条 / 可见 `364.`），全库无 `## P-551` / `TASK-P1.85`～`TASK-P1.89` / `3.4fv`～`3.4fz` / `p1-85`～`p1-89`；五卡共用 **P-551**（版本头第 **534** 条，可见 **`365.`**）；可见序号 `365.` ≠ 历史编号 P-365；**P-285 未占用、不改号**。估算 M · 优先级 P1 · **施工型（纯函数 + Daemon 层）**：立卡 ≠ 开工，开工须 Tina 单卡点名。
+>
+> **来源与立卡实读（main `ff3c5364`）**：`src/lib/journey/scope-plan.ts` L48–51 `ScopePlanGrade` 仅 `{ ok, rejected }`（路径分级），L217 `digestBearingPlan` 把 grade 算进 `plan_digest`；`src/lib/journey/scheme-draft.ts` L655–659 `evaluateScopeGate` 见 `!grade.ok` 即报 `E_SCOPE_POLICY`，L699 `evaluateSchemeConfirmation`，L785–800 在范围门之后报 `E_SCHEME_ACCEPTANCE_EMPTY`，错误码联合类型在 L317–328，验收条目 L78 只有 `check: auto|playtest|both`、无命令映射字段；`daemon/supervisor/scope-plan-builder.ts` L302–340 `verificationFromPackageJson` 只看 `scripts.test` / `scripts.typecheck` 是否存在、不读脚本内容；`daemon/guard/test-integrity.ts` L80–141 断言计数 / skip·only 识别（`ASSERTION_PATTERNS` / `WEAKEN_INSERT_PATTERNS` / `countMatches`）；`daemon/graph/illumination-verifier.ts` L137–147 `verificationSetBlocked` 只查命令集是否为空。全仓无「占位命令」检测。`docs/specs/delivery-lifecycle.md` §3「可验证」行（L66）只要求 `commands.length > 0` 或 `manual_confirmation`；`docs/specs/supervisor.md` §4.5（L278–282）的「红队质询：查假测试/空断言」是**施工后**口径。
+>
+> **DoD**：
+> - **(a) 共享检测模块**：新建 `src/lib/verification/test-quality.ts`（纯函数、无 I/O），从 `test-integrity.ts` 抽出断言计数 / skip·only 识别、从 `illumination-verifier.ts` 抽出「空命令集」判定，两处改为 import，**既有行为与导出不变**；新增 `isPlaceholderCommand(cmd, scripts)`：判定纯 `echo` / `true` / `exit 0` / `node -e "process.exit(0)"` 一类无断言命令，`npm run <x>` 时按传入的 `scripts[x]` 正文判定（含 npm 默认 `echo "Error: no test specified" && exit 1`）。
+> - **(b) `grade.acceptance` 子字段**：`ScopePlanGrade` 新增**可选**字段 `acceptance?: { ok: boolean; weak: { id: string; reason: string }[] }`，由 `scope-plan-builder.ts` 依方案 `acceptance[]` 与 `verification` 计算（package.json 脚本正文由 Daemon 读后传入纯函数）；**`grade.ok` 语义不变（只管路径）**，不得并入，避免误报 `E_SCOPE_POLICY`。字段进 `plan_digest`：新方案 digest 随之变化，旧方案（无该字段）digest 不变。
+> - **(c) 映射规则（v0.1）**：每条验收须映射到「至少一条非占位验证命令」或「`verification.manual_only === true`（手动确认）」之一；两者皆无即该条 weak。按 `check` 分型细化（`auto`/`both` 必须有非占位命令）按 Q1 开工报审。
+> - **(d) 确认谓词**：`evaluateSchemeConfirmation` 在 `E_SCHEME_ACCEPTANCE_EMPTY` **之后**新增 `E_WEAK_ACCEPTANCE`（错误码联合类型追加），按 scopePlan 当场重算、不信任传入的 `grade.acceptance`；既有错误码与先后顺序不变；`reasons[]` 用白话列出 weak 条目。
+> - **(e) 规格**：`delivery-lifecycle.md` §3「可验证」行补「非占位 + 逐条映射」判据与 `E_WEAK_ACCEPTANCE`；`supervisor.md` §4.5 补一段写明本检查发生在**密封（签署）前**，与施工后红队质询区分；§18 新增 V-15～V-17（初始 ⏳）。
+> - **(f) 测试**：新建 `tests/unit/p1-85-acceptance-quality.test.ts`；既有 `test-integrity-guard` / 点亮 / scope-plan / 确认门测试回归不变红（golden-slice 夹具见 Q2）。
+>
+> **writable**：新建 `src/lib/verification/test-quality.ts`；`src/lib/journey/scope-plan.ts` 限 `ScopePlanGrade`（L48–51）与 `buildScopePlan` 相关 grade 拷贝段；`src/lib/journey/scheme-draft.ts` 限错误码联合（L317–328）与 `evaluateSchemeConfirmation` 末段（L785–805）；`daemon/supervisor/scope-plan-builder.ts` 限 `verificationFromPackageJson`（L302–340）与 grade 组装（L584–590、L735–738）；`daemon/guard/test-integrity.ts` 限 L80–141 改为 import；`daemon/graph/illumination-verifier.ts` 限 L137–147 改为 import；`docs/specs/delivery-lifecycle.md` §3；`docs/specs/supervisor.md` §4.5 与 §18；新测试；Q2 拍板选 A 时追加 `tests/e2e/golden-slice.test.ts` 限 L110–113 夹具脚本；台账五文件 + completed。
+>
+> **readonly**：`daemon/supervisor/scope-gate.ts`、`daemon/supervisor/scope-preflight.ts`（`assertSignedContractMatchesSnapshot` 只复核路径分级，不改）、`src/lib/writable-scope-grade.ts`、`src/lib/contract.schema.ts`、`src/lib/contract-card.ts`、`src/lib/journey/confirm-scheme-atomic.ts`、`daemon/mcp/gateway.ts`、`daemon/core/exec-token.ts`、Evidence schema、上述限定行段以外全部、其余既有测试（含 `tests/unit/test-integrity-guard.test.ts`、`tests/unit/scheme-confirmation-gate.test.ts`、`tests/unit/scope-plan.test.ts`、`tests/integration/scheme-confirm-http-injection.test.ts`）。
+>
+> **停工点**：需改 `grade.ok` 语义或既有错误码顺序；需把字段改成必填（会让 20 个既有测试文件的 grade 字面量类型报错）；需改 readonly 文件；既有测试变红且不在 Q2 范围内；需改 exec_token / Evidence；需读 `.stagent/` 或凭据——命中即停工报审。
+>
+> **明确排除**：不做前端白话卡（属 P1.86）；不改施工后红队质询与点亮三证；不给验收条目加命令绑定字段（逐条显式绑定另卡）；不改合同 `verification_spec` 结构；不核销挂账；不算独立验收。
+>
+> **开放问题默认**：Q1——是否按 `check` 分型（默认 v0.1 不分型，只要求「非占位命令或手动确认」二选一）；Q2——`tests/e2e/golden-slice.test.ts` L112–113 的 `node -e "process.exit(0)"` 本身就是占位脚本，新规则下会被拒签：默认 **A**＝本卡把该夹具改为带真实断言的最小脚本（断言不动）；备选 B＝`node -e` 不计占位（检测变弱）；Q3——占位判定是否覆盖 Python / Go 工程命令（默认只覆盖 npm/node/shell 三类）。均开工报审 Tina 拍板。
+>
+> **审批边界**：本审批不是代码施工授权、不是代码合并批准；**立卡 ≠ 开工**；后续施工须 Tina 单卡点名授权；PR 全绿且 CLEAN 后另行报授权合入。
+
+```yaml task-card
+id: TASK-P1.85
+status: NEW_TASK
+contract:
+  intent:
+    title: "Acceptance Quality Pre-Seal Check — E_WEAK_ACCEPTANCE"
+    description: >-
+      施工型：方案签署（密封）前检查验收条件质量。抽共享检测模块（断言计数 / skip·only / 空命令集）
+      并新增占位命令判定；ScopePlan.grade 新增可选 acceptance 子字段（不并入 grade.ok）；
+      evaluateSchemeConfirmation 在 E_SCHEME_ACCEPTANCE_EMPTY 之后报 E_WEAK_ACCEPTANCE。立卡 ≠ 开工。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P185-A
+      check: auto
+      text: >-
+        共享模块抽出后 test-integrity 与 illumination-verifier 行为不变（既有测试回归不变红）。
+    - id: P185-B
+      check: auto
+      text: >-
+        isPlaceholderCommand 识别纯 echo / true / exit 0 / node -e process.exit(0) 与 npm 默认 test 脚本；真实测试命令不误判。
+    - id: P185-C
+      check: auto
+      text: >-
+        验收全部只映射到占位命令且非手动确认时 evaluateSchemeConfirmation 返回 E_WEAK_ACCEPTANCE，拒签。
+    - id: P185-D
+      check: auto
+      text: >-
+        判定顺序：空验收先报 E_SCHEME_ACCEPTANCE_EMPTY；路径不合规仍报 E_SCOPE_POLICY（grade.ok 语义不变）。
+    - id: P185-E
+      check: auto
+      text: >-
+        manual_only 方案或含非占位命令的方案照常放行；grade.acceptance 缺省的旧方案 plan_digest 不变。
+    - id: P185-F
+      check: auto
+      text: >-
+        lifecycle §3 与 supervisor §4.5 写明密封前检查并与施工后红队质询区分；§18 新增 V-15～V-17（⏳）；台账回写。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - src/lib/verification/test-quality.ts
+      - src/lib/journey/scope-plan.ts
+      - src/lib/journey/scheme-draft.ts
+      - daemon/supervisor/scope-plan-builder.ts
+      - daemon/guard/test-integrity.ts
+      - daemon/graph/illumination-verifier.ts
+      - docs/specs/delivery-lifecycle.md
+      - docs/specs/supervisor.md
+      - tests/unit/p1-85-acceptance-quality.test.ts
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+      - docs/specs/development-tasks-changelog.md
+    readonly_paths:
+      - daemon/supervisor/scope-gate.ts
+      - daemon/supervisor/scope-preflight.ts
+      - src/lib/writable-scope-grade.ts
+      - src/lib/contract.schema.ts
+      - src/lib/contract-card.ts
+      - src/lib/journey/confirm-scheme-atomic.ts
+      - daemon/mcp/gateway.ts
+      - daemon/core/exec-token.ts
+      - tests/unit/test-integrity-guard.test.ts
+      - tests/unit/scheme-confirmation-gate.test.ts
+      - tests/unit/scope-plan.test.ts
+      - tests/integration/scheme-confirm-http-injection.test.ts
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: p185-unit, executable: npx, args: [vitest, run, tests/unit/p1-85-acceptance-quality.test.ts] }
+      - { alias: p185-regress, executable: npx, args: [vitest, run, tests/unit/test-integrity-guard.test.ts, tests/unit/scheme-confirmation-gate.test.ts, tests/unit/scope-plan.test.ts] }
+      - { alias: typecheck, executable: npx, args: [tsc, --noEmit] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    开工首步报审 Q1～Q3；先抽共享模块并让两处原地 import（行为不变），再加占位判定与 grade.acceptance
+    可选字段，最后在确认谓词末段追加 E_WEAK_ACCEPTANCE；规格两处与 §18 同 PR 落地。
+  touches:
+    - { path: src/lib/verification/test-quality.ts, change: create, why: "共享断言 / 空命令集 / 占位命令检测", symbols: [] }
+    - { path: src/lib/journey/scope-plan.ts, change: modify, why: "ScopePlanGrade 可选 acceptance 子字段", symbols: [] }
+    - { path: src/lib/journey/scheme-draft.ts, change: modify, why: "E_WEAK_ACCEPTANCE 错误码与确认谓词末段", symbols: [] }
+    - { path: daemon/supervisor/scope-plan-builder.ts, change: modify, why: "读脚本正文并计算 grade.acceptance", symbols: [] }
+    - { path: daemon/guard/test-integrity.ts, change: modify, why: "改为 import 共享模块，行为不变", symbols: [] }
+    - { path: daemon/graph/illumination-verifier.ts, change: modify, why: "改为 import 共享模块，行为不变", symbols: [] }
+    - { path: tests/unit/p1-85-acceptance-quality.test.ts, change: create, why: "占位判定 / 拒签 / 顺序 / digest 测试", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P185-A, test_path: tests/unit/test-integrity-guard.test.ts, level: unit, debt: "待开工交付；回归见 p185-regress" }
+    - { acceptance_id: P185-B, test_path: tests/unit/p1-85-acceptance-quality.test.ts, level: unit, debt: "待开工交付" }
+    - { acceptance_id: P185-C, test_path: tests/unit/p1-85-acceptance-quality.test.ts, level: unit, debt: "待开工交付" }
+    - { acceptance_id: P185-D, test_path: tests/unit/p1-85-acceptance-quality.test.ts, level: unit, debt: "待开工交付" }
+    - { acceptance_id: P185-E, test_path: tests/unit/p1-85-acceptance-quality.test.ts, level: unit, debt: "待开工交付" }
+    - { acceptance_id: P185-F, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "规格与台账属文档交付；门禁 npm run check:docs" }
+governance:
+  spec_refs:
+    - docs/specs/development-tasks-active.md#task-p1.85
+    - docs/specs/delivery-lifecycle.md
+    - docs/specs/supervisor.md
+  depends_on: []
+  code_facts:
+    - { ref: "src/lib/journey/scope-plan.ts:48-51", note: "P-551 实读 · ScopePlanGrade 仅 ok / rejected" }
+    - { ref: "src/lib/journey/scope-plan.ts:217", note: "P-551 实读 · digestBearingPlan 含 grade" }
+    - { ref: "src/lib/journey/scheme-draft.ts:655-659", note: "P-551 实读 · !grade.ok → E_SCOPE_POLICY" }
+    - { ref: "src/lib/journey/scheme-draft.ts:785-800", note: "P-551 实读 · 范围门后报 E_SCHEME_ACCEPTANCE_EMPTY" }
+    - { ref: "daemon/supervisor/scope-plan-builder.ts:302-340", note: "P-551 实读 · 只看脚本是否存在，不读正文" }
+    - { ref: "daemon/guard/test-integrity.ts:80-141", note: "P-551 实读 · 断言计数与 skip/only 识别" }
+    - { ref: "daemon/graph/illumination-verifier.ts:137-147", note: "P-551 实读 · 只查空命令集" }
+    - { ref: "tests/e2e/golden-slice.test.ts:110-113", note: "P-551 实读 · 夹具 test/typecheck 为 node -e process.exit(0)（Q2）" }
+  non_goals:
+    - "不做前端白话卡（P1.86）；不改施工后红队质询与点亮三证"
+    - "不给验收条目加命令绑定字段；不改合同 verification_spec 结构"
+    - "不改 exec_token 语义；不改 Evidence；不读 .stagent/；不读凭据"
+    - "立卡 ≠ 开工"
+  fail:
+    - "把验收质量并进 grade.ok 导致误报 E_SCOPE_POLICY；改变既有错误码顺序"
+    - "共享模块抽出后既有检测行为变化；把 grade.acceptance 设为必填导致既有测试类型报错"
+  adr_revisions: []
+  defaults:
+    - "Q1 默认不按 check 分型；Q2 默认 A（改 golden-slice 夹具、断言不动）；Q3 默认只覆盖 npm/node/shell"
+  open_questions:
+    - "Q1：是否按 check 分型细化映射——开工报审 Tina 拍板"
+    - "Q2：golden-slice 占位夹具处置（A 改夹具 / B 放宽 node -e）——开工报审 Tina 拍板"
+    - "Q3：占位判定覆盖的语言范围——开工报审 Tina 拍板"
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+### 3.4fw `E_WEAK_ACCEPTANCE` 中栏白话卡（TASK-P1.86 · NEW_TASK）
+
+<a id="task-p1.86"></a>
+
+#### 【Task P1.86】`E_WEAK_ACCEPTANCE` 中栏白话卡——提示 Supervisor 补充验收条件 `[NEW_TASK]`
+
+> **立卡说明（2026-12-12 · P-551）**：与 P1.85 同批立卡（治理缺口一的前端半张）。基线、编号与审批口径同 §3.4fv。估算 S · 优先级 P1 · **施工型（前端层）** · 硬依赖 TASK-P1.85 合入：立卡 ≠ 开工。
+>
+> **来源与立卡实读（main `ff3c5364`）**：确认结果码在中栏的既有渲染先例为 `src/components/studio/SchemeReviewPane.tsx` L485（`E_SCOPE_APPROVAL_REQUIRED`）与 L739（`E_SCOPE_POLICY` 文案）；确认决策经 `src/routes/index.tsx` L1840 透传 `code`。卡片组件先例 `src/components/supervisor/DesignDependencySurpriseCard.tsx`（94 行，于 `src/routes/index.tsx` L3735 挂载）。前端只经 Daemon HTTP，不直读盘（`AGENTS.md`）。
+>
+> **DoD**：(a) 新建 `src/components/supervisor/WeakAcceptanceCard.tsx`：白话说明「这几条验收还没有能自动核对的检查」，逐条列出 `reasons[]`，给「请 Supervisor 补充验收条件」入口（复用既有方案对话发送通道，不新增后端接口）；(b) `SchemeReviewPane.tsx` 在 `confirmation.code === "E_WEAK_ACCEPTANCE"` 时渲染该卡，**不显示技术错误码字样**；(c) 既有 `E_SCOPE_POLICY` / `E_SCOPE_APPROVAL_REQUIRED` 渲染不变；(d) `supervisor.md` §18 新增 J-16（⏳）；(e) 新测试 `tests/ui/p1-86-weak-acceptance-card.test.tsx`。
+>
+> **writable**：新建 `src/components/supervisor/WeakAcceptanceCard.tsx`；`src/components/studio/SchemeReviewPane.tsx` 限确认结果分支（L480–490、L735–745 就近）；`docs/specs/supervisor.md` §18；新测试；台账五文件 + completed。
+>
+> **readonly**：`src/lib/journey/scheme-draft.ts`（P1.85 产物）、`src/routes/index.tsx`、`src/lib/daemon-api.ts`、全部 `daemon/**`、`DesignDependencySurpriseCard.tsx`、既有 UI 测试。
+>
+> **停工点**：P1.85 未合入；需新增后端接口或改 daemon；需改 `routes/index.tsx`；既有 UI 测试变红——命中即停工报审。
+>
+> **明确排除**：不改判定逻辑；不自动替用户补验收；不加新错误码。
+>
+> **开放问题默认**：Q1——「补充验收」入口是预填一句话进方案对话（默认），还是仅提示文字，开工报审。
+>
+> **审批边界**：同 §3.4fv；P1.85 合入后方可点名开工。
+
+```yaml task-card
+id: TASK-P1.86
+status: NEW_TASK
+contract:
+  intent:
+    title: "Weak Acceptance Plain-Language Card (Middle Column)"
+    description: >-
+      施工型（前端）：方案确认返回 E_WEAK_ACCEPTANCE 时在中栏显示白话卡，逐条列出薄弱验收并提示
+      Supervisor 补充验收条件；不显示技术错误码，不新增后端接口。硬依赖 P1.85。立卡 ≠ 开工。
+    risk_level: LOW
+  acceptance:
+    - id: P186-A
+      check: auto
+      text: >-
+        confirmation.code 为 E_WEAK_ACCEPTANCE 时渲染 WeakAcceptanceCard，逐条列出 reasons，界面无技术错误码字样。
+    - id: P186-B
+      check: auto
+      text: >-
+        点「补充验收条件」经既有方案对话通道发送提示，不调用新接口。
+    - id: P186-C
+      check: auto
+      text: >-
+        E_SCOPE_POLICY / E_SCOPE_APPROVAL_REQUIRED 渲染不变；§18 新增 J-16（⏳）；台账回写。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - src/components/supervisor/WeakAcceptanceCard.tsx
+      - src/components/studio/SchemeReviewPane.tsx
+      - docs/specs/supervisor.md
+      - tests/ui/p1-86-weak-acceptance-card.test.tsx
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+      - docs/specs/development-tasks-changelog.md
+    readonly_paths:
+      - src/lib/journey/scheme-draft.ts
+      - src/routes/index.tsx
+      - src/lib/daemon-api.ts
+      - src/components/supervisor/DesignDependencySurpriseCard.tsx
+    strictly_forbidden_paths:
+      - .stagent/**
+      - daemon/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: p186-ui, executable: npx, args: [vitest, run, tests/ui/p1-86-weak-acceptance-card.test.tsx] }
+      - { alias: typecheck, executable: npx, args: [tsc, --noEmit] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    参照 DesignDependencySurpriseCard 的卡片结构新建白话卡，在 SchemeReviewPane 确认结果分支按 code 渲染；
+    入口复用既有方案对话发送通道。
+  touches:
+    - { path: src/components/supervisor/WeakAcceptanceCard.tsx, change: create, why: "白话卡", symbols: [] }
+    - { path: src/components/studio/SchemeReviewPane.tsx, change: modify, why: "按 E_WEAK_ACCEPTANCE 渲染", symbols: [] }
+    - { path: tests/ui/p1-86-weak-acceptance-card.test.tsx, change: create, why: "渲染与入口测试", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P186-A, test_path: tests/ui/p1-86-weak-acceptance-card.test.tsx, level: unit, debt: "待开工交付（依赖 P1.85）" }
+    - { acceptance_id: P186-B, test_path: tests/ui/p1-86-weak-acceptance-card.test.tsx, level: unit, debt: "待开工交付（依赖 P1.85）" }
+    - { acceptance_id: P186-C, test_path: tests/ui/p1-86-weak-acceptance-card.test.tsx, level: unit, debt: "待开工交付；§18 与台账门禁 npm run check:docs" }
+governance:
+  spec_refs:
+    - docs/specs/development-tasks-active.md#task-p1.86
+    - docs/specs/supervisor.md
+  depends_on:
+    - { id: TASK-P1.85, kind: hard }
+  code_facts:
+    - { ref: "src/components/studio/SchemeReviewPane.tsx:485", note: "P-551 实读 · E_SCOPE_APPROVAL_REQUIRED 渲染先例" }
+    - { ref: "src/components/studio/SchemeReviewPane.tsx:739", note: "P-551 实读 · E_SCOPE_POLICY 文案先例" }
+    - { ref: "src/routes/index.tsx:1840", note: "P-551 实读 · 确认决策透传 code" }
+    - { ref: "src/components/supervisor/DesignDependencySurpriseCard.tsx::DesignDependencySurpriseCard", note: "P-551 实读 · 卡片组件先例（94 行）" }
+  non_goals:
+    - "不改判定逻辑；不新增后端接口；不自动替用户补验收"
+    - "立卡 ≠ 开工；P1.85 合入前不开工"
+  fail:
+    - "界面出现技术错误码字样；改坏既有范围类提示"
+  adr_revisions: []
+  defaults:
+    - "Q1 默认预填一句话进方案对话"
+  open_questions:
+    - "Q1：补充验收入口形态——开工报审 Tina 拍板"
+  estimate: S
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+### 3.4fx RFI 非阻断式澄清机制骨架——Schema + store + HTTP + 网关 `stagent_raise_rfi`（TASK-P1.87 · NEW_TASK）
+
+<a id="task-p1.87"></a>
+
+#### 【Task P1.87】RFI 非阻断式澄清机制骨架——Schema + store + HTTP 路由 + 网关 `stagent_raise_rfi` + `docs/specs/rfi.md` `[NEW_TASK]`
+
+> **立卡说明（2026-12-12 · P-551）**：与 P1.85 同批立卡（治理缺口二后端）。基线、编号与审批口径同 §3.4fv。估算 M · 优先级 P2 · **施工型（Daemon 层；Schema 置 `src/lib` 供前后端共用）**：立卡 ≠ 开工。
+>
+> **来源与立卡实读（main `ff3c5364`）**：HTTP 路由风格 `daemon/http/contract-routes.ts` L92–140，`daemon/server.ts` L6966–6976 以 `/api/contracts` 前缀 + `isAuthorized` 会话令牌挂载；网关工具定义 `daemon/mcp/gateway.ts` L765–800（`stagent_declare_complete` / `stagent_web_ingest`），分派 L857–870；Worker 可见工具清单 `daemon/worker/session-task-injector.ts` L40–75，调用封装 `daemon/worker/worker-toolset.ts` L120–135；网关以 `mainRepoRootOf`（`gateway.ts` L156–160）从 Worktree 反推主仓库根（网关已拆独立子进程 P1.66/P1.67，主仓库路径可得）。**受保护资产实际阻断通道是网关 `PROTECTED_PATH` 拒写**（`gateway.ts` L1295–1325 `protectionDenied`，写 L1492、删 L2273 调用）；指令所称 `WAITING_EXTERNAL_APPROVAL` 在 `.ts/.tsx` 中不存在，仅见 `docs/specs/system-architecture.md` L806 / L1038 设计稿。
+>
+> **DoD**：
+> - **(a) Schema** `src/lib/rfi.schema.ts`（zod）：`rfi_id`、`contract_id`、`raised_by`（`worker | supervisor | user`）、`question`、`evidence_refs[]`、`affected_nodes[]`、`impact_assessment`、`answer`、`resolution`（`CLARIFICATION | SCOPE_CHANGE`）、`status`（`OPEN | ANSWERED | REJECTED | CLOSED`）、只追加 `history[]`；状态机纯函数：`OPEN→ANSWERED|REJECTED`、`ANSWERED→CLOSED`、`REJECTED→CLOSED`，其余报 `E_RFI_ILLEGAL_TRANSITION`。
+> - **(b) store** `daemon/rfi/rfi-store.ts`：落盘主仓库 `.stagent/rfis/<contract_id>/<rfi_id>.json`，原子写；可改状态但 `history[]` 只追加、不删文件；RFI **不进 EvidenceBundle**。
+> - **(c) HTTP** `daemon/rfi/rfi-routes.ts`：`GET /api/rfis?contract_id=`、`GET /api/rfis/:contract_id/:rfi_id`、`POST …/answer`（answer + resolution）、`POST …/reject`、`POST …/close`；在 `server.ts` 以 `/api/rfis` 前缀 + 同一会话令牌鉴权挂载；**不新开监听**。
+> - **(d) 网关工具** `stagent_raise_rfi`：只写——仅能新建 `OPEN` RFI，`contract_id` 取网关绑定合同、不接受调用方指定，`rfi_id` 由 Daemon 生成；不提供读 / 答复工具。不经 `stagent_write_file`、不占 Worker 写范围；**不改变 `protectionDenied` 结果**。
+> - **(e) 授权规则**：`CLARIFICATION` 答复后 Worker 照常继续（v0.1 本就不暂停）；`SCOPE_CHANGE` 答复**只登记**，不改合同 `writable_paths` / `plan_digest` / exec_token、不自动生成 SchemePatch，响应带 `requires_scheme_patch: true` 指引走既有 SchemePatch / 合同重签。`affected_nodes` 仅标记与审计，**不做节点级暂停**。
+> - **(f) 规格**：新建 `docs/specs/rfi.md`；`delivery-lifecycle.md` S5 行（L47）登记 RFI 通道；`supervisor.md` §18 新增 RFI-01～RFI-04（⏳）。受保护资产口径写作「`raise_rfi` 不改变网关 `PROTECTED_PATH` 拒绝结果」，不引用代码中不存在的 `WAITING_EXTERNAL_APPROVAL`。
+> - **(g) 测试** `tests/unit/p1-87-rfi-state-machine.test.ts`、`tests/daemon/p1-87-rfi-gateway-and-routes.test.ts`。
+>
+> **writable**：新建 `src/lib/rfi.schema.ts`、`daemon/rfi/rfi-store.ts`、`daemon/rfi/rfi-routes.ts`；`daemon/server.ts` 限 L6966–6976 就近新增 `/api/rfis` 挂载块与 import；`daemon/mcp/gateway.ts` 限工具定义列表（L765–800 后追加）与分派 switch（L857–870 追加 case）及新 handler；`daemon/worker/session-task-injector.ts` 限 L40–75 工具清单与说明；`daemon/worker/worker-toolset.ts` 限 L120–135 追加封装；`docs/specs/rfi.md`；`docs/specs/delivery-lifecycle.md` S5 行；`docs/specs/supervisor.md` §18；新测试两份；台账五文件 + completed。
+>
+> **readonly**：`daemon/mcp/gateway.ts` 中 `protectionDenied`（L1295–1325）及写 / 删路径；`daemon/core/exec-token.ts`；`daemon/http/contract-routes.ts`；`daemon/mcp/http-server.ts`（`McpHttpServer` 仍只注册 `stagent_web_ingest`）；`daemon/worker/runtime-interceptor.ts`；Evidence / 合同 schema；SchemePatch 相关模块；`docs/specs/system-architecture.md`；既有测试（含 `tests/unit/worker-adapter.test.ts`、`tests/daemon/p1-11-executor-independence.test.ts`、`tests/unit/mcp-http-endpoint.test.ts`）。
+>
+> **停工点**：网关子进程拿不到主仓库路径；需改 `protectionDenied` / exec_token / Evidence / 合同 schema；需新开端口或监听；需让 RFI 答复改动合同范围；需节点级暂停；既有测试变红——命中即停工报审。
+>
+> **明确排除**：不做前端（P1.88）；不做节点暂停；不让 RFI 构成授权；不实现 `WAITING_EXTERNAL_APPROVAL`；不给 Worker 读答复工具（见 Q2）。
+>
+> **开放问题默认**：Q1——谁能答复：默认仅用户经 HTTP 答复（Supervisor 代拟另卡）；Q2——Worker 是否可读答复：默认 v0.1 不提供（工具只写）；Q3——RFI 是否要求 `evidence_refs` 非空：默认可空。均开工报审。
+>
+> **审批边界**：同 §3.4fv。
+
+```yaml task-card
+id: TASK-P1.87
+status: NEW_TASK
+contract:
+  intent:
+    title: "RFI Non-Blocking Clarification — Skeleton (Daemon)"
+    description: >-
+      施工型（Daemon）：RFI Schema + 状态机 + 主仓库 .stagent/rfis 落盘 store + /api/rfis 路由 + 网关只写工具
+      stagent_raise_rfi。CLARIFICATION 不阻断；SCOPE_CHANGE 只登记、不授权，须走既有 SchemePatch / 重签；
+      不改变 PROTECTED_PATH 拒绝；不做节点暂停；不新开监听。立卡 ≠ 开工。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P187-A
+      check: auto
+      text: >-
+        状态机只允许 OPEN→ANSWERED|REJECTED、ANSWERED→CLOSED、REJECTED→CLOSED，其余报 E_RFI_ILLEGAL_TRANSITION；history 只追加。
+    - id: P187-B
+      check: auto
+      text: >-
+        SCOPE_CHANGE 答复后合同 writable_paths / plan_digest / exec_token 不变、不生成 SchemePatch，响应带 requires_scheme_patch。
+    - id: P187-C
+      check: auto
+      text: >-
+        stagent_raise_rfi 只能新建 OPEN RFI、contract_id 取网关绑定合同；落盘主仓库 .stagent/rfis/<contract_id>/<rfi_id>.json。
+    - id: P187-D
+      check: auto
+      text: >-
+        提 RFI 后对受保护路径的写仍被 PROTECTED_PATH 拒绝；RFI 不进 EvidenceBundle。
+    - id: P187-E
+      check: auto
+      text: >-
+        /api/rfis 路由无会话令牌返回 401；不新增监听端口。
+    - id: P187-F
+      check: auto
+      text: >-
+        docs/specs/rfi.md 落盘、lifecycle S5 登记、§18 新增 RFI-01～RFI-04（⏳）；台账回写。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - src/lib/rfi.schema.ts
+      - daemon/rfi/rfi-store.ts
+      - daemon/rfi/rfi-routes.ts
+      - daemon/server.ts
+      - daemon/mcp/gateway.ts
+      - daemon/worker/session-task-injector.ts
+      - daemon/worker/worker-toolset.ts
+      - docs/specs/rfi.md
+      - docs/specs/delivery-lifecycle.md
+      - docs/specs/supervisor.md
+      - tests/unit/p1-87-rfi-state-machine.test.ts
+      - tests/daemon/p1-87-rfi-gateway-and-routes.test.ts
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+      - docs/specs/development-tasks-changelog.md
+    readonly_paths:
+      - daemon/core/exec-token.ts
+      - daemon/http/contract-routes.ts
+      - daemon/mcp/http-server.ts
+      - daemon/worker/runtime-interceptor.ts
+      - docs/specs/system-architecture.md
+      - tests/unit/worker-adapter.test.ts
+      - tests/daemon/p1-11-executor-independence.test.ts
+      - tests/unit/mcp-http-endpoint.test.ts
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: p187-unit, executable: npx, args: [vitest, run, tests/unit/p1-87-rfi-state-machine.test.ts] }
+      - { alias: p187-daemon, executable: npx, args: [vitest, run, tests/daemon/p1-87-rfi-gateway-and-routes.test.ts] }
+      - { alias: p187-regress, executable: npx, args: [vitest, run, tests/unit/worker-adapter.test.ts, tests/daemon/p1-11-executor-independence.test.ts, tests/unit/mcp-http-endpoint.test.ts] }
+      - { alias: typecheck, executable: npx, args: [tsc, --noEmit] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    开工首步报审 Q1～Q3 并实测网关子进程可得主仓库路径；先落 Schema 与状态机纯函数，再 store 与路由，
+    最后网关只写工具；规格 rfi.md 与 S5 登记同 PR。
+  touches:
+    - { path: src/lib/rfi.schema.ts, change: create, why: "RFI Schema 与状态机", symbols: [] }
+    - { path: daemon/rfi/rfi-store.ts, change: create, why: "主仓库落盘 store", symbols: [] }
+    - { path: daemon/rfi/rfi-routes.ts, change: create, why: "HTTP 路由", symbols: [] }
+    - { path: daemon/server.ts, change: modify, why: "/api/rfis 挂载", symbols: [] }
+    - { path: daemon/mcp/gateway.ts, change: modify, why: "stagent_raise_rfi 定义与分派", symbols: [] }
+    - { path: daemon/worker/session-task-injector.ts, change: modify, why: "Worker 工具清单与说明", symbols: [] }
+    - { path: daemon/worker/worker-toolset.ts, change: modify, why: "raiseRfi 封装", symbols: [] }
+    - { path: docs/specs/rfi.md, change: create, why: "RFI 规格", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P187-A, test_path: tests/unit/p1-87-rfi-state-machine.test.ts, level: unit, debt: "待开工交付" }
+    - { acceptance_id: P187-B, test_path: tests/unit/p1-87-rfi-state-machine.test.ts, level: unit, debt: "待开工交付" }
+    - { acceptance_id: P187-C, test_path: tests/daemon/p1-87-rfi-gateway-and-routes.test.ts, level: integration, debt: "待开工交付" }
+    - { acceptance_id: P187-D, test_path: tests/daemon/p1-87-rfi-gateway-and-routes.test.ts, level: integration, debt: "待开工交付" }
+    - { acceptance_id: P187-E, test_path: tests/daemon/p1-87-rfi-gateway-and-routes.test.ts, level: integration, debt: "待开工交付" }
+    - { acceptance_id: P187-F, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "规格与台账属文档交付；门禁 npm run check:docs" }
+governance:
+  spec_refs:
+    - docs/specs/development-tasks-active.md#task-p1.87
+    - docs/specs/delivery-lifecycle.md
+    - docs/specs/supervisor.md
+  depends_on: []
+  code_facts:
+    - { ref: "daemon/http/contract-routes.ts:92-140", note: "P-551 实读 · 路由风格先例" }
+    - { ref: "daemon/server.ts:6966-6976", note: "P-551 实读 · /api/contracts 前缀 + isAuthorized 挂载" }
+    - { ref: "daemon/mcp/gateway.ts:765-800", note: "P-551 实读 · 工具定义列表" }
+    - { ref: "daemon/mcp/gateway.ts:857-870", note: "P-551 实读 · 工具分派 switch" }
+    - { ref: "daemon/mcp/gateway.ts:156-160", note: "P-551 实读 · mainRepoRootOf 反推主仓库根" }
+    - { ref: "daemon/mcp/gateway.ts:1295-1325", note: "P-551 实读 · protectionDenied（PROTECTED_PATH），写 L1492 / 删 L2273 调用" }
+    - { ref: "daemon/worker/session-task-injector.ts:40-75", note: "P-551 实读 · Worker 工具清单" }
+    - { ref: "docs/specs/system-architecture.md:806", note: "P-551 实读 · WAITING_EXTERNAL_APPROVAL 仅设计稿，代码无实现" }
+  non_goals:
+    - "不做前端（P1.88）；不做节点级暂停；affected_nodes 只标记"
+    - "RFI 答复不构成授权；不改合同范围 / exec_token / Evidence"
+    - "不实现 WAITING_EXTERNAL_APPROVAL；不新开监听；不读 .stagent/ 真数据；不读凭据"
+    - "立卡 ≠ 开工"
+  fail:
+    - "SCOPE_CHANGE 答复改动了合同范围或自动生成 SchemePatch"
+    - "raise_rfi 影响 PROTECTED_PATH 拒绝结果；Worker 能替他人合同提 RFI 或能答复"
+  adr_revisions: []
+  defaults:
+    - "Q1 默认仅用户答复；Q2 默认 Worker 不可读答复；Q3 默认 evidence_refs 可空"
+  open_questions:
+    - "Q1：答复主体——开工报审 Tina 拍板"
+    - "Q2：Worker 是否可读答复——开工报审 Tina 拍板"
+    - "Q3：evidence_refs 是否必填——开工报审 Tina 拍板"
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+### 3.4fy RFI 中栏卡片与答复入口（TASK-P1.88 · NEW_TASK）
+
+<a id="task-p1.88"></a>
+
+#### 【Task P1.88】RFI 中栏卡片与答复入口 `[NEW_TASK]`
+
+> **立卡说明（2026-12-12 · P-551）**：与 P1.85 同批立卡（治理缺口二前端）。基线、编号与审批口径同 §3.4fv。估算 S · 优先级 P2 · **施工型（前端层）** · 硬依赖 TASK-P1.87 合入：立卡 ≠ 开工。
+>
+> **来源与立卡实读（main `ff3c5364`）**：意外卡先例 `src/components/supervisor/DesignDependencySurpriseCard.tsx`（94 行），挂载于 `src/routes/index.tsx` L3735；前端 Daemon 客户端 `src/lib/daemon-api.ts`（2700 行，经会话令牌调用 HTTP）。前端不得直读 `.stagent/`（`AGENTS.md`）。
+>
+> **DoD**：(a) `src/lib/daemon-api.ts` 追加 RFI 列表 / 答复 / 驳回 / 关闭四个客户端函数（调用 P1.87 路由）；(b) 新建 `src/components/supervisor/RfiCard.tsx`：白话展示问题、影响评估、受影响节点（仅标记）、状态，`OPEN` 时给答复入口（填答复 + 选「只是澄清 / 需要改范围」）；(c) 选「需要改范围」时提示「这条答复不会改动施工范围，需要另外改方案并重新签署」，**不提供一键改范围**；(d) `src/routes/index.tsx` 于 L3735 意外卡就近挂载；(e) `supervisor.md` §18 新增 RFI-05（⏳）；(f) 新测试 `tests/ui/p1-88-rfi-card.test.tsx`。
+>
+> **writable**：新建 `src/components/supervisor/RfiCard.tsx`；`src/lib/daemon-api.ts` 末尾追加；`src/routes/index.tsx` 限 L3730–3745 就近挂载与 import；`docs/specs/supervisor.md` §18；新测试；台账五文件 + completed。
+>
+> **readonly**：`src/lib/rfi.schema.ts`（P1.87 产物）、全部 `daemon/**`、`DesignDependencySurpriseCard.tsx`、既有 UI 测试。
+>
+> **停工点**：P1.87 未合入；需改 daemon；需在前端触发改范围 / 重签；既有 UI 测试变红——命中即停工报审。
+>
+> **明确排除**：不做节点暂停呈现；不让答复入口改动合同；不做 RFI 推送通知。
+>
+> **开放问题默认**：Q1——列表刷新方式：默认沿用既有轮询节奏，不新增 SSE 通道；开工报审。
+>
+> **审批边界**：同 §3.4fv；P1.87 合入后方可点名开工。
+
+```yaml task-card
+id: TASK-P1.88
+status: NEW_TASK
+contract:
+  intent:
+    title: "RFI Card and Answer Entry (Middle Column)"
+    description: >-
+      施工型（前端）：中栏展示 RFI 卡片与答复入口，经 daemon-api 调 P1.87 路由；选「需要改范围」只提示走改方案与重签，
+      不提供一键改范围。硬依赖 P1.87。立卡 ≠ 开工。
+    risk_level: LOW
+  acceptance:
+    - id: P188-A
+      check: auto
+      text: >-
+        OPEN 状态 RFI 显示问题 / 影响 / 受影响节点与答复入口；非 OPEN 状态只读展示。
+    - id: P188-B
+      check: auto
+      text: >-
+        提交答复调用 daemon-api 的答复函数，携带 answer 与 resolution。
+    - id: P188-C
+      check: auto
+      text: >-
+        选「需要改范围」时显示须改方案并重签的白话提示，界面不提供改范围操作。
+    - id: P188-D
+      check: auto
+      text: >-
+        §18 新增 RFI-05（⏳）；台账回写。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - src/components/supervisor/RfiCard.tsx
+      - src/lib/daemon-api.ts
+      - src/routes/index.tsx
+      - docs/specs/supervisor.md
+      - tests/ui/p1-88-rfi-card.test.tsx
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+      - docs/specs/development-tasks-changelog.md
+    readonly_paths:
+      - src/components/supervisor/DesignDependencySurpriseCard.tsx
+    strictly_forbidden_paths:
+      - .stagent/**
+      - daemon/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: p188-ui, executable: npx, args: [vitest, run, tests/ui/p1-88-rfi-card.test.tsx] }
+      - { alias: typecheck, executable: npx, args: [tsc, --noEmit] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    参照意外卡结构新建 RfiCard，daemon-api 末尾追加四个客户端函数，routes/index.tsx 意外卡就近挂载。
+  touches:
+    - { path: src/components/supervisor/RfiCard.tsx, change: create, why: "RFI 卡片与答复入口", symbols: [] }
+    - { path: src/lib/daemon-api.ts, change: modify, why: "RFI 客户端函数", symbols: [] }
+    - { path: src/routes/index.tsx, change: modify, why: "中栏挂载", symbols: [] }
+    - { path: tests/ui/p1-88-rfi-card.test.tsx, change: create, why: "渲染与答复测试", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P188-A, test_path: tests/ui/p1-88-rfi-card.test.tsx, level: unit, debt: "待开工交付（依赖 P1.87）" }
+    - { acceptance_id: P188-B, test_path: tests/ui/p1-88-rfi-card.test.tsx, level: unit, debt: "待开工交付（依赖 P1.87）" }
+    - { acceptance_id: P188-C, test_path: tests/ui/p1-88-rfi-card.test.tsx, level: unit, debt: "待开工交付（依赖 P1.87）" }
+    - { acceptance_id: P188-D, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "§18 与台账属文档交付；门禁 npm run check:docs" }
+governance:
+  spec_refs:
+    - docs/specs/development-tasks-active.md#task-p1.88
+    - docs/specs/supervisor.md
+  depends_on:
+    - { id: TASK-P1.87, kind: hard }
+  code_facts:
+    - { ref: "src/routes/index.tsx:3735", note: "P-551 实读 · DesignDependencySurpriseCard 挂载点" }
+    - { ref: "src/components/supervisor/DesignDependencySurpriseCard.tsx::DesignDependencySurpriseCard", note: "P-551 实读 · 意外卡先例（94 行）" }
+    - { ref: "src/lib/daemon-api.ts::DaemonConnection", note: "P-551 实读 · 前端 Daemon HTTP 客户端（2700 行）" }
+  non_goals:
+    - "不改 daemon；不做节点暂停呈现；答复入口不改动合同"
+    - "立卡 ≠ 开工；P1.87 合入前不开工"
+  fail:
+    - "前端直读 .stagent/；界面提供一键改范围或重签"
+  adr_revisions: []
+  defaults:
+    - "Q1 默认沿用既有轮询，不新增 SSE"
+  open_questions:
+    - "Q1：RFI 列表刷新方式——开工报审 Tina 拍板"
+  estimate: S
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+### 3.4fz 责任矩阵五元 Schema——只定义、不接门禁（TASK-P1.89 · NEW_TASK）
+
+<a id="task-p1.89"></a>
+
+#### 【Task P1.89】责任矩阵五元 Schema + 默认生成 + RFC §7 修订（只定义、不接门禁） `[NEW_TASK]`
+
+> **立卡说明（2026-12-12 · P-551）**：与 P1.85 同批立卡（治理缺口三）。基线、编号与审批口径同 §3.4fv。估算 S · 优先级 P3 · **施工型（纯函数 + Daemon store，无接线）**：立卡 ≠ 开工。**授权留痕**：`docs/rfc/v0.2-multi-agent-pipeline.md` 文件头标 `[DEFERRED / 非现行]`、不得当施工依据（DOC-8）；Tina 本会话明确授权「修订其 §7，并在 v0.1 落责任矩阵 Schema 代码——只定义不接门禁」。本卡据此只划出 §7 一节，RFC 其余部分 DEFERRED 状态不变。
+>
+> **来源与立卡实读（main `ff3c5364`）**：RFC §7「多 Agent 职责隔离与权威来源原则」在 L222，含 §7.1 逻辑职责 vs 实际进程（L228）、§7.2 三级信任模型（L251）、§7.3 供应链安全约束（L269）；`.stagent/project/` 既有 store 先例 `daemon/project/architecture-baseline-store.ts`、`daemon/project/plan-store.ts`。
+>
+> **DoD**：(a) RFC §7 新增 §7.4「责任矩阵五元模型」：Role / Principal / Permission / Accountability / Authority 定义与字段，注明「v0.1 仅定义产物，Gateway 不引用其裁决；v0.2 multi-agent 的输入」；§7.1～§7.3 原文不改；(b) 新建 `src/lib/responsibility-matrix.schema.ts`（zod）与纯函数 `buildDefaultResponsibilityMatrix()`：单 Worker 场景自动填充 Supervisor / Worker / Daemon / User 四角；(c) 新建 `daemon/project/responsibility-matrix-store.ts`：读写主仓库 `.stagent/project/responsibility-matrix.json`；**不接任何自动触发**，Gateway / Supervisor / Merger 均不读它；(d) `supervisor.md` §18 新增 RM-01～RM-02（⏳）；(e) 新测试 `tests/unit/p1-89-responsibility-matrix.test.ts`。
+>
+> **writable**：`docs/rfc/v0.2-multi-agent-pipeline.md` 限 §7 末尾新增 §7.4；新建 `src/lib/responsibility-matrix.schema.ts`、`daemon/project/responsibility-matrix-store.ts`；`docs/specs/supervisor.md` §18；新测试；台账五文件 + completed。
+>
+> **readonly**：RFC 其余章节与文件头 DEFERRED 标注；`daemon/mcp/gateway.ts`；`daemon/server.ts`；`daemon/project/architecture-baseline-store.ts`、`plan-store.ts`；全部既有测试。
+>
+> **停工点**：需让 Gateway 或任何门禁读取矩阵；需改 RFC 其余章节或其 DEFERRED 状态；需接自动触发或 HTTP 路由；既有测试变红——命中即停工报审。
+>
+> **明确排除**：不接门禁；不做多 Agent；不改 v0.1 权限模型；不新增路由。
+>
+> **开放问题默认**：Q1——是否加按需生成入口（如只读 HTTP 路由）：默认不加，落盘仅由 store 函数完成，v0.2 再接；Q2——Authority 是否引用 ADR 编号：默认可选字段。开工报审。
+>
+> **审批边界**：同 §3.4fv。
+
+```yaml task-card
+id: TASK-P1.89
+status: NEW_TASK
+contract:
+  intent:
+    title: "Responsibility Matrix Five-Tuple Schema — Definition Only"
+    description: >-
+      施工型（纯函数 + store）：RFC v0.2 §7 新增 §7.4 五元模型（Role / Principal / Permission / Accountability /
+      Authority）；src/lib 落 Schema 与单 Worker 四角默认生成；store 读写 .stagent/project/responsibility-matrix.json。
+      Gateway 不引用、不接门禁、不接自动触发。Tina 已授权划出 DEFERRED RFC 的 §7。立卡 ≠ 开工。
+    risk_level: LOW
+  acceptance:
+    - id: P189-A
+      check: auto
+      text: >-
+        Schema 校验五元字段，缺必填或角色非法即拒绝。
+    - id: P189-B
+      check: auto
+      text: >-
+        buildDefaultResponsibilityMatrix 单 Worker 场景产出 Supervisor / Worker / Daemon / User 四角并通过 Schema。
+    - id: P189-C
+      check: auto
+      text: >-
+        store 写后可原样读回；Gateway 源码不引用 responsibility-matrix。
+    - id: P189-D
+      check: auto
+      text: >-
+        RFC §7.4 落盘、文件头 DEFERRED 与 §7.1～§7.3 不变；§18 新增 RM-01～RM-02（⏳）；台账回写。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - docs/rfc/v0.2-multi-agent-pipeline.md
+      - src/lib/responsibility-matrix.schema.ts
+      - daemon/project/responsibility-matrix-store.ts
+      - docs/specs/supervisor.md
+      - tests/unit/p1-89-responsibility-matrix.test.ts
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-completed.md
+      - docs/specs/development-tasks-changelog.md
+    readonly_paths:
+      - daemon/mcp/gateway.ts
+      - daemon/server.ts
+      - daemon/project/architecture-baseline-store.ts
+      - daemon/project/plan-store.ts
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+  verification:
+    commands:
+      - { alias: p189-unit, executable: npx, args: [vitest, run, tests/unit/p1-89-responsibility-matrix.test.ts] }
+      - { alias: typecheck, executable: npx, args: [tsc, --noEmit] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    先写 RFC §7.4 定义，再按定义落 zod Schema 与默认生成纯函数，最后参照 plan-store 写最小 store；无接线。
+  touches:
+    - { path: docs/rfc/v0.2-multi-agent-pipeline.md, change: modify, why: "§7.4 五元模型", symbols: [] }
+    - { path: src/lib/responsibility-matrix.schema.ts, change: create, why: "Schema 与默认生成", symbols: [] }
+    - { path: daemon/project/responsibility-matrix-store.ts, change: create, why: "落盘 store", symbols: [] }
+    - { path: tests/unit/p1-89-responsibility-matrix.test.ts, change: create, why: "Schema / 默认 / store / 不接门禁测试", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P189-A, test_path: tests/unit/p1-89-responsibility-matrix.test.ts, level: unit, debt: "待开工交付" }
+    - { acceptance_id: P189-B, test_path: tests/unit/p1-89-responsibility-matrix.test.ts, level: unit, debt: "待开工交付" }
+    - { acceptance_id: P189-C, test_path: tests/unit/p1-89-responsibility-matrix.test.ts, level: unit, debt: "待开工交付" }
+    - { acceptance_id: P189-D, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "RFC 与台账属文档交付；门禁 npm run check:docs" }
+governance:
+  spec_refs:
+    - docs/specs/development-tasks-active.md#task-p1.89
+    - docs/rfc/v0.2-multi-agent-pipeline.md
+    - docs/specs/supervisor.md
+  depends_on: []
+  code_facts:
+    - { ref: "docs/rfc/v0.2-multi-agent-pipeline.md:222", note: "P-551 实读 · §7 起点；文件头 DEFERRED / 非现行" }
+    - { ref: "daemon/project/plan-store.ts::PROJECT_DIR", note: "P-551 实读 · .stagent/project store 先例" }
+  non_goals:
+    - "不接门禁；Gateway / Supervisor / Merger 不读矩阵"
+    - "不做多 Agent；不改 RFC 其余章节与 DEFERRED 状态；不新增路由"
+    - "立卡 ≠ 开工"
+  fail:
+    - "任何门禁读取责任矩阵；RFC DEFERRED 标注被改"
+  adr_revisions: []
+  defaults:
+    - "Q1 默认不加按需生成入口；Q2 默认 Authority 引用 ADR 为可选字段"
+  open_questions:
+    - "Q1：是否加按需生成入口——开工报审 Tina 拍板"
+    - "Q2：Authority 是否引用 ADR 编号——开工报审 Tina 拍板"
+  estimate: S
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
