@@ -31,19 +31,25 @@ describe("P1.89 responsibility matrix schema and store", () => {
     )).toBe(true);
   });
 
-  it("rejects missing roles, duplicate principals and unknown roles", () => {
+  it("rejects missing roles, duplicate role/principal assignments and unknown roles", () => {
     const matrix = buildDefaultResponsibilityMatrix();
     expect(ResponsibilityMatrixSchema.safeParse({
       ...matrix,
       assignments: matrix.assignments.filter((item) => item.role !== "WORKER"),
     }).success).toBe(false);
-    const duplicate = {
+    const duplicatePair = {
+      ...matrix,
+      assignments: [...matrix.assignments, { ...matrix.assignments[0]! }],
+    };
+    expect(ResponsibilityMatrixSchema.safeParse(duplicatePair).success).toBe(false);
+
+    const sharedPrincipalAcrossRoles = {
       ...matrix,
       assignments: matrix.assignments.map((item, index) =>
         index === 1 ? { ...item, principal: matrix.assignments[0]!.principal } : item
       ),
     };
-    expect(ResponsibilityMatrixSchema.safeParse(duplicate).success).toBe(false);
+    expect(ResponsibilityMatrixSchema.safeParse(sharedPrincipalAcrossRoles).success).toBe(true);
     expect(ResponsibilityMatrixSchema.safeParse({
       ...matrix,
       assignments: matrix.assignments.map((item) => ({ ...item, role: "INVALID" })),

@@ -1,6 +1,19 @@
 import { z } from "zod";
 
-export const RESPONSIBILITY_ROLES = ["SUPERVISOR", "WORKER", "DAEMON", "USER"] as const;
+export const RESPONSIBILITY_ROLES = [
+  "REQUIREMENTS_AI",
+  "SUPERVISOR",
+  "ARCHITECT",
+  "PLANNER",
+  "WORKER",
+  "REVIEWER",
+  "VERIFIER",
+  "MERGER",
+  "RELEASE_MANAGER",
+  "DAEMON",
+  "USER",
+] as const;
+export const SINGLE_WORKER_REQUIRED_ROLES = ["SUPERVISOR", "WORKER", "DAEMON", "USER"] as const;
 
 export const ResponsibilityPrincipalSchema = z.object({
   principal_id: z.string().trim().min(1).max(128),
@@ -41,13 +54,15 @@ export const ResponsibilityMatrixSchema = z.object({
   mode: z.enum(["SINGLE_WORKER", "MULTI_AGENT"]),
   assignments: z.array(ResponsibilityAssignmentSchema).min(4),
 }).strict().superRefine((matrix, ctx) => {
-  const ids = matrix.assignments.map((entry) => entry.principal.principal_id);
-  if (new Set(ids).size !== ids.length) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "principal_id must be unique within a matrix" });
+  // One Principal may hold more than one logical Role. Only duplicate assignments
+  // of the exact same Role × Principal pair are invalid.
+  const assignmentKeys = matrix.assignments.map((entry) => entry.role + ":" + entry.principal.principal_id);
+  if (new Set(assignmentKeys).size !== assignmentKeys.length) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "role/principal assignment must be unique within a matrix" });
   }
   if (matrix.mode === "SINGLE_WORKER") {
     const roles = new Set(matrix.assignments.map((entry) => entry.role));
-    for (const role of RESPONSIBILITY_ROLES) {
+    for (const role of SINGLE_WORKER_REQUIRED_ROLES) {
       if (!roles.has(role)) {
         ctx.addIssue({ code: z.ZodIssueCode.custom, message: "single-worker matrix is missing role " + role });
       }
