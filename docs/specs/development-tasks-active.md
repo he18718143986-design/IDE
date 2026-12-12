@@ -2948,6 +2948,8 @@ governance:
 
 > **立卡说明（2026-12-12 · P-551）**：依 Tina 点名（治理缺口一，优先级最高、无外部依赖）与本会话拍板「按五卡拆分立卡」立卡。操作者由我执行。纯 docs 变更，不改产品代码与测试。基线 official main `ff3c536486a0da23dbde542e177b6968dbb2f5c6`（[#738](https://github.com/he18718143986-design/IDE/pull/738) / P-550）。当场实读 changelog 首条为 `## P-550`（第 533 条 / 可见 `364.`），全库无 `## P-551` / `TASK-P1.85`～`TASK-P1.89` / `3.4fv`～`3.4fz` / `p1-85`～`p1-89`；五卡共用 **P-551**（版本头第 **534** 条，可见 **`365.`**）；可见序号 `365.` ≠ 历史编号 P-365；**P-285 未占用、不改号**。估算 M · 优先级 P1 · **施工型（纯函数 + Daemon 层）**：立卡 ≠ 开工，开工须 Tina 单卡点名。
 >
+> **施工期修订（2026-12-12 · P-551 · 随施工 PR，不另开修卡 PR）**：Tina 点名开工（基线 official main `538877483a348fc36e704fc38349eb4c722dad3a`，[#739](https://github.com/he18718143986-design/IDE/pull/739) 立卡合入）。上一会话本地施工成果未推送已丢失，本次从 `53887748` 重新施工，不参考已关闭的 [#740](https://github.com/he18718143986-design/IDE/pull/740) 任何实现。拍板口径：**(1a) 映射**——`stagent check` 系列（baseline-gate / obligations / test-integrity / knowledge）不算验收映射，`obligation-tests` 与项目自有命令按占位规则判定，「已声明手动确认」取 withSystemScope 注入前的 `manual_only` 原值；**(1b) 重算**——Daemon 端完整计算 `grade.acceptance`，`evaluateSchemeConfirmation` 只重算能独立判定的部分、只信「拒」方向，传入值不得把 weak 洗成通过；**(1c) freeze 路径**——维持现状不扩 writable，supervisor §4.5 注明 HTTP freeze 未接此门禁、§19 补 L-11 挂账；**Q1** 按默认不按 `check` 分型；**Q2 选 A**——`tests/e2e/golden-slice.test.ts` L112–113 夹具改为带真实断言的最小脚本（golden-slice 走 HTTP freeze，不经本门禁，**不据此宣称验证拒签**）；**Q3** 按默认只覆盖 npm / node / shell；`grade.acceptance` 可选、不进 `grade.ok`，旧方案 `plan_digest` 不变；判定顺序先 `E_SCHEME_ACCEPTANCE_EMPTY` 再 `E_WEAK_ACCEPTANCE`。writable 据此扩入 `tests/e2e/golden-slice.test.ts`（限 L112–113）与 `docs/specs/supervisor.md` §19（限 L-11 一行）。**施工实读行段差异（Tina 已于 2026-12-12 确认）**：① `scope-plan-builder.ts` 的 `grade.acceptance` 计算须在 `withSystemScope` 之后（`obligation-tests` 由其注入，(1a) 要求参与判定），落在 L610–620（`plan = withSystem;` 之后、`plan_digest` 计算之前），超出卡面 L584–590；② 四个代码文件各新增一行共享模块 `import`，其中 `scope-plan-builder.ts` 的 import 在文件头（L53），其余三处放在各自限定行段内或紧邻处；③ `withSystemScope` grade 拷贝段（L756–767）与 `applyScopeDecisions` grade 拷贝段原样携带 `acceptance`（缺省不写）。
+>
 > **来源与立卡实读（main `ff3c5364`）**：`src/lib/journey/scope-plan.ts` L48–51 `ScopePlanGrade` 仅 `{ ok, rejected }`（路径分级），L217 `digestBearingPlan` 把 grade 算进 `plan_digest`；`src/lib/journey/scheme-draft.ts` L655–659 `evaluateScopeGate` 见 `!grade.ok` 即报 `E_SCOPE_POLICY`，L699 `evaluateSchemeConfirmation`，L785–800 在范围门之后报 `E_SCHEME_ACCEPTANCE_EMPTY`，错误码联合类型在 L317–328，验收条目 L78 只有 `check: auto|playtest|both`、无命令映射字段；`daemon/supervisor/scope-plan-builder.ts` L302–340 `verificationFromPackageJson` 只看 `scripts.test` / `scripts.typecheck` 是否存在、不读脚本内容；`daemon/guard/test-integrity.ts` L80–141 断言计数 / skip·only 识别（`ASSERTION_PATTERNS` / `WEAKEN_INSERT_PATTERNS` / `countMatches`）；`daemon/graph/illumination-verifier.ts` L137–147 `verificationSetBlocked` 只查命令集是否为空。全仓无「占位命令」检测。`docs/specs/delivery-lifecycle.md` §3「可验证」行（L66）只要求 `commands.length > 0` 或 `manual_confirmation`；`docs/specs/supervisor.md` §4.5（L278–282）的「红队质询：查假测试/空断言」是**施工后**口径。
 >
 > **DoD**：
@@ -3018,6 +3020,7 @@ contract:
       - docs/specs/delivery-lifecycle.md
       - docs/specs/supervisor.md
       - tests/unit/p1-85-acceptance-quality.test.ts
+      - tests/e2e/golden-slice.test.ts
       - docs/specs/development-tasks.md
       - docs/specs/development-tasks-index.md
       - docs/specs/development-tasks-active.md
@@ -3092,9 +3095,9 @@ governance:
   defaults:
     - "Q1 默认不按 check 分型；Q2 默认 A（改 golden-slice 夹具、断言不动）；Q3 默认只覆盖 npm/node/shell"
   open_questions:
-    - "Q1：是否按 check 分型细化映射——开工报审 Tina 拍板"
-    - "Q2：golden-slice 占位夹具处置（A 改夹具 / B 放宽 node -e）——开工报审 Tina 拍板"
-    - "Q3：占位判定覆盖的语言范围——开工报审 Tina 拍板"
+    - "Q1：是否按 check 分型细化映射——开工报审 Tina 拍板 → P-551 施工期按默认不分型"
+    - "Q2：golden-slice 占位夹具处置（A 改夹具 / B 放宽 node -e）——开工报审 Tina 拍板 → P-551 施工期拍板 A（L112–113 改为真实断言最小脚本）"
+    - "Q3：占位判定覆盖的语言范围——开工报审 Tina 拍板 → P-551 施工期按默认只覆盖 npm/node/shell"
   estimate: M
   invariants:
     auth: unchanged

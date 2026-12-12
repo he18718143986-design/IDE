@@ -63,7 +63,7 @@ S2→Seal 冻结时，Daemon 按 TASK-J.32a 把方案项与已登记原话做回
 | **可观察** | 改动会产生用户或程序能看见的结果 | 合同桩绑定的方案 `acceptance[]` 至少 1 条 | 画布显示「这一份还说不清做完是什么样」，编译器补问 |
 | **有边界** | 改哪里、花多少有上限 | `ScopePlan.grade.ok === true`，且 `budget_limits` 为合同默认值或更小 | `E_SCOPE_POLICY`（白话区域名） |
 | **可冻结** | 影响施工的分歧已拍板 | 方案 `conflicts[]` 中 `chosen_id === null` 的条数为 0 | `E_SCHEME_CONFLICTS_OPEN` |
-| **可验证** | 有机器能跑的判据，或明确只能试玩 | `verification_spec.commands.length > 0`，或 `manual_confirmation` 已声明（`src/lib/contract.schema.ts` 既有规则） | 方案为 `large` 时，计划在前面插入「测试底座」合同（project-decomposition D-8）；其余情况按 `manual_confirmation` 走试玩验收，并在合入卡上白话提示 |
+| **可验证** | 有机器能跑的判据，或明确只能试玩 | `verification_spec.commands.length > 0`，或 `manual_confirmation` 已声明（`src/lib/contract.schema.ts` 既有规则）；**密封（签署）前**另经验收质量预审（TASK-P1.85）：每条验收须逐条映射到「至少一条**非占位**验证命令」或「已声明手动确认（取系统范围注入前的 `manual_only` 原值）」之一，`stagent check` 系列不算映射，纯 `echo` / `true` / `exit N` / `node -e "process.exit(0)"` 及 npm 默认 test 脚本算占位；不满足报 `E_WEAK_ACCEPTANCE`（排在 `E_SCHEME_ACCEPTANCE_EMPTY` 之后，不并入 `grade.ok`） | 方案为 `large` 时，计划在前面插入「测试底座」合同（project-decomposition D-8）；其余情况按 `manual_confirmation` 走试玩验收，并在合入卡上白话提示 |
 
 ---
 

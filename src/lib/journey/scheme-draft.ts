@@ -327,7 +327,15 @@ export type SchemeConfirmationCode =
   /** J.3：自动收敛后范围仍不合规 */
   | "E_SCOPE_POLICY"
   /** J.3 / ADR-0014：提交的 ScopePlan 仍有未授权敏感项 */
-  | "E_SCOPE_APPROVAL_REQUIRED";
+  | "E_SCOPE_APPROVAL_REQUIRED"
+  /** TASK-P1.85：验收条件只映射到占位命令且未声明手动确认（密封前预审） */
+  | "E_WEAK_ACCEPTANCE";
+
+// TASK-P1.85：验收质量密封前预审（共享纯函数）。
+import { evaluateAcceptanceQuality } from "../verification/test-quality";
+
+export const WEAK_ACCEPTANCE_MESSAGE =
+  "验收标准还没有能真正检验的方式，先补一条真实检查或声明手动确认" as const;
 
 export interface SchemeConfirmationDecision {
   ok: boolean;
@@ -797,6 +805,39 @@ export function evaluateSchemeConfirmation(
       code: "E_SCHEME_ACCEPTANCE_EMPTY",
       message: SCHEME_ACCEPTANCE_EMPTY_MESSAGE,
       reasons: ["方案还没有验收标准"],
+      demo_mode: demoMode,
+    };
+  }
+
+  // TASK-P1.85：验收质量密封前预审，排在 E_SCHEME_ACCEPTANCE_EMPTY 之后。
+  // 当场重算能独立判定的部分（拿不到脚本正文与 manual_only 原值，只在能证明 weak 时判 weak）；
+  // 传入的 grade.acceptance 只信「拒」方向，不能把重算出的 weak 洗成通过。
+  // scopePlan 经 evaluateScopeGate 已确认非空。
+  const recomputed = evaluateAcceptanceQuality({
+    acceptance: draft.acceptance,
+    commands: scopePlan!.verification.commands,
+    manualOnly: null,
+  });
+  const supplied = scopePlan!.grade.acceptance;
+  const weak = new Map<string, string>();
+  for (const w of recomputed.weak) weak.set(w.id, w.reason);
+  if (supplied && supplied.ok === false) {
+    for (const w of supplied.weak)
+      if (!weak.has(w.id)) weak.set(w.id, w.reason);
+  }
+  if (weak.size > 0 || (supplied !== undefined && supplied.ok === false)) {
+    const textById = new Map(
+      (draft.acceptance ?? []).map((a) => [a.id, a.text] as const),
+    );
+    const weakReasons = [...weak].map(
+      ([id, reason]) => `验收「${textById.get(id)?.trim() || id}」：${reason}`,
+    );
+    return {
+      ok: false,
+      code: "E_WEAK_ACCEPTANCE",
+      message: WEAK_ACCEPTANCE_MESSAGE,
+      reasons:
+        weakReasons.length > 0 ? weakReasons : ["验收标准没有能真正检验的方式"],
       demo_mode: demoMode,
     };
   }
