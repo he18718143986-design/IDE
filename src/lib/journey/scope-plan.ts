@@ -48,6 +48,11 @@ export interface ScopePlanBudget {
 export interface ScopePlanGrade {
   ok: boolean;
   rejected: { path: string; kind: string }[];
+  /**
+   * TASK-P1.85：验收质量密封前预审（可选；Daemon 端完整计算）。
+   * **不并入 `ok`**（`ok` 只管路径）；进 plan_digest，缺省的旧方案 digest 不变。
+   */
+  acceptance?: { ok: boolean; weak: { id: string; reason: string }[] };
 }
 
 export interface ScopePlan {
@@ -285,6 +290,15 @@ export function applyScopeDecisions(
   const grade: ScopePlanGrade = {
     ok: rejected.length === 0,
     rejected: rejected.map((r) => ({ ...r })),
+    // TASK-P1.85：表态不改验收质量结论，原样拷贝（缺省则不写，旧方案 digest 不变）
+    ...(plan.grade.acceptance
+      ? {
+          acceptance: {
+            ok: plan.grade.acceptance.ok,
+            weak: plan.grade.acceptance.weak.map((w) => ({ ...w })),
+          },
+        }
+      : {}),
   };
 
   // delivery-lifecycle §5：排除区域 / 明确未授权的敏感项 → 追加进 never_touch

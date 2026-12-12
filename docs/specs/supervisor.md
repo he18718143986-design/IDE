@@ -280,6 +280,7 @@ Stagent 的灵魂不是「另一个能写码的聊天框」，而是：**自由�
 - 合同须带可执行验证命令；绿野/主路径常用 **`npm run typecheck`** 与 **`npm test`**（时限由合同预算约束）。
 - **空验证集不得点亮**；Worker「我说完成」不够——须 Evidence 核销后由 Supervisor **提案**点亮，Daemon 裁决。
 - 红队质询：查假测试/空断言、既有回归、未跟踪文件是否进 Scope；超时 **不静默放行**（暂停/标黄+审计；扩 Scope 必须新卡重签）。
+- **密封前验收质量预审（TASK-P1.85）**：上一条红队质询是**施工后**口径；本检查发生在方案**密封（签署）前**，二者不互相替代。Daemon 构建 ScopePlan 时完整计算可选子字段 `grade.acceptance`（不并入 `grade.ok`，`grade.ok` 仍只管路径）；确认谓词 `evaluateSchemeConfirmation` 在 `E_SCHEME_ACCEPTANCE_EMPTY` 之后报 `E_WEAK_ACCEPTANCE`，只重算能独立判定的部分，传入的 `grade.acceptance` 只信「拒」方向。映射口径：`stagent check` 系列（baseline-gate / obligations / test-integrity / knowledge）不算映射；`obligation-tests` 与项目自有命令按占位规则判定（v0.1 只覆盖 npm / node / shell 三类）；「已声明手动确认」取 withSystemScope 注入前的 `manual_only` 原值。**已知边界**：HTTP freeze 路径（`POST /api/supervisor/scheme/freeze`，对新快照只校验验收非空）**未接**此门禁，挂账见 §19 L-11。
 - 无 Git 时审计侧车：`.stagent/records/{contract_id}/audit-manifest.json`（脱敏后哈希；Top5 #5）。**永久保留 = 脱敏后完整记录**，不是明文原声（EO-04/10）。
 
 ### 4.6 Demo / 归档隔离与 `can_sign`（v2.0.1）
@@ -1789,8 +1790,11 @@ interface ScopePlan {
 | J-13 | 自动重试期内节点不渲染红色失败态；重试耗尽才出现意外卡 | `tests/ui/construction-retry-presentation.test.tsx` | ⏳ |
 | J-14 | MERGED 后展示白话交付卡（改动摘要+用时+继续入口），非仅状态标签 | `tests/ui/delivery-complete-card.test.tsx` | ⏳ |
 | J-15 | 低置信度分流默认按 A 类处理，不产生任何施工副作用 | `tests/unit/construction-message-routing.test.ts` | ⏳ |
+| V-15 | 占位命令判定识别纯 `echo` / `true` / `exit N` / `node -e "process.exit(0)"` 与 npm 默认 test 脚本，真实测试命令不误判（TASK-P1.85） | `tests/unit/p1-85-acceptance-quality.test.ts` | ⏳ |
+| V-16 | 验收只映射到占位命令且未声明手动确认 → `E_WEAK_ACCEPTANCE`；空验收先报 `E_SCHEME_ACCEPTANCE_EMPTY`，路径不合规仍报 `E_SCOPE_POLICY`（TASK-P1.85） | 同上 | ⏳ |
+| V-17 | Daemon 端 `grade.acceptance` 不并入 `grade.ok`，`stagent check` 不算映射、`obligation-tests` 参与判定；确认谓词只信「拒」方向；缺省该字段的旧方案 `plan_digest` 不变（TASK-P1.85） | 同上 | ⏳ |
 
-**统计**：本节 39 条，`✅ 0` / `⏳ 39`。
+**统计**：本节 42 条，`✅ 0` / `⏳ 42`。
 
 ---
 
@@ -1810,6 +1814,7 @@ interface ScopePlan {
 | L-08 | `DELIVERED` 仍在交付主态枚举里 | `src/lib/state/delivery-state.ts::DELIVERY_STATES` 含 `DELIVERED` | ADR-0012：不作为状态呈现（§16.2） |
 | L-09 | 没有用户主动暂停接口 | 合同路由只有 `resume` / `abort`，无 `pause` | §16.4「暂停」按钮需要 `POST /api/contracts/:id/pause` |
 | L-10 | `JourneyStage` 投影已存在、四幕 UI 已落地；残余为幕次编排与同页连续呈现 | `daemon/state/presentation-projector.ts` 调 `projectJourneyStage` 投影 `journey_stage` / `journey_substate` 随呈现记录下发；前端 `JourneyFourActProgress` 只消费渲染四幕进度（TASK-P1.75）；方案、Demo、施工、试玩同页连续呈现未做 | §16.2 由 Daemon 投影广播（P-539 修订） |
+| L-11 | HTTP freeze 路径未接验收质量预审 | `daemon/server.ts` 的 `POST /api/supervisor/scheme/freeze` 对新快照只校验 `hasQualifiedSchemeAcceptance`（验收非空），不调用 `evaluateSchemeConfirmation`，`E_WEAK_ACCEPTANCE` 不在此路径生效（TASK-P1.85 维持现状、不扩 writable） | §4.5 密封前验收质量预审覆盖全部签署入口（另卡） |
 
 ---
 

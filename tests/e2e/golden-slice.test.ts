@@ -109,8 +109,8 @@ describe("TASK-L.6 黄金切片 E2E（一句需求 → 合入）", () => {
           type: "commonjs",
           scripts: {
             dev: "node server.js",
-            test: 'node -e "process.exit(0)"',
-            typecheck: 'node -e "process.exit(0)"',
+            test: "node -e \"require('assert').strictEqual(1 + 1, 2)\"",
+            typecheck: "node -e \"require('assert').ok(1 < 2)\"",
           },
           devDependencies: { vitest: "^3.0.0" },
         },

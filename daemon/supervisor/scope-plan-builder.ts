@@ -50,6 +50,7 @@ import {
   BASELINE_GATE_PLAIN,
   injectBaselineGateCommands,
 } from "../guard/baseline-gates";
+import { evaluateAcceptanceQuality } from "../../src/lib/verification/test-quality";
 
 /** 构建器接受的方案输入：兼容现行 SchemeDraft 与未来 SchemeDraftV2 子集 */
 export type SchemeAcceptanceItem = {
@@ -303,6 +304,8 @@ export function verificationFromPackageJson(repoRoot: string): {
   commands: VerificationCommand[];
   plain: string[];
   manual_only: boolean;
+  /** TASK-P1.85：脚本正文（Daemon 读后传入纯函数做占位判定）；读不到为 {} */
+  scripts: Record<string, string>;
 } {
   const pkgPath = path.join(repoRoot, "package.json");
   let scripts: Record<string, string> = {};
@@ -312,16 +315,22 @@ export function verificationFromPackageJson(repoRoot: string): {
         commands: [],
         plain: ["这个项目没有自动检查，完成后需要你试玩确认"],
         manual_only: true,
+        scripts: {},
       };
     }
     const raw = fs.readFileSync(pkgPath, "utf8");
     const parsed = JSON.parse(raw) as { scripts?: Record<string, string> };
-    scripts = parsed.scripts ?? {};
+    scripts = Object.fromEntries(
+      Object.entries(parsed.scripts ?? {}).filter(
+        (entry): entry is [string, string] => typeof entry[1] === "string",
+      ),
+    );
   } catch {
     return {
       commands: [],
       plain: ["这个项目没有自动检查，完成后需要你试玩确认"],
       manual_only: true,
+      scripts: {},
     };
   }
 
@@ -353,9 +362,10 @@ export function verificationFromPackageJson(repoRoot: string): {
       commands: [],
       plain: ["这个项目没有自动检查，完成后需要你试玩确认"],
       manual_only: true,
+      scripts,
     };
   }
-  return { commands, plain, manual_only: false };
+  return { commands, plain, manual_only: false, scripts };
 }
 
 function buildNeverTouch(
@@ -597,6 +607,17 @@ export function buildScopePlan(
     stub: input.stub ?? null,
   });
   plan = withSystem;
+  // TASK-P1.85：验收质量预审（密封前）。在系统范围并入后算，obligation-tests 参与判定；
+  // manual_only 取 withSystemScope 注入前原值。不并入 grade.ok。
+  plan.grade = {
+    ...plan.grade,
+    acceptance: evaluateAcceptanceQuality({
+      acceptance: scheme.acceptance,
+      commands: plan.verification.commands,
+      manualOnly: verification.manual_only,
+      scripts: verification.scripts,
+    }),
+  };
 
   plan.plan_digest = scopePlanDigest(plan);
 
@@ -735,6 +756,14 @@ export function withSystemScope(
     grade: {
       ok: plan.grade.ok,
       rejected: plan.grade.rejected.map((r) => ({ ...r })),
+      ...(plan.grade.acceptance
+        ? {
+            acceptance: {
+              ok: plan.grade.acceptance.ok,
+              weak: plan.grade.acceptance.weak.map((w) => ({ ...w })),
+            },
+          }
+        : {}),
     },
     plan_digest: "",
   };
