@@ -6964,6 +6964,15 @@ export class StagentDaemon {
       return;
     }
 
+    if (pathname === "/api/rfis" || pathname.startsWith("/api/rfis/")) {
+      if (!this.isAuthorized(req)) {
+        this.sendJson(res, 401, { error: "Unauthorized" });
+        return;
+      }
+      await handleRfiRoutes(this, req, res, method, pathname);
+      return;
+    }
+
     if (pathname.startsWith("/api/contracts")) {
       if (!this.isAuthorized(req)) {
         this.sendJson(res, 401, {
