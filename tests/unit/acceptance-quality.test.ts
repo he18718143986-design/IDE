@@ -34,6 +34,36 @@ describe("acceptance quality pre-seal", () => {
     expect(countTestAssertions("assert value == 1", "py")).toBe(1);
   });
 
+  it("requires a NEGATIVE scenario when any scheme decision is high risk", () => {
+    const acceptance = [{ id: "a1", text: "正常路径", check: "auto" as const, scenario: "POSITIVE" as const }];
+    expect(evaluateAcceptanceQuality({
+      acceptance,
+      commands: [{ executable: "npm", args: ["test"], acceptance_ids: ["a1"] }],
+      highRisk: true,
+    }).issues).toContainEqual(expect.objectContaining({ code: "MISSING_NEGATIVE_SCENARIO" }));
+
+    const withNegative = [
+      ...acceptance,
+      { id: "a2", text: "拒绝未授权修改", check: "auto" as const, scenario: "NEGATIVE" as const },
+    ];
+    expect(evaluateAcceptanceQuality({
+      acceptance: withNegative,
+      commands: [{ executable: "npm", args: ["test"], acceptance_ids: ["a1", "a2"] }],
+      highRisk: true,
+    }).ok).toBe(true);
+  });
+
+  it("detects package-manager aliases whose scripts only echo", () => {
+    expect(isPlaceholderVerificationCommand(
+      { executable: "npm", args: ["test"] },
+      { test: "echo placeholder" },
+    )).toBe(true);
+    expect(isPlaceholderVerificationCommand(
+      { executable: "npm", args: ["test"] },
+      { test: "vitest run" },
+    )).toBe(false);
+  });
+
   it("detects no-op commands but not real test runners", () => {
     expect(isPlaceholderVerificationCommand({ executable: "echo", args: ["ok"] })).toBe(true);
     expect(isPlaceholderVerificationCommand({ executable: "sh", args: ["-c", "exit 0"] })).toBe(true);

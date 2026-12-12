@@ -302,7 +302,24 @@ export function convergeBareTopGlob(input: {
  * verification：只认 package.json 里真实存在的 typecheck / test 脚本。
  * 一个都没有 → manual_only。
  */
-export function verificationFromPackageJson(repoRoot: string): {
+export function readPackageScripts(repoRoot: string): Record<string, string> {
+  try {
+    const pkgPath = path.join(repoRoot, "package.json");
+    if (!fs.existsSync(pkgPath)) return {};
+    const parsed = JSON.parse(fs.readFileSync(pkgPath, "utf8")) as {
+      scripts?: Record<string, unknown>;
+    };
+    return Object.fromEntries(
+      Object.entries(parsed.scripts ?? {}).filter(
+        (entry): entry is [string, string] => typeof entry[1] === "string",
+      ),
+    );
+  } catch {
+    return {};
+  }
+}
+
+function verificationFromPackageJson(repoRoot: string): {
   commands: VerificationCommand[];
   plain: string[];
   manual_only: boolean;
@@ -630,6 +647,8 @@ export function buildScopePlan(
         acceptance: scheme.acceptance ?? [],
         commands: plan.verification.commands,
         manualConfirmation: plan.verification.manual_confirmation ?? null,
+        highRisk: (scheme.decisions ?? []).some((decision) => decision.risk === "high"),
+        packageScripts: readPackageScripts(repoRoot),
       }),
     },
     plan_digest: "",
