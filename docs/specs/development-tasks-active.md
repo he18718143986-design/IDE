@@ -3303,6 +3303,7 @@ contract:
       - docs/specs/supervisor.md
       - tests/unit/p1-87-rfi-state-machine.test.ts
       - tests/daemon/p1-87-rfi-gateway-and-routes.test.ts
+      - tests/daemon/m2-hardening.test.ts # P1.87 新增 Gateway 工具需同步更新既有总数断言
       - docs/specs/development-tasks.md
       - docs/specs/development-tasks-index.md
       - docs/specs/development-tasks-active.md
