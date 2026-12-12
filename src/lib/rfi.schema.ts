@@ -19,12 +19,24 @@ export const RfiStateSchema = z.enum([
 ]);
 export const RfiResolutionSchema = z.enum(["CLARIFICATION", "SCOPE_CHANGE"]);
 
-export const RfiHistoryEntrySchema = z.object({
-  event: z.enum(["OPENED", "ANSWERED", "REJECTED", "CLOSED"]),
-  actor: z.enum(["WORKER", "USER"]),
-  at: z.string().datetime(),
-  detail: z.string().max(2000).optional(),
-});
+export const RfiHistoryEntrySchema = z
+  .object({
+    event: z.enum(["OPENED", "ANSWERED", "REJECTED", "CLOSED"]),
+    actor: z.enum(["WORKER", "USER"]),
+    at: z.string().datetime(),
+    detail: z.string().max(2000).optional(),
+  })
+  .strict()
+  .superRefine((entry, ctx) => {
+    const expectedActor = entry.event === "OPENED" ? "WORKER" : "USER";
+    if (entry.actor !== expectedActor) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["actor"],
+        message: `${entry.event} events must be recorded by ${expectedActor}`,
+      });
+    }
+  });
 
 export const RfiRecordSchema = z
   .object({
@@ -59,6 +71,20 @@ export const RfiRecordSchema = z
         message: "RFI history must begin with OPENED",
       });
     }
+    const lastEvent = rfi.history[rfi.history.length - 1]?.event;
+    const expectedLastEvent = {
+      OPEN: "OPENED",
+      ANSWERED: "ANSWERED",
+      REJECTED: "REJECTED",
+      CLOSED: "CLOSED",
+    }[rfi.state];
+    if (lastEvent !== expectedLastEvent) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["history"],
+        message: `RFI history must end with ${expectedLastEvent}`,
+      });
+    }
     if (
       rfi.state === "ANSWERED" &&
       (!rfi.answer ||
@@ -83,7 +109,10 @@ export const RfiRecordSchema = z
         message: "REJECTED RFI requires a user rejection reason",
       });
     }
-    if (rfi.state === "CLOSED" && !rfi.closed_at) {
+    if (
+      rfi.state === "CLOSED" &&
+      (!rfi.closed_at || rfi.closed_by !== "USER")
+    ) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["state"],
