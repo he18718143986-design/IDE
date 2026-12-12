@@ -42,6 +42,7 @@ export interface SchemeMidpaneDecisionView {
   alternatives: string[];
   confirmed: boolean;
   source: "ai_default" | "user";
+  risk?: "low" | "high";
 }
 
 export interface SchemeMidpaneConflictView {
@@ -54,6 +55,8 @@ export interface SchemeMidpaneConflictView {
 export interface SchemeMidpaneAcceptanceView {
   id: string;
   text: string;
+  check?: "auto" | "playtest" | "both";
+  scenario?: "POSITIVE" | "NEGATIVE" | "BOUNDARY";
   status?: SchemeItemProjectionDto["status"];
   scope?: SchemeItemProjectionDto["scope"];
   provenance?: SchemeItemProjectionDto["provenance"];
@@ -187,6 +190,7 @@ export function projectSchemeMidpane(
       alternatives: [...d.alternatives],
       confirmed,
       source,
+      risk: d.risk,
     };
   });
 
@@ -206,7 +210,12 @@ export function projectSchemeMidpane(
     seenAcc.add(id);
     const row: WithText = a;
     acceptance.push(
-      withFiveFields({ id, text }, attachFiveFields(row, frozen, fineLayer)),
+      withFiveFields({
+        id,
+        text,
+        ...(a.check ? { check: a.check } : {}),
+        ...(a.scenario ? { scenario: a.scenario } : {}),
+      }, attachFiveFields(row, frozen, fineLayer)),
     );
   }
 

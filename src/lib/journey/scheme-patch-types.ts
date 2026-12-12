@@ -97,9 +97,12 @@ export type AcceptanceCheckKind = "auto" | "playtest" | "both";
  * 白话验收条目。`check` 与 §14.2 对齐；缺省不伪造（读侧不得写成已选定）。
  * 合并引擎仍只强制 `text`；`check` 经 BUSINESS_KEYS 透传。
  */
+export type AcceptanceScenario = "POSITIVE" | "NEGATIVE" | "BOUNDARY";
 export type AcceptanceItem = SchemeItemMeta & {
   text: string;
   check?: AcceptanceCheckKind;
+  /** Explicit scenario classification; high-risk decisions require at least one NEGATIVE item. */
+  scenario?: AcceptanceScenario;
 };
 
 /**
@@ -620,7 +623,7 @@ export const BUSINESS_KEYS: Record<SchemeCollection, readonly string[]> = {
   goals: ["text"],
   out_of_scope: ["text"],
   /** text 必填；check 可选透传（TASK-J.36） */
-  acceptance: ["text", "check"],
+  acceptance: ["text", "check", "scenario"],
   open_questions: ["text"],
   modules: ["name", "purpose", "user_visible", "kind", "project_anchor"],
   flows: ["name", "steps"],

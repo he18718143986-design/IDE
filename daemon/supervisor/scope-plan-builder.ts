@@ -57,6 +57,7 @@ export type SchemeAcceptanceItem = {
   id: string;
   text: string;
   check: "auto" | "playtest" | "both";
+  scenario?: "POSITIVE" | "NEGATIVE" | "BOUNDARY";
 };
 
 export type ScopePlanSchemeInput = Pick<
@@ -74,6 +75,7 @@ export type ScopePlanSchemeInput = Pick<
   out_of_scope?: ReadonlyArray<{ text: string }>;
   /** V2：白话验收条目（TASK-L.3 withSystemScope / 合同元数据） */
   acceptance?: ReadonlyArray<SchemeAcceptanceItem>;
+  decisions?: ReadonlyArray<{ risk?: "low" | "high" }>;
 };
 
 export interface BuildScopePlanInput {

@@ -60,6 +60,9 @@ function asSchemeInput(
     summary: scheme.summary,
     modules: scheme.modules,
     notes: scheme.notes,
+    ...("decisions" in scheme && scheme.decisions
+      ? { decisions: scheme.decisions.map((item) => ({ risk: item.risk })) }
+      : {}),
   };
   let next: ScopePlanSchemeInput = base;
   if ("out_of_scope" in scheme && scheme.out_of_scope !== undefined) {

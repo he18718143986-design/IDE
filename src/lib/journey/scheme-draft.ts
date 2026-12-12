@@ -22,6 +22,8 @@ export interface SchemeDecision {
   /** 用户是否已确认（含采纳推荐） */
   confirmed: boolean;
   source: "ai_default" | "user";
+  /** V2 方案风险等级；用于密封前负向场景要求。 */
+  risk?: "low" | "high";
   /** 用户手改过该决策 → 随聊不得覆盖 */
   user_pinned?: boolean;
 }
@@ -76,6 +78,7 @@ export interface SchemeDraft {
     id: string;
     text: string;
     check: "auto" | "playtest" | "both";
+    scenario?: "POSITIVE" | "NEGATIVE" | "BOUNDARY";
   }>;
   /**
    * TASK-J.22a：台账目标条目（只读投影；中栏展示用，不参与确认门禁）。
@@ -151,6 +154,7 @@ export interface SchemeMidpaneView {
     alternatives: string[];
     confirmed: boolean;
     source: "ai_default" | "user";
+    risk?: "low" | "high";
   }>;
   conflicts: Array<{
     id: string;
@@ -158,7 +162,12 @@ export interface SchemeMidpaneView {
     options: { id: string; label: string }[];
     chosenId: string | null;
   }>;
-  acceptance: Array<{ id: string; text: string }>;
+  acceptance: Array<{
+    id: string;
+    text: string;
+    check?: "auto" | "playtest" | "both";
+    scenario?: "POSITIVE" | "NEGATIVE" | "BOUNDARY";
+  }>;
 }
 
 /**
@@ -187,6 +196,7 @@ export function schemeDraftFromMidpane(
     alternatives: [...d.alternatives],
     confirmed: d.confirmed,
     source: d.source,
+    ...(d.risk ? { risk: d.risk } : {}),
   }));
   const baseConflicts: SchemeConflict[] = view.conflicts.map((c) => ({
     id: c.id,
@@ -275,7 +285,8 @@ export function schemeDraftFromMidpane(
     acceptance: view.acceptance.map((a) => ({
       id: a.id,
       text: a.text,
-      check: "playtest" as const,
+      check: a.check ?? "playtest",
+      ...(a.scenario ? { scenario: a.scenario } : {}),
     })),
   });
   const completeness = scoreCompleteness(draft);
