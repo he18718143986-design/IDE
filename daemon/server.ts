@@ -260,6 +260,7 @@ import {
 } from "../src/lib/contract.schema";
 import { DeadlockResilience } from "./state/deadlock-resilience";
 import { handleContractRoutes } from "./http/contract-routes";
+import { ensureDefaultResponsibilityMatrix } from "./project/responsibility-matrix-store";
 import { handleRfiRoutes } from "./http/rfi-routes";
 import {
   loadPresentationSnapshot,
@@ -722,6 +723,8 @@ export class StagentDaemon {
 
   constructor(options: DaemonServerOptions) {
     this.repoRoot = path.resolve(options.repoRoot);
+    // v0.1 descriptive artifact for the v0.2 multi-agent RFC; not referenced by Gateway gates.
+    ensureDefaultResponsibilityMatrix(this.repoRoot);
     this.modelGatewayChildWiring = options.modelGatewayChild ?? null;
     this.consolePublicDir =
       options.consolePublicDir !== undefined
