@@ -9,7 +9,7 @@ import { createContractDraft, softwareContractSchema } from "../../src/lib/contr
 import { mountWorkerTools } from "../../daemon/worker/worker-toolset";
 import { resolveExposedTools } from "../../daemon/worker/session-task-injector";
 import { handleRfiRoutes } from "../../daemon/rfi/rfi-routes";
-import type { StagentDaemon } from "../../daemon/server";
+import { StagentDaemon } from "../../daemon/server";
 import { readRfi, createRfi } from "../../daemon/rfi/rfi-store";
 
 const roots: string[] = [];
@@ -61,6 +61,18 @@ describe("P1.87 RFI Worker gateway and routes", () => {
     const exposedTools = resolveExposedTools(activeContract);
     const toolset = mountWorkerTools({ gateway, exposedTools });
     expect(toolset.has("stagent_raise_rfi")).toBe(true);
+    const protectionDir = path.join(root, ".stagent");
+    fs.mkdirSync(protectionDir, { recursive: true });
+    fs.writeFileSync(path.join(protectionDir, "protection.json"), JSON.stringify({
+      version: 1,
+      entries: [{
+        id: "auth-files",
+        name: "登录",
+        patterns: ["src/auth/**"],
+        createdAt: new Date().toISOString(),
+      }],
+    }));
+
     const result = await toolset.raiseRfi({
       question: "接口字段的空值含义是什么？",
       evidence_refs: ["turn-12"],
@@ -73,6 +85,12 @@ describe("P1.87 RFI Worker gateway and routes", () => {
     expect(data.rfi_id).toBeTruthy();
     expect(data.status).toBe("OPEN");
     expect(readRfi(root, activeContract.contract_id, data.rfi_id)?.status).toBe("OPEN");
+    const protectedWrite = await gateway.callTool("stagent_write_file", {
+      path: "src/auth/session.ts",
+      content: "export const token = 'no';",
+    });
+    expect(protectedWrite.error?.code).toBe("PROTECTED_PATH");
+    expect(fs.existsSync(path.join(root, ".stagent", "evidence"))).toBe(false);
     const tampered = await gateway.callTool("stagent_raise_rfi", {
       question: "bad", contract_id: "different-contract", rfi_id: "chosen-by-worker",
     }, { internal: true });
@@ -103,6 +121,35 @@ describe("P1.87 RFI Worker gateway and routes", () => {
     expect(reply.body?.requires_scheme_patch).toBe(true);
     expect(reply.body?.authorization_changed).toBe(false);
     expect(fs.readFileSync(contractPath, "utf8")).toBe(originalContract);
+  });
+
+  it("rejects RFI API requests without the existing Bearer session token", async () => {
+    const root = tempRoot();
+    const daemon = Object.create(StagentDaemon.prototype) as StagentDaemon & {
+      handleHttpRequest(req: http.IncomingMessage, res: http.ServerResponse): Promise<void>;
+      sessionToken: string;
+      host: string;
+      repoRoot: string;
+    };
+    daemon.sessionToken = "expected-session-token";
+    daemon.host = "127.0.0.1";
+    daemon.repoRoot = root;
+
+    const response = {
+      statusCode: 200,
+      body: "",
+      on() { return this; },
+      setHeader() { return this; },
+      writeHead(statusCode: number) { this.statusCode = statusCode; return this; },
+      end(body?: string) { this.body = body ?? ""; return this; },
+    } as unknown as http.ServerResponse & { statusCode: number; body: string };
+
+    await daemon.handleHttpRequest(
+      { url: "/api/rfis?contract_id=c-unauthorized", method: "GET", headers: { host: "127.0.0.1" } } as http.IncomingMessage,
+      response,
+    );
+    expect(response.statusCode).toBe(401);
+    expect(response.body).toContain("Unauthorized");
   });
 
   it("lists only the specified contract's RFI records", async () => {
