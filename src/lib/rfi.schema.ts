@@ -69,6 +69,16 @@ export const rfiSchema = z.object({
   if (record.status === "REJECTED" && (!record.rejected_reason || record.answer !== null || record.resolution !== null)) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, message: "REJECTED RFI requires a rejection reason and no answer" });
   }
+  if (record.status === "CLOSED") {
+    const wasAnswered = record.answer !== null && record.resolution !== null && record.rejected_reason === null;
+    const wasRejected = record.rejected_reason !== null && record.answer === null && record.resolution === null;
+    if (!wasAnswered && !wasRejected) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "CLOSED RFI must preserve either its answer/resolution or rejection reason" });
+    }
+  }
+  if (record.authorization_granted !== false) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "RFI records can never grant authorization" });
+  }
 });
 export type RfiRecord = z.infer<typeof rfiSchema>;
 

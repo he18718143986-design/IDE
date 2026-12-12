@@ -282,7 +282,7 @@ Stagent 的灵魂不是「另一个能写码的聊天框」，而是：**自由�
 - 红队质询：查假测试/空断言、既有回归、未跟踪文件是否进 Scope；超时 **不静默放行**（暂停/标黄+审计；扩 Scope 必须新卡重签）。
 - 无 Git 时审计侧车：`.stagent/records/{contract_id}/audit-manifest.json`（脱敏后哈希；Top5 #5）。**永久保留 = 脱敏后完整记录**，不是明文原声（EO-04/10）。
 
-- **密封前验收条件预审（J.60）**：`ScopePlan.grade.acceptance_quality` 对每条 `acceptance[]` 做 ID 级映射检查：`auto` 必须绑定非占位 `verification_spec.commands[]`，`playtest` 必须绑定 `manual_confirmation.acceptance_ids`，`both` 两者都必须具备；纯 `echo` / `exit 0` 等无操作命令拒绝作为证明。结果参与 `plan_digest`，唯一确认谓词报 `E_WEAK_ACCEPTANCE`。这是密封前的考题质量检查，不替代施工后红队质询、测试完整性和 Evidence 核销。 对 `E_WEAK_ACCEPTANCE`，中栏展示独立白话卡，列出缺少的映射或负向场景，不与施工后测试失败提示混用。
+- **密封前验收条件预审（J.60）**：`ScopePlan.grade.acceptance_quality` 对每条 `acceptance[]` 做 ID 级映射检查：`auto` 必须绑定非占位 `verification_spec.commands[]`，`playtest` 必须绑定 `manual_confirmation.acceptance_ids`，`both` 两者都必须具备；纯 `echo` / `exit 0` 等无操作命令拒绝作为证明。结果参与 `plan_digest`，唯一确认谓词报 `E_WEAK_ACCEPTANCE`。这是密封前的考题质量检查，不替代施工后红队质询、测试完整性和 Evidence 核销。 对 `E_WEAK_ACCEPTANCE`，中栏展示独立白话卡，列出缺少的映射或负向场景，不与施工后测试失败提示混用。 高风险决策（`decisions[].risk=high`）还要求至少一条 `acceptance[].scenario=NEGATIVE`，且该条同样必须绑定自动或人工验证。
 
 ### 4.6 Demo / 归档隔离与 `can_sign`（v2.0.1）
 

@@ -58,6 +58,17 @@ describe("RFI non-blocking clarification state machine", () => {
     expect(closeRfiRecord(rejected, "2026-01-01T00:02:00.000Z").status).toBe("CLOSED");
   });
 
+  it("does not permit a closed record to discard its resolution or rejection provenance", () => {
+    const answered = answerRfiRecord(raised(), {
+      answer: "沿用合同内的分页规则。",
+      resolution: "CLARIFICATION",
+    }, "2026-01-01T00:01:00.000Z");
+    const closed = closeRfiRecord(answered, "2026-01-01T00:02:00.000Z");
+    expect(closed.status).toBe("CLOSED");
+    expect(closed.answer).toBe("沿用合同内的分页规则。");
+    expect(closed.resolution).toBe("CLARIFICATION");
+  });
+
   it("persists under .stagent/rfis/<contract>/<rfi>.json", () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "stagent-rfi-"));
     try {
