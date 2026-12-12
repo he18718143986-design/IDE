@@ -2970,13 +2970,13 @@ governance:
 >
 > **明确排除**：不做前端白话卡（属 P1.86）；不改施工后红队质询与点亮三证；不给验收条目加命令绑定字段（逐条显式绑定另卡）；不改合同 `verification_spec` 结构；不核销挂账；不算独立验收。
 >
-> **开放问题默认**：Q1——是否按 `check` 分型（默认 v0.1 不分型，只要求「非占位命令或手动确认」二选一）；Q2——`tests/e2e/golden-slice.test.ts` L112–113 的 `node -e "process.exit(0)"` 本身就是占位脚本，新规则下会被拒签：默认 **A**＝本卡把该夹具改为带真实断言的最小脚本（断言不动）；备选 B＝`node -e` 不计占位（检测变弱）；Q3——占位判定是否覆盖 Python / Go 工程命令（默认只覆盖 npm/node/shell 三类）。均开工报审 Tina 拍板。
+> **施工决策（P1.85 / PR #742）**：Q1 不按 `check` 分型；Q2 采用 A，golden-slice 占位夹具改为带真实断言的最小脚本；Q3 仅覆盖 npm/node/shell 三类。实现已随 #742 合入，任务卡保持 IN_PROGRESS 以待完工台账回写。
 >
 > **审批边界**：本审批不是代码施工授权、不是代码合并批准；**立卡 ≠ 开工**；后续施工须 Tina 单卡点名授权；PR 全绿且 CLEAN 后另行报授权合入。
 
 ```yaml task-card
 id: TASK-P1.85
-status: NEW_TASK
+status: IN_PROGRESS
 contract:
   intent:
     title: "Acceptance Quality Pre-Seal Check — E_WEAK_ACCEPTANCE"
