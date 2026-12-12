@@ -1799,7 +1799,7 @@ interface ScopePlan {
 | V-16 | 验收只映射到占位命令且未声明手动确认 → `E_WEAK_ACCEPTANCE`；空验收先报 `E_SCHEME_ACCEPTANCE_EMPTY`，路径不合规仍报 `E_SCOPE_POLICY`（TASK-P1.85） | 同上 | ⏳ |
 | V-17 | Daemon 端 `grade.acceptance` 不并入 `grade.ok`，`stagent check` 不算映射、`obligation-tests` 参与判定；确认谓词只信「拒」方向；缺省该字段的旧方案 `plan_digest` 不变（TASK-P1.85） | 同上 | ⏳ |
 
-**统计**：本节 43 条，`✅ 0` / `⏳ 43`。
+**统计**：本节 47 条，`✅ 0` / `⏳ 47`。
 
 ---
 
