@@ -87,4 +87,22 @@ describe("TASK-P1.86 WeakAcceptanceCard", () => {
       "当前方案暂不能确认",
     );
   });
+
+  it("E_SCOPE_APPROVAL_REQUIRED 仍保留原有授权与确认路径", () => {
+    render(
+      <SchemeReviewPane
+        scheme={emptySchemeDraft({ title: "验收方案" })}
+        confirmation={confirmation("E_SCOPE_APPROVAL_REQUIRED", [
+          "需要先授权敏感改动",
+        ])}
+      />,
+    );
+
+    expect(screen.queryByTestId("weak-acceptance-card")).toBeNull();
+    expect(screen.getByTestId("scope-acceptance-block")).toBeInTheDocument();
+    expect(screen.getByTestId("scheme-confirm-blocked")).toHaveTextContent(
+      "当前方案暂不能确认",
+    );
+    expect(screen.getByTestId("scheme-confirm")).toBeEnabled();
+  });
 });
