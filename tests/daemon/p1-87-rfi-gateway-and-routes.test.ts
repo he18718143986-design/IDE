@@ -252,12 +252,8 @@ describe("TASK-P1.87 RFI Gateway and authenticated routes", () => {
     const contractDir = path.join(repoRoot, ".stagent", "contracts");
     fs.mkdirSync(contractDir, { recursive: true });
     const contractPath = path.join(contractDir, `${contract.contract_id}.json`);
-    const contractSentinel = JSON.stringify({
-      contract_id: contract.contract_id,
-      writable_paths: ["src/original.ts"],
-      plan_digest: "plan-original",
-      exec_token: "token-original",
-    });
+    // 使用完整合法合同夹具，避免 Daemon 启动恢复时读到非合同哨兵对象。
+    const contractSentinel = JSON.stringify(contract);
     fs.writeFileSync(contractPath, contractSentinel);
 
     daemon = createDaemon({
