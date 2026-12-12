@@ -3103,6 +3103,9 @@ governance:
     demo_origin: unchanged
     illumination: unchanged
     gateway_write_scope: unchanged
+  delivered:
+    pull_request: https://github.com/he18718143986-design/IDE/pull/742
+    merge_commit: 7861bcbe07467c3094e00eb9210c1a9773cf8b8c
 ```
 
 ### 3.4fw `E_WEAK_ACCEPTANCE` 中栏白话卡（TASK-P1.86 · NEW_TASK）
