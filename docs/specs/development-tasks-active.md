@@ -3527,9 +3527,11 @@ governance:
 >
 > **审批边界**：同 §3.4fv。
 
+**本次开工记录（2026-12-13）**：采用任务卡原已登记 defaults：Q1 不新增按需生成入口；Q2 `Authority.adr_ref` 为可选字段。仅实施 Schema、纯函数默认生成和独立 Store，不接入任何运行时路径。
+
 ```yaml task-card
 id: TASK-P1.89
-status: NEW_TASK
+status: IN_PROGRESS
 contract:
   intent:
     title: "Responsibility Matrix Five-Tuple Schema — Definition Only"
@@ -3613,9 +3615,7 @@ governance:
   adr_revisions: []
   defaults:
     - "Q1 默认不加按需生成入口；Q2 默认 Authority 引用 ADR 为可选字段"
-  open_questions:
-    - "Q1：是否加按需生成入口——开工报审 Tina 拍板"
-    - "Q2：Authority 是否引用 ADR 编号——开工报审 Tina 拍板"
+  open_questions: []
   estimate: S
   invariants:
     auth: unchanged
