@@ -79,6 +79,8 @@ import {
 import { guardAgentFileOperation } from "../protection/protection-list";
 import { ExecTokenError, type ExecTokenStore } from "../core/exec-token";
 import { getActiveVault } from "../vault";
+import { StagentRaiseRfiSchema } from "../../src/lib/rfi.schema";
+import { createRfi } from "../rfi/rfi-store";
 
 /**
  * TASK-D.3 / D-5：命令超时分层。
@@ -778,6 +780,32 @@ export class ScopedWorktreeGateway {
         },
       },
       {
+        name: "stagent_raise_rfi",
+        description:
+          "Create one OPEN RFI for the contract bound to this Worker Gateway. This tool cannot answer, close, change contract scope, or grant authorization.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            kind: {
+              type: "string",
+              enum: ["CLARIFICATION", "SCOPE_CHANGE"],
+            },
+            question: { type: "string", minLength: 1, maxLength: 4000 },
+            impact_assessment: { type: "string", minLength: 1, maxLength: 4000 },
+            affected_nodes: {
+              type: "array",
+              items: { type: "string" },
+            },
+            evidence_refs: {
+              type: "array",
+              items: { type: "string" },
+            },
+          },
+          required: ["kind", "question", "impact_assessment"],
+          additionalProperties: false,
+        },
+      },
+      {
         name: "stagent_web_ingest",
         description:
           "Fetch read-only content (HTML/DOM/summary) from an allowed reference URL through Stagent Daemon proxy. Target domain must match references[] in contract/scheme whitelist.",
@@ -833,7 +861,17 @@ export class ScopedWorktreeGateway {
       this.runtimeInterceptor &&
       (options.internal !== true || this.runtimeInterceptor.isStopped())
     ) {
-      const guard = this.runtimeInterceptor.checkToolCall(name, rawInput);
+      // P1.87：RFI 是唯一的受限控制面追加工具，不读写 Worktree、命令或合同。
+      // 不改 RuntimeInterceptor 的全局工具白名单；执行停止时仍借用其既有
+      // protocol-only 检查路径，保留 EXECUTION_STOPPED 失败关闭行为。
+      const guard =
+        name === "stagent_raise_rfi" &&
+        !this.runtimeInterceptor.isStopped()
+          ? { allowed: true as const }
+          : this.runtimeInterceptor.checkToolCall(
+              name === "stagent_raise_rfi" ? "stagent_declare_complete" : name,
+              name === "stagent_raise_rfi" ? {} : rawInput,
+            );
       if (!guard.allowed) {
         const violation = guard.violation;
         return {
@@ -867,6 +905,8 @@ export class ScopedWorktreeGateway {
         return this.handleDeleteFile(rawInput);
       case "stagent_declare_complete":
         return this.handleDeclareComplete(rawInput);
+      case "stagent_raise_rfi":
+        return this.handleRaiseRfi(rawInput);
       case "stagent_web_ingest":
         return this.handleWebIngest(rawInput);
       default:
@@ -1069,6 +1109,69 @@ export class ScopedWorktreeGateway {
    * TASK-W.8 / TASK-L.17a：受管外网只读抓取工具。
    * 严格验证目标域名在合同/方案 references[] 白名单内。
    */
+  private async handleRaiseRfi(rawInput: unknown): Promise<MCPToolCallResult> {
+    const parsed = StagentRaiseRfiSchema.safeParse(rawInput);
+    if (!parsed.success) {
+      return {
+        isError: true,
+        content: [{ type: "text", text: "Invalid RFI input." }],
+        error: {
+          code: "INVALID_INPUT",
+          message: "RFI requires kind, question and impact_assessment.",
+          details: parsed.error.flatten(),
+        },
+      };
+    }
+
+    try {
+      // contract_id 来自 Gateway 构造时绑定的合同，绝不接受 Worker 自报。
+      const rfi = createRfi(
+        mainRepoRootOf(this.worktreeRoot),
+        this.contract.contract_id,
+        parsed.data,
+      );
+      this.logAudit({
+        tool: "stagent_raise_rfi",
+        input: parsed.data,
+        outcome: "SUCCESS",
+        details: `created OPEN RFI ${rfi.rfi_id} for bound contract`,
+      });
+      return {
+        isError: false,
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify({
+              rfi_id: rfi.rfi_id,
+              contract_id: rfi.contract_id,
+              state: rfi.state,
+              note: "RFI recorded; no contract authorization or scope change was granted.",
+            }),
+          },
+        ],
+        data: {
+          rfi_id: rfi.rfi_id,
+          contract_id: rfi.contract_id,
+          state: rfi.state,
+        },
+      };
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Failed to create RFI";
+      this.logAudit({
+        tool: "stagent_raise_rfi",
+        input: parsed.data,
+        outcome: "FAILED",
+        violationCode: "E_RFI_CREATE_FAILED",
+        details: message,
+      });
+      return {
+        isError: true,
+        content: [{ type: "text", text: message }],
+        error: { code: "E_RFI_CREATE_FAILED", message },
+      };
+    }
+  }
+
   private async handleWebIngest(rawInput: unknown): Promise<MCPToolCallResult> {
     const parsed = StagentWebIngestSchema.safeParse(rawInput);
     if (!parsed.success) {
