@@ -1,6 +1,5 @@
 import type { VerificationCommand } from "../contract.schema";
 
-/** Shared pure verification-quality primitives. */
 export type TestIntegrityLang = "ts" | "js" | "tsx" | "jsx" | "py" | "go" | "rs";
 
 export const ASSERTION_PATTERNS: Record<TestIntegrityLang, RegExp[]> = {
@@ -24,7 +23,7 @@ export const WEAKEN_INSERT_PATTERNS: RegExp[] = [
 export function countMatches(text: string, patterns: RegExp[]): number {
   let total = 0;
   for (const pattern of patterns) {
-    const flags = pattern.flags.includes("g") ? pattern.flags : \`\${pattern.flags}g\`;
+    const flags = pattern.flags.includes("g") ? pattern.flags : pattern.flags + "g";
     total += text.match(new RegExp(pattern.source, flags))?.length ?? 0;
   }
   return total;
@@ -33,7 +32,7 @@ export function countMatches(text: string, patterns: RegExp[]): number {
 export function collectInsertHits(text: string): string[] {
   const hits: string[] = [];
   for (const pattern of WEAKEN_INSERT_PATTERNS) {
-    const flags = pattern.flags.includes("g") ? pattern.flags : \`\${pattern.flags}g\`;
+    const flags = pattern.flags.includes("g") ? pattern.flags : pattern.flags + "g";
     const found = text.match(new RegExp(pattern.source, flags));
     if (found?.length) hits.push(...found);
   }
@@ -47,10 +46,10 @@ export function isVerificationCommandSetEmpty(mode: string, commands: readonly u
 function isPlaceholderScriptBody(body: string): boolean {
   const normalized = body.trim().replace(/\s+/g, " ");
   if (!normalized) return true;
-  if (/^echo(?:\s|$)/i.test(normalized)) return true;
+  if (/^echo(?:\s+[^;&|]*)?$/i.test(normalized)) return true;
   if (/^(?:true|exit\s+0)$/i.test(normalized)) return true;
   if (/^node\s+-e\s+['"]?process\.exit\(0\)['"]?$/i.test(normalized)) return true;
-  if (/^console\.(?:log|info|warn)\s*\(/i.test(normalized)) return true;
+  if (/^console\.(?:log|info|warn)\s*\([^;]*\);?$/i.test(normalized)) return true;
   if (/^echo\b.*(?:&&|;)\s*exit\s+1$/i.test(normalized)) return true;
   return false;
 }
@@ -87,7 +86,7 @@ export function isPlaceholderCommand(
 export interface WeakAcceptance { id: string; reason: string; }
 export interface AcceptanceQuality { ok: boolean; weak: WeakAcceptance[]; }
 
-/** No v0.1 per-item command binding exists; compare each item with the full contract command set. */
+/** No v0.1 per-item command binding exists; compare each item with the shared contract command set. */
 export function gradeAcceptanceQuality(
   acceptance: readonly { id: string }[],
   commands: readonly Pick<VerificationCommand, "executable" | "args">[],
@@ -95,7 +94,14 @@ export function gradeAcceptanceQuality(
   scripts: Readonly<Record<string, string>> = {},
 ): AcceptanceQuality {
   if (manualOnly || acceptance.length === 0) return { ok: true, weak: [] };
-  if (commands.some((command) => !isPlaceholderCommand(command, scripts))) return { ok: true, weak: [] };
+  // Daemon-side health/integrity checks are governance gates, not product acceptance evidence.
+  const acceptanceCommands = commands.filter((command) => {
+    const executable = command.executable.trim().toLowerCase().replace(/\\/g, "/").split("/").pop() ?? "";
+    return !(executable === "stagent" && command.args[0]?.trim().toLowerCase() === "check");
+  });
+  if (acceptanceCommands.some((command) => !isPlaceholderCommand(command, scripts))) {
+    return { ok: true, weak: [] };
+  }
   return {
     ok: false,
     weak: acceptance.map((item) => ({
