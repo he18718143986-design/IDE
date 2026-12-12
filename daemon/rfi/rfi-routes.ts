@@ -5,12 +5,7 @@ import {
   RfiIllegalTransitionError,
   RfiNotFoundError,
 } from "../../src/lib/rfi.schema";
-import {
-  answerRfi,
-  closeRfi,
-  listRfis,
-  rejectRfi,
-} from "./rfi-store";
+import { answerRfi, closeRfi, listRfis, rejectRfi } from "./rfi-store";
 
 export interface RfiRouteServer {
   readonly repoRoot: string;
@@ -71,12 +66,12 @@ export async function handleRfiRoutes(
     const rfiId = match[1]!;
     const action = match[2]!;
     const body = recordBody(await server.readJsonBody(req));
-    const contractId = routeContractId(body.contract_id);
+    const contractId = routeContractId(body["contract_id"]);
 
     if (action === "answer") {
       const rfi = answerRfi(server.repoRoot, contractId, rfiId, {
-        answer: body.answer,
-        resolution: body.resolution,
+        answer: body["answer"],
+        resolution: body["resolution"],
       });
       server.sendJson(res, 200, {
         rfi,
@@ -87,7 +82,7 @@ export async function handleRfiRoutes(
 
     if (action === "reject") {
       const rfi = rejectRfi(server.repoRoot, contractId, rfiId, {
-        reason: body.reason,
+        reason: body["reason"],
       });
       server.sendJson(res, 200, { rfi });
       return;
