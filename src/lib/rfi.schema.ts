@@ -74,7 +74,9 @@ export const RfiRecordSchema = z
     }
     if (
       rfi.state === "REJECTED" &&
-      (!rfi.rejection_reason || !rfi.rejected_at || rfi.rejected_by !== "USER")
+      (!rfi.rejection_reason ||
+        !rfi.rejected_at ||
+        rfi.rejected_by !== "USER")
     ) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
