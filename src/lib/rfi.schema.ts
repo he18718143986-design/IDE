@@ -206,10 +206,7 @@ export function transitionRfi(
       state: "CLOSED",
       closed_at: at,
       closed_by: "USER",
-      history: [
-        ...current.history,
-        { event: "CLOSED", actor: "USER", at },
-      ],
+      history: [...current.history, { event: "CLOSED", actor: "USER", at }],
     };
   } else {
     throw new RfiIllegalTransitionError(current.state, transition.action);
