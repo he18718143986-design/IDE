@@ -39,6 +39,7 @@ import {
 } from "@/components/studio/ScopeAcceptanceBlock";
 import type { SurfacePresentationReport } from "@/lib/daemon-api";
 import { ProjectMapPane } from "@/components/project/ProjectMapPane";
+import { WeakAcceptanceCard } from "@/components/supervisor/WeakAcceptanceCard";
 import { SystemMapPane } from "@/components/project/SystemMapPane";
 import {
   PlaytestAcceptBlock,
@@ -97,6 +98,9 @@ export interface SchemeReviewPaneProps {
   /** P1.77「修改原型」：只回到右栏对话改方案，不调 Daemon、不直接生成。 */
   onReviseDemo?: (() => void) | undefined;
   onConfirmScheme?: (() => void) | undefined;
+  onRequestSupplement?: (() => void) | undefined;
+  supplementAvailable?: boolean | undefined;
+  supplementBusy?: boolean | undefined;
   /**
    * J.7：交接进行中的当前人话步骤；有值时按钮区改为三步进度。
    * 仅用于地图「确认开工」签署过程，规划路径不得设置该值。
@@ -779,6 +783,15 @@ export function SchemeReviewPane(props: SchemeReviewPaneProps) {
         </p>
       ) : null}
 
+      {confirmation.code === "E_WEAK_ACCEPTANCE" ? (
+        <WeakAcceptanceCard
+          reasons={confirmation.reasons}
+          onRequestSupplement={props.onRequestSupplement}
+          canSend={props.supplementAvailable === true}
+          busy={props.supplementBusy === true}
+        />
+      ) : null}
+
       {props.demoUrl ? (
         <section
           data-testid="scheme-demo-embed"
@@ -940,7 +953,10 @@ export function SchemeReviewPane(props: SchemeReviewPaneProps) {
 
       {/* 最底只有确认方案；无「继续澄清」 */}
       <div className="mt-auto border-t border-border pt-3">
-        {!confirmation.ok && !frozen && !props.handoffStep ? (
+        {!confirmation.ok &&
+        confirmation.code !== "E_WEAK_ACCEPTANCE" &&
+        !frozen &&
+        !props.handoffStep ? (
           <p
             data-testid="scheme-confirm-blocked"
             className="mb-2 text-[11px] text-amber-800"
