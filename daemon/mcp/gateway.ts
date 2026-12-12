@@ -869,14 +869,10 @@ export class ScopedWorktreeGateway {
       // 不改 RuntimeInterceptor 的全局工具白名单；执行停止时仍借用其既有
       // protocol-only 检查路径，保留 EXECUTION_STOPPED 失败关闭行为。
       const isRfiTool = name === "stagent_raise_rfi";
-      const executionStopped = this.runtimeInterceptor.isStopped();
-      const guard =
-        isRfiTool && !executionStopped
-          ? { allowed: true as const }
-          : this.runtimeInterceptor.checkToolCall(
-              isRfiTool ? "stagent_declare_complete" : name,
-              isRfiTool ? {} : rawInput,
-            );
+      const guard = this.runtimeInterceptor.checkToolCall(
+        isRfiTool ? "stagent_declare_complete" : name,
+        isRfiTool ? {} : rawInput,
+      );
       if (!guard.allowed) {
         const violation = guard.violation;
         return {
