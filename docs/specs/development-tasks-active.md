@@ -3134,7 +3134,7 @@ governance:
 
 ```yaml task-card
 id: TASK-P1.86
-status: NEW_TASK
+status: IN_PROGRESS
 contract:
   intent:
     title: "Weak Acceptance Plain-Language Card (Middle Column)"
