@@ -61,7 +61,7 @@ function asSchemeInput(
     modules: scheme.modules,
     notes: scheme.notes,
     ...("decisions" in scheme && scheme.decisions
-      ? { decisions: scheme.decisions.map((item) => ({ risk: item.risk })) }
+      ? { decisions: scheme.decisions.map((item) => item.risk ? ({ risk: item.risk }) : ({})) }
       : {}),
   };
   let next: ScopePlanSchemeInput = base;

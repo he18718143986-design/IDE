@@ -56,10 +56,10 @@ describe("Worker RFI Gateway", () => {
 
     const definition = gateway.getToolDefinitions().find((tool) => tool.name === "stagent_raise_rfi");
     expect(definition).toBeDefined();
-    expect(definition?.inputSchema.required).toEqual(["question", "impact_assessment"]);
-    expect(definition?.inputSchema.properties).not.toHaveProperty("contract_id");
-    expect(definition?.inputSchema.properties).not.toHaveProperty("answer");
-    expect(definition?.inputSchema.properties).not.toHaveProperty("resolution");
+    expect(definition?.inputSchema["required"]).toEqual(["question", "impact_assessment"]);
+    expect(definition?.inputSchema["properties"]).not.toHaveProperty("contract_id");
+    expect(definition?.inputSchema["properties"]).not.toHaveProperty("answer");
+    expect(definition?.inputSchema["properties"]).not.toHaveProperty("resolution");
 
     const result = await gateway.callTool("stagent_raise_rfi", {
       question: "接口的默认分页大小没有写明，应按什么值处理？",

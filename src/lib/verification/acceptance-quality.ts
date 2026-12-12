@@ -33,8 +33,14 @@ export interface AcceptanceQualityItem {
   check: "auto" | "playtest" | "both";
   scenario?: "POSITIVE" | "NEGATIVE" | "BOUNDARY";
 }
-export interface AcceptanceQualityCommand { executable: string; args: readonly string[]; acceptance_ids?: readonly string[]; }
-export interface AcceptanceQualityManual { acceptance_ids?: readonly string[]; }
+export interface AcceptanceQualityCommand {
+  executable: string;
+  args: readonly string[];
+  acceptance_ids?: readonly string[] | undefined;
+}
+export interface AcceptanceQualityManual {
+  acceptance_ids?: readonly string[] | undefined;
+}
 export interface AcceptanceQualityIssue {
   acceptance_id: string | null;
   code: "UNMAPPED_AUTO_ACCEPTANCE" | "UNMAPPED_MANUAL_ACCEPTANCE" | "PLACEHOLDER_COMMAND" | "MISSING_NEGATIVE_SCENARIO";

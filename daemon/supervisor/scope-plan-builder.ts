@@ -302,7 +302,7 @@ export function convergeBareTopGlob(input: {
  * verification：只认 package.json 里真实存在的 typecheck / test 脚本。
  * 一个都没有 → manual_only。
  */
-export function readPackageScripts(repoRoot: string): Record<string, string> {
+function readPackageScripts(repoRoot: string): Record<string, string> {
   try {
     const pkgPath = path.join(repoRoot, "package.json");
     if (!fs.existsSync(pkgPath)) return {};
@@ -319,7 +319,7 @@ export function readPackageScripts(repoRoot: string): Record<string, string> {
   }
 }
 
-function verificationFromPackageJson(repoRoot: string): {
+export function verificationFromPackageJson(repoRoot: string): {
   commands: VerificationCommand[];
   plain: string[];
   manual_only: boolean;
