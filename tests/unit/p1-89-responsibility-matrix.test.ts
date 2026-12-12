@@ -122,10 +122,13 @@ describe("TASK-P1.89 Responsibility Matrix five-tuple", () => {
       updatedAt: "2026-12-13T00:00:00.000Z",
     });
 
-    expect(created.entries.filter((entry) => entry.role === "WORKER")).toHaveLength(1);
-    expect(created.entries.find((entry) => entry.role === "WORKER")?.principal.worker_id).toBe(
-      "worker-only",
-    );
+    expect(
+      created.entries.filter((entry) => entry.role === "WORKER"),
+    ).toHaveLength(1);
+    expect(
+      created.entries.find((entry) => entry.role === "WORKER")?.principal
+        .worker_id,
+    ).toBe("worker-only");
     expect(readResponsibilityMatrix(tempRoot)).toEqual(created);
   });
 
