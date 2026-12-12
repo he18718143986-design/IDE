@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   emptySchemeDraft,
+  evaluateSchemeAcceptanceQuality,
   formatSchemeAsIntent,
   isReviewableScheme,
   resolveSchemeSummaryFallback,
 } from "../../src/lib/journey/scheme-draft";
 import { INTENT_COMPILER_SYSTEM_PROMPT } from "../../daemon/supervisor/intent-compiler/system-prompt";
+import type { ScopePlan } from "../../src/lib/journey/scope-plan";
 
 describe("TASK-P1.25 scheme-draft summary gate and fallback remediation", () => {
   it("P125-P1: 意图编译器系统提示词明确要求生成 set_summary 业务概述并避免空摘要", () => {
@@ -135,5 +137,68 @@ describe("TASK-P1.25 scheme-draft summary gate and fallback remediation", () => 
       );
       expect(intent).toContain("模块：项目管理、任务派发");
     });
+  });
+});
+
+
+describe("TASK-P1.85 / L-11 shared acceptance quality preflight", () => {
+  const makeDraft = () => {
+    const draft = emptySchemeDraft({
+      title: "项目验收方案",
+      summary: "用于验证方案冻结验收质量的测试方案",
+      modules: ["核心模块"],
+    });
+    draft.acceptance = [
+      { id: "a1", text: "验收条件需要有可执行验证", check: "auto" },
+    ];
+    // HTTP freeze may receive an already-frozen draft; quality preflight must not
+    // depend on the full confirmation predicate's frozen-state rejection.
+    draft.frozen = true;
+    return draft;
+  };
+
+  const makePlan = (acceptance?: ScopePlan["grade"]["acceptance"]) =>
+    ({
+      scheme_revision: 1,
+      plan_digest: "digest",
+      areas: [],
+      never_touch: [],
+      needs_approval: [],
+      verification: { commands: [], plain: [], manual_only: false },
+      budget: { limits: {}, plain: "" },
+      grade: {
+        ok: true,
+        rejected: [],
+        ...(acceptance === undefined ? {} : { acceptance }),
+      },
+    }) as unknown as ScopePlan;
+
+  it("rejects a fresh ScopePlan that already records weak acceptance", () => {
+    const result = evaluateSchemeAcceptanceQuality(
+      makeDraft(),
+      makePlan({
+        ok: false,
+        weak: [{ id: "a1", reason: "只有占位命令" }],
+      }),
+    );
+    expect(result.ok).toBe(false);
+    expect(result.reasons).toContain("验收「验收条件需要有可执行验证」：只有占位命令");
+  });
+
+  it("does not let an unknown manual-only origin become a false rejection", () => {
+    const result = evaluateSchemeAcceptanceQuality(makeDraft(), makePlan());
+    expect(result).toEqual({ ok: true, reasons: [] });
+  });
+
+  it("does not allow a supplied rejection to be washed away by a fresh recomputation", () => {
+    const result = evaluateSchemeAcceptanceQuality(
+      makeDraft(),
+      makePlan({
+        ok: false,
+        weak: [{ id: "a1", reason: "预计算发现弱验收" }],
+      }),
+    );
+    expect(result.ok).toBe(false);
+    expect(result.reasons[0]).toContain("预计算发现弱验收");
   });
 });
