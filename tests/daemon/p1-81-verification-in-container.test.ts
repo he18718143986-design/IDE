@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   CommandSecurityError,
 } from "../../daemon/runner/command-runner";
@@ -18,7 +18,10 @@ import type {
   ManagedProcess,
   ManagedProcessOptions,
 } from "../../daemon/worker/cli-host/process-host";
-import { createVerificationContainerCommandRunner } from "../../daemon/worker/sandbox/verification-container-runner";
+import {
+  createVerificationContainerCommandRunner,
+  setVerificationContainerHost,
+} from "../../daemon/worker/sandbox/verification-container-runner";
 
 const availableProbe: DockerProbe = {
   ok: true,
@@ -36,6 +39,10 @@ function makeWorktree(): string {
   fs.writeFileSync(path.join(root, "package-lock.json"), '{"lockfileVersion":3}');
   return root;
 }
+
+beforeEach(() => {
+  setVerificationContainerHost(undefined);
+});
 
 afterEach(() => {
   for (const dir of tempDirs.splice(0)) {
