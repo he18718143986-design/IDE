@@ -163,6 +163,13 @@ export interface SandboxRunOutcome {
  *
  * 编排器持有并注入；`AdapterRegistry` 不持有执行能力（W.6 约束不变）。
  */
+export interface SandboxRunCallbacks {
+  /** 实时 stdout/stderr 行；调用方负责在展示或持久化前脱敏。 */
+  onOutput?: ((stream: "stdout" | "stderr", line: string) => void) | undefined;
+  /** Docker 客户端 spawn 后立即回传 PID，供既有看门狗跟踪。 */
+  onProcessStart?: ((pid: number) => void) | undefined;
+}
+
 export interface ContainerHostPort {
   /** 宿主自报标识（如 `docker/29.6.1`）；能力有限、缺省视为 `unknown` */
   readonly kind?: string;
@@ -172,7 +179,11 @@ export interface ContainerHostPort {
    */
   isAvailable(): boolean;
   /** 在隔离环境执行一次命令 */
-  run(input: SandboxRunInput, signal?: AbortSignal): Promise<SandboxRunOutcome>;
+  run(
+    input: SandboxRunInput,
+    signal?: AbortSignal,
+    callbacks?: SandboxRunCallbacks,
+  ): Promise<SandboxRunOutcome>;
 }
 
 /**
@@ -596,6 +607,7 @@ export async function runInSandbox(
   host: ContainerHostPort,
   input: SandboxRunInput,
   signal?: AbortSignal,
+  callbacks?: SandboxRunCallbacks,
 ): Promise<SandboxRunOutcome> {
   const started = Date.now();
   const safe = validateSandboxInput(input);
@@ -610,7 +622,7 @@ export async function runInSandbox(
     };
   }
 
-  const outcome = await host.run(safe, signal);
+  const outcome = await host.run(safe, signal, callbacks);
   return { ...outcome, durationMs: outcome.durationMs ?? Date.now() - started };
 }
 
