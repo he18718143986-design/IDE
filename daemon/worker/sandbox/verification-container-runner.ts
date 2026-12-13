@@ -29,6 +29,7 @@ export interface VerificationContainerCommandRunnerOptions {
   worktreeRoot: string;
   writablePaths: readonly string[];
   readonlyPaths?: readonly string[] | undefined;
+  strictlyForbiddenPaths?: readonly string[] | undefined;
   mountMode?: "scoped" | "readonly_enforced";
 }
 
@@ -197,6 +198,9 @@ export function createVerificationContainerCommandRunner(
           ...(config.readonlyPaths === undefined
             ? {}
             : { readonly_paths: config.readonlyPaths }),
+          ...(config.strictlyForbiddenPaths === undefined
+            ? {}
+            : { strictly_forbidden_paths: config.strictlyForbiddenPaths }),
         },
       },
       options.signal,
