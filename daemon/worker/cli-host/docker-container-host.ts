@@ -640,11 +640,14 @@ export class DockerContainerHost implements ContainerHostPort {
         env: clientEnv(),
         ...(signal === undefined ? {} : { signal }),
       });
+      let observerFailure: string | undefined;
       if (typeof proc.pid === "number") {
         try {
           callbacks?.onProcessStart?.(proc.pid);
         } catch {
-          // Observer failure must not abandon a live container.
+          observerFailure = "process start observer failed";
+          via = "rejected";
+          void proc.stop();
         }
       }
     } catch (err) {
@@ -665,7 +668,7 @@ export class DockerContainerHost implements ContainerHostPort {
           try {
             callbacks?.onOutput?.("stdout", line);
           } catch {
-            // Keep draining Docker stdout even if a terminal observer fails.
+            observerFailure ??= "stdout observer failed";
           }
         }
       })();
@@ -675,7 +678,7 @@ export class DockerContainerHost implements ContainerHostPort {
           try {
             callbacks?.onOutput?.("stderr", line);
           } catch {
-            // Keep draining Docker stderr even if a terminal observer fails.
+            observerFailure ??= "stderr observer failed";
           }
         }
       })();
@@ -701,6 +704,8 @@ export class DockerContainerHost implements ContainerHostPort {
       // docker rm -f so the container cannot be orphaned.
       if (via === "exit" && (signal?.aborted === true || processSignal !== null)) {
         via = "SIGKILL";
+      } else if (via === "exit" && observerFailure !== undefined) {
+        via = "rejected";
       }
 
       if (via !== "exit") {
