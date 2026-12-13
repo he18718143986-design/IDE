@@ -646,7 +646,6 @@ export class DockerContainerHost implements ContainerHostPort {
     }
 
     let proc: ManagedProcess;
-    let observerFailure: string | undefined;
     let via: SandboxRunOutcome["via"] = "exit";
     try {
       // TASK-P1.11: Docker client 仅注入 clientEnv() 白名单环境变量
@@ -661,14 +660,11 @@ export class DockerContainerHost implements ContainerHostPort {
         try {
           callbacks?.onProcessStart?.(proc.pid);
         } catch {
-          observerFailure = "process start observer failed";
           via = "SIGKILL";
           void proc.stop();
         }
       } else if (callbacks?.onProcessStart !== undefined) {
-        observerFailure = "Docker client PID unavailable";
-        via = "SIGKILL";
-        void proc.stop();
+        via = "rejected";
       }
     } catch (err) {
       cleanupMaterializedSecrets(materialized);
@@ -726,13 +722,15 @@ export class DockerContainerHost implements ContainerHostPort {
       // A watchdog may terminate the Docker client by PID rather than through
       // this host's AbortSignal. Any signalled client exit must still trigger
       // docker rm -f so the container cannot be orphaned.
-      if (
+      if (proc.pid === undefined || code === -1) {
+        // Node spawn errors (for example docker ENOENT/EACCES) arrive through
+        // ManagedProcess.exited rather than throwing from spawnManaged.
+        via = "rejected";
+      } else if (
         via === "exit" &&
         (signal?.aborted === true ||
           (callbacks?.onProcessStart !== undefined && processSignal !== null))
       ) {
-        via = "SIGKILL";
-      } else if (via === "exit" && observerFailure !== undefined) {
         via = "SIGKILL";
       }
 
@@ -756,6 +754,7 @@ export class DockerContainerHost implements ContainerHostPort {
         stderrBytes: proc.stderrBytes ?? (stderr.bytes || Buffer.byteLength(proc.stderr(), "utf8")),
         truncated: stdout.chars > maxOutputChars || stderr.chars > maxOutputChars,
         via,
+        ...(via === "rejected" ? { rejection: "HOST_UNAVAILABLE" as const } : {}),
         durationMs: Date.now() - started,
         mountMode: outcomeMountMode,
         mountCount: outcomeMountCount,

@@ -364,6 +364,29 @@ describe("TASK-P1.81 verification command container", () => {
     ).toThrow("Pattern path cannot be re-mounted read-only without expansion");
   });
 
+  it("BLOCKS asynchronous Docker spawn errors as HOST_UNAVAILABLE", async () => {
+    const worktree = makeWorktree();
+    const fakeProcess: ManagedProcess = {
+      pid: undefined,
+      lines: (async function* () {})(),
+      stderrLines: (async function* () {})(),
+      exited: Promise.resolve({ code: -1, signal: null }),
+      stop: async () => ({ via: "exit", ms: 0 }),
+      stderr: () => "spawn docker ENOENT",
+    };
+    const host = new DockerContainerHost({
+      probe: () => availableProbe,
+      spawn: (_opts: ManagedProcessOptions) => fakeProcess,
+    });
+    const outcome = await host.run(
+      { worktreeRoot: worktree, argv: ["node", "-v"], mountMode: "readonly_enforced" },
+      undefined,
+      { onProcessStart: vi.fn() },
+    );
+    expect(outcome.via).toBe("rejected");
+    expect(outcome.rejection).toBe("HOST_UNAVAILABLE");
+  });
+
   it("streams Docker stdout/stderr and reports the Docker client PID", async () => {
     const worktree = makeWorktree();
     const streamed: string[] = [];
