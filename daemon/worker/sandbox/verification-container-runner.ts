@@ -15,7 +15,7 @@ import {
 } from "./container-host";
 
 export interface VerificationContainerCommandRunnerOptions {
-  host: ContainerHostPort;
+  host?: ContainerHostPort | undefined;
   worktreeRoot: string;
   writablePaths: readonly string[];
   mountMode?: "scoped" | "readonly_enforced";
@@ -45,7 +45,7 @@ export function createVerificationContainerCommandRunner(
         E_UNAUTHORIZED_COMMAND,
       );
     }
-    if (!config.host.isAvailable()) {
+    if (!config.host || !config.host.isAvailable()) {
       throw new CommandSecurityError(
         "verification container host unavailable; execution is BLOCKED and will not fall back to the host",
         command,
