@@ -79,3 +79,20 @@ This section is an assessment only. Neither T1 nor T3 is implemented or closed b
 P1.81 remains **IN_PROGRESS** until the current PR head has green CI and the user's Mac Docker Desktop ARM64 end-to-end check is completed. Any Git/playtest/lockfile limitation above remains an explicit BLOCKED path, not a silent host fallback.
 
 No Evidence schema change, no independent acceptance, no elevation of evidence, and no cancellation of P1.73 debt is claimed.
+
+
+## 8. Follow-up implementation hardening (2026-12-13)
+
+A code review of the initial implementation identified and corrected the following before acceptance:
+
+- The Gateway command executor is now scoped to one awaited verification operation and restored in finally; the verification backend cannot remain installed for later unrelated Gateway commands.
+- The I-phase obligation runner re-mounts the T-phase testWriteAllowlist as exact read-only paths, in addition to contract read-only and phase-forbidden paths.
+- Docker verification uses --pull=never; an absent local digest-pinned image is therefore blocked instead of causing an implicit daemon-side registry pull.
+- The verification host adds an ephemeral /work/node_modules tmpfs overlay. The image entrypoint links the image-owned Linux ARM64 dependency tree into that overlay so both npm executable resolution and Node ESM imports resolve dependencies from the image, not the host Worktree.
+- The configured image is restricted to ghcr.io/he18718143986-design/ide-verification@sha256:<64 lowercase hex>.
+- Docker Host timeout timers are cleared after process completion. Process-start observer failure stops the Docker client and is not reported as a successful execution; output-observer exceptions do not rewrite the actual command exit status.
+- The image workflow now loads the PR-built ARM64 image and runs an offline smoke test for process.arch, ESM package resolution, npx resolution, and the P1.81 test file.
+
+These changes are in commit 833849cb4c71307c11dd4d0322717710ef6b55be.
+
+**Evidence status:** the follow-up commit has been pushed to the existing Draft PR. Its CI and ARM64 image/smoke workflow are queued. Until those checks finish and Tina's Mac Docker Desktop ARM64 execution is performed, no claim is made that the end-to-end runtime path has passed.
