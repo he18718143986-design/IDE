@@ -49,11 +49,11 @@ jobs:
           file: Dockerfile.verification
           platforms: linux/arm64
           push: ${{ github.event_name != 'pull_request' }}
-          tags: ghcr.io/${{ github.repository }}-verification:sha-${{ github.sha }}
+          tags: ghcr.io/he18718143986-design/ide-verification:sha-${{ github.sha }}
           cache-from: type=gha,scope=verification-arm64
           cache-to: type=gha,mode=max,scope=verification-arm64
       - name: Report immutable image digest
         if: github.event_name != 'pull_request'
         run: |
           echo "Verification image digest: ${{ steps.image.outputs.digest }}"
-          echo "Configure STAGENT_VERIFICATION_IMAGE=ghcr.io/${{ github.repository }}-verification@ ${{ steps.image.outputs.digest }}"
+          echo "Configure STAGENT_VERIFICATION_IMAGE=ghcr.io/he18718143986-design/ide-verification@${{ steps.image.outputs.digest }}"
