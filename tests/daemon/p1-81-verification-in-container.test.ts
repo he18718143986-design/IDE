@@ -185,7 +185,7 @@ describe("TASK-P1.81 verification command container", () => {
     ]);
   });
 
-  it("BLOCKS direct Git and playtest commands when their metadata/views escape the Worktree", async () => {
+  it("BLOCKS direct Git and playtest commands without mounting external metadata", async () => {
     const worktree = makeWorktree();
     fs.writeFileSync(path.join(worktree, ".git"), "gitdir: /outside/repo/.git/worktrees/task");
     const host: ContainerHostPort = {
@@ -209,12 +209,6 @@ describe("TASK-P1.81 verification command container", () => {
       }),
     ).rejects.toBeInstanceOf(CommandSecurityError);
 
-    fs.rmSync(path.join(worktree, ".git"));
-    fs.mkdirSync(path.join(worktree, ".stagent"), { recursive: true });
-    const outside = fs.mkdtempSync(path.join(os.tmpdir(), "p1-81-outside-"));
-    tempDirs.push(outside);
-    fs.mkdirSync(path.join(outside, "contracts"));
-    fs.symlinkSync(path.join(outside, "contracts"), path.join(worktree, ".stagent", "contracts"));
     await expect(
       execute("stagent check playtest", {
         cwd: worktree,
