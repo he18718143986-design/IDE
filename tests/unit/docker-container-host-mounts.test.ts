@@ -153,6 +153,26 @@ describe("DockerContainerHost Mount Execution (TASK-P0.3b-2)", () => {
     expect(args).toContain(`${resolvedNew}:/work/src/new-file.ts:rw`);
   });
 
+  it("P1.81: scoped mounts re-mask exact T-phase files as read-only", () => {
+    const host = createHost();
+    const args = host.buildArgs(
+      {
+        worktreeRoot: worktree,
+        argv: ["node", "test.js"],
+        mountMode: "scoped",
+        scope: {
+          writable_paths: ["src"],
+          readonly_paths: ["src/index.ts"],
+        },
+      },
+      "test-t-phase-readonly",
+    );
+    const writableDirectory = `${path.resolve(worktree, "src")}:/work/src:rw`;
+    const readonlyFile = `${path.resolve(worktree, "src/index.ts")}:/work/src/index.ts:ro`;
+    expect(args.indexOf(writableDirectory)).toBeGreaterThanOrEqual(0);
+    expect(args.indexOf(readonlyFile)).toBeGreaterThan(args.indexOf(writableDirectory));
+  });
+
   it("P03B2-P2: buildArgs 在 readonly_enforced 模式仅生成根 :ro 与 .git tmpfs，无任何 :rw 挂载", () => {
     const host = createHost();
     const args = host.buildArgs(
