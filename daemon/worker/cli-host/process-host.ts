@@ -28,6 +28,9 @@ export interface ManagedProcess {
   lines: AsyncIterable<string>;
   /** stderr 逐行；stderr() 仍保留有界尾部快照 */
   stderrLines?: AsyncIterable<string>;
+  /** 原始 stdout/stderr 字节计数（进程关闭后稳定） */
+  readonly stdoutBytes?: number;
+  readonly stderrBytes?: number;
   /** 进程退出 */
   exited: Promise<{ code: number | null; signal: NodeJS.Signals | null }>;
   stderr(): string;
@@ -53,8 +56,14 @@ export function spawnManaged(opts: ManagedProcessOptions): ManagedProcess {
     stdio: ["ignore", "pipe", "pipe"],
   });
   let stderrBuf = "";
+  let stdoutByteCount = 0;
+  let stderrByteCount = 0;
+  child.stdout?.on("data", (chunk: Buffer | string) => {
+    stdoutByteCount += Buffer.byteLength(chunk);
+  });
   child.stderr?.setEncoding("utf8");
   child.stderr?.on("data", (d: string) => {
+    stderrByteCount += Buffer.byteLength(d, "utf8");
     stderrBuf = (stderrBuf + d).slice(-16_000);
   });
   let done = false;
@@ -122,6 +131,8 @@ export function spawnManaged(opts: ManagedProcessOptions): ManagedProcess {
     pid: child.pid,
     lines: rl,
     stderrLines: stderrRl,
+    get stdoutBytes() { return stdoutByteCount; },
+    get stderrBytes() { return stderrByteCount; },
     exited,
     stderr: () => stderrBuf,
     stop,
