@@ -1,0 +1,79 @@
+# P1.81 — Verification Commands in Container
+
+> **Status: WIP / implementation PR open.** This report records the implementation and current evidence limits. It is not an independent acceptance, security certification, or debt-closure record. No merge is authorized by this report.
+
+## 1. Authorization and scope
+
+Tina authorized P1.81 construction after confirming:
+
+- Q1: only `SANDBOX_ENFORCED` contracts are included. `GATEWAY_ENFORCED` behavior remains unchanged.
+- Q2: container/image unavailable means fail-closed **BLOCKED**; never fall back to host execution.
+- Q3: use Linux ARM64 dependencies, not the macOS Worktree `node_modules`.
+- A narrow Gateway exception: an injectable final command executor, while Gateway continues to own authorization, allowlists, env grants, budgets, LoopGuard and audit.
+- A separate immutable verification image build and image-selection wiring.
+- Minimal execution infrastructure extensions in `container-host.ts`, `docker-container-host.ts`, and `process-host.ts`.
+
+The original non-goals remain: no Worker dispatch redesign, no Gateway write-tool change, no Evidence/contract schema change, no full Worker containerization, no T1/T3 implementation, no secret reads from the user's real environment, and no merge without separate approval.
+
+## 2. Implemented path
+
+- Orchestrator switches the Gateway command backend only at the normal verification command callsite and the T/I obligation-test callsite, and only for `SANDBOX_ENFORCED`.
+- Gateway remains the policy boundary. The injected runner replaces only the final process execution backend.
+- The verification host is separate from the existing OpenHands Worker host. It is configured by `STAGENT_VERIFICATION_IMAGE`, which must be a lowercase GHCR image reference pinned by a full `sha256` digest. Missing or malformed configuration leaves the host absent and execution BLOCKED.
+- The image is Linux ARM64, based on a pinned Node 22 Bookworm image digest. Its build installs the exact lockfile dependency tree plus Git, tsx and Vitest. The image stores a digest of `package.json` and `package-lock.json`; the entrypoint refuses to run if the mounted Worktree manifests do not match.
+- Task containers run with network DENY. Runtime `npm install` / `npm ci` / `pnpm install` / `yarn install` are BLOCKED. A changed manifest pair requires a newly built image and a new immutable digest.
+- Granted env-file values are mounted as read-only secret files. Docker receives only `*_FILE` path variables; the image entrypoint exports values inside the container. Live and captured output is redacted.
+- Container execution exposes live stdout/stderr callbacks, bounded output capture and Docker client PID reporting. Signalled Docker client exits trigger container cleanup.
+- T/I scope is retained: T gets its test write allowlist; I gets the contract write scope with T-written files re-mounted read-only.
+- Direct Git commands are BLOCKED because DockerHost masks Worktree `.git` and does not mount host Git metadata. Playtest commands are BLOCKED when `.stagent/{contracts,evidence,releases}` resolves outside the permitted Worktree mount.
+
+## 3. Files and boundaries
+
+New:
+- `Dockerfile.verification`
+- `docker/verification/entrypoint.sh`
+- `.github/workflows/verification-image.yml`
+- `daemon/worker/sandbox/verification-container-runner.ts`
+- `tests/daemon/p1-81-verification-in-container.test.ts`
+
+Modified under explicit scope approvals:
+- `daemon/pipeline/orchestrator.ts` — only the two authorized command callsites plus import.
+- `daemon/mcp/gateway.ts` — injectable command executor and setter; existing Gateway policy checks remain in place.
+- `daemon/worker/sandbox/container-host.ts` — callbacks, bounded-output metadata and exact read-only mount exceptions.
+- `daemon/worker/cli-host/docker-container-host.ts` — stream forwarding, PID callback, output bounds, signalled-client cleanup and image-specific mounts.
+- `daemon/worker/cli-host/process-host.ts` — stderr line stream.
+- `daemon/server.ts` — separate verification-image configuration.
+
+`daemon/runner/command-runner.ts`, Evidence/contract schema, Gateway write tools, Worker dispatch, merger and the existing read-only test files remain unchanged.
+
+## 4. Verification evidence and pending checks
+
+- The ARM64 image build workflow has completed successfully on an earlier PR head. The current PR head still requires its own CI and image-build result.
+- New unit coverage exercises secret-file handoff, live output redaction, PID callback, Stagent CLI path rewrite, missing-host/network fail-closed behavior, Git/playtest blocking, and T/I read-only mount exceptions.
+- The PR CI, cross-platform test suite and latest image build are pending. Do not treat earlier intermediate workflow success as final PR validation.
+- The user's Mac Docker Desktop ARM64 environment has not been exercised by this PR. Daemon process access to Docker context/socket/credentials must be verified in the actual launch mode before claiming end-to-end success.
+- No image digest has been published for runtime configuration yet: the PR build is non-publishing. Publishing occurs only from main after a separately approved merge. No merge has been requested or performed.
+
+## 5. Remaining limitations
+
+- The container is a constrained Docker execution environment, not a complete production OS sandbox or security certification.
+- Git metadata is deliberately not mounted; direct Git verification commands remain blocked.
+- The playtest `.stagent` view can point outside the Worktree and is blocked rather than exposing the main repository.
+- A Worktree whose package manifests differ from the image build pair is blocked until a matching image is built and configured.
+- Docker Desktop bind-mount, symlink and inode behavior on the user's actual Mac remains unverified.
+- Windows/WSL2 and non-ARM64 hosts are not validated.
+
+## 6. P1.73 TOCTOU linkage: T1 and T3
+
+Containerization does **not** replace either item:
+
+- **T1 (fd-level writes):** a container mount boundary constrains the verification subprocess's visible writable paths. It does not make Daemon/Gateway host-side file operations descriptor-relative or atomic, and it does not eliminate races in host-side writes. T1 remains a separate hardening item.
+- **T3 (inode recheck):** Docker bind mounts constrain the mounted view but do not make the host's pre-check-to-open sequence atomic, nor protect unrelated host-side path operations. T3 remains a separate hardening item.
+
+This section is an assessment only. Neither T1 nor T3 is implemented or closed by P1.81.
+
+## 7. Acceptance posture
+
+P1.81 remains **IN_PROGRESS** until the current PR head has green CI and the user's Mac Docker Desktop ARM64 end-to-end check is completed. Any Git/playtest/lockfile limitation above remains an explicit BLOCKED path, not a silent host fallback.
+
+No Evidence schema change, no independent acceptance, no elevation of evidence, and no cancellation of P1.73 debt is claimed.
