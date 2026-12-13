@@ -306,6 +306,15 @@ describe("TASK-P1.81 verification command container", () => {
     expect(args.indexOf(strict)).toBeGreaterThan(args.indexOf(writable));
   });
 
+  it("BLOCKS missing readonly exceptions under writable directories", () => {
+    const worktree = makeWorktree();
+    expect(() =>
+      resolveScopedMounts(worktree, ["src"], {
+        readonlyPaths: ["src/not-created-yet.secret"],
+      }),
+    ).toThrow("Read-only exception does not exist under a writable mount");
+  });
+
   it("BLOCKS wildcard read-only exceptions that cannot be safely mounted", () => {
     const worktree = makeWorktree();
     expect(() =>
