@@ -1086,27 +1086,47 @@ export function resolveScopedMounts(
   // used by the I phase to keep T-phase obligation files read-only.
   const readonlySeen = new Set<string>();
   for (const raw of options?.readonlyPaths ?? []) {
-    if (/[\*?\[\]]/.test(raw)) {
-      throw new SandboxRejectedError("MOUNT_SCOPE_INVALID", `Pattern path cannot be re-mounted read-only without expansion: ${raw}`);
+    if (/[\\*?\\[\\]]/.test(raw)) {
+      throw new SandboxRejectedError(
+        "MOUNT_SCOPE_INVALID",
+        `Pattern path cannot be re-mounted read-only without expansion: ${raw}`,
+      );
     }
-    if (options?.rejectPatternPaths === true && /[\*?\[\]]/.test(raw)) {
-      throw new SandboxRejectedError("MOUNT_SCOPE_INVALID", `Pattern writable path cannot be mounted without expansion: ${raw}`);
-    }
-    if (typeof raw !== "string" || raw.trim() === "" || hasForbiddenPathChars(raw)) {
-      throw new SandboxRejectedError("MOUNT_SCOPE_INVALID", `Invalid path in readonlyPaths: ${String(raw)}`);
+    if (
+      typeof raw !== "string" ||
+      raw.trim() === "" ||
+      hasForbiddenPathChars(raw)
+    ) {
+      throw new SandboxRejectedError(
+        "MOUNT_SCOPE_INVALID",
+        `Invalid path in readonlyPaths: ${String(raw)}`,
+      );
     }
     if (raw.split("/").includes("..") || raw.includes("..")) {
-      throw new SandboxRejectedError("MOUNT_SCOPE_INVALID", `Path traversal is forbidden in readonlyPaths: ${raw}`);
+      throw new SandboxRejectedError(
+        "MOUNT_SCOPE_INVALID",
+        `Path traversal is forbidden in readonlyPaths: ${raw}`,
+      );
     }
-    const absolute = path.isAbsolute(raw) ? path.resolve(raw) : path.resolve(normalizedRoot, raw);
+    const absolute = path.isAbsolute(raw)
+      ? path.resolve(raw)
+      : path.resolve(normalizedRoot, raw);
     const relFromRoot = path.relative(normalizedRoot, absolute);
     if (relFromRoot === "") continue;
     if (relFromRoot.startsWith("..") || path.isAbsolute(relFromRoot)) {
-      throw new SandboxRejectedError("MOUNT_SCOPE_INVALID", `Read-only exception escapes Worktree: ${raw}`);
+      throw new SandboxRejectedError(
+        "MOUNT_SCOPE_INVALID",
+        `Read-only exception escapes Worktree: ${raw}`,
+      );
     }
     const rel = relFromRoot.split(path.sep).join("/");
-    if (rel.split("/").some((segment) => PROTECTED_SEGMENTS.includes(segment))) {
-      throw new SandboxRejectedError("MOUNT_SCOPE_INVALID", `Protected path cannot be re-mounted: ${raw}`);
+    if (
+      rel.split("/").some((segment) => PROTECTED_SEGMENTS.includes(segment))
+    ) {
+      throw new SandboxRejectedError(
+        "MOUNT_SCOPE_INVALID",
+        `Protected path cannot be re-mounted: ${raw}`,
+      );
     }
     if (readonlySeen.has(rel)) continue;
     for (const writable of normalizedWritables) {
