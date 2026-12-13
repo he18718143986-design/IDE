@@ -78,6 +78,19 @@ export function createVerificationContainerCommandRunner(
       }
     }
 
+    const executableName = path.basename(argv.executable);
+    if (
+      (executableName === "npm" && ["ci", "install"].includes(argv.args[0] ?? "")) ||
+      (executableName === "pnpm" && ["install", "i"].includes(argv.args[0] ?? "")) ||
+      (executableName === "yarn" && ["install"].includes(argv.args[0] ?? ""))
+    ) {
+      throw new CommandSecurityError(
+        "dependency installation is BLOCKED during verification: use a Linux ARM64 image built for the exact lockfiles; task containers have no network",
+        command,
+        E_SANDBOX_CONTAINER_BLOCKED,
+      );
+    }
+
     // Host paths resolved by resolveStagentCli are invalid inside the
     // container. Rebind only this known Stagent CLI shape to the image runtime
     // and the candidate source mounted at /work.
@@ -192,6 +205,13 @@ export function createVerificationContainerCommandRunner(
 
     const rawStdout = outcome.stdout;
     const rawStderr = outcome.stderr;
+    if (rawStderr.includes("E_VERIFICATION_IMAGE_LOCK_MISMATCH")) {
+      throw new CommandSecurityError(
+        "verification image dependencies do not match the Worktree package manifests; rebuild and configure a matching immutable image digest",
+        command,
+        E_SANDBOX_CONTAINER_BLOCKED,
+      );
+    }
     const safeStdout = redactSecrets(rawStdout, options.secretValues ?? []);
     const safeStderr = redactSecrets(rawStderr, options.secretValues ?? []);
     const stdout = safeStdout.text;
