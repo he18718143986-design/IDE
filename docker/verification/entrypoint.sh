@@ -7,6 +7,19 @@ set -eu
 export PATH="/opt/stagent-runtime/node_modules/.bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 export NODE_PATH="/opt/stagent-runtime/node_modules"
 
+# The preinstalled Linux dependency tree is valid only for the exact manifests
+# used at image build time. A changed lockfile requires a new image digest.
+if [ ! -f /work/package.json ] || [ ! -f /work/package-lock.json ]; then
+  echo "E_VERIFICATION_IMAGE_LOCK_MISMATCH: package manifests are missing" >&2
+  exit 125
+fi
+actual_lock_digest=$(sha256sum /work/package.json /work/package-lock.json | sha256sum | cut -d ' ' -f1)
+expected_lock_digest=$(cat /opt/stagent-runtime/lockfiles.sha256)
+if [ "$actual_lock_digest" != "$expected_lock_digest" ]; then
+  echo "E_VERIFICATION_IMAGE_LOCK_MISMATCH: rebuild the verification image for this package.json/package-lock.json pair" >&2
+  exit 125
+fi
+
 # Secret values are mounted as files. Docker receives only *_FILE path
 # variables; this entrypoint materializes the corresponding environment
 # variables in-process without placing secret values in docker argv/env.
