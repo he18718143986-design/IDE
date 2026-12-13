@@ -473,9 +473,18 @@ export class ScopedWorktreeGateway {
     }
   }
 
-  /** P1.81: replace only the final command backend at an authorized verification callsite. */
-  public setCommandExecutor(commandExecutor: typeof runCommand | undefined): void {
-    this.commandExecutor = commandExecutor ?? runCommand;
+  /** P1.81: scope the final command backend to one awaited Gateway operation. */
+  public async withCommandExecutor<T>(
+    commandExecutor: typeof runCommand,
+    operation: () => Promise<T>,
+  ): Promise<T> {
+    const previous = this.commandExecutor;
+    this.commandExecutor = commandExecutor;
+    try {
+      return await operation();
+    } finally {
+      this.commandExecutor = previous;
+    }
   }
 
   public getWorktreeRoot(): string {

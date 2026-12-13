@@ -785,11 +785,13 @@ export class StagentDaemon {
     } else {
       const verificationImage = process.env["STAGENT_VERIFICATION_IMAGE"] ?? "";
       verificationContainerHost =
-        /^ghcr\.io\/[a-z0-9][a-z0-9._/-]*@sha256:[a-f0-9]{64}$/.test(
+        /^ghcr\.io\/he18718143986-design\/ide-verification@sha256:[a-f0-9]{64}$/.test(
           verificationImage,
         )
           ? new DockerContainerHost({
               image: verificationImage,
+              imagePullPolicy: "never",
+              verificationRuntimeNodeModulesOverlay: true,
               repoRoot: this.repoRoot,
               namePrefix: "stagent-verify",
             })
@@ -804,7 +806,7 @@ export class StagentDaemon {
               : "E_VERIFICATION_IMAGE_DIGEST_REQUIRED",
           detail: {
             message:
-              "Set STAGENT_VERIFICATION_IMAGE to a lowercase GHCR image reference pinned by a full sha256 digest; verification remains fail-closed",
+              "Set STAGENT_VERIFICATION_IMAGE to ghcr.io/he18718143986-design/ide-verification@sha256:<64 lowercase hex>; the local image must already exist and verification remains fail-closed",
           },
         });
       }

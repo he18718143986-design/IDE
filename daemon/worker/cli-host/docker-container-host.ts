@@ -64,6 +64,10 @@ export interface DockerContainerHostOptions {
   dockerPath?: string;
   /** 镜像（默认 OpenHands 实测镜像），可传 `repo@sha256:...` 固定摘要 */
   image?: string;
+  /** Optional Docker image pull policy; verification uses never to prevent implicit daemon-side pulls. */
+  imagePullPolicy?: "always" | "missing" | "never";
+  /** Overlay an ephemeral /work/node_modules tmpfs for image-owned dependency symlinks. */
+  verificationRuntimeNodeModulesOverlay?: boolean;
   /** 容器内 Worktree 挂载点，默认 `/work` */
   containerWorkRoot?: string;
   /** 容器名前缀，默认 `stagent-sbx` */
@@ -387,6 +391,9 @@ export class DockerContainerHost implements ContainerHostPort {
       "--rm",
       "--name",
       name,
+      ...(this.opts.imagePullPolicy === undefined
+        ? []
+        : [`--pull=${this.opts.imagePullPolicy}`]),
       "--label",
       "stagent.sandbox=1",
       "--network",
@@ -430,6 +437,12 @@ export class DockerContainerHost implements ContainerHostPort {
     } else {
       // 既有全量读写单挂载（向后兼容未指定 scope/mountMode 的测试）
       args.push("-v", `${hostRoot}:${this.containerWorkRoot}`);
+    }
+    if (this.opts.verificationRuntimeNodeModulesOverlay === true) {
+      args.push(
+        "--tmpfs",
+        `${path.posix.join(this.containerWorkRoot, "node_modules")}:rw,noexec,nosuid,nodev`,
+      );
     }
 
     args.push("-w", containerCwd);
@@ -633,6 +646,8 @@ export class DockerContainerHost implements ContainerHostPort {
     }
 
     let proc: ManagedProcess;
+    let observerFailure: string | undefined;
+    let via: SandboxRunOutcome["via"] = "exit";
     try {
       // TASK-P1.11: Docker client 仅注入 clientEnv() 白名单环境变量
       proc = (this.opts.spawn ?? spawnManaged)({
@@ -642,18 +657,17 @@ export class DockerContainerHost implements ContainerHostPort {
         env: clientEnv(),
         ...(signal === undefined ? {} : { signal }),
       });
-      let observerFailure: string | undefined;
       if (typeof proc.pid === "number") {
         try {
           callbacks?.onProcessStart?.(proc.pid);
         } catch {
           observerFailure = "process start observer failed";
-          via = "rejected";
+          via = "SIGKILL";
           void proc.stop();
         }
       } else if (callbacks?.onProcessStart !== undefined) {
         observerFailure = "Docker client PID unavailable";
-        via = "rejected";
+        via = "SIGKILL";
         void proc.stop();
       }
     } catch (err) {
@@ -677,7 +691,7 @@ export class DockerContainerHost implements ContainerHostPort {
           try {
             callbacks?.onOutput?.("stdout", line);
           } catch {
-            observerFailure ??= "stdout observer failed";
+            // Output observers must not rewrite the actual process outcome.
           }
         }
       })();
@@ -687,20 +701,21 @@ export class DockerContainerHost implements ContainerHostPort {
           try {
             callbacks?.onOutput?.("stderr", line);
           } catch {
-            observerFailure ??= "stderr observer failed";
+            // Output observers must not rewrite the actual process outcome.
           }
         }
       })();
 
       const timeoutMs = input.timeoutMs ?? 60_000;
+      let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
+      const timeoutPromise = new Promise<"timeout">((resolve) => {
+        timeoutHandle = setTimeout(() => resolve("timeout"), timeoutMs);
+      });
       const first = await Promise.race([
         proc.exited.then(() => "exit" as const),
-        new Promise<"timeout">((resolve) =>
-          setTimeout(() => resolve("timeout"), timeoutMs),
-        ),
+        timeoutPromise,
       ]);
-
-      let via: SandboxRunOutcome["via"] = "exit";
+      if (timeoutHandle !== undefined) clearTimeout(timeoutHandle);
       if (first === "timeout") {
         via = "timeout";
         await proc.stop();
@@ -718,7 +733,7 @@ export class DockerContainerHost implements ContainerHostPort {
       ) {
         via = "SIGKILL";
       } else if (via === "exit" && observerFailure !== undefined) {
-        via = "rejected";
+        via = "SIGKILL";
       }
 
       if (via !== "exit") {

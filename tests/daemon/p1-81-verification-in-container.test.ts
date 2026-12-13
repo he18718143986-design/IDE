@@ -142,6 +142,27 @@ describe("TASK-P1.81 verification command container", () => {
     ).rejects.toBeInstanceOf(CommandSecurityError);
   });
 
+  it("uses a no-pull verification image and an ephemeral image-owned node_modules overlay", () => {
+    const worktree = makeWorktree();
+    const host = new DockerContainerHost({
+      forceAvailable: true,
+      image: `ghcr.io/he18718143986-design/ide-verification@sha256:${"a".repeat(64)}`,
+      imagePullPolicy: "never",
+      verificationRuntimeNodeModulesOverlay: true,
+    });
+    const args = host.buildArgs(
+      {
+        worktreeRoot: worktree,
+        argv: ["node", "-v"],
+        networkPolicy: "DENY",
+        mountMode: "readonly_enforced",
+      },
+      "stagent-verify-test",
+    );
+    expect(args).toContain("--pull=never");
+    expect(args).toContain("/work/node_modules:rw,noexec,nosuid,nodev");
+  });
+
   it("BLOCKS env-file grants that override reserved container runtime variables", async () => {
     const worktree = makeWorktree();
     const host: ContainerHostPort = {

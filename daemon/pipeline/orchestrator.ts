@@ -1417,23 +1417,26 @@ export class ContractOrchestrator {
         continue;
       }
 
-      if (current.worker_spec.control_mode === "SANDBOX_ENFORCED") {
-        gateway.setCommandExecutor(
-          createVerificationContainerCommandRunner({
-            worktreeRoot: worktreePath,
-            writablePaths: current.authorization.file_system_scope.writable_paths,
-            mountMode: "readonly_enforced",
-          }),
+      const invokeVerificationCommand = () =>
+        gateway.callTool(
+          "stagent_exec_command",
+          {
+            executable: command.executable,
+            args: commandArgs,
+          },
+          { internal: true },
         );
-      }
-      const res = await gateway.callTool(
-        "stagent_exec_command",
-        {
-          executable: command.executable,
-          args: commandArgs,
-        },
-        { internal: true },
-      );
+      const res =
+        current.worker_spec.control_mode === "SANDBOX_ENFORCED"
+          ? await gateway.withCommandExecutor(
+              createVerificationContainerCommandRunner({
+                worktreeRoot: worktreePath,
+                writablePaths: current.authorization.file_system_scope.writable_paths,
+                mountMode: "readonly_enforced",
+              }),
+              invokeVerificationCommand,
+            )
+          : await invokeVerificationCommand();
       if (res.error?.code === "E_SANDBOX_CONTAINER_BLOCKED") {
         threatBlockedAliases.push(command.alias);
         verificationResults.push({
@@ -2068,43 +2071,49 @@ export class ContractOrchestrator {
         if (contract.worker_spec.control_mode === "SANDBOX_ENFORCED") {
           const overlay = gateway.getPhaseOverlay();
           const isTPhase = phase === "t";
-          gateway.setCommandExecutor(
-            createVerificationContainerCommandRunner({
-              worktreeRoot: gateway.getWorktreeRoot(),
-              writablePaths: isTPhase
-                ? (overlay?.testWriteAllowlist ?? []).filter(
-                    (relPath) => gateway.assessWriteAccess(relPath).allowed,
-                  )
-                : contract.authorization.file_system_scope.writable_paths,
-              ...(phase === "i"
-                ? {
-                    readonlyPaths: [
-                      ...(contract.authorization.file_system_scope.readonly_paths ?? []),
-                      ...(overlay?.extraForbidden ?? []),
-                    ].filter(
-                      (relPath) =>
-                        !/(^|[\\/])(?:\.git|\.stagent|node_modules)(?:[\\/]|$)/.test(relPath),
-                    ),
-                    strictlyForbiddenPaths: (
-                      contract.authorization.file_system_scope.strictly_forbidden_paths ?? []
-                    ).filter(
-                      (relPath) =>
-                        !/(^|[\\/])(?:\.git|\.stagent|node_modules)(?:[\\/]|$)/.test(relPath),
-                    ),
-                  }
-                : {}),
-              mountMode: "scoped",
-            }),
-          );
-        }
-        const res = await gateway.callTool(
-          "stagent_exec_command",
-          {
-            executable: cmd.executable,
-            args: cmd.args,
-          },
-          { internal: true },
-        );
+          const verificationRunner = createVerificationContainerCommandRunner({
+            worktreeRoot: gateway.getWorktreeRoot(),
+            writablePaths: isTPhase
+              ? (overlay?.testWriteAllowlist ?? []).filter(
+                  (relPath) => gateway.assessWriteAccess(relPath).allowed,
+                )
+              : contract.authorization.file_system_scope.writable_paths,
+            ...(phase === "i"
+              ? {
+                  readonlyPaths: [
+                    ...(contract.authorization.file_system_scope.readonly_paths ?? []),
+                    ...(overlay?.testWriteAllowlist ?? []),
+                    ...(overlay?.extraForbidden ?? []),
+                  ].filter(
+                    (relPath) =>
+                      !/(^|[\\/])(?:\.git|\.stagent|node_modules)(?:[\\/]|$)/.test(relPath),
+                  ),
+                  strictlyForbiddenPaths: (
+                    contract.authorization.file_system_scope.strictly_forbidden_paths ?? []
+                  ).filter(
+                    (relPath) =>
+                      !/(^|[\\/])(?:\.git|\.stagent|node_modules)(?:[\\/]|$)/.test(relPath),
+                  ),
+                }
+              : {}),
+            mountMode: "scoped",
+          });
+          const invokeObligationCommand = () =>
+            gateway.callTool(
+              "stagent_exec_command",
+              {
+                executable: cmd.executable,
+                args: cmd.args,
+              },
+              { internal: true },
+            );
+          const res =
+            contract.worker_spec.control_mode === "SANDBOX_ENFORCED"
+              ? await gateway.withCommandExecutor(
+                  verificationRunner,
+                  invokeObligationCommand,
+                )
+              : await invokeObligationCommand();
         if (res.error?.code === "E_SANDBOX_CONTAINER_BLOCKED") {
           throw Object.assign(
             new Error(res.error.message ?? "verification container unavailable; BLOCKED"),

@@ -238,10 +238,11 @@ export function createVerificationContainerCommandRunner(
     }
     if (
       rawStderr.includes("E_VERIFICATION_IMAGE_LOCK_MISMATCH") ||
-      rawStderr.includes("E_VERIFICATION_SECRET_MOUNT_MISSING")
+      rawStderr.includes("E_VERIFICATION_SECRET_MOUNT_MISSING") ||
+      rawStderr.includes("E_VERIFICATION_NODE_MODULES_OVERLAY_MISSING")
     ) {
       throw new CommandSecurityError(
-        "verification container prerequisites (image lockfiles or granted secret mounts) are unavailable; rebuild/configure the image or repair the secret mount",
+        "verification container prerequisites (image lockfiles, runtime dependency overlay, or granted secret mounts) are unavailable; rebuild/configure the image or repair the runtime mounts",
         command,
         E_SANDBOX_CONTAINER_BLOCKED,
       );

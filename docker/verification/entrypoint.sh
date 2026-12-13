@@ -20,6 +20,20 @@ if [ "$actual_lock_digest" != "$expected_lock_digest" ]; then
   exit 125
 fi
 
+# DockerHost overlays this path with an ephemeral tmpfs so package resolution
+# from /work uses the image's Linux ARM64 dependency tree, never host node_modules.
+if [ ! -d /work/node_modules ]; then
+  echo "E_VERIFICATION_NODE_MODULES_OVERLAY_MISSING: /work/node_modules tmpfs is required" >&2
+  exit 125
+fi
+for runtime_entry in /opt/stagent-runtime/node_modules/* /opt/stagent-runtime/node_modules/.[!.]*; do
+  [ -e "$runtime_entry" ] || [ -L "$runtime_entry" ] || continue
+  entry_name=${runtime_entry##*/}
+  if [ ! -e "/work/node_modules/$entry_name" ] && [ ! -L "/work/node_modules/$entry_name" ]; then
+    ln -s "$runtime_entry" "/work/node_modules/$entry_name"
+  fi
+done
+
 # Secret values are mounted as files. Docker receives only namespaced path
 # variables; this entrypoint materializes the corresponding environment
 # variables in-process without placing secret values in docker argv/env.
