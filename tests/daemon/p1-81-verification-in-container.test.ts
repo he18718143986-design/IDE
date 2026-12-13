@@ -35,6 +35,7 @@ function makeWorktree(): string {
   tempDirs.push(root);
   fs.mkdirSync(path.join(root, "src"), { recursive: true });
   fs.writeFileSync(path.join(root, "src", "obligation.test.ts"), "export {};\n");
+  fs.writeFileSync(path.join(root, "src", "strict.ts"), "export {};\n");
   fs.writeFileSync(path.join(root, "package.json"), '{"name":"fixture"}');
   fs.writeFileSync(path.join(root, "package-lock.json"), '{"lockfileVersion":3}');
   return root;
@@ -290,8 +291,19 @@ describe("TASK-P1.81 verification command container", () => {
     );
     const writable = `${path.join(worktree, "src")}:/work/src:rw`;
     const readonly = `${path.join(worktree, "src", "obligation.test.ts")}:/work/src/obligation.test.ts:ro`;
+    const strict = `${path.join(worktree, "src", "strict.ts")}:/work/src/strict.ts:ro`;
     expect(spec.dockerArgs.indexOf(writable)).toBeGreaterThanOrEqual(0);
     expect(spec.dockerArgs.indexOf(readonly)).toBeGreaterThan(spec.dockerArgs.indexOf(writable));
+    expect(spec.dockerArgs.indexOf(strict)).toBeGreaterThan(spec.dockerArgs.indexOf(writable));
+  });
+
+  it("BLOCKS wildcard read-only exceptions that cannot be safely mounted", () => {
+    const worktree = makeWorktree();
+    expect(() =>
+      resolveScopedMounts(worktree, ["src"], {
+        readonlyPaths: ["src/**/*.test.ts"],
+      }),
+    ).toThrow("Pattern path cannot be re-mounted read-only without expansion");
   });
 
   it("streams Docker stdout/stderr and reports the Docker client PID", async () => {
