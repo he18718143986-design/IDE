@@ -368,13 +368,13 @@ describe("T-HTTP S205–S207 范围预检与快照漂移（真 Daemon）", () =>
       JSON.stringify({
         name: "legacy",
         private: true,
-        scripts: { test: "node --test" },
+        scripts: { test: "echo no tests configured" },
       }),
     );
     fs.mkdirSync(path.join(repo, "src", "pages"), { recursive: true });
     fs.writeFileSync(
       path.join(repo, "src", "pages", "index.ts"),
-      "export {};\\n",
+      "export {};\n",
     );
 
     const scheme = makeScheme();
