@@ -36,7 +36,8 @@ for file_key in $(env | cut -d= -f1 | grep '_FILE$' || true); do
     echo "secret file missing for $key" >&2
     exit 125
   fi
-  secret_value=$(cat "$secret_path")
+  secret_value=$(cat "$secret_path"; printf '.')
+  secret_value=${secret_value%.}
   export "$key=$secret_value"
   unset "$file_key"
 done
