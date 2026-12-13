@@ -16,12 +16,25 @@ import {
 export const E_SANDBOX_CONTAINER_BLOCKED = "E_SANDBOX_CONTAINER_BLOCKED";
 
 let configuredVerificationContainerHost: ContainerHostPort | undefined;
+let verificationContainerHostConfigured = false;
 
 /** Server wiring for the dedicated immutable verification image host. */
 export function setVerificationContainerHost(
   host: ContainerHostPort | undefined,
 ): void {
+  verificationContainerHostConfigured = true;
   configuredVerificationContainerHost = host;
+}
+
+/** Distinguish an explicitly unconfigured production image from test injection. */
+export function getVerificationContainerHostConfiguration(): {
+  configured: boolean;
+  host: ContainerHostPort | undefined;
+} {
+  return {
+    configured: verificationContainerHostConfigured,
+    host: configuredVerificationContainerHost,
+  };
 }
 
 export interface VerificationContainerCommandRunnerOptions {
@@ -57,7 +70,9 @@ export function createVerificationContainerCommandRunner(
         E_SANDBOX_CONTAINER_BLOCKED,
       );
     }
-    const host = config.host ?? configuredVerificationContainerHost;
+    const host = Object.prototype.hasOwnProperty.call(config, "host")
+      ? config.host
+      : configuredVerificationContainerHost;
     if (!host || !host.isAvailable()) {
       throw new CommandSecurityError(
         "verification container host unavailable; execution is BLOCKED and will not fall back to the host",
