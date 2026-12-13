@@ -132,6 +132,7 @@ export interface SandboxRunInput {
   scope?:
     | {
         writable_paths?: readonly string[] | undefined;
+        readonly_paths?: readonly string[] | undefined;
       }
     | undefined;
   /** TASK-P0.3b-2: 容器挂载模式 */
