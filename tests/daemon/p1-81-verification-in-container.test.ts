@@ -141,6 +141,31 @@ describe("TASK-P1.81 verification command container", () => {
     ).rejects.toBeInstanceOf(CommandSecurityError);
   });
 
+  it("BLOCKS env-file grants that override reserved container runtime variables", async () => {
+    const worktree = makeWorktree();
+    const host: ContainerHostPort = {
+      isAvailable: () => true,
+      run: async () => {
+        throw new Error("must not start");
+      },
+    };
+    const execute = createVerificationContainerCommandRunner({
+      host,
+      worktreeRoot: worktree,
+      writablePaths: [],
+    });
+    await expect(
+      execute("node test.js", {
+        cwd: worktree,
+        allowedCommands: ["node test.js"],
+        argv: { executable: "node", args: ["test.js"] },
+        networkPolicy: "DENY",
+        resolvedEnv: { PATH: "/host/path" },
+        envOptions: { extraEnv: { PATH: "/host/path" } },
+      }),
+    ).rejects.toBeInstanceOf(CommandSecurityError);
+  });
+
   it("rewrites host-resolved Stagent CLI paths to the image runtime", async () => {
     const worktree = makeWorktree();
     let captured: SandboxRunInput | undefined;
