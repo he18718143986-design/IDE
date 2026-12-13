@@ -77,9 +77,7 @@ describe("TASK-P1.81 verification command container", () => {
     const currentExecutor = () =>
       (
         gateway as unknown as {
-          commandExecutor: NonNullable<
-            ScopedGatewayOptions["commandExecutor"]
-          >;
+          commandExecutor: NonNullable<ScopedGatewayOptions["commandExecutor"]>;
         }
       ).commandExecutor;
 

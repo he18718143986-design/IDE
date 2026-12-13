@@ -58,11 +58,12 @@ jobs:
       - name: Smoke-test Linux ARM64 package resolution and P1.81 tests
         if: github.event_name == 'pull_request'
         run: |
-          mkdir -p "$GITHUB_WORKSPACE/node_modules"
+          mkdir -p "$GITHUB_WORKSPACE/node_modules" "$GITHUB_WORKSPACE/.tmp"
           docker run --rm --pull=never --platform linux/arm64 --network none \
             --cap-drop ALL --security-opt no-new-privileges \
             -v "$GITHUB_WORKSPACE:/work:ro" \
             --tmpfs /work/node_modules:rw,noexec,nosuid,nodev \
+            --tmpfs /work/.tmp:rw,nosuid,nodev \
             ghcr.io/he18718143986-design/ide-verification:sha-${GITHUB_SHA} \
             sh -eu -c '
               test "$(node -p "process.arch")" = "arm64"

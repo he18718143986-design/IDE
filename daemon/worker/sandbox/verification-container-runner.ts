@@ -171,16 +171,16 @@ export function createVerificationContainerCommandRunner(
       );
     }
 
-    env.PATH =
+    env["PATH"] =
       "/opt/stagent-runtime/node_modules/.bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin";
-    env.NODE_PATH = "/opt/stagent-runtime/node_modules";
-    env.HOME = "/root";
-    env.TMPDIR = "/tmp";
-    env.TEMP = "/tmp";
-    env.TMP = "/tmp";
-    env.PWD = "/work";
-    env.CI = "true";
-    env.TERM = "dumb";
+    env["NODE_PATH"] = "/opt/stagent-runtime/node_modules";
+    env["HOME"] = "/root";
+    env["TMPDIR"] = "/tmp";
+    env["TEMP"] = "/tmp";
+    env["TMP"] = "/tmp";
+    env["PWD"] = "/work";
+    env["CI"] = "true";
+    env["TERM"] = "dumb";
 
     const timeoutMs = options.timeoutMs ?? 120_000;
     const maxOutputChars = options.maxOutputChars ?? 100_000;

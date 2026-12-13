@@ -1152,12 +1152,22 @@ export function resolveScopedMounts(
     }
     const stat = fs.lstatSync(hostSource);
     if (stat.isSymbolicLink()) {
-      throw new SandboxRejectedError("MOUNT_SCOPE_INVALID", `Read-only exception must not be a symlink: ${rel}`);
+      throw new SandboxRejectedError(
+        "MOUNT_SCOPE_INVALID",
+        `Read-only exception must not be a symlink: ${rel}`,
+      );
     }
     const real = fs.realpathSync(hostSource);
     const realRel = path.relative(normalizedRoot, real);
-    if (realRel === ".." || realRel.startsWith(`..${path.sep}`) || path.isAbsolute(realRel)) {
-      throw new SandboxRejectedError("MOUNT_SCOPE_INVALID", `Read-only exception resolves outside Worktree: ${rel}`);
+    if (
+      realRel === ".." ||
+      realRel.startsWith(`..${path.sep}`) ||
+      path.isAbsolute(realRel)
+    ) {
+      throw new SandboxRejectedError(
+        "MOUNT_SCOPE_INVALID",
+        `Read-only exception resolves outside Worktree: ${rel}`,
+      );
     }
     readonlySeen.add(rel);
     const target = path.posix.join(containerWorkRoot, rel);

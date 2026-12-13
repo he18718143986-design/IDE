@@ -1431,7 +1431,8 @@ export class ContractOrchestrator {
           ? await gateway.withCommandExecutor(
               createVerificationContainerCommandRunner({
                 worktreeRoot: worktreePath,
-                writablePaths: current.authorization.file_system_scope.writable_paths,
+                writablePaths:
+                  current.authorization.file_system_scope.writable_paths,
                 mountMode: "readonly_enforced",
               }),
               invokeVerificationCommand,
@@ -1443,7 +1444,8 @@ export class ContractOrchestrator {
           alias: command.alias,
           exitCode: 1,
           stdout: "",
-          stderr: res.error.message ?? "verification container unavailable; BLOCKED",
+          stderr:
+            res.error.message ?? "verification container unavailable; BLOCKED",
           durationMs: 0,
           passed: false,
           executable: command.executable,
@@ -2072,7 +2074,9 @@ export class ContractOrchestrator {
         const isTPhase = phase === "t";
         const worktreeRoot = gateway.getWorktreeRoot();
         const isMountableScopePath = (relPath: string): boolean => {
-          if (/(^|[\\/])(?:\.git|\.stagent|node_modules)(?:[\\/]|$)/.test(relPath)) {
+          if (
+            /(^|[\\/])(?:\.git|\.stagent|node_modules)(?:[\\/]|$)/.test(relPath)
+          ) {
             return false;
           }
           if (path.isAbsolute(relPath)) {
@@ -2097,12 +2101,17 @@ export class ContractOrchestrator {
           ...(phase === "i"
             ? {
                 readonlyPaths: [
-                  ...(contract.authorization.file_system_scope.readonly_paths ?? []),
-                  ...gateway.getModifiedFiles().filter(isTestPath),
+                  ...(
+                    contract.authorization.file_system_scope.readonly_paths ?? []
+                  ),
+                  ...gateway
+                    .getModifiedFiles()
+                    .filter(isTestPath),
                   ...(overlay?.extraForbidden ?? []),
                 ].filter(isMountableScopePath),
                 strictlyForbiddenPaths: (
-                  contract.authorization.file_system_scope.strictly_forbidden_paths ?? []
+                  contract.authorization.file_system_scope
+                    .strictly_forbidden_paths ?? []
                 ).filter(isMountableScopePath),
               }
             : {}),
@@ -2126,7 +2135,10 @@ export class ContractOrchestrator {
             : await invokeObligationCommand();
         if (res.error?.code === "E_SANDBOX_CONTAINER_BLOCKED") {
           throw Object.assign(
-            new Error(res.error.message ?? "verification container unavailable; BLOCKED"),
+            new Error(
+              res.error.message ??
+                "verification container unavailable; BLOCKED",
+            ),
             { name: "VerificationContainerBlockedError" },
           );
         }
@@ -2168,7 +2180,9 @@ export class ContractOrchestrator {
           };
         }
       } catch (error) {
-        if ((error as Error)?.name === "VerificationContainerBlockedError") throw error;
+        if ((error as Error)?.name === "VerificationContainerBlockedError") {
+          throw error;
+        }
         report = {
           schema: "stagent-obligation-report-v1",
           test_count: 0,
