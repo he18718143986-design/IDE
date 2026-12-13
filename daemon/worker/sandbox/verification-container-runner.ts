@@ -15,6 +15,15 @@ import {
 
 export const E_SANDBOX_CONTAINER_BLOCKED = "E_SANDBOX_CONTAINER_BLOCKED";
 
+let configuredVerificationContainerHost: ContainerHostPort | undefined;
+
+/** Server wiring for the dedicated immutable verification image host. */
+export function setVerificationContainerHost(
+  host: ContainerHostPort | undefined,
+): void {
+  configuredVerificationContainerHost = host;
+}
+
 export interface VerificationContainerCommandRunnerOptions {
   host?: ContainerHostPort | undefined;
   worktreeRoot: string;
@@ -47,7 +56,8 @@ export function createVerificationContainerCommandRunner(
         E_SANDBOX_CONTAINER_BLOCKED,
       );
     }
-    if (!config.host || !config.host.isAvailable()) {
+    const host = config.host ?? configuredVerificationContainerHost;
+    if (!host || !host.isAvailable()) {
       throw new CommandSecurityError(
         "verification container host unavailable; execution is BLOCKED and will not fall back to the host",
         command,
@@ -173,7 +183,7 @@ export function createVerificationContainerCommandRunner(
     const maxOutputChars = options.maxOutputChars ?? 100_000;
     const started = Date.now();
     const outcome = await runInSandbox(
-      config.host,
+      host,
       {
         worktreeRoot: config.worktreeRoot,
         cwd: options.cwd,
