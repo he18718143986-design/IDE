@@ -258,6 +258,8 @@ export interface ScopedGatewayOptions {
    * 只比合同更窄，不持久化、不改合同。可通过 setPhaseOverlay 在 T/I 段切换。
    */
   phaseOverlay?: PhaseOverlay | undefined;
+  /** TASK-P1.81: replace only the final command execution backend; all Gateway checks remain here. */
+  commandExecutor?: typeof runCommand | undefined;
 }
 
 /** TASK-L.4：运行期写范围收窄（只收窄不放宽） */
@@ -301,6 +303,7 @@ export class ScopedWorktreeGateway {
   private graveyardGate: GraveyardGateContext | undefined;
   /** TASK-L.4：可变运行期收窄；不写回合同 */
   private phaseOverlay: PhaseOverlay | undefined;
+  private commandExecutor: typeof runCommand;
 
   private auditLog: AuditLogEntry[] = [];
   private modifiedFiles: Set<string> = new Set();
@@ -336,6 +339,7 @@ export class ScopedWorktreeGateway {
     this.dirtyExclusions = options.dirtyExclusions ?? [];
     this.graveyardGate = options.graveyardGate;
     this.phaseOverlay = options.phaseOverlay;
+    this.commandExecutor = options.commandExecutor ?? runCommand;
   }
 
   /** TASK-J.18d：派工后可热更新（resume / 重派） */
@@ -466,6 +470,20 @@ export class ScopedWorktreeGateway {
         content: [{ type: "text", text: `[${code}] ${message}` }],
         error: { code, message },
       };
+    }
+  }
+
+  /** P1.81: scope the final command backend to one awaited Gateway operation. */
+  public async withCommandExecutor<T>(
+    commandExecutor: typeof runCommand,
+    operation: () => Promise<T>,
+  ): Promise<T> {
+    const previous = this.commandExecutor;
+    this.commandExecutor = commandExecutor;
+    try {
+      return await operation();
+    } finally {
+      this.commandExecutor = previous;
     }
   }
 
@@ -2125,7 +2143,7 @@ export class ScopedWorktreeGateway {
 
       let result: Awaited<ReturnType<typeof runCommand>>;
       try {
-        result = await runCommand(command, {
+        result = await this.commandExecutor(command, {
           cwd: this.worktreeRoot,
           allowedCommands,
           // 取"任务剩余预算"与"命令自身上限"的更严者：两者都不许突破
@@ -2254,9 +2272,12 @@ export class ScopedWorktreeGateway {
       const isSpawnFailure =
         !(err instanceof CommandSecurityError) &&
         (spawnCode === "ENOENT" || spawnCode === "EACCES");
+      const securityCode = (err as { code?: unknown })?.code;
       const code =
         err instanceof CommandSecurityError
-          ? E_UNAUTHORIZED_COMMAND
+          ? securityCode === "E_SANDBOX_CONTAINER_BLOCKED"
+            ? "E_SANDBOX_CONTAINER_BLOCKED"
+            : E_UNAUTHORIZED_COMMAND
           : isSpawnFailure
             ? E_COMMAND_SPAWN_FAILED
             : "EXEC_ERROR";

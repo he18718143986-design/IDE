@@ -1,0 +1,8 @@
+**
+!package.json
+!package-lock.json
+!.npmrc
+!Dockerfile.verification
+!docker/
+!docker/verification/
+!docker/verification/entrypoint.sh

@@ -1,3 +1,14 @@
+## P-552 · 2026-12-13 · TASK-P1.81 开工授权与最小范围扩展（验证命令进 Linux ARM64 容器）
+
+- **背景与授权**：Tina 明确授权 P1.81 开工；Q1 仅覆盖 `SANDBOX_ENFORCED`，Q2 容器不可用 / 镜像缺失时 BLOCKED、fail-closed、不回落宿主，Q3 Linux ARM64 容器依赖、不复用 Mac `node_modules`。随后追加授权 Gateway 最小执行后端注入例外、独立验证镜像构建 / 镜像选择接线，以及 `container-host.ts`、`docker-container-host.ts`、`process-host.ts` 的最小输出 / PID 扩展。**不含 PR 合并授权**。
+- **施工分支 / PR**：`task/p1-81-verification-container`；Draft [#748](https://github.com/he18718143986-design/IDE/pull/748)。基线 `afc994880e7f6da21376a775a261e07bd1570ca3`（P1.81 分支从 #746 合入后的 main 创建）。不 force-push、不重写已推送历史、不自行合入。
+- **实现范围**：Orchestrator 只在验证阶段和 T/I 义务测试两个授权入口注入容器执行器；Gateway 继续持有授权 / 白名单 / env grants / 预算 / LoopGuard / 审计；独立 `STAGENT_VERIFICATION_IMAGE` 必须是完整 GHCR sha256 digest；Docker Host 维持 DENY 网络；秘密走只读文件；容器输出实时流 + 有界捕获 + PID 回调；T/I 写范围和只读例外保留。
+- **镜像**：新增 `Dockerfile.verification`、入口脚本和 GHCR workflow；Linux ARM64 镜像按 `package.json` + `package-lock.json` 精确摘要预装依赖。PR 构建不发布；仅 main 构建发布 digest。运行期安装命令 BLOCKED，manifest 摘要不匹配 BLOCKED。
+- **显式限制**：直接 Git 命令 BLOCKED（Worktree Git 元数据不挂载）；playtest CLI BLOCKED（本卡不读 / 不挂载 `.stagent/`）；不做全量 Worker 容器化；不改 Evidence / 合同 schema；不宣称完整 OS 沙箱。
+- **证据状态**：新增测试文件 `tests/daemon/p1-81-verification-in-container.test.ts`；当前 PR 的完整 CI / ARM64 image workflow 仍待最终 head 结果。一次中间 ARM64 镜像 build 已 SUCCESS，但不代替当前 head 结果。Tina 的 macOS Docker Desktop ARM64 现场端到端验证未完成；因此任务维持 IN_PROGRESS。
+- **T1/T3 评估**：容器挂载只限制验证子进程可见的写范围，不替代 Daemon/Gateway fd-relative 写入（T1）；bind mount 不使宿主路径检查到 open/write 原子化，不替代 inode recheck（T3）。两项继续独立挂账，本卡只评估、不施工。
+- **治理口径**：不改 Evidence schema；不核销 P1.73 挂账；不算独立验收、不升格独立证据；PR 全绿且现场验证后仍须 Tina 单独批准合入。版本头第 **535** 条，可见 **`366.`**；**P-285 未占用、不改号**。
+
 ## P-551 · 2026-12-12 · docs: 立卡 TASK-P1.85～TASK-P1.89（三项治理缺口按层五卡：验收质量密封前预审 / RFI 骨架 / 责任矩阵 Schema · 立卡 ≠ 开工）
 
 - **背景与授权**：Tina 点名补齐三个治理缺口（验收标准密封前预审、RFI 非阻断式澄清、责任矩阵 Schema），本会话拍板「按五卡拆分立卡」，并明确授权「修订 DEFERRED 的 v0.2 RFC §7，并在 v0.1 落责任矩阵 Schema 代码——只定义不接门禁」。操作者由我执行。本立卡 PR 纯 docs，只改台账文件，不改产品代码与测试，**立卡 ≠ 开工**。基线 official main `ff3c536486a0da23dbde542e177b6968dbb2f5c6`（[#738](https://github.com/he18718143986-design/IDE/pull/738) / P-550）。不自行合入、不用 `--admin`。

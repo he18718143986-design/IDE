@@ -116,6 +116,7 @@ import type {
   SandboxMountMode,
   SandboxWitness,
 } from "../worker/sandbox/container-host";
+import { createVerificationContainerCommandRunner } from "../worker/sandbox/verification-container-runner";
 import {
   RuntimeInterceptor,
   type GatewayViolation,
@@ -222,6 +223,11 @@ export interface OrchestratorOptions {
    * `W.5c-iii`，本卡以 mock / stub 注入即可验收。
    */
   containerHost?: ContainerHostPort | undefined;
+  /**
+   * P1.81: dedicated production verification image host. Presence is meaningful:
+   * an explicit undefined means production is unconfigured and must BLOCK.
+   */
+  verificationContainerHost?: ContainerHostPort | undefined;
 }
 
 export interface ExecutionOutcome {
@@ -503,6 +509,8 @@ export class ContractOrchestrator {
   private readonly workerRegistry: AdapterRegistry;
   /** TASK-W.5c-ii：容器宿主端口（未注入 → SANDBOX_ENFORCED 拒绝派工） */
   private readonly containerHost: ContainerHostPort | undefined;
+  /** Dedicated verification host; never implicitly aliases the production Worker host. */
+  private readonly verificationContainerHost: ContainerHostPort | undefined;
   /**
    * TASK-W.5c-iii：合同 → 最近一次派工的沙箱执行见证。
    *
@@ -524,6 +532,18 @@ export class ContractOrchestrator {
     this.designNoteGenerator = options.designNoteGenerator;
     this.workerRegistry = options.registry ?? createDefaultWorkerRegistry();
     this.containerHost = options.containerHost;
+    // Production Daemon always passes verificationContainerHost explicitly,
+    // including undefined when its digest-pinned image is unavailable. Direct
+    // Orchestrator tests may inject containerHost, but that path is never used
+    // by the production constructor.
+    this.verificationContainerHost = Object.prototype.hasOwnProperty.call(
+      options,
+      "verificationContainerHost",
+    )
+      ? options.verificationContainerHost
+      : Object.prototype.hasOwnProperty.call(options, "containerHost")
+        ? options.containerHost
+        : undefined;
   }
 
   /**
@@ -1416,14 +1436,43 @@ export class ContractOrchestrator {
         continue;
       }
 
-      const res = await gateway.callTool(
-        "stagent_exec_command",
-        {
+      const invokeVerificationCommand = () =>
+        gateway.callTool(
+          "stagent_exec_command",
+          {
+            executable: command.executable,
+            args: commandArgs,
+          },
+          { internal: true },
+        );
+      const res =
+        current.worker_spec.control_mode === "SANDBOX_ENFORCED"
+          ? await gateway.withCommandExecutor(
+              createVerificationContainerCommandRunner({
+                host: this.verificationContainerHost,
+                worktreeRoot: worktreePath,
+                writablePaths:
+                  current.authorization.file_system_scope.writable_paths,
+                mountMode: "readonly_enforced",
+              }),
+              invokeVerificationCommand,
+            )
+          : await invokeVerificationCommand();
+      if (res.error?.code === "E_SANDBOX_CONTAINER_BLOCKED") {
+        threatBlockedAliases.push(command.alias);
+        verificationResults.push({
+          alias: command.alias,
+          exitCode: 1,
+          stdout: "",
+          stderr:
+            res.error.message ?? "verification container unavailable; BLOCKED",
+          durationMs: 0,
+          passed: false,
           executable: command.executable,
-          args: commandArgs,
-        },
-        { internal: true },
-      );
+          args: [...commandArgs],
+        });
+        continue;
+      }
       const data = (res.data ?? {}) as {
         exitCode?: number;
         stdout?: string;
@@ -2041,14 +2090,76 @@ export class ContractOrchestrator {
 
     if (cmd) {
       try {
-        const res = await gateway.callTool(
-          "stagent_exec_command",
-          {
-            executable: cmd.executable,
-            args: cmd.args,
-          },
-          { internal: true },
-        );
+        const overlay = gateway.getPhaseOverlay();
+        const isTPhase = phase === "t";
+        const worktreeRoot = gateway.getWorktreeRoot();
+        const isMountableScopePath = (relPath: string): boolean => {
+          if (
+            /(^|[\\/])(?:\.git|\.stagent|node_modules)(?:[\\/]|$)/.test(relPath)
+          ) {
+            return false;
+          }
+          if (path.isAbsolute(relPath)) {
+            const relative = path.relative(worktreeRoot, path.resolve(relPath));
+            // External absolute deny paths are already outside the only mounted
+            // root; do not feed them to the container mount resolver.
+            return (
+              relative !== "" &&
+              !relative.startsWith("..") &&
+              !path.isAbsolute(relative)
+            );
+          }
+          return true;
+        };
+        const verificationRunner = createVerificationContainerCommandRunner({
+          host: this.verificationContainerHost,
+          worktreeRoot,
+          writablePaths: isTPhase
+            ? (overlay?.testWriteAllowlist ?? []).filter(
+                (relPath) => gateway.assessWriteAccess(relPath).allowed,
+              )
+            : contract.authorization.file_system_scope.writable_paths,
+          ...(phase === "i"
+            ? {
+                readonlyPaths: [
+                  ...(contract.authorization.file_system_scope.readonly_paths ??
+                    []),
+                  ...gateway.getModifiedFiles().filter(isTestPath),
+                  ...(overlay?.extraForbidden ?? []),
+                ].filter(isMountableScopePath),
+                strictlyForbiddenPaths: (
+                  contract.authorization.file_system_scope
+                    .strictly_forbidden_paths ?? []
+                ).filter(isMountableScopePath),
+              }
+            : {}),
+          mountMode: "scoped",
+        });
+        const invokeObligationCommand = () =>
+          gateway.callTool(
+            "stagent_exec_command",
+            {
+              executable: cmd.executable,
+              args: cmd.args,
+            },
+            { internal: true },
+          );
+        const res =
+          contract.worker_spec.control_mode === "SANDBOX_ENFORCED"
+            ? await gateway.withCommandExecutor(
+                verificationRunner,
+                invokeObligationCommand,
+              )
+            : await invokeObligationCommand();
+        if (res.error?.code === "E_SANDBOX_CONTAINER_BLOCKED") {
+          throw Object.assign(
+            new Error(
+              res.error.message ??
+                "verification container unavailable; BLOCKED",
+            ),
+            { name: "VerificationContainerBlockedError" },
+          );
+        }
         const data = (res.data ?? {}) as {
           exitCode?: number;
           stdout?: string;
@@ -2086,7 +2197,10 @@ export class ContractOrchestrator {
             collection_or_compile_errors: 0,
           };
         }
-      } catch {
+      } catch (error) {
+        if ((error as Error)?.name === "VerificationContainerBlockedError") {
+          throw error;
+        }
         report = {
           schema: "stagent-obligation-report-v1",
           test_count: 0,

@@ -365,6 +365,7 @@ import type { ChatAdapter } from "./chat/types";
 import { BaselineChatAdapter } from "./chat/baseline-adapter";
 import { McpHttpServer } from "./mcp/http-server";
 import { DockerContainerHost } from "./worker/cli-host/docker-container-host";
+import { setVerificationContainerHost } from "./worker/sandbox/verification-container-runner";
 import type { ContainerHostPort } from "./worker/sandbox/container-host";
 import { DemoChatAdapter } from "./chat/demo-adapter";
 import {
@@ -758,6 +759,7 @@ export class StagentDaemon {
       options.workerRegistry ?? createDefaultWorkerRegistry();
 
     let containerHost: ContainerHostPort | undefined;
+    let verificationContainerHost: ContainerHostPort | undefined;
     if (process.env["STAGENT_DISABLE_CONTAINER"] === "1") {
       appendDaemonLog(this.repoRoot, {
         level: "warn",
@@ -776,6 +778,42 @@ export class StagentDaemon {
       containerHost = new DockerContainerHost();
     }
 
+    // P1.81: verification uses a separate, digest-pinned image; it never changes
+    // the existing OpenHands Worker host. Missing/invalid config is fail-closed.
+    if (process.env["STAGENT_DISABLE_CONTAINER"] === "1") {
+      verificationContainerHost = undefined;
+    } else {
+      const verificationImage = process.env["STAGENT_VERIFICATION_IMAGE"] ?? "";
+      verificationContainerHost =
+        /^ghcr\.io\/he18718143986-design\/ide-verification@sha256:[a-f0-9]{64}$/.test(
+          verificationImage,
+        )
+          ? new DockerContainerHost({
+              image: verificationImage,
+              imagePullPolicy: "never",
+              verificationRuntimeNodeModulesOverlay: true,
+              repoRoot: this.repoRoot,
+              namePrefix: "stagent-verify",
+            })
+          : undefined;
+      if (verificationContainerHost === undefined) {
+        appendDaemonLog(this.repoRoot, {
+          level: "warn",
+          kind: "verification_container_unconfigured",
+          code:
+            verificationImage.length === 0
+              ? "E_VERIFICATION_IMAGE_NOT_CONFIGURED"
+              : "E_VERIFICATION_IMAGE_DIGEST_REQUIRED",
+          detail: {
+            message:
+              "Set STAGENT_VERIFICATION_IMAGE to ghcr.io/he18718143986-design/ide-verification@sha256:<64 lowercase hex>; the local image must already exist and verification remains fail-closed",
+          },
+        });
+      }
+    }
+
+    setVerificationContainerHost(verificationContainerHost);
+
     // TASK-P1.12: 启动时将沙箱见证 Nonce 单例强制绑定至 Daemon 权威 repoRoot，消除 process.cwd() 漂移
     getDefaultWitnessNonceStore({ repoRoot: this.repoRoot });
 
@@ -783,8 +821,10 @@ export class StagentDaemon {
       repoRoot: this.repoRoot,
       // TASK-W.6：注入默认受控 Worker 注册表（可被 options.workerRegistry 覆盖）
       registry: this.workerRegistry,
-      // TASK-P0.3a：注入容器宿主端口
+      // TASK-P0.3a：注入 Worker 容器宿主端口
       containerHost,
+      // TASK-P1.81：显式注入独立验证镜像宿主；undefined 必须保持 BLOCKED
+      verificationContainerHost,
       // TASK-C.5：验证命令的逐行输出实时推给页面（脱敏在 runner 内完成）
       onTerminalLine: (contractId, stream, line) => {
         this.broadcast("TERMINAL_STREAM", {

@@ -120,6 +120,8 @@ export interface SandboxRunInput {
   allowedTargets?: string[];
   /** 超时毫秒（缺省 60_000） */
   timeoutMs?: number;
+  /** stdout/stderr bounded capture limit in characters (default 100_000). */
+  maxOutputChars?: number;
   /**
    * 容器内普通环境变量。
    * 不得包含 `CONTAINER_SECRET_ENV_KEYS`（否则 `SECRET_IN_PLAIN_ENV`）；
@@ -130,6 +132,9 @@ export interface SandboxRunInput {
   scope?:
     | {
         writable_paths?: readonly string[] | undefined;
+        readonly_paths?: readonly string[] | undefined;
+        strictly_forbidden_paths?: readonly string[] | undefined;
+        strict_pattern_paths?: boolean | undefined;
       }
     | undefined;
   /** TASK-P0.3b-2: 容器挂载模式 */
@@ -145,6 +150,10 @@ export interface SandboxRunOutcome {
   /** `via === "rejected"` 时的拒绝原因码 */
   rejection?: SandboxRejectionCode;
   durationMs: number;
+  /** Total raw stream bytes before bounded capture. */
+  stdoutBytes?: number | undefined;
+  stderrBytes?: number | undefined;
+  truncated?: boolean | undefined;
   /** TASK-P0.3b-2: 实际生效挂载模式 */
   mountMode?: SandboxMountMode | undefined;
   /** TASK-P0.3b-2: 实际生效挂载项总数 */
@@ -163,6 +172,13 @@ export interface SandboxRunOutcome {
  *
  * 编排器持有并注入；`AdapterRegistry` 不持有执行能力（W.6 约束不变）。
  */
+export interface SandboxRunCallbacks {
+  /** 实时 stdout/stderr 行；调用方负责在展示或持久化前脱敏。 */
+  onOutput?: ((stream: "stdout" | "stderr", line: string) => void) | undefined;
+  /** Docker 客户端 spawn 后立即回传 PID，供既有看门狗跟踪。 */
+  onProcessStart?: ((pid: number) => void) | undefined;
+}
+
 export interface ContainerHostPort {
   /** 宿主自报标识（如 `docker/29.6.1`）；能力有限、缺省视为 `unknown` */
   readonly kind?: string;
@@ -172,7 +188,11 @@ export interface ContainerHostPort {
    */
   isAvailable(): boolean;
   /** 在隔离环境执行一次命令 */
-  run(input: SandboxRunInput, signal?: AbortSignal): Promise<SandboxRunOutcome>;
+  run(
+    input: SandboxRunInput,
+    signal?: AbortSignal,
+    callbacks?: SandboxRunCallbacks,
+  ): Promise<SandboxRunOutcome>;
 }
 
 /**
@@ -596,6 +616,7 @@ export async function runInSandbox(
   host: ContainerHostPort,
   input: SandboxRunInput,
   signal?: AbortSignal,
+  callbacks?: SandboxRunCallbacks,
 ): Promise<SandboxRunOutcome> {
   const started = Date.now();
   const safe = validateSandboxInput(input);
@@ -610,7 +631,7 @@ export async function runInSandbox(
     };
   }
 
-  const outcome = await host.run(safe, signal);
+  const outcome = await host.run(safe, signal, callbacks);
   return { ...outcome, durationMs: outcome.durationMs ?? Date.now() - started };
 }
 
@@ -760,6 +781,10 @@ export interface ResolveScopedMountsOptions {
    * 未传则走模块默认 sink（`setGitTmpfsSkipLogSink` / `console.info`）。
    */
   gitTmpfsSkipLogSink?: GitTmpfsSkipLogSink;
+  /** Exact existing Worktree paths to re-mount read-only after scoped writable mounts. */
+  readonlyPaths?: readonly string[];
+  /** Reject glob-like paths when exact bind mounts are required. */
+  rejectPatternPaths?: boolean;
 }
 
 export interface PreparePlaceholdersResult {
@@ -778,6 +803,15 @@ function hasForbiddenPathChars(str: string): boolean {
     }
   }
   return false;
+}
+
+function hasPatternPathChars(str: string): boolean {
+  return (
+    str.includes("*") ||
+    str.includes("?") ||
+    str.includes("[") ||
+    str.includes("]")
+  );
 }
 
 /**
@@ -861,6 +895,13 @@ export function resolveScopedMounts(
       throw new SandboxRejectedError(
         "MOUNT_SCOPE_INVALID",
         `Path contains forbidden characters: ${raw}`,
+      );
+    }
+
+    if (options?.rejectPatternPaths === true && hasPatternPathChars(raw)) {
+      throw new SandboxRejectedError(
+        "MOUNT_SCOPE_INVALID",
+        `Pattern writable path cannot be mounted without expansion: ${raw}`,
       );
     }
 
@@ -1048,6 +1089,99 @@ export function resolveScopedMounts(
     if (!fileExistsFn(rel)) {
       placeholderPaths.push(rel);
     }
+  }
+
+  // Re-mask exact read-only exceptions after broader writable mounts. This is
+  // used by the I phase to keep T-phase obligation files read-only.
+  const readonlySeen = new Set<string>();
+  for (const raw of options?.readonlyPaths ?? []) {
+    if (hasPatternPathChars(raw)) {
+      throw new SandboxRejectedError(
+        "MOUNT_SCOPE_INVALID",
+        `Pattern path cannot be re-mounted read-only without expansion: ${raw}`,
+      );
+    }
+    if (
+      typeof raw !== "string" ||
+      raw.trim() === "" ||
+      hasForbiddenPathChars(raw)
+    ) {
+      throw new SandboxRejectedError(
+        "MOUNT_SCOPE_INVALID",
+        `Invalid path in readonlyPaths: ${String(raw)}`,
+      );
+    }
+    if (raw.split("/").includes("..") || raw.includes("..")) {
+      throw new SandboxRejectedError(
+        "MOUNT_SCOPE_INVALID",
+        `Path traversal is forbidden in readonlyPaths: ${raw}`,
+      );
+    }
+    const absolute = path.isAbsolute(raw)
+      ? path.resolve(raw)
+      : path.resolve(normalizedRoot, raw);
+    const relFromRoot = path.relative(normalizedRoot, absolute);
+    if (relFromRoot === "") continue;
+    if (relFromRoot.startsWith("..") || path.isAbsolute(relFromRoot)) {
+      throw new SandboxRejectedError(
+        "MOUNT_SCOPE_INVALID",
+        `Read-only exception escapes Worktree: ${raw}`,
+      );
+    }
+    const rel = relFromRoot.split(path.sep).join("/");
+    if (
+      rel.split("/").some((segment) => PROTECTED_SEGMENTS.includes(segment))
+    ) {
+      throw new SandboxRejectedError(
+        "MOUNT_SCOPE_INVALID",
+        `Protected path cannot be re-mounted: ${raw}`,
+      );
+    }
+    if (readonlySeen.has(rel)) continue;
+    for (const writable of normalizedWritables) {
+      if (writable === rel || writable.startsWith(rel + "/")) {
+        throw new SandboxRejectedError(
+          "MOUNT_SCOPE_INVALID",
+          `Read-only path '${rel}' contains a writable mount '${writable}'`,
+        );
+      }
+    }
+    const hostSource = path.resolve(normalizedRoot, rel);
+    if (!fs.existsSync(hostSource)) {
+      const underWritableMount = normalizedWritables.some(
+        (writable) => rel === writable || rel.startsWith(writable + "/"),
+      );
+      if (underWritableMount) {
+        throw new SandboxRejectedError(
+          "MOUNT_SCOPE_INVALID",
+          `Read-only exception does not exist under a writable mount: ${rel}`,
+        );
+      }
+      continue;
+    }
+    const stat = fs.lstatSync(hostSource);
+    if (stat.isSymbolicLink()) {
+      throw new SandboxRejectedError(
+        "MOUNT_SCOPE_INVALID",
+        `Read-only exception must not be a symlink: ${rel}`,
+      );
+    }
+    const real = fs.realpathSync(hostSource);
+    const realRel = path.relative(normalizedRoot, real);
+    if (
+      realRel === ".." ||
+      realRel.startsWith(`..${path.sep}`) ||
+      path.isAbsolute(realRel)
+    ) {
+      throw new SandboxRejectedError(
+        "MOUNT_SCOPE_INVALID",
+        `Read-only exception resolves outside Worktree: ${rel}`,
+      );
+    }
+    readonlySeen.add(rel);
+    const target = path.posix.join(containerWorkRoot, rel);
+    entries.push({ type: "bind", source: hostSource, target, readonly: true });
+    dockerArgs.push("-v", `${hostSource}:${target}:ro`);
   }
 
   return {

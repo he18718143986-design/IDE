@@ -17,6 +17,7 @@ import {
   type GitTmpfsSkipLogDetail,
   type SandboxMount,
   type SandboxMountMode,
+  type SandboxRunCallbacks,
   type SandboxRunInput,
   type SandboxRunOutcome,
   type SandboxSecretFile,
@@ -64,6 +65,10 @@ export interface DockerContainerHostOptions {
   dockerPath?: string;
   /** 镜像（默认 OpenHands 实测镜像），可传 `repo@sha256:...` 固定摘要 */
   image?: string;
+  /** Optional Docker image pull policy; verification uses never to prevent implicit daemon-side pulls. */
+  imagePullPolicy?: "always" | "missing" | "never";
+  /** Overlay ephemeral /work/node_modules and /work/.tmp tmpfs mounts for verification. */
+  verificationRuntimeNodeModulesOverlay?: boolean;
   /** 容器内 Worktree 挂载点，默认 `/work` */
   containerWorkRoot?: string;
   /** 容器名前缀，默认 `stagent-sbx` */
@@ -140,6 +145,56 @@ export interface DockerModelGatewayOptions {
 }
 
 /** 允许透传给 **docker 客户端** 的宿主环境变量（不含任何模型/服务凭据） */
+interface BoundedOutputCapture {
+  head: string;
+  tail: string;
+  chars: number;
+  bytes: number;
+  hasLine: boolean;
+  headLimit: number;
+  tailLimit: number;
+}
+
+function createBoundedOutputCapture(maxChars: number): BoundedOutputCapture {
+  const headLimit = Math.max(1, Math.floor(maxChars * 0.6));
+  return {
+    head: "",
+    tail: "",
+    chars: 0,
+    bytes: 0,
+    hasLine: false,
+    headLimit,
+    tailLimit: Math.max(1, maxChars - headLimit),
+  };
+}
+
+function appendBoundedOutput(
+  capture: BoundedOutputCapture,
+  line: string,
+): void {
+  const chunk = `${capture.hasLine ? "\n" : ""}${line}`;
+  capture.hasLine = true;
+  capture.chars += chunk.length;
+  capture.bytes += Buffer.byteLength(chunk, "utf8");
+  if (capture.head.length < capture.headLimit) {
+    const needed = capture.headLimit - capture.head.length;
+    capture.head += chunk.slice(0, needed);
+    capture.tail += chunk.slice(needed);
+  } else {
+    capture.tail += chunk;
+  }
+  if (capture.tail.length > capture.tailLimit) {
+    capture.tail = capture.tail.slice(-capture.tailLimit);
+  }
+}
+
+function finishBoundedOutput(capture: BoundedOutputCapture): string {
+  if (capture.chars <= capture.headLimit + capture.tailLimit) {
+    return capture.head + capture.tail;
+  }
+  return `${capture.head}\n...[truncated]...\n${capture.tail}`;
+}
+
 const DOCKER_CLIENT_ENV = [
   "PATH",
   "HOME",
@@ -340,6 +395,9 @@ export class DockerContainerHost implements ContainerHostPort {
       "--rm",
       "--name",
       name,
+      ...(this.opts.imagePullPolicy === undefined
+        ? []
+        : [`--pull=${this.opts.imagePullPolicy}`]),
       "--label",
       "stagent.sandbox=1",
       "--network",
@@ -370,6 +428,11 @@ export class DockerContainerHost implements ContainerHostPort {
               input.mountMode === "readonly_enforced"
                 ? "readonly_enforced"
                 : "scoped",
+            readonlyPaths: [
+              ...(input.scope?.readonly_paths ?? []),
+              ...(input.scope?.strictly_forbidden_paths ?? []),
+            ],
+            rejectPatternPaths: input.scope?.strict_pattern_paths === true,
           })
         : undefined);
 
@@ -378,6 +441,14 @@ export class DockerContainerHost implements ContainerHostPort {
     } else {
       // 既有全量读写单挂载（向后兼容未指定 scope/mountMode 的测试）
       args.push("-v", `${hostRoot}:${this.containerWorkRoot}`);
+    }
+    if (this.opts.verificationRuntimeNodeModulesOverlay === true) {
+      args.push(
+        "--tmpfs",
+        `${path.posix.join(this.containerWorkRoot, "node_modules")}:rw,noexec,nosuid,nodev`,
+        "--tmpfs",
+        `${path.posix.join(this.containerWorkRoot, ".tmp")}:rw,noexec,nosuid,nodev`,
+      );
     }
 
     args.push("-w", containerCwd);
@@ -499,6 +570,7 @@ export class DockerContainerHost implements ContainerHostPort {
   async run(
     input: SandboxRunInput,
     signal?: AbortSignal,
+    callbacks?: SandboxRunCallbacks,
   ): Promise<SandboxRunOutcome> {
     const started = Date.now();
     const rejected = (
@@ -525,6 +597,18 @@ export class DockerContainerHost implements ContainerHostPort {
     let args: string[];
     let materialized: MaterializedSecretMount[] = [];
     let mountSpec: ScopedMountSpec | undefined;
+    const createdRuntimeNodeModulesMountpoints: string[] = [];
+    const cleanupRuntimeNodeModulesMountpoint = (): void => {
+      for (const mountpoint of createdRuntimeNodeModulesMountpoints
+        .splice(0)
+        .reverse()) {
+        try {
+          fs.rmdirSync(mountpoint);
+        } catch {
+          // The mountpoint is removed only when this call created it and it is empty.
+        }
+      }
+    };
     try {
       // 宿主侧再校验一次（纵深防御）：即便有人绕过 `runInSandbox()` 直接调本类，
       // 也拿不到「挂载宿主根 / cwd 越界」的容器。
@@ -539,6 +623,24 @@ export class DockerContainerHost implements ContainerHostPort {
       );
 
       const hostRoot = path.resolve(safe.worktreeRoot);
+      if (this.opts.verificationRuntimeNodeModulesOverlay === true) {
+        for (const relativePath of ["node_modules", ".tmp"]) {
+          const runtimeMountpoint = path.join(hostRoot, relativePath);
+          try {
+            const stat = fs.lstatSync(runtimeMountpoint);
+            if (!stat.isDirectory() || stat.isSymbolicLink()) {
+              throw new SandboxRejectedError(
+                "MOUNT_SCOPE_INVALID",
+                `verification runtime ${relativePath} overlay requires a real directory mountpoint`,
+              );
+            }
+          } catch (err) {
+            if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
+            fs.mkdirSync(runtimeMountpoint);
+            createdRuntimeNodeModulesMountpoints.push(runtimeMountpoint);
+          }
+        }
+      }
       const isScopedOrReadonly =
         safe.mountMode !== undefined || safe.scope !== undefined;
 
@@ -553,6 +655,11 @@ export class DockerContainerHost implements ContainerHostPort {
           {
             containerWorkRoot: this.containerWorkRoot,
             mode,
+            readonlyPaths: [
+              ...(safe.scope?.readonly_paths ?? []),
+              ...(safe.scope?.strictly_forbidden_paths ?? []),
+            ],
+            rejectPatternPaths: safe.scope?.strict_pattern_paths === true,
             // TASK-P1.40：降级日志走 appendDaemonLog（同 daemon.jsonl 通道）
             gitTmpfsSkipLogSink: (detail) => {
               this.logGitTmpfsSkip(hostRoot, detail);
@@ -568,6 +675,7 @@ export class DockerContainerHost implements ContainerHostPort {
       args = this.buildArgs(safe, name, materialized, mountSpec);
     } catch (err) {
       cleanupMaterializedSecrets(materialized);
+      cleanupRuntimeNodeModulesMountpoint();
       if (err instanceof SandboxRejectedError) {
         return rejected(err.code, err.message);
       }
@@ -575,6 +683,7 @@ export class DockerContainerHost implements ContainerHostPort {
     }
 
     let proc: ManagedProcess;
+    let via: SandboxRunOutcome["via"] = "exit";
     try {
       // TASK-P1.11: Docker client 仅注入 clientEnv() 白名单环境变量
       proc = (this.opts.spawn ?? spawnManaged)({
@@ -584,8 +693,19 @@ export class DockerContainerHost implements ContainerHostPort {
         env: clientEnv(),
         ...(signal === undefined ? {} : { signal }),
       });
+      if (typeof proc.pid === "number") {
+        try {
+          callbacks?.onProcessStart?.(proc.pid);
+        } catch {
+          via = "SIGKILL";
+          void proc.stop();
+        }
+      } else if (callbacks?.onProcessStart !== undefined) {
+        via = "rejected";
+      }
     } catch (err) {
       cleanupMaterializedSecrets(materialized);
+      cleanupRuntimeNodeModulesMountpoint();
       return rejected(
         "HOST_UNAVAILABLE",
         `failed to launch docker client: ${err instanceof Error ? err.message : String(err)}`,
@@ -593,28 +713,65 @@ export class DockerContainerHost implements ContainerHostPort {
     }
 
     try {
-      const stdout: string[] = [];
-      const drain = (async () => {
-        for await (const line of proc.lines) stdout.push(line);
+      const maxOutputChars =
+        input.maxOutputChars === undefined
+          ? Number.MAX_SAFE_INTEGER
+          : Math.max(1_000, Math.min(input.maxOutputChars, 1_000_000));
+      const stdout = createBoundedOutputCapture(maxOutputChars);
+      const stderr = createBoundedOutputCapture(maxOutputChars);
+      const drainStdout = (async () => {
+        for await (const line of proc.lines) {
+          appendBoundedOutput(stdout, line);
+          try {
+            callbacks?.onOutput?.("stdout", line);
+          } catch {
+            // Output observers must not rewrite the actual process outcome.
+          }
+        }
+      })();
+      const drainStderr = (async () => {
+        for await (const line of proc.stderrLines ??
+          (async function* () {})()) {
+          appendBoundedOutput(stderr, line);
+          try {
+            callbacks?.onOutput?.("stderr", line);
+          } catch {
+            // Output observers must not rewrite the actual process outcome.
+          }
+        }
       })();
 
       const timeoutMs = input.timeoutMs ?? 60_000;
+      let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
+      const timeoutPromise = new Promise<"timeout">((resolve) => {
+        timeoutHandle = setTimeout(() => resolve("timeout"), timeoutMs);
+      });
       const first = await Promise.race([
         proc.exited.then(() => "exit" as const),
-        new Promise<"timeout">((resolve) =>
-          setTimeout(() => resolve("timeout"), timeoutMs),
-        ),
+        timeoutPromise,
       ]);
-
-      let via: SandboxRunOutcome["via"] = "exit";
+      if (timeoutHandle !== undefined) clearTimeout(timeoutHandle);
       if (first === "timeout") {
         via = "timeout";
         await proc.stop();
       }
-      const { code } = await proc.exited;
-      await drain.catch(() => undefined);
+      const { code, signal: processSignal } = await proc.exited;
+      await Promise.all([drainStdout, drainStderr]).catch(() => undefined);
 
-      if (via === "exit" && signal?.aborted === true) via = "SIGKILL";
+      // A watchdog may terminate the Docker client by PID rather than through
+      // this host's AbortSignal. Any signalled client exit must still trigger
+      // docker rm -f so the container cannot be orphaned.
+      if (proc.pid === undefined || code === -1) {
+        // Node spawn errors (for example docker ENOENT/EACCES) arrive through
+        // ManagedProcess.exited rather than throwing from spawnManaged.
+        via = "rejected";
+      } else if (
+        via === "exit" &&
+        (signal?.aborted === true ||
+          (callbacks?.onProcessStart !== undefined && processSignal !== null))
+      ) {
+        via = "SIGKILL";
+      }
 
       if (via !== "exit") {
         // docker 客户端被杀不会带走容器：显式清理，避免孤儿容器
@@ -630,9 +787,18 @@ export class DockerContainerHost implements ContainerHostPort {
 
       return {
         exitCode: code,
-        stdout: stdout.join("\n"),
-        stderr: proc.stderr(),
+        stdout: finishBoundedOutput(stdout),
+        stderr: finishBoundedOutput(stderr) || proc.stderr(),
+        stdoutBytes: proc.stdoutBytes ?? stdout.bytes,
+        stderrBytes:
+          proc.stderrBytes ??
+          (stderr.bytes || Buffer.byteLength(proc.stderr(), "utf8")),
+        truncated:
+          stdout.chars > maxOutputChars || stderr.chars > maxOutputChars,
         via,
+        ...(via === "rejected"
+          ? { rejection: "HOST_UNAVAILABLE" as const }
+          : {}),
         durationMs: Date.now() - started,
         mountMode: outcomeMountMode,
         mountCount: outcomeMountCount,
@@ -648,6 +814,7 @@ export class DockerContainerHost implements ContainerHostPort {
       };
     } finally {
       cleanupMaterializedSecrets(materialized);
+      cleanupRuntimeNodeModulesMountpoint();
     }
   }
 
