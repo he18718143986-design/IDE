@@ -1074,7 +1074,6 @@ export function resolveScopedMounts(
 
   // Re-mask exact read-only exceptions after broader writable mounts. This is
   // used by the I phase to keep T-phase obligation files read-only.
-  const normalizedReadonly: string[] = [];
   const readonlySeen = new Set<string>();
   for (const raw of options?.readonlyPaths ?? []) {
     if (/[\*?\[\]]/.test(raw)) {
@@ -1117,7 +1116,6 @@ export function resolveScopedMounts(
       throw new SandboxRejectedError("MOUNT_SCOPE_INVALID", `Read-only exception resolves outside Worktree: ${rel}`);
     }
     readonlySeen.add(rel);
-    normalizedReadonly.push(rel);
     const target = path.posix.join(containerWorkRoot, rel);
     entries.push({ type: "bind", source: hostSource, target, readonly: true });
     dockerArgs.push("-v", `${hostSource}:${target}:ro`);
