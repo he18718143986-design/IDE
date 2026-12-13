@@ -17,6 +17,7 @@ import {
   type GitTmpfsSkipLogDetail,
   type SandboxMount,
   type SandboxMountMode,
+  type SandboxRunCallbacks,
   type SandboxRunInput,
   type SandboxRunOutcome,
   type SandboxSecretFile,
@@ -569,7 +570,7 @@ export class DockerContainerHost implements ContainerHostPort {
   async run(
     input: SandboxRunInput,
     signal?: AbortSignal,
-    callbacks?: import("../sandbox/container-host").SandboxRunCallbacks,
+    callbacks?: SandboxRunCallbacks,
   ): Promise<SandboxRunOutcome> {
     const started = Date.now();
     const rejected = (
@@ -598,7 +599,9 @@ export class DockerContainerHost implements ContainerHostPort {
     let mountSpec: ScopedMountSpec | undefined;
     const createdRuntimeNodeModulesMountpoints: string[] = [];
     const cleanupRuntimeNodeModulesMountpoint = (): void => {
-      for (const mountpoint of createdRuntimeNodeModulesMountpoints.splice(0).reverse()) {
+      for (const mountpoint of createdRuntimeNodeModulesMountpoints
+        .splice(0)
+        .reverse()) {
         try {
           fs.rmdirSync(mountpoint);
         } catch {

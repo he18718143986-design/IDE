@@ -2101,12 +2101,9 @@ export class ContractOrchestrator {
           ...(phase === "i"
             ? {
                 readonlyPaths: [
-                  ...(
-                    contract.authorization.file_system_scope.readonly_paths ?? []
-                  ),
-                  ...gateway
-                    .getModifiedFiles()
-                    .filter(isTestPath),
+                  ...(contract.authorization.file_system_scope.readonly_paths ??
+                    []),
+                  ...gateway.getModifiedFiles().filter(isTestPath),
                   ...(overlay?.extraForbidden ?? []),
                 ].filter(isMountableScopePath),
                 strictlyForbiddenPaths: (

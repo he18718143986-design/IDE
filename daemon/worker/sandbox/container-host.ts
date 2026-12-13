@@ -889,7 +889,11 @@ export function resolveScopedMounts(
       );
     }
 
-    if (options?.rejectPatternPaths === true && /[\\*?\\[\\]]/.test(raw)) {
+    if (options?.rejectPatternPaths === true &&
+      (raw.includes("*") ||
+        raw.includes("?") ||
+        raw.includes("[") ||
+        raw.includes("]"))) {
       throw new SandboxRejectedError(
         "MOUNT_SCOPE_INVALID",
         `Pattern writable path cannot be mounted without expansion: ${raw}`,
@@ -1086,7 +1090,12 @@ export function resolveScopedMounts(
   // used by the I phase to keep T-phase obligation files read-only.
   const readonlySeen = new Set<string>();
   for (const raw of options?.readonlyPaths ?? []) {
-    if (/[\\*?\\[\\]]/.test(raw)) {
+    if (
+      raw.includes("*") ||
+      raw.includes("?") ||
+      raw.includes("[") ||
+      raw.includes("]")
+    ) {
       throw new SandboxRejectedError(
         "MOUNT_SCOPE_INVALID",
         `Pattern path cannot be re-mounted read-only without expansion: ${raw}`,

@@ -147,8 +147,7 @@ export function createVerificationContainerCommandRunner(
       ];
     }
 
-    const isPlaytestCheck =
-      args.includes("check") && args.includes("playtest");
+    const isPlaytestCheck = args.includes("check") && args.includes("playtest");
     if (isPlaytestCheck) {
       throw new CommandSecurityError(
         "playtest is BLOCKED in P1.81: its .stagent views may resolve outside the Worktree; this task neither reads nor mounts .stagent",
