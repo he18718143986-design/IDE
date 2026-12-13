@@ -623,10 +623,15 @@ export class DockerContainerHost implements ContainerHostPort {
         via = "timeout";
         await proc.stop();
       }
-      const { code } = await proc.exited;
+      const { code, signal: processSignal } = await proc.exited;
       await Promise.all([drainStdout, drainStderr]).catch(() => undefined);
 
-      if (via === "exit" && signal?.aborted === true) via = "SIGKILL";
+      // A watchdog may terminate the Docker client by PID rather than through
+      // this host's AbortSignal. Any signalled client exit must still trigger
+      // docker rm -f so the container cannot be orphaned.
+      if (via === "exit" && (signal?.aborted === true || processSignal !== null)) {
+        via = "SIGKILL";
+      }
 
       if (via !== "exit") {
         // docker 客户端被杀不会带走容器：显式清理，避免孤儿容器
