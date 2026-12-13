@@ -226,6 +226,8 @@ export class ModelGatewayChildHost {
   private stopRequested = false;
   private exitInfo: ModelGatewayChildExitInfo | undefined;
   private exitPromise: Promise<ModelGatewayChildExitInfo> | undefined;
+  /** 子进程 exit 先于 stdout/stderr close；等待 close 才能保证 SNAPSHOT 已消费。 */
+  private closePromise: Promise<void> | undefined;
   private snapshot: ModelGatewayWitnessSnapshot | undefined;
   private address = "";
   private stderrTail = "";
@@ -323,6 +325,11 @@ export class ModelGatewayChildHost {
       windowsHide: true,
     });
     this.child = child;
+    // Node 的 child_process 'exit' 早于 stdio 完全关闭；快照协议在 stdout 上，
+    // 因此 stop() 不能只等 exit，否则可能在 SNAPSHOT data 事件前销毁 stdout。
+    this.closePromise = new Promise((resolve) => {
+      child.once("close", () => resolve());
+    });
 
     this.exitPromise = new Promise((resolve) => {
       child.once("exit", (code, signal) => {
@@ -475,7 +482,10 @@ export class ModelGatewayChildHost {
       this.stateValue = this.stateValue === "idle" ? "idle" : "exited";
       return undefined;
     }
-    if (this.exitInfo) return this.exitInfo;
+    if (this.exitInfo) {
+      await this.closePromise;
+      return this.exitInfo;
+    }
     this.stopRequested = true;
     this.stateValue = "stopping";
     try {
@@ -497,6 +507,9 @@ export class ModelGatewayChildHost {
     });
     await Promise.race([this.exitPromise, killed]);
     const info = await this.exitPromise;
+    // 'exit' 表示进程已退出；'close' 才表示 stdout/stderr 已排空并关闭。
+    // 等到 close，确保 SNAPSHOT 等最后输出已经通过 data handler 消费。
+    await this.closePromise;
     if (timer) clearTimeout(timer);
     child.stdin?.destroy();
     child.stdout?.destroy();
