@@ -27,7 +27,7 @@ export interface ManagedProcess {
   /** stdout 逐行 */
   lines: AsyncIterable<string>;
   /** stderr 逐行；stderr() 仍保留有界尾部快照 */
-  stderrLines: AsyncIterable<string>;
+  stderrLines?: AsyncIterable<string>;
   /** 进程退出 */
   exited: Promise<{ code: number | null; signal: NodeJS.Signals | null }>;
   stderr(): string;
