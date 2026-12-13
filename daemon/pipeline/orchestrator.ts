@@ -116,7 +116,10 @@ import type {
   SandboxMountMode,
   SandboxWitness,
 } from "../worker/sandbox/container-host";
-import { createVerificationContainerCommandRunner } from "../worker/sandbox/verification-container-runner";
+import {
+  createVerificationContainerCommandRunner,
+  getVerificationContainerHostConfiguration,
+} from "../worker/sandbox/verification-container-runner";
 import {
   RuntimeInterceptor,
   type GatewayViolation,
@@ -223,6 +226,11 @@ export interface OrchestratorOptions {
    * `W.5c-iii`，本卡以 mock / stub 注入即可验收。
    */
   containerHost?: ContainerHostPort | undefined;
+  /**
+   * P1.81: dedicated production verification image host. Presence is meaningful:
+   * an explicit undefined means production is unconfigured and must BLOCK.
+   */
+  verificationContainerHost?: ContainerHostPort | undefined;
 }
 
 export interface ExecutionOutcome {
@@ -504,6 +512,8 @@ export class ContractOrchestrator {
   private readonly workerRegistry: AdapterRegistry;
   /** TASK-W.5c-ii：容器宿主端口（未注入 → SANDBOX_ENFORCED 拒绝派工） */
   private readonly containerHost: ContainerHostPort | undefined;
+  /** Dedicated verification host; never implicitly aliases the production Worker host. */
+  private readonly verificationContainerHost: ContainerHostPort | undefined;
   /**
    * TASK-W.5c-iii：合同 → 最近一次派工的沙箱执行见证。
    *
@@ -525,6 +535,17 @@ export class ContractOrchestrator {
     this.designNoteGenerator = options.designNoteGenerator;
     this.workerRegistry = options.registry ?? createDefaultWorkerRegistry();
     this.containerHost = options.containerHost;
+    const productionVerification = getVerificationContainerHostConfiguration();
+    this.verificationContainerHost = Object.prototype.hasOwnProperty.call(
+      options,
+      "verificationContainerHost",
+    )
+      ? options.verificationContainerHost
+      : productionVerification.configured
+        ? productionVerification.host
+        : Object.prototype.hasOwnProperty.call(options, "containerHost")
+          ? options.containerHost
+          : undefined;
   }
 
   /**
@@ -1430,6 +1451,7 @@ export class ContractOrchestrator {
         current.worker_spec.control_mode === "SANDBOX_ENFORCED"
           ? await gateway.withCommandExecutor(
               createVerificationContainerCommandRunner({
+                host: this.verificationContainerHost,
                 worktreeRoot: worktreePath,
                 writablePaths:
                   current.authorization.file_system_scope.writable_paths,
@@ -2092,6 +2114,7 @@ export class ContractOrchestrator {
           return true;
         };
         const verificationRunner = createVerificationContainerCommandRunner({
+          host: this.verificationContainerHost,
           worktreeRoot,
           writablePaths: isTPhase
             ? (overlay?.testWriteAllowlist ?? []).filter(
