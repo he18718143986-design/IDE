@@ -201,6 +201,7 @@ export function createVerificationContainerCommandRunner(
           ...(config.strictlyForbiddenPaths === undefined
             ? {}
             : { strictly_forbidden_paths: config.strictlyForbiddenPaths }),
+          strict_pattern_paths: true,
         },
       },
       options.signal,
