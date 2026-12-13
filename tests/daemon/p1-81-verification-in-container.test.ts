@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   CommandSecurityError,
 } from "../../daemon/runner/command-runner";
+import { ScopedWorktreeGateway, type ScopedGatewayOptions } from "../../daemon/mcp/gateway";
+import type { SoftwareContract } from "../../src/lib/contract.schema";
 import type {
   ContainerHostPort,
   SandboxRunInput,
@@ -52,6 +54,26 @@ afterEach(() => {
 });
 
 describe("TASK-P1.81 verification command container", () => {
+  it("restores the previous Gateway executor after one scoped operation", async () => {
+    const worktree = makeWorktree();
+    const original = vi.fn() as unknown as NonNullable<ScopedGatewayOptions["commandExecutor"]>;
+    const injected = vi.fn() as unknown as NonNullable<ScopedGatewayOptions["commandExecutor"]>;
+    const gateway = new ScopedWorktreeGateway(
+      worktree,
+      {} as SoftwareContract,
+      { commandExecutor: original },
+    );
+    const currentExecutor = () =>
+      (gateway as unknown as { commandExecutor: NonNullable<ScopedGatewayOptions["commandExecutor"]> })
+        .commandExecutor;
+
+    await gateway.withCommandExecutor(injected, async () => {
+      expect(currentExecutor()).toBe(injected);
+      return "scoped";
+    });
+    expect(currentExecutor()).toBe(original);
+  });
+
   it("routes through ContainerHost, keeps granted secrets out of plain env, and redacts live output", async () => {
     const worktree = makeWorktree();
     let captured: SandboxRunInput | undefined;
