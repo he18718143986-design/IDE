@@ -140,6 +140,50 @@ export interface DockerModelGatewayOptions {
 }
 
 /** 允许透传给 **docker 客户端** 的宿主环境变量（不含任何模型/服务凭据） */
+interface BoundedOutputCapture {
+  head: string;
+  tail: string;
+  chars: number;
+  bytes: number;
+  headLimit: number;
+  tailLimit: number;
+}
+
+function createBoundedOutputCapture(maxChars: number): BoundedOutputCapture {
+  const headLimit = Math.max(1, Math.floor(maxChars * 0.6));
+  return {
+    head: "",
+    tail: "",
+    chars: 0,
+    bytes: 0,
+    headLimit,
+    tailLimit: Math.max(1, maxChars - headLimit),
+  };
+}
+
+function appendBoundedOutput(capture: BoundedOutputCapture, line: string): void {
+  const chunk = `${line}\\n`;
+  capture.chars += chunk.length;
+  capture.bytes += Buffer.byteLength(chunk, "utf8");
+  if (capture.head.length < capture.headLimit) {
+    const needed = capture.headLimit - capture.head.length;
+    capture.head += chunk.slice(0, needed);
+    capture.tail += chunk.slice(needed);
+  } else {
+    capture.tail += chunk;
+  }
+  if (capture.tail.length > capture.tailLimit) {
+    capture.tail = capture.tail.slice(-capture.tailLimit);
+  }
+}
+
+function finishBoundedOutput(capture: BoundedOutputCapture): string {
+  if (capture.chars <= capture.headLimit + capture.tailLimit) {
+    return capture.head + capture.tail;
+  }
+  return `${capture.head}\\n...[truncated]...\\n${capture.tail}`;
+}
+
 const DOCKER_CLIENT_ENV = [
   "PATH",
   "HOME",
@@ -595,17 +639,18 @@ export class DockerContainerHost implements ContainerHostPort {
     }
 
     try {
-      const stdout: string[] = [];
-      const stderrLines: string[] = [];
+      const maxOutputChars = Math.max(1_000, Math.min(input.maxOutputChars ?? 100_000, 1_000_000));
+      const stdout = createBoundedOutputCapture(maxOutputChars);
+      const stderr = createBoundedOutputCapture(maxOutputChars);
       const drainStdout = (async () => {
         for await (const line of proc.lines) {
-          stdout.push(line);
+          appendBoundedOutput(stdout, line);
           callbacks?.onOutput?.("stdout", line);
         }
       })();
       const drainStderr = (async () => {
         for await (const line of proc.stderrLines) {
-          stderrLines.push(line);
+          appendBoundedOutput(stderr, line);
           callbacks?.onOutput?.("stderr", line);
         }
       })();
@@ -647,8 +692,11 @@ export class DockerContainerHost implements ContainerHostPort {
 
       return {
         exitCode: code,
-        stdout: stdout.join("\n"),
-        stderr: stderrLines.join("\n") || proc.stderr(),
+        stdout: finishBoundedOutput(stdout),
+        stderr: finishBoundedOutput(stderr) || proc.stderr(),
+        stdoutBytes: stdout.bytes,
+        stderrBytes: stderr.bytes || Buffer.byteLength(proc.stderr(), "utf8"),
+        truncated: stdout.chars > maxOutputChars || stderr.chars > maxOutputChars,
         via,
         durationMs: Date.now() - started,
         mountMode: outcomeMountMode,
