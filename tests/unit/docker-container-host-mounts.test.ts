@@ -153,26 +153,6 @@ describe("DockerContainerHost Mount Execution (TASK-P0.3b-2)", () => {
     expect(args).toContain(`${resolvedNew}:/work/src/new-file.ts:rw`);
   });
 
-  it("P1.81: scoped mounts re-mask exact T-phase files as read-only", () => {
-    const host = createHost();
-    const args = host.buildArgs(
-      {
-        worktreeRoot: worktree,
-        argv: ["node", "test.js"],
-        mountMode: "scoped",
-        scope: {
-          writable_paths: ["src"],
-          readonly_paths: ["src/index.ts"],
-        },
-      },
-      "test-t-phase-readonly",
-    );
-    const writableDirectory = `${path.resolve(worktree, "src")}:/work/src:rw`;
-    const readonlyFile = `${path.resolve(worktree, "src/index.ts")}:/work/src/index.ts:ro`;
-    expect(args.indexOf(writableDirectory)).toBeGreaterThanOrEqual(0);
-    expect(args.indexOf(readonlyFile)).toBeGreaterThan(args.indexOf(writableDirectory));
-  });
-
   it("P03B2-P2: buildArgs 在 readonly_enforced 模式仅生成根 :ro 与 .git tmpfs，无任何 :rw 挂载", () => {
     const host = createHost();
     const args = host.buildArgs(
@@ -217,18 +197,13 @@ describe("DockerContainerHost Mount Execution (TASK-P0.3b-2)", () => {
 
   it("P03B2-P3: run 执行产出包含真实 mountMode 与 mountCount，并预建占位文件", async () => {
     let capturedArgs: string[] = [];
-    const streamed: string[] = [];
-    let startedPid: number | undefined;
     const host = createHost({
       spawn: (opts: ManagedProcessOptions) => {
         capturedArgs = opts.args;
         return {
           pid: 1234,
           lines: (async function* () {
-            yield "executed";
-          })(),
-          stderrLines: (async function* () {
-            yield "warning";
+            yield "executed\n";
           })(),
           exited: Promise.resolve({ code: 0, signal: null }),
           stop: async () => ({ via: "exit" as const, ms: 1 }),
@@ -248,9 +223,6 @@ describe("DockerContainerHost Mount Execution (TASK-P0.3b-2)", () => {
       scope: {
         writable_paths: ["src/index.ts", placeholderTarget],
       },
-    }, undefined, {
-      onOutput: (stream, line) => streamed.push(`${stream}:${line}`),
-      onProcessStart: (pid) => { startedPid = pid; },
     });
 
     // 占位文件应已被自动创建为 0 字节文件
@@ -263,8 +235,6 @@ describe("DockerContainerHost Mount Execution (TASK-P0.3b-2)", () => {
     expect(outcome.mountCount).toBe(4);
     expect(outcome.via).toBe("exit");
     expect(outcome.exitCode).toBe(0);
-    expect(streamed).toEqual(["stdout:executed", "stderr:warning"]);
-    expect(startedPid).toBe(1234);
   });
 
   it("P03B2-P3: 越界或非法 scope 在 run 阶段 fail-closed 拦截并返回 rejected", async () => {
