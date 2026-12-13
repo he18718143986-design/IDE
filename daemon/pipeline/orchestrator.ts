@@ -2647,8 +2647,13 @@ export class ContractOrchestrator {
               host: this.verificationContainerHost,
               worktreeRoot: worktreePath,
               writablePaths:
-                phaseOverlay?.testWriteAllowlist ??
-                contract.authorization.file_system_scope.writable_paths,
+                (phaseOverlay?.testWriteAllowlist?.length ?? 0) > 0
+                  ? phaseOverlay!.testWriteAllowlist!
+                  : contract.authorization.file_system_scope.writable_paths,
+              ...(phaseOverlay !== undefined &&
+              (phaseOverlay.testWriteAllowlist?.length ?? 0) === 0
+                ? { readonlyPaths: phaseOverlay.extraForbidden ?? [] }
+                : {}),
               mountMode:
                 containerMountMode ??
                 (phaseOverlay === undefined ? "readonly_enforced" : "scoped"),
