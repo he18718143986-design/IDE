@@ -138,6 +138,7 @@ export function createVerificationContainerCommandRunner(
         ...(secretFiles.length === 0 ? {} : { secretFiles }),
         networkPolicy: "DENY",
         timeoutMs,
+        maxOutputChars,
         mountMode: config.mountMode ?? "scoped",
         scope: { writable_paths: config.writablePaths },
       },
@@ -188,9 +189,9 @@ export function createVerificationContainerCommandRunner(
       timedOut: outcome.via === "timeout",
       aborted: outcome.via === "SIGKILL" && options.signal?.aborted === true,
       sanitizedEnvKeys: Object.keys(env).concat(secretFiles.map((file) => file.pathEnvKey ?? "")),
-      truncated,
-      stdoutBytes: Buffer.byteLength(rawStdout, "utf8"),
-      stderrBytes: Buffer.byteLength(rawStderr, "utf8"),
+      truncated: outcome.truncated ?? truncated,
+      stdoutBytes: outcome.stdoutBytes ?? Buffer.byteLength(rawStdout, "utf8"),
+      stderrBytes: outcome.stderrBytes ?? Buffer.byteLength(rawStderr, "utf8"),
       secretRedacted: safeStdout.redacted || safeStderr.redacted,
     };
   };
