@@ -598,6 +598,7 @@ export class DockerContainerHost implements ContainerHostPort {
           {
             containerWorkRoot: this.containerWorkRoot,
             mode,
+            readonlyPaths: safe.scope?.readonly_paths ?? [],
             // TASK-P1.40：降级日志走 appendDaemonLog（同 daemon.jsonl 通道）
             gitTmpfsSkipLogSink: (detail) => {
               this.logGitTmpfsSkip(hostRoot, detail);
