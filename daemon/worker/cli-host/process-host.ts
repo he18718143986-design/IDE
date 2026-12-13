@@ -132,8 +132,12 @@ export function spawnManaged(opts: ManagedProcessOptions): ManagedProcess {
     pid: child.pid,
     lines: rl,
     stderrLines: stderrRl,
-    get stdoutBytes() { return stdoutByteCount; },
-    get stderrBytes() { return stderrByteCount; },
+    get stdoutBytes() {
+      return stdoutByteCount;
+    },
+    get stderrBytes() {
+      return stderrByteCount;
+    },
     exited,
     stderr: () => stderrBuf,
     stop,

@@ -68,7 +68,9 @@ export function createVerificationContainerCommandRunner(
 
     const env: Record<string, string> = { ...(options.resolvedEnv ?? {}) };
     const secretFiles: SandboxSecretFile[] = [];
-    const grantedSecretKeys = new Set(Object.keys(options.envOptions?.extraEnv ?? {}));
+    const grantedSecretKeys = new Set(
+      Object.keys(options.envOptions?.extraEnv ?? {}),
+    );
     const containerReservedEnvKeys = new Set([
       "PATH",
       "HOME",
@@ -112,8 +114,10 @@ export function createVerificationContainerCommandRunner(
 
     const executableName = path.basename(argv.executable);
     if (
-      (executableName === "npm" && ["ci", "install"].includes(argv.args[0] ?? "")) ||
-      (executableName === "pnpm" && ["install", "i"].includes(argv.args[0] ?? "")) ||
+      (executableName === "npm" &&
+        ["ci", "install"].includes(argv.args[0] ?? "")) ||
+      (executableName === "pnpm" &&
+        ["install", "i"].includes(argv.args[0] ?? "")) ||
       (executableName === "yarn" && ["install"].includes(argv.args[0] ?? ""))
     ) {
       throw new CommandSecurityError(
@@ -257,7 +261,9 @@ export function createVerificationContainerCommandRunner(
       if (value.length <= maxOutputChars) return value;
       const head = Math.floor(maxOutputChars * 0.6);
       const tail = maxOutputChars - head;
-      return value.slice(0, head) + "\n...[truncated]...\n" + value.slice(-tail);
+      return (
+        value.slice(0, head) + "\n...[truncated]...\n" + value.slice(-tail)
+      );
     };
 
     return {
@@ -273,7 +279,9 @@ export function createVerificationContainerCommandRunner(
       durationMs: outcome.durationMs ?? Date.now() - started,
       timedOut: outcome.via === "timeout",
       aborted: outcome.via === "SIGKILL" && options.signal?.aborted === true,
-      sanitizedEnvKeys: Object.keys(env).concat(secretFiles.map((file) => file.pathEnvKey ?? "")),
+      sanitizedEnvKeys: Object.keys(env).concat(
+        secretFiles.map((file) => file.pathEnvKey ?? ""),
+      ),
       truncated: outcome.truncated ?? truncated,
       stdoutBytes: outcome.stdoutBytes ?? Buffer.byteLength(rawStdout, "utf8"),
       stderrBytes: outcome.stderrBytes ?? Buffer.byteLength(rawStderr, "utf8"),

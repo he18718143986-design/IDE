@@ -2,10 +2,11 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { CommandSecurityError } from "../../daemon/runner/command-runner";
 import {
-  CommandSecurityError,
-} from "../../daemon/runner/command-runner";
-import { ScopedWorktreeGateway, type ScopedGatewayOptions } from "../../daemon/mcp/gateway";
+  ScopedWorktreeGateway,
+  type ScopedGatewayOptions,
+} from "../../daemon/mcp/gateway";
 import type { SoftwareContract } from "../../src/lib/contract.schema";
 import type {
   ContainerHostPort,
@@ -36,10 +37,16 @@ function makeWorktree(): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "p1-81-verify-"));
   tempDirs.push(root);
   fs.mkdirSync(path.join(root, "src"), { recursive: true });
-  fs.writeFileSync(path.join(root, "src", "obligation.test.ts"), "export {};\n");
+  fs.writeFileSync(
+    path.join(root, "src", "obligation.test.ts"),
+    "export {};\n",
+  );
   fs.writeFileSync(path.join(root, "src", "strict.ts"), "export {};\n");
   fs.writeFileSync(path.join(root, "package.json"), '{"name":"fixture"}');
-  fs.writeFileSync(path.join(root, "package-lock.json"), '{"lockfileVersion":3}');
+  fs.writeFileSync(
+    path.join(root, "package-lock.json"),
+    '{"lockfileVersion":3}',
+  );
   return root;
 }
 
@@ -56,16 +63,25 @@ afterEach(() => {
 describe("TASK-P1.81 verification command container", () => {
   it("restores the previous Gateway executor after one scoped operation", async () => {
     const worktree = makeWorktree();
-    const original = vi.fn() as unknown as NonNullable<ScopedGatewayOptions["commandExecutor"]>;
-    const injected = vi.fn() as unknown as NonNullable<ScopedGatewayOptions["commandExecutor"]>;
+    const original = vi.fn() as unknown as NonNullable<
+      ScopedGatewayOptions["commandExecutor"]
+    >;
+    const injected = vi.fn() as unknown as NonNullable<
+      ScopedGatewayOptions["commandExecutor"]
+    >;
     const gateway = new ScopedWorktreeGateway(
       worktree,
       {} as SoftwareContract,
       { commandExecutor: original },
     );
     const currentExecutor = () =>
-      (gateway as unknown as { commandExecutor: NonNullable<ScopedGatewayOptions["commandExecutor"]> })
-        .commandExecutor;
+      (
+        gateway as unknown as {
+          commandExecutor: NonNullable<
+            ScopedGatewayOptions["commandExecutor"]
+          >;
+        }
+      ).commandExecutor;
 
     await gateway.withCommandExecutor(injected, async () => {
       expect(currentExecutor()).toBe(injected);
@@ -284,7 +300,10 @@ describe("TASK-P1.81 verification command container", () => {
 
   it("BLOCKS direct Git and playtest commands without mounting external metadata", async () => {
     const worktree = makeWorktree();
-    fs.writeFileSync(path.join(worktree, ".git"), "gitdir: /outside/repo/.git/worktrees/task");
+    fs.writeFileSync(
+      path.join(worktree, ".git"),
+      "gitdir: /outside/repo/.git/worktrees/task",
+    );
     const host: ContainerHostPort = {
       isAvailable: () => true,
       run: async () => {
@@ -391,7 +410,11 @@ describe("TASK-P1.81 verification command container", () => {
       spawn: (_opts: ManagedProcessOptions) => fakeProcess,
     });
     const outcome = await host.run(
-      { worktreeRoot: worktree, argv: ["node", "-v"], mountMode: "readonly_enforced" },
+      {
+        worktreeRoot: worktree,
+        argv: ["node", "-v"],
+        mountMode: "readonly_enforced",
+      },
       undefined,
       { onProcessStart: vi.fn() },
     );
@@ -405,8 +428,12 @@ describe("TASK-P1.81 verification command container", () => {
     const onSpawn = vi.fn();
     const fakeProcess: ManagedProcess = {
       pid: 1234,
-      lines: (async function* () { yield "stdout-line"; })(),
-      stderrLines: (async function* () { yield "stderr-line"; })(),
+      lines: (async function* () {
+        yield "stdout-line";
+      })(),
+      stderrLines: (async function* () {
+        yield "stderr-line";
+      })(),
       exited: Promise.resolve({ code: 0, signal: null }),
       stop: async () => ({ via: "exit", ms: 1 }),
       stderr: () => "",
@@ -415,14 +442,18 @@ describe("TASK-P1.81 verification command container", () => {
       probe: () => availableProbe,
       spawn: (_opts: ManagedProcessOptions) => fakeProcess,
     });
-    const outcome = await host.run({
-      worktreeRoot: worktree,
-      argv: ["node", "-v"],
-      mountMode: "readonly_enforced",
-    }, undefined, {
-      onOutput: (stream, line) => streamed.push(`${stream}:${line}`),
-      onProcessStart: onSpawn,
-    });
+    const outcome = await host.run(
+      {
+        worktreeRoot: worktree,
+        argv: ["node", "-v"],
+        mountMode: "readonly_enforced",
+      },
+      undefined,
+      {
+        onOutput: (stream, line) => streamed.push(`${stream}:${line}`),
+        onProcessStart: onSpawn,
+      },
+    );
     expect(outcome.via).toBe("exit");
     expect(streamed).toEqual(["stdout:stdout-line", "stderr:stderr-line"]);
     expect(onSpawn).toHaveBeenCalledWith(1234);

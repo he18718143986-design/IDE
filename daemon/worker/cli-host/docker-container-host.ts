@@ -167,7 +167,10 @@ function createBoundedOutputCapture(maxChars: number): BoundedOutputCapture {
   };
 }
 
-function appendBoundedOutput(capture: BoundedOutputCapture, line: string): void {
+function appendBoundedOutput(
+  capture: BoundedOutputCapture,
+  line: string,
+): void {
   const chunk = `${capture.hasLine ? "\n" : ""}${line}`;
   capture.hasLine = true;
   capture.chars += chunk.length;
@@ -721,7 +724,9 @@ export class DockerContainerHost implements ContainerHostPort {
         }
       })();
       const drainStderr = (async () => {
-        for await (const line of proc.stderrLines ?? (async function* () {})()) {
+        for await (const line of
+          proc.stderrLines ?? (async function* () {})()
+        ) {
           appendBoundedOutput(stderr, line);
           try {
             callbacks?.onOutput?.("stderr", line);
@@ -780,10 +785,15 @@ export class DockerContainerHost implements ContainerHostPort {
         stdout: finishBoundedOutput(stdout),
         stderr: finishBoundedOutput(stderr) || proc.stderr(),
         stdoutBytes: proc.stdoutBytes ?? stdout.bytes,
-        stderrBytes: proc.stderrBytes ?? (stderr.bytes || Buffer.byteLength(proc.stderr(), "utf8")),
-        truncated: stdout.chars > maxOutputChars || stderr.chars > maxOutputChars,
+        stderrBytes:
+          proc.stderrBytes ??
+          (stderr.bytes || Buffer.byteLength(proc.stderr(), "utf8")),
+        truncated:
+          stdout.chars > maxOutputChars || stderr.chars > maxOutputChars,
         via,
-        ...(via === "rejected" ? { rejection: "HOST_UNAVAILABLE" as const } : {}),
+        ...(via === "rejected"
+          ? { rejection: "HOST_UNAVAILABLE" as const }
+          : {}),
         durationMs: Date.now() - started,
         mountMode: outcomeMountMode,
         mountCount: outcomeMountCount,
