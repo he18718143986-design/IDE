@@ -97,7 +97,7 @@ describe("TASK-P1.81 verification command container", () => {
       {
         containerPath: "/run/secrets/env/TASK_TOKEN",
         content: "token-value",
-        pathEnvKey: "TASK_TOKEN_FILE",
+        pathEnvKey: "STAGENT_SECRET_FILE_TASK_TOKEN",
       },
     ]);
     expect(captured?.networkPolicy).toBe("DENY");
