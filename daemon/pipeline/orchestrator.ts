@@ -2083,13 +2083,13 @@ export class ContractOrchestrator {
                       ...(overlay?.extraForbidden ?? []),
                     ].filter(
                       (relPath) =>
-                        !/(^|[\\/])(?:\.git|\.stagent)(?:[\\/]|$)/.test(relPath),
+                        !/(^|[\\/])(?:\.git|\.stagent|node_modules)(?:[\\/]|$)/.test(relPath),
                     ),
                     strictlyForbiddenPaths: (
                       contract.authorization.file_system_scope.strictly_forbidden_paths ?? []
                     ).filter(
                       (relPath) =>
-                        !/(^|[\\/])(?:\.git|\.stagent)(?:[\\/]|$)/.test(relPath),
+                        !/(^|[\\/])(?:\.git|\.stagent|node_modules)(?:[\\/]|$)/.test(relPath),
                     ),
                   }
                 : {}),
