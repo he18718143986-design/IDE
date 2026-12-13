@@ -284,17 +284,26 @@ describe("TASK-P1.81 verification command container", () => {
 
   it("re-mounts T-written files read-only after a broader I-phase writable mount", () => {
     const worktree = makeWorktree();
-    const spec = resolveScopedMounts(
-      worktree,
-      ["src"],
-      { readonlyPaths: ["src/obligation.test.ts"] },
+    const host = new DockerContainerHost({ probe: () => availableProbe });
+    const args = host.buildArgs(
+      {
+        worktreeRoot: worktree,
+        argv: ["node", "-v"],
+        mountMode: "scoped",
+        scope: {
+          writable_paths: ["src"],
+          readonly_paths: ["src/obligation.test.ts"],
+          strictly_forbidden_paths: ["src/strict.ts"],
+        },
+      },
+      "p1-81-readonly-exceptions",
     );
     const writable = `${path.join(worktree, "src")}:/work/src:rw`;
     const readonly = `${path.join(worktree, "src", "obligation.test.ts")}:/work/src/obligation.test.ts:ro`;
     const strict = `${path.join(worktree, "src", "strict.ts")}:/work/src/strict.ts:ro`;
-    expect(spec.dockerArgs.indexOf(writable)).toBeGreaterThanOrEqual(0);
-    expect(spec.dockerArgs.indexOf(readonly)).toBeGreaterThan(spec.dockerArgs.indexOf(writable));
-    expect(spec.dockerArgs.indexOf(strict)).toBeGreaterThan(spec.dockerArgs.indexOf(writable));
+    expect(args.indexOf(writable)).toBeGreaterThanOrEqual(0);
+    expect(args.indexOf(readonly)).toBeGreaterThan(args.indexOf(writable));
+    expect(args.indexOf(strict)).toBeGreaterThan(args.indexOf(writable));
   });
 
   it("BLOCKS wildcard read-only exceptions that cannot be safely mounted", () => {
