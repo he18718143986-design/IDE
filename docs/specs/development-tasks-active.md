@@ -2833,7 +2833,16 @@ contract:
   scope:
     writable_paths:
       - daemon/pipeline/orchestrator.ts
-      - daemon/worker/sandbox/verification-container-runner.ts\n      - daemon/mcp/gateway.ts\n      - daemon/worker/sandbox/container-host.ts\n      - daemon/worker/cli-host/docker-container-host.ts\n      - daemon/worker/cli-host/process-host.ts\n      - daemon/server.ts\n      - Dockerfile.verification\n      - .dockerignore\n      - .github/workflows/verification-image.yml\n      - docker/verification/entrypoint.sh
+      - daemon/worker/sandbox/verification-container-runner.ts
+      - daemon/mcp/gateway.ts
+      - daemon/worker/sandbox/container-host.ts
+      - daemon/worker/cli-host/docker-container-host.ts
+      - daemon/worker/cli-host/process-host.ts
+      - daemon/server.ts
+      - Dockerfile.verification
+      - .dockerignore
+      - .github/workflows/verification-image.yml
+      - docker/verification/entrypoint.sh
       - tests/daemon/p1-81-verification-in-container.test.ts
       - docs/ledger/p1-81-verification-command-container.md
       - docs/specs/development-tasks.md
