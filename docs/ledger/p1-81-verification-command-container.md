@@ -58,7 +58,7 @@ Modified under explicit scope approvals:
 
 - The container is a constrained Docker execution environment, not a complete production OS sandbox or security certification.
 - Git metadata is deliberately not mounted; direct Git verification commands remain blocked.
-- The playtest `.stagent` view can point outside the Worktree and is blocked rather than exposing the main repository.
+- Playtest CLI is conservatively blocked; the runner does not inspect or read `.stagent` and does not expose the main repository.
 - A Worktree whose package manifests differ from the image build pair is blocked until a matching image is built and configured.
 - Docker Desktop bind-mount, symlink and inode behavior on the user's actual Mac remains unverified.
 - Windows/WSL2 and non-ARM64 hosts are not validated.
