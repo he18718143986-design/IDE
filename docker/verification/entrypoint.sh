@@ -23,8 +23,8 @@ fi
 # Secret values are mounted as files. Docker receives only *_FILE path
 # variables; this entrypoint materializes the corresponding environment
 # variables in-process without placing secret values in docker argv/env.
-for file_key in $(env | cut -d= -f1 | grep '_FILE$' || true); do
-  key=${file_key%_FILE}
+for file_key in $(env | cut -d= -f1 | grep '^STAGENT_SECRET_FILE_' || true); do
+  key=${file_key#STAGENT_SECRET_FILE_}
   case "$key" in
     ''|[!A-Za-z_]*|*[!A-Za-z0-9_]*)
       echo "invalid secret environment key" >&2
