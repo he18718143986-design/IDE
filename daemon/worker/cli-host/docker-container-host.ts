@@ -649,6 +649,10 @@ export class DockerContainerHost implements ContainerHostPort {
           via = "rejected";
           void proc.stop();
         }
+      } else {
+        observerFailure = "Docker client PID unavailable";
+        via = "rejected";
+        void proc.stop();
       }
     } catch (err) {
       cleanupMaterializedSecrets(materialized);
