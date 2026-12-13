@@ -205,6 +205,7 @@ describe("DockerContainerHost Mount Execution (TASK-P0.3b-2)", () => {
           lines: (async function* () {
             yield "executed\n";
           })(),
+          stderrLines: (async function* () {})(),
           exited: Promise.resolve({ code: 0, signal: null }),
           stop: async () => ({ via: "exit" as const, ms: 1 }),
           stderr: () => "",
