@@ -61,6 +61,7 @@ Modified under explicit scope approvals:
 - Git metadata is deliberately not mounted; direct Git verification commands remain blocked.
 - Playtest CLI is conservatively blocked; the runner does not inspect or read `.stagent` and does not expose the main repository.
 - A Worktree whose package manifests differ from the image build pair is blocked until a matching image is built and configured.
+- Non-protected wildcard read-only / strictly-forbidden scope patterns are blocked if they cannot be safely represented as exact read-only bind mounts; they are never silently ignored.
 - Docker Desktop bind-mount, symlink and inode behavior on the user's actual Mac remains unverified.
 - Windows/WSL2 and non-ARM64 hosts are not validated.
 
