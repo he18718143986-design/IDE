@@ -120,6 +120,8 @@ export interface SandboxRunInput {
   allowedTargets?: string[];
   /** 超时毫秒（缺省 60_000） */
   timeoutMs?: number;
+  /** stdout/stderr bounded capture limit in characters (default 100_000). */
+  maxOutputChars?: number;
   /**
    * 容器内普通环境变量。
    * 不得包含 `CONTAINER_SECRET_ENV_KEYS`（否则 `SECRET_IN_PLAIN_ENV`）；
@@ -145,6 +147,10 @@ export interface SandboxRunOutcome {
   /** `via === "rejected"` 时的拒绝原因码 */
   rejection?: SandboxRejectionCode;
   durationMs: number;
+  /** Total raw stream bytes before bounded capture. */
+  stdoutBytes?: number | undefined;
+  stderrBytes?: number | undefined;
+  truncated?: boolean | undefined;
   /** TASK-P0.3b-2: 实际生效挂载模式 */
   mountMode?: SandboxMountMode | undefined;
   /** TASK-P0.3b-2: 实际生效挂载项总数 */
