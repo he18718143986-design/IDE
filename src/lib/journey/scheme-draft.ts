@@ -716,15 +716,19 @@ export function evaluateSchemeAcceptanceQuality(
   const recomputed = evaluateAcceptanceQuality({
     acceptance: draft.acceptance,
     commands: scopePlan.verification.commands,
-    manualOnly: scopePlan.verification.manual_only,
+    manualOnly:
+      scopePlan.verification.manual_only_declared ??
+      scopePlan.verification.manual_only,
   });
   const supplied = scopePlan.grade.acceptance;
   const weak = new Map<string, string>();
-  for (const w of recomputed.weak) weak.set(w.id, w.reason);
+  // Keep the fresh ScopePlan's server-computed rejection reason authoritative;
+  // recomputation may add missing IDs but must not replace an existing reason.
   if (supplied && supplied.ok === false) {
-    for (const w of supplied.weak)
-      if (!weak.has(w.id)) weak.set(w.id, w.reason);
+    for (const w of supplied.weak) weak.set(w.id, w.reason);
   }
+  for (const w of recomputed.weak)
+    if (!weak.has(w.id)) weak.set(w.id, w.reason);
   if (weak.size === 0 && supplied?.ok !== false) {
     return { ok: true, reasons: [] };
   }
