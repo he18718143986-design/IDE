@@ -103,7 +103,7 @@ export function createVerificationContainerCommandRunner(
           secretFiles.push({
             containerPath: `/run/secrets/env/${key}`,
             content: value,
-            pathEnvKey: `${key}_FILE`,
+            pathEnvKey: `STAGENT_SECRET_FILE_${key}`,
           });
         }
         delete env[key];
@@ -235,9 +235,12 @@ export function createVerificationContainerCommandRunner(
         E_SANDBOX_CONTAINER_BLOCKED,
       );
     }
-    if (rawStderr.includes("E_VERIFICATION_IMAGE_LOCK_MISMATCH")) {
+    if (
+      rawStderr.includes("E_VERIFICATION_IMAGE_LOCK_MISMATCH") ||
+      rawStderr.includes("E_VERIFICATION_SECRET_MOUNT_MISSING")
+    ) {
       throw new CommandSecurityError(
-        "verification image dependencies do not match the Worktree package manifests; rebuild and configure a matching immutable image digest",
+        "verification container prerequisites (image lockfiles or granted secret mounts) are unavailable; rebuild/configure the image or repair the secret mount",
         command,
         E_SANDBOX_CONTAINER_BLOCKED,
       );
