@@ -2870,19 +2870,17 @@ contract:
       - { alias: check-docs, executable: npm, args: [run, check:docs] }
 design:
   approach: >-
-    开工首步报审 Q1 / Q2；拍板后新增验证命令容器执行模块，经既有 ContainerHostPort 运行，
-    orchestrator 仅在验证 / 义务测试两处执行入口按档位分流；容器不可用按拍板处置、不静默回落；
-    Evidence schema 不动；命中停工点先推 WIP 报审。
+    按 P-552 已拍板方案：SANDBOX_ENFORCED 在验证 / T/I 义务测试两个既有 Gateway 命令入口注入容器执行器；Gateway 继续掌握授权与审计；独立 ARM64 镜像按锁文件构建并以 sha256 digest 选择；容器不可用 BLOCKED、不回落；Evidence schema 不动。
   touches:
     - { path: daemon/pipeline/orchestrator.ts, change: modify, why: "验证阶段 L1419–1426 与义务测试阶段 L2044–2051 执行入口分流", symbols: [] }
     - { path: daemon/worker/sandbox/verification-container-runner.ts, change: create, why: "验证命令经容器宿主端口执行", symbols: [] }
     - { path: tests/daemon/p1-81-verification-in-container.test.ts, change: create, why: "容器执行 / 不回落 / 档位不扩测试", symbols: [] }
-    - { path: docs/ledger/p1-81-verification-command-container.md, change: create, why: "专项报告", symbols: [] }
+    - { path: docs/ledger/p1-81-verification-command-container.md, change: create, why: "专项报告", symbols: [] }\n    - { path: daemon/mcp/gateway.ts, change: modify, why: "P-552 例外：仅注入最终命令执行后端，保留现有 Gateway 策略", symbols: [] }\n    - { path: daemon/worker/sandbox/container-host.ts, change: modify, why: "P-552 例外：实时输出 / PID 回调 / T-I 只读挂载例外", symbols: [] }\n    - { path: daemon/worker/cli-host/docker-container-host.ts, change: modify, why: "P-552 例外：stdout/stderr 实时流、PID 回传、输出上限与独立镜像", symbols: [] }\n    - { path: daemon/worker/cli-host/process-host.ts, change: modify, why: "P-552 例外：stderr 逐行流", symbols: [] }\n    - { path: daemon/server.ts, change: modify, why: "P-552 例外：独立验证镜像 digest 配置", symbols: [] }\n    - { path: Dockerfile.verification, change: create, why: "P-552 例外：Linux ARM64 验证镜像", symbols: [] }\n    - { path: .github/workflows/verification-image.yml, change: create, why: "P-552 例外：仅 main 发布不可变镜像 digest", symbols: [] }
   interfaces: []
   test_plan:
     - { acceptance_id: P181-A, test_path: tests/daemon/p1-81-verification-in-container.test.ts, level: unit, debt: "待开工交付（暂缓）" }
-    - { acceptance_id: P181-B, test_path: tests/daemon/p1-81-verification-in-container.test.ts, level: unit, debt: "待开工交付（暂缓）；处置语义待 Q2 拍板" }
-    - { acceptance_id: P181-C, test_path: tests/daemon/p1-81-verification-in-container.test.ts, level: unit, debt: "待开工交付（暂缓）；回归见 p181-regress" }
+    - { acceptance_id: P181-B, test_path: tests/daemon/p1-81-verification-in-container.test.ts, level: unit, debt: "新增用例已写；CI 待验证" }
+    - { acceptance_id: P181-C, test_path: tests/daemon/p1-81-verification-in-container.test.ts, level: unit, debt: "新增用例已写；跨平台回归 CI 待验证" }
     - { acceptance_id: P181-D, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "schema 不改属范围约束，由 diff 核对；门禁 npm run check:docs" }
     - { acceptance_id: P181-E, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "专项报告与台账回写属文档交付；门禁 npm run check:docs" }
 governance:
@@ -2901,7 +2899,7 @@ governance:
     - { ref: "daemon/worker/sandbox/container-host.ts:166-175", note: "P-541 实读 · ContainerHostPort.run" }
     - { ref: "daemon/worker/cli-host/docker-container-host.ts:338-358", note: "P-541 实读 · --network / --cap-drop ALL / no-new-privileges / pids 限制" }
     - { ref: "daemon/baseline/os-sandbox.ts:50-74", note: "P-541 实读 · macOS 26.6 含 deny 配置应用失败（退出码 71）注释；已知限制" }
-    - { ref: "daemon/server.ts:758", note: "P-541 实读 · STAGENT_DISABLE_CONTAINER=1 逃生口" }
+    - { ref: "daemon/server.ts", note: "P-552 实现 · STAGENT_VERIFICATION_IMAGE 只接受完整 GHCR sha256 digest；与 OpenHands Worker 镜像分离" }\n    - { ref: "daemon/worker/sandbox/verification-container-runner.ts", note: "P-552 实现 · secretFiles、禁网、Stagent CLI 容器路径、缺宿主 BLOCKED；Git/playtest 限制显式阻断" }\n    - { ref: "Dockerfile.verification", note: "P-552 实现 · Node/npm/Git/tsx/Vitest Linux ARM64 依赖，package manifests 精确摘要门控" }
   non_goals:
     - "不做全量派工容器化；不改 Worker 派工形态与 Gateway 写工具"
     - "不走 macOS sandbox-exec / Linux 特权方案 / Windows 逐命令沙盒（已知限制）"
