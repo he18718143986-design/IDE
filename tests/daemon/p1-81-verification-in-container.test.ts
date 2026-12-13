@@ -166,6 +166,34 @@ describe("TASK-P1.81 verification command container", () => {
     ).rejects.toBeInstanceOf(CommandSecurityError);
   });
 
+  it("BLOCKS Docker image-pull and container-start failures instead of reporting test failure", async () => {
+    const worktree = makeWorktree();
+    const host: ContainerHostPort = {
+      isAvailable: () => true,
+      run: async () => ({
+        exitCode: 125,
+        stdout: "",
+        stderr: "Unable to find image 'ghcr.io/example/verify@sha256:deadbeef'",
+        via: "exit",
+        durationMs: 3,
+      }),
+    };
+    const execute = createVerificationContainerCommandRunner({
+      host,
+      worktreeRoot: worktree,
+      writablePaths: [],
+    });
+    await expect(
+      execute("node test.js", {
+        cwd: worktree,
+        allowedCommands: ["node test.js"],
+        argv: { executable: "node", args: ["test.js"] },
+        networkPolicy: "DENY",
+        resolvedEnv: {},
+      }),
+    ).rejects.toBeInstanceOf(CommandSecurityError);
+  });
+
   it("rewrites host-resolved Stagent CLI paths to the image runtime", async () => {
     const worktree = makeWorktree();
     let captured: SandboxRunInput | undefined;
