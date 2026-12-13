@@ -2072,7 +2072,9 @@ export class ContractOrchestrator {
             createVerificationContainerCommandRunner({
               worktreeRoot: gateway.getWorktreeRoot(),
               writablePaths: isTPhase
-                ? (overlay?.testWriteAllowlist ?? [])
+                ? (overlay?.testWriteAllowlist ?? []).filter(
+                    (relPath) => gateway.assessWriteAccess(relPath).allowed,
+                  )
                 : contract.authorization.file_system_scope.writable_paths,
               ...(phase === "i"
                 ? { readonlyPaths: overlay?.extraForbidden ?? [] }
