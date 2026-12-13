@@ -205,7 +205,7 @@ describe("DockerContainerHost Mount Execution (TASK-P0.3b-2)", () => {
         return {
           pid: 1234,
           lines: (async function* () {
-            yield "executed\n";
+            yield "executed";
           })(),
           stderrLines: (async function* () {
             yield "warning";
