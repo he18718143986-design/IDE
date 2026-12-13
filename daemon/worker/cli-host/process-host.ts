@@ -26,6 +26,8 @@ export interface ManagedProcess {
   pid: number | undefined;
   /** stdout 逐行 */
   lines: AsyncIterable<string>;
+  /** stderr 逐行；stderr() 仍保留有界尾部快照 */
+  stderrLines: AsyncIterable<string>;
   /** 进程退出 */
   exited: Promise<{ code: number | null; signal: NodeJS.Signals | null }>;
   stderr(): string;
@@ -115,9 +117,11 @@ export function spawnManaged(opts: ManagedProcessOptions): ManagedProcess {
   }
 
   const rl = createInterface({ input: child.stdout! });
+  const stderrRl = createInterface({ input: child.stderr! });
   return {
     pid: child.pid,
     lines: rl,
+    stderrLines: stderrRl,
     exited,
     stderr: () => stderrBuf,
     stop,
