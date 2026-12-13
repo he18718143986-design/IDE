@@ -889,6 +889,13 @@ export function resolveScopedMounts(
       );
     }
 
+    if (options?.rejectPatternPaths === true && /[\\*?\\[\\]]/.test(raw)) {
+      throw new SandboxRejectedError(
+        "MOUNT_SCOPE_INVALID",
+        `Pattern writable path cannot be mounted without expansion: ${raw}`,
+      );
+    }
+
     // 严禁 .. 路径穿越
     if (raw.split("/").includes("..") || raw.includes("..")) {
       throw new SandboxRejectedError(

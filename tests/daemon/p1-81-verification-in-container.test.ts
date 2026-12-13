@@ -360,20 +360,10 @@ describe("TASK-P1.81 verification command container", () => {
 
   it("BLOCKS wildcard writable scopes when strict verification mount validation is enabled", () => {
     const worktree = makeWorktree();
-    const host = new DockerContainerHost({ probe: () => availableProbe });
     expect(() =>
-      host.buildArgs(
-        {
-          worktreeRoot: worktree,
-          argv: ["node", "-v"],
-          mountMode: "scoped",
-          scope: {
-            writable_paths: ["src/**"],
-            strict_pattern_paths: true,
-          },
-        },
-        "p1-81-wildcard-writable",
-      ),
+      resolveScopedMounts(worktree, ["src/**"], {
+        rejectPatternPaths: true,
+      }),
     ).toThrow("Pattern writable path cannot be mounted without expansion");
   });
 

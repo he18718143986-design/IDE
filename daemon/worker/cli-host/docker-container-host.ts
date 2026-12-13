@@ -591,6 +591,17 @@ export class DockerContainerHost implements ContainerHostPort {
     let args: string[];
     let materialized: MaterializedSecretMount[] = [];
     let mountSpec: ScopedMountSpec | undefined;
+    let createdRuntimeNodeModulesMountpoint: string | undefined;
+    const cleanupRuntimeNodeModulesMountpoint = (): void => {
+      if (createdRuntimeNodeModulesMountpoint !== undefined) {
+        try {
+          fs.rmdirSync(createdRuntimeNodeModulesMountpoint);
+        } catch {
+          // The mountpoint is removed only when this call created it and it is empty.
+        }
+        createdRuntimeNodeModulesMountpoint = undefined;
+      }
+    };
     try {
       // 宿主侧再校验一次（纵深防御）：即便有人绕过 `runInSandbox()` 直接调本类，
       // 也拿不到「挂载宿主根 / cwd 越界」的容器。
@@ -605,6 +616,22 @@ export class DockerContainerHost implements ContainerHostPort {
       );
 
       const hostRoot = path.resolve(safe.worktreeRoot);
+      if (this.opts.verificationRuntimeNodeModulesOverlay === true) {
+        const runtimeNodeModulesPath = path.join(hostRoot, "node_modules");
+        try {
+          const stat = fs.lstatSync(runtimeNodeModulesPath);
+          if (!stat.isDirectory() || stat.isSymbolicLink()) {
+            throw new SandboxRejectedError(
+              "MOUNT_SCOPE_INVALID",
+              "verification runtime node_modules overlay requires a real directory mountpoint",
+            );
+          }
+        } catch (err) {
+          if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
+          fs.mkdirSync(runtimeNodeModulesPath);
+          createdRuntimeNodeModulesMountpoint = runtimeNodeModulesPath;
+        }
+      }
       const isScopedOrReadonly =
         safe.mountMode !== undefined || safe.scope !== undefined;
 
@@ -639,6 +666,7 @@ export class DockerContainerHost implements ContainerHostPort {
       args = this.buildArgs(safe, name, materialized, mountSpec);
     } catch (err) {
       cleanupMaterializedSecrets(materialized);
+      cleanupRuntimeNodeModulesMountpoint();
       if (err instanceof SandboxRejectedError) {
         return rejected(err.code, err.message);
       }
@@ -668,6 +696,7 @@ export class DockerContainerHost implements ContainerHostPort {
       }
     } catch (err) {
       cleanupMaterializedSecrets(materialized);
+      cleanupRuntimeNodeModulesMountpoint();
       return rejected(
         "HOST_UNAVAILABLE",
         `failed to launch docker client: ${err instanceof Error ? err.message : String(err)}`,
@@ -770,6 +799,7 @@ export class DockerContainerHost implements ContainerHostPort {
       };
     } finally {
       cleanupMaterializedSecrets(materialized);
+      cleanupRuntimeNodeModulesMountpoint();
     }
   }
 
