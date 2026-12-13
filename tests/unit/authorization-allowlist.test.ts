@@ -156,7 +156,21 @@ describe("TASK-J.20 authorization allowlist", () => {
     });
 
     // 第二份合同：同路径敏感项尚未表态
-    const plan2 = basePlan();
+    const plan2 = basePlan({
+      verification: {
+        commands: [
+          {
+            alias: "test",
+            executable: "node",
+            args: ["--test"],
+            expected_exit_code: 0,
+            timeout_seconds: 60,
+          },
+        ],
+        plain: ["node --test"],
+        manual_only: false,
+      },
+    });
     expect(plan2.needs_approval[0]!.approved).toBeNull();
     const gated = evaluateSchemeConfirmation(
       emptySchemeDraft({

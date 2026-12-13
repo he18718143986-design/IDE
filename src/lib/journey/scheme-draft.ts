@@ -704,6 +704,46 @@ function evaluateScopeGate(
  *
  * 判定顺序：冻结 → 冲突 → 可审 → Demo 四码 → 三条范围码 → 验收非空。
  */
+/**
+ * TASK-P1.85 / L-11：共享验收质量预审。
+ * 调用方必须先完成验收非空与 ScopePlan 新鲜性校验；此函数不读取 frozen，
+ * 因而可同时用于交互确认谓词与 HTTP freeze 的新快照入口。
+ */
+export function evaluateSchemeAcceptanceQuality(
+  draft: SchemeDraft,
+  scopePlan: ScopePlan,
+): { ok: boolean; reasons: string[] } {
+  const recomputed = evaluateAcceptanceQuality({
+    acceptance: draft.acceptance,
+    commands: scopePlan.verification.commands,
+    manualOnly:
+      scopePlan.verification.manual_only_declared ??
+      scopePlan.verification.manual_only,
+  });
+  const supplied = scopePlan.grade.acceptance;
+  const weak = new Map<string, string>();
+  // Keep the fresh ScopePlan's server-computed rejection reason authoritative;
+  // recomputation may add missing IDs but must not replace an existing reason.
+  if (supplied && supplied.ok === false) {
+    for (const w of supplied.weak) weak.set(w.id, w.reason);
+  }
+  for (const w of recomputed.weak)
+    if (!weak.has(w.id)) weak.set(w.id, w.reason);
+  if (weak.size === 0 && supplied?.ok !== false) {
+    return { ok: true, reasons: [] };
+  }
+  const textById = new Map(
+    (draft.acceptance ?? []).map((a) => [a.id, a.text] as const),
+  );
+  const reasons = [...weak].map(
+    ([id, reason]) => `验收「${textById.get(id)?.trim() || id}」：${reason}`,
+  );
+  return {
+    ok: false,
+    reasons: reasons.length > 0 ? reasons : ["验收标准没有能真正检验的方式"],
+  };
+}
+
 export function evaluateSchemeConfirmation(
   draft: SchemeDraft,
   demo: DemoGate = EMPTY_DEMO_GATE,
@@ -809,35 +849,14 @@ export function evaluateSchemeConfirmation(
     };
   }
 
-  // TASK-P1.85：验收质量密封前预审，排在 E_SCHEME_ACCEPTANCE_EMPTY 之后。
-  // 当场重算能独立判定的部分（拿不到脚本正文与 manual_only 原值，只在能证明 weak 时判 weak）；
-  // 传入的 grade.acceptance 只信「拒」方向，不能把重算出的 weak 洗成通过。
-  // scopePlan 经 evaluateScopeGate 已确认非空。
-  const recomputed = evaluateAcceptanceQuality({
-    acceptance: draft.acceptance,
-    commands: scopePlan!.verification.commands,
-    manualOnly: null,
-  });
-  const supplied = scopePlan!.grade.acceptance;
-  const weak = new Map<string, string>();
-  for (const w of recomputed.weak) weak.set(w.id, w.reason);
-  if (supplied && supplied.ok === false) {
-    for (const w of supplied.weak)
-      if (!weak.has(w.id)) weak.set(w.id, w.reason);
-  }
-  if (weak.size > 0 || (supplied !== undefined && supplied.ok === false)) {
-    const textById = new Map(
-      (draft.acceptance ?? []).map((a) => [a.id, a.text] as const),
-    );
-    const weakReasons = [...weak].map(
-      ([id, reason]) => `验收「${textById.get(id)?.trim() || id}」：${reason}`,
-    );
+  // TASK-P1.85：验收质量密封前预审，与 HTTP freeze 共用同一纯函数。
+  const acceptanceQuality = evaluateSchemeAcceptanceQuality(draft, scopePlan!);
+  if (!acceptanceQuality.ok) {
     return {
       ok: false,
       code: "E_WEAK_ACCEPTANCE",
       message: WEAK_ACCEPTANCE_MESSAGE,
-      reasons:
-        weakReasons.length > 0 ? weakReasons : ["验收标准没有能真正检验的方式"],
+      reasons: acceptanceQuality.reasons,
       demo_mode: demoMode,
     };
   }

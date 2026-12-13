@@ -127,8 +127,8 @@ describe("T-HTTP S205–S207 范围预检与快照漂移（真 Daemon）", () =>
       acceptance: [
         {
           id: "ac-1",
-          text: "页面能打开并看到进度数字",
-          check: "playtest",
+          text: "自动化测试验证页面进度数字正确渲染",
+          check: "auto",
         },
       ],
     });
@@ -362,22 +362,33 @@ describe("T-HTTP S205–S207 范围预检与快照漂移（真 Daemon）", () =>
     expect(["PENDING_APPROVAL", "DRAFT"]).not.toContain(lifecycle);
   }
 
-  it("T-HTTP-S207a 老项目夹具：preflight→freeze→create→approve 无 E_WRITABLE_SCOPE_POLICY", async () => {
-    await happyPath("legacy", () => {
-      fs.writeFileSync(
-        path.join(repo, "package.json"),
-        JSON.stringify({
-          name: "legacy",
-          private: true,
-          scripts: { test: 'node -e "process.exit(0)"' },
-        }),
-      );
-      fs.mkdirSync(path.join(repo, "src", "pages"), { recursive: true });
-      fs.writeFileSync(
-        path.join(repo, "src", "pages", "index.ts"),
-        "export {};\n",
-      );
-    });
+  it("T-HTTP-S207a 老项目夹具：无真实验收命令且未声明手动确认时拒绝冻结", async () => {
+    fs.writeFileSync(
+      path.join(repo, "package.json"),
+      JSON.stringify({
+        name: "legacy",
+        private: true,
+        scripts: { test: "echo no tests configured" },
+      }),
+    );
+    fs.mkdirSync(path.join(repo, "src", "pages"), { recursive: true });
+    fs.writeFileSync(
+      path.join(repo, "src", "pages", "index.ts"),
+      "export {};\n",
+    );
+
+    const scheme = makeScheme();
+    const confirmationId = "scope-weak-legacy-0001";
+    const plan = await preflight(scheme);
+    const frozen = await call<ErrBody>(
+      "POST",
+      "/api/supervisor/scheme/freeze",
+      freezeBody(confirmationId, scheme, plan),
+    );
+
+    expect(frozen.status).toBe(422);
+    expect(frozen.body.code).toBe("E_WEAK_ACCEPTANCE");
+    expect(fs.existsSync(snapshotPath(confirmationId))).toBe(false);
   });
 
   it("T-HTTP-S207b 绿野夹具：全程无 E_WRITABLE_SCOPE_POLICY", async () => {

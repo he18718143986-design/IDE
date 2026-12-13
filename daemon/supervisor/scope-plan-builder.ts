@@ -586,6 +586,7 @@ export function buildScopePlan(
       commands: verification.commands,
       plain: verification.plain,
       manual_only: verification.manual_only,
+      manual_only_declared: verification.manual_only,
     },
     budget: {
       limits,
@@ -748,6 +749,9 @@ export function withSystemScope(
       })),
       plain: [...plan.verification.plain],
       manual_only: plan.verification.manual_only,
+      ...(plan.verification.manual_only_declared === undefined
+        ? {}
+        : { manual_only_declared: plan.verification.manual_only_declared }),
     },
     budget: {
       limits: { ...plan.budget.limits },

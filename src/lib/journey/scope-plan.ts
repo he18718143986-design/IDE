@@ -38,6 +38,8 @@ export interface ScopePlanVerification {
   commands: VerificationCommand[];
   plain: string[];
   manual_only: boolean;
+  /** 原始项目检查配置在注入 Stagent 系统命令前的手动验收声明。 */
+  manual_only_declared?: boolean;
 }
 
 export interface ScopePlanBudget {
