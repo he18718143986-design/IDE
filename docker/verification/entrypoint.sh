@@ -36,7 +36,7 @@ for file_key in $(env | cut -d= -f1 | grep '^STAGENT_SECRET_FILE_' || true); do
     echo "E_VERIFICATION_SECRET_MOUNT_MISSING: granted secret file is unavailable" >&2
     exit 125
   fi
-  secret_value=$(cat "$secret_path"; printf '.')
+  secret_value=$(cat "$secret_path" || { echo "E_VERIFICATION_SECRET_MOUNT_MISSING: secret file read failed" >&2; exit 125; }; printf '.')
   secret_value=${secret_value%.}
   export "$key=$secret_value"
   unset "$file_key"
