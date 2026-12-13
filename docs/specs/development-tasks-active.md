@@ -2784,7 +2784,7 @@ governance:
 > - **Windows**：逐命令 OS 沙盒无对应实现。本卡不走此路径；Windows 上容器路径依赖 WSL2 / Docker Desktop，未实测。
 > - **macOS Docker Desktop**：Worktree 挂载的性能与 symlink / inode 语义未实测（P1.80 U6），开工后如需实测按停工点报审。
 >
-> **writable**：`daemon/pipeline/orchestrator.ts` 仅验证阶段 / 义务测试阶段两个执行入口及其就近分支；新模块 `daemon/worker/sandbox/verification-container-runner.ts`；新测试 `tests/daemon/p1-81-verification-in-container.test.ts`；专项报告；台账文件；经 P-552 明确扩展：`daemon/mcp/gateway.ts`（仅注入执行后端）、`daemon/worker/sandbox/container-host.ts`、`daemon/worker/cli-host/docker-container-host.ts`、`daemon/worker/cli-host/process-host.ts`（仅输出 / PID / 挂载接口）、`daemon/server.ts`（独立镜像选择）、`Dockerfile.verification`、`.dockerignore`、`.github/workflows/verification-image.yml`、`docker/verification/entrypoint.sh`。
+> **writable**：`daemon/pipeline/orchestrator.ts` 仅验证阶段 / 义务测试阶段两个执行入口及其就近分支；新模块 `daemon/worker/sandbox/verification-container-runner.ts`；新测试 `tests/daemon/p1-81-verification-in-container.test.ts`；专项报告；台账文件；经 P-552 明确扩展：`daemon/mcp/gateway.ts`（仅注入执行后端）、`daemon/worker/sandbox/container-host.ts`、`daemon/worker/cli-host/docker-container-host.ts`、`daemon/worker/cli-host/process-host.ts`（仅输出 / PID / 挂载接口）、`daemon/server.ts`（独立镜像选择）、`Dockerfile.verification`、`Dockerfile.verification.dockerignore`、`.github/workflows/verification-image.yml`、`docker/verification/entrypoint.sh`。
 >
 > **readonly**：`daemon/runner/command-runner.ts`、`daemon/mcp/path-resolver.ts`、`daemon/baseline/os-sandbox.ts`、`daemon/pipeline/merger.ts`、`daemon/core/exec-token.ts`、`daemon/worker/default-worker-registry.ts`、Evidence / 合同 schema、`orchestrator.ts` 限定执行入口以外全部、全部既有测试（含 `tests/daemon/p0-3a-container-wiring-and-witness.test.ts`、`tests/daemon/p0-3b-container-scope-fail-closed.test.ts`、`tests/daemon/p1-36-sandbox-dispatch-remediation.test.ts`、`tests/daemon/p1-73-*.test.ts`）、`docs/specs/supervisor.md`、`docs/ledger/README.md`、既有专项报告。
 >
@@ -2840,7 +2840,7 @@ contract:
       - daemon/worker/cli-host/process-host.ts
       - daemon/server.ts
       - Dockerfile.verification
-      - .dockerignore
+      - Dockerfile.verification.dockerignore
       - .github/workflows/verification-image.yml
       - docker/verification/entrypoint.sh
       - tests/daemon/p1-81-verification-in-container.test.ts
@@ -2882,6 +2882,7 @@ design:
     - { path: daemon/worker/cli-host/process-host.ts, change: modify, why: "P-552 例外：stderr 逐行流", symbols: [] }
     - { path: daemon/server.ts, change: modify, why: "P-552 例外：独立验证镜像 digest 配置", symbols: [] }
     - { path: Dockerfile.verification, change: create, why: "P-552 例外：Linux ARM64 验证镜像", symbols: [] }
+    - { path: Dockerfile.verification.dockerignore, change: create, why: "仅限制验证 Dockerfile 的构建上下文，不改变其他镜像", symbols: [] }
     - { path: .github/workflows/verification-image.yml, change: create, why: "P-552 例外：仅 main 发布不可变镜像 digest", symbols: [] }
   interfaces: []
   test_plan:
