@@ -661,7 +661,7 @@ export class DockerContainerHost implements ContainerHostPort {
         }
       })();
       const drainStderr = (async () => {
-        for await (const line of proc.stderrLines) {
+        for await (const line of proc.stderrLines ?? (async function* () {})()) {
           appendBoundedOutput(stderr, line);
           try {
             callbacks?.onOutput?.("stderr", line);
