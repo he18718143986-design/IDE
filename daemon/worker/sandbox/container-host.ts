@@ -133,6 +133,7 @@ export interface SandboxRunInput {
     | {
         writable_paths?: readonly string[] | undefined;
         readonly_paths?: readonly string[] | undefined;
+        strictly_forbidden_paths?: readonly string[] | undefined;
       }
     | undefined;
   /** TASK-P0.3b-2: 容器挂载模式 */
@@ -1076,6 +1077,9 @@ export function resolveScopedMounts(
   const normalizedReadonly: string[] = [];
   const readonlySeen = new Set<string>();
   for (const raw of options?.readonlyPaths ?? []) {
+    if (/[\*?\[\]]/.test(raw)) {
+      throw new SandboxRejectedError("MOUNT_SCOPE_INVALID", `Pattern path cannot be re-mounted read-only without expansion: ${raw}`);
+    }
     if (typeof raw !== "string" || raw.trim() === "" || hasForbiddenPathChars(raw)) {
       throw new SandboxRejectedError("MOUNT_SCOPE_INVALID", `Invalid path in readonlyPaths: ${String(raw)}`);
     }
@@ -1084,7 +1088,8 @@ export function resolveScopedMounts(
     }
     const absolute = path.isAbsolute(raw) ? path.resolve(raw) : path.resolve(normalizedRoot, raw);
     const relFromRoot = path.relative(normalizedRoot, absolute);
-    if (relFromRoot === "" || relFromRoot.startsWith("..") || path.isAbsolute(relFromRoot)) {
+    if (relFromRoot === "") continue;
+    if (relFromRoot.startsWith("..") || path.isAbsolute(relFromRoot)) {
       throw new SandboxRejectedError("MOUNT_SCOPE_INVALID", `Read-only exception escapes Worktree: ${raw}`);
     }
     const rel = relFromRoot.split(path.sep).join("/");
