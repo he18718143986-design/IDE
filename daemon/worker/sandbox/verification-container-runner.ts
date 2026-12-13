@@ -225,7 +225,7 @@ export function createVerificationContainerCommandRunner(
     const rawStderr = outcome.stderr;
     const dockerInfrastructureFailure =
       outcome.exitCode === 125 &&
-      /unable to find image|pull access denied|repository does not exist|manifest unknown|no matching manifest|cannot connect to the docker daemon|error during connect|permission denied.*docker|error response from daemon|invalid mount config|mounts denied/i.test(
+      /unable to find image|pull access denied|repository does not exist|unauthorized|authentication required|manifest unknown|no matching manifest|cannot connect to the docker daemon|error during connect|permission denied.*docker|error response from daemon|invalid mount config|mounts denied/i.test(
         `${rawStdout}\n${rawStderr}`,
       );
     if (dockerInfrastructureFailure) {
