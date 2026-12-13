@@ -68,6 +68,26 @@ export function createVerificationContainerCommandRunner(
     const env: Record<string, string> = { ...(options.resolvedEnv ?? {}) };
     const secretFiles: SandboxSecretFile[] = [];
     const grantedSecretKeys = new Set(Object.keys(options.envOptions?.extraEnv ?? {}));
+    const containerReservedEnvKeys = new Set([
+      "PATH",
+      "HOME",
+      "TMPDIR",
+      "TEMP",
+      "TMP",
+      "PWD",
+      "NODE_PATH",
+      "CI",
+      "TERM",
+    ]);
+    for (const key of grantedSecretKeys) {
+      if (containerReservedEnvKeys.has(key)) {
+        throw new CommandSecurityError(
+          `environment grant ${key} conflicts with a reserved container runtime variable`,
+          command,
+          E_SANDBOX_CONTAINER_BLOCKED,
+        );
+      }
+    }
     for (const key of Object.keys(env)) {
       if (grantedSecretKeys.has(key) || CONTAINER_SECRET_ENV_KEYS.has(key)) {
         const value = env[key];
