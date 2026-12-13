@@ -1,6 +1,6 @@
 # P1.81 — Verification Commands in Container
 
-> **Status: WIP / implementation PR open.** This report records the implementation and current evidence limits. It is not an independent acceptance, security certification, or debt-closure record. No merge is authorized by this report.
+> **Status update (2026-12-13): PR #748 is merged into main.** The implementation history below contains earlier point-in-time snapshots and must be read with §10, which supersedes their pending-PR / pending-CI status. This report is not an independent acceptance, security certification, or debt-closure record.
 
 ## 1. Authorization and scope
 
@@ -107,3 +107,23 @@ These changes are in commit 833849cb4c71307c11dd4d0322717710ef6b55be.
 - CI and the PR ARM64 image/runtime smoke workflow remain queued at the time of this update. They have not been counted as passing.
 
 - Follow-up: the verification host also mounts `/work/.tmp` as a separate ephemeral tmpfs for the Vitest global-setup scratch directory; the PR smoke workflow provisions its mountpoint before starting the read-only Worktree container.
+
+
+## 10. Post-merge status update (2026-12-13)
+
+The implementation PR [#748](https://github.com/he18718143986-design/IDE/pull/748) was merged into main at commit d24944d615f7fc62c25c73677813c48280c4f6c2 (2026-12-13 12:09:50Z).
+
+GitHub Actions for that main commit:
+- CI run [49107777996](https://github.com/he18718143986-design/IDE/actions/runs/49107777996): completed successfully; all 16 returned jobs completed successfully.
+- Verification Container Image run [49107778033](https://github.com/he18718143986-design/IDE/actions/runs/49107778033): build-linux-arm64 completed successfully.
+
+These results supersede the earlier statements in §§4 and 9 that PR CI / image build were queued or pending. They do not supersede the runtime evidence limitations below:
+- Tina's Mac Docker Desktop ARM64 end-to-end execution has not been evidenced in the repository materials reviewed for this update.
+- The actual production Daemon environment's STAGENT_VERIFICATION_IMAGE value and digest were not verified here.
+- Missing image / Docker-unavailable BLOCKED behavior is covered by code-level tests and CI, but local runtime behavior still requires the Mac acceptance run.
+- P0.3a, P0.3b, P1.36 and full cross-platform acceptance must be tied to explicit run evidence before the task is marked complete.
+- T1 / T3 remain outside P1.81 implementation and remain open.
+
+Merge authorization audit: P-552 and the TASK-P1.81 approval note record that merge was not authorized by the construction approval and required separate approval. Since #748 is now merged, the pre-merge approval record must be located and cited before the governance record is considered reconciled. This addendum does not infer that such approval existed.
+
+Accordingly, TASK-P1.81 remains IN_PROGRESS until the Mac runtime acceptance, remaining task-card DoD and authorization-record reconciliation are completed. CI success and PR merge alone do not satisfy those conditions.
