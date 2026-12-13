@@ -219,6 +219,18 @@ export function createVerificationContainerCommandRunner(
 
     const rawStdout = outcome.stdout;
     const rawStderr = outcome.stderr;
+    const dockerInfrastructureFailure =
+      outcome.exitCode === 125 &&
+      /unable to find image|pull access denied|repository does not exist|manifest unknown|no matching manifest|cannot connect to the docker daemon|error during connect|permission denied.*docker|error response from daemon|invalid mount config|mounts denied/i.test(
+        `${rawStdout}\n${rawStderr}`,
+      );
+    if (dockerInfrastructureFailure) {
+      throw new CommandSecurityError(
+        "Docker could not create or start the verification container; execution is BLOCKED and will not fall back to the host",
+        command,
+        E_SANDBOX_CONTAINER_BLOCKED,
+      );
+    }
     if (rawStderr.includes("E_VERIFICATION_IMAGE_LOCK_MISMATCH")) {
       throw new CommandSecurityError(
         "verification image dependencies do not match the Worktree package manifests; rebuild and configure a matching immutable image digest",
