@@ -2922,8 +2922,7 @@ governance:
   adr_revisions: []
   defaults:
     - "Q1 仅 SANDBOX_ENFORCED；Q2 容器不可用 BLOCKED、fail-closed；Q3 Linux ARM64 镜像预装锁文件依赖、禁运行期安装"
-  open_questions:
-    - "Q1/Q2/Q3 已由 P-552 拍板；Q4：T1+T3 是否被容器化整体替代——完工时评估（只评估、不施工）"
+  open_questions: []
   estimate: M
   invariants:
     auth: unchanged

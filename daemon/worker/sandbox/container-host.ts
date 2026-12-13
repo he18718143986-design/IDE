@@ -805,6 +805,15 @@ function hasForbiddenPathChars(str: string): boolean {
   return false;
 }
 
+function hasPatternPathChars(str: string): boolean {
+  return (
+    str.includes("*") ||
+    str.includes("?") ||
+    str.includes("[") ||
+    str.includes("]")
+  );
+}
+
 /**
  * 纯函数：将 worktreeRoot 与 writable_paths 计算为细粒度容器挂载规格。
  *
@@ -889,11 +898,7 @@ export function resolveScopedMounts(
       );
     }
 
-    if (options?.rejectPatternPaths === true &&
-      (raw.includes("*") ||
-        raw.includes("?") ||
-        raw.includes("[") ||
-        raw.includes("]"))) {
+    if (options?.rejectPatternPaths === true && hasPatternPathChars(raw)) {
       throw new SandboxRejectedError(
         "MOUNT_SCOPE_INVALID",
         `Pattern writable path cannot be mounted without expansion: ${raw}`,
@@ -1090,12 +1095,7 @@ export function resolveScopedMounts(
   // used by the I phase to keep T-phase obligation files read-only.
   const readonlySeen = new Set<string>();
   for (const raw of options?.readonlyPaths ?? []) {
-    if (
-      raw.includes("*") ||
-      raw.includes("?") ||
-      raw.includes("[") ||
-      raw.includes("]")
-    ) {
+    if (hasPatternPathChars(raw)) {
       throw new SandboxRejectedError(
         "MOUNT_SCOPE_INVALID",
         `Pattern path cannot be re-mounted read-only without expansion: ${raw}`,
