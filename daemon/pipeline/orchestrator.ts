@@ -116,6 +116,7 @@ import type {
   SandboxMountMode,
   SandboxWitness,
 } from "../worker/sandbox/container-host";
+import { createVerificationContainerCommandRunner } from "../worker/sandbox/verification-container-runner";
 import {
   RuntimeInterceptor,
   type GatewayViolation,
@@ -222,6 +223,8 @@ export interface OrchestratorOptions {
    * `W.5c-iii`，本卡以 mock / stub 注入即可验收。
    */
   containerHost?: ContainerHostPort | undefined;
+  /** P1.81: separate digest-pinned image used only for verification commands. */
+  verificationContainerHost?: ContainerHostPort | undefined;
 }
 
 export interface ExecutionOutcome {
@@ -503,6 +506,7 @@ export class ContractOrchestrator {
   private readonly workerRegistry: AdapterRegistry;
   /** TASK-W.5c-ii：容器宿主端口（未注入 → SANDBOX_ENFORCED 拒绝派工） */
   private readonly containerHost: ContainerHostPort | undefined;
+  private readonly verificationContainerHost: ContainerHostPort | undefined;
   /**
    * TASK-W.5c-iii：合同 → 最近一次派工的沙箱执行见证。
    *
@@ -524,6 +528,7 @@ export class ContractOrchestrator {
     this.designNoteGenerator = options.designNoteGenerator;
     this.workerRegistry = options.registry ?? createDefaultWorkerRegistry();
     this.containerHost = options.containerHost;
+    this.verificationContainerHost = options.verificationContainerHost;
   }
 
   /**
@@ -2579,6 +2584,7 @@ export class ContractOrchestrator {
     contract: SoftwareContract,
     signal?: AbortSignal,
     phaseOverlay?: PhaseOverlay,
+    containerMountMode?: SandboxMountMode,
   ): {
     gateway: ScopedWorktreeGateway;
     costMonitor: CostMonitor;
@@ -2635,6 +2641,20 @@ export class ContractOrchestrator {
       requireRepoTrust: true,
       dirtyExclusions,
       ...(phaseOverlay === undefined ? {} : { phaseOverlay }),
+      ...(contract.worker_spec.control_mode === "SANDBOX_ENFORCED"
+        ? {
+            commandExecutor: createVerificationContainerCommandRunner({
+              host: this.verificationContainerHost,
+              worktreeRoot: worktreePath,
+              writablePaths:
+                phaseOverlay?.testWriteAllowlist ??
+                contract.authorization.file_system_scope.writable_paths,
+              mountMode:
+                containerMountMode ??
+                (phaseOverlay === undefined ? "readonly_enforced" : "scoped"),
+            }),
+          }
+        : {}),
       ...(this.graveyardGates.has(contract.contract_id)
         ? { graveyardGate: this.graveyardGates.get(contract.contract_id) }
         : {}),
@@ -3379,7 +3399,7 @@ export class ContractOrchestrator {
         contract: current,
         repoRoot: this.repoRoot,
         buildGateway: (overlay) => {
-          const { gateway } = this.buildRuntime(current, signal, overlay);
+          const { gateway } = this.buildRuntime(current, signal, overlay, "scoped");
           return gateway;
         },
         commitRedSha: async (gateway) => {
