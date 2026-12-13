@@ -2842,16 +2842,12 @@ contract:
       - docs/specs/development-tasks-completed.md
       - docs/specs/development-tasks-changelog.md
     readonly_paths:
-      - daemon/mcp/gateway.ts
       - daemon/runner/command-runner.ts
-      - daemon/worker/sandbox/container-host.ts
-      - daemon/worker/cli-host/docker-container-host.ts
       - daemon/mcp/path-resolver.ts
       - daemon/baseline/os-sandbox.ts
       - daemon/pipeline/merger.ts
       - daemon/core/exec-token.ts
       - daemon/worker/default-worker-registry.ts
-      - daemon/server.ts
       - docs/specs/supervisor.md
       - docs/ledger/README.md
     strictly_forbidden_paths:
