@@ -13,7 +13,7 @@ if [ ! -f /work/package.json ] || [ ! -f /work/package-lock.json ]; then
   echo "E_VERIFICATION_IMAGE_LOCK_MISMATCH: package manifests are missing" >&2
   exit 125
 fi
-actual_lock_digest=$(sha256sum /work/package.json /work/package-lock.json | sha256sum | cut -d ' ' -f1)
+actual_lock_digest=$(cd /work && sha256sum package.json package-lock.json | sha256sum | cut -d ' ' -f1)
 expected_lock_digest=$(cat /opt/stagent-runtime/lockfiles.sha256)
 if [ "$actual_lock_digest" != "$expected_lock_digest" ]; then
   echo "E_VERIFICATION_IMAGE_LOCK_MISMATCH: rebuild the verification image for this package.json/package-lock.json pair" >&2
