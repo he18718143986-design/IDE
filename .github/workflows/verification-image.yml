@@ -8,7 +8,7 @@ on:
       - "package.json"
       - "package-lock.json"
       - ".npmrc"
-      - ".dockerignore"
+      - "Dockerfile.verification.dockerignore"
       - ".github/workflows/verification-image.yml"
   push:
     branches: [main]
@@ -17,7 +17,7 @@ on:
       - "docker/verification/**"
       - "package.json"
       - "package-lock.json"
-      - ".dockerignore"
+      - "Dockerfile.verification.dockerignore"
       - ".github/workflows/verification-image.yml"
   workflow_dispatch:
 
