@@ -1421,6 +1421,16 @@ export class ContractOrchestrator {
         continue;
       }
 
+      if (current.worker_spec.control_mode === "SANDBOX_ENFORCED") {
+        gateway.setCommandExecutor(
+          createVerificationContainerCommandRunner({
+            host: this.verificationContainerHost,
+            worktreeRoot: worktreePath,
+            writablePaths: current.authorization.file_system_scope.writable_paths,
+            mountMode: "readonly_enforced",
+          }),
+        );
+      }
       const res = await gateway.callTool(
         "stagent_exec_command",
         {
@@ -1429,6 +1439,20 @@ export class ContractOrchestrator {
         },
         { internal: true },
       );
+      if (res.error?.code === "E_SANDBOX_CONTAINER_BLOCKED") {
+        threatBlockedAliases.push(command.alias);
+        verificationResults.push({
+          alias: command.alias,
+          exitCode: 1,
+          stdout: "",
+          stderr: res.error.message ?? "verification container unavailable; BLOCKED",
+          durationMs: 0,
+          passed: false,
+          executable: command.executable,
+          args: [...commandArgs],
+        });
+        continue;
+      }
       const data = (res.data ?? {}) as {
         exitCode?: number;
         stdout?: string;
@@ -2046,6 +2070,23 @@ export class ContractOrchestrator {
 
     if (cmd) {
       try {
+        if (contract.worker_spec.control_mode === "SANDBOX_ENFORCED") {
+          const overlay = gateway.getPhaseOverlay();
+          const isTPhase = phase === "t";
+          gateway.setCommandExecutor(
+            createVerificationContainerCommandRunner({
+              host: this.verificationContainerHost,
+              worktreeRoot: gateway.getWorktreeRoot(),
+              writablePaths: isTPhase
+                ? (overlay?.testWriteAllowlist ?? [])
+                : contract.authorization.file_system_scope.writable_paths,
+              ...(phase === "i"
+                ? { readonlyPaths: overlay?.extraForbidden ?? [] }
+                : {}),
+              mountMode: "scoped",
+            }),
+          );
+        }
         const res = await gateway.callTool(
           "stagent_exec_command",
           {
@@ -2054,6 +2095,12 @@ export class ContractOrchestrator {
           },
           { internal: true },
         );
+        if (res.error?.code === "E_SANDBOX_CONTAINER_BLOCKED") {
+          throw Object.assign(
+            new Error(res.error.message ?? "verification container unavailable; BLOCKED"),
+            { name: "VerificationContainerBlockedError" },
+          );
+        }
         const data = (res.data ?? {}) as {
           exitCode?: number;
           stdout?: string;
@@ -2091,7 +2138,8 @@ export class ContractOrchestrator {
             collection_or_compile_errors: 0,
           };
         }
-      } catch {
+      } catch (error) {
+        if ((error as Error)?.name === "VerificationContainerBlockedError") throw error;
         report = {
           schema: "stagent-obligation-report-v1",
           test_count: 0,
@@ -2584,7 +2632,6 @@ export class ContractOrchestrator {
     contract: SoftwareContract,
     signal?: AbortSignal,
     phaseOverlay?: PhaseOverlay,
-    containerMountMode?: SandboxMountMode,
   ): {
     gateway: ScopedWorktreeGateway;
     costMonitor: CostMonitor;
@@ -2641,25 +2688,6 @@ export class ContractOrchestrator {
       requireRepoTrust: true,
       dirtyExclusions,
       ...(phaseOverlay === undefined ? {} : { phaseOverlay }),
-      ...(contract.worker_spec.control_mode === "SANDBOX_ENFORCED"
-        ? {
-            commandExecutor: createVerificationContainerCommandRunner({
-              host: this.verificationContainerHost,
-              worktreeRoot: worktreePath,
-              writablePaths:
-                (phaseOverlay?.testWriteAllowlist?.length ?? 0) > 0
-                  ? phaseOverlay!.testWriteAllowlist!
-                  : contract.authorization.file_system_scope.writable_paths,
-              ...(phaseOverlay !== undefined &&
-              (phaseOverlay.testWriteAllowlist?.length ?? 0) === 0
-                ? { readonlyPaths: phaseOverlay.extraForbidden ?? [] }
-                : {}),
-              mountMode:
-                containerMountMode ??
-                (phaseOverlay === undefined ? "readonly_enforced" : "scoped"),
-            }),
-          }
-        : {}),
       ...(this.graveyardGates.has(contract.contract_id)
         ? { graveyardGate: this.graveyardGates.get(contract.contract_id) }
         : {}),
@@ -3404,7 +3432,7 @@ export class ContractOrchestrator {
         contract: current,
         repoRoot: this.repoRoot,
         buildGateway: (overlay) => {
-          const { gateway } = this.buildRuntime(current, signal, overlay, "scoped");
+          const { gateway } = this.buildRuntime(current, signal, overlay);
           return gateway;
         },
         commitRedSha: async (gateway) => {
