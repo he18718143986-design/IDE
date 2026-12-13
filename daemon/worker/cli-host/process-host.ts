@@ -73,6 +73,7 @@ export function spawnManaged(opts: ManagedProcessOptions): ManagedProcess {
   }>((resolve) => {
     child.on("error", (err) => {
       stderrBuf += `\n${err.message}`;
+      stderrByteCount += Buffer.byteLength(`\n${err.message}`, "utf8");
       done = true;
       resolve({ code: -1, signal: null });
     });
