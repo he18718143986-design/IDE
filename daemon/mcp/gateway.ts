@@ -2258,9 +2258,12 @@ export class ScopedWorktreeGateway {
       const isSpawnFailure =
         !(err instanceof CommandSecurityError) &&
         (spawnCode === "ENOENT" || spawnCode === "EACCES");
+      const securityCode = (err as { code?: unknown })?.code;
       const code =
         err instanceof CommandSecurityError
-          ? E_UNAUTHORIZED_COMMAND
+          ? securityCode === "E_SANDBOX_CONTAINER_BLOCKED"
+            ? "E_SANDBOX_CONTAINER_BLOCKED"
+            : E_UNAUTHORIZED_COMMAND
           : isSpawnFailure
             ? E_COMMAND_SPAWN_FAILED
             : "EXEC_ERROR";
