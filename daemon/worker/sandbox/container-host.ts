@@ -134,6 +134,7 @@ export interface SandboxRunInput {
         writable_paths?: readonly string[] | undefined;
         readonly_paths?: readonly string[] | undefined;
         strictly_forbidden_paths?: readonly string[] | undefined;
+        strict_pattern_paths?: boolean | undefined;
       }
     | undefined;
   /** TASK-P0.3b-2: 容器挂载模式 */
@@ -782,6 +783,8 @@ export interface ResolveScopedMountsOptions {
   gitTmpfsSkipLogSink?: GitTmpfsSkipLogSink;
   /** Exact existing Worktree paths to re-mount read-only after scoped writable mounts. */
   readonlyPaths?: readonly string[];
+  /** Reject glob-like paths when exact bind mounts are required. */
+  rejectPatternPaths?: boolean;
 }
 
 export interface PreparePlaceholdersResult {
@@ -1078,6 +1081,9 @@ export function resolveScopedMounts(
   for (const raw of options?.readonlyPaths ?? []) {
     if (/[\*?\[\]]/.test(raw)) {
       throw new SandboxRejectedError("MOUNT_SCOPE_INVALID", `Pattern path cannot be re-mounted read-only without expansion: ${raw}`);
+    }
+    if (options?.rejectPatternPaths === true && /[\\*?\\[\\]]/.test(raw)) {
+      throw new SandboxRejectedError("MOUNT_SCOPE_INVALID", `Pattern writable path cannot be mounted without expansion: ${raw}`);
     }
     if (typeof raw !== "string" || raw.trim() === "" || hasForbiddenPathChars(raw)) {
       throw new SandboxRejectedError("MOUNT_SCOPE_INVALID", `Invalid path in readonlyPaths: ${String(raw)}`);
