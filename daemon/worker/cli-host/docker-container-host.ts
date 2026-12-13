@@ -414,6 +414,7 @@ export class DockerContainerHost implements ContainerHostPort {
               input.mountMode === "readonly_enforced"
                 ? "readonly_enforced"
                 : "scoped",
+            readonlyPaths: input.scope?.readonly_paths ?? [],
           })
         : undefined);
 
