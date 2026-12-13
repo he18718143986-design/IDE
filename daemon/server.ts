@@ -794,14 +794,17 @@ export class StagentDaemon {
               namePrefix: "stagent-verify",
             })
           : undefined;
-      if (verificationImage.length > 0 && verificationContainerHost === undefined) {
+      if (verificationContainerHost === undefined) {
         appendDaemonLog(this.repoRoot, {
           level: "warn",
           kind: "verification_container_unconfigured",
-          code: "E_VERIFICATION_IMAGE_DIGEST_REQUIRED",
+          code:
+            verificationImage.length === 0
+              ? "E_VERIFICATION_IMAGE_NOT_CONFIGURED"
+              : "E_VERIFICATION_IMAGE_DIGEST_REQUIRED",
           detail: {
             message:
-              "STAGENT_VERIFICATION_IMAGE must be a lowercase GHCR image reference pinned by sha256 digest; verification remains fail-closed",
+              "Set STAGENT_VERIFICATION_IMAGE to a lowercase GHCR image reference pinned by a full sha256 digest; verification remains fail-closed",
           },
         });
       }
