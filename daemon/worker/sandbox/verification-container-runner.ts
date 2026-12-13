@@ -19,6 +19,7 @@ export interface VerificationContainerCommandRunnerOptions {
   host?: ContainerHostPort | undefined;
   worktreeRoot: string;
   writablePaths: readonly string[];
+  readonlyPaths?: readonly string[] | undefined;
   mountMode?: "scoped" | "readonly_enforced";
 }
 
@@ -183,7 +184,12 @@ export function createVerificationContainerCommandRunner(
         timeoutMs,
         maxOutputChars,
         mountMode: config.mountMode ?? "scoped",
-        scope: { writable_paths: config.writablePaths },
+        scope: {
+          writable_paths: config.writablePaths,
+          ...(config.readonlyPaths === undefined
+            ? {}
+            : { readonly_paths: config.readonlyPaths }),
+        },
       },
       options.signal,
       {
