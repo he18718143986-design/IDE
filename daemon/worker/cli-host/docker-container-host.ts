@@ -421,6 +421,7 @@ export class DockerContainerHost implements ContainerHostPort {
               ...(input.scope?.readonly_paths ?? []),
               ...(input.scope?.strictly_forbidden_paths ?? []),
             ],
+            rejectPatternPaths: input.scope?.strict_pattern_paths === true,
           })
         : undefined);
 
@@ -609,6 +610,7 @@ export class DockerContainerHost implements ContainerHostPort {
               ...(safe.scope?.readonly_paths ?? []),
               ...(safe.scope?.strictly_forbidden_paths ?? []),
             ],
+            rejectPatternPaths: safe.scope?.strict_pattern_paths === true,
             // TASK-P1.40：降级日志走 appendDaemonLog（同 daemon.jsonl 通道）
             gitTmpfsSkipLogSink: (detail) => {
               this.logGitTmpfsSkip(hostRoot, detail);
