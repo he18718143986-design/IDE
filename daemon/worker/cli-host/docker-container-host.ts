@@ -417,7 +417,10 @@ export class DockerContainerHost implements ContainerHostPort {
               input.mountMode === "readonly_enforced"
                 ? "readonly_enforced"
                 : "scoped",
-            readonlyPaths: input.scope?.readonly_paths ?? [],
+            readonlyPaths: [
+              ...(input.scope?.readonly_paths ?? []),
+              ...(input.scope?.strictly_forbidden_paths ?? []),
+            ],
           })
         : undefined);
 
@@ -602,7 +605,10 @@ export class DockerContainerHost implements ContainerHostPort {
           {
             containerWorkRoot: this.containerWorkRoot,
             mode,
-            readonlyPaths: safe.scope?.readonly_paths ?? [],
+            readonlyPaths: [
+              ...(safe.scope?.readonly_paths ?? []),
+              ...(safe.scope?.strictly_forbidden_paths ?? []),
+            ],
             // TASK-P1.40：降级日志走 appendDaemonLog（同 daemon.jsonl 通道）
             gitTmpfsSkipLogSink: (detail) => {
               this.logGitTmpfsSkip(hostRoot, detail);
