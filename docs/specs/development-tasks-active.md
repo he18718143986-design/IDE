@@ -2907,9 +2907,9 @@ governance:
     - { ref: "daemon/worker/sandbox/container-host.ts:166-175", note: "P-541 实读 · ContainerHostPort.run" }
     - { ref: "daemon/worker/cli-host/docker-container-host.ts:338-358", note: "P-541 实读 · --network / --cap-drop ALL / no-new-privileges / pids 限制" }
     - { ref: "daemon/baseline/os-sandbox.ts:50-74", note: "P-541 实读 · macOS 26.6 含 deny 配置应用失败（退出码 71）注释；已知限制" }
-    - { ref: "daemon/server.ts", note: "P-552 实现 · STAGENT_VERIFICATION_IMAGE 只接受完整 GHCR sha256 digest；与 OpenHands Worker 镜像分离" }
-    - { ref: "daemon/worker/sandbox/verification-container-runner.ts", note: "P-552 实现 · secretFiles、禁网、Stagent CLI 容器路径、缺宿主 BLOCKED；Git/playtest 限制显式阻断" }
-    - { ref: "Dockerfile.verification", note: "P-552 实现 · Node/npm/Git/tsx/Vitest Linux ARM64 依赖，package manifests 精确摘要门控" }
+    - { ref: "daemon/server.ts:786-809", note: "P-552 实现 · STAGENT_VERIFICATION_IMAGE 只接受完整 GHCR sha256 digest；与 OpenHands Worker 镜像分离" }
+    - { ref: "daemon/worker/sandbox/verification-container-runner.ts:41-283", note: "P-552 实现 · secretFiles、禁网、Stagent CLI 容器路径、缺宿主 BLOCKED；Git/playtest 限制显式阻断" }
+    - { ref: "Dockerfile.verification:1-30", note: "P-552 实现 · Node/npm/Git/tsx/Vitest Linux ARM64 依赖，package manifests 精确摘要门控" }
   non_goals:
     - "不做全量派工容器化；不改 Worker 派工形态与 Gateway 写工具"
     - "不走 macOS sandbox-exec / Linux 特权方案 / Windows 逐命令沙盒（已知限制）"
