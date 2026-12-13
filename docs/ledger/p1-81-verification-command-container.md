@@ -86,7 +86,7 @@ No Evidence schema change, no independent acceptance, no elevation of evidence, 
 A code review of the initial implementation identified and corrected the following before acceptance:
 
 - The Gateway command executor is now scoped to one awaited verification operation and restored in finally; the verification backend cannot remain installed for later unrelated Gateway commands.
-- The I-phase obligation runner re-mounts the T-phase testWriteAllowlist as exact read-only paths, in addition to contract read-only and phase-forbidden paths.
+- The I-phase obligation runner re-mounts the exact T-phase test files recorded by Gateway as read-only, in addition to contract read-only and phase-forbidden paths. Absolute deny paths outside the sole mounted Worktree are excluded from mount construction because they are not reachable from the container.
 - Docker verification uses --pull=never; an absent local digest-pinned image is therefore blocked instead of causing an implicit daemon-side registry pull.
 - The verification host adds an ephemeral /work/node_modules tmpfs overlay. The image entrypoint links the image-owned Linux ARM64 dependency tree into that overlay so both npm executable resolution and Node ESM imports resolve dependencies from the image, not the host Worktree.
 - The configured image is restricted to ghcr.io/he18718143986-design/ide-verification@sha256:<64 lowercase hex>.
