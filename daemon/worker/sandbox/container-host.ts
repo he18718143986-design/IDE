@@ -1105,7 +1105,18 @@ export function resolveScopedMounts(
       }
     }
     const hostSource = path.resolve(normalizedRoot, rel);
-    if (!fs.existsSync(hostSource)) continue;
+    if (!fs.existsSync(hostSource)) {
+      const underWritableMount = normalizedWritables.some(
+        (writable) => rel === writable || rel.startsWith(writable + "/"),
+      );
+      if (underWritableMount) {
+        throw new SandboxRejectedError(
+          "MOUNT_SCOPE_INVALID",
+          `Read-only exception does not exist under a writable mount: ${rel}`,
+        );
+      }
+      continue;
+    }
     const stat = fs.lstatSync(hostSource);
     if (stat.isSymbolicLink()) {
       throw new SandboxRejectedError("MOUNT_SCOPE_INVALID", `Read-only exception must not be a symlink: ${rel}`);
