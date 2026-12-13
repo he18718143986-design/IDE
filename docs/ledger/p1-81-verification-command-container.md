@@ -31,6 +31,7 @@ The original non-goals remain: no Worker dispatch redesign, no Gateway write-too
 
 New:
 - `Dockerfile.verification`
+- `Dockerfile.verification.dockerignore` (Dockerfile-scoped build-context filter; does not affect other Docker builds)
 - `docker/verification/entrypoint.sh`
 - `.github/workflows/verification-image.yml`
 - `daemon/worker/sandbox/verification-container-runner.ts`
