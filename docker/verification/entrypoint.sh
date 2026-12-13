@@ -20,7 +20,7 @@ if [ "$actual_lock_digest" != "$expected_lock_digest" ]; then
   exit 125
 fi
 
-# Secret values are mounted as files. Docker receives only *_FILE path
+# Secret values are mounted as files. Docker receives only namespaced path
 # variables; this entrypoint materializes the corresponding environment
 # variables in-process without placing secret values in docker argv/env.
 for file_key in $(env | cut -d= -f1 | grep '^STAGENT_SECRET_FILE_' || true); do
@@ -32,8 +32,8 @@ for file_key in $(env | cut -d= -f1 | grep '^STAGENT_SECRET_FILE_' || true); do
       ;;
   esac
   secret_path=$(printenv "$file_key")
-  if [ -z "$secret_path" ] || [ ! -f "$secret_path" ]; then
-    echo "secret file missing for $key" >&2
+  if [ -z "$secret_path" ] || [ ! -r "$secret_path" ]; then
+    echo "E_VERIFICATION_SECRET_MOUNT_MISSING: granted secret file is unavailable" >&2
     exit 125
   fi
   secret_value=$(cat "$secret_path"; printf '.')
