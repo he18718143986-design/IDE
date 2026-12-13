@@ -2071,8 +2071,25 @@ export class ContractOrchestrator {
         if (contract.worker_spec.control_mode === "SANDBOX_ENFORCED") {
           const overlay = gateway.getPhaseOverlay();
           const isTPhase = phase === "t";
+          const worktreeRoot = gateway.getWorktreeRoot();
+          const isMountableScopePath = (relPath: string): boolean => {
+            if (/(^|[\\/])(?:\.git|\.stagent|node_modules)(?:[\\/]|$)/.test(relPath)) {
+              return false;
+            }
+            if (path.isAbsolute(relPath)) {
+              const relative = path.relative(worktreeRoot, path.resolve(relPath));
+              // External absolute deny paths are already outside the only mounted
+              // root; do not feed them to the container mount resolver.
+              return (
+                relative !== "" &&
+                !relative.startsWith("..") &&
+                !path.isAbsolute(relative)
+              );
+            }
+            return true;
+          };
           const verificationRunner = createVerificationContainerCommandRunner({
-            worktreeRoot: gateway.getWorktreeRoot(),
+            worktreeRoot,
             writablePaths: isTPhase
               ? (overlay?.testWriteAllowlist ?? []).filter(
                   (relPath) => gateway.assessWriteAccess(relPath).allowed,
@@ -2082,18 +2099,12 @@ export class ContractOrchestrator {
               ? {
                   readonlyPaths: [
                     ...(contract.authorization.file_system_scope.readonly_paths ?? []),
-                    ...(overlay?.testWriteAllowlist ?? []),
+                    ...gateway.getModifiedFiles().filter(isTestPath),
                     ...(overlay?.extraForbidden ?? []),
-                  ].filter(
-                    (relPath) =>
-                      !/(^|[\\/])(?:\.git|\.stagent|node_modules)(?:[\\/]|$)/.test(relPath),
-                  ),
+                  ].filter(isMountableScopePath),
                   strictlyForbiddenPaths: (
                     contract.authorization.file_system_scope.strictly_forbidden_paths ?? []
-                  ).filter(
-                    (relPath) =>
-                      !/(^|[\\/])(?:\.git|\.stagent|node_modules)(?:[\\/]|$)/.test(relPath),
-                  ),
+                  ).filter(isMountableScopePath),
                 }
               : {}),
             mountMode: "scoped",
