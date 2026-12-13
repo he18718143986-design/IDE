@@ -110,7 +110,7 @@ describe("TASK-P1.81 verification command container", () => {
       allowedCommands: ["node test.js"],
       argv: { executable: "node", args: ["test.js"] },
       resolvedEnv: {},
-    } as const;
+    };
     await expect(
       noHost("node test.js", { ...args, networkPolicy: "DENY" }),
     ).rejects.toBeInstanceOf(CommandSecurityError);
