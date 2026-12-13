@@ -315,6 +315,25 @@ describe("TASK-P1.81 verification command container", () => {
     ).toThrow("Read-only exception does not exist under a writable mount");
   });
 
+  it("BLOCKS wildcard writable scopes for verification without changing legacy Worker mounts", () => {
+    const worktree = makeWorktree();
+    const host = new DockerContainerHost({ probe: () => availableProbe });
+    expect(() =>
+      host.buildArgs(
+        {
+          worktreeRoot: worktree,
+          argv: ["node", "-v"],
+          mountMode: "scoped",
+          scope: {
+            writable_paths: ["src/**"],
+            strict_pattern_paths: true,
+          },
+        },
+        "p1-81-wildcard-writable",
+      ),
+    ).toThrow("Pattern writable path cannot be mounted without expansion");
+  });
+
   it("BLOCKS wildcard read-only exceptions that cannot be safely mounted", () => {
     const worktree = makeWorktree();
     expect(() =>
