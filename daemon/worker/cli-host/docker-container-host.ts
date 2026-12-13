@@ -499,6 +499,7 @@ export class DockerContainerHost implements ContainerHostPort {
   async run(
     input: SandboxRunInput,
     signal?: AbortSignal,
+    callbacks?: import("../sandbox/container-host").SandboxRunCallbacks,
   ): Promise<SandboxRunOutcome> {
     const started = Date.now();
     const rejected = (
@@ -584,6 +585,7 @@ export class DockerContainerHost implements ContainerHostPort {
         env: clientEnv(),
         ...(signal === undefined ? {} : { signal }),
       });
+      if (typeof proc.pid === "number") callbacks?.onProcessStart?.(proc.pid);
     } catch (err) {
       cleanupMaterializedSecrets(materialized);
       return rejected(
@@ -594,8 +596,18 @@ export class DockerContainerHost implements ContainerHostPort {
 
     try {
       const stdout: string[] = [];
-      const drain = (async () => {
-        for await (const line of proc.lines) stdout.push(line);
+      const stderrLines: string[] = [];
+      const drainStdout = (async () => {
+        for await (const line of proc.lines) {
+          stdout.push(line);
+          callbacks?.onOutput?.("stdout", line);
+        }
+      })();
+      const drainStderr = (async () => {
+        for await (const line of proc.stderrLines) {
+          stderrLines.push(line);
+          callbacks?.onOutput?.("stderr", line);
+        }
       })();
 
       const timeoutMs = input.timeoutMs ?? 60_000;
@@ -612,7 +624,7 @@ export class DockerContainerHost implements ContainerHostPort {
         await proc.stop();
       }
       const { code } = await proc.exited;
-      await drain.catch(() => undefined);
+      await Promise.all([drainStdout, drainStderr]).catch(() => undefined);
 
       if (via === "exit" && signal?.aborted === true) via = "SIGKILL";
 
@@ -631,7 +643,7 @@ export class DockerContainerHost implements ContainerHostPort {
       return {
         exitCode: code,
         stdout: stdout.join("\n"),
-        stderr: proc.stderr(),
+        stderr: stderrLines.join("\n") || proc.stderr(),
         via,
         durationMs: Date.now() - started,
         mountMode: outcomeMountMode,
