@@ -132,18 +132,15 @@ export function createVerificationContainerCommandRunner(
     // The Worktree .git entry is commonly a pointer file whose target lives
     // outside the allowed Worktree mount. Never mount the main repository or
     // infer a host gitdir path inside the container.
-    if (path.basename(executable) === "git") {
-      try {
-        if (fs.lstatSync(path.join(config.worktreeRoot, ".git")).isFile()) {
-          throw new CommandSecurityError(
-            "git command is BLOCKED: Worktree .git is a host gitdir pointer and its target is outside the permitted container mount",
-            command,
-            E_UNAUTHORIZED_COMMAND,
-          );
-        }
-      } catch (error) {
-        if (error instanceof CommandSecurityError) throw error;
-      }
+    if (
+      path.basename(executable) === "git" &&
+      fs.existsSync(path.join(config.worktreeRoot, ".git"))
+    ) {
+      throw new CommandSecurityError(
+        "git command is BLOCKED: DockerHost intentionally masks Worktree .git and does not mount host Git metadata",
+        command,
+        E_UNAUTHORIZED_COMMAND,
+      );
     }
 
     env.PATH =
