@@ -1082,7 +1082,7 @@ export function resolveScopedMounts(
     if (/[\*?\[\]]/.test(raw)) {
       throw new SandboxRejectedError("MOUNT_SCOPE_INVALID", `Pattern path cannot be re-mounted read-only without expansion: ${raw}`);
     }
-    if (options?.rejectPatternPaths === true && /[\\*?\\[\\]]/.test(raw)) {
+    if (options?.rejectPatternPaths === true && /[\*?\[\]]/.test(raw)) {
       throw new SandboxRejectedError("MOUNT_SCOPE_INVALID", `Pattern writable path cannot be mounted without expansion: ${raw}`);
     }
     if (typeof raw !== "string" || raw.trim() === "" || hasForbiddenPathChars(raw)) {
