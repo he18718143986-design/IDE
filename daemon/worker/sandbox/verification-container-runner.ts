@@ -26,22 +26,15 @@ export function setVerificationContainerHost(
   configuredVerificationContainerHost = host;
 }
 
-/**
- * Consume the production server's one-shot verification-host registration.
- * The server registers immediately before constructing its Orchestrator.
- * Consuming it prevents that process-global production setting from leaking
- * into independently constructed test Orchestrators.
- */
+/** Distinguish an explicitly unconfigured production image from test injection. */
 export function getVerificationContainerHostConfiguration(): {
   configured: boolean;
   host: ContainerHostPort | undefined;
 } {
-  const configuration = {
+  return {
     configured: verificationContainerHostConfigured,
     host: configuredVerificationContainerHost,
   };
-  verificationContainerHostConfigured = false;
-  return configuration;
 }
 
 export interface VerificationContainerCommandRunnerOptions {
