@@ -1,0 +1,35 @@
+#!/bin/sh
+set -eu
+
+# Keep the lockfile-installed Linux ARM64 dependency tree separate from the
+# read-only task Worktree. Node resolves packages through NODE_PATH and npm
+# scripts resolve executables through PATH.
+export PATH="/opt/stagent-runtime/node_modules/.bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+export NODE_PATH="/opt/stagent-runtime/node_modules"
+
+# Secret values are mounted as files. Docker receives only *_FILE path
+# variables; this entrypoint materializes the corresponding environment
+# variables in-process without placing secret values in docker argv/env.
+for file_key in $(env | cut -d= -f1 | grep '_FILE$' || true); do
+  key=${file_key%_FILE}
+  case "$key" in
+    ''|[!A-Za-z_]*|*[!A-Za-z0-9_]*)
+      echo "invalid secret environment key" >&2
+      exit 125
+      ;;
+  esac
+  secret_path=$(printenv "$file_key")
+  if [ -z "$secret_path" ] || [ ! -f "$secret_path" ]; then
+    echo "secret file missing for $key" >&2
+    exit 125
+  fi
+  secret_value=$(cat "$secret_path")
+  export "$key=$secret_value"
+  unset "$file_key"
+done
+
+if [ "$#" -eq 0 ]; then
+  echo "verification command argv is required" >&2
+  exit 125
+fi
+exec "$@"
