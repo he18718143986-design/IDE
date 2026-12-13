@@ -116,10 +116,7 @@ import type {
   SandboxMountMode,
   SandboxWitness,
 } from "../worker/sandbox/container-host";
-import {
-  createVerificationContainerCommandRunner,
-  getVerificationContainerHostConfiguration,
-} from "../worker/sandbox/verification-container-runner";
+import { createVerificationContainerCommandRunner } from "../worker/sandbox/verification-container-runner";
 import {
   RuntimeInterceptor,
   type GatewayViolation,
@@ -535,17 +532,18 @@ export class ContractOrchestrator {
     this.designNoteGenerator = options.designNoteGenerator;
     this.workerRegistry = options.registry ?? createDefaultWorkerRegistry();
     this.containerHost = options.containerHost;
-    const productionVerification = getVerificationContainerHostConfiguration();
+    // Production Daemon always passes verificationContainerHost explicitly,
+    // including undefined when its digest-pinned image is unavailable. Direct
+    // Orchestrator tests may inject containerHost, but that path is never used
+    // by the production constructor.
     this.verificationContainerHost = Object.prototype.hasOwnProperty.call(
       options,
       "verificationContainerHost",
     )
       ? options.verificationContainerHost
-      : productionVerification.configured
-        ? productionVerification.host
-        : Object.prototype.hasOwnProperty.call(options, "containerHost")
-          ? options.containerHost
-          : undefined;
+      : Object.prototype.hasOwnProperty.call(options, "containerHost")
+        ? options.containerHost
+        : undefined;
   }
 
   /**
