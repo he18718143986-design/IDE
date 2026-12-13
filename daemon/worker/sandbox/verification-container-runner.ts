@@ -2,7 +2,6 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   CommandSecurityError,
-  E_UNAUTHORIZED_COMMAND,
   redactSecrets,
   type CommandResult,
   type CommandRunnerOptions,
@@ -13,6 +12,8 @@ import {
   type ContainerHostPort,
   type SandboxSecretFile,
 } from "./container-host";
+
+export const E_SANDBOX_CONTAINER_BLOCKED = "E_SANDBOX_CONTAINER_BLOCKED";
 
 export interface VerificationContainerCommandRunnerOptions {
   host?: ContainerHostPort | undefined;
@@ -35,21 +36,21 @@ export function createVerificationContainerCommandRunner(
       throw new CommandSecurityError(
         "SANDBOX_ENFORCED verification requires structured argv; refusing host or shell fallback",
         command,
-        E_UNAUTHORIZED_COMMAND,
+        E_SANDBOX_CONTAINER_BLOCKED,
       );
     }
     if (options.networkPolicy !== "DENY") {
       throw new CommandSecurityError(
         "verification ContainerHost supports DENY network policy only; refusing unsupported egress",
         command,
-        E_UNAUTHORIZED_COMMAND,
+        E_SANDBOX_CONTAINER_BLOCKED,
       );
     }
     if (!config.host || !config.host.isAvailable()) {
       throw new CommandSecurityError(
         "verification container host unavailable; execution is BLOCKED and will not fall back to the host",
         command,
-        E_UNAUTHORIZED_COMMAND,
+        E_SANDBOX_CONTAINER_BLOCKED,
       );
     }
 
@@ -64,7 +65,7 @@ export function createVerificationContainerCommandRunner(
             throw new CommandSecurityError(
               "invalid environment key for container secret file",
               command,
-              E_UNAUTHORIZED_COMMAND,
+              E_SANDBOX_CONTAINER_BLOCKED,
             );
           }
           secretFiles.push({
@@ -114,7 +115,7 @@ export function createVerificationContainerCommandRunner(
               throw new CommandSecurityError(
                 `playtest is BLOCKED: .stagent/${name} resolves outside the permitted Worktree mount`,
                 command,
-                E_UNAUTHORIZED_COMMAND,
+                E_SANDBOX_CONTAINER_BLOCKED,
               );
             }
           }
@@ -123,7 +124,7 @@ export function createVerificationContainerCommandRunner(
           throw new CommandSecurityError(
             `playtest is BLOCKED: .stagent/${name} view is unavailable inside the permitted Worktree mount`,
             command,
-            E_UNAUTHORIZED_COMMAND,
+            E_SANDBOX_CONTAINER_BLOCKED,
           );
         }
       }
@@ -139,7 +140,7 @@ export function createVerificationContainerCommandRunner(
       throw new CommandSecurityError(
         "git command is BLOCKED: DockerHost intentionally masks Worktree .git and does not mount host Git metadata",
         command,
-        E_UNAUTHORIZED_COMMAND,
+        E_SANDBOX_CONTAINER_BLOCKED,
       );
     }
 
@@ -185,7 +186,7 @@ export function createVerificationContainerCommandRunner(
       throw new CommandSecurityError(
         `verification container rejected execution (${outcome.rejection ?? "unknown"}); no host fallback is permitted`,
         command,
-        E_UNAUTHORIZED_COMMAND,
+        E_SANDBOX_CONTAINER_BLOCKED,
       );
     }
 
