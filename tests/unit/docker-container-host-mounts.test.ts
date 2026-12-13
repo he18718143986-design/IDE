@@ -197,6 +197,8 @@ describe("DockerContainerHost Mount Execution (TASK-P0.3b-2)", () => {
 
   it("P03B2-P3: run 执行产出包含真实 mountMode 与 mountCount，并预建占位文件", async () => {
     let capturedArgs: string[] = [];
+    const streamed: string[] = [];
+    let startedPid: number | undefined;
     const host = createHost({
       spawn: (opts: ManagedProcessOptions) => {
         capturedArgs = opts.args;
@@ -205,7 +207,9 @@ describe("DockerContainerHost Mount Execution (TASK-P0.3b-2)", () => {
           lines: (async function* () {
             yield "executed\n";
           })(),
-          stderrLines: (async function* () {})(),
+          stderrLines: (async function* () {
+            yield "warning";
+          })(),
           exited: Promise.resolve({ code: 0, signal: null }),
           stop: async () => ({ via: "exit" as const, ms: 1 }),
           stderr: () => "",
@@ -224,6 +228,9 @@ describe("DockerContainerHost Mount Execution (TASK-P0.3b-2)", () => {
       scope: {
         writable_paths: ["src/index.ts", placeholderTarget],
       },
+    }, undefined, {
+      onOutput: (stream, line) => streamed.push(`${stream}:${line}`),
+      onProcessStart: (pid) => { startedPid = pid; },
     });
 
     // 占位文件应已被自动创建为 0 字节文件
@@ -236,6 +243,8 @@ describe("DockerContainerHost Mount Execution (TASK-P0.3b-2)", () => {
     expect(outcome.mountCount).toBe(4);
     expect(outcome.via).toBe("exit");
     expect(outcome.exitCode).toBe(0);
+    expect(streamed).toEqual(["stdout:executed", "stderr:warning"]);
+    expect(startedPid).toBe(1234);
   });
 
   it("P03B2-P3: 越界或非法 scope 在 run 阶段 fail-closed 拦截并返回 rejected", async () => {
