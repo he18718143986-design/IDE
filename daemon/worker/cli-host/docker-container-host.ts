@@ -66,7 +66,7 @@ export interface DockerContainerHostOptions {
   image?: string;
   /** Optional Docker image pull policy; verification uses never to prevent implicit daemon-side pulls. */
   imagePullPolicy?: "always" | "missing" | "never";
-  /** Overlay an ephemeral /work/node_modules tmpfs for image-owned dependency symlinks. */
+  /** Overlay ephemeral /work/node_modules and /work/.tmp tmpfs mounts for verification. */
   verificationRuntimeNodeModulesOverlay?: boolean;
   /** 容器内 Worktree 挂载点，默认 `/work` */
   containerWorkRoot?: string;
@@ -445,6 +445,8 @@ export class DockerContainerHost implements ContainerHostPort {
       args.push(
         "--tmpfs",
         `${path.posix.join(this.containerWorkRoot, "node_modules")}:rw,noexec,nosuid,nodev`,
+        "--tmpfs",
+        `${path.posix.join(this.containerWorkRoot, ".tmp")}:rw,noexec,nosuid,nodev`,
       );
     }
 
@@ -594,15 +596,14 @@ export class DockerContainerHost implements ContainerHostPort {
     let args: string[];
     let materialized: MaterializedSecretMount[] = [];
     let mountSpec: ScopedMountSpec | undefined;
-    let createdRuntimeNodeModulesMountpoint: string | undefined;
+    const createdRuntimeNodeModulesMountpoints: string[] = [];
     const cleanupRuntimeNodeModulesMountpoint = (): void => {
-      if (createdRuntimeNodeModulesMountpoint !== undefined) {
+      for (const mountpoint of createdRuntimeNodeModulesMountpoints.splice(0).reverse()) {
         try {
-          fs.rmdirSync(createdRuntimeNodeModulesMountpoint);
+          fs.rmdirSync(mountpoint);
         } catch {
           // The mountpoint is removed only when this call created it and it is empty.
         }
-        createdRuntimeNodeModulesMountpoint = undefined;
       }
     };
     try {
@@ -620,19 +621,21 @@ export class DockerContainerHost implements ContainerHostPort {
 
       const hostRoot = path.resolve(safe.worktreeRoot);
       if (this.opts.verificationRuntimeNodeModulesOverlay === true) {
-        const runtimeNodeModulesPath = path.join(hostRoot, "node_modules");
-        try {
-          const stat = fs.lstatSync(runtimeNodeModulesPath);
-          if (!stat.isDirectory() || stat.isSymbolicLink()) {
-            throw new SandboxRejectedError(
-              "MOUNT_SCOPE_INVALID",
-              "verification runtime node_modules overlay requires a real directory mountpoint",
-            );
+        for (const relativePath of ["node_modules", ".tmp"]) {
+          const runtimeMountpoint = path.join(hostRoot, relativePath);
+          try {
+            const stat = fs.lstatSync(runtimeMountpoint);
+            if (!stat.isDirectory() || stat.isSymbolicLink()) {
+              throw new SandboxRejectedError(
+                "MOUNT_SCOPE_INVALID",
+                `verification runtime ${relativePath} overlay requires a real directory mountpoint`,
+              );
+            }
+          } catch (err) {
+            if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
+            fs.mkdirSync(runtimeMountpoint);
+            createdRuntimeNodeModulesMountpoints.push(runtimeMountpoint);
           }
-        } catch (err) {
-          if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
-          fs.mkdirSync(runtimeNodeModulesPath);
-          createdRuntimeNodeModulesMountpoint = runtimeNodeModulesPath;
         }
       }
       const isScopedOrReadonly =

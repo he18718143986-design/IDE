@@ -105,3 +105,5 @@ These changes are in commit 833849cb4c71307c11dd4d0322717710ef6b55be.
 - A regression test verifies that the Gateway command executor is restored after the scoped verification operation.
 - Current implementation head: c43a5c22d00b5e59654d9855cf70e1c150165e13.
 - CI and the PR ARM64 image/runtime smoke workflow remain queued at the time of this update. They have not been counted as passing.
+
+- Follow-up: the verification host also mounts `/work/.tmp` as a separate ephemeral tmpfs for the Vitest global-setup scratch directory; the PR smoke workflow provisions its mountpoint before starting the read-only Worktree container.

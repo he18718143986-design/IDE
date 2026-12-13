@@ -63,7 +63,7 @@ jobs:
             --cap-drop ALL --security-opt no-new-privileges \
             -v "$GITHUB_WORKSPACE:/work:ro" \
             --tmpfs /work/node_modules:rw,noexec,nosuid,nodev \
-            --tmpfs /work/.tmp:rw,nosuid,nodev \
+            --tmpfs /work/.tmp:rw,noexec,nosuid,nodev \
             ghcr.io/he18718143986-design/ide-verification:sha-${GITHUB_SHA} \
             sh -eu -c '
               test "$(node -p "process.arch")" = "arm64"

@@ -197,6 +197,7 @@ describe("TASK-P1.81 verification command container", () => {
     );
     expect(args).toContain("--pull=never");
     expect(args).toContain("/work/node_modules:rw,noexec,nosuid,nodev");
+    expect(args).toContain("/work/.tmp:rw,noexec,nosuid,nodev");
   });
 
   it("BLOCKS env-file grants that override reserved container runtime variables", async () => {
