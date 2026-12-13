@@ -315,7 +315,7 @@ describe("TASK-P1.81 verification command container", () => {
     ).toThrow("Read-only exception does not exist under a writable mount");
   });
 
-  it("BLOCKS wildcard writable scopes for verification without changing legacy Worker mounts", () => {
+  it("BLOCKS wildcard writable scopes when strict verification mount validation is enabled", () => {
     const worktree = makeWorktree();
     const host = new DockerContainerHost({ probe: () => availableProbe });
     expect(() =>
