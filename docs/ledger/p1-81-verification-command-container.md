@@ -96,3 +96,12 @@ A code review of the initial implementation identified and corrected the followi
 These changes are in commit 833849cb4c71307c11dd4d0322717710ef6b55be.
 
 **Evidence status:** the follow-up commit has been pushed to the existing Draft PR. Its CI and ARM64 image/smoke workflow are queued. Until those checks finish and Tina's Mac Docker Desktop ARM64 execution is performed, no claim is made that the end-to-end runtime path has passed.
+
+
+## 9. Final review corrections after the first hardening commit
+
+- The I-phase runner uses the exact T-phase test paths recorded by the T/I overlay / Gateway write tracking as read-only remounts. Absolute deny paths outside the Worktree are omitted from the mount list because the container receives only the Worktree root.
+- Docker CLI asynchronous spawn failures are explicitly mapped to HOST_UNAVAILABLE / BLOCKED. Node's spawn ENOENT/EACCES errors arrive on the ManagedProcess error/exit path rather than necessarily throwing synchronously; a regression test now covers this.
+- A regression test verifies that the Gateway command executor is restored after the scoped verification operation.
+- Current implementation head: c43a5c22d00b5e59654d9855cf70e1c150165e13.
+- CI and the PR ARM64 image/runtime smoke workflow remain queued at the time of this update. They have not been counted as passing.
