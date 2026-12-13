@@ -651,7 +651,7 @@ export class DockerContainerHost implements ContainerHostPort {
           via = "rejected";
           void proc.stop();
         }
-      } else {
+      } else if (callbacks?.onProcessStart !== undefined) {
         observerFailure = "Docker client PID unavailable";
         via = "rejected";
         void proc.stop();
@@ -665,7 +665,10 @@ export class DockerContainerHost implements ContainerHostPort {
     }
 
     try {
-      const maxOutputChars = Math.max(1_000, Math.min(input.maxOutputChars ?? 100_000, 1_000_000));
+      const maxOutputChars =
+        input.maxOutputChars === undefined
+          ? Number.MAX_SAFE_INTEGER
+          : Math.max(1_000, Math.min(input.maxOutputChars, 1_000_000));
       const stdout = createBoundedOutputCapture(maxOutputChars);
       const stderr = createBoundedOutputCapture(maxOutputChars);
       const drainStdout = (async () => {
@@ -708,7 +711,11 @@ export class DockerContainerHost implements ContainerHostPort {
       // A watchdog may terminate the Docker client by PID rather than through
       // this host's AbortSignal. Any signalled client exit must still trigger
       // docker rm -f so the container cannot be orphaned.
-      if (via === "exit" && (signal?.aborted === true || processSignal !== null)) {
+      if (
+        via === "exit" &&
+        (signal?.aborted === true ||
+          (callbacks?.onProcessStart !== undefined && processSignal !== null))
+      ) {
         via = "SIGKILL";
       } else if (via === "exit" && observerFailure !== undefined) {
         via = "rejected";
