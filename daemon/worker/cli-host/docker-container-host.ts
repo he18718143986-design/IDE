@@ -145,6 +145,7 @@ interface BoundedOutputCapture {
   tail: string;
   chars: number;
   bytes: number;
+  hasLine: boolean;
   headLimit: number;
   tailLimit: number;
 }
@@ -156,13 +157,15 @@ function createBoundedOutputCapture(maxChars: number): BoundedOutputCapture {
     tail: "",
     chars: 0,
     bytes: 0,
+    hasLine: false,
     headLimit,
     tailLimit: Math.max(1, maxChars - headLimit),
   };
 }
 
 function appendBoundedOutput(capture: BoundedOutputCapture, line: string): void {
-  const chunk = `${line}\n`;
+  const chunk = `${capture.hasLine ? "\n" : ""}${line}`;
+  capture.hasLine = true;
   capture.chars += chunk.length;
   capture.bytes += Buffer.byteLength(chunk, "utf8");
   if (capture.head.length < capture.headLimit) {
