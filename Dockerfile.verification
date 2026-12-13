@@ -20,7 +20,8 @@ RUN npm ci --no-audit --no-fund \
     && npm --version \
     && git --version \
     && test -x /opt/stagent-runtime/node_modules/.bin/tsx \
-    && test -x /opt/stagent-runtime/node_modules/.bin/vitest
+    && test -x /opt/stagent-runtime/node_modules/.bin/vitest \
+    && sha256sum package.json package-lock.json | sha256sum | cut -d ' ' -f1 > /opt/stagent-runtime/lockfiles.sha256
 
 COPY docker/verification/entrypoint.sh /usr/local/bin/stagent-verification-entrypoint
 RUN chmod 0555 /usr/local/bin/stagent-verification-entrypoint
