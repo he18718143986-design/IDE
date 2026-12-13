@@ -778,6 +778,8 @@ export interface ResolveScopedMountsOptions {
    * 未传则走模块默认 sink（`setGitTmpfsSkipLogSink` / `console.info`）。
    */
   gitTmpfsSkipLogSink?: GitTmpfsSkipLogSink;
+  /** Exact existing Worktree paths to re-mount read-only after scoped writable mounts. */
+  readonlyPaths?: readonly string[];
 }
 
 export interface PreparePlaceholdersResult {
@@ -1066,6 +1068,53 @@ export function resolveScopedMounts(
     if (!fileExistsFn(rel)) {
       placeholderPaths.push(rel);
     }
+  }
+
+  // Re-mask exact read-only exceptions after broader writable mounts. This is
+  // used by the I phase to keep T-phase obligation files read-only.
+  const normalizedReadonly: string[] = [];
+  const readonlySeen = new Set<string>();
+  for (const raw of options?.readonlyPaths ?? []) {
+    if (typeof raw !== "string" || raw.trim() === "" || hasForbiddenPathChars(raw)) {
+      throw new SandboxRejectedError("MOUNT_SCOPE_INVALID", `Invalid path in readonlyPaths: ${String(raw)}`);
+    }
+    if (raw.split("/").includes("..") || raw.includes("..")) {
+      throw new SandboxRejectedError("MOUNT_SCOPE_INVALID", `Path traversal is forbidden in readonlyPaths: ${raw}`);
+    }
+    const absolute = path.isAbsolute(raw) ? path.resolve(raw) : path.resolve(normalizedRoot, raw);
+    const relFromRoot = path.relative(normalizedRoot, absolute);
+    if (relFromRoot === "" || relFromRoot.startsWith("..") || path.isAbsolute(relFromRoot)) {
+      throw new SandboxRejectedError("MOUNT_SCOPE_INVALID", `Read-only exception escapes Worktree: ${raw}`);
+    }
+    const rel = relFromRoot.split(path.sep).join("/");
+    if (rel.split("/").some((segment) => PROTECTED_SEGMENTS.includes(segment))) {
+      throw new SandboxRejectedError("MOUNT_SCOPE_INVALID", `Protected path cannot be re-mounted: ${raw}`);
+    }
+    if (readonlySeen.has(rel)) continue;
+    for (const writable of normalizedWritables) {
+      if (writable === rel || writable.startsWith(rel + "/")) {
+        throw new SandboxRejectedError(
+          "MOUNT_SCOPE_INVALID",
+          `Read-only path '${rel}' contains a writable mount '${writable}'`,
+        );
+      }
+    }
+    const hostSource = path.resolve(normalizedRoot, rel);
+    if (!fs.existsSync(hostSource)) continue;
+    const stat = fs.lstatSync(hostSource);
+    if (stat.isSymbolicLink()) {
+      throw new SandboxRejectedError("MOUNT_SCOPE_INVALID", `Read-only exception must not be a symlink: ${rel}`);
+    }
+    const real = fs.realpathSync(hostSource);
+    const realRel = path.relative(normalizedRoot, real);
+    if (realRel === ".." || realRel.startsWith(`..${path.sep}`) || path.isAbsolute(realRel)) {
+      throw new SandboxRejectedError("MOUNT_SCOPE_INVALID", `Read-only exception resolves outside Worktree: ${rel}`);
+    }
+    readonlySeen.add(rel);
+    normalizedReadonly.push(rel);
+    const target = path.posix.join(containerWorkRoot, rel);
+    entries.push({ type: "bind", source: hostSource, target, readonly: true });
+    dockerArgs.push("-v", `${hostSource}:${target}:ro`);
   }
 
   return {
