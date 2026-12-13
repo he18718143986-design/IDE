@@ -630,7 +630,13 @@ export class DockerContainerHost implements ContainerHostPort {
         env: clientEnv(),
         ...(signal === undefined ? {} : { signal }),
       });
-      if (typeof proc.pid === "number") callbacks?.onProcessStart?.(proc.pid);
+      if (typeof proc.pid === "number") {
+        try {
+          callbacks?.onProcessStart?.(proc.pid);
+        } catch {
+          // Observer failure must not abandon a live container.
+        }
+      }
     } catch (err) {
       cleanupMaterializedSecrets(materialized);
       return rejected(
@@ -646,13 +652,21 @@ export class DockerContainerHost implements ContainerHostPort {
       const drainStdout = (async () => {
         for await (const line of proc.lines) {
           appendBoundedOutput(stdout, line);
-          callbacks?.onOutput?.("stdout", line);
+          try {
+            callbacks?.onOutput?.("stdout", line);
+          } catch {
+            // Keep draining Docker stdout even if a terminal observer fails.
+          }
         }
       })();
       const drainStderr = (async () => {
         for await (const line of proc.stderrLines) {
           appendBoundedOutput(stderr, line);
-          callbacks?.onOutput?.("stderr", line);
+          try {
+            callbacks?.onOutput?.("stderr", line);
+          } catch {
+            // Keep draining Docker stderr even if a terminal observer fails.
+          }
         }
       })();
 
