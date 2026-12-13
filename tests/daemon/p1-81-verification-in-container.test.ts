@@ -1,0 +1,271 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  CommandSecurityError,
+} from "../../daemon/runner/command-runner";
+import type {
+  ContainerHostPort,
+  SandboxRunInput,
+} from "../../daemon/worker/sandbox/container-host";
+import { resolveScopedMounts } from "../../daemon/worker/sandbox/container-host";
+import {
+  DockerContainerHost,
+  type DockerProbe,
+} from "../../daemon/worker/cli-host/docker-container-host";
+import type {
+  ManagedProcess,
+  ManagedProcessOptions,
+} from "../../daemon/worker/cli-host/process-host";
+import { createVerificationContainerCommandRunner } from "../../daemon/worker/sandbox/verification-container-runner";
+
+const availableProbe: DockerProbe = {
+  ok: true,
+  server_version: "29.0.0",
+  detail: "test Docker daemon",
+};
+
+const tempDirs: string[] = [];
+function makeWorktree(): string {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "p1-81-verify-"));
+  tempDirs.push(root);
+  fs.mkdirSync(path.join(root, "src"), { recursive: true });
+  fs.writeFileSync(path.join(root, "src", "obligation.test.ts"), "export {};\n");
+  fs.writeFileSync(path.join(root, "package.json"), '{"name":"fixture"}');
+  fs.writeFileSync(path.join(root, "package-lock.json"), '{"lockfileVersion":3}');
+  return root;
+}
+
+afterEach(() => {
+  for (const dir of tempDirs.splice(0)) {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+describe("TASK-P1.81 verification command container", () => {
+  it("routes through ContainerHost, keeps granted secrets out of plain env, and redacts live output", async () => {
+    const worktree = makeWorktree();
+    let captured: SandboxRunInput | undefined;
+    const streamed: string[] = [];
+    const onSpawn = vi.fn();
+    const host: ContainerHostPort = {
+      kind: "DOCKER",
+      isAvailable: () => true,
+      run: async (input, _signal, callbacks) => {
+        captured = input;
+        callbacks?.onProcessStart?.(4242);
+        callbacks?.onOutput?.("stdout", "token-value");
+        return {
+          exitCode: 0,
+          stdout: "token-value",
+          stderr: "",
+          via: "exit",
+          durationMs: 7,
+        };
+      },
+    };
+    const execute = createVerificationContainerCommandRunner({
+      host,
+      worktreeRoot: worktree,
+      writablePaths: ["src"],
+      mountMode: "scoped",
+    });
+
+    const result = await execute("node test.js", {
+      cwd: worktree,
+      allowedCommands: ["node test.js"],
+      argv: { executable: "node", args: ["test.js"] },
+      networkPolicy: "DENY",
+      resolvedEnv: { TASK_TOKEN: "token-value", PATH: "/usr/bin" },
+      envOptions: { extraEnv: { TASK_TOKEN: "token-value" } },
+      secretValues: ["token-value"],
+      onLine: (_stream, line) => streamed.push(line),
+      onSpawn,
+    });
+
+    expect(captured?.env).not.toHaveProperty("TASK_TOKEN");
+    expect(captured?.secretFiles).toEqual([
+      {
+        containerPath: "/run/secrets/env/TASK_TOKEN",
+        content: "token-value",
+        pathEnvKey: "TASK_TOKEN_FILE",
+      },
+    ]);
+    expect(captured?.networkPolicy).toBe("DENY");
+    expect(result.stdout).toBe("[REDACTED]");
+    expect(streamed).toEqual(["[REDACTED]"]);
+    expect(onSpawn).toHaveBeenCalledWith(4242);
+    expect(result.exitCode).toBe(0);
+  });
+
+  it("BLOCKS when the verification host is absent or network policy is not DENY", async () => {
+    const worktree = makeWorktree();
+    const noHost = createVerificationContainerCommandRunner({
+      worktreeRoot: worktree,
+      writablePaths: [],
+    });
+    const args = {
+      cwd: worktree,
+      allowedCommands: ["node test.js"],
+      argv: { executable: "node", args: ["test.js"] },
+      resolvedEnv: {},
+    } as const;
+    await expect(
+      noHost("node test.js", { ...args, networkPolicy: "DENY" }),
+    ).rejects.toBeInstanceOf(CommandSecurityError);
+
+    const host: ContainerHostPort = {
+      isAvailable: () => true,
+      run: async () => {
+        throw new Error("must not start");
+      },
+    };
+    const execute = createVerificationContainerCommandRunner({
+      host,
+      worktreeRoot: worktree,
+      writablePaths: [],
+    });
+    await expect(
+      execute("node test.js", {
+        ...args,
+        networkPolicy: "USER_APPROVED",
+      }),
+    ).rejects.toBeInstanceOf(CommandSecurityError);
+  });
+
+  it("rewrites host-resolved Stagent CLI paths to the image runtime", async () => {
+    const worktree = makeWorktree();
+    let captured: SandboxRunInput | undefined;
+    const host: ContainerHostPort = {
+      isAvailable: () => true,
+      run: async (input) => {
+        captured = input;
+        return {
+          exitCode: 0,
+          stdout: "",
+          stderr: "",
+          via: "exit",
+          durationMs: 1,
+        };
+      },
+    };
+    const execute = createVerificationContainerCommandRunner({
+      host,
+      worktreeRoot: worktree,
+      writablePaths: [],
+      mountMode: "readonly_enforced",
+    });
+    await execute("stagent check", {
+      cwd: worktree,
+      allowedCommands: ["stagent check"],
+      argv: {
+        executable: "/opt/homebrew/bin/node",
+        args: [
+          "/repo/node_modules/tsx/dist/cli.mjs",
+          "/repo/bin/stagent.ts",
+          "check",
+        ],
+      },
+      networkPolicy: "DENY",
+      resolvedEnv: {},
+    });
+    expect(captured?.argv).toEqual([
+      "node",
+      "/opt/stagent-runtime/node_modules/tsx/dist/cli.mjs",
+      "/work/bin/stagent.ts",
+      "check",
+    ]);
+  });
+
+  it("BLOCKS direct Git and playtest commands when their metadata/views escape the Worktree", async () => {
+    const worktree = makeWorktree();
+    fs.writeFileSync(path.join(worktree, ".git"), "gitdir: /outside/repo/.git/worktrees/task");
+    const host: ContainerHostPort = {
+      isAvailable: () => true,
+      run: async () => {
+        throw new Error("must not start");
+      },
+    };
+    const execute = createVerificationContainerCommandRunner({
+      host,
+      worktreeRoot: worktree,
+      writablePaths: [],
+    });
+    await expect(
+      execute("git status", {
+        cwd: worktree,
+        allowedCommands: ["git status"],
+        argv: { executable: "git", args: ["status"] },
+        networkPolicy: "DENY",
+        resolvedEnv: {},
+      }),
+    ).rejects.toBeInstanceOf(CommandSecurityError);
+
+    fs.rmSync(path.join(worktree, ".git"));
+    fs.mkdirSync(path.join(worktree, ".stagent"), { recursive: true });
+    const outside = fs.mkdtempSync(path.join(os.tmpdir(), "p1-81-outside-"));
+    tempDirs.push(outside);
+    fs.mkdirSync(path.join(outside, "contracts"));
+    fs.symlinkSync(path.join(outside, "contracts"), path.join(worktree, ".stagent", "contracts"));
+    await expect(
+      execute("stagent check playtest", {
+        cwd: worktree,
+        allowedCommands: ["stagent check playtest"],
+        argv: {
+          executable: "node",
+          args: [
+            "/repo/node_modules/tsx/dist/cli.mjs",
+            "/repo/bin/stagent.ts",
+            "check",
+            "playtest",
+          ],
+        },
+        networkPolicy: "DENY",
+        resolvedEnv: {},
+      }),
+    ).rejects.toBeInstanceOf(CommandSecurityError);
+  });
+
+  it("re-mounts T-written files read-only after a broader I-phase writable mount", () => {
+    const worktree = makeWorktree();
+    const spec = resolveScopedMounts(
+      worktree,
+      ["src"],
+      { readonlyPaths: ["src/obligation.test.ts"] },
+    );
+    const writable = `${path.join(worktree, "src")}:/work/src:rw`;
+    const readonly = `${path.join(worktree, "src", "obligation.test.ts")}:/work/src/obligation.test.ts:ro`;
+    expect(spec.dockerArgs.indexOf(writable)).toBeGreaterThanOrEqual(0);
+    expect(spec.dockerArgs.indexOf(readonly)).toBeGreaterThan(spec.dockerArgs.indexOf(writable));
+  });
+
+  it("streams Docker stdout/stderr and reports the Docker client PID", async () => {
+    const worktree = makeWorktree();
+    const streamed: string[] = [];
+    const onSpawn = vi.fn();
+    const fakeProcess: ManagedProcess = {
+      pid: 1234,
+      lines: (async function* () { yield "stdout-line"; })(),
+      stderrLines: (async function* () { yield "stderr-line"; })(),
+      exited: Promise.resolve({ code: 0, signal: null }),
+      stop: async () => ({ via: "exit", ms: 1 }),
+      stderr: () => "",
+    };
+    const host = new DockerContainerHost({
+      probe: () => availableProbe,
+      spawn: (_opts: ManagedProcessOptions) => fakeProcess,
+    });
+    const outcome = await host.run({
+      worktreeRoot: worktree,
+      argv: ["node", "-v"],
+      mountMode: "readonly_enforced",
+    }, undefined, {
+      onOutput: (stream, line) => streamed.push(`${stream}:${line}`),
+      onProcessStart: onSpawn,
+    });
+    expect(outcome.via).toBe("exit");
+    expect(streamed).toEqual(["stdout:stdout-line", "stderr:stderr-line"]);
+    expect(onSpawn).toHaveBeenCalledWith(1234);
+  });
+});
