@@ -125,33 +125,11 @@ export function createVerificationContainerCommandRunner(
     const isPlaytestCheck =
       args.includes("check") && args.includes("playtest");
     if (isPlaytestCheck) {
-      for (const name of ["contracts", "evidence", "releases"]) {
-        const viewPath = path.join(config.worktreeRoot, ".stagent", name);
-        try {
-          if (fs.lstatSync(viewPath).isSymbolicLink()) {
-            const target = fs.realpathSync(viewPath);
-            const relative = path.relative(path.resolve(config.worktreeRoot), target);
-            if (
-              relative === ".." ||
-              relative.startsWith(`..${path.sep}`) ||
-              path.isAbsolute(relative)
-            ) {
-              throw new CommandSecurityError(
-                `playtest is BLOCKED: .stagent/${name} resolves outside the permitted Worktree mount`,
-                command,
-                E_SANDBOX_CONTAINER_BLOCKED,
-              );
-            }
-          }
-        } catch (error) {
-          if (error instanceof CommandSecurityError) throw error;
-          throw new CommandSecurityError(
-            `playtest is BLOCKED: .stagent/${name} view is unavailable inside the permitted Worktree mount`,
-            command,
-            E_SANDBOX_CONTAINER_BLOCKED,
-          );
-        }
-      }
+      throw new CommandSecurityError(
+        "playtest is BLOCKED in P1.81: its .stagent views may resolve outside the Worktree; this task neither reads nor mounts .stagent",
+        command,
+        E_SANDBOX_CONTAINER_BLOCKED,
+      );
     }
 
     // The Worktree .git entry is commonly a pointer file whose target lives
