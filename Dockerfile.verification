@@ -12,7 +12,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /opt/stagent-runtime
-COPY package.json package-lock.json ./
+COPY package.json package-lock.json .npmrc ./
 # Install the exact lockfile dependency graph for Linux ARM64. This runs only
 # during trusted image construction, never in a task container.
 RUN npm ci --no-audit --no-fund \
