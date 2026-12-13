@@ -788,7 +788,7 @@ export class StagentDaemon {
     } else {
       const verificationImage = process.env["STAGENT_VERIFICATION_IMAGE"] ?? "";
       verificationContainerHost =
-        /^ghcr\\.io\\/[a-z0-9][a-z0-9._/-]*@sha256:[a-f0-9]{64}$/.test(
+        /^ghcr\.io\/[a-z0-9][a-z0-9._/-]*@sha256:[a-f0-9]{64}$/.test(
           verificationImage,
         )
           ? new DockerContainerHost({
