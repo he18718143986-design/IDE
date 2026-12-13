@@ -2077,7 +2077,14 @@ export class ContractOrchestrator {
                   )
                 : contract.authorization.file_system_scope.writable_paths,
               ...(phase === "i"
-                ? { readonlyPaths: overlay?.extraForbidden ?? [] }
+                ? {
+                    readonlyPaths: [
+                      ...(contract.authorization.file_system_scope.readonly_paths ?? []),
+                      ...(overlay?.extraForbidden ?? []),
+                    ],
+                    strictlyForbiddenPaths:
+                      contract.authorization.file_system_scope.strictly_forbidden_paths ?? [],
+                  }
                 : {}),
               mountMode: "scoped",
             }),
