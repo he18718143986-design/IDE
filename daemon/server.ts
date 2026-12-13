@@ -461,6 +461,8 @@ export interface DaemonServerOptions extends PortFinderOptions {
    * 设置 STAGENT_DISABLE_CONTAINER=1 时强制置为 undefined 并在 daemon.jsonl 输出 WARNING 日志。
    */
   containerHost?: ContainerHostPort | null;
+  /** P1.81: separately configured, digest-pinned verification image host. */
+  verificationContainerHost?: ContainerHostPort | null;
   /**
    * 草案的 L1 白话补全器（可选）。
    * 不注入时 `/api/supervisor/draft` 走**纯 L0**：零模型调用、零费用，
@@ -758,6 +760,7 @@ export class StagentDaemon {
       options.workerRegistry ?? createDefaultWorkerRegistry();
 
     let containerHost: ContainerHostPort | undefined;
+    let verificationContainerHost: ContainerHostPort | undefined;
     if (process.env["STAGENT_DISABLE_CONTAINER"] === "1") {
       appendDaemonLog(this.repoRoot, {
         level: "warn",
@@ -776,6 +779,37 @@ export class StagentDaemon {
       containerHost = new DockerContainerHost();
     }
 
+    // P1.81: verification uses a separate, digest-pinned image; it never changes
+    // the existing OpenHands Worker host. Missing/invalid config is fail-closed.
+    if (process.env["STAGENT_DISABLE_CONTAINER"] === "1") {
+      verificationContainerHost = undefined;
+    } else if (options.verificationContainerHost !== undefined) {
+      verificationContainerHost = options.verificationContainerHost ?? undefined;
+    } else {
+      const verificationImage = process.env["STAGENT_VERIFICATION_IMAGE"] ?? "";
+      verificationContainerHost =
+        /^ghcr\\.io\\/[a-z0-9][a-z0-9._/-]*@sha256:[a-f0-9]{64}$/.test(
+          verificationImage,
+        )
+          ? new DockerContainerHost({
+              image: verificationImage,
+              repoRoot: this.repoRoot,
+              namePrefix: "stagent-verify",
+            })
+          : undefined;
+      if (verificationImage.length > 0 && verificationContainerHost === undefined) {
+        appendDaemonLog(this.repoRoot, {
+          level: "warn",
+          kind: "verification_container_unconfigured",
+          code: "E_VERIFICATION_IMAGE_DIGEST_REQUIRED",
+          detail: {
+            message:
+              "STAGENT_VERIFICATION_IMAGE must be a lowercase GHCR image reference pinned by sha256 digest; verification remains fail-closed",
+          },
+        });
+      }
+    }
+
     // TASK-P1.12: 启动时将沙箱见证 Nonce 单例强制绑定至 Daemon 权威 repoRoot，消除 process.cwd() 漂移
     getDefaultWitnessNonceStore({ repoRoot: this.repoRoot });
 
@@ -785,6 +819,7 @@ export class StagentDaemon {
       registry: this.workerRegistry,
       // TASK-P0.3a：注入容器宿主端口
       containerHost,
+      verificationContainerHost,
       // TASK-C.5：验证命令的逐行输出实时推给页面（脱敏在 runner 内完成）
       onTerminalLine: (contractId, stream, line) => {
         this.broadcast("TERMINAL_STREAM", {
