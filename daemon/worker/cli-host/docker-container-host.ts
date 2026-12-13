@@ -162,7 +162,7 @@ function createBoundedOutputCapture(maxChars: number): BoundedOutputCapture {
 }
 
 function appendBoundedOutput(capture: BoundedOutputCapture, line: string): void {
-  const chunk = `${line}\\n`;
+  const chunk = `${line}\n`;
   capture.chars += chunk.length;
   capture.bytes += Buffer.byteLength(chunk, "utf8");
   if (capture.head.length < capture.headLimit) {
@@ -181,7 +181,7 @@ function finishBoundedOutput(capture: BoundedOutputCapture): string {
   if (capture.chars <= capture.headLimit + capture.tailLimit) {
     return capture.head + capture.tail;
   }
-  return `${capture.head}\\n...[truncated]...\\n${capture.tail}`;
+  return `${capture.head}\n...[truncated]...\n${capture.tail}`;
 }
 
 const DOCKER_CLIENT_ENV = [
