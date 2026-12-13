@@ -303,7 +303,7 @@ export class ScopedWorktreeGateway {
   private graveyardGate: GraveyardGateContext | undefined;
   /** TASK-L.4：可变运行期收窄；不写回合同 */
   private phaseOverlay: PhaseOverlay | undefined;
-  private readonly commandExecutor: typeof runCommand;
+  private commandExecutor: typeof runCommand;
 
   private auditLog: AuditLogEntry[] = [];
   private modifiedFiles: Set<string> = new Set();
@@ -471,6 +471,11 @@ export class ScopedWorktreeGateway {
         error: { code, message },
       };
     }
+  }
+
+  /** P1.81: replace only the final command backend at an authorized verification callsite. */
+  public setCommandExecutor(commandExecutor: typeof runCommand | undefined): void {
+    this.commandExecutor = commandExecutor ?? runCommand;
   }
 
   public getWorktreeRoot(): string {
