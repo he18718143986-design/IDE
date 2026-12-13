@@ -223,8 +223,6 @@ export interface OrchestratorOptions {
    * `W.5c-iii`，本卡以 mock / stub 注入即可验收。
    */
   containerHost?: ContainerHostPort | undefined;
-  /** P1.81: separate digest-pinned image used only for verification commands. */
-  verificationContainerHost?: ContainerHostPort | undefined;
 }
 
 export interface ExecutionOutcome {
@@ -506,7 +504,6 @@ export class ContractOrchestrator {
   private readonly workerRegistry: AdapterRegistry;
   /** TASK-W.5c-ii：容器宿主端口（未注入 → SANDBOX_ENFORCED 拒绝派工） */
   private readonly containerHost: ContainerHostPort | undefined;
-  private readonly verificationContainerHost: ContainerHostPort | undefined;
   /**
    * TASK-W.5c-iii：合同 → 最近一次派工的沙箱执行见证。
    *
@@ -528,7 +525,6 @@ export class ContractOrchestrator {
     this.designNoteGenerator = options.designNoteGenerator;
     this.workerRegistry = options.registry ?? createDefaultWorkerRegistry();
     this.containerHost = options.containerHost;
-    this.verificationContainerHost = options.verificationContainerHost;
   }
 
   /**
@@ -1424,7 +1420,6 @@ export class ContractOrchestrator {
       if (current.worker_spec.control_mode === "SANDBOX_ENFORCED") {
         gateway.setCommandExecutor(
           createVerificationContainerCommandRunner({
-            host: this.verificationContainerHost,
             worktreeRoot: worktreePath,
             writablePaths: current.authorization.file_system_scope.writable_paths,
             mountMode: "readonly_enforced",
@@ -2075,7 +2070,6 @@ export class ContractOrchestrator {
           const isTPhase = phase === "t";
           gateway.setCommandExecutor(
             createVerificationContainerCommandRunner({
-              host: this.verificationContainerHost,
               worktreeRoot: gateway.getWorktreeRoot(),
               writablePaths: isTPhase
                 ? (overlay?.testWriteAllowlist ?? [])
