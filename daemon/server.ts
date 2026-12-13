@@ -821,8 +821,10 @@ export class StagentDaemon {
       repoRoot: this.repoRoot,
       // TASK-W.6：注入默认受控 Worker 注册表（可被 options.workerRegistry 覆盖）
       registry: this.workerRegistry,
-      // TASK-P0.3a：注入容器宿主端口
+      // TASK-P0.3a：注入 Worker 容器宿主端口
       containerHost,
+      // TASK-P1.81：显式注入独立验证镜像宿主；undefined 必须保持 BLOCKED
+      verificationContainerHost,
       // TASK-C.5：验证命令的逐行输出实时推给页面（脱敏在 runner 内完成）
       onTerminalLine: (contractId, stream, line) => {
         this.broadcast("TERMINAL_STREAM", {
