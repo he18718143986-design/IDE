@@ -213,7 +213,7 @@ function makeRunnerScript(plan: OpenHandsCliPlan): string {
     "set -eu",
     "python /run/p190/tcp-uds-bridge.py /run/model-gateway/sock " + String(P190_BRIDGE_PORT) + " >/tmp/p190-bridge.log 2>&1 &",
     "bridge_pid=$!",
-    "trap 'kill "$bridge_pid" 2>/dev/null || true' EXIT HUP INT TERM",
+    `trap 'kill "$bridge_pid" 2>/dev/null || true' EXIT HUP INT TERM`,
     "python -c " + shellQuote(
       "import socket,time,sys; p=" + P190_BRIDGE_PORT +
       "; end=time.time()+5; s=None\nwhile time.time()<end:\n try: s=socket.create_connection(('127.0.0.1',p),.2); break\n except OSError: time.sleep(.05)\nif s is None: sys.exit('P190 TCP bridge did not start')\ns.close()"
