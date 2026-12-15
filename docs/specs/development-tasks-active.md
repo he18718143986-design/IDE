@@ -3643,7 +3643,13 @@ governance:
 
 #### 【Task P1.90】OpenHands MODEL_GATEWAY 接线前技术验证与实施边界冻结（OpenHands Model Gateway Preflight）[IN_PROGRESS]
 
-> **立卡说明（2026-12-16 · P-555）**：Tina 要求 OpenHands Gateway 接线独立立项，不并入 P1.81。当前授权仅建立本任务卡，不构成产品代码接线、真实供应商调用或后续施工 PR 的授权。任务性质为**评估 + 固定镜像实测 + 测试夹具**；本卡完成后，若技术验证通过，另立独立施工卡（暂定 TASK-P1.91），由 Tina 再次明确授权开工。NaN（main · P-555 实读）**：
+> **立卡说明（2026-12-16 · P-555）**：Tina 要求 OpenHands Gateway 接线独立立项，不并入 P1.81。初始授权仅建立本任务卡，不构成产品代码接线、真实供应商调用或后续施工 PR 的授权。任务性质为**评估 + 固定镜像实测 + 测试夹具**；本卡完成后，若技术验证通过，另立独立施工卡（暂定 TASK-P1.91），由 Tina 再次明确授权开工。**立卡 ≠ 开工 ≠ 技术验证通过 ≠ 接线完成**。
+
+> **开工声明（2026-12-16 · P-556）**：Tina 已明确批准先合入现有 #754 文档 PR，再按原卡范围启动 mock-only 技术预检。#754 已 squash merge，提交 `fe9c157129022d5984e79d16220876c03ea876fa`。本轮仅允许写入卡面 writable 的两份脚本、单测、专项报告和任务台账；OpenHands adapter、Registry、Daemon、Docker Host、Gateway 生产代码及所有 P1.81 文件继续 readonly。不得调用真实供应商、真实 endpoint 或读取真实凭据；不读 `.stagent/` 与用户本机工作树；不放宽 `NetworkMode=none`；不授权 TASK-P1.91。
+
+> **本轮执行记录（2026-12-16）**：已在分支 `task/p1-90-openhands-gateway-preflight` 新增固定 digest 测量脚本、测试专用 OpenAI-compatible mock child、单元测试和专项报告。测量脚本根据固定镜像自己的 `--help` 决定环境覆盖 / 配置文件模式，不借用新版 CLI 文档推断。当前执行环境没有 Docker CLI / Engine，未拉取镜像、未启动容器、未触发真实 LiteLLM 请求；P190-A/B/C 均保持 OPEN，P190-D 等待 PR CI。报告：`docs/ledger/p1-90-openhands-model-gateway-preflight.md`。TASK-P1.90 保持 IN_PROGRESS，P1.81 状态不变。
+
+> **基线代码事实（main · P-555 实读）**：
 > - `daemon/worker/default-worker-registry.ts` 的 `openhandsSandboxDispatchFactory` 已创建 OpenHands 适配器，但没有传入 `modelGateway`；此路径不属于 P1.81。
 > - `daemon/worker/cli-host/openhands-adapter.ts` 已有 MODEL_GATEWAY 选项、关闭容器供应商 Key secret mount 的逻辑和 socket 环境指针，但当前参数构造没有 `--override-with-envs`；目前不能据此认定 OpenHands 0.59.0 的 LiteLLM 客户端会读取相关环境值。
 > - 当前固定镜像为 `ghcr.io/all-hands-ai/openhands@sha256:00968de77a7b36546413e1f3b5c6b4e2c387d19ade54de7926e10f5b3d265fa6`，登记版本 OpenHands 0.59.0 / Python 3.13.7（2026-11-02 实测）。
