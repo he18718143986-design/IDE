@@ -82,6 +82,8 @@
 
 ## §5 治理例外与流程偏差（已记录，待处置）
 
+<a id="db-gov-01"></a>
+
 | ID | 一句话方向 | 出处 | 登记日期 | 状态 |
 | :--- | :--- | :--- | :--- | :--- |
 | DB-GOV-01 | P1.81 PR #748 合并授权证据缺口：P-552 仅授权施工，明确不含合并授权；PR 已合入，但已检查的 GitHub review / conversation / issue comment 记录中未找到独立合并批准 | P-552；[#748](https://github.com/he18718143986-design/IDE/pull/748) merge commit `d24944d615f7fc62c25c73677813c48280c4f6c2`；[P1.81 专项报告 §11.3](./p1-81-verification-command-container.md#113-748-merge-authorization-evidence-gap) | 2026-12-16 | **治理例外已登记 · 待 Tina 处置；不代表风险接受或追溯授权** |
