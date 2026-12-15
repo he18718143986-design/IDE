@@ -30,7 +30,9 @@ function emit(tag: string, payload: unknown): void {
 /** Wait until the final protocol line has been handed off to the parent pipe. */
 function emitAndFlush(tag: string, payload: unknown): Promise<void> {
   return new Promise((resolve) => {
-    process.stdout.write(`${tag} ${JSON.stringify(payload)}\n`, () => resolve());
+    process.stdout.write(`${tag} ${JSON.stringify(payload)}\n`, () =>
+      resolve(),
+    );
   });
 }
 
