@@ -3786,6 +3786,7 @@ design:
   interfaces: []
   test_plan:
     - { acceptance_id: P190-A, test_path: tests/unit/p1-90-openhands-gateway-preflight.test.ts, level: unit, debt: "固定 digest 的实际 CLI 行为需手动 Docker 实测" }
+    - { acceptance_id: P190-B, test_path: tests/unit/p1-90-openhands-gateway-preflight.test.ts, level: unit, debt: "单测仅覆盖 mock 协议形状与凭据观察；真实 OpenHands/LiteLLM 请求仍需固定镜像 Docker 实测" }
     - { acceptance_id: P190-D, test_path: tests/unit/p1-90-openhands-gateway-preflight.test.ts, level: unit, debt: "待开工交付" }
 governance:
   spec_refs:
