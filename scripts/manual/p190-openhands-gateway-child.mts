@@ -10,7 +10,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  ModelGatewayChildHost,
   MODEL_GATEWAY_CHILD_LINE,
   parseModelGatewayChildConfig,
 } from "../../daemon/worker/cli-host/model-gateway-child-host";
@@ -47,7 +46,7 @@ function decodeBody(body: Buffer): Record<string, unknown> {
   }
 }
 
-function headerValues(headers: ModelGatewayProxyOptions extends never ? never : Record<string, unknown>): string[] {
+function headerValues(headers: Record<string, unknown>): string[] {
   const values: string[] = [];
   for (const value of Object.values(headers)) {
     if (Array.isArray(value)) values.push(...value.map(String));
