@@ -1,6 +1,6 @@
 # P1.81 — Verification Commands in Container
 
-> **Status: WIP / implementation PR open.** This report records the implementation and current evidence limits. It is not an independent acceptance, security certification, or debt-closure record. No merge is authorized by this report.
+> **Status as of 2026-12-16: implementation PR #748 is merged; TASK-P1.81 remains IN_PROGRESS.** The main-branch implementation and CI are established, but Mac Docker Desktop ARM64 end-to-end runtime evidence and merge-authorization reconciliation remain open. This report is not an independent acceptance, security certification, or debt-closure record; it does not imply merge approval.
 
 ## 1. Authorization and scope
 
@@ -107,3 +107,50 @@ These changes are in commit 833849cb4c71307c11dd4d0322717710ef6b55be.
 - CI and the PR ARM64 image/runtime smoke workflow remain queued at the time of this update. They have not been counted as passing.
 
 - Follow-up: the verification host also mounts `/work/.tmp` as a separate ephemeral tmpfs for the Vitest global-setup scratch directory; the PR smoke workflow provisions its mountpoint before starting the read-only Worktree container.
+
+
+## 11. Post-merge acceptance reconciliation (2026-12-16)
+
+### 11.1 Main-branch implementation and CI facts
+
+The implementation PR [#748](https://github.com/he18718143986-design/IDE/pull/748) is merged. Its merge commit is `d24944d615f7fc62c25c73677813c48280c4f6c2` (2026-12-13). The associated main CI run [49107777996](https://github.com/he18718143986-design/IDE/actions/runs/49107777996) completed successfully with all 16 returned jobs passing, including Ubuntu / macOS / Windows unit, lint, typecheck and slow-test jobs, plus Docs, Knowledge and Performance gates.
+
+The main verification-image workflow [49107778033](https://github.com/he18718143986-design/IDE/actions/runs/49107778033) completed successfully and published the immutable Linux ARM64 image:
+
+```sh
+STAGENT_VERIFICATION_IMAGE=ghcr.io/he18718143986-design/ide-verification@sha256:d677e96ebeabcf4d07aefbe143d59b611a693232ccb8a8cb05c4e68638708ead
+```
+
+This is the published image for main commit `d24944d6`. The later P1.81a pull-request image workflow [49602729171](https://github.com/he18718143986-design/IDE/actions/runs/49602729171) is a PR smoke build with `push: false`; its local build digest is not a published GHCR image and must not be substituted into the production Daemon setting.
+
+### 11.2 Mac runtime acceptance remains open
+
+The recorded Mac ARM64 13/13 result in [P1.81a's report](./p1-81a-entrypoint-nul-fix.md) validates the entrypoint NUL-detection cases for the separate P1.81a change. It is not the P1.81 Daemon + Docker Desktop end-to-end acceptance.
+
+The following P1.81 field evidence is still required on Tina's Mac:
+
+1. Confirm Docker Desktop is running with an ARM64 Linux engine and can pull the published digest above.
+2. Launch the actual Daemon with `STAGENT_VERIFICATION_IMAGE` set to that full digest and with `STAGENT_DISABLE_CONTAINER` unset. The environment must be present in the Daemon process, not merely in an unrelated Terminal.
+3. Run a controlled `SANDBOX_ENFORCED` contract through the real application, covering both a verification command and T/I obligation-test command. Confirm the actual command process runs in the Linux ARM64 verification container, with the expected network / capability / PID limits and only the contracted Worktree mount view.
+4. In a separate non-destructive negative run, remove or invalidate the verification-image configuration (and separately exercise Docker-unavailable behavior). The command must report BLOCKED and must not execute the same probe on the host.
+5. Confirm output is bounded and redacted, the Docker client/container is cleaned up, and T/I write permissions plus read-only remounts behave as contracted.
+6. Preserve the command transcript, image digest, sanitized Daemon output, and observed container metadata as acceptance evidence. Do not include tokens, secret values, or contents from `.stagent/`.
+
+The published digest can be checked locally before launching the Daemon:
+
+```sh
+export STAGENT_VERIFICATION_IMAGE='ghcr.io/he18718143986-design/ide-verification@sha256:d677e96ebeabcf4d07aefbe143d59b611a693232ccb8a8cb05c4e68638708ead'
+unset STAGENT_DISABLE_CONTAINER
+docker pull "$STAGENT_VERIFICATION_IMAGE"
+docker image inspect "$STAGENT_VERIFICATION_IMAGE" --format '{{.Os}}/{{.Architecture}} {{json .RepoDigests}}'
+```
+
+Expected platform: `linux/arm64`. The real Daemon must then be launched from the same shell / environment. A successful image pull or standalone image smoke test is not a substitute for the actual Daemon acceptance.
+
+### 11.3 Merge-authorization reconciliation
+
+P-552 and the TASK-P1.81 approval boundary explicitly state that construction authorization did not include merge authorization. GitHub confirms that #748 is merged; the PR conversation and review lists currently contain no separate approval comment or submitted review. This repository evidence does not establish whether a separate approval was given outside GitHub. Do not infer approval or rewrite the historical record. Locate and cite the original explicit approval if it exists; otherwise record the merge as a governance deviation with Tina's direction. This audit item remains open.
+
+### 11.4 Status decision
+
+TASK-P1.81 remains `IN_PROGRESS`. The implementation PR and main CI are complete, but the Mac Docker Desktop ARM64 Daemon acceptance and authorization-record reconciliation are not evidenced as complete. T1 / T3 remain outside this task and are not closed by the container implementation. No task status is upgraded by this addendum.
