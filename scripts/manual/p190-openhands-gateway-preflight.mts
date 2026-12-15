@@ -10,7 +10,6 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import http from "node:http";
-import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -224,17 +223,23 @@ function makeRunnerScript(plan: OpenHandsCliPlan): string {
   ].join("\n");
 }
 
+interface DockerInspect {
+  HostConfig?: { NetworkMode?: string };
+  Config?: { Env?: string[]; Cmd?: unknown; Entrypoint?: unknown };
+  Mounts?: Array<{ Destination?: string; RW?: boolean }>;
+}
+
 interface ContainerRun {
   name: string;
   result: { status: number; stdout: string; stderr: string };
-  inspect: Record<string, any> | null;
+  inspect: DockerInspect | null;
 }
 
-function inspectContainer(name: string): Record<string, any> | null {
+function inspectContainer(name: string): DockerInspect | null {
   const result = run("docker", ["inspect", name], { timeout: 20_000 });
   if (result.status !== 0) return null;
   try {
-    const parsed = JSON.parse(result.stdout) as Record<string, any>[];
+    const parsed = JSON.parse(result.stdout) as DockerInspect[];
     return parsed[0] ?? null;
   } catch {
     return null;
@@ -273,7 +278,7 @@ function runContainer(options: {
   return { name: options.name, result, inspect };
 }
 
-function containerFacts(inspect: Record<string, any> | null): {
+function containerFacts(inspect: DockerInspect | null): {
   networkModeNone: boolean;
   hostGatewayKeyAbsent: boolean;
   secretMountAbsent: boolean;
@@ -306,7 +311,7 @@ function containerFacts(inspect: Record<string, any> | null): {
   };
 }
 
-function readObservation(filePath: string): Record<string, any> | null {
+function readObservation(filePath: string): Record<string, unknown> | null {
   try {
     return JSON.parse(fs.readFileSync(filePath, "utf8")) as Record<string, any>;
   } catch {
