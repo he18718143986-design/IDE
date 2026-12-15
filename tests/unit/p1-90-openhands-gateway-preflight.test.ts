@@ -187,4 +187,24 @@ describe("TASK-P1.90 mock-only preflight", () => {
     expect(JSON.stringify(plan.args)).not.toContain(P190_HOST_GATEWAY_KEY);
     expect(JSON.stringify(plan.args)).not.toContain(P190_CONTAINER_SENTINEL);
   });
+  it("keeps the preflight report open until fixed-image evidence is recorded", () => {
+    const reportPath = path.resolve(
+      process.cwd(),
+      "docs/ledger/p1-90-openhands-model-gateway-preflight.md",
+    );
+    const report = fs.readFileSync(reportPath, "utf8");
+
+    expect(report).toContain("`IN_PROGRESS`");
+    for (const acceptanceId of [
+      "P190-A",
+      "P190-B",
+      "P190-C",
+      "P190-D",
+      "P190-E",
+    ]) {
+      expect(report).toContain(`**${acceptanceId} — OPEN**`);
+    }
+    expect(report).toContain("本轮不创建或授权 P1.91");
+  });
+
 });
