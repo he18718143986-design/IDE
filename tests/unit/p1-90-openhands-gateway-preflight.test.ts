@@ -205,6 +205,21 @@ describe("TASK-P1.90 mock-only preflight", () => {
       expect(report).toContain(`**${acceptanceId} — OPEN**`);
     }
     expect(report).toContain("本轮不创建或授权 P1.91");
+    expect(report).toContain("文件范围尚未冻结");
+    for (const candidatePath of [
+      "daemon/worker/default-worker-registry.ts",
+      "daemon/worker/cli-host/openhands-adapter.ts",
+      "daemon/worker/cli-host/docker-container-host.ts",
+      "daemon/worker/cli-host/model-gateway-child-host.ts",
+      "daemon/worker/cli-host/model-gateway-child-entry.ts",
+      "daemon/worker/cli-host/model-gateway-proxy.ts",
+      "daemon/worker/worker-dispatch.ts",
+      "daemon/server.ts",
+      "daemon/worker/sandbox/container-host.ts",
+      "tests/integration/p1-91-openhands-model-gateway.test.ts",
+    ]) {
+      expect(report).toContain(candidatePath);
+    }
   });
 
 });
