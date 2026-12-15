@@ -158,7 +158,7 @@ async function readConfigLine(): Promise<string> {
 }
 
 async function main(): Promise<void> {
-  let config;
+  let config: ReturnType<typeof parseModelGatewayChildConfig>;
   try {
     config = parseModelGatewayChildConfig(await readConfigLine());
   } catch {
