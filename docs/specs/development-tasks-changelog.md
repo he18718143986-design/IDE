@@ -1,3 +1,12 @@
+## P-554 · 2026-12-16 · P1.81 Mac 阶段一验收记录与 #748 授权证据缺口登记（方案 B，不关闭任务）
+
+- **背景**：PR #748 已合入 main `d24944d615f7fc62c25c73677813c48280c4f6c2`；main CI run `49107777996` 的 16 个 Job 全部成功，ARM64 验证镜像由 workflow `49107778033` 发布。Tina 报告 2026-12-15 Mac 现场完成镜像 / Daemon 配置核对、P1.81 专项测试 14/14、P0.3a/P0.3b/P1.36 回归 24/24，以及直接 Docker 平台 / 网络 DENY / 只读挂载探针。
+- **阶段一记录**：新增 `docs/ledger/p1-81-mac-acceptance-phase1.md`，逐项区分 GitHub 可查记录、用户报告的 Mac 命令结果与直接 Docker 探针；明确阶段一仅表示主线、镜像、单测 / 回归和容器基础能力有记录，不等于 Stagent 合同端到端验收或独立复核。
+- **阶段二缺口**：当前 Daemon 合同列表为空；没有真实 `SANDBOX_ENFORCED` 合同触发 Orchestrator 验证命令或 T/I obligations；没有真实 I 阶段精确只读重挂载、无镜像 Daemon 现场 BLOCKED、或合同调用路径输出 / 清理 / 挂载范围证据。OpenHands 模型 Gateway 接线涉及 TASK-P1.81 readonly 的 `daemon/worker/default-worker-registry.ts`，不扩入本卡，另行立项授权。
+- **治理登记**：`docs/ledger/decision-backlog.md` 新增 DB-GOV-01。P-552 只授权施工，不含合并授权；#748 GitHub API 记录 `merged_by=he18718143986-design`、`auto_merge=null`，已检查的 PR review / conversation / issue-comment 记录未见独立批准。该事实是**授权证据缺口 / 治理例外已登记，待 Tina 处置**，不是风险已接受；不推断外部渠道绝无同期授权，不回写或伪造事前批准。
+- **同步范围**：更新 P1.81 专项报告 §7 / §11、活动任务卡、任务索引；新增阶段一验收记录；新增 DB-GOV-01。仅六个文档文件：`p1-81-mac-acceptance-phase1.md`、`p1-81-verification-command-container.md`、`decision-backlog.md`、`development-tasks-active.md`、`development-tasks-index.md`、`development-tasks-changelog.md`。不改产品代码、测试、合同 / Evidence schema、权限语义。
+- **状态与边界**：TASK-P1.81 保持 `IN_PROGRESS`；不迁入 completed、不宣称完整通过；T1/T3 继续独立挂账；不追溯授权 #748。P-553 已由独立 TASK-P1.81a / PR #750 使用，本条使用 P-554，避免编号冲突。
+
 ## P-552 · 2026-12-13 · TASK-P1.81 开工授权与最小范围扩展（验证命令进 Linux ARM64 容器）
 
 - **背景与授权**：Tina 明确授权 P1.81 开工；Q1 仅覆盖 `SANDBOX_ENFORCED`，Q2 容器不可用 / 镜像缺失时 BLOCKED、fail-closed、不回落宿主，Q3 Linux ARM64 容器依赖、不复用 Mac `node_modules`。随后追加授权 Gateway 最小执行后端注入例外、独立验证镜像构建 / 镜像选择接线，以及 `container-host.ts`、`docker-container-host.ts`、`process-host.ts` 的最小输出 / PID 扩展。**不含 PR 合并授权**。
