@@ -313,7 +313,7 @@ function containerFacts(inspect: DockerInspect | null): {
 
 function readObservation(filePath: string): Record<string, unknown> | null {
   try {
-    return JSON.parse(fs.readFileSync(filePath, "utf8")) as Record<string, any>;
+    return JSON.parse(fs.readFileSync(filePath, "utf8")) as Record<string, unknown>;
   } catch {
     return null;
   }
