@@ -1,3 +1,11 @@
+## P-557 · 2026-12-16 · #755 P1.90 CI 门禁修复与报告边界补齐
+
+- **触发原因**：#755 的 CI 逐轮暴露任务卡 schema / DN-3、`.mts` 模块解析和 Prettier 问题。本条只记录授权范围内的测试、脚本与文档修复；不改任何生产 runtime 路径。
+- **模块与格式修复**：测试文件和预检脚本对两个 `.mts` 文件的 import 均显式使用扩展名；按 CI Prettier 的准确输出修复断言格式。
+- **卡片门禁修复**：修正 `design.test_plan.level` 枚举及 `governance.code_facts.ref` 形态；从仍为 IN_PROGRESS 的结构化卡片中移除 `open_questions`；Vitest test_plan 仅登记 Vitest include 范围内的真实测试文件，并为 P190-B / P190-C / P190-E 增加与实际单测相符的辅助覆盖映射和明确 debt。手工 Docker 命令仍单独登记在 verification.commands，未被伪装成 Vitest 测试。
+- **报告补齐**：专项报告新增 P1.91 候选文件逐项分层表，区分候选 writable、默认 readonly / 复用和候选测试；明确文件范围尚未冻结，候选清单不是 P1.91 施工合同或授权。单测增加报告状态 / OPEN 验收项 / 文件边界的防回归检查。
+- **边界与证据**：P1.90 保持 `IN_PROGRESS`；P190-A～C 仍为 OPEN，P190-D / E 的 CI 证据待最新 SHA 检查。当前执行环境无 Docker CLI / Engine，固定 ARM64 镜像和真实 OpenHands/LiteLLM 请求仍未运行。P1.81 不变；不合并 #755，不创建或授权 P1.91。
+
 ## P-556 · 2026-12-16 · TASK-P1.90 开工授权与 mock-only 技术预检
 
 - **用户授权**：Tina 明确批准按照现有 #754 范围先合入文档 PR，再启动 P1.90 mock-only 技术预检。没有扩大 #754 或 P1.90 既定文件范围；不授权生产代码接线、真实供应商调用或 TASK-P1.91。
