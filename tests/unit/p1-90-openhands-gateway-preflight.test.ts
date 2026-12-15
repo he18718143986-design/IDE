@@ -7,13 +7,13 @@ import {
   parseOpenHandsCliCapabilities,
   P190_IMAGE,
   P190_MODEL,
-} from "../../scripts/manual/p190-openhands-gateway-preflight";
+} from "../../scripts/manual/p190-openhands-gateway-preflight.mts";
 import {
   createP190MockForward,
   P190_CONTAINER_SENTINEL,
   P190_EXPECTED_TEXT,
   P190_HOST_GATEWAY_KEY,
-} from "../../scripts/manual/p190-openhands-gateway-child";
+} from "../../scripts/manual/p190-openhands-gateway-child.mts";
 
 const TEMP_DIRS: string[] = [];
 afterEach(() => {
@@ -43,7 +43,9 @@ Usage: python -m openhands.core.main [OPTIONS]
 
 describe("TASK-P1.90 mock-only preflight", () => {
   it("pins the exact OpenHands image digest rather than a mutable tag", () => {
-    expect(P190_IMAGE).toMatch(/^ghcr\.io\/all-hands-ai\/openhands@sha256:[0-9a-f]{64}$/);
+    expect(P190_IMAGE).toMatch(
+      /^ghcr\.io\/all-hands-ai\/openhands@sha256:[0-9a-f]{64}$/,
+    );
   });
 
   it("detects the exact CLI flags from the pinned image help output", () => {
@@ -60,7 +62,12 @@ describe("TASK-P1.90 mock-only preflight", () => {
   });
 
   it("does not infer env override support from newer CLI documentation", () => {
-    const legacyHelp = "Usage: python -m openhands.core.main\n  -t TEXT\n  -d PATH\n  -c PATH (config file)\n";
+    const legacyHelp = [
+      "Usage: python -m openhands.core.main",
+      "  -t TEXT",
+      "  -d PATH",
+      "  -c PATH (config file)",
+    ].join("\n");
     const capabilities = parseOpenHandsCliCapabilities(legacyHelp);
     expect(capabilities.hasOverrideWithEnvs).toBe(false);
     const plan = buildOpenHandsCliPlan(legacyHelp, "/work/config.toml");
@@ -93,11 +100,15 @@ describe("TASK-P1.90 mock-only preflight", () => {
           "content-type": "application/json",
         },
       },
-      Buffer.from(JSON.stringify({
-        model: P190_MODEL,
-        messages: [{ role: "user", content: "Say P190_GATEWAY_PREFLIGHT_OK" }],
-        stream: false,
-      })),
+      Buffer.from(
+        JSON.stringify({
+          model: P190_MODEL,
+          messages: [
+            { role: "user", content: "Say P190_GATEWAY_PREFLIGHT_OK" },
+          ],
+          stream: false,
+        }),
+      ),
     );
     expect(result.statusCode).toBe(200);
     expect(result.headers["content-type"]).toBe("application/json");
@@ -117,8 +128,12 @@ describe("TASK-P1.90 mock-only preflight", () => {
       container_sentinel_forwarded: false,
       authorization_scheme: "Bearer",
     });
-    expect(fs.readFileSync(observationPath, "utf8")).not.toContain(P190_HOST_GATEWAY_KEY);
-    expect(fs.readFileSync(observationPath, "utf8")).not.toContain(P190_CONTAINER_SENTINEL);
+    expect(
+      fs.readFileSync(observationPath, "utf8"),
+    ).not.toContain(P190_HOST_GATEWAY_KEY);
+    expect(
+      fs.readFileSync(observationPath, "utf8"),
+    ).not.toContain(P190_CONTAINER_SENTINEL);
   });
 
   it("supports the LiteLLM streaming response shape without leaking credentials", async () => {
@@ -132,11 +147,13 @@ describe("TASK-P1.90 mock-only preflight", () => {
         method: "POST",
         headers: { authorization: `Bearer ${P190_HOST_GATEWAY_KEY}` },
       },
-      Buffer.from(JSON.stringify({
-        model: P190_MODEL,
-        messages: [{ role: "user", content: "hello" }],
-        stream: true,
-      })),
+      Buffer.from(
+        JSON.stringify({
+          model: P190_MODEL,
+          messages: [{ role: "user", content: "hello" }],
+          stream: true,
+        }),
+      ),
     );
     const payload = result.body.toString("utf8");
     expect(result.headers["content-type"]).toBe("text/event-stream");
