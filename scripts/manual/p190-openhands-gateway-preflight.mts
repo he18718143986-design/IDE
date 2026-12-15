@@ -247,7 +247,6 @@ function runContainer(options: {
   workDir: string;
   bridgePath: string;
   runnerPath: string;
-  configPath: string;
   socketPath?: string;
   env: string[];
 }): ContainerRun {
@@ -380,12 +379,11 @@ async function main(): Promise<void> {
     const observationPath = path.join(tempRoot, "gateway-observation.json");
     const bridgePath = path.join(tempRoot, "tcp-uds-bridge.py");
     const runnerPath = path.join(tempRoot, "run-openhands.sh");
-    const configPath = path.join(tempRoot, "config.toml");
     const workDir = path.join(tempRoot, "work");
     fs.mkdirSync(workDir, { recursive: true });
     fs.writeFileSync(bridgePath, makeTcpToUdsBridge(), { mode: 0o600 });
 
-    const plan = buildOpenHandsCliPlan(helpProbe.stdout, configPath);
+    const plan = buildOpenHandsCliPlan(helpProbe.stdout, "/work/config.toml");
     const gatewayBaseUrl = `http://127.0.0.1:${P190_BRIDGE_PORT}/v1`;
     const configBaseUrl = plan.envMode === "override-with-envs"
       ? "http://127.0.0.1:1/v1"
@@ -396,9 +394,6 @@ async function main(): Promise<void> {
       makeOpenHandsConfig(configBaseUrl, configModel, P190_CONTAINER_SENTINEL),
       { mode: 0o600 },
     );
-    if (plan.capabilities.configFileFlag) {
-      fs.writeFileSync(configPath, makeOpenHandsConfig(configBaseUrl, configModel, P190_CONTAINER_SENTINEL), { mode: 0o600 });
-    }
     fs.writeFileSync(runnerPath, makeRunnerScript(plan), { mode: 0o700 });
 
     gateway = new ModelGatewayChildHost({
@@ -434,7 +429,6 @@ async function main(): Promise<void> {
       workDir,
       bridgePath,
       runnerPath,
-      configPath,
       socketPath,
       env,
     });
@@ -446,7 +440,7 @@ async function main(): Promise<void> {
       String(observation["path"]).endsWith("/chat/completions") &&
       observation["host_key_forwarded"] === true &&
       observation["container_sentinel_forwarded"] === false &&
-      (plan.envMode !== "override-with-envs" || observation["model"] === P190_MODEL);
+      observation["model"] === (plan.envMode === "override-with-envs" ? P190_MODEL : configModel);
     const logsContainSentinel =
       actual.result.stdout.includes(P190_CONTAINER_SENTINEL) ||
       actual.result.stderr.includes(P190_CONTAINER_SENTINEL);
@@ -468,7 +462,6 @@ async function main(): Promise<void> {
       workDir,
       bridgePath,
       runnerPath,
-      configPath,
       env,
     });
     const noGatewayBlocked = noGateway.result.status !== 0;
