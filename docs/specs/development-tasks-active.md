@@ -1321,6 +1321,115 @@ governance:
 
 ---
 
+<a id="task-ci.6"></a>
+
+#### 【Task CI.6】同一 PR 的 CI 新提交替代旧运行（Workflow concurrency）`[IN_PROGRESS · P-554]`
+
+> **立卡与施工说明（2026-12-16 · P-554）**：#750 的多次提交触发多轮 CI，旧提交运行仍排队，macOS Runner 队列因此积压。现行 `.github/workflows/ci.yml` 只有 `push: main`、`pull_request` 与 `workflow_dispatch` 触发，没有 workflow-level `concurrency`。本卡只增加工作流级并发组：PR 按 PR number 隔离，非 PR 事件回退到 `github.ref`；新运行可取消同组的旧运行。**此配置只作用于含该配置的工作流运行，不会追溯取消此前已排队的历史运行**；历史队列仍须单独清理。本卡与 #750 修复范围完全分离。
+>
+> **施工范围**：只修改 `.github/workflows/ci.yml` 根级并发设置，新增静态回归测试，并同步任务卡索引 / 修订流水。不得改变触发条件、必需检查名称、Job 矩阵、规则集或 Verification Image workflow。状态在同 PR 替代行为有 Actions 证据且必需 CI 通过前保持 `IN_PROGRESS`。
+
+```yaml task-card
+id: TASK-CI.6
+status: IN_PROGRESS
+contract:
+  intent:
+    title: CI workflow per-PR concurrency and superseded-run cancellation
+    description: >-
+      同一 PR 的新提交只保留最新一轮 CI，旧的 pending / in-progress CI run 自动取消；
+      不同 PR 互不取消；push main 与 workflow_dispatch 使用 ref 作为分组回退。
+    risk_level: LOW
+  acceptance:
+    - id: CI6-P1
+      check: auto
+      text: >-
+        .github/workflows/ci.yml 在 workflow 根级声明唯一 concurrency block，
+        group 为 ci-${{ github.event.pull_request.number || github.ref }}。
+    - id: CI6-P2
+      check: auto
+      text: >-
+        concurrency.cancel-in-progress 为 true；同一 PR 新提交的运行会替代旧运行，
+        且不同 PR 使用不同 group，不相互取消。
+    - id: CI6-P3
+      check: auto
+      text: >-
+        push main 与 workflow_dispatch 无 pull_request.number 时回退到 github.ref；
+        原有 on 触发器、Job 名称、矩阵和必需 status-check 上下文不变。
+    - id: CI6-P4
+      check: auto
+      text: >-
+        tests/unit/ci-workflow-concurrency.test.ts 对 workflow-level concurrency 的分组表达式、
+        cancel-in-progress 与唯一根级配置提供回归断言。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - .github/workflows/ci.yml
+      - tests/unit/ci-workflow-concurrency.test.ts
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-changelog.md
+    readonly_paths:
+      - .github/workflows/verification-image.yml
+      - docs/specs/task-card-standard.md
+  verification:
+    commands:
+      - { alias: unit, executable: npx, args: [vitest, run, tests/unit/ci-workflow-concurrency.test.ts, --project, node] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+      - { alias: typecheck, executable: npm, args: [run, typecheck] }
+      - { alias: lint, executable: npm, args: [run, lint] }
+design:
+  approach: >-
+    在 .github/workflows/ci.yml 顶层设置 concurrency group，按
+    github.event.pull_request.number 分隔 PR；非 PR 事件回退 github.ref。
+    cancel-in-progress: true 使新运行替代同组旧运行。通过一项 Vitest 回归断言
+    锁定 YAML 结构，并用本 PR 连续两个 head 的 Actions 运行状态验证真实取消行为。
+  touches:
+    - { path: .github/workflows/ci.yml, change: modify, why: "为同一 PR 的后续提交取消过期 CI", symbols: [] }
+    - { path: tests/unit/ci-workflow-concurrency.test.ts, change: create, why: "锁定 workflow-level 并发配置", symbols: [] }
+    - { path: docs/specs/development-tasks-active.md, change: modify, why: "记录 DoR/DoD 与施工状态", symbols: [] }
+    - { path: docs/specs/development-tasks-index.md, change: modify, why: "登记 TASK-CI.6 索引", symbols: [] }
+    - { path: docs/specs/development-tasks-changelog.md, change: modify, why: "留存 P-554 授权与范围记录", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: CI6-P1, test_path: tests/unit/ci-workflow-concurrency.test.ts, level: unit }
+    - { acceptance_id: CI6-P2, test_path: tests/unit/ci-workflow-concurrency.test.ts, level: unit, debt: "同 PR 新 head 取消旧运行、跨 PR 隔离为 GitHub Actions 运行态行为，须附本 PR 成对 run 证据。" }
+    - { acceptance_id: CI6-P3, test_path: tests/unit/ci-workflow-concurrency.test.ts, level: unit }
+    - { acceptance_id: CI6-P4, test_path: tests/unit/ci-workflow-concurrency.test.ts, level: unit }
+governance:
+  spec_refs:
+    - docs/specs/task-card-standard.md
+    - docs/specs/development-tasks-active.md#task-ci.6
+  depends_on: []
+  code_facts:
+    - { ref: ".github/workflows/ci.yml::on", note: "CI triggers on push to main, pull_request, and workflow_dispatch." }
+    - { ref: ".github/workflows/ci.yml::jobs.lint", note: "Existing platform matrix is materialized as named checks; this task must not rename or alter it." }
+  non_goals:
+    - "不取消历史提交已经创建的 workflow runs；历史队列需单独人工清理。"
+    - "不改 main ruleset 的 required status checks、审批规则、线性历史或 bypass 配置。"
+    - "不改 Windows continue-on-error 语义、Job 矩阵、触发条件、Verification Image workflow。"
+    - "不修改 #750 的文件、分支或 CI；本卡通过独立 PR 交付。"
+    - "不改变产品代码、Daemon、Gateway、Evidence 或合同。"
+  fail:
+    - "同一 PR 推出新 commit 后，旧 CI run 仍保持 queued / in_progress 而未被替代。"
+    - "两个不同 PR 的运行共用 group，导致互相取消。"
+    - "push main 或 workflow_dispatch 因 group 缺少回退值而不能运行。"
+    - "改变任何必需检查名称、矩阵、触发条件或 main ruleset。"
+  adr_revisions: []
+  defaults:
+    - "PR 事件以 pull_request.number 为并发组标识；其余事件以 github.ref 为标识。"
+    - "采用 cancel-in-progress: true；只保留同组最新运行。"
+  open_questions: []
+  estimate: S
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+
+---
+
 <a id="task-audited.1"></a>
 
 #### 【Task AUDITED.1】AUDITED 合同退回待批受控边 `[COMPLETED]`

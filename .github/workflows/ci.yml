@@ -7,6 +7,11 @@ on:
   # 允许在 Actions 页面手动重跑（例如清债后复核门禁，或排查平台差异）
   workflow_dispatch:
 
+# Superseded commits in one PR must not keep occupying hosted runners.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 # 门禁拆成三个独立 job，而不是一个 job 里的三个 step。
 #
 # 原因：原先 lint 挂在第一步，typecheck 与 unit tests 就不会执行，一次运行
