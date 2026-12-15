@@ -9,8 +9,8 @@ describe("CI workflow concurrency", () => {
       "utf8",
     );
 
-    expect(workflow).toMatch(
-      /^concurrency:\r?\n  group: ci-\$\{\{ github\.event\.pull_request\.number \|\| github\.ref \}\}\r?\n  cancel-in-progress: true$/m,
+    expect(workflow).toContain(
+      "concurrency:\n  group: ci-${{ github.event.pull_request.number || github.ref }}\n  cancel-in-progress: true",
     );
     expect(workflow.match(/^concurrency:/gm)).toHaveLength(1);
   });
