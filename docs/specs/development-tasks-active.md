@@ -3822,10 +3822,6 @@ governance:
     - "只验证 OpenAI-compatible + Bearer + 本地 mock upstream"
     - "Gateway 继续 opt-in；NetworkMode=none 原样维持"
     - "技术验证通过后另立 TASK-P1.91；不得自动开工"
-  open_questions:
-    - "OpenHands 0.59.0 是否需要 --override-with-envs，及该版本的准确参数语义"
-    - "LiteLLM 如何连接容器内 UDS：标准库 TCP-to-UDS bridge 是否可用且可安全回收"
-    - "容器客户端是否必须设置非空 API Key sentinel，以及 Gateway 覆盖认证头的实测证明"
   estimate: M
   invariants:
     auth: unchanged
