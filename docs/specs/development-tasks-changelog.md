@@ -1,3 +1,13 @@
+## P-556 · 2026-12-16 · TASK-P1.90 开工授权与 mock-only 技术预检
+
+- **用户授权**：Tina 明确批准按照现有 #754 范围先合入文档 PR，再启动 P1.90 mock-only 技术预检。没有扩大 #754 或 P1.90 既定文件范围；不授权生产代码接线、真实供应商调用或 TASK-P1.91。
+- **文档 PR**：[#754](https://github.com/he18718143986-design/IDE/pull/754) 已 squash merge，merge commit `fe9c157129022d5984e79d16220876c03ea876fa`。该 PR 为 4 个文档文件，无生产代码 / 测试 / 运行时配置变更；GitHub 未返回该 head 的 CI run/check 结果，不宣称 CI 全绿。
+- **施工分支**：`task/p1-90-openhands-gateway-preflight`，从 #754 合入后的 main 创建。新增 `scripts/manual/p190-openhands-gateway-preflight.mts`、`scripts/manual/p190-openhands-gateway-child.mts`、`tests/unit/p1-90-openhands-gateway-preflight.test.ts` 与 `docs/ledger/p1-90-openhands-model-gateway-preflight.md`。
+- **mock-only 纪律**：固定 OpenHands 0.59.0 digest；测量脚本以该镜像自身 `--help` 决定环境覆盖或配置文件模式；Gateway 上游只返回本地 OpenAI-compatible mock completion / SSE；Host / Container 使用不同的非秘密 sentinel；观察文件不保存凭据值；Docker 测量保持 `NetworkMode=none`，无 socket / Gateway 时预期失败关闭。
+- **范围边界**：OpenHands adapter、default-worker-registry、Daemon、Docker Host、child Gateway 生产文件、Evidence schema 与 P1.81 全部保持 readonly；不读写 `.stagent/**` 与用户本机工作树；不使用真实供应商凭据、外部模型 endpoint 或计费请求；不创建或授权 P1.91。
+- **执行证据**：当前执行环境无 Docker CLI / Engine，尚未拉取或运行固定镜像，也未观察到真实 OpenHands/LiteLLM chat-completion。P190-A/B/C 继续 OPEN；新增单测、typecheck、Docs 检查等待独立 PR CI。报告明确区分已写夹具与未执行集成验收。
+- **状态**：TASK-P1.90 由 `NEW_TASK` → `IN_PROGRESS`；P1.81 状态与授权不变；P1.90 技术验证通过后才可提出 P1.91 卡，仍须 Tina 另行授权。
+
 ## P-555 · 2026-12-16 · 独立立卡 TASK-P1.90：OpenHands MODEL_GATEWAY 接线前技术验证与实施边界冻结
 
 - **背景与授权**：Tina 要求 OpenHands Gateway 接线独立建立任务，不并入 P1.81。本次仅建立独立技术验证任务卡；不授权修改 OpenHands / Daemon 生产代码，不授权真实供应商凭据或计费请求，也不授权 TASK-P1.91 后续施工。
