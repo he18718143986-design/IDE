@@ -3782,8 +3782,8 @@ design:
   interfaces: []
   test_plan:
     - { acceptance_id: P190-A, test_path: tests/unit/p1-90-openhands-gateway-preflight.test.ts, level: unit, debt: "固定 digest 的实际 CLI 行为需手动 Docker 实测" }
-    - { acceptance_id: P190-B, test_path: scripts/manual/p190-openhands-gateway-preflight.mts, level: integration, debt: "必须观察到 OpenHands/LiteLLM 实际 chat-completion 请求，不得仅 curl" }
-    - { acceptance_id: P190-C, test_path: scripts/manual/p190-openhands-gateway-preflight.mts, level: integration, debt: "mock-only 环境；网络 DENY 与负例需保留原始证据" }
+    - { acceptance_id: P190-B, test_path: tests/unit/p1-90-openhands-gateway-preflight.test.ts, level: integration, debt: "Vitest 文件仅承接配置/夹具回归；OpenHands/LiteLLM 实际 chat-completion 必须另执行 p190-openhands-gateway-preflight.mts 并保留请求证据，不得仅 curl" }
+    - { acceptance_id: P190-C, test_path: tests/unit/p1-90-openhands-gateway-preflight.test.ts, level: integration, debt: "Vitest 文件仅承接失败关闭与配置回归；mock-only Docker 实测、NetworkMode=none、allowlist deny、无 Gateway/socket down 负例须另执行 p190-openhands-gateway-preflight.mts 并保留原始证据" }
     - { acceptance_id: P190-D, test_path: tests/unit/p1-90-openhands-gateway-preflight.test.ts, level: unit, debt: "待开工交付" }
     - { acceptance_id: P190-E, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "专项报告、实测证据及后续实施合同草案属人工文档交付；门禁 npm run check:docs" }
 governance:
