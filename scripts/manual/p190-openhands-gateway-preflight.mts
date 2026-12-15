@@ -464,7 +464,7 @@ async function main(): Promise<void> {
       runnerPath,
       env,
     });
-    const noGatewayBlocked = noGateway.result.status !== 0;
+    const noGatewayBlocked = noGateway.result.status !== 0;\n    const noGatewayFacts = containerFacts(noGateway.inspect);
 
     const networkProbe = run("docker", [
       "run", "--rm", "--platform", "linux/arm64", "--network", "none",
@@ -502,7 +502,7 @@ async function main(): Promise<void> {
         allowlist_deny_status: denyStatus,
         gateway_child_unexpected_exit: childExitedUnexpectedly && gateway.getExitInfo()?.unexpected === true,
         socket_unreachable_after_child_exit: socketClosed,
-        no_gateway_client_blocked: noGatewayBlocked,
+        no_gateway_client_blocked: noGatewayBlocked,\n        no_gateway_network_mode_none: noGatewayFacts.networkModeNone,\n        no_gateway_socket_mount_absent: !noGatewayFacts.socketMountPresent,
         no_egress_probe_blocked: networkDenied,
       },
       evidence_class: "agent-run script output; requires human review and Mac Docker reproduction",
