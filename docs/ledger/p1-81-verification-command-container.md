@@ -1,6 +1,6 @@
 # P1.81 — Verification Commands in Container
 
-> **Status: WIP / implementation PR open.** This report records the implementation and current evidence limits. It is not an independent acceptance, security certification, or debt-closure record. No merge is authorized by this report.
+> **Status as of 2026-12-16: implementation PR #748 is merged; TASK-P1.81 remains IN_PROGRESS.** Tina has reported Mac ARM64 image, Daemon-process configuration, unit/regression, and standalone Docker probe results. However, real Stagent Orchestrator-driven T/I execution and a live Daemon-level missing-image negative run are not evidenced. The #748 merge-authorization evidence gap also remains open. This report is not an independent acceptance, security certification, or debt-closure record; this update does not grant or imply retroactive merge approval.
 
 ## 1. Authorization and scope
 
@@ -107,3 +107,78 @@ These changes are in commit 833849cb4c71307c11dd4d0322717710ef6b55be.
 - CI and the PR ARM64 image/runtime smoke workflow remain queued at the time of this update. They have not been counted as passing.
 
 - Follow-up: the verification host also mounts `/work/.tmp` as a separate ephemeral tmpfs for the Vitest global-setup scratch directory; the PR smoke workflow provisions its mountpoint before starting the read-only Worktree container.
+
+
+## 11. Post-merge acceptance reconciliation (2026-12-16)
+
+### 11.1 Main-branch implementation and CI facts
+
+The implementation PR [#748](https://github.com/he18718143986-design/IDE/pull/748) is merged. Its merge commit is `d24944d615f7fc62c25c73677813c48280c4f6c2` (2026-12-13). The associated main CI run [49107777996](https://github.com/he18718143986-design/IDE/actions/runs/49107777996) completed successfully with all 16 returned jobs passing, including Ubuntu / macOS / Windows unit, lint, typecheck and slow-test jobs, plus Docs, Knowledge and Performance gates.
+
+The main verification-image workflow [49107778033](https://github.com/he18718143986-design/IDE/actions/runs/49107778033) completed successfully and published the immutable Linux ARM64 image:
+
+```sh
+STAGENT_VERIFICATION_IMAGE=ghcr.io/he18718143986-design/ide-verification@sha256:d677e96ebeabcf4d07aefbe143d59b611a693232ccb8a8cb05c4e68638708ead
+```
+
+This is the published image for main commit `d24944d6`. The later P1.81a pull-request image workflow [49602729171](https://github.com/he18718143986-design/IDE/actions/runs/49602729171) is a PR smoke build with `push: false`; its local build digest is not a published GHCR image and must not be substituted into the production Daemon setting.
+
+### 11.2 Mac field evidence reported; Daemon-driven T/I acceptance remains open
+
+Tina supplied the following Mac field results for the 2026-12-15 run (reported local time 18:46–18:52). These are recorded as **user-reported field evidence**; the terminal transcript, sanitized Daemon logs, and Docker command output were not attached to this repository PR and have not been independently reproduced here.
+
+| Check | Reported result | Evidence classification |
+|---|---|---|
+| Source baseline | `main` @ `d24944d6` | User-reported local Git output |
+| Verification image | Full digest `ghcr.io/he18718143986-design/ide-verification@sha256:d677e96ebeabcf4d07aefbe143d59b611a693232ccb8a8cb05c4e68638708ead`; image inspect reported `linux/arm64` | User-reported Docker pull / inspect |
+| Daemon process configuration | New Daemon PID `78691`, port `3001`; process environment contained the full `STAGENT_VERIFICATION_IMAGE` digest; `stagent status` reported running | User-reported process and CLI output |
+| P1.81 focused unit test | `14/14` passed | User-reported local Vitest output |
+| P0.3a / P0.3b / P1.36 regression suite | `24/24` passed (10 + 6 + 8) | User-reported local Vitest output |
+| Standalone Docker platform probe | Container reported `linux/arm64`, not host `darwin/arm64` | Direct Docker probe; not a Stagent Orchestrator invocation |
+| Standalone network probe | `--network none` blocked the probe | Direct Docker probe; not a contract-level execution |
+| Standalone read-only mount probe | Write attempt against a read-only mount was rejected | Direct Docker probe; not proof of the P1.81 I-phase remount path |
+| Missing-image fail-closed | P1.81 unit test for missing verification-host configuration reported BLOCKED / no host fallback | Unit-test evidence; not a live command submitted to a no-image Daemon |
+
+The Daemon process itself was brought up with the expected image digest in its environment. This is useful Mac launch/configuration evidence and closes the prior question of whether the setting reached the intended process. It does **not**, on its own, prove that the real Orchestrator selected that verification host for an actual contract command.
+
+#### Remaining runtime evidence
+
+The attempted contract submission through the Daemon API did not reach a valid contract endpoint. The CLI `stagent check obligations` only classifies an existing report; it does not initiate T/I execution. The subsequent Docker commands directly exercised the image's platform, network namespace, and read-only mount behavior, but bypassed the Stagent contract → Orchestrator → Gateway → verification-container call path.
+
+Consequently, this session does **not** establish:
+1. A real `SANDBOX_ENFORCED` verification command issued by Stagent ran in the configured verification container.
+2. A real T phase generated and executed its obligation test through the verification host, followed by an I phase in which the exact T-written test file was re-mounted read-only.
+3. A real command submitted to a Daemon running without `STAGENT_VERIFICATION_IMAGE` returned BLOCKED without host execution. The reported negative result is from the unit test, not a live no-image Daemon invocation.
+4. Live Stagent-run evidence for bounded/redacted output, Docker-client/container cleanup, and the actual contract-scoped mount set.
+
+The separate P1.81a Mac ARM64 13/13 result remains evidence for P1.81a's entrypoint NUL cases only; it is not a substitute for the missing P1.81 Orchestrator/T/I acceptance.
+
+Reported environment: macOS `27.2.0`, Docker `29.6.1`, Engine `29.0.1`. Preserve sanitized terminal transcripts and Daemon/container metadata in a follow-up evidence record. Do not include tokens, secret values, or contents from `.stagent/`.
+
+### 11.3 #748 merge-authorization evidence gap
+
+P-552 (2026-12-13) and the active TASK-P1.81 card state that the authorization covered construction only and **did not include PR merge authorization**; the card requires Tina's separate approval before merge.
+
+The GitHub records inspected for PR [#748](https://github.com/he18718143986-design/IDE/pull/748) show:
+
+- `merged_at`: `2026-12-13T12:09:50Z`
+- `merge_commit_sha`: `d24944d615f7fc62c25c73677813c48280c4f6c2`
+- `merged_by`: `he18718143986-design`
+- `auto_merge`: `null`
+- Submitted PR reviews returned by the reviews endpoint: **0**
+- PR conversation comments / issue comments returned by the queried endpoints: **0**
+
+The merge commit's committer identity is `GitHub <noreply@github.com>`; that identity alone does not establish that GitHub auto-merge was enabled. The PR API instead identifies the merge actor in `merged_by` and reports `auto_merge: null`.
+
+Within the GitHub PR review, conversation, and comment records inspected, no separate pre-merge approval is present. This is an **authorization evidence gap / governance exception** against the approval condition recorded in P-552. It does not prove that no approval could have been communicated outside GitHub; no such external record was supplied or verified during this audit.
+
+Do not rewrite P-552, do not backdate or fabricate a pre-merge approval, and do not represent this documentation PR as ratification of #748. The exception remains open for Tina's separate disposition or provision of the original contemporaneous approval evidence.
+
+### 11.4 Status decision
+
+TASK-P1.81 remains `IN_PROGRESS`.
+
+The main implementation, 16-job main CI, published immutable ARM64 image, and the user-reported Mac process/configuration, unit/regression, and standalone Docker probe checks are recorded. Those results establish meaningful partial field validation, but do not establish the production Stagent Orchestrator path for verification + T/I obligations, a live no-image Daemon BLOCKED result, or the output/cleanup/scope behavior through an actual contract invocation.
+
+The separate #748 merge-authorization evidence gap is recorded as a governance exception and remains unresolved. Neither technical test success nor this documentation update supplies retroactive merge authorization. T1 / T3 remain outside TASK-P1.81 and are not closed by the container implementation. No task status is upgraded by this addendum.
+

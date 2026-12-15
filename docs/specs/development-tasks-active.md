@@ -2796,6 +2796,8 @@ governance:
 >
 > **审批边界**：P-552 已授权本卡施工及列明的最小范围扩展；**未授权合并**。PR 全绿、CLEAN 且完成 Tina 现场 Docker Desktop ARM64 验证后，须另行取得合入批准。
 
+> **合并与 Mac 现场验收状态核对（2026-12-16）**：PR [#748](https://github.com/he18718143986-design/IDE/pull/748) 已合入 main，merge commit 为 `d24944d615f7fc62c25c73677813c48280c4f6c2`；main CI [49107777996](https://github.com/he18718143986-design/IDE/actions/runs/49107777996) 的 16 个 Job 全部成功；ARM64 验证镜像 [49107778033](https://github.com/he18718143986-design/IDE/actions/runs/49107778033) 已发布 digest `sha256:d677e96ebeabcf4d07aefbe143d59b611a693232ccb8a8cb05c4e68638708ead`。Tina 报告 Mac 主 Daemon PID `78691` / port `3001` 已加载该 digest；P1.81 单测 14/14、P0.3a/P0.3b/P1.36 回归 24/24，以及直接 Docker 的 ARM64 / 网络隔离 / 只读挂载探针均通过。**证据边界**：实际 Stagent 合同未成功触发，故未证明 Daemon → Orchestrator → 容器的真实验证命令及 T/I 两阶段；缺镜像负例仅有单测 BLOCKED 证据，未完成无镜像 Daemon 的现场命令验证。P1.81 继续 `IN_PROGRESS`。另，P-552 明确不含合并授权；GitHub #748 的 `merged_by` 为仓库所有者账号、`auto_merge=null`，当前可查 PR review / conversation / issue comments 均无独立批准记录，登记为授权证据缺口；这不排除外部渠道记录，也不作追溯授权。P1.81a 的 Mac ARM64 13/13 是独立 entrypoint 测试，不替代本卡 T/I 验收。详见专项报告 §11。
+
 ```yaml task-card
 id: TASK-P1.81
 status: IN_PROGRESS
@@ -2886,11 +2888,11 @@ design:
     - { path: .github/workflows/verification-image.yml, change: create, why: "P-552 例外：仅 main 发布不可变镜像 digest", symbols: [] }
   interfaces: []
   test_plan:
-    - { acceptance_id: P181-A, test_path: tests/daemon/p1-81-verification-in-container.test.ts, level: unit, debt: "新增用例已写；CI 待验证" }
-    - { acceptance_id: P181-B, test_path: tests/daemon/p1-81-verification-in-container.test.ts, level: unit, debt: "新增用例已写；CI 待验证" }
-    - { acceptance_id: P181-C, test_path: tests/daemon/p1-81-verification-in-container.test.ts, level: unit, debt: "新增用例已写；跨平台回归 CI 待验证" }
-    - { acceptance_id: P181-D, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "schema 不改属范围约束，由 diff 核对；门禁 npm run check:docs" }
-    - { acceptance_id: P181-E, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "专项报告与台账回写属文档交付；门禁 npm run check:docs" }
+    - { acceptance_id: P181-A, test_path: tests/daemon/p1-81-verification-in-container.test.ts, level: unit, debt: "main CI run 49107777996 passed all 16 jobs; Tina reports Mac P1.81 focused unit suite 14/14, but actual Orchestrator verification/T-I container invocation remains unproven" }
+    - { acceptance_id: P181-B, test_path: tests/daemon/p1-81-verification-in-container.test.ts, level: unit, debt: "Tina reports missing verification-host configuration is BLOCKED in unit coverage; no live command was submitted to a no-image Daemon, so field negative acceptance remains open" }
+    - { acceptance_id: P181-C, test_path: tests/daemon/p1-81-verification-in-container.test.ts, level: unit, debt: "main CI run 49107777996 passed all 16 jobs; Tina reports P0.3a/P0.3b/P1.36 Mac regression tests 24/24" }
+    - { acceptance_id: P181-D, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "schema unchanged by reviewed PR #748 diff; main CI Docs check passed in run 49107777996" }
+    - { acceptance_id: P181-E, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "Report and main Docs gate passed; Mac Daemon process/image config and standalone Docker probes reported PASS, but real Orchestrator T/I execution and live no-image Daemon BLOCKED remain unproven; #748 merge-authorization evidence gap recorded in report §11.3" }
 governance:
   spec_refs:
     - docs/specs/development-tasks-active.md#task-p1.81
