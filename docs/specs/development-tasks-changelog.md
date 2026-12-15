@@ -5,7 +5,7 @@
 - **实现范围**：`.github/workflows/ci.yml` 只新增 workflow 根级 `concurrency`（group = `ci-${{ github.event.pull_request.number || github.ref }}`，`cancel-in-progress: true`）；新增 `tests/unit/ci-workflow-concurrency.test.ts`；同步 active 卡 / index。本卡不改 triggers、Job names、platform matrix、required status contexts、main ruleset、Verification Image workflow 或产品代码。
 - **历史运行边界**：此配置不追溯取消在配置生效前创建的旧 runs；#750 既有 queued runs 仍须通过 GitHub Actions UI 人工取消。不能把新并发配置描述为已清理旧队列。
 - **验收**：静态回归锁定唯一根级配置；同一 PR 的两个连续 head 以成对 Actions run 状态证明旧 run 被取消、新 run 继续；不同 PR 的 group 不互相影响；本 PR 必需 CI 全绿后再回写 `COMPLETED`。本条不授予合并批准。
-- **施工分支**：`feat/ci-pr-run-concurrency`；独立 PR 待创建。**不修改 #750**，不合入 main。
+- **施工分支 / Draft PR**：`feat/ci-pr-run-concurrency`；[#751](https://github.com/he18718143986-design/IDE/pull/751)；基线 main `d24944d6`。**不修改 #750**，不合入 main。
 
 ## P-552 · 2026-12-13 · TASK-P1.81 开工授权与最小范围扩展（验证命令进 Linux ARM64 容器）
 
