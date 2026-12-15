@@ -469,7 +469,8 @@ async function main(): Promise<void> {
       runnerPath,
       env,
     });
-    const noGatewayBlocked = noGateway.result.status !== 0;\n    const noGatewayFacts = containerFacts(noGateway.inspect);
+    const noGatewayBlocked = noGateway.result.status !== 0;
+    const noGatewayFacts = containerFacts(noGateway.inspect);
 
     const networkProbe = run("docker", [
       "run", "--rm", "--platform", "linux/arm64", "--network", "none",
