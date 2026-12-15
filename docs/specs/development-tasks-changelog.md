@@ -1,3 +1,12 @@
+## P-555 · 2026-12-16 · 独立立卡 TASK-P1.90：OpenHands MODEL_GATEWAY 接线前技术验证与实施边界冻结
+
+- **背景与授权**：Tina 要求 OpenHands Gateway 接线独立建立任务，不并入 P1.81。本次仅建立独立技术验证任务卡；不授权修改 OpenHands / Daemon 生产代码，不授权真实供应商凭据或计费请求，也不授权 TASK-P1.91 后续施工。
+- **编号与基线**：实读 main 的任务版本头首条为 P-552（第 535 条 / 可见 `366.`），随后 P-551（第 534 条 / 可见 `365.`）；changelog 首条 P-554、其上一条 P-552，故本条使用 P-555，版本头第 536 条 / 可见 `367.`。TASK-P1.90 与 §3.4ga 未占用。
+- **立卡**：新增 TASK-P1.90 `NEW_TASK`，性质为评估 + 固定镜像实测 + mock-only 测试夹具。锁定 OpenHands 0.59.0 当前 digest，要求证明实际 OpenHands/LiteLLM 请求经容器 TCP→UDS 桥、Daemon ModelGatewayChildHost / ModelGatewayProxy 到达本地 OpenAI-compatible mock；验证 sentinel 不泄露、精确 allowlist、Gateway down fail-closed、容器 NetworkMode=none。
+- **技术边界**：P1.66 / P1.67 为硬依赖；P1.67 现有复测只证明 UDS raw HTTP allow/deny 与网络隔离，不证明 OpenHands 模型请求已通过 Gateway。0.59.0 环境覆盖参数与 LiteLLM UDS 传输仍列为必须实测的问题。首批仅 OpenAI-compatible + Bearer；不纳入 Anthropic x-api-key 等协议。
+- **范围隔离**：本卡 writable 仅验证脚本 / 测试 / 报告 / 任务台账；OpenHands adapter、default-worker-registry、Daemon、Docker Host、child Gateway 生产实现均 readonly；P1.81 状态、范围与证据不改。
+- **后续门槛**：只有 P190-A～P190-E 全部通过，才提出独立 TASK-P1.91 施工合同；技术验证失败则记录 blocker，不绕过网络或凭据边界。**立卡 ≠ 开工 ≠ 技术验证通过 ≠ 接线完成**。
+
 ## P-554 · 2026-12-16 · P1.81 Mac 阶段一验收记录与 #748 授权证据缺口登记（方案 B，不关闭任务）
 
 - **背景**：PR #748 已合入 main `d24944d615f7fc62c25c73677813c48280c4f6c2`；main CI run `49107777996` 的 16 个 Job 全部成功，ARM64 验证镜像由 workflow `49107778033` 发布。Tina 报告 2026-12-15 Mac 现场完成镜像 / Daemon 配置核对、P1.81 专项测试 14/14、P0.3a/P0.3b/P1.36 回归 24/24，以及直接 Docker 平台 / 网络 DENY / 只读挂载探针。
