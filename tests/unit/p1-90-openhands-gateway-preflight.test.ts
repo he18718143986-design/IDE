@@ -128,12 +128,12 @@ describe("TASK-P1.90 mock-only preflight", () => {
       container_sentinel_forwarded: false,
       authorization_scheme: "Bearer",
     });
-    expect(
-      fs.readFileSync(observationPath, "utf8"),
-    ).not.toContain(P190_HOST_GATEWAY_KEY);
-    expect(
-      fs.readFileSync(observationPath, "utf8"),
-    ).not.toContain(P190_CONTAINER_SENTINEL);
+    expect(fs.readFileSync(observationPath, "utf8")).not.toContain(
+      P190_HOST_GATEWAY_KEY,
+    );
+    expect(fs.readFileSync(observationPath, "utf8")).not.toContain(
+      P190_CONTAINER_SENTINEL,
+    );
   });
 
   it("supports the LiteLLM streaming response shape without leaking credentials", async () => {
