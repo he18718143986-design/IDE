@@ -1366,6 +1366,7 @@ contract:
       - .github/workflows/ci.yml
       - tests/unit/ci-workflow-concurrency.test.ts
       - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks.md
       - docs/specs/development-tasks-index.md
       - docs/specs/development-tasks-changelog.md
     readonly_paths:
@@ -1387,6 +1388,7 @@ design:
     - { path: .github/workflows/ci.yml, change: modify, why: "为同一 PR 的后续提交取消过期 CI", symbols: [] }
     - { path: tests/unit/ci-workflow-concurrency.test.ts, change: create, why: "锁定 workflow-level 并发配置", symbols: [] }
     - { path: docs/specs/development-tasks-active.md, change: modify, why: "记录 DoR/DoD 与施工状态", symbols: [] }
+    - { path: docs/specs/development-tasks.md, change: modify, why: "在 §1.1 工程矩阵登记 TASK-CI.6", symbols: [] }
     - { path: docs/specs/development-tasks-index.md, change: modify, why: "登记 TASK-CI.6 索引", symbols: [] }
     - { path: docs/specs/development-tasks-changelog.md, change: modify, why: "留存 P-554 授权与范围记录", symbols: [] }
   interfaces: []
