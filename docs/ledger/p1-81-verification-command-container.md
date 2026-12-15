@@ -74,11 +74,15 @@ Containerization does **not** replace either item:
 
 This section is an assessment only. Neither T1 nor T3 is implemented or closed by P1.81.
 
-## 7. Acceptance posture
+## 7. Acceptance posture — Phase 1 recorded, Phase 2 open
 
-P1.81 remains **IN_PROGRESS** until the current PR head has green CI and the user's Mac Docker Desktop ARM64 end-to-end check is completed. Any Git/playtest/lockfile limitation above remains an explicit BLOCKED path, not a silent host fallback.
+**Phase 1 is recorded complete** in [`p1-81-mac-acceptance-phase1.md`](./p1-81-mac-acceptance-phase1.md): main implementation / CI / published ARM64 image, Mac Daemon image configuration, user-reported P1.81 unit and regression results, and standalone Docker platform / network / read-only capability probes are documented with their evidence classifications.
 
-No Evidence schema change, no independent acceptance, no elevation of evidence, and no cancellation of P1.73 debt is claimed.
+This is a **phase-level capability record**, not completion of the P1.81 end-to-end DoD. The current state remains **IN_PROGRESS** because no qualifying contract was present in the Mac Daemon (`GET /api/contracts` returned an empty array), no real `SANDBOX_ENFORCED` contract invoked the Orchestrator verification or T/I obligation path, and no live no-image Daemon command was observed to BLOCK without host fallback. T/I phase reports, exact I-phase read-only remount evidence, and contract-path output / cleanup / mount-scope evidence remain open.
+
+The OpenHands model Gateway connection is a separate prerequisite / work item: `daemon/worker/default-worker-registry.ts` is explicitly read-only in the P1.81 task card. It must not be changed under P1.81 without a new task and separate authorization. The #748 merge-authorization evidence gap is separately recorded as DB-GOV-01 and is not ratified by this report.
+
+Any Git / playtest / lockfile limitation above remains an explicit BLOCKED path, not a silent host fallback. No Evidence schema change, independent acceptance, evidence elevation, P1.73 debt cancellation, or task completion is claimed.
 
 
 ## 8. Follow-up implementation hardening (2026-12-13)
@@ -125,7 +129,7 @@ This is the published image for main commit `d24944d6`. The later P1.81a pull-re
 
 ### 11.2 Mac field evidence reported; Daemon-driven T/I acceptance remains open
 
-Tina supplied the following Mac field results for the 2026-12-15 run (reported local time 18:46–18:52). These are recorded as **user-reported field evidence**; the terminal transcript, sanitized Daemon logs, and Docker command output were not attached to this repository PR and have not been independently reproduced here.
+Tina supplied the following Mac field results for the 2026-12-15 run (reported local time 18:46–18:52). The phase-level record is in [`p1-81-mac-acceptance-phase1.md`](./p1-81-mac-acceptance-phase1.md). These are recorded as **user-reported field evidence**; the terminal transcript, sanitized Daemon logs, and Docker command output were not attached to this repository PR and have not been independently reproduced here.
 
 | Check | Reported result | Evidence classification |
 |---|---|---|
