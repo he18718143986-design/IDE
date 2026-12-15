@@ -90,6 +90,27 @@ OpenAI-compatible mock completion
 
 ## 6. 后续施工边界（当前仅为候选，不是授权）
 
+> **文件范围尚未冻结**：P190-A～P190-C 的固定镜像现场证据均未取得。下表是基于当前 main 源码事实的候选分层，不是 P1.91 施工合同；最终 writable / readonly 必须由真实 Docker 结果修订，并由 Tina 对新任务另行授权。
+
+| 路径 | 候选处理 | 当前依据 / 限制 |
+|---|---|---|
+| `daemon/worker/default-worker-registry.ts` | 候选 writable | 当前 `openhandsSandboxDispatchFactory` 未向适配器传入 `modelGateway`；仅在 P1.90 证明客户端配置与 UDS 路由可行后考虑最小传递。 |
+| `daemon/worker/cli-host/openhands-adapter.ts` | 候选 writable | 已有 `modelGateway` options、Key 不入容器与 socket 指针逻辑；是否需补模型名 / Base URL / env 覆盖参数，必须以固定镜像实测为准。 |
+| `daemon/worker/cli-host/docker-container-host.ts` | 默认 readonly，条件性复核 | 当前已有 UDS bind mount 与 DENY / `NetworkMode=none`；仅当实测证明现有接口不足，才在新卡中列为候选修改。不得放宽网络策略。 |
+| `daemon/worker/cli-host/model-gateway-child-host.ts` | 默认 readonly / 复用 | 已有独立 child 生命周期、stdin 配置、健康检查和 socket 清理；若生命周期负例暴露具体缺陷，再另行评审。 |
+| `daemon/worker/cli-host/model-gateway-child-entry.ts` | 默认 readonly / 复用 | 现有生产 child entry 复用 `ModelGatewayProxy`；P1.90 mock child 不替代它。 |
+| `daemon/worker/cli-host/model-gateway-proxy.ts` | readonly / 复用 | 现有精确 allowlist 与 Bearer 覆盖实现；P1.90 不修改代理策略。 |
+| `daemon/worker/worker-dispatch.ts` | readonly | 除非新证据证明派工 context 无法承载所需 options，否则不改派工主路径。 |
+| `daemon/server.ts` | readonly | P1.90 未发现需要新增监听或 server lifecycle；不得为 Gateway 新开监听。 |
+| `daemon/worker/sandbox/container-host.ts` | readonly | 继续使用现有容器 Host 约束，不放宽隔离。 |
+| `tests/unit/openhands-sandbox.test.ts` | P1.91 候选测试扩展 | 在新授权后补充 Registry / adapter 注入的回归测试。 |
+| `tests/unit/p1-67-model-gateway-wiring.test.ts` | P1.91 候选测试扩展 | 在新授权后扩展已有 lifecycle / UDS wiring 测试，不追改既有基线结论。 |
+| `tests/integration/p1-91-openhands-model-gateway.test.ts` | P1.91 候选新建 | 应覆盖真实 OpenHands/LiteLLM 客户端、mock upstream、secret inspection、allowlist deny、Gateway crash 与 no-direct-fallback。 |
+| `docs/ledger/p1-91-openhands-model-gateway-wiring.md` | P1.91 候选新建 | 记录独立验收证据；只有 P1.90 全部通过且新任务获批后才创建。 |
+
+P1.90 阶段以上生产路径全部仍属 readonly。本任务当前阻塞为：没有可用 Docker Engine 的执行环境，故目标 ARM64 digest 未运行；P190-A / B / C 的真实 CLI、LiteLLM 请求和隔离负例证据缺失。替代方案不是放宽出站网络或回退直连，而是由用户在 Mac Docker Desktop 执行固定镜像 mock-only 脚本；若该路径仍不能通过，则停止并记录具体失败，不施工 P1.91。
+
+
 若 P190-A～P190-D 全部通过，建议 P1.91 只考虑以下后续实施面，并在新卡中按实测修订：
 
 - 将已验证的 `modelGateway` options 从受控派工 context 传入 OpenHands adapter。
