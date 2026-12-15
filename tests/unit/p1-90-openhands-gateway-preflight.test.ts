@@ -221,5 +221,4 @@ describe("TASK-P1.90 mock-only preflight", () => {
       expect(report).toContain(candidatePath);
     }
   });
-
 });
