@@ -51,7 +51,7 @@ describe("TASK-P1.90 mock-only preflight", () => {
       hasTask: true,
       hasHeadless: true,
       hasOverrideWithEnvs: true,
-      configFileFlag: "-c",
+      configFileFlag: "--config-file",
       hasDirectory: true,
       hasIterations: true,
       hasBudget: true,
@@ -76,7 +76,7 @@ describe("TASK-P1.90 mock-only preflight", () => {
     expect(plan.args).toContain("-t");
     expect(plan.args).toContain("-d");
     expect(plan.args).toContain("/work/config.toml");
-    expect(plan.args).toContain(P190_MODEL);
+    expect(plan.args).not.toContain(P190_MODEL); // Model selection is supplied via the selected env/config channel.
   });
 
   it("mocks a valid OpenAI-compatible chat completion and records only booleans", async () => {
