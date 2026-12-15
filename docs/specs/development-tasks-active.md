@@ -3789,6 +3789,7 @@ design:
     - { acceptance_id: P190-B, test_path: tests/unit/p1-90-openhands-gateway-preflight.test.ts, level: unit, debt: "单测仅覆盖 mock 协议形状与凭据观察；真实 OpenHands/LiteLLM 请求仍需固定镜像 Docker 实测" }
     - { acceptance_id: P190-C, test_path: tests/unit/p1-90-openhands-gateway-preflight.test.ts, level: unit, debt: "单测只覆盖 sentinel/凭据观察；NetworkMode=none、allowlist deny、Gateway/socket down 与 no-direct-fallback 仍需 Docker 现场证据" }
     - { acceptance_id: P190-D, test_path: tests/unit/p1-90-openhands-gateway-preflight.test.ts, level: unit, debt: "待开工交付" }
+    - { acceptance_id: P190-E, test_path: tests/unit/p1-90-openhands-gateway-preflight.test.ts, level: unit, debt: "单测仅防止报告 OPEN 状态与 DoD 丢失；逐文件边界和 P1.91 合同仍需人工评审，且不因本项自动授权" }
 governance:
   spec_refs:
     - docs/specs/development-tasks-active.md#task-p1.90
