@@ -175,7 +175,7 @@ Docker Host 当前 `buildArgs()` 使用 `docker run --rm --name <name>`。为了
 5. 使用捕获的容器名执行真实 `docker inspect`；
 6. 将 inspect 结果与本次 Host、阶段、合同和运行记录绑定；
 7. inspect 失败必须令测试失败；
-8. 在单一 `finally` 清理路径调用注入的 cleanup，清理失败不得吞掉。
+8. 使用同一个幂等 `cleanupOnce` 作为 Host 的 cleanup 注入与测试 `finally` 清理入口：正常退出由 finally 清理；Host 因 timeout / signal 触发内部清理时复用同一 guard；真实 `docker rm -f` 最多调用一次，清理失败必须传播。
 
 不要使用全局 `_lastProc`、容器名占位符、未关联本次 run 的 inspect 输出或吞错清理。对每个 Host / 每次容器执行建立独立记录，不能把 Worker Host 的挂载证据错记为 Verification Host 证据。
 
@@ -241,7 +241,7 @@ R3 因此使用：
 
 测试文件建议：`tests/daemon/p1-81b-probe-worker-sandbox-enforced.test.ts`。
 
-仅五个顶层测试：R1、R2、R3、R4A、R4B。可有共享 fixture/helper，但不增加第六个测试。测试注册表可提供一个确定性、可执行的 test-only SANDBOX_ENFORCED adapter/factory，避免真实供应商请求；该 factory 必须经过生产 `requireControlledDispatch()`、真实 `runWorker()`、真实 `runInSandbox()`、真实 Docker Host。它不能伪造 SandboxWitness。T/I/report hooks 一律使用生产默认组装。
+仅五个顶层测试：R1、R2、R3、R4A、R4B。可有共享 fixture/helper，但不增加第六个测试。测试注册表可提供一个确定性、可执行的 test-only SANDBOX_ENFORCED adapter/factory，避免真实供应商请求；该 factory 必须经过生产 `requireControlledDispatch()`、真实 `runWorker()`、真实 `runInSandbox()`、真实 Docker Host。它不能伪造 SandboxWitness。T/I/report hooks 一律使用生产默认组装。 R2 的 test-only adapter 必须逐项镜像当前 `OpenHandsSandboxAdapter.run()` 的挂载模式推导：非空 writable_paths 才传 `mountMode: "scoped"` 与 scope；空 writable_paths 时不得自行补 `readonly_enforced`。否则测试桩会掩盖当前生产控制流缺口。
 
 | ID | 真实入口 / 行为 | 关键断言 | 容器证据来源 |
 |---|---|---|---|
