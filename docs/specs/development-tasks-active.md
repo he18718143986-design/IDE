@@ -3829,3 +3829,148 @@ governance:
     illumination: unchanged
     gateway_write_scope: unchanged
 ```
+
+---
+
+<a id="task-ci.6"></a>
+
+#### 【Task CI.6】同一 PR 的 CI 新提交替代旧运行（Workflow concurrency）`[IN_PROGRESS · P-558]`
+
+> **立卡与施工说明（2026-12-16 · P-558）**：#750 的多次提交触发多轮 CI，旧提交运行仍排队，macOS Runner 队列因此积压。现行 `.github/workflows/ci.yml` 只有 `push: main`、`pull_request` 与 `workflow_dispatch` 触发，没有 workflow-level `concurrency`。本卡只增加工作流级并发组：PR 按 PR number 隔离，非 PR 事件回退到 `github.ref`；新运行可取消同组的旧运行。**此配置只作用于含该配置的工作流运行，不会追溯取消此前已排队的历史运行**；历史队列仍须单独清理。本卡与 #750 修复范围完全分离。
+>
+> **施工范围**：只修改 `.github/workflows/ci.yml` 根级并发设置，新增静态回归测试，并同步任务卡索引 / 修订流水。不得改变触发条件、必需检查名称、Job 矩阵、规则集或 Verification Image workflow。状态在同 PR 替代行为有 Actions 证据且必需 CI 通过前保持 `IN_PROGRESS`。
+
+```yaml task-card
+id: TASK-CI.6
+status: IN_PROGRESS
+contract:
+  intent:
+    title: CI workflow per-PR concurrency and superseded-run cancellation
+    description: >-
+      同一 PR 的新提交只保留最新一轮 CI，旧的 pending / in-progress CI run 自动取消；
+      不同 PR 互不取消；push main 与 workflow_dispatch 使用 ref 作为分组回退。
+    risk_level: LOW
+  acceptance:
+    - id: CI6-P1
+      check: auto
+      text: >-
+        .github/workflows/ci.yml 在 workflow 根级声明唯一 concurrency block，
+        group 为 ci-${{ github.event.pull_request.number || github.ref }}。
+    - id: CI6-P2
+      check: auto
+      text: >-
+        concurrency.cancel-in-progress 为 true；同一 PR 新提交的运行会替代旧运行，
+        且不同 PR 使用不同 group，不相互取消。
+    - id: CI6-P3
+      check: auto
+      text: >-
+        push main 与 workflow_dispatch 无 pull_request.number 时回退到 github.ref；
+        原有 on 触发器、Job 名称、矩阵和必需 status-check 上下文不变。
+    - id: CI6-P4
+      check: auto
+      text: >-
+        tests/unit/ci-workflow-concurrency.test.ts 对 workflow-level concurrency 的分组表达式、
+        cancel-in-progress 与唯一根级配置提供回归断言。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - .github/workflows/ci.yml
+      - tests/unit/ci-workflow-concurrency.test.ts
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-changelog.md
+    readonly_paths:
+      - .github/workflows/verification-image.yml
+      - docs/specs/task-card-standard.md
+  verification:
+    commands:
+      - { alias: unit, executable: npx, args: [vitest, run, tests/unit/ci-workflow-concurrency.test.ts, --project, node] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+      - { alias: typecheck, executable: npm, args: [run, typecheck] }
+      - { alias: lint, executable: npm, args: [run, lint] }
+design:
+  approach: >-
+    在 .github/workflows/ci.yml 顶层设置 concurrency group，按
+    github.event.pull_request.number 分隔 PR；非 PR 事件回退 github.ref。
+    cancel-in-progress: true 使新运行替代同组旧运行。通过一项 Vitest 回归断言
+    锁定 YAML 结构，并用本 PR 连续两个 head 的 Actions 运行状态验证真实取消行为。
+  touches:
+    - { path: .github/workflows/ci.yml, change: modify, why: "为同一 PR 的后续提交取消过期 CI", symbols: [] }
+    - { path: tests/unit/ci-workflow-concurrency.test.ts, change: create, why: "锁定 workflow-level 并发配置", symbols: [] }
+    - { path: docs/specs/development-tasks-active.md, change: modify, why: "记录 DoR/DoD 与施工状态", symbols: [] }
+    - { path: docs/specs/development-tasks.md, change: modify, why: "在 §1.1 工程矩阵登记 TASK-CI.6", symbols: [] }
+    - { path: docs/specs/development-tasks-index.md, change: modify, why: "登记 TASK-CI.6 索引", symbols: [] }
+    - { path: docs/specs/development-tasks-changelog.md, change: modify, why: "留存 P-558 授权与范围记录", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: CI6-P1, test_path: tests/unit/ci-workflow-concurrency.test.ts, level: unit }
+    - { acceptance_id: CI6-P2, test_path: tests/unit/ci-workflow-concurrency.test.ts, level: unit, debt: "同 PR 新 head 取消旧运行、跨 PR 隔离为 GitHub Actions 运行态行为，须附本 PR 成对 run 证据。" }
+    - { acceptance_id: CI6-P3, test_path: tests/unit/ci-workflow-concurrency.test.ts, level: unit }
+    - { acceptance_id: CI6-P4, test_path: tests/unit/ci-workflow-concurrency.test.ts, level: unit }
+governance:
+  spec_refs:
+    - docs/specs/task-card-standard.md
+    - docs/specs/development-tasks-active.md#task-ci.6
+  depends_on: []
+  code_facts:
+    - { ref: ".github/workflows/ci.yml::on", note: "CI triggers on push to main, pull_request, and workflow_dispatch." }
+    - { ref: ".github/workflows/ci.yml::jobs.lint", note: "Existing platform matrix is materialized as named checks; this task must not rename or alter it." }
+  non_goals:
+    - "不取消历史提交已经创建的 workflow runs；历史队列需单独人工清理。"
+    - "不改 main ruleset 的 required status checks、审批规则、线性历史或 bypass 配置。"
+    - "不改 Windows continue-on-error 语义、Job 矩阵、触发条件、Verification Image workflow。"
+    - "不修改 #750 的文件、分支或 CI；本卡通过独立 PR 交付。"
+    - "不改变产品代码、Daemon、Gateway、Evidence 或合同。"
+  fail:
+    - "同一 PR 推出新 commit 后，旧 CI run 仍保持 queued / in_progress 而未被替代。"
+    - "两个不同 PR 的运行共用 group，导致互相取消。"
+    - "push main 或 workflow_dispatch 因 group 缺少回退值而不能运行。"
+    - "改变任何必需检查名称、矩阵、触发条件或 main ruleset。"
+  adr_revisions: []
+  defaults:
+    - "PR 事件以 pull_request.number 为并发组标识；其余事件以 github.ref 为标识。"
+    - "采用 cancel-in-progress: true；只保留同组最新运行。"
+  open_questions: []
+  estimate: S
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+
+---
+
+<a id="task-audited.1"></a>
+
+#### 【Task AUDITED.1】AUDITED 合同退回待批受控边 `[COMPLETED]`
+
+> **归档注记（2026-11-07 · P-162）**：本卡已 COMPLETED（[#165](https://github.com/he18718143986-design/IDE/pull/165)/`b390254`，squash；立卡基线 #164/`9067d40` P-161）。完整卡正文（yaml + 交付清单、默认/未做边界）迁入 [`development-tasks-completed.md` §3.4ac](./development-tasks-completed.md#task-audited.1)。**交付**：`state-machine.ts` 增 `USER_RETURN_TO_PENDING`；`LIFECYCLE_TRANSITIONS.AUDITED` 含 `PENDING_APPROVAL`；`EDGE_GUARDS["AUDITED->PENDING_APPROVAL"]`（落点 `PENDING_REVIEW` + reason Fail-Closed）；两份 unit 单测锁定；**未**改 orchestrator（卡标可选，刻意不做）；规范 §11.3 / §9.1.1.1 本回写与代码逐字对齐（AR1-P1）。**诚实口径**：库层边已落地；**（P-171）** 生产接线由 [`TASK-AUDITED.2`](./development-tasks-completed.md#task-audited.2) `[COMPLETED]`（#178/`71684d4`）承接；#178 合入时 `index.tsx` 父级未接 · follow-up 进行中；**不**宣称端到端闭环；不销 OP-34；不碰 D.1e / S.3。
+
+---
+
+<a id="task-audited.2"></a>
+
+#### 【Task AUDITED.2】AUDITED 退回待批生产接线 `[COMPLETED]`
+
+> **归档注记（2026-11-08 · P-171）**：本卡已 COMPLETED（[#178](https://github.com/he18718143986-design/IDE/pull/178)/`71684d4`，squash；立卡基线 #177/`7d9fc2b` P-170；含 prettier `735ca06`）。完整卡正文（yaml + 交付清单、默认/未做边界）迁入 [`development-tasks-completed.md` §3.4af](./development-tasks-completed.md#task-audited.2)。**交付**：`orchestrator.returnToPending` + `POST /api/contracts/:id/return-to-pending` + `daemon-api.returnContractToPending` + ContractCard「退回待批」/`contract-return-to-pending`；仅 AUDITED+APPROVED；走 `USER_RETURN_TO_PENDING`；本机 24 passed；tsc 0；ubuntu+macOS CI 绿。**诚实口径**：#178 合入时 `src/routes/index.tsx` 父级 `onReturnToPending` **未接线**（卡外；按卡停工）；Tina 已授权 follow-up code PR 补父级接线（**进行中**）——非永久挂账、不另立产品卡；**不**宣称端到端闭环 / e2e；不销 OP-34；不碰 D.1e / S.3；不做 DS-6 DoR。
+
+---
+
+<a id="task-ds.1"></a>
+
+#### 【Task DS.1】macOS 本机助手 · 选文件夹开项目（RFC 切片）`[COMPLETED]`
+
+> **归档注记（2026-11-08 · P-167）**：本卡已 COMPLETED（[#171](https://github.com/he18718143986-design/IDE/pull/171)/`1701cab`，squash；立卡基线 #170/`3dde462` P-166；含 prettier `f030171` + 端口 `5977a37`）。完整卡正文（yaml + 交付清单、默认/未做边界）迁入 [`development-tasks-completed.md` §3.4ad](./development-tasks-completed.md#task-ds.1)。**交付**：`daemon/desktop/macos-folder-picker.ts`（注入 `execFileSync`，无 `child_process` 直 import）+ `POST /api/desktop/pick-folder`（AUTH+loopback）+ `daemon-api` + OpenProjectEntry/Welcome darwin 选夹入口；选中后复用 open/`#token=`；与最近列表/粘贴路径/`stagent open` 共存。**诚实口径**：**完成 ≠ D.1e 完成**；`TASK-D.1e` 仍 DEFERRED；不做 Electron/Tauri/Win/Linux/单窗 IDE；不宣称端到端闭环；不销 OP-34；不激活 S.3。UI 以 Mac UA 启发式展示（Daemon 501 为准）。
+
+---
+
+<a id="task-ds.2"></a>
+
+#### 【Task DS.2】macOS 本机助手 · 新建空项目开进工作台（RFC 切片）`[COMPLETED]`
+
+> **归档注记（2026-11-08 · P-169）**：本卡已 COMPLETED（[#174](https://github.com/he18718143986-design/IDE/pull/174)/`eacd101`，squash；立卡基线 #173/`2a7c404` P-168）。完整卡正文（yaml + 交付清单、默认/未做边界）迁入 [`development-tasks-completed.md` §3.4ae](./development-tasks-completed.md#task-ds.2)。**交付**：`daemon/desktop/create-empty-project.ts` + `POST /api/desktop/create-empty-project`（AUTH+loopback，同 pick-folder 门禁）+ `daemon-api` + OpenProjectEntry/Welcome darwin「新建空项目」；流程 名→pick-folder 选父目录→mkdir（E_EXISTS/非法名失败、非 recursive）→reopen/openWorkspaceByPath；取消选夹不 create；200 仅 `{ path }`；无 token/launchUrl。三套单测 16 passed（6+5+5）；tsc 0；回归 port-map+DS.1 UI 8 passed；端口 3700–3719。**诚实口径**：**完成 ≠ D.1e 完成**；`TASK-D.1e` 仍 DEFERRED；不做 Electron/Tauri/Win/Linux/单窗 IDE；不宣称端到端闭环；未碰 orchestrator/supervisor/Seal；不销 OP-34；不激活 S.3。
+
+---
