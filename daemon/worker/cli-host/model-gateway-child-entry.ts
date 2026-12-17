@@ -27,6 +27,15 @@ function emit(tag: string, payload: unknown): void {
   process.stdout.write(`${tag} ${JSON.stringify(payload)}\n`);
 }
 
+/** Wait until the final protocol line has been handed off to the parent pipe. */
+function emitAndFlush(tag: string, payload: unknown): Promise<void> {
+  return new Promise((resolve) => {
+    process.stdout.write(`${tag} ${JSON.stringify(payload)}\n`, () =>
+      resolve(),
+    );
+  });
+}
+
 function readConfigLine(): Promise<string> {
   return new Promise((resolve, reject) => {
     let buf = "";
@@ -166,12 +175,19 @@ async function main(): Promise<void> {
     if (stopping) return;
     stopping = true;
     try {
-      emit(MODEL_GATEWAY_CHILD_LINE.snapshot, gateway.getWitnessSnapshot());
+      // process.exit() may truncate asynchronous writes to a piped stdout.
+      // Flush SNAPSHOT before terminating so the host can persist egress_via.
+      await emitAndFlush(
+        MODEL_GATEWAY_CHILD_LINE.snapshot,
+        gateway.getWitnessSnapshot(),
+      );
     } catch {
       // best-effort
     }
     await gateway.stop();
     if (mock) await mock.close();
+    process.stdin.pause();
+    process.stdin.destroy();
     process.exit(0);
   };
   process.on("SIGTERM", () => void stop());
