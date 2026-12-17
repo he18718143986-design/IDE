@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { safeRmSync } from "../helpers/tmp";
 import {
   ensureAllowedCommand,
+  packageLocalBaselineGateBin,
   packageLocalStagentBin,
   packageLocalTsxPath,
   resolveStagentCli,
@@ -82,23 +83,31 @@ function evaluateCommands(
 function fixturePackageRoot(options: {
   withTsx?: boolean;
   withBin?: boolean;
+  withBaselineBin?: boolean;
 }): string {
   const root = tmpDir("stagent-j59-pkg-");
   if (options.withTsx !== false) {
     const tsxDir = path.join(root, "node_modules", "tsx", "dist");
     fs.mkdirSync(tsxDir, { recursive: true });
-    fs.writeFileSync(path.join(tsxDir, "cli.mjs"), "// fixture tsx\n");
+    fs.writeFileSync(path.join(tsxDir, "cli.mjs"), "// fixture tsx\\n");
   }
+  const binDir = path.join(root, "bin");
   if (options.withBin !== false) {
-    const binDir = path.join(root, "bin");
     fs.mkdirSync(binDir, { recursive: true });
-    fs.writeFileSync(path.join(binDir, "stagent.ts"), "// fixture bin\n");
+    fs.writeFileSync(path.join(binDir, "stagent.ts"), "// fixture bin\\n");
+  }
+  if (options.withBaselineBin !== false) {
+    fs.mkdirSync(binDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(binDir, "stagent-baseline-gate.ts"),
+      "// fixture baseline gate bin\\n",
+    );
   }
   return root;
 }
 
 describe("J59-R1 / J59-P1: stagent 解析为当前 Daemon 入口", () => {
-  it("J59-R1: executable 为 stagent 时解析为 process.execPath + tsx + 包内 bin/stagent.ts，args 保持 check baseline-gate --id …", () => {
+  it("J59-R1: baseline-gate 命令解析为 process.execPath + tsx + 包内 bin/stagent-baseline-gate.ts，args 保持 check baseline-gate --id …", () => {
     const packageRoot = fixturePackageRoot({});
     const args = ["check", "baseline-gate", "--id", "no-unused-forbidden"];
     const resolved = resolveStagentCli({
@@ -111,13 +120,30 @@ describe("J59-R1 / J59-P1: stagent 解析为当前 Daemon 入口", () => {
     expect(resolved.executable).toBe(process.execPath);
     expect(resolved.args).toEqual([
       packageLocalTsxPath(packageRoot),
-      packageLocalStagentBin(packageRoot),
+      packageLocalBaselineGateBin(packageRoot),
       "check",
       "baseline-gate",
       "--id",
       "no-unused-forbidden",
     ]);
     expect(resolved.args.slice(2)).toEqual(args);
+  });
+
+  it("普通 stagent 命令仍解析到完整 bin/stagent.ts", () => {
+    const packageRoot = fixturePackageRoot({});
+    const args = ["status", "--json"];
+    const resolved = resolveStagentCli({
+      executable: "stagent",
+      args,
+      packageRoot,
+    });
+    expect(resolved.ok).toBe(true);
+    if (!resolved.ok) return;
+    expect(resolved.args).toEqual([
+      packageLocalTsxPath(packageRoot),
+      packageLocalStagentBin(packageRoot),
+      ...args,
+    ]);
   });
 
   it("包根公式与 baseline-gates.ts 的 dirname(import.meta.url)/../.. 同源", () => {
@@ -132,6 +158,7 @@ describe("J59-R1 / J59-P1: stagent 解析为当前 Daemon 入口", () => {
     expect(fromGuard).toBe(fromHost);
     expect(fromGuard).toBe(packageRoot);
     expect(fs.existsSync(packageLocalStagentBin(packageRoot))).toBe(true);
+    expect(fs.existsSync(packageLocalBaselineGateBin(packageRoot))).toBe(true);
   });
 });
 
@@ -150,8 +177,8 @@ describe("J59-R3: 非 stagent 不改写", () => {
 });
 
 describe("J59-R2 / J59-P3: 解析失败不给出可 spawn 的 argv", () => {
-  it("J59-R2: 缺 bin/stagent.ts 时返回 missing_bin，不给出可 spawn 的 argv", () => {
-    const packageRoot = fixturePackageRoot({ withBin: false });
+  it("J59-R2: 缺 bin/stagent-baseline-gate.ts 时返回 missing_bin，不给出可 spawn 的 argv", () => {
+    const packageRoot = fixturePackageRoot({ withBaselineBin: false });
     const resolved = resolveStagentCli({
       executable: "stagent",
       args: ["check", "baseline-gate", "--id", "x"],

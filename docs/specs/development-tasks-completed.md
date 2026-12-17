@@ -12122,9 +12122,9 @@ design:
     - { path: tests/unit/j59-verify-command-resolve-observe.test.ts, change: create, why: "锁死解析成功/失败、非 stagent 不改写、白名单、独立错误码、J.56 片段口径与脱敏", symbols: [] }
   interfaces: []
   test_plan:
-    - { acceptance_id: J59-P1, test_path: tests/unit/j59-verify-command-resolve-observe.test.ts, level: unit, case: "J59-R1: executable 为 stagent 时解析为 process.execPath + tsx + 包内 bin/stagent.ts，args 保持 check baseline-gate --id …" }
+    - { acceptance_id: J59-P1, test_path: tests/unit/j59-verify-command-resolve-observe.test.ts, level: unit, case: "J59-R1: baseline-gate 命令解析为 process.execPath + tsx + 包内 bin/stagent-baseline-gate.ts，args 保持 check baseline-gate --id …" }
     - { acceptance_id: J59-P2, test_path: tests/unit/j59-verify-command-resolve-observe.test.ts, level: unit, case: "J59-P2: 已解析命令串加入该别名白名单，改写本身不触发 E_UNAUTHORIZED_COMMAND" }
-    - { acceptance_id: J59-P3, test_path: tests/unit/j59-verify-command-resolve-observe.test.ts, level: unit, case: "J59-R2: 缺 bin/stagent.ts 时返回 missing_bin，不给出可 spawn 的 argv" }
+    - { acceptance_id: J59-P3, test_path: tests/unit/j59-verify-command-resolve-observe.test.ts, level: unit, case: "J59-R2: 缺 bin/stagent-baseline-gate.ts 时返回 missing_bin，不给出可 spawn 的 argv" }
     - { acceptance_id: J59-P3, test_path: tests/unit/j59-verify-command-resolve-observe.test.ts, level: unit, case: "J59-R2: 缺 tsx 时返回 missing_tsx，不给出可 spawn 的 argv" }
     - { acceptance_id: J59-P3, test_path: tests/unit/j59-verify-command-resolve-observe.test.ts, level: unit, case: "J59-R2: 缺 execPath 时返回 missing_exec_path，不给出可 spawn 的 argv" }
     - { acceptance_id: J59-P4, test_path: tests/unit/j59-verify-command-resolve-observe.test.ts, level: unit, case: "J59-O4: 解析失败记为 E_COMMAND_NOT_RESOLVED，不记成 exit 1，白话锁定" }

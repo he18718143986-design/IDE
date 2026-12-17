@@ -6,7 +6,7 @@ import { safeRmSync } from "../helpers/tmp";
 
 import { ScopedWorktreeGateway } from "../../daemon/mcp/gateway";
 import {
-  packageLocalStagentBin,
+  packageLocalBaselineGateBin,
   packageLocalTsxPath,
   stagentPackageRootFromModuleUrl,
 } from "../../daemon/cli-host/resolve-stagent-cli";
@@ -40,7 +40,7 @@ const runCommandSpy = vi.mocked(runCommand);
 
 const PACKAGE_ROOT = stagentPackageRootFromModuleUrl();
 const TSX = packageLocalTsxPath(PACKAGE_ROOT);
-const BIN = packageLocalStagentBin(PACKAGE_ROOT);
+const BIN = packageLocalBaselineGateBin(PACKAGE_ROOT);
 
 interface CommandSpec {
   alias: string;
