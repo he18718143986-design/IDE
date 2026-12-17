@@ -4014,7 +4014,7 @@ contract:
       text: >-
         Ubuntu / Windows matrices、triggers、Windows continue-on-error、Docs / Knowledge / Perf jobs 不变。
     - id: CI7-P6
-      check: manual
+      check: both
       text: >-
         main ruleset 将三个旧 macOS required contexts 替换为唯一 consolidated context；
         保留所有 Ubuntu、Docs、Knowledge、Perf required contexts，不得降低 required gate。
@@ -4066,16 +4066,16 @@ design:
     - { acceptance_id: CI7-P3, test_path: tests/unit/ci-workflow-concurrency.test.ts, level: unit }
     - { acceptance_id: CI7-P4, test_path: tests/unit/ci-workflow-concurrency.test.ts, level: unit }
     - { acceptance_id: CI7-P5, test_path: tests/unit/ci-workflow-concurrency.test.ts, level: unit }
-    - { acceptance_id: CI7-P6, test_path: docs/specs/development-tasks-active.md, level: manual, debt: "需 GitHub ruleset 管理权限及同一 rollout 复核。" }
+    - { acceptance_id: CI7-P6, test_path: .github/workflows/ci.yml, level: integration, debt: "需 GitHub ruleset 管理权限及同一 rollout 复核。" }
     - { acceptance_id: CI7-P7, test_path: .github/workflows/ci.yml, level: integration, debt: "需 Actions proof run 的 runner allocation 证据。" }
 governance:
   spec_refs:
     - docs/specs/development-tasks-active.md#task-ci.7
-    - https://github.com/he18718143986-design/IDE/issues/766
+    - docs/specs/development-tasks.md#task-ci.7
   depends_on: []
   code_facts:
     - { ref: ".github/workflows/ci.yml::jobs.lint/typecheck/test/test-slow", note: "main baseline currently schedules each macos-latest matrix entry independently." }
-    - { ref: "main ruleset 26435584", note: "three required macOS contexts must be migrated to the consolidated context as part of the same rollout." }
+    - { ref: "docs/specs/development-tasks-active.md::TASK-CI.7", note: "three required macOS contexts must be migrated to the consolidated context as part of the same rollout." }
   non_goals:
     - "不修改 #751、#761 或 #756 的分支与文件。"
     - "不修改 Verification Image workflow。"
