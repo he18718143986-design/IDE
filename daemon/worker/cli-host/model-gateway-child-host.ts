@@ -473,7 +473,7 @@ export class ModelGatewayChildHost {
       if (typeof p?.pid === "number" && typeof p.address === "string") {
         this.readyReceived = true;
         resolveReady?.({ pid: p.pid, address: p.address });
-      }      }
+      }
     } else if (tag === MODEL_GATEWAY_CHILD_LINE.error) {
       const p = payload as { code?: unknown } | undefined;
       const code =
@@ -501,12 +501,7 @@ export class ModelGatewayChildHost {
     }
   }
 
-  /** 健康检查
-    }
-  }
-
-  /** 健康检查：子进程存活且 socket 可连。 */
-  async healthCheck(): Promise<boolean> {
+  /** 健康检查  async healthCheck(): Promise<boolean> {
     if (this.stateValue !== "ready") return false;
     return probeModelGatewaySocket(this.options.socketPath);
   }
@@ -543,8 +538,8 @@ export class ModelGatewayChildHost {
     });
     await Promise.race([this.exitPromise, killed]);
     const info = await this.exitPromise;
-    // 'exit' 表示进程已退出；'close' 才表示 stdout/stderr 已排空并关闭。
-    // 等到 close，确保 SNAPSHOT 等最后输出已经通过 data handler 消费。
+    // 'exit' 表示进程已退出；'close' 才表示 stdout/stderr 已排空。
+    // 等到 close，确保 SNAPSHOT 行已由父进程消费并处理 ACK。
     await this.closePromise;
     if (timer) clearTimeout(timer);
     child.stdin?.destroy();
@@ -556,7 +551,7 @@ export class ModelGatewayChildHost {
         "gateway child did not complete the SNAPSHOT_ACK shutdown handshake",
       );
     }
-    return info;    return info;
+    return info;
   }
 
   /** 诊断用：子进程 stderr 尾部（子进程不打印密钥）。 */
