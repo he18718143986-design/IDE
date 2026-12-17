@@ -108,7 +108,7 @@ async function main(): Promise<void> {
     Object.keys(options).length === 0 ? undefined : options,
   );
   const bodyMs = performance.now() - bodyStarted;
-  if (process.env.STAGENT_P181D_TIMING === "1") {
+  if (process.env["STAGENT_P181D_TIMING"] === "1") {
     process.stderr.write(
       `[TASK-P1.81d timing] baseline-gate ${id} import=${importMs.toFixed(1)}ms body=${bodyMs.toFixed(1)}ms\n`,
     );
