@@ -3974,3 +3974,128 @@ governance:
 > **归档注记（2026-11-08 · P-169）**：本卡已 COMPLETED（[#174](https://github.com/he18718143986-design/IDE/pull/174)/`eacd101`，squash；立卡基线 #173/`2a7c404` P-168）。完整卡正文（yaml + 交付清单、默认/未做边界）迁入 [`development-tasks-completed.md` §3.4ae](./development-tasks-completed.md#task-ds.2)。**交付**：`daemon/desktop/create-empty-project.ts` + `POST /api/desktop/create-empty-project`（AUTH+loopback，同 pick-folder 门禁）+ `daemon-api` + OpenProjectEntry/Welcome darwin「新建空项目」；流程 名→pick-folder 选父目录→mkdir（E_EXISTS/非法名失败、非 recursive）→reopen/openWorkspaceByPath；取消选夹不 create；200 仅 `{ path }`；无 token/launchUrl。三套单测 16 passed（6+5+5）；tsc 0；回归 port-map+DS.1 UI 8 passed；端口 3700–3719。**诚实口径**：**完成 ≠ D.1e 完成**；`TASK-D.1e` 仍 DEFERRED；不做 Electron/Tauri/Win/Linux/单窗 IDE；不宣称端到端闭环；未碰 orchestrator/supervisor/Seal；不销 OP-34；不激活 S.3。
 
 ---
+
+
+<a id="task-ci.7"></a>
+
+#### 【Task CI.7】合并 macOS Runner fan-out，同时保留四项验证 `[IN_PROGRESS · P-559]`
+
+> **开工记录（2026-12-18 · P-559）**：TASK-CI.7（[#766](https://github.com/he18718143986-design/IDE/issues/766)）在独立分支 `feat/ci-macos-runner-consolidation` 实施。将四个 macOS matrix job 收敛为一个 `macos-latest` job，顺序执行原有 Lint、Typecheck、Unit tests、Slow tests；每项独立可见，任一失败由最终 fail-closed 汇总步骤阻断。Ubuntu / Windows 矩阵、触发器及原有命令保持不变。**Ruleset rollout 是合并前置条件**：将三个旧 macOS required contexts 迁移为 `macOS validation (macos-latest)`，保留所有非 macOS required contexts；必须在同一 rollout 中完成并复核，不能先合并导致旧门禁失效。
+
+```yaml task-card
+id: TASK-CI.7
+status: IN_PROGRESS
+contract:
+  intent:
+    title: Reduce macOS runner fan-out while retaining all four validations
+    description: >-
+      每个 CI workflow run 只分配一个 macos-latest runner，顺序执行原有四项 macOS
+      验证；保留每项独立结果，并通过 fail-closed aggregate gate 维持 required check。
+    risk_level: MEDIUM
+  acceptance:
+    - id: CI7-P1
+      check: auto
+      text: >-
+        四个既有 matrix 不再包含 macos-latest；仅一个 macos-latest job 被调度。
+    - id: CI7-P2
+      check: auto
+      text: >-
+        Lint、Typecheck、Unit tests、Slow tests 使用原命令、平台和测试范围，并依序执行。
+    - id: CI7-P3
+      check: auto
+      text: >-
+        四项结果分别可见；单项失败不跳过后续项，最终汇总门禁失败。
+    - id: CI7-P4
+      check: auto
+      text: >-
+        checkout、setup-node、环境检查、npm ci 或 change classification 失败均不能使 macOS 门禁通过。
+    - id: CI7-P5
+      check: auto
+      text: >-
+        Ubuntu / Windows matrices、triggers、Windows continue-on-error、Docs / Knowledge / Perf jobs 不变。
+    - id: CI7-P6
+      check: both
+      text: >-
+        main ruleset 将三个旧 macOS required contexts 替换为唯一 consolidated context；
+        保留所有 Ubuntu、Docs、Knowledge、Perf required contexts，不得降低 required gate。
+    - id: CI7-P7
+      check: both
+      text: >-
+        同一 PR head 的证明运行只分配一个 macOS runner，四项验证全部成功。
+    - id: CI7-P8
+      check: auto
+      text: >-
+        不新增 skip、quarantine、平台条件、断言放宽、测试删除或 timeout 增加。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - .github/workflows/ci.yml
+      - tests/unit/ci-workflow-concurrency.test.ts
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-changelog.md
+    readonly_paths:
+      - .github/workflows/verification-image.yml
+      - docs/specs/task-card-standard.md
+      - all product / daemon / gateway runtime paths
+  verification:
+    commands:
+      - { alias: macos-workflow-regression, executable: npx, args: [vitest, run, tests/unit/ci-workflow-concurrency.test.ts, --project, node] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+      - { alias: typecheck, executable: npm, args: [run, typecheck] }
+      - { alias: lint, executable: npm, args: [run, lint] }
+design:
+  approach: >-
+    四个 macOS matrix entry 从既有 lint/typecheck/test/test-slow jobs 移出；
+    单一 macos-validation job 复用同样 setup 和命令。四个 validation steps 使用
+    continue-on-error + always()，确保单项失败不会跳过后续项；最终 aggregate step
+    校验 setup 与四项 outcome，任一非 success 即失败。Docs-only 按现有 changes
+    classification 语义成功结束；classification/setup 失败一律 fail closed。
+  touches:
+    - { path: .github/workflows/ci.yml, change: modify, why: "减少 macOS runner 分配至每个 workflow run 一个", symbols: [] }
+    - { path: tests/unit/ci-workflow-concurrency.test.ts, change: modify, why: "锁定单一 macOS runner、四项命令和 fail-closed 汇总", symbols: [] }
+    - { path: docs/specs/development-tasks-active.md, change: modify, why: "记录 TASK-CI.7 DoR/DoD 与施工状态", symbols: [] }
+    - { path: docs/specs/development-tasks.md, change: modify, why: "登记 TASK-CI.7 工程矩阵", symbols: [] }
+    - { path: docs/specs/development-tasks-index.md, change: modify, why: "登记 TASK-CI.7 索引", symbols: [] }
+    - { path: docs/specs/development-tasks-changelog.md, change: modify, why: "留存 P-559 授权与 rollout 边界", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: CI7-P1, test_path: tests/unit/ci-workflow-concurrency.test.ts, level: unit }
+    - { acceptance_id: CI7-P2, test_path: tests/unit/ci-workflow-concurrency.test.ts, level: unit }
+    - { acceptance_id: CI7-P3, test_path: tests/unit/ci-workflow-concurrency.test.ts, level: unit }
+    - { acceptance_id: CI7-P4, test_path: tests/unit/ci-workflow-concurrency.test.ts, level: unit }
+    - { acceptance_id: CI7-P5, test_path: tests/unit/ci-workflow-concurrency.test.ts, level: unit }
+    - { acceptance_id: CI7-P6, test_path: tests/unit/ci-workflow-concurrency.test.ts, level: integration, debt: "需 GitHub ruleset 管理权限及同一 rollout 复核 required contexts。" }
+    - { acceptance_id: CI7-P7, test_path: tests/unit/ci-workflow-concurrency.test.ts, level: integration, debt: "需 Actions proof run 的单一 macOS runner allocation 证据。" }
+    - { acceptance_id: CI7-P8, test_path: tests/unit/ci-workflow-concurrency.test.ts, level: unit }
+governance:
+  spec_refs:
+    - docs/specs/development-tasks-active.md#task-ci.7
+  depends_on: []
+  code_facts:
+    - { ref: ".github/workflows/ci.yml::lint", note: "main baseline previously materialized the macOS validation as separate platform matrix checks." }
+    - { ref: ".github/workflows/ci.yml:318-394", note: "this task adds the consolidated macOS required check; ruleset migration is part of the same rollout." }
+  non_goals:
+    - "不修改 #751、#761 或 #756 的分支与文件。"
+    - "不修改 Verification Image workflow。"
+    - "不改变 Ubuntu / Windows matrix、触发器、Windows continue-on-error 或非 macOS required contexts。"
+    - "不减少测试、断言、覆盖范围，不增加 timeout，不增加 skip / quarantine。"
+    - "不在 main 直接施工；仅通过本任务独立 PR 交付。"
+  fail:
+    - "同一 workflow run 分配多个 macOS runners，或任一 macOS 验证未执行且被视为通过。"
+    - "任一 macOS 验证或 setup 失败但 consolidated required check 成功。"
+    - "ruleset rollout 遗漏旧 required context 或移除任何非 macOS required context。"
+  adr_revisions: []
+  defaults:
+    - "唯一 macOS required context 命名为 macOS validation (macos-latest)。"
+    - "四项验证顺序为 Lint → Typecheck → Unit tests → Slow tests。"
+  open_questions: []
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
