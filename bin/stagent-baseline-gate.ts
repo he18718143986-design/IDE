@@ -85,13 +85,15 @@ async function main(): Promise<void> {
   }
 
   const importStarted = performance.now();
-  const { isBaselineGateAlias, runBaselineGateBody } = await import(
-    "../daemon/guard/baseline-gates"
-  );
+  const { isBaselineGateAlias, runBaselineGateBody } = await import("../daemon/guard/baseline-gates");
   const importMs = performance.now() - importStarted;
 
   if (!isBaselineGateAlias(id)) {
-    emit(1, { ok: false, error: "missing or unknown --id for baseline-gate", id });
+    emit(1, {
+      ok: false,
+      error: "missing or unknown --id for baseline-gate",
+      id,
+    });
     return;
   }
 
