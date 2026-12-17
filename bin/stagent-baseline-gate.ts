@@ -8,12 +8,6 @@
  * once per gate subprocess.
  */
 import process from "node:process";
-import {
-  isBaselineGateAlias,
-  runBaselineGateBody,
-  type BaselineGateLayer,
-  type BaselineGateSample,
-} from "../daemon/guard/baseline-gates";
 
 function flag(args: readonly string[], name: string): string | undefined {
   const index = args.indexOf(name);
@@ -21,11 +15,11 @@ function flag(args: readonly string[], name: string): string | undefined {
 }
 
 function emit(exitCode: number, value: Record<string, unknown>): void {
-  process.stdout.write(`${JSON.stringify(value)}\n`);
+  process.stdout.write(`${JSON.stringify(value)}\\n`);
   process.exitCode = exitCode;
 }
 
-function main(): void {
+async function main(): Promise<void> {
   const args = process.argv.slice(2);
   if (args[0] !== "check" || args[1] !== "baseline-gate") {
     emit(1, { ok: false, error: "expected check baseline-gate" });
@@ -33,7 +27,7 @@ function main(): void {
   }
 
   const id = flag(args, "--id");
-  if (!id || !isBaselineGateAlias(id)) {
+  if (!id) {
     emit(1, { ok: false, error: "missing or unknown --id for baseline-gate" });
     return;
   }
@@ -90,14 +84,29 @@ function main(): void {
     return;
   }
 
-  const options: { sample?: BaselineGateSample; layer?: BaselineGateLayer } =
-    {};
-  if (sampleRaw !== undefined) options.sample = sampleRaw as BaselineGateSample;
-  if (layerRaw !== undefined) options.layer = layerRaw as BaselineGateLayer;
+  const importStarted = performance.now();
+  const { isBaselineGateAlias, runBaselineGateBody } = await import(
+    "../daemon/guard/baseline-gates"
+  );
+  const importMs = performance.now() - importStarted;
 
+  if (!isBaselineGateAlias(id)) {
+    emit(1, { ok: false, error: "missing or unknown --id for baseline-gate", id });
+    return;
+  }
+
+  const options: { sample?: "clean" | "violating" | "self-check"; layer?: "self-test" | "real" } = {};
+  if (sampleRaw !== undefined) options.sample = sampleRaw;
+  if (layerRaw !== undefined) options.layer = layerRaw;
+
+  const bodyStarted = performance.now();
   const body = runBaselineGateBody(
     id,
     Object.keys(options).length === 0 ? undefined : options,
+  );
+  const bodyMs = performance.now() - bodyStarted;
+  process.stderr.write(
+    `[TASK-P1.81d timing] baseline-gate ${id} import=${importMs.toFixed(1)}ms body=${bodyMs.toFixed(1)}ms\\n`,
   );
   emit(body.exitCode, {
     ok: body.ok,
@@ -112,11 +121,9 @@ function main(): void {
   });
 }
 
-try {
-  main();
-} catch (error) {
+void main().catch((error: unknown) => {
   emit(1, {
     ok: false,
     error: error instanceof Error ? error.message : String(error),
   });
-}
+});
