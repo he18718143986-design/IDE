@@ -501,7 +501,8 @@ export class ModelGatewayChildHost {
     }
   }
 
-  /** 健康检查  async healthCheck(): Promise<boolean> {
+  /** 健康检查：子进程存活且 socket 可连。 */
+  async healthCheck(): Promise<boolean> {
     if (this.stateValue !== "ready") return false;
     return probeModelGatewaySocket(this.options.socketPath);
   }
