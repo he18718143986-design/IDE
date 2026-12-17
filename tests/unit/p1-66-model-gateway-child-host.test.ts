@@ -124,9 +124,14 @@ function spawnRawGatewayChild(sock: string): RawGatewayChild {
       if (index === -1) {
         queued.push(line);
       } else {
-        const waiter = waiters.splice(index, 1)[0];
-        clearTimeout(waiter.timer);
-        waiter.resolve(line);
+        const waiter = waiters[index];
+        if (waiter) {
+          waiters.splice(index, 1);
+          clearTimeout(waiter.timer);
+          waiter.resolve(line);
+        } else {
+          queued.push(line);
+        }
       }
       nl = stdoutBuf.indexOf("\n");
     }
@@ -252,9 +257,7 @@ describe("TASK-P1.66 ModelGatewayChildHost", () => {
     expect(await host.stop()).toEqual(info);
   });
 
-  it(
-    "waits for the parent SNAPSHOT_ACK before stopping the gateway child",
-    async () => {
+  it("waits for the parent SNAPSHOT_ACK before stopping the gateway child", async () => {
       const raw = spawnRawGatewayChild(socketPath());
       await raw.waitForLine(MODEL_GATEWAY_CHILD_LINE.ready);
       raw.process.kill("SIGTERM");
@@ -272,13 +275,9 @@ describe("TASK-P1.66 ModelGatewayChildHost", () => {
         snapshotLine.slice(MODEL_GATEWAY_CHILD_LINE.snapshot.length + 1),
       ) as { egress_via?: string };
       expect(snapshot.egress_via).toBe("model_gateway");
-    },
-    10_000,
-  );
+  }, 10_000);
 
-  it(
-    "cleans up and exits non-zero when the parent never acknowledges SNAPSHOT",
-    async () => {
+  it("cleans up and exits non-zero when the parent never acknowledges SNAPSHOT", async () => {
       const sock = socketPath();
       const raw = spawnRawGatewayChild(sock);
       await raw.waitForLine(MODEL_GATEWAY_CHILD_LINE.ready);
@@ -288,13 +287,9 @@ describe("TASK-P1.66 ModelGatewayChildHost", () => {
       const exit = await raw.exited;
       expect(exit.code).toBe(1);
       if (!IS_WIN) expect(fs.existsSync(sock)).toBe(false);
-    },
-    10_000,
-  );
+  }, 10_000);
 
-  it(
-    "cleans up and exits non-zero when the parent disconnects during shutdown",
-    async () => {
+  it("cleans up and exits non-zero when the parent disconnects during shutdown", async () => {
       const sock = socketPath();
       const raw = spawnRawGatewayChild(sock);
       await raw.waitForLine(MODEL_GATEWAY_CHILD_LINE.ready);
@@ -304,9 +299,7 @@ describe("TASK-P1.66 ModelGatewayChildHost", () => {
       const exit = await raw.exited;
       expect(exit.code).toBe(1);
       if (!IS_WIN) expect(fs.existsSync(sock)).toBe(false);
-    },
-    10_000,
-  );
+  }, 10_000);
 
   it(`keeps allow=200 / deny=403 on the same socket while the parent is blocked in spawnSync (${ROUNDS}/${ROUNDS})`, async () => {
     const host = makeHost();
