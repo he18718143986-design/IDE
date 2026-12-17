@@ -492,9 +492,7 @@ export class ModelGatewayChildHost {
       // parent-side handler has consumed and validated the complete snapshot.
       this.snapshot = payload;
       try {
-        this.child?.stdin?.write(
-          MODEL_GATEWAY_CHILD_LINE.snapshotAck + "\n",
-        );
+        this.child?.stdin?.write(MODEL_GATEWAY_CHILD_LINE.snapshotAck + "\n");
       } catch {
         // No ACK: the child times out, cleans up, and exits non-zero.
       }
