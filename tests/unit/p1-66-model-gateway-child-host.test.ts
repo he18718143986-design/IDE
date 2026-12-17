@@ -9,13 +9,14 @@
  * - 凭据：只用显式 mock 常量；密钥不进 argv / 子进程 env；上游一律子进程内 inline mock，
  *   不出站、不真调供应商。
  */
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   E_MODEL_GATEWAY_CHILD_START_TIMEOUT,
+  MODEL_GATEWAY_CHILD_LINE,
   ModelGatewayChildHost,
   minimalChildEnv,
   parseModelGatewayChildConfig,
@@ -30,9 +31,19 @@ const IS_WIN = process.platform === "win32";
 const ROUNDS = 10;
 
 const HOSTS: ModelGatewayChildHost[] = [];
+const RAW_CHILDREN: ChildProcess[] = [];
 const TMP_DIRS: string[] = [];
 
 afterEach(async () => {
+  while (RAW_CHILDREN.length > 0) {
+    const child = RAW_CHILDREN.pop();
+    if (child?.pid && child.exitCode === null && child.signalCode === null) {
+      await new Promise<void>((resolve) => {
+        child.once("close", () => resolve());
+        child.kill("SIGKILL");
+      });
+    }
+  }
   while (HOSTS.length > 0) {
     await HOSTS.pop()?.stop();
   }
@@ -72,6 +83,90 @@ function makeHost(
   });
   HOSTS.push(host);
   return host;
+}
+
+
+interface RawGatewayChild {
+  process: ChildProcess;
+  waitForLine: (tag: string, timeoutMs?: number) => Promise<string>;
+  exited: Promise<{ code: number | null; signal: NodeJS.Signals | null }>;
+}
+
+/** Start the real child entry directly so tests can control parent ACK timing. */
+function spawnRawGatewayChild(sock: string): RawGatewayChild {
+  const host = makeHost({ socketPath: sock });
+  const { executable, args } = host.describeSpawn();
+  const child = spawn(executable, args, {
+    stdio: ["pipe", "pipe", "pipe"],
+    env: minimalChildEnv(),
+    windowsHide: true,
+  });
+  RAW_CHILDREN.push(child);
+  child.stderr?.resume();
+
+  const queued: string[] = [];
+  const waiters: Array<{
+    tag: string;
+    resolve: (line: string) => void;
+    reject: (error: Error) => void;
+    timer: NodeJS.Timeout;
+  }> = [];
+  let stdoutBuf = "";
+  child.stdout?.setEncoding("utf8");
+  child.stdout?.on("data", (chunk: string | Buffer) => {
+    stdoutBuf += typeof chunk === "string" ? chunk : chunk.toString("utf8");
+    let nl = stdoutBuf.indexOf("\n");
+    while (nl !== -1) {
+      const line = stdoutBuf.slice(0, nl);
+      stdoutBuf = stdoutBuf.slice(nl + 1);
+      const index = waiters.findIndex(
+        (waiter) => line === waiter.tag || line.startsWith(waiter.tag + " "),
+      );
+      if (index === -1) {
+        queued.push(line);
+      } else {
+        const waiter = waiters.splice(index, 1)[0];
+        clearTimeout(waiter.timer);
+        waiter.resolve(line);
+      }
+      nl = stdoutBuf.indexOf("\n");
+    }
+  });
+
+  const waitForLine = (tag: string, timeoutMs = 5_000): Promise<string> => {
+    const index = queued.findIndex(
+      (line) => line === tag || line.startsWith(tag + " "),
+    );
+    if (index !== -1) return Promise.resolve(queued.splice(index, 1)[0] ?? "");
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        const pending = waiters.findIndex((waiter) => waiter.resolve === resolve);
+        if (pending !== -1) waiters.splice(pending, 1);
+        reject(new Error("timed out waiting for " + tag));
+      }, timeoutMs);
+      waiters.push({ tag, resolve, reject, timer });
+    });
+  };
+
+  const exited = new Promise<{
+    code: number | null;
+    signal: NodeJS.Signals | null;
+  }>((resolve) => {
+    child.once("exit", (code, signal) => resolve({ code, signal }));
+  });
+
+  child.stdin?.write(
+    JSON.stringify({
+      v: 1,
+      socketPath: sock,
+      apiKey: MOCK_KEY,
+      allowlist: ["api.openai.com"],
+      defaultUpstreamHost: "api.openai.com",
+      upstream: { kind: "inline-mock", marker: "p166-ack-test" },
+    }) + "\n",
+  );
+
+  return { process: child, waitForLine, exited };
 }
 
 function isAlive(pid: number): boolean {
@@ -155,6 +250,63 @@ describe("TASK-P1.66 ModelGatewayChildHost", () => {
     // 幂等
     expect(await host.stop()).toEqual(info);
   });
+
+
+  it(
+    "waits for the parent SNAPSHOT_ACK before stopping the gateway child",
+    async () => {
+      const raw = spawnRawGatewayChild(socketPath());
+      await raw.waitForLine(MODEL_GATEWAY_CHILD_LINE.ready);
+      raw.process.kill("SIGTERM");
+
+      const snapshotLine = await raw.waitForLine(
+        MODEL_GATEWAY_CHILD_LINE.snapshot,
+      );
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(raw.process.exitCode).toBeNull();
+
+      raw.process.stdin?.write(MODEL_GATEWAY_CHILD_LINE.snapshotAck + "\n");
+      const exit = await raw.exited;
+      expect(exit.code).toBe(0);
+      const snapshot = JSON.parse(
+        snapshotLine.slice(MODEL_GATEWAY_CHILD_LINE.snapshot.length + 1),
+      ) as { egress_via?: string };
+      expect(snapshot.egress_via).toBe("model_gateway");
+    },
+    10_000,
+  );
+
+  it(
+    "cleans up and exits non-zero when the parent never acknowledges SNAPSHOT",
+    async () => {
+      const sock = socketPath();
+      const raw = spawnRawGatewayChild(sock);
+      await raw.waitForLine(MODEL_GATEWAY_CHILD_LINE.ready);
+      raw.process.kill("SIGTERM");
+      await raw.waitForLine(MODEL_GATEWAY_CHILD_LINE.snapshot);
+
+      const exit = await raw.exited;
+      expect(exit.code).toBe(1);
+      if (!IS_WIN) expect(fs.existsSync(sock)).toBe(false);
+    },
+    10_000,
+  );
+
+  it(
+    "cleans up and exits non-zero when the parent disconnects during shutdown",
+    async () => {
+      const sock = socketPath();
+      const raw = spawnRawGatewayChild(sock);
+      await raw.waitForLine(MODEL_GATEWAY_CHILD_LINE.ready);
+      raw.process.stdin?.end();
+      await raw.waitForLine(MODEL_GATEWAY_CHILD_LINE.snapshot);
+
+      const exit = await raw.exited;
+      expect(exit.code).toBe(1);
+      if (!IS_WIN) expect(fs.existsSync(sock)).toBe(false);
+    },
+    10_000,
+  );
 
   it(`keeps allow=200 / deny=403 on the same socket while the parent is blocked in spawnSync (${ROUNDS}/${ROUNDS})`, async () => {
     const host = makeHost();
