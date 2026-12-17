@@ -1,3 +1,12 @@
+## P-558 · 2026-12-16 · 立卡并实施 TASK-CI.6（同一 PR 新提交替代旧 CI 运行）
+
+- **背景与授权**：Tina 指示按 #750 CI 排队治理顺序处理，并明确要求把 workflow concurrency 改动放在独立任务 / PR，不混入 #750。#750 的现行 workflow 缺少 workflow-level concurrency；连续 head 产生多轮 queued CI。本卡编号使用 **P-558**；P-553 留给 #750 分支已记录的授权范围扩展，避免复用。
+- **任务卡**：新增 `TASK-CI.6`（估算 S，施工型，状态 `IN_PROGRESS`）。目标：同一 PR 的新提交自动取消同 PR 的旧 pending / in-progress CI；不同 PR 分组隔离；非 PR 事件按 `github.ref` 回退。
+- **实现范围**：`.github/workflows/ci.yml` 只新增 workflow 根级 `concurrency`（group = `ci-${{ github.event.pull_request.number || github.ref }}`，`cancel-in-progress: true`）；新增 `tests/unit/ci-workflow-concurrency.test.ts`；同步 active 卡 / §1.1 工程矩阵 / index。本卡不改 triggers、Job names、platform matrix、required status contexts、main ruleset、Verification Image workflow 或产品代码。
+- **历史运行边界**：此配置不追溯取消在配置生效前创建的旧 runs；#750 既有 queued runs 仍须通过 GitHub Actions UI 人工取消。不能把新并发配置描述为已清理旧队列。
+- **验收**：静态回归锁定唯一根级配置；同一 PR 的两个连续 head 以成对 Actions run 状态证明旧 run 被取消、新 run 继续；不同 PR 的 group 不互相影响；本 PR 必需 CI 全绿后再回写 `COMPLETED`。首轮 Docs check 发现索引已列卡但 §1.1 矩阵缺行，已把矩阵登记加入本卡 writable scope 并补上 TASK-CI.6 行。本条不授予合并批准。
+- **施工分支 / Draft PR**：`feat/ci-pr-run-concurrency`；[#751](https://github.com/he18718143986-design/IDE/pull/751)；基线 main `d24944d6`。**不修改 #750**，不合入 main。
+
 ## P-555 · 2026-12-16 · 独立立卡 TASK-P1.90：OpenHands MODEL_GATEWAY 接线前技术验证与实施边界冻结
 
 - **背景与授权**：Tina 要求 OpenHands Gateway 接线独立建立任务，不并入 P1.81。本次仅建立独立技术验证任务卡；不授权修改 OpenHands / Daemon 生产代码，不授权真实供应商凭据或计费请求，也不授权 TASK-P1.91 后续施工。
@@ -2873,3 +2882,11 @@
 - 采用任务卡原已登记 defaults：Q1 仅用户经主 Session Token HTTP 答复；Q2 Worker 不可读取答复；Q3 evidence_refs 可空。未新增方案决策。
 - 实现 RFI Schema / 状态机 / 主仓库 store / 鉴权 HTTP routes / Gateway 绑定合同的 stagent_raise_rfi / Worker 工具封装；不接入 EvidenceBundle、SchemePatch 自动生成或节点暂停。
 - PR / CI 待验证，状态维持 IN_PROGRESS；P1.88 因硬依赖 P1.87 合入，尚未开工。
+
+## 2026-12-18 · TASK-CI.7 开工
+
+- 按 #766 / P-559 授权，在独立分支 `feat/ci-macos-runner-consolidation` 开工并创建 Draft PR [#767](https://github.com/he18718143986-design/IDE/pull/767)；不直接修改 `main`，不触碰 #751、#761、#756。
+- 将四个 macOS matrix entry 收敛为单一 `macos-latest` job，按 Lint → Typecheck → Unit tests → Slow tests 顺序运行；四项各自可见，使用最终 fail-closed 汇总门禁。
+- Ubuntu / Windows matrices、触发器、Windows `continue-on-error`、Docs / Knowledge / Perf jobs 保持不变。
+- **合并前置**：main ruleset 将 `Lint (macos-latest)`、`Typecheck (macos-latest)`、`Unit tests (macos-latest)` 替换为 `macOS validation (macos-latest)`；所有非 macOS required contexts 必须原样保留。当前 GitHub connector 仅支持读取 ruleset，不能写入；须由有管理权限者在 rollout 时完成并复核，未完成前不得合并。
+- CI / proof run 待验收；TASK-CI.7 状态保持 `IN_PROGRESS`。

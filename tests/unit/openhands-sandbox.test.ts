@@ -27,6 +27,7 @@ import {
   type ContainerHostPort,
   type SandboxRunInput,
   type SandboxRunOutcome,
+  type SandboxMountMode,
   type SandboxWitness,
 } from "../../daemon/worker/sandbox/container-host";
 import {
@@ -161,6 +162,7 @@ function contextFor(
   contract: SoftwareContract,
   worktreeRoot: string,
   host?: ContainerHostPort,
+  mountMode?: SandboxMountMode,
 ): WorkerDispatchContext {
   return {
     contract,
@@ -170,6 +172,7 @@ function contextFor(
     repoRoot: path.dirname(path.dirname(worktreeRoot)),
     worktreeRoot,
     ...(host === undefined ? {} : { containerHost: host }),
+    ...(mountMode === undefined ? {} : { mountMode }),
   };
 }
 
@@ -516,6 +519,33 @@ describe("派工即入沙箱：SANDBOX_ENFORCED 必须经 runInSandbox", () => {
     expect(result.sandbox?.worktree_root).toBe(worktree);
     expect(result.applied).toBe(true);
     expect(result.usage.outputTokens).toBeGreaterThan(0);
+  });
+
+  it("显式 readonly_enforced 经派工上下文和默认 OpenHands 工厂传入 runInSandbox", async () => {
+    const host = mockHost();
+    const contract = makeContract();
+    const worker = openhandsSandboxDispatchFactory(
+      contextFor(contract, worktree, host, "readonly_enforced"),
+    );
+    await worker.run();
+
+    expect(host.calls).toHaveLength(1);
+    expect(host.calls[0]!.mountMode).toBe("readonly_enforced");
+  });
+
+  it("未显式覆盖挂载模式时保留 I-phase writable-scope 推导", async () => {
+    const host = mockHost();
+    const contract = makeContract();
+    const worker = openhandsSandboxDispatchFactory(
+      contextFor(contract, worktree, host),
+    );
+    await worker.run();
+
+    expect(host.calls).toHaveLength(1);
+    expect(host.calls[0]!.mountMode).toBe("scoped");
+    expect(host.calls[0]!.scope).toEqual({
+      writable_paths: ["src/**"],
+    });
   });
 
   it("工厂自身也不接受缺宿主：即便门禁被绕过也跑不起来", async () => {
