@@ -85,7 +85,6 @@ function makeHost(
   return host;
 }
 
-
 interface RawGatewayChild {
   process: ChildProcess;
   waitForLine: (tag: string, timeoutMs?: number) => Promise<string>;
@@ -140,7 +139,9 @@ function spawnRawGatewayChild(sock: string): RawGatewayChild {
     if (index !== -1) return Promise.resolve(queued.splice(index, 1)[0] ?? "");
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
-        const pending = waiters.findIndex((waiter) => waiter.resolve === resolve);
+        const pending = waiters.findIndex(
+          (waiter) => waiter.resolve === resolve,
+        );
         if (pending !== -1) waiters.splice(pending, 1);
         reject(new Error("timed out waiting for " + tag));
       }, timeoutMs);
@@ -250,7 +251,6 @@ describe("TASK-P1.66 ModelGatewayChildHost", () => {
     // 幂等
     expect(await host.stop()).toEqual(info);
   });
-
 
   it(
     "waits for the parent SNAPSHOT_ACK before stopping the gateway child",
