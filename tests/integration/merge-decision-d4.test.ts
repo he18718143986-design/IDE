@@ -29,6 +29,8 @@ describe("D-4：目标分支前进的合并门禁与二选一决策（HTTP 接�
   let token: string;
 
   beforeEach(async () => {
+    const setupStartedAt = Date.now();
+    console.info("[TASK-P1.81d timing] beforeEach:start");
     repo = fs.mkdtempSync(path.join(os.tmpdir(), "stagent-d4-merge-"));
     git(repo, ["init", "-q", "-b", "main"]);
     git(repo, ["config", "user.email", "t@example.com"]);
@@ -37,6 +39,7 @@ describe("D-4：目标分支前进的合并门禁与二选一决策（HTTP 接�
     fs.writeFileSync(path.join(repo, "src", "a.ts"), "export const a = 1;\n");
     git(repo, ["add", "."]);
     git(repo, ["commit", "-q", "-m", "init"]);
+    console.info("[TASK-P1.81d timing] beforeEach:git-init", Date.now() - setupStartedAt);
 
     daemon = createDaemon({
       repoRoot: repo,
@@ -46,7 +49,9 @@ describe("D-4：目标分支前进的合并门禁与二选一决策（HTTP 接�
       endPort: 4568,
       enableCrashRecovery: false,
     });
+    console.info("[TASK-P1.81d timing] beforeEach:daemon-start-call", Date.now() - setupStartedAt);
     const info = await daemon.start();
+    console.info("[TASK-P1.81d timing] beforeEach:daemon-start-done", Date.now() - setupStartedAt);
     base = `http://127.0.0.1:${info.port}`;
     token = daemon.getSessionToken() ?? "";
   });
