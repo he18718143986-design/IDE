@@ -7,9 +7,9 @@
  * 协议（行文本）：
  * - stdin 第一行：JSON 配置 `ModelGatewayChildConfig`（含 apiKey）。**密钥只走 stdin
  *   管道，不走 argv / env**；本进程不读任何环境变量取 Key、不读 `.stagent/`。
- * - stdout：就绪后打印 `READY <json>`（pid / 网关地址，无凭据）；收到 SIGTERM / SIGINT
- *   或 stdin 关闭（父进程消失）时先打印 `SNAPSHOT <json>`（无凭据见证快照），停网关后退出 0。
- * - 启动失败：stdout 打印 `ERROR <json>`（只含错误码，不含配置值）后退出 1。
+ * - stdout：就绪后打印 `READY <json>`（pid / 网关地址，无凭据）；收到 stdin `SHUTDOWN`
+ *   命令、SIGTERM / SIGINT 或 stdin 关闭（父进程消失）时打印 `SNAPSHOT <json>`，并等待父进程回写
+ *   `SNAPSHOT_ACK` 后再清理网关并退出；ACK 超时或父进程断开则清理后以非零状态退出。
  *
  * 子进程内复用既有 `ModelGatewayProxy`（readonly，不改其实现）。上游 `inline-mock`
  * 档把 mock 上游放在本子进程内（与 P1.65 V2 实测形态一致），上游 `vendor` 档使用
@@ -25,6 +25,46 @@ import {
 
 function emit(tag: string, payload: unknown): void {
   process.stdout.write(`${tag} ${JSON.stringify(payload)}\n`);
+}
+
+/** Wait for the host to parse SNAPSHOT and explicitly acknowledge it. */
+const SNAPSHOT_ACK_TIMEOUT_MS = 1_500;
+
+function waitForSnapshotAck(): Promise<boolean> {
+  return new Promise((resolve) => {
+    let buf = "";
+    let settled = false;
+    const finish = (acknowledged: boolean): void => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      process.stdin.off("data", onData);
+      process.stdin.off("end", onEnd);
+      process.stdin.off("close", onClose);
+      resolve(acknowledged);
+    };
+    const onData = (chunk: Buffer | string): void => {
+      buf += typeof chunk === "string" ? chunk : chunk.toString("utf8");
+      let nl = buf.indexOf("\n");
+      while (nl !== -1) {
+        const line = buf.slice(0, nl).replace(/\r$/, "");
+        buf = buf.slice(nl + 1);
+        if (line === MODEL_GATEWAY_CHILD_LINE.snapshotAck) {
+          finish(true);
+          return;
+        }
+        nl = buf.indexOf("\n");
+      }
+    };
+    const onEnd = (): void => finish(false);
+    const onClose = (): void => finish(false);
+
+    const timer = setTimeout(() => finish(false), SNAPSHOT_ACK_TIMEOUT_MS);
+    process.stdin.on("data", onData);
+    process.stdin.once("end", onEnd);
+    process.stdin.once("close", onClose);
+    process.stdin.resume();
+  });
 }
 
 function readConfigLine(): Promise<string> {
@@ -128,6 +168,7 @@ async function main(): Promise<void> {
 
   let mock: { port: number; close: () => Promise<void> } | undefined;
   let gateway: ModelGatewayProxy;
+  let address: string;
   try {
     if (config.upstream.kind === "inline-mock") {
       mock = await startInlineMock(config.upstream);
@@ -146,8 +187,7 @@ async function main(): Promise<void> {
         mock === undefined ? (config.upstreamProtocol ?? "https") : "http",
       ...(mock === undefined ? {} : { forward: loopbackForward(mock.port) }),
     });
-    const address = await gateway.start();
-    emit(MODEL_GATEWAY_CHILD_LINE.ready, { pid: process.pid, address });
+    address = await gateway.start();
   } catch (err) {
     const code =
       err &&
@@ -165,21 +205,61 @@ async function main(): Promise<void> {
   const stop = async (): Promise<void> => {
     if (stopping) return;
     stopping = true;
+
+    // The host ACKs only after parsing and storing a valid witness snapshot.
+    // A stdout write callback alone does not prove that the parent consumed it.
+    let exitCode = 1;
     try {
-      emit(MODEL_GATEWAY_CHILD_LINE.snapshot, gateway.getWitnessSnapshot());
+      const snapshot = gateway.getWitnessSnapshot();
+      const acknowledged = waitForSnapshotAck();
+      emit(MODEL_GATEWAY_CHILD_LINE.snapshot, snapshot);
+      exitCode = (await acknowledged) ? 0 : 1;
     } catch {
-      // best-effort
+      // Continue cleanup even if snapshot generation or transmission fails.
+      exitCode = 1;
     }
-    await gateway.stop();
-    if (mock) await mock.close();
-    process.exit(0);
+
+    try {
+      await gateway.stop();
+    } catch {
+      exitCode = 1;
+    }
+    if (mock) {
+      try {
+        await mock.close();
+      } catch {
+        exitCode = 1;
+      }
+    }
+    process.stdin.pause();
+    process.stdin.destroy();
+    process.exitCode = exitCode;
   };
+  let commandBuf = "";
+  process.stdin.on("data", (chunk: Buffer | string) => {
+    commandBuf += typeof chunk === "string" ? chunk : chunk.toString("utf8");
+    let nl = commandBuf.indexOf("\n");
+    while (nl !== -1) {
+      const command = commandBuf.slice(0, nl).replace(/\r$/, "");
+      commandBuf = commandBuf.slice(nl + 1);
+      if (command === MODEL_GATEWAY_CHILD_LINE.shutdown) {
+        void stop();
+        return;
+      }
+      nl = commandBuf.indexOf("\n");
+    }
+  });
   process.on("SIGTERM", () => void stop());
   process.on("SIGINT", () => void stop());
   // 父进程消失（stdin 管道关闭）时自行回收，避免孤儿网关进程。
   process.stdin.on("end", () => void stop());
   process.stdin.on("close", () => void stop());
   process.stdin.resume();
+
+  // READY is the parent's permission to begin normal host operations. Emit it
+  // only after all shutdown handlers are installed so an immediate SIGTERM or
+  // parent disconnect cannot race the SNAPSHOT handshake setup.
+  emit(MODEL_GATEWAY_CHILD_LINE.ready, { pid: process.pid, address });
 }
 
 void main();

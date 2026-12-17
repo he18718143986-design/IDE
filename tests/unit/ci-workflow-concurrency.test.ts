@@ -61,4 +61,29 @@ describe("CI workflow concurrency and macOS runner allocation", () => {
     expect(macosJob).toContain('if [ "$result" != "success" ]');
     expect(macosJob).toContain('exit "$failed"');
   });
+
+  test("runs the P1.66 lifecycle regression before full CI and gates other jobs on macOS", async () => {
+    const workflow = await readFile(
+      path.resolve(process.cwd(), ".github/workflows/ci.yml"),
+      "utf8",
+    );
+    const macosJob = workflow.slice(workflow.indexOf("  macos-validation:"));
+    const lifecycleIndex = macosJob.indexOf(
+      "- name: P1.66 ModelGatewayChildHost lifecycle regression",
+    );
+    const firstFullValidationIndex = macosJob.indexOf("- name: Lint");
+
+    expect(lifecycleIndex).toBeGreaterThan(-1);
+    expect(lifecycleIndex).toBeLessThan(firstFullValidationIndex);
+    expect(macosJob).toContain(
+      "run: npx vitest run tests/unit/p1-66-model-gateway-child-host.test.ts --project node",
+    );
+    expect(macosJob).toContain(
+      "P166_OUTCOME: ${{ steps.p166-lifecycle.outcome }}",
+    );
+    expect(
+      workflow.split("needs: [changes, macos-validation]").length - 1,
+    ).toBe(7);
+    expect(workflow).toContain("needs.macos-validation.result == 'success'");
+  });
 });

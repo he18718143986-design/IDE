@@ -8,7 +8,7 @@
  * - 传参：socket 路径、allowlist / 默认上游、上游档（vendor | inline-mock）、apiKey——
  *   **配置整体经 stdin 一行 JSON 传入，密钥不进 argv、不进子进程 env**；
  * - 健康检查：等待 stdout `READY` 握手 + 对 socket 做一次连接探测；
- * - 回收：SIGTERM → 超时 SIGKILL；子进程退出后清理残留 socket 文件；
+ * - 回收：stdin `SHUTDOWN` 握手 → 超时 SIGKILL；子进程退出后清理残留 socket 文件；
  *   子进程异常退出时宿主感知（状态变 `exited` 并回调 `onExit`），失败关闭。
  *
  * 诚实边界：
@@ -28,6 +28,8 @@ import type { ModelGatewayWitnessSnapshot } from "./model-gateway-proxy.ts";
 export const MODEL_GATEWAY_CHILD_LINE = {
   ready: "READY",
   snapshot: "SNAPSHOT",
+  snapshotAck: "SNAPSHOT_ACK",
+  shutdown: "SHUTDOWN",
   error: "ERROR",
 } as const;
 
@@ -39,6 +41,8 @@ export const E_MODEL_GATEWAY_CHILD_EXITED = "E_MODEL_GATEWAY_CHILD_EXITED";
 export const E_MODEL_GATEWAY_CHILD_HEALTH_FAILED =
   "E_MODEL_GATEWAY_CHILD_HEALTH_FAILED";
 export const E_MODEL_GATEWAY_CHILD_STATE = "E_MODEL_GATEWAY_CHILD_STATE";
+export const E_MODEL_GATEWAY_CHILD_SNAPSHOT_MISSING =
+  "E_MODEL_GATEWAY_CHILD_SNAPSHOT_MISSING";
 
 export type ModelGatewayChildUpstream =
   | { kind: "vendor" }
@@ -219,6 +223,23 @@ function isWindowsPipe(p: string): boolean {
   return p.startsWith("\\\\.\\pipe\\") || p.startsWith("\\\\?\\pipe\\");
 }
 
+function isModelGatewayWitnessSnapshot(
+  value: unknown,
+): value is ModelGatewayWitnessSnapshot {
+  if (!value || typeof value !== "object") return false;
+  const snapshot = value as Partial<ModelGatewayWitnessSnapshot>;
+  return (
+    snapshot.egress_via === "model_gateway" &&
+    snapshot.network_policy === "DENY" &&
+    snapshot.network_mode_effective === "none" &&
+    typeof snapshot.gateway_address === "string" &&
+    Array.isArray(snapshot.allowed_targets) &&
+    snapshot.allowed_targets.every((target) => typeof target === "string") &&
+    Number.isSafeInteger(snapshot.egress_allow_count) &&
+    Number.isSafeInteger(snapshot.egress_deny_count)
+  );
+}
+
 export class ModelGatewayChildHost {
   private readonly options: ModelGatewayChildHostOptions;
   private child: ChildProcess | undefined;
@@ -229,6 +250,7 @@ export class ModelGatewayChildHost {
   /** 子进程 exit 先于 stdout/stderr close；等待 close 才能保证 SNAPSHOT 已消费。 */
   private closePromise: Promise<void> | undefined;
   private snapshot: ModelGatewayWitnessSnapshot | undefined;
+  private readyReceived = false;
   private address = "";
   private stderrTail = "";
 
@@ -450,6 +472,7 @@ export class ModelGatewayChildHost {
     if (tag === MODEL_GATEWAY_CHILD_LINE.ready) {
       const p = payload as { pid?: unknown; address?: unknown } | undefined;
       if (typeof p?.pid === "number" && typeof p.address === "string") {
+        this.readyReceived = true;
         resolveReady?.({ pid: p.pid, address: p.address });
       }
     } else if (tag === MODEL_GATEWAY_CHILD_LINE.error) {
@@ -465,7 +488,15 @@ export class ModelGatewayChildHost {
         ),
       );
     } else if (tag === MODEL_GATEWAY_CHILD_LINE.snapshot) {
-      this.snapshot = payload as ModelGatewayWitnessSnapshot;
+      if (!isModelGatewayWitnessSnapshot(payload)) return;
+      // Store first, then ACK. The child can exit successfully only after this
+      // parent-side handler has consumed and validated the complete snapshot.
+      this.snapshot = payload;
+      try {
+        this.child?.stdin?.write(MODEL_GATEWAY_CHILD_LINE.snapshotAck + "\n");
+      } catch {
+        // No ACK: the child times out, cleans up, and exits non-zero.
+      }
     }
   }
 
@@ -475,7 +506,7 @@ export class ModelGatewayChildHost {
     return probeModelGatewaySocket(this.options.socketPath);
   }
 
-  /** 回收：SIGTERM → 超时 SIGKILL；幂等；返回退出信息。 */
+  /** 回收：stdin SHUTDOWN → 超时 SIGKILL；幂等；返回退出信息。 */
   async stop(): Promise<ModelGatewayChildExitInfo | undefined> {
     const child = this.child;
     if (!child || !this.exitPromise) {
@@ -489,9 +520,11 @@ export class ModelGatewayChildHost {
     this.stopRequested = true;
     this.stateValue = "stopping";
     try {
-      child.kill("SIGTERM");
+      // Use an stdin control message for graceful shutdown. Windows treats
+      // SIGTERM as a hard process termination rather than a catchable signal.
+      child.stdin?.write(MODEL_GATEWAY_CHILD_LINE.shutdown + "\n");
     } catch {
-      // 已退出
+      // 已退出或 stdin 已关闭；超时后执行强制回收
     }
     const stopTimeoutMs = this.options.stopTimeoutMs ?? 3_000;
     let timer: NodeJS.Timeout | undefined;
@@ -507,13 +540,19 @@ export class ModelGatewayChildHost {
     });
     await Promise.race([this.exitPromise, killed]);
     const info = await this.exitPromise;
-    // 'exit' 表示进程已退出；'close' 才表示 stdout/stderr 已排空并关闭。
-    // 等到 close，确保 SNAPSHOT 等最后输出已经通过 data handler 消费。
+    // 'exit' 表示进程已退出；'close' 才表示 stdout/stderr 已排空。
+    // 等到 close，确保 SNAPSHOT 行已由父进程消费并处理 ACK。
     await this.closePromise;
     if (timer) clearTimeout(timer);
     child.stdin?.destroy();
     child.stdout?.destroy();
     child.stderr?.destroy();
+    if (this.readyReceived && (!this.snapshot || info.code !== 0)) {
+      throw new ModelGatewayChildHostError(
+        E_MODEL_GATEWAY_CHILD_SNAPSHOT_MISSING,
+        "gateway child did not complete the SNAPSHOT_ACK shutdown handshake",
+      );
+    }
     return info;
   }
 
