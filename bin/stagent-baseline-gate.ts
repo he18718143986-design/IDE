@@ -11,7 +11,9 @@ import process from "node:process";
 
 function flag(args: readonly string[], name: string): string | undefined {
   const index = args.indexOf(name);
-  return index >= 0 ? args[index + 1] : undefined;
+  if (index < 0) return undefined;
+  const value = args[index + 1];
+  return typeof value === "string" && value.length > 0 ? value : undefined;
 }
 
 function emit(exitCode: number, value: Record<string, unknown>): void {
@@ -29,6 +31,21 @@ async function main(): Promise<void> {
   const id = flag(args, "--id");
   if (!id) {
     emit(1, { ok: false, error: "missing or unknown --id for baseline-gate" });
+    return;
+  }
+
+  // Validate the alias before all optional flags, matching the full CLI's
+  // fail-closed ordering (notably, --exit cannot bless an unknown alias).
+  const importStarted = performance.now();
+  const { isBaselineGateAlias, runBaselineGateBody } = await import(
+    "../daemon/guard/baseline-gates"
+  );
+  const importMs = performance.now() - importStarted;
+  if (!isBaselineGateAlias(id)) {
+    emit(1, {
+      ok: false,
+      error: "missing or unknown --id for baseline-gate",
+    });
     return;
   }
 
@@ -80,21 +97,6 @@ async function main(): Promise<void> {
       mode: "forced",
       semantic: "FORCED",
       validates_current_contract: false,
-    });
-    return;
-  }
-
-  const importStarted = performance.now();
-  const { isBaselineGateAlias, runBaselineGateBody } = await import(
-    "../daemon/guard/baseline-gates"
-  );
-  const importMs = performance.now() - importStarted;
-
-  if (!isBaselineGateAlias(id)) {
-    emit(1, {
-      ok: false,
-      error: "missing or unknown --id for baseline-gate",
-      id,
     });
     return;
   }
