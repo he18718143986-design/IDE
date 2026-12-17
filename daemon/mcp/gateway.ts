@@ -2069,7 +2069,7 @@ export class ScopedWorktreeGateway {
       if (!resolved.ok) {
         const msg =
           `无法把产品 CLI 'stagent' 解析到当前 Daemon 入口（${resolved.reason}）：` +
-          "检查 package 内 tsx 与 bin/stagent.ts 是否存在";
+          "检查 package 内 tsx 与对应 CLI bin 入口是否存在";
         this.logAudit({
           tool: "stagent_exec_command",
           input: { command },
