@@ -2885,7 +2885,7 @@
 
 ## 2026-12-18 · TASK-CI.7 开工
 
-- 按 #766 / P-559 授权，在独立分支 `feat/ci-macos-runner-consolidation` 开工；不直接修改 `main`，不触碰 #751、#761、#756。
+- 按 #766 / P-559 授权，在独立分支 `feat/ci-macos-runner-consolidation` 开工并创建 Draft PR [#767](https://github.com/he18718143986-design/IDE/pull/767)；不直接修改 `main`，不触碰 #751、#761、#756。
 - 将四个 macOS matrix entry 收敛为单一 `macos-latest` job，按 Lint → Typecheck → Unit tests → Slow tests 顺序运行；四项各自可见，使用最终 fail-closed 汇总门禁。
 - Ubuntu / Windows matrices、触发器、Windows `continue-on-error`、Docs / Knowledge / Perf jobs 保持不变。
 - **合并前置**：main ruleset 将 `Lint (macos-latest)`、`Typecheck (macos-latest)`、`Unit tests (macos-latest)` 替换为 `macOS validation (macos-latest)`；所有非 macOS required contexts 必须原样保留。当前 GitHub connector 仅支持读取 ruleset，不能写入；须由有管理权限者在 rollout 时完成并复核，未完成前不得合并。
