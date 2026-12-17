@@ -15,7 +15,7 @@ function flag(args: readonly string[], name: string): string | undefined {
 }
 
 function emit(exitCode: number, value: Record<string, unknown>): void {
-  process.stdout.write(`${JSON.stringify(value)}\\n`);
+  process.stdout.write(`${JSON.stringify(value)}\n`);
   process.exitCode = exitCode;
 }
 
@@ -95,7 +95,10 @@ async function main(): Promise<void> {
     return;
   }
 
-  const options: { sample?: "clean" | "violating" | "self-check"; layer?: "self-test" | "real" } = {};
+  const options: {
+    sample?: "clean" | "violating" | "self-check";
+    layer?: "self-test" | "real";
+  } = {};
   if (sampleRaw !== undefined) options.sample = sampleRaw;
   if (layerRaw !== undefined) options.layer = layerRaw;
 
@@ -105,9 +108,11 @@ async function main(): Promise<void> {
     Object.keys(options).length === 0 ? undefined : options,
   );
   const bodyMs = performance.now() - bodyStarted;
-  process.stderr.write(
-    `[TASK-P1.81d timing] baseline-gate ${id} import=${importMs.toFixed(1)}ms body=${bodyMs.toFixed(1)}ms\\n`,
-  );
+  if (process.env.STAGENT_P181D_TIMING === "1") {
+    process.stderr.write(
+      `[TASK-P1.81d timing] baseline-gate ${id} import=${importMs.toFixed(1)}ms body=${bodyMs.toFixed(1)}ms\n`,
+    );
+  }
   emit(body.exitCode, {
     ok: body.ok,
     stub: body.stub,
