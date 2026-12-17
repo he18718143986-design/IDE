@@ -81,7 +81,7 @@ describe("CI workflow concurrency and macOS runner allocation", () => {
     expect(macosJob).toContain(
       "P166_OUTCOME: ${{ steps.p166-lifecycle.outcome }}",
     );
-    expect(workflow.match(/needs: \\[changes, macos-validation\\]/g)).toHaveLength(7);
+    expect(workflow.split("needs: [changes, macos-validation]").length - 1).toBe(7);
     expect(workflow).toContain("needs.macos-validation.result == 'success'");
   });
 
