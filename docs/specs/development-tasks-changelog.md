@@ -1,6 +1,6 @@
-## P-557 · 2026-12-16 · 立卡并实施 TASK-CI.6（同一 PR 新提交替代旧 CI 运行）
+## P-558 · 2026-12-16 · 立卡并实施 TASK-CI.6（同一 PR 新提交替代旧 CI 运行）
 
-- **背景与授权**：Tina 指示按 #750 CI 排队治理顺序处理，并明确要求把 workflow concurrency 改动放在独立任务 / PR，不混入 #750。#750 的现行 workflow 缺少 workflow-level concurrency；连续 head 产生多轮 queued CI。本卡编号使用 **P-557**；P-553 留给 #750 分支已记录的授权范围扩展，避免复用。
+- **背景与授权**：Tina 指示按 #750 CI 排队治理顺序处理，并明确要求把 workflow concurrency 改动放在独立任务 / PR，不混入 #750。#750 的现行 workflow 缺少 workflow-level concurrency；连续 head 产生多轮 queued CI。本卡编号使用 **P-558**；P-553 留给 #750 分支已记录的授权范围扩展，避免复用。
 - **任务卡**：新增 `TASK-CI.6`（估算 S，施工型，状态 `IN_PROGRESS`）。目标：同一 PR 的新提交自动取消同 PR 的旧 pending / in-progress CI；不同 PR 分组隔离；非 PR 事件按 `github.ref` 回退。
 - **实现范围**：`.github/workflows/ci.yml` 只新增 workflow 根级 `concurrency`（group = `ci-${{ github.event.pull_request.number || github.ref }}`，`cancel-in-progress: true`）；新增 `tests/unit/ci-workflow-concurrency.test.ts`；同步 active 卡 / §1.1 工程矩阵 / index。本卡不改 triggers、Job names、platform matrix、required status contexts、main ruleset、Verification Image workflow 或产品代码。
 - **历史运行边界**：此配置不追溯取消在配置生效前创建的旧 runs；#750 既有 queued runs 仍须通过 GitHub Actions UI 人工取消。不能把新并发配置描述为已清理旧队列。

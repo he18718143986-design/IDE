@@ -3832,9 +3832,9 @@ governance:
 
 ---
 
-#### 【Task CI.6】同一 PR 的 CI 新提交替代旧运行（Workflow concurrency）`[IN_PROGRESS · P-557]`
+#### 【Task CI.6】同一 PR 的 CI 新提交替代旧运行（Workflow concurrency）`[IN_PROGRESS · P-558]`
 
-> **立卡与施工说明（2026-12-16 · P-557）**：#750 的多次提交触发多轮 CI，旧提交运行仍排队，macOS Runner 队列因此积压。现行 `.github/workflows/ci.yml` 只有 `push: main`、`pull_request` 与 `workflow_dispatch` 触发，没有 workflow-level `concurrency`。本卡只增加工作流级并发组：PR 按 PR number 隔离，非 PR 事件回退到 `github.ref`；新运行可取消同组的旧运行。**此配置只作用于含该配置的工作流运行，不会追溯取消此前已排队的历史运行**；历史队列仍须单独清理。本卡与 #750 修复范围完全分离。
+> **立卡与施工说明（2026-12-16 · P-558）**：#750 的多次提交触发多轮 CI，旧提交运行仍排队，macOS Runner 队列因此积压。现行 `.github/workflows/ci.yml` 只有 `push: main`、`pull_request` 与 `workflow_dispatch` 触发，没有 workflow-level `concurrency`。本卡只增加工作流级并发组：PR 按 PR number 隔离，非 PR 事件回退到 `github.ref`；新运行可取消同组的旧运行。**此配置只作用于含该配置的工作流运行，不会追溯取消此前已排队的历史运行**；历史队列仍须单独清理。本卡与 #750 修复范围完全分离。
 >
 > **施工范围**：只修改 `.github/workflows/ci.yml` 根级并发设置，新增静态回归测试，并同步任务卡索引 / 修订流水。不得改变触发条件、必需检查名称、Job 矩阵、规则集或 Verification Image workflow。状态在同 PR 替代行为有 Actions 证据且必需 CI 通过前保持 `IN_PROGRESS`。
 
@@ -3899,7 +3899,7 @@ design:
     - { path: docs/specs/development-tasks-active.md, change: modify, why: "记录 DoR/DoD 与施工状态", symbols: [] }
     - { path: docs/specs/development-tasks.md, change: modify, why: "在 §1.1 工程矩阵登记 TASK-CI.6", symbols: [] }
     - { path: docs/specs/development-tasks-index.md, change: modify, why: "登记 TASK-CI.6 索引", symbols: [] }
-    - { path: docs/specs/development-tasks-changelog.md, change: modify, why: "留存 P-557 授权与范围记录", symbols: [] }
+    - { path: docs/specs/development-tasks-changelog.md, change: modify, why: "留存 P-558 授权与范围记录", symbols: [] }
   interfaces: []
   test_plan:
     - { acceptance_id: CI6-P1, test_path: tests/unit/ci-workflow-concurrency.test.ts, level: unit }
