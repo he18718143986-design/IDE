@@ -15,6 +15,7 @@ import {
 } from "../../src/lib/journey/scheme-draft";
 import { buildScopePlan } from "../../daemon/supervisor/scope-plan-builder";
 import { scopePlanToContractScope } from "../../src/lib/journey/scope-plan";
+import type { ContainerHostPort } from "../../daemon/worker/sandbox/container-host";
 
 /**
  * TASK-D.3 / D-4 的 **HTTP 生产接线**验收。
@@ -34,22 +35,32 @@ describe("D-4：目标分支前进的合并门禁与二选一决策（HTTP 接�
   let base: string;
   let token: string;
   let sourceTurns: Array<{ turn_id: string; turn_text_sha256: string }> = [];
+  let sandboxCommands: string[][] = [];
+  const d4ContainerHost: ContainerHostPort = {
+    kind: "test/d4-verification-host",
+    isAvailable: () => true,
+    run: async (input) => {
+      sandboxCommands.push([...input.argv]);
+      return {
+        exitCode: 0,
+        stdout: "",
+        stderr: "",
+        via: "exit",
+        durationMs: 1,
+        mountMode: input.mountMode ?? "readonly_enforced",
+        mountCount: input.mounts?.length ?? 0,
+      };
+    },
+  };
 
   beforeEach(async () => {
+    sandboxCommands = [];
     repo = fs.mkdtempSync(path.join(os.tmpdir(), "stagent-d4-merge-"));
     git(repo, ["init", "-q", "-b", "main"]);
     git(repo, ["config", "user.email", "t@example.com"]);
     git(repo, ["config", "user.name", "T"]);
     fs.mkdirSync(path.join(repo, "src"), { recursive: true });
     fs.writeFileSync(path.join(repo, "src", "a.ts"), "export const a = 1;\n");
-    fs.writeFileSync(
-      path.join(repo, "package.json"),
-      JSON.stringify({
-        name: "stagent-d4-fixture",
-        version: "1.0.0",
-        scripts: { typecheck: 'node -e "process.exit(0)"' },
-      }, null, 2) + "\n",
-    );
     git(repo, ["add", "."]);
     git(repo, ["commit", "-q", "-m", "init"]);
 
@@ -60,6 +71,7 @@ describe("D-4：目标分支前进的合并门禁与二选一决策（HTTP 接�
       startPort: 4559,
       endPort: 4568,
       enableCrashRecovery: false,
+      containerHost: d4ContainerHost,
     });
     const info = await daemon.start();
     base = `http://127.0.0.1:${info.port}`;
@@ -90,6 +102,9 @@ describe("D-4：目标分支前进的合并门禁与二选一决策（HTTP 接�
     }
   });
 
+  // D-4 验收的是 HTTP 合并决策与 Git 状态，不是 Docker CLI 启动成本。
+  // 所有 verification 命令仍经过 Orchestrator -> runInSandbox -> ContainerHostPort，
+  // 并由生产代码执行命令形状与 baseline fail-closed 聚合；仅把外部容器运行时替换为确定性宿主。
   const auth = () => ({
     authorization: `Bearer ${token}`,
     "content-type": "application/json",
@@ -133,7 +148,7 @@ describe("D-4：目标分支前进的合并门禁与二选一决策（HTTP 接�
     const draft = createContractDraft({
       title: "D-4 门禁",
       description: "目标分支前进后的合并决策",
-      acceptanceCriteria: ["verify passes"],
+      acceptanceCriteria: ["D-4 合并决策与重演产生新基线证据"],
       writablePaths,
       commands: projected.verification_spec.commands,
       strictlyForbiddenPaths: projected.forbidden_paths,
@@ -217,6 +232,7 @@ describe("D-4：目标分支前进的合并门禁与二选一决策（HTTP 接�
       evidence: { evidence_id: string };
     };
     expect(executedBody.contract.lifecycle_state).toBe("AUDITED");
+    expect(sandboxCommands).toHaveLength(contract.verification_spec.commands.length);
     return {
       contractId: contract.contract_id,
       evidenceId: executedBody.evidence.evidence_id,
