@@ -3782,10 +3782,10 @@ design:
   interfaces: []
   test_plan:
     - { acceptance_id: P190-A, test_path: tests/unit/p1-90-openhands-gateway-preflight.test.ts, level: unit, debt: "固定 digest 的实际 CLI 行为需手动 Docker 实测" }
-    - { acceptance_id: P190-B, test_path: scripts/manual/p190-openhands-gateway-preflight.mts, level: integration, debt: "必须观察到 OpenHands/LiteLLM 实际 chat-completion 请求，不得仅 curl" }
-    - { acceptance_id: P190-C, test_path: scripts/manual/p190-openhands-gateway-preflight.mts, level: integration, debt: "mock-only 环境；网络 DENY 与负例需保留原始证据" }
+    - { acceptance_id: P190-B, test_path: tests/unit/p1-90-openhands-gateway-preflight.test.ts, level: integration, debt: "手动 Docker 实测必须观察到 OpenHands/LiteLLM 实际 chat-completion 请求，不得仅 curl" }
+    - { acceptance_id: P190-C, test_path: tests/unit/p1-90-openhands-gateway-preflight.test.ts, level: integration, debt: "手动 mock-only Docker 环境；网络 DENY 与负例需保留原始证据" }
     - { acceptance_id: P190-D, test_path: tests/unit/p1-90-openhands-gateway-preflight.test.ts, level: unit, debt: "待开工交付" }
-    - { acceptance_id: P190-E, test_path: docs/ledger/p1-90-openhands-model-gateway-preflight.md, level: manual, debt: "报告须逐项标明未验证项及证据等级" }
+    - { acceptance_id: P190-E, test_path: tests/unit/p1-90-openhands-gateway-preflight.test.ts, level: integration, debt: "报告须逐项标明未验证项及证据等级；报告为人工交付，不作为 Vitest 测试路径" }
 governance:
   spec_refs:
     - docs/specs/development-tasks-active.md#task-p1.90
@@ -3799,7 +3799,7 @@ governance:
     - { ref: "daemon/worker/default-worker-registry.ts::openhandsSandboxDispatchFactory", note: "main 直读：未传 modelGateway，且 P1.81 需保持范围独立" }
     - { ref: "daemon/worker/cli-host/openhands-adapter.ts::OpenHandsSandboxAdapter", note: "main 直读：已有 modelGateway 参数和 socket env 指针；buildArgv 尚未验证 0.59.0 env override" }
     - { ref: "daemon/worker/cli-host/model-gateway-child-host.ts::ModelGatewayChildHost", note: "P1.66：独立子进程宿主，配置仅经 stdin，密钥不经 argv/env" }
-    - { ref: "docs/ledger/p1-67-g2-ipc-wiring-retest.md", note: "P1.67 容器 UDS allow/deny 与 NetworkMode=none 已复测；上游 inline-mock/raw HTTP，非 OpenHands 模型客户端实测" }
+    - { ref: "docs/ledger/p1-67-g2-ipc-wiring-retest.md:1-8", note: "P1.67 容器 UDS allow/deny 与 NetworkMode=none 已复测；上游 inline-mock/raw HTTP，非 OpenHands 模型客户端实测" }
   non_goals:
     - "不修改 OpenHands / Daemon / Docker Host 生产运行时代码"
     - "不扩入 P1.81、不改变合同 / Evidence schema / Gateway 权限策略"
