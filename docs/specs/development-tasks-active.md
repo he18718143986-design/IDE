@@ -3832,6 +3832,8 @@ governance:
 
 ---
 
+<a id="task-ci.6"></a>
+
 #### 【Task CI.6】同一 PR 的 CI 新提交替代旧运行（Workflow concurrency）`[IN_PROGRESS · P-558]`
 
 > **立卡与施工说明（2026-12-16 · P-558）**：#750 的多次提交触发多轮 CI，旧提交运行仍排队，macOS Runner 队列因此积压。现行 `.github/workflows/ci.yml` 只有 `push: main`、`pull_request` 与 `workflow_dispatch` 触发，没有 workflow-level `concurrency`。本卡只增加工作流级并发组：PR 按 PR number 隔离，非 PR 事件回退到 `github.ref`；新运行可取消同组的旧运行。**此配置只作用于含该配置的工作流运行，不会追溯取消此前已排队的历史运行**；历史队列仍须单独清理。本卡与 #750 修复范围完全分离。
