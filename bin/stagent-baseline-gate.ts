@@ -85,7 +85,9 @@ async function main(): Promise<void> {
   }
 
   const importStarted = performance.now();
-  const { isBaselineGateAlias, runBaselineGateBody } = await import("../daemon/guard/baseline-gates");
+  const { isBaselineGateAlias, runBaselineGateBody } = await import(
+    "../daemon/guard/baseline-gates"
+  );
   const importMs = performance.now() - importStarted;
 
   if (!isBaselineGateAlias(id)) {
