@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import fs from "node:fs";
+import process from "node:process";
 import { safeRmSync } from "../helpers/tmp";
 import os from "node:os";
 import path from "node:path";
@@ -34,7 +35,10 @@ describe("D-4：目标分支前进的合并门禁与二选一决策（HTTP 接�
   let base: string;
   let token: string;
   let sourceTurns: Array<{ turn_id: string; turn_text_sha256: string }> = [];
+  let originalTimingEnv: string | undefined;
   beforeEach(async () => {
+    originalTimingEnv = process.env.STAGENT_P181D_TIMING;
+    process.env.STAGENT_P181D_TIMING = "1";
     repo = fs.mkdtempSync(path.join(os.tmpdir(), "stagent-d4-merge-"));
     git(repo, ["init", "-q", "-b", "main"]);
     git(repo, ["config", "user.email", "t@example.com"]);
@@ -74,6 +78,11 @@ describe("D-4：目标分支前进的合并门禁与二选一决策（HTTP 接�
   afterEach(async () => {
     if (daemon?.isRunning) await daemon.stop();
     daemon = null;
+    if (originalTimingEnv === undefined) {
+      delete process.env.STAGENT_P181D_TIMING;
+    } else {
+      process.env.STAGENT_P181D_TIMING = originalTimingEnv;
+    }
     try {
       safeRmSync(repo);
     } catch {
