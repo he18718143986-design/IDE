@@ -56,11 +56,6 @@ export function packageLocalStagentBin(packageRoot: string): string {
   return path.join(packageRoot, "bin", "stagent.ts");
 }
 
-/** 轻量入口：baseline-gate 不需要加载完整 Daemon / Supervisor CLI 依赖图。 */
-export function packageLocalBaselineGateBin(packageRoot: string): string {
-  return path.join(packageRoot, "bin", "stagent-baseline-gate.ts");
-}
-
 export function resolvedCommandString(resolved: {
   executable: string;
   args: readonly string[];
@@ -101,11 +96,7 @@ export function resolveStagentCli(
     return { ok: false, reason: "missing_tsx" };
   }
 
-  const isBaselineGate =
-    input.args[0] === "check" && input.args[1] === "baseline-gate";
-  const binEntry = isBaselineGate
-    ? packageLocalBaselineGateBin(packageRoot)
-    : packageLocalStagentBin(packageRoot);
+  const binEntry = packageLocalStagentBin(packageRoot);
   if (!fs.existsSync(binEntry)) {
     return { ok: false, reason: "missing_bin" };
   }
