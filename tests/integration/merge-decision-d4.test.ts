@@ -9,7 +9,10 @@ import {
   softwareContractSchema,
 } from "../../src/lib/contract.schema";
 import { git } from "../helpers/git";
-import {\n  EMPTY_DEMO_GATE,\n  emptySchemeDraft,\n} from "../../src/lib/journey/scheme-draft";
+import {
+  EMPTY_DEMO_GATE,
+  emptySchemeDraft,
+} from "../../src/lib/journey/scheme-draft";
 import { buildScopePlan } from "../../daemon/supervisor/scope-plan-builder";
 import { scopePlanToContractScope } from "../../src/lib/journey/scope-plan";
 
