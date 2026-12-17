@@ -94,7 +94,7 @@ function gatewayFor(commands: CommandSpec[]) {
 }
 
 describe("TASK-J.62 execute 路径解析产品 CLI", () => {
-  it("J62-P1：baseline-gate 使用轻量 CLI 入口，白名单含已解析串", async () => {
+  it("J62-P1：stagent 解析为 process.execPath 与包内 tsx/bin，白名单含已解析串", async () => {
     const args = ["check", "baseline-gate", "--id", "baseline-safety-secrets"];
     const gateway = gatewayFor([
       {
