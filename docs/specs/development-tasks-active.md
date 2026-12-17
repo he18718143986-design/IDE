@@ -3637,13 +3637,17 @@ governance:
     gateway_write_scope: unchanged
 ```
 
-### 3.4ga OpenHands MODEL_GATEWAY 接线前技术验证与实施边界冻结（TASK-P1.90 · NEW_TASK）
+### 3.4ga OpenHands MODEL_GATEWAY 接线前技术验证与实施边界冻结（TASK-P1.90 · IN_PROGRESS）
 
 <a id="task-p1.90"></a>
 
-#### 【Task P1.90】OpenHands MODEL_GATEWAY 接线前技术验证与实施边界冻结（OpenHands Model Gateway Preflight）[NEW_TASK]
+#### 【Task P1.90】OpenHands MODEL_GATEWAY 接线前技术验证与实施边界冻结（OpenHands Model Gateway Preflight）[IN_PROGRESS]
 
-> **立卡说明（2026-12-16 · P-555）**：Tina 要求 OpenHands Gateway 接线独立立项，不并入 P1.81。当前授权仅建立本任务卡，不构成产品代码接线、真实供应商调用或后续施工 PR 的授权。任务性质为**评估 + 固定镜像实测 + 测试夹具**；本卡完成后，若技术验证通过，另立独立施工卡（暂定 TASK-P1.91），由 Tina 再次明确授权开工。**立卡 ≠ 开工 ≠ 技术验证通过 ≠ 接线完成**。
+> **立卡说明（2026-12-16 · P-555）**：Tina 要求 OpenHands Gateway 接线独立立项，不并入 P1.81。初始授权仅建立本任务卡，不构成产品代码接线、真实供应商调用或后续施工 PR 的授权。任务性质为**评估 + 固定镜像实测 + 测试夹具**；本卡完成后，若技术验证通过，另立独立施工卡（暂定 TASK-P1.91），由 Tina 再次明确授权开工。**立卡 ≠ 开工 ≠ 技术验证通过 ≠ 接线完成**。
+
+> **开工声明（2026-12-16 · P-556）**：Tina 已明确批准先合入现有 #754 文档 PR，再按原卡范围启动 mock-only 技术预检。#754 已 squash merge，提交 `fe9c157129022d5984e79d16220876c03ea876fa`。本轮仅允许写入卡面 writable 的两份脚本、单测、专项报告和任务台账；OpenHands adapter、Registry、Daemon、Docker Host、Gateway 生产代码及所有 P1.81 文件继续 readonly。不得调用真实供应商、真实 endpoint 或读取真实凭据；不读 `.stagent/` 与用户本机工作树；不放宽 `NetworkMode=none`；不授权 TASK-P1.91。
+
+> **本轮执行记录（2026-12-16）**：已在分支 `task/p1-90-openhands-gateway-preflight` 新增固定 digest 测量脚本、测试专用 OpenAI-compatible mock child、单元测试和专项报告。测量脚本根据固定镜像自己的 `--help` 决定环境覆盖 / 配置文件模式，不借用新版 CLI 文档推断。当前执行环境没有 Docker CLI / Engine，未拉取镜像、未启动容器、未触发真实 LiteLLM 请求；P190-A/B/C 均保持 OPEN，P190-D 等待 PR CI。报告：`docs/ledger/p1-90-openhands-model-gateway-preflight.md`。TASK-P1.90 保持 IN_PROGRESS，P1.81 状态不变。
 
 > **基线代码事实（main · P-555 实读）**：
 > - `daemon/worker/default-worker-registry.ts` 的 `openhandsSandboxDispatchFactory` 已创建 OpenHands 适配器，但没有传入 `modelGateway`；此路径不属于 P1.81。
@@ -3694,7 +3698,7 @@ governance:
 
 ```yaml task-card
 id: TASK-P1.90
-status: NEW_TASK
+status: IN_PROGRESS
 contract:
   intent:
     title: "OpenHands Model Gateway Preflight & Scope Freeze"
@@ -3782,10 +3786,10 @@ design:
   interfaces: []
   test_plan:
     - { acceptance_id: P190-A, test_path: tests/unit/p1-90-openhands-gateway-preflight.test.ts, level: unit, debt: "固定 digest 的实际 CLI 行为需手动 Docker 实测" }
-    - { acceptance_id: P190-B, test_path: tests/unit/p1-90-openhands-gateway-preflight.test.ts, level: integration, debt: "手动 Docker 实测必须观察到 OpenHands/LiteLLM 实际 chat-completion 请求，不得仅 curl" }
-    - { acceptance_id: P190-C, test_path: tests/unit/p1-90-openhands-gateway-preflight.test.ts, level: integration, debt: "手动 mock-only Docker 环境；网络 DENY 与负例需保留原始证据" }
+    - { acceptance_id: P190-B, test_path: tests/unit/p1-90-openhands-gateway-preflight.test.ts, level: unit, debt: "单测仅覆盖 mock 协议形状与凭据观察；真实 OpenHands/LiteLLM 请求仍需固定镜像 Docker 实测" }
+    - { acceptance_id: P190-C, test_path: tests/unit/p1-90-openhands-gateway-preflight.test.ts, level: unit, debt: "单测只覆盖 sentinel/凭据观察；NetworkMode=none、allowlist deny、Gateway/socket down 与 no-direct-fallback 仍需 Docker 现场证据" }
     - { acceptance_id: P190-D, test_path: tests/unit/p1-90-openhands-gateway-preflight.test.ts, level: unit, debt: "待开工交付" }
-    - { acceptance_id: P190-E, test_path: tests/unit/p1-90-openhands-gateway-preflight.test.ts, level: integration, debt: "报告须逐项标明未验证项及证据等级；报告为人工交付，不作为 Vitest 测试路径" }
+    - { acceptance_id: P190-E, test_path: tests/unit/p1-90-openhands-gateway-preflight.test.ts, level: unit, debt: "单测仅防止报告 OPEN 状态与 DoD 丢失；逐文件边界和 P1.91 合同仍需人工评审，且不因本项自动授权" }
 governance:
   spec_refs:
     - docs/specs/development-tasks-active.md#task-p1.90
@@ -3799,7 +3803,7 @@ governance:
     - { ref: "daemon/worker/default-worker-registry.ts::openhandsSandboxDispatchFactory", note: "main 直读：未传 modelGateway，且 P1.81 需保持范围独立" }
     - { ref: "daemon/worker/cli-host/openhands-adapter.ts::OpenHandsSandboxAdapter", note: "main 直读：已有 modelGateway 参数和 socket env 指针；buildArgv 尚未验证 0.59.0 env override" }
     - { ref: "daemon/worker/cli-host/model-gateway-child-host.ts::ModelGatewayChildHost", note: "P1.66：独立子进程宿主，配置仅经 stdin，密钥不经 argv/env" }
-    - { ref: "docs/ledger/p1-67-g2-ipc-wiring-retest.md:1-8", note: "P1.67 容器 UDS allow/deny 与 NetworkMode=none 已复测；上游 inline-mock/raw HTTP，非 OpenHands 模型客户端实测" }
+    - { ref: "docs/ledger/p1-67-g2-ipc-wiring-retest.md::P1.67", note: "P1.67 容器 UDS allow/deny 与 NetworkMode=none 已复测；上游 inline-mock/raw HTTP，非 OpenHands 模型客户端实测" }
   non_goals:
     - "不修改 OpenHands / Daemon / Docker Host 生产运行时代码"
     - "不扩入 P1.81、不改变合同 / Evidence schema / Gateway 权限策略"
@@ -3818,10 +3822,6 @@ governance:
     - "只验证 OpenAI-compatible + Bearer + 本地 mock upstream"
     - "Gateway 继续 opt-in；NetworkMode=none 原样维持"
     - "技术验证通过后另立 TASK-P1.91；不得自动开工"
-  open_questions:
-    - "OpenHands 0.59.0 是否需要 --override-with-envs，及该版本的准确参数语义"
-    - "LiteLLM 如何连接容器内 UDS：标准库 TCP-to-UDS bridge 是否可用且可安全回收"
-    - "容器客户端是否必须设置非空 API Key sentinel，以及 Gateway 覆盖认证头的实测证明"
   estimate: M
   invariants:
     auth: unchanged
