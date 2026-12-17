@@ -406,7 +406,17 @@ jobs:
             exit 1
           fi
           failed=0
-          for result in             "$CHECKOUT_OUTCOME"             "$SETUP_NODE_OUTCOME"             "$VERIFY_ENV_OUTCOME"             "$INSTALL_OUTCOME"             "$LINT_OUTCOME"             "$TYPECHECK_OUTCOME"             "$UNIT_TESTS_OUTCOME"             "$SLOW_TESTS_OUTCOME"; do
+          results=(
+            "$CHECKOUT_OUTCOME"
+            "$SETUP_NODE_OUTCOME"
+            "$VERIFY_ENV_OUTCOME"
+            "$INSTALL_OUTCOME"
+            "$LINT_OUTCOME"
+            "$TYPECHECK_OUTCOME"
+            "$UNIT_TESTS_OUTCOME"
+            "$SLOW_TESTS_OUTCOME"
+          )
+          for result in "${results[@]}"; do
             if [ "$result" != "success" ]; then
               echo "::error::A required macOS setup or validation step did not succeed (outcome: $result)."
               failed=1
