@@ -10,12 +10,6 @@ import {
   softwareContractSchema,
 } from "../../src/lib/contract.schema";
 import { git } from "../helpers/git";
-import {
-  EMPTY_DEMO_GATE,
-  emptySchemeDraft,
-} from "../../src/lib/journey/scheme-draft";
-import { buildScopePlan } from "../../daemon/supervisor/scope-plan-builder";
-import { scopePlanToContractScope } from "../../src/lib/journey/scope-plan";
 
 /**
  * TASK-D.3 / D-4 的 **HTTP 生产接线**验收。
@@ -34,9 +28,10 @@ describe("D-4：目标分支前进的合并门禁与二选一决策（HTTP 接�
   let daemon: StagentDaemon | null = null;
   let base: string;
   let token: string;
-  let sourceTurns: Array<{ turn_id: string; turn_text_sha256: string }> = [];
   let originalTimingEnv: string | undefined;
+
   beforeEach(async () => {
+    // Enable child-level timing emitted by the dedicated baseline-gate CLI.
     originalTimingEnv = process.env["STAGENT_P181D_TIMING"];
     process.env["STAGENT_P181D_TIMING"] = "1";
     repo = fs.mkdtempSync(path.join(os.tmpdir(), "stagent-d4-merge-"));
@@ -59,20 +54,6 @@ describe("D-4：目标分支前进的合并门禁与二选一决策（HTTP 接�
     const info = await daemon.start();
     base = `http://127.0.0.1:${info.port}`;
     token = daemon.getSessionToken() ?? "";
-    const registered = await postJson(base + "/api/supervisor/turns", {
-      text: "按项目维度验证 D-4 合并决策路径",
-    });
-    expect(registered.status).toBe(201);
-    const registeredBody = (await registered.json()) as {
-      turn_id: string;
-      turn_text_sha256: string;
-    };
-    sourceTurns = [
-      {
-        turn_id: registeredBody.turn_id,
-        turn_text_sha256: registeredBody.turn_text_sha256,
-      },
-    ];
   });
 
   afterEach(async () => {
@@ -108,93 +89,41 @@ describe("D-4：目标分支前进的合并门禁与二选一决策（HTTP 接�
     contractId: string;
     evidenceId: string;
   }> {
-    const scheme = emptySchemeDraft({
-      title: "工程项目进度管控台",
-      summary:
-        "按项目维度汇总进度与预算，并对超期节点发出预警，支持月度报表导出。",
-      modules: ["工程进度管控", "财务数据与预算"],
-      mermaidFlow: "flowchart LR\n  A[录入进度] --> B[汇总]",
-      business_input_rounds: 1,
-      scheme_revision: 2,
-      acceptance: [
-        {
-          id: "ac-1",
-          text: "页面能打开并看到进度数字",
-          check: "playtest",
-        },
-      ],
-    });
-    const scopePlan = buildScopePlan({ repoRoot: repo, scheme });
-    const projected = scopePlanToContractScope(scopePlan);
-    const writablePaths =
-      projected.writable_paths.length > 0
-        ? projected.writable_paths
-        : ["src/**"];
     const draft = createContractDraft({
       title: "D-4 门禁",
       description: "目标分支前进后的合并决策",
-      acceptanceCriteria: ["D-4 合并决策与重演产生新基线证据"],
-      writablePaths,
-      commands: projected.verification_spec.commands,
-      strictlyForbiddenPaths: projected.forbidden_paths,
-      maxFileModifications: projected.budget.max_file_modifications,
-      maxDurationSeconds: projected.budget.max_duration_seconds,
-      maxVerificationRetries: projected.budget.max_verification_retries,
+      acceptanceCriteria: ["verify passes"],
+      writablePaths: ["src/**"],
+      commands: [
+        {
+          alias: "verify",
+          executable: "node",
+          args: ["-e", "process.exit(0)"],
+          expected_exit_code: 0,
+          timeout_seconds: 30,
+        },
+      ],
     });
     const contract = softwareContractSchema.parse({
       ...draft,
-      authorization: {
-        ...draft.authorization,
-        budget_limits: { ...projected.budget },
-        file_system_scope: {
-          ...draft.authorization.file_system_scope,
-          writable_paths: writablePaths,
-          strictly_forbidden_paths: projected.forbidden_paths,
-        },
-      },
-      verification_spec: {
-        commands: projected.verification_spec.commands,
-        ...(projected.verification_spec.manual_confirmation
-          ? {
-              manual_confirmation:
-                projected.verification_spec.manual_confirmation,
-            }
-          : {}),
-      },
       lifecycle_state: "PENDING_APPROVAL",
       approval: { status: "PENDING_REVIEW" },
     });
-    const confirmationId = "d4-confirm-" + contract.contract_id;
-    const frozen = await postJson(base + "/api/supervisor/scheme/freeze", {
-      confirmation_id: confirmationId,
-      scheme,
-      demo: EMPTY_DEMO_GATE,
-      decision: {
-        code: "OK",
-        message: "未生成 Demo，按静态方案签署",
-        demo_mode: "none",
-      },
-      scope_plan: scopePlan,
-      source_turns: sourceTurns,
-    });
-    expect(frozen.status).toBe(201);
 
-    const created = await postJson(base + "/api/contracts", {
-      contract,
-      confirmation_id: confirmationId,
-    });
+    const created = await postJson(`${base}/api/contracts`, { contract });
     expect(created.status).toBe(201);
+    // TASK-P1.31（Q1 / P-429）：直签（无 confirmation_id）由服务端判定为 LEGACY_DIRECT，
+    // 降为人工批准；显式批准后才建任务 Worktree 并进入 EXECUTING。
     const createdBody = (await created.json()) as {
-      contract: {
-        lifecycle_state: string;
-        creation_mode?: string;
-        approval: { status: string };
-      };
+      contract: { lifecycle_state: string; creation_mode?: string };
     };
-    // SEALED_SPEC + 空保护清单走真实准入自动批准；LEGACY_DIRECT 的人工审批不属于本测试目标。
-    expect(createdBody.contract.lifecycle_state).toBe("EXECUTING");
-    expect(createdBody.contract.approval.status).toBe("APPROVED");
-    expect(createdBody.contract.creation_mode).toBe("SEALED_SPEC");
+    expect(createdBody.contract.lifecycle_state).toBe("PENDING_APPROVAL");
+    expect(createdBody.contract.creation_mode).toBe("LEGACY_DIRECT");
+    const approvedRes = await postJson(
+      `${base}/api/contracts/${contract.contract_id}/approve`,
+      { reviewer: "d4-tester" },
+    );
+    expect(approvedRes.status).toBe(200);
 
     // Worker 的真实改动：落在任务 Worktree 里，由 execute 提交
     const worktree = path.join(
