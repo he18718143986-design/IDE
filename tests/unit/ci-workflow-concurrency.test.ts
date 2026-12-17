@@ -26,7 +26,9 @@ describe("CI workflow concurrency and macOS runner allocation", () => {
     );
 
     expect(
-      workflow.split("\n").filter((line) => line === "    runs-on: macos-latest"),
+      workflow
+        .split("\n")
+        .filter((line) => line === "    runs-on: macos-latest"),
     ).toHaveLength(1);
     expect(
       workflow.split("os: [ubuntu-latest, windows-latest]").length - 1,
