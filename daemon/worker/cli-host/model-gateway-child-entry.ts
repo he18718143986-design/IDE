@@ -7,9 +7,9 @@
  * 协议（行文本）：
  * - stdin 第一行：JSON 配置 `ModelGatewayChildConfig`（含 apiKey）。**密钥只走 stdin
  *   管道，不走 argv / env**；本进程不读任何环境变量取 Key、不读 `.stagent/`。
- * - stdout：就绪后打印 READY <json>（pid / 网关地址，无凭据）；收到 SIGTERM / SIGINT
- *   或 stdin 关闭（父进程消失）时打印 SNAPSHOT <json>，并等待父进程回写
- *   SNAPSHOT_ACK 后再清理网关并退出；ACK 超时或父进程断开则清理后以非零状态退出。
+ * - stdout：就绪后打印 `READY <json>`（pid / 网关地址，无凭据）；收到 SIGTERM / SIGINT
+ *   或 stdin 关闭（父进程消失）时打印 `SNAPSHOT <json>`，并等待父进程回写
+ *   `SNAPSHOT_ACK` 后再清理网关并退出；ACK 超时或父进程断开则清理后以非零状态退出。
  *
  * 子进程内复用既有 `ModelGatewayProxy`（readonly，不改其实现）。上游 `inline-mock`
  * 档把 mock 上游放在本子进程内（与 P1.65 V2 实测形态一致），上游 `vendor` 档使用
