@@ -37,9 +37,8 @@ async function main(): Promise<void> {
   // Validate the alias before all optional flags, matching the full CLI's
   // fail-closed ordering (notably, --exit cannot bless an unknown alias).
   const importStarted = performance.now();
-  const { isBaselineGateAlias, runBaselineGateBody } = await import(
-    "../daemon/guard/baseline-gates"
-  );
+  const { isBaselineGateAlias, runBaselineGateBody } =
+    await import("../daemon/guard/baseline-gates");
   const importMs = performance.now() - importStarted;
   if (!isBaselineGateAlias(id)) {
     emit(1, {
