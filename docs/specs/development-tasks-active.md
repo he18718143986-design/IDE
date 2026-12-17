@@ -4075,7 +4075,7 @@ governance:
   depends_on: []
   code_facts:
     - { ref: ".github/workflows/ci.yml::lint", note: "main baseline previously materialized the macOS validation as separate platform matrix checks." }
-    - { ref: ".github/workflows/ci.yml::macos-validation", note: "this task adds the consolidated macOS required check; ruleset migration is part of the same rollout." }
+    - { ref: ".github/workflows/ci.yml:318-394", note: "this task adds the consolidated macOS required check; ruleset migration is part of the same rollout." }
   non_goals:
     - "不修改 #751、#761 或 #756 的分支与文件。"
     - "不修改 Verification Image workflow。"
