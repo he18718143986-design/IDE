@@ -10,7 +10,11 @@ describe("CI workflow concurrency and macOS runner allocation", () => {
     );
 
     expect(workflow).toContain(
-      ["concurrency:", "  group: ci-${{ github.event.pull_request.number || github.ref }}", "  cancel-in-progress: true"].join("\n"),
+      [
+        "concurrency:",
+        "  group: ci-${{ github.event.pull_request.number || github.ref }}",
+        "  cancel-in-progress: true",
+      ].join("\n"),
     );
     expect(workflow.match(/^concurrency:/gm)).toHaveLength(1);
   });
@@ -22,8 +26,12 @@ describe("CI workflow concurrency and macOS runner allocation", () => {
     );
 
     expect(workflow.match(/^    runs-on: macos-latest$/gm)).toHaveLength(1);
-    expect(workflow.split("os: [ubuntu-latest, windows-latest]").length - 1).toBe(4);
-    expect(workflow).not.toContain("os: [ubuntu-latest, macos-latest, windows-latest]");
+    expect(
+      workflow.split("os: [ubuntu-latest, windows-latest]").length - 1,
+    ).toBe(4);
+    expect(workflow).not.toContain(
+      "os: [ubuntu-latest, macos-latest, windows-latest]",
+    );
     expect(workflow).toContain("name: macOS validation (macos-latest)");
   });
 
