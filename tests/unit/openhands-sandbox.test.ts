@@ -533,6 +533,21 @@ describe("派工即入沙箱：SANDBOX_ENFORCED 必须经 runInSandbox", () => {
     expect(host.calls[0]!.mountMode).toBe("readonly_enforced");
   });
 
+  it("未显式覆盖挂载模式时保留 I-phase writable-scope 推导", async () => {
+    const host = mockHost();
+    const contract = makeContract();
+    const worker = openhandsSandboxDispatchFactory(
+      contextFor(contract, worktree, host),
+    );
+    await worker.run();
+
+    expect(host.calls).toHaveLength(1);
+    expect(host.calls[0]!.mountMode).toBe("scoped");
+    expect(host.calls[0]!.scope).toEqual({
+      writable_paths: ["src/**"],
+    });
+  });
+
   it("工厂自身也不接受缺宿主：即便门禁被绕过也跑不起来", async () => {
     const contract = makeContract();
     const worker = openhandsSandboxDispatchFactory(
