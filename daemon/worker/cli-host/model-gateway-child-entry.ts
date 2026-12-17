@@ -168,6 +168,7 @@ async function main(): Promise<void> {
 
   let mock: { port: number; close: () => Promise<void> } | undefined;
   let gateway: ModelGatewayProxy;
+  let address: string;
   try {
     if (config.upstream.kind === "inline-mock") {
       mock = await startInlineMock(config.upstream);
@@ -186,8 +187,7 @@ async function main(): Promise<void> {
         mock === undefined ? (config.upstreamProtocol ?? "https") : "http",
       ...(mock === undefined ? {} : { forward: loopbackForward(mock.port) }),
     });
-    const address = await gateway.start();
-    emit(MODEL_GATEWAY_CHILD_LINE.ready, { pid: process.pid, address });
+    address = await gateway.start();
   } catch (err) {
     const code =
       err &&
@@ -234,6 +234,11 @@ async function main(): Promise<void> {
   process.stdin.on("end", () => void stop());
   process.stdin.on("close", () => void stop());
   process.stdin.resume();
+
+  // READY is the parent's permission to begin normal host operations. Emit it
+  // only after all shutdown handlers are installed so an immediate SIGTERM or
+  // parent disconnect cannot race the SNAPSHOT handshake setup.
+  emit(MODEL_GATEWAY_CHILD_LINE.ready, { pid: process.pid, address });
 }
 
 void main();
