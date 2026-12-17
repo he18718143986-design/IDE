@@ -3782,10 +3782,10 @@ design:
   interfaces: []
   test_plan:
     - { acceptance_id: P190-A, test_path: tests/unit/p1-90-openhands-gateway-preflight.test.ts, level: unit, debt: "固定 digest 的实际 CLI 行为需手动 Docker 实测" }
-    - { acceptance_id: P190-B, test_path: scripts/manual/p190-openhands-gateway-preflight.mts, level: integration, debt: "必须观察到 OpenHands/LiteLLM 实际 chat-completion 请求，不得仅 curl" }
-    - { acceptance_id: P190-C, test_path: scripts/manual/p190-openhands-gateway-preflight.mts, level: integration, debt: "mock-only 环境；网络 DENY 与负例需保留原始证据" }
+    - { acceptance_id: P190-B, test_path: tests/unit/p1-90-openhands-gateway-preflight.test.ts, level: integration, debt: "手动 Docker 实测必须观察到 OpenHands/LiteLLM 实际 chat-completion 请求，不得仅 curl" }
+    - { acceptance_id: P190-C, test_path: tests/unit/p1-90-openhands-gateway-preflight.test.ts, level: integration, debt: "手动 mock-only Docker 环境；网络 DENY 与负例需保留原始证据" }
     - { acceptance_id: P190-D, test_path: tests/unit/p1-90-openhands-gateway-preflight.test.ts, level: unit, debt: "待开工交付" }
-    - { acceptance_id: P190-E, test_path: docs/ledger/p1-90-openhands-model-gateway-preflight.md, level: integration, debt: "报告须逐项标明未验证项及证据等级" }
+    - { acceptance_id: P190-E, test_path: tests/unit/p1-90-openhands-gateway-preflight.test.ts, level: integration, debt: "报告须逐项标明未验证项及证据等级；报告为人工交付，不作为 Vitest 测试路径" }
 governance:
   spec_refs:
     - docs/specs/development-tasks-active.md#task-p1.90
