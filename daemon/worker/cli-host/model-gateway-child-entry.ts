@@ -208,9 +208,16 @@ async function main(): Promise<void> {
 
     // The host ACKs only after parsing and storing a valid witness snapshot.
     // A stdout write callback alone does not prove that the parent consumed it.
-    const acknowledged = waitForSnapshotAck();
-    emit(MODEL_GATEWAY_CHILD_LINE.snapshot, gateway.getWitnessSnapshot());
-    let exitCode = (await acknowledged) ? 0 : 1;
+    let exitCode = 1;
+    try {
+      const snapshot = gateway.getWitnessSnapshot();
+      const acknowledged = waitForSnapshotAck();
+      emit(MODEL_GATEWAY_CHILD_LINE.snapshot, snapshot);
+      exitCode = (await acknowledged) ? 0 : 1;
+    } catch {
+      // Continue cleanup even if snapshot generation or transmission fails.
+      exitCode = 1;
+    }
 
     try {
       await gateway.stop();
