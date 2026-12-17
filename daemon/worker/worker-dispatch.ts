@@ -8,7 +8,10 @@ import {
   AdapterRegistrationError,
   type AdapterRegistry,
 } from "./adapter-registry";
-import type { ContainerHostPort } from "./sandbox/container-host";
+import type {
+  ContainerHostPort,
+  SandboxMountMode,
+} from "./sandbox/container-host";
 
 /**
  * TASK-W.6：受控 Worker 派工契约。
@@ -114,6 +117,8 @@ export interface WorkerDispatchContext {
    * 把整个仓库交给容器内 Agent）。
    */
   worktreeRoot: string;
+  /** T/I 阶段显式挂载模式；缺省时由 OpenHands 按合同 writable scope 推导。 */
+  mountMode?: SandboxMountMode | undefined;
   /** TASK-L.11：已校验的设计说明 */
   designNote?: DesignNote | undefined;
   /** TASK-L.4：两段式本段义务清单（注入「你会被这样检查」） */
