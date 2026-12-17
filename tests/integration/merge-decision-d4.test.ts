@@ -113,7 +113,7 @@ describe("D-4：目标分支前进的合并门禁与二选一决策（HTTP 接�
       summary:
         "按项目维度汇总进度与预算，并对超期节点发出预警，支持月度报表导出。",
       modules: ["工程进度管控", "财务数据与预算"],
-      mermaidFlow: "flowchart LR\\n  A[录入进度] --> B[汇总]",
+      mermaidFlow: "flowchart LR\n  A[录入进度] --> B[汇总]",
       business_input_rounds: 1,
       scheme_revision: 2,
       acceptance: [
