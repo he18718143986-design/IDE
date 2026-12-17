@@ -4066,8 +4066,8 @@ design:
     - { acceptance_id: CI7-P3, test_path: tests/unit/ci-workflow-concurrency.test.ts, level: unit }
     - { acceptance_id: CI7-P4, test_path: tests/unit/ci-workflow-concurrency.test.ts, level: unit }
     - { acceptance_id: CI7-P5, test_path: tests/unit/ci-workflow-concurrency.test.ts, level: unit }
-    - { acceptance_id: CI7-P6, test_path: tests/unit/ci-workflow-concurrency.test.ts, level: manual, debt: "需 GitHub ruleset 管理权限及同一 rollout 复核 required contexts。" }
-    - { acceptance_id: CI7-P7, test_path: tests/unit/ci-workflow-concurrency.test.ts, level: both, debt: "需 Actions proof run 的单一 macOS runner allocation 证据。" }
+    - { acceptance_id: CI7-P6, test_path: tests/unit/ci-workflow-concurrency.test.ts, level: integration, debt: "需 GitHub ruleset 管理权限及同一 rollout 复核 required contexts。" }
+    - { acceptance_id: CI7-P7, test_path: tests/unit/ci-workflow-concurrency.test.ts, level: integration, debt: "需 Actions proof run 的单一 macOS runner allocation 证据。" }
     - { acceptance_id: CI7-P8, test_path: tests/unit/ci-workflow-concurrency.test.ts, level: unit }
 governance:
   spec_refs:
