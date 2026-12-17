@@ -28,6 +28,7 @@ import type { ModelGatewayWitnessSnapshot } from "./model-gateway-proxy.ts";
 export const MODEL_GATEWAY_CHILD_LINE = {
   ready: "READY",
   snapshot: "SNAPSHOT",
+  snapshotAck: "SNAPSHOT_ACK",
   error: "ERROR",
 } as const;
 
@@ -39,6 +40,8 @@ export const E_MODEL_GATEWAY_CHILD_EXITED = "E_MODEL_GATEWAY_CHILD_EXITED";
 export const E_MODEL_GATEWAY_CHILD_HEALTH_FAILED =
   "E_MODEL_GATEWAY_CHILD_HEALTH_FAILED";
 export const E_MODEL_GATEWAY_CHILD_STATE = "E_MODEL_GATEWAY_CHILD_STATE";
+export const E_MODEL_GATEWAY_CHILD_SNAPSHOT_MISSING =
+  "E_MODEL_GATEWAY_CHILD_SNAPSHOT_MISSING";
 
 export type ModelGatewayChildUpstream =
   | { kind: "vendor" }
@@ -219,6 +222,23 @@ function isWindowsPipe(p: string): boolean {
   return p.startsWith("\\\\.\\pipe\\") || p.startsWith("\\\\?\\pipe\\");
 }
 
+function isModelGatewayWitnessSnapshot(
+  value: unknown,
+): value is ModelGatewayWitnessSnapshot {
+  if (!value || typeof value !== "object") return false;
+  const snapshot = value as Partial<ModelGatewayWitnessSnapshot>;
+  return (
+    snapshot.egress_via === "model_gateway" &&
+    snapshot.network_policy === "DENY" &&
+    snapshot.network_mode_effective === "none" &&
+    typeof snapshot.gateway_address === "string" &&
+    Array.isArray(snapshot.allowed_targets) &&
+    snapshot.allowed_targets.every((target) => typeof target === "string") &&
+    Number.isSafeInteger(snapshot.egress_allow_count) &&
+    Number.isSafeInteger(snapshot.egress_deny_count)
+  );
+}
+
 export class ModelGatewayChildHost {
   private readonly options: ModelGatewayChildHostOptions;
   private child: ChildProcess | undefined;
@@ -229,6 +249,7 @@ export class ModelGatewayChildHost {
   /** 子进程 exit 先于 stdout/stderr close；等待 close 才能保证 SNAPSHOT 已消费。 */
   private closePromise: Promise<void> | undefined;
   private snapshot: ModelGatewayWitnessSnapshot | undefined;
+  private readyReceived = false;
   private address = "";
   private stderrTail = "";
 
@@ -450,8 +471,9 @@ export class ModelGatewayChildHost {
     if (tag === MODEL_GATEWAY_CHILD_LINE.ready) {
       const p = payload as { pid?: unknown; address?: unknown } | undefined;
       if (typeof p?.pid === "number" && typeof p.address === "string") {
+        this.readyReceived = true;
         resolveReady?.({ pid: p.pid, address: p.address });
-      }
+      }      }
     } else if (tag === MODEL_GATEWAY_CHILD_LINE.error) {
       const p = payload as { code?: unknown } | undefined;
       const code =
@@ -465,7 +487,21 @@ export class ModelGatewayChildHost {
         ),
       );
     } else if (tag === MODEL_GATEWAY_CHILD_LINE.snapshot) {
-      this.snapshot = payload as ModelGatewayWitnessSnapshot;
+      if (!isModelGatewayWitnessSnapshot(payload)) return;
+      // Store first, then ACK. The child can exit successfully only after this
+      // parent-side handler has consumed and validated the complete snapshot.
+      this.snapshot = payload;
+      try {
+        this.child?.stdin?.write(
+          MODEL_GATEWAY_CHILD_LINE.snapshotAck + "\n",
+        );
+      } catch {
+        // No ACK: the child times out, cleans up, and exits non-zero.
+      }
+    }
+  }
+
+  /** 健康检查
     }
   }
 
@@ -514,7 +550,13 @@ export class ModelGatewayChildHost {
     child.stdin?.destroy();
     child.stdout?.destroy();
     child.stderr?.destroy();
-    return info;
+    if (this.readyReceived && (!this.snapshot || info.code !== 0)) {
+      throw new ModelGatewayChildHostError(
+        E_MODEL_GATEWAY_CHILD_SNAPSHOT_MISSING,
+        "gateway child did not complete the SNAPSHOT_ACK shutdown handshake",
+      );
+    }
+    return info;    return info;
   }
 
   /** 诊断用：子进程 stderr 尾部（子进程不打印密钥）。 */
