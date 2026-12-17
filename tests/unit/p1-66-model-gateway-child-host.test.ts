@@ -258,47 +258,47 @@ describe("TASK-P1.66 ModelGatewayChildHost", () => {
   });
 
   it("waits for the parent SNAPSHOT_ACK before stopping the gateway child", async () => {
-      const raw = spawnRawGatewayChild(socketPath());
-      await raw.waitForLine(MODEL_GATEWAY_CHILD_LINE.ready);
-      raw.process.kill("SIGTERM");
+    const raw = spawnRawGatewayChild(socketPath());
+    await raw.waitForLine(MODEL_GATEWAY_CHILD_LINE.ready);
+    raw.process.kill("SIGTERM");
 
-      const snapshotLine = await raw.waitForLine(
-        MODEL_GATEWAY_CHILD_LINE.snapshot,
-      );
-      await new Promise((resolve) => setTimeout(resolve, 100));
-      expect(raw.process.exitCode).toBeNull();
+    const snapshotLine = await raw.waitForLine(
+      MODEL_GATEWAY_CHILD_LINE.snapshot,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(raw.process.exitCode).toBeNull();
 
-      raw.process.stdin?.write(MODEL_GATEWAY_CHILD_LINE.snapshotAck + "\n");
-      const exit = await raw.exited;
-      expect(exit.code).toBe(0);
-      const snapshot = JSON.parse(
-        snapshotLine.slice(MODEL_GATEWAY_CHILD_LINE.snapshot.length + 1),
-      ) as { egress_via?: string };
-      expect(snapshot.egress_via).toBe("model_gateway");
+    raw.process.stdin?.write(MODEL_GATEWAY_CHILD_LINE.snapshotAck + "\n");
+    const exit = await raw.exited;
+    expect(exit.code).toBe(0);
+    const snapshot = JSON.parse(
+      snapshotLine.slice(MODEL_GATEWAY_CHILD_LINE.snapshot.length + 1),
+    ) as { egress_via?: string };
+    expect(snapshot.egress_via).toBe("model_gateway");
   }, 10_000);
 
   it("cleans up and exits non-zero when the parent never acknowledges SNAPSHOT", async () => {
-      const sock = socketPath();
-      const raw = spawnRawGatewayChild(sock);
-      await raw.waitForLine(MODEL_GATEWAY_CHILD_LINE.ready);
-      raw.process.kill("SIGTERM");
-      await raw.waitForLine(MODEL_GATEWAY_CHILD_LINE.snapshot);
+    const sock = socketPath();
+    const raw = spawnRawGatewayChild(sock);
+    await raw.waitForLine(MODEL_GATEWAY_CHILD_LINE.ready);
+    raw.process.kill("SIGTERM");
+    await raw.waitForLine(MODEL_GATEWAY_CHILD_LINE.snapshot);
 
-      const exit = await raw.exited;
-      expect(exit.code).toBe(1);
-      if (!IS_WIN) expect(fs.existsSync(sock)).toBe(false);
+    const exit = await raw.exited;
+    expect(exit.code).toBe(1);
+    if (!IS_WIN) expect(fs.existsSync(sock)).toBe(false);
   }, 10_000);
 
   it("cleans up and exits non-zero when the parent disconnects during shutdown", async () => {
-      const sock = socketPath();
-      const raw = spawnRawGatewayChild(sock);
-      await raw.waitForLine(MODEL_GATEWAY_CHILD_LINE.ready);
-      raw.process.stdin?.end();
-      await raw.waitForLine(MODEL_GATEWAY_CHILD_LINE.snapshot);
+    const sock = socketPath();
+    const raw = spawnRawGatewayChild(sock);
+    await raw.waitForLine(MODEL_GATEWAY_CHILD_LINE.ready);
+    raw.process.stdin?.end();
+    await raw.waitForLine(MODEL_GATEWAY_CHILD_LINE.snapshot);
 
-      const exit = await raw.exited;
-      expect(exit.code).toBe(1);
-      if (!IS_WIN) expect(fs.existsSync(sock)).toBe(false);
+    const exit = await raw.exited;
+    expect(exit.code).toBe(1);
+    if (!IS_WIN) expect(fs.existsSync(sock)).toBe(false);
   }, 10_000);
 
   it(`keeps allow=200 / deny=403 on the same socket while the parent is blocked in spawnSync (${ROUNDS}/${ROUNDS})`, async () => {
