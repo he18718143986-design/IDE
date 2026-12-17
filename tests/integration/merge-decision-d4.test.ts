@@ -9,6 +9,9 @@ import {
   softwareContractSchema,
 } from "../../src/lib/contract.schema";
 import { git } from "../helpers/git";
+import { EMPTY_DEMO_GATE, emptySchemeDraft } from "../../src/lib/journey/scheme-draft";
+import { buildScopePlan } from "../../daemon/supervisor/scope-plan-builder";
+import { scopePlanToContractScope } from "../../src/lib/journey/scope-plan";
 
 /**
  * TASK-D.3 / D-4 的 **HTTP 生产接线**验收。
@@ -27,19 +30,25 @@ describe("D-4：目标分支前进的合并门禁与二选一决策（HTTP 接�
   let daemon: StagentDaemon | null = null;
   let base: string;
   let token: string;
+  let sourceTurns: Array<{ turn_id: string; turn_text_sha256: string }> = [];
 
   beforeEach(async () => {
-    const setupStartedAt = Date.now();
-    console.info("[TASK-P1.81d timing] beforeEach:start");
     repo = fs.mkdtempSync(path.join(os.tmpdir(), "stagent-d4-merge-"));
     git(repo, ["init", "-q", "-b", "main"]);
     git(repo, ["config", "user.email", "t@example.com"]);
     git(repo, ["config", "user.name", "T"]);
     fs.mkdirSync(path.join(repo, "src"), { recursive: true });
     fs.writeFileSync(path.join(repo, "src", "a.ts"), "export const a = 1;\n");
+    fs.writeFileSync(
+      path.join(repo, "package.json"),
+      JSON.stringify({
+        name: "stagent-d4-fixture",
+        version: "1.0.0",
+        scripts: { typecheck: 'node -e "process.exit(0)"' },
+      }, null, 2) + "\n",
+    );
     git(repo, ["add", "."]);
     git(repo, ["commit", "-q", "-m", "init"]);
-    console.info("[TASK-P1.81d timing] beforeEach:git-init", Date.now() - setupStartedAt);
 
     daemon = createDaemon({
       repoRoot: repo,
@@ -49,11 +58,21 @@ describe("D-4：目标分支前进的合并门禁与二选一决策（HTTP 接�
       endPort: 4568,
       enableCrashRecovery: false,
     });
-    console.info("[TASK-P1.81d timing] beforeEach:daemon-start-call", Date.now() - setupStartedAt);
     const info = await daemon.start();
-    console.info("[TASK-P1.81d timing] beforeEach:daemon-start-done", Date.now() - setupStartedAt);
     base = `http://127.0.0.1:${info.port}`;
     token = daemon.getSessionToken() ?? "";
+    const registered = await postJson(base + "/api/supervisor/turns", {
+      text: "按项目维度验证 D-4 合并决策路径",
+    });
+    expect(registered.status).toBe(201);
+    const registeredBody = (await registered.json()) as {
+      turn_id: string;
+      turn_text_sha256: string;
+    };
+    sourceTurns = [{
+      turn_id: registeredBody.turn_id,
+      turn_text_sha256: registeredBody.turn_text_sha256,
+    }];
   });
 
   afterEach(async () => {
@@ -84,36 +103,77 @@ describe("D-4：目标分支前进的合并门禁与二选一决策（HTTP 接�
     contractId: string;
     evidenceId: string;
   }> {
+    const scheme = emptySchemeDraft({
+      title: "D-4 合并决策验收",
+      summary: "验证目标分支前进后的合并决策与重演流程，改动范围限定在 src。",
+      modules: ["src"],
+      mermaidFlow: "flowchart LR\n  A[执行验证] --> B[合并决策]",
+      business_input_rounds: 1,
+      scheme_revision: 1,
+      acceptance: [
+        { id: "d4-acceptance", text: "REPLAY 后产生新基线证据并可合并", check: "playtest" },
+      ],
+    });
+    const scopePlan = buildScopePlan({ repoRoot: repo, scheme });
+    const projected = scopePlanToContractScope(scopePlan);
+    const writablePaths =
+      projected.writable_paths.length > 0 ? projected.writable_paths : ["src/**"];
     const draft = createContractDraft({
       title: "D-4 门禁",
       description: "目标分支前进后的合并决策",
       acceptanceCriteria: ["verify passes"],
-      writablePaths: ["src/**"],
-      commands: [
-        {
-          alias: "verify",
-          executable: "node",
-          args: ["-e", "process.exit(0)"],
-          expected_exit_code: 0,
-          timeout_seconds: 30,
-        },
-      ],
+      writablePaths,
+      commands: projected.verification_spec.commands,
+      strictlyForbiddenPaths: projected.forbidden_paths,
+      maxFileModifications: projected.budget.max_file_modifications,
+      maxDurationSeconds: projected.budget.max_duration_seconds,
+      maxVerificationRetries: projected.budget.max_verification_retries,
     });
     const contract = softwareContractSchema.parse({
       ...draft,
+      authorization: {
+        ...draft.authorization,
+        budget_limits: { ...projected.budget },
+        file_system_scope: {
+          ...draft.authorization.file_system_scope,
+          writable_paths: writablePaths,
+          strictly_forbidden_paths: projected.forbidden_paths,
+        },
+      },
+      verification_spec: {
+        commands: projected.verification_spec.commands,
+        ...(projected.verification_spec.manual_confirmation
+          ? { manual_confirmation: projected.verification_spec.manual_confirmation }
+          : {}),
+      },
       lifecycle_state: "PENDING_APPROVAL",
       approval: { status: "PENDING_REVIEW" },
     });
+    const confirmationId = "d4-confirm-" + contract.contract_id;
+    const frozen = await postJson(base + "/api/supervisor/scheme/freeze", {
+      confirmation_id: confirmationId,
+      scheme,
+      demo: EMPTY_DEMO_GATE,
+      decision: {
+        code: "OK",
+        message: "未生成 Demo，按静态方案签署",
+        demo_mode: "none",
+      },
+      scope_plan: scopePlan,
+      source_turns: sourceTurns,
+    });
+    expect(frozen.status).toBe(201);
 
-    const created = await postJson(`${base}/api/contracts`, { contract });
+    const created = await postJson(base + "/api/contracts", {
+      contract,
+      confirmation_id: confirmationId,
+    });
     expect(created.status).toBe(201);
-    // TASK-P1.31（Q1 / P-429）：直签（无 confirmation_id）由服务端判定为 LEGACY_DIRECT，
-    // 降为人工批准；显式批准后才建任务 Worktree 并进入 EXECUTING。
     const createdBody = (await created.json()) as {
       contract: { lifecycle_state: string; creation_mode?: string };
     };
     expect(createdBody.contract.lifecycle_state).toBe("PENDING_APPROVAL");
-    expect(createdBody.contract.creation_mode).toBe("LEGACY_DIRECT");
+    expect(createdBody.contract.creation_mode).toBe("SEALED_SPEC");
     const approvedRes = await postJson(
       `${base}/api/contracts/${contract.contract_id}/approve`,
       { reviewer: "d4-tester" },
@@ -245,38 +305,18 @@ describe("D-4：目标分支前进的合并门禁与二选一决策（HTTP 接�
   });
 
   it("REPLAY_ON_CURRENT_BASELINE：合入最新基线重跑验证，新证据可正常合并", async () => {
-    const caseStartedAt = Date.now();
-    console.info("[TASK-P1.81d timing] replay-case:start");
     const { contractId, evidenceId } = await executedContract();
-    console.info(
-      "[TASK-P1.81d timing] replay-case:initial-execution-done",
-      contractId,
-      Date.now() - caseStartedAt,
-    );
     const advancedHead = advanceMain(9);
 
-    const blockedStartedAt = Date.now();
     const blocked = await postJson(
       `${base}/api/contracts/${contractId}/merge`,
       { evidence_id: evidenceId, reviewer: "tina" },
     );
-    console.info(
-      "[TASK-P1.81d timing] replay-case:initial-merge-blocked",
-      contractId,
-      Date.now() - blockedStartedAt,
-    );
     expect(blocked.status).toBe(409);
 
-    const replayStartedAt = Date.now();
-    console.info("[TASK-P1.81d timing] replay-case:decision-request-start", contractId);
     const decided = await postJson(
       `${base}/api/contracts/${contractId}/merge-decision`,
       { decision: "REPLAY_ON_CURRENT_BASELINE" },
-    );
-    console.info(
-      "[TASK-P1.81d timing] replay-case:decision-request-end",
-      contractId,
-      Date.now() - replayStartedAt,
     );
     expect(decided.status).toBe(200);
     const body = (await decided.json()) as {
