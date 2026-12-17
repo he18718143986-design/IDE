@@ -176,15 +176,16 @@ describe("D-4：目标分支前进的合并门禁与二选一决策（HTTP 接�
     });
     expect(created.status).toBe(201);
     const createdBody = (await created.json()) as {
-      contract: { lifecycle_state: string; creation_mode?: string };
+      contract: {
+        lifecycle_state: string;
+        creation_mode?: string;
+        approval: { status: string };
+      };
     };
-    expect(createdBody.contract.lifecycle_state).toBe("PENDING_APPROVAL");
+    // SEALED_SPEC + 空保护清单走真实准入自动批准；LEGACY_DIRECT 的人工审批不属于本测试目标。
+    expect(createdBody.contract.lifecycle_state).toBe("EXECUTING");
+    expect(createdBody.contract.approval.status).toBe("APPROVED");
     expect(createdBody.contract.creation_mode).toBe("SEALED_SPEC");
-    const approvedRes = await postJson(
-      `${base}/api/contracts/${contract.contract_id}/approve`,
-      { reviewer: "d4-tester" },
-    );
-    expect(approvedRes.status).toBe(200);
 
     // Worker 的真实改动：落在任务 Worktree 里，由 execute 提交
     const worktree = path.join(
