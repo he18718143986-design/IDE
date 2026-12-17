@@ -82,44 +82,12 @@ jobs:
             emit false "docs-only change"
           fi
 
-  macos-p1-66-lifecycle:
-    name: macOS P1.66 lifecycle
-    needs: changes
-    # Run the focused lifecycle regression before any full CI job is released.
-    if: ${{ always() }}
-    runs-on: macos-latest
-    permissions:
-      contents: read
-    steps:
-      - name: Fail closed if change classification did not succeed
-        if: ${{ needs.changes.result != 'success' || (needs.changes.outputs.code != 'true' && needs.changes.outputs.code != 'false') }}
-        run: node -e "console.error('Change classification failed; refusing to skip the P1.66 lifecycle check.'); process.exit(1)"
-
-      - uses: actions/checkout@v4
-        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'true' }}
-
-      - uses: actions/setup-node@v4
-        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'true' }}
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Install dependencies (locked)
-        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'true' }}
-        run: npm ci
-
-      - name: P1.66 ModelGatewayChildHost lifecycle regression
-        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'true' }}
-        run: npx vitest run tests/unit/p1-66-model-gateway-child-host.test.ts --project node
-
-      - name: Docs-only — lifecycle regression not applicable
-        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'false' }}
-        run: node -e "console.log('Docs-only change; P1.66 lifecycle regression is not applicable.')"
   docs:
     # 不挂 docs-only 豁免：纯文档 PR 正是最需要它的时候。
     # 卡头会核对代码里的符号与测试用例，所以代码改动同样要跑。
     name: Docs check
-    needs: macos-p1-66-lifecycle
+    needs: [changes, macos-validation]
+    if: ${{ always() && needs.changes.result == 'success' && needs.macos-validation.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -138,7 +106,8 @@ jobs:
   knowledge:
     # ADR-0016 自举：本仓也要证明 docs/system 不是摆设。
     name: Knowledge check
-    needs: macos-p1-66-lifecycle
+    needs: [changes, macos-validation]
+    if: ${{ always() && needs.changes.result == 'success' && needs.macos-validation.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -163,7 +132,8 @@ jobs:
     # PR 描述或 docs 新增行须引用真实存在的任务卡号，否则本 job 失败。
     # 非 pull_request 事件由脚本直接放行。需在 ruleset 中设为 required 才会挡合并。
     name: Perf threshold gate
-    needs: macos-p1-66-lifecycle
+    needs: [changes, macos-validation]
+    if: ${{ always() && needs.changes.result == 'success' && needs.macos-validation.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -184,9 +154,9 @@ jobs:
 
   lint:
     name: Lint (${{ matrix.os }})
-    needs: [changes, macos-p1-66-lifecycle]
-    # Do not release the full matrix until the focused macOS lifecycle test passes.
-    if: ${{ always() && needs.macos-p1-66-lifecycle.result == 'success' }}
+    needs: [changes, macos-validation]
+    # Always materialize the required check; classify failure must fail closed.
+    if: ${{ always() && needs.changes.result == 'success' && needs.macos-validation.result == 'success' }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -226,9 +196,9 @@ jobs:
 
   typecheck:
     name: Typecheck (${{ matrix.os }})
-    needs: [changes, macos-p1-66-lifecycle]
-    # Do not release the full matrix until the focused macOS lifecycle test passes.
-    if: ${{ always() && needs.macos-p1-66-lifecycle.result == 'success' }}
+    needs: [changes, macos-validation]
+    # Always materialize the required check; classify failure must fail closed.
+    if: ${{ always() && needs.changes.result == 'success' && needs.macos-validation.result == 'success' }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -267,9 +237,9 @@ jobs:
 
   test:
     name: Unit tests (${{ matrix.os }})
-    needs: [changes, macos-p1-66-lifecycle]
-    # Do not release the full matrix until the focused macOS lifecycle test passes.
-    if: ${{ always() && needs.macos-p1-66-lifecycle.result == 'success' }}
+    needs: [changes, macos-validation]
+    # Always materialize the required check; classify failure must fail closed.
+    if: ${{ always() && needs.changes.result == 'success' && needs.macos-validation.result == 'success' }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -308,9 +278,9 @@ jobs:
 
   test-slow:
     name: Slow tests (${{ matrix.os }})
-    needs: [changes, macos-p1-66-lifecycle]
-    # Do not release the full matrix until the focused macOS lifecycle test passes.
-    if: ${{ always() && needs.macos-p1-66-lifecycle.result == 'success' }}
+    needs: [changes, macos-validation]
+    # Always materialize the required check; classify failure must fail closed.
+    if: ${{ always() && needs.changes.result == 'success' && needs.macos-validation.result == 'success' }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -353,9 +323,9 @@ jobs:
 
   macos-validation:
     name: macOS validation (macos-latest)
-    needs: [changes, macos-p1-66-lifecycle]
-    # Do not release full macOS validation until the focused lifecycle test passes.
-    if: ${{ always() && needs.macos-p1-66-lifecycle.result == 'success' }}
+    needs: changes
+    # Always materialize the consolidated required check; classification failures fail closed.
+    if: ${{ always() }}
     runs-on: macos-latest
     steps:
       - name: Fail closed if change classification did not succeed
@@ -383,29 +353,35 @@ jobs:
         if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'true' }}
         run: npm ci
 
+      # Fail fast on the P1.66 child-process lifecycle before running the full macOS suite.
+      - name: P1.66 ModelGatewayChildHost lifecycle regression
+        id: p166-lifecycle
+        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'true' && steps.install.outcome == 'success' }}
+        run: npx vitest run tests/unit/p1-66-model-gateway-child-host.test.ts --project node
+
       # Keep each validation separately visible. always() prevents one failed validation
       # from skipping the remaining validations; the aggregate gate below remains fail-closed.
       - name: Lint
         id: macos-lint
-        if: ${{ always() && steps.install.outcome == 'success' && needs.changes.result == 'success' && needs.changes.outputs.code == 'true' }}
+        if: ${{ always() && steps.install.outcome == 'success' && steps.p166-lifecycle.outcome == 'success' && needs.changes.result == 'success' && needs.changes.outputs.code == 'true' }}
         continue-on-error: true
         run: npm run lint
 
       - name: Typecheck
         id: macos-typecheck
-        if: ${{ always() && steps.install.outcome == 'success' && needs.changes.result == 'success' && needs.changes.outputs.code == 'true' }}
+        if: ${{ always() && steps.install.outcome == 'success' && steps.p166-lifecycle.outcome == 'success' && needs.changes.result == 'success' && needs.changes.outputs.code == 'true' }}
         continue-on-error: true
         run: npm run typecheck
 
       - name: Unit tests
         id: macos-unit-tests
-        if: ${{ always() && steps.install.outcome == 'success' && needs.changes.result == 'success' && needs.changes.outputs.code == 'true' }}
+        if: ${{ always() && steps.install.outcome == 'success' && steps.p166-lifecycle.outcome == 'success' && needs.changes.result == 'success' && needs.changes.outputs.code == 'true' }}
         continue-on-error: true
         run: npx vitest run --project node --project dom
 
       - name: Slow tests
         id: macos-slow-tests
-        if: ${{ always() && steps.install.outcome == 'success' && needs.changes.result == 'success' && needs.changes.outputs.code == 'true' }}
+        if: ${{ always() && steps.install.outcome == 'success' && steps.p166-lifecycle.outcome == 'success' && needs.changes.result == 'success' && needs.changes.outputs.code == 'true' }}
         continue-on-error: true
         env:
           CI: true
@@ -422,6 +398,7 @@ jobs:
           SETUP_NODE_OUTCOME: ${{ steps.setup-node.outcome }}
           VERIFY_ENV_OUTCOME: ${{ steps.verify-env.outcome }}
           INSTALL_OUTCOME: ${{ steps.install.outcome }}
+          P166_OUTCOME: ${{ steps.p166-lifecycle.outcome }}
           LINT_OUTCOME: ${{ steps.macos-lint.outcome }}
           TYPECHECK_OUTCOME: ${{ steps.macos-typecheck.outcome }}
           UNIT_TESTS_OUTCOME: ${{ steps.macos-unit-tests.outcome }}
@@ -447,6 +424,7 @@ jobs:
             "$SETUP_NODE_OUTCOME"
             "$VERIFY_ENV_OUTCOME"
             "$INSTALL_OUTCOME"
+            "$P166_OUTCOME"
             "$LINT_OUTCOME"
             "$TYPECHECK_OUTCOME"
             "$UNIT_TESTS_OUTCOME"

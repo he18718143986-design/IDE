@@ -2518,6 +2518,9 @@ export class ContractOrchestrator {
           repoRoot: this.repoRoot,
           worktreeRoot,
           checksExtras: extras,
+          ...(effectiveMountMode === undefined
+            ? {}
+            : { mountMode: effectiveMountMode }),
           ...(containerHost === undefined ? {} : { containerHost }),
           ...(activeDesignNote ? { designNote: activeDesignNote } : {}),
         };
