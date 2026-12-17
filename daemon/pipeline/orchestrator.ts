@@ -1445,12 +1445,6 @@ export class ContractOrchestrator {
           },
           { internal: true },
         );
-      const commandStartedAt = Date.now();
-      console.info(
-        "[TASK-P1.81d timing] verification:start",
-        contractId,
-        command.alias,
-      );
       const res =
         current.worker_spec.control_mode === "SANDBOX_ENFORCED"
           ? await gateway.withCommandExecutor(
@@ -1464,12 +1458,6 @@ export class ContractOrchestrator {
               invokeVerificationCommand,
             )
           : await invokeVerificationCommand();
-      console.info(
-        "[TASK-P1.81d timing] verification:end",
-        contractId,
-        command.alias,
-        Date.now() - commandStartedAt,
-      );
       if (res.error?.code === "E_SANDBOX_CONTAINER_BLOCKED") {
         threatBlockedAliases.push(command.alias);
         verificationResults.push({
