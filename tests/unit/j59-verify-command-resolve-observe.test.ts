@@ -107,7 +107,7 @@ function fixturePackageRoot(options: {
 }
 
 describe("J59-R1 / J59-P1: stagent 解析为当前 Daemon 入口", () => {
-  it("J59-R1: executable 为 stagent 时解析为 process.execPath + tsx + 包内 bin/stagent.ts，args 保持 check baseline-gate --id …", () => {
+  it("J59-R1: baseline-gate 命令解析为 process.execPath + tsx + 包内 bin/stagent-baseline-gate.ts，args 保持 check baseline-gate --id …", () => {
     const packageRoot = fixturePackageRoot({});
     const args = ["check", "baseline-gate", "--id", "no-unused-forbidden"];
     const resolved = resolveStagentCli({
