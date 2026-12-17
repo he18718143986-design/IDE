@@ -1321,117 +1321,6 @@ governance:
 
 ---
 
-<a id="task-ci.6"></a>
-
-#### 【Task CI.6】同一 PR 的 CI 新提交替代旧运行（Workflow concurrency）`[IN_PROGRESS · P-554]`
-
-> **立卡与施工说明（2026-12-16 · P-554）**：#750 的多次提交触发多轮 CI，旧提交运行仍排队，macOS Runner 队列因此积压。现行 `.github/workflows/ci.yml` 只有 `push: main`、`pull_request` 与 `workflow_dispatch` 触发，没有 workflow-level `concurrency`。本卡只增加工作流级并发组：PR 按 PR number 隔离，非 PR 事件回退到 `github.ref`；新运行可取消同组的旧运行。**此配置只作用于含该配置的工作流运行，不会追溯取消此前已排队的历史运行**；历史队列仍须单独清理。本卡与 #750 修复范围完全分离。
->
-> **施工范围**：只修改 `.github/workflows/ci.yml` 根级并发设置，新增静态回归测试，并同步任务卡索引 / 修订流水。不得改变触发条件、必需检查名称、Job 矩阵、规则集或 Verification Image workflow。状态在同 PR 替代行为有 Actions 证据且必需 CI 通过前保持 `IN_PROGRESS`。
-
-```yaml task-card
-id: TASK-CI.6
-status: IN_PROGRESS
-contract:
-  intent:
-    title: CI workflow per-PR concurrency and superseded-run cancellation
-    description: >-
-      同一 PR 的新提交只保留最新一轮 CI，旧的 pending / in-progress CI run 自动取消；
-      不同 PR 互不取消；push main 与 workflow_dispatch 使用 ref 作为分组回退。
-    risk_level: LOW
-  acceptance:
-    - id: CI6-P1
-      check: auto
-      text: >-
-        .github/workflows/ci.yml 在 workflow 根级声明唯一 concurrency block，
-        group 为 ci-${{ github.event.pull_request.number || github.ref }}。
-    - id: CI6-P2
-      check: auto
-      text: >-
-        concurrency.cancel-in-progress 为 true；同一 PR 新提交的运行会替代旧运行，
-        且不同 PR 使用不同 group，不相互取消。
-    - id: CI6-P3
-      check: auto
-      text: >-
-        push main 与 workflow_dispatch 无 pull_request.number 时回退到 github.ref；
-        原有 on 触发器、Job 名称、矩阵和必需 status-check 上下文不变。
-    - id: CI6-P4
-      check: auto
-      text: >-
-        tests/unit/ci-workflow-concurrency.test.ts 对 workflow-level concurrency 的分组表达式、
-        cancel-in-progress 与唯一根级配置提供回归断言。
-  scheme_item_ids: []
-  scope:
-    writable_paths:
-      - .github/workflows/ci.yml
-      - tests/unit/ci-workflow-concurrency.test.ts
-      - docs/specs/development-tasks-active.md
-      - docs/specs/development-tasks.md
-      - docs/specs/development-tasks-index.md
-      - docs/specs/development-tasks-changelog.md
-    readonly_paths:
-      - .github/workflows/verification-image.yml
-      - docs/specs/task-card-standard.md
-  verification:
-    commands:
-      - { alias: unit, executable: npx, args: [vitest, run, tests/unit/ci-workflow-concurrency.test.ts, --project, node] }
-      - { alias: check-docs, executable: npm, args: [run, check:docs] }
-      - { alias: typecheck, executable: npm, args: [run, typecheck] }
-      - { alias: lint, executable: npm, args: [run, lint] }
-design:
-  approach: >-
-    在 .github/workflows/ci.yml 顶层设置 concurrency group，按
-    github.event.pull_request.number 分隔 PR；非 PR 事件回退 github.ref。
-    cancel-in-progress: true 使新运行替代同组旧运行。通过一项 Vitest 回归断言
-    锁定 YAML 结构，并用本 PR 连续两个 head 的 Actions 运行状态验证真实取消行为。
-  touches:
-    - { path: .github/workflows/ci.yml, change: modify, why: "为同一 PR 的后续提交取消过期 CI", symbols: [] }
-    - { path: tests/unit/ci-workflow-concurrency.test.ts, change: create, why: "锁定 workflow-level 并发配置", symbols: [] }
-    - { path: docs/specs/development-tasks-active.md, change: modify, why: "记录 DoR/DoD 与施工状态", symbols: [] }
-    - { path: docs/specs/development-tasks.md, change: modify, why: "在 §1.1 工程矩阵登记 TASK-CI.6", symbols: [] }
-    - { path: docs/specs/development-tasks-index.md, change: modify, why: "登记 TASK-CI.6 索引", symbols: [] }
-    - { path: docs/specs/development-tasks-changelog.md, change: modify, why: "留存 P-554 授权与范围记录", symbols: [] }
-  interfaces: []
-  test_plan:
-    - { acceptance_id: CI6-P1, test_path: tests/unit/ci-workflow-concurrency.test.ts, level: unit }
-    - { acceptance_id: CI6-P2, test_path: tests/unit/ci-workflow-concurrency.test.ts, level: unit, debt: "同 PR 新 head 取消旧运行、跨 PR 隔离为 GitHub Actions 运行态行为，须附本 PR 成对 run 证据。" }
-    - { acceptance_id: CI6-P3, test_path: tests/unit/ci-workflow-concurrency.test.ts, level: unit }
-    - { acceptance_id: CI6-P4, test_path: tests/unit/ci-workflow-concurrency.test.ts, level: unit }
-governance:
-  spec_refs:
-    - docs/specs/task-card-standard.md
-    - docs/specs/development-tasks-active.md#task-ci.6
-  depends_on: []
-  code_facts:
-    - { ref: ".github/workflows/ci.yml::on", note: "CI triggers on push to main, pull_request, and workflow_dispatch." }
-    - { ref: ".github/workflows/ci.yml::jobs.lint", note: "Existing platform matrix is materialized as named checks; this task must not rename or alter it." }
-  non_goals:
-    - "不取消历史提交已经创建的 workflow runs；历史队列需单独人工清理。"
-    - "不改 main ruleset 的 required status checks、审批规则、线性历史或 bypass 配置。"
-    - "不改 Windows continue-on-error 语义、Job 矩阵、触发条件、Verification Image workflow。"
-    - "不修改 #750 的文件、分支或 CI；本卡通过独立 PR 交付。"
-    - "不改变产品代码、Daemon、Gateway、Evidence 或合同。"
-  fail:
-    - "同一 PR 推出新 commit 后，旧 CI run 仍保持 queued / in_progress 而未被替代。"
-    - "两个不同 PR 的运行共用 group，导致互相取消。"
-    - "push main 或 workflow_dispatch 因 group 缺少回退值而不能运行。"
-    - "改变任何必需检查名称、矩阵、触发条件或 main ruleset。"
-  adr_revisions: []
-  defaults:
-    - "PR 事件以 pull_request.number 为并发组标识；其余事件以 github.ref 为标识。"
-    - "采用 cancel-in-progress: true；只保留同组最新运行。"
-  open_questions: []
-  estimate: S
-  invariants:
-    auth: unchanged
-    demo_origin: unchanged
-    illumination: unchanged
-    gateway_write_scope: unchanged
-```
-
-
----
-
 <a id="task-audited.1"></a>
 
 #### 【Task AUDITED.1】AUDITED 合同退回待批受控边 `[COMPLETED]`
@@ -2907,6 +2796,8 @@ governance:
 >
 > **审批边界**：P-552 已授权本卡施工及列明的最小范围扩展；**未授权合并**。PR 全绿、CLEAN 且完成 Tina 现场 Docker Desktop ARM64 验证后，须另行取得合入批准。
 
+> **阶段一验收记录（2026-12-16）**：阶段一成果已单独记录于 [`p1-81-mac-acceptance-phase1.md`](../ledger/p1-81-mac-acceptance-phase1.md)：main #748 合入 / 16-job CI / ARM64 镜像已发布；Tina 报告 Mac Daemon PID `78691` / port `3001` 加载完整镜像 digest，P1.81 单测 14/14、P0.3a/P0.3b/P1.36 回归 24/24，以及直接 Docker 的 ARM64、网络 DENY、只读挂载探针通过。上述 Mac 结果是用户报告现场证据；独立 Docker 探针不是 Stagent 合同调用。**阶段二未完成**：当前 Daemon 合同列表为空，尚无真实 `SANDBOX_ENFORCED` 合同触发验证 / T-I obligations、I 阶段精确只读重挂载、无镜像 Daemon 现场 BLOCKED 和合同路径输出 / 清理 / 挂载范围证据。OpenHands 模型 Gateway 接线涉及本卡 readonly 的 `default-worker-registry.ts`，须另立任务与授权。**TASK-P1.81 仍为 IN_PROGRESS，不标记 COMPLETED。** #748 授权证据缺口单独登记为 [DB-GOV-01](../ledger/decision-backlog.md#db-gov-01)：不追溯补造授权，待 Tina 处置。详见专项报告 §7、§11。
+
 ```yaml task-card
 id: TASK-P1.81
 status: IN_PROGRESS
@@ -2997,11 +2888,11 @@ design:
     - { path: .github/workflows/verification-image.yml, change: create, why: "P-552 例外：仅 main 发布不可变镜像 digest", symbols: [] }
   interfaces: []
   test_plan:
-    - { acceptance_id: P181-A, test_path: tests/daemon/p1-81-verification-in-container.test.ts, level: unit, debt: "新增用例已写；CI 待验证" }
-    - { acceptance_id: P181-B, test_path: tests/daemon/p1-81-verification-in-container.test.ts, level: unit, debt: "新增用例已写；CI 待验证" }
-    - { acceptance_id: P181-C, test_path: tests/daemon/p1-81-verification-in-container.test.ts, level: unit, debt: "新增用例已写；跨平台回归 CI 待验证" }
-    - { acceptance_id: P181-D, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "schema 不改属范围约束，由 diff 核对；门禁 npm run check:docs" }
-    - { acceptance_id: P181-E, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "专项报告与台账回写属文档交付；门禁 npm run check:docs" }
+    - { acceptance_id: P181-A, test_path: tests/daemon/p1-81-verification-in-container.test.ts, level: unit, debt: "main CI run 49107777996 passed all 16 jobs; Tina reports Mac P1.81 focused unit suite 14/14, but actual Orchestrator verification/T-I container invocation remains unproven" }
+    - { acceptance_id: P181-B, test_path: tests/daemon/p1-81-verification-in-container.test.ts, level: unit, debt: "Tina reports missing verification-host configuration is BLOCKED in unit coverage; no live command was submitted to a no-image Daemon, so field negative acceptance remains open" }
+    - { acceptance_id: P181-C, test_path: tests/daemon/p1-81-verification-in-container.test.ts, level: unit, debt: "main CI run 49107777996 passed all 16 jobs; Tina reports P0.3a/P0.3b/P1.36 Mac regression tests 24/24" }
+    - { acceptance_id: P181-D, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "schema unchanged by reviewed PR #748 diff; main CI Docs check passed in run 49107777996" }
+    - { acceptance_id: P181-E, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "Report and main Docs gate passed; Mac Daemon process/image config and standalone Docker probes reported PASS, but real Orchestrator T/I execution and live no-image Daemon BLOCKED remain unproven; #748 merge-authorization evidence gap recorded in report §11.3" }
 governance:
   spec_refs:
     - docs/specs/development-tasks-active.md#task-p1.81
@@ -3745,3 +3636,339 @@ governance:
     illumination: unchanged
     gateway_write_scope: unchanged
 ```
+
+### 3.4ga OpenHands MODEL_GATEWAY 接线前技术验证与实施边界冻结（TASK-P1.90 · NEW_TASK）
+
+<a id="task-p1.90"></a>
+
+#### 【Task P1.90】OpenHands MODEL_GATEWAY 接线前技术验证与实施边界冻结（OpenHands Model Gateway Preflight）[NEW_TASK]
+
+> **立卡说明（2026-12-16 · P-555）**：Tina 要求 OpenHands Gateway 接线独立立项，不并入 P1.81。当前授权仅建立本任务卡，不构成产品代码接线、真实供应商调用或后续施工 PR 的授权。任务性质为**评估 + 固定镜像实测 + 测试夹具**；本卡完成后，若技术验证通过，另立独立施工卡（暂定 TASK-P1.91），由 Tina 再次明确授权开工。**立卡 ≠ 开工 ≠ 技术验证通过 ≠ 接线完成**。
+
+> **基线代码事实（main · P-555 实读）**：
+> - `daemon/worker/default-worker-registry.ts` 的 `openhandsSandboxDispatchFactory` 已创建 OpenHands 适配器，但没有传入 `modelGateway`；此路径不属于 P1.81。
+> - `daemon/worker/cli-host/openhands-adapter.ts` 已有 MODEL_GATEWAY 选项、关闭容器供应商 Key secret mount 的逻辑和 socket 环境指针，但当前参数构造没有 `--override-with-envs`；目前不能据此认定 OpenHands 0.59.0 的 LiteLLM 客户端会读取相关环境值。
+> - 当前固定镜像为 `ghcr.io/all-hands-ai/openhands@sha256:00968de77a7b36546413e1f3b5c6b4e2c387d19ade54de7926e10f5b3d265fa6`，登记版本 OpenHands 0.59.0 / Python 3.13.7（2026-11-02 实测）。
+> - `ModelGatewayChildHost` / child entry（P1.66）和 Daemon opt-in 生命周期接线（P1.67）已存在；P1.67 的容器 socket 复测使用 inline-mock + 原始 HTTP 探针，并未证明 OpenHands/LiteLLM 实际模型请求已经过该链路。
+> - `DockerContainerHost` 已有 socket bind mount 配置，且 Docker 的 DENY 网络策略映射为 `NetworkMode=none`。本卡不得为了接线而放宽该隔离。
+>
+> **DoD**：
+> (a) **固定版本客户端行为查明**：在上述精确镜像和真实 headless 命令下，验证 OpenHands 0.59.0 如何读取并覆盖模型名、Base URL 和 API Key；确认 `--override-with-envs` 在该版本是否存在及其效果。不得把当前在线文档或新版 CLI 参数直接套用到 0.59.0。
+> (b) **真实客户端请求穿过隔离边界**：从镜像内实际 OpenHands/LiteLLM 模型客户端发出至少一次 chat-completion 请求，经容器内 TCP→已挂载 UDS 的本地桥，进入 Daemon `ModelGatewayChildHost` / `ModelGatewayProxy` 子进程，再到本地模拟的 OpenAI-compatible 上游。只使用 mock 响应和非秘密 sentinel；禁止真实供应商凭据、外部模型端点和计费调用。只用容器内 curl/raw HTTP 命中 Gateway 不满足本项。
+> (c) **凭据与隔离负例**：证明 Gateway 上游收到的是宿主测试密钥（仅用于 mock），而容器 sentinel 不会作为上游 Authorization 泄露；容器 argv / env / 普通日志 / secret mount 不出现真实供应商凭据；容器 `NetworkMode=none`、无 Gateway 时失败关闭、socket 不可达时不回退直连、allowlist 外目标被拒绝、Gateway 异常退出后派工拒绝。
+> (d) **接口和边界冻结**：报告实际可行的传输方式（包括是否必须使用容器内 TCP→UDS 桥）、配置参数和认证形态；逐文件列出后续施工 writable / readonly 路径、启动与清理生命周期、失败码 / 证据要求及测试矩阵。首批只覆盖一个 OpenAI-compatible + Bearer 端点；Anthropic `x-api-key`、其他供应商认证协议和多供应商动态路由不在本卡。
+> (e) **后续施工合同**：若 (a)–(d) 全部通过，提出独立 TASK-P1.91 施工卡草案；若不能通过，记录确切阻塞与可选方案，不得把未验证方案写成已确定实现。
+> (f) 专项报告落盘 `docs/ledger/p1-90-openhands-model-gateway-preflight.md`；固定镜像测量脚本、子进程 mock entry 和单测按下列 writable 路径落盘；任务状态和台账同步。
+
+> **本卡 writable（只限验证工具 / 测试 / 报告，不含产品运行时代码）**：
+> - `scripts/manual/p190-openhands-gateway-preflight.mts`
+> - `scripts/manual/p190-openhands-gateway-child.mts`（仅供 ModelGatewayChildHost 测试的 inline mock completion 响应，不替换生产 child entry）
+> - `tests/unit/p1-90-openhands-gateway-preflight.test.ts`
+> - `docs/ledger/p1-90-openhands-model-gateway-preflight.md`
+> - 任务完成回写所需的 `docs/specs/development-tasks-active.md`、`development-tasks-index.md`、`development-tasks-completed.md`、`development-tasks-changelog.md`、`development-tasks.md`。
+>
+> **readonly（产品代码及既有基线）**：
+> - `daemon/worker/default-worker-registry.ts`、`daemon/worker/worker-dispatch.ts`
+> - `daemon/worker/cli-host/openhands-adapter.ts`、`docker-container-host.ts`、`model-gateway-child-host.ts`、`model-gateway-child-entry.ts`、`model-gateway-proxy.ts`
+> - `daemon/server.ts`、`daemon/worker/sandbox/container-host.ts`
+> - `tests/unit/openhands-sandbox.test.ts`、`tests/unit/p1-66-model-gateway-child-host.test.ts`、`tests/unit/p1-67-model-gateway-wiring.test.ts`
+> - `docs/ledger/p1-67-g2-ipc-wiring-retest.md`、所有 P1.81 代码 / 卡片 / 阶段一验收记录。
+>
+> **严格禁止**：修改或放宽 Docker `NetworkMode=none`；默认自动启用 Gateway；将此任务并入 P1.81；真实供应商密钥、真实供应商 endpoint 或付费请求；写入 / 读取 `.stagent/**` 与用户本机工作树；在本任务修改 OpenHands 生产适配器、注册表、Daemon、Docker Host 或 Evidence schema。
+>
+> **失败即停工条件**：
+> - 实际 OpenHands/LiteLLM 请求不能证明经过 UDS Gateway，或只能证明 raw curl 可达；
+> - 必须允许容器任意出站、挂载供应商凭据、绕过 Gateway 或启用静默直连回退；
+> - Gateway 不可用时容器仍能成功发起上游模型请求；
+> - allowlist 不能按精确域名实施，或供应商密钥无法由 Gateway 统一覆盖；
+> - 0.59.0 CLI 的环境覆盖行为与预计不同且尚未找到可验证替代方式；
+> - 需要修改本卡 readonly 产品路径才能完成验证。命中时记录证据并报审，不自行扩权。
+>
+> **verification**：
+> - `npx vitest run tests/unit/p1-90-openhands-gateway-preflight.test.ts`
+> - `npx tsx scripts/manual/p190-openhands-gateway-preflight.mts`（需 Docker；必须运行精确 digest，mock-only）
+> - `npx tsc --noEmit`
+> - `npm run check:docs`
+>
+> **治理边界**：P1.66 / P1.67 是本卡硬依赖（均已完成）；本卡不重开其原有缺陷核销结论，不宣称 MODEL_GATEWAY 全面完成，不核销 G2 阶段 2，不修改 P1.81 状态。施工方自报运行结果仍需按项目证据规范复核。TASK-P1.91 仅在本卡报告通过后作为建议卡提出，不能自动开工。
+
+```yaml task-card
+id: TASK-P1.90
+status: NEW_TASK
+contract:
+  intent:
+    title: "OpenHands Model Gateway Preflight & Scope Freeze"
+    description: >-
+      对固定 OpenHands 0.59.0 镜像执行模型客户端配置、TCP-to-UDS 传输、
+      Daemon 独立 Gateway 子进程、凭据隔离和 NetworkMode=none 的技术验证。
+      首批仅 OpenAI-compatible + Bearer + 本地 mock upstream；不修改产品运行时。
+      只有所有技术验收通过后，才提出独立 TASK-P1.91 施工卡；本卡本身不授权后续施工。
+    risk_level: MEDIUM
+  acceptance:
+    - id: P190-A
+      check: both
+      text: >-
+        精确 pinned image 的 OpenHands 0.59.0 headless CLI 环境覆盖与 Key 读取行为
+        有可复现记录，不借用新版文档推断。
+    - id: P190-B
+      check: both
+      text: >-
+        至少一个实际 OpenHands/LiteLLM chat-completion 请求通过容器 TCP-to-UDS
+        bridge、ModelGatewayChildHost、ModelGatewayProxy 到达本地 OpenAI-compatible mock。
+    - id: P190-C
+      check: both
+      text: >-
+        sentinel 不泄露至上游；真实供应商凭据不进入容器；NetworkMode=none、
+        allowlist deny、Gateway/socket down、no-direct-fallback 负例均有证据。
+    - id: P190-D
+      check: auto
+      text: >-
+        测试覆盖 child lifecycle、配置注入和失败关闭；单测、typecheck、docs check 通过。
+    - id: P190-E
+      check: both
+      text: >-
+        专项报告给出逐文件施工边界与测试矩阵；所有技术项通过时附 TASK-P1.91
+        实施合同草案，否则精确记录 blocker；P1.81 保持独立且状态不变。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - scripts/manual/p190-openhands-gateway-preflight.mts
+      - scripts/manual/p190-openhands-gateway-child.mts
+      - tests/unit/p1-90-openhands-gateway-preflight.test.ts
+      - docs/ledger/p1-90-openhands-model-gateway-preflight.md
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-completed.md
+      - docs/specs/development-tasks-changelog.md
+      - docs/specs/development-tasks.md
+    readonly_paths:
+      - daemon/worker/default-worker-registry.ts
+      - daemon/worker/worker-dispatch.ts
+      - daemon/worker/cli-host/openhands-adapter.ts
+      - daemon/worker/cli-host/docker-container-host.ts
+      - daemon/worker/cli-host/model-gateway-child-host.ts
+      - daemon/worker/cli-host/model-gateway-child-entry.ts
+      - daemon/worker/cli-host/model-gateway-proxy.ts
+      - daemon/server.ts
+      - daemon/worker/sandbox/container-host.ts
+      - tests/unit/openhands-sandbox.test.ts
+      - tests/unit/p1-66-model-gateway-child-host.test.ts
+      - tests/unit/p1-67-model-gateway-wiring.test.ts
+      - docs/ledger/p1-67-g2-ipc-wiring-retest.md
+      - docs/ledger/p1-81-mac-acceptance-phase1.md
+      - docs/ledger/p1-81-verification-command-container.md
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+      - .env*
+      - "**/real-provider-credentials/**"
+  verification:
+    commands:
+      - { alias: p190-unit, executable: npx, args: [vitest, run, tests/unit/p1-90-openhands-gateway-preflight.test.ts] }
+      - { alias: p190-docker, executable: npx, args: [tsx, scripts/manual/p190-openhands-gateway-preflight.mts] }
+      - { alias: typecheck, executable: npx, args: [tsc, --noEmit] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    先在精确 pinned image 内确认 0.59.0 CLI 和 LiteLLM 配置语义；再用独立测试 child entry
+    返回有效 OpenAI-compatible mock completion，验证实际模型客户端经本地 TCP-to-UDS
+    bridge 访问 Daemon child Gateway；最后执行 secret / allowlist / no-egress / fail-closed
+    负例并冻结 P1.91 施工边界。不得先改生产注册表或适配器。
+  touches:
+    - { path: scripts/manual/p190-openhands-gateway-preflight.mts, change: create, why: "固定镜像真实模型客户端与容器隔离测量", symbols: [] }
+    - { path: scripts/manual/p190-openhands-gateway-child.mts, change: create, why: "测试专用有效 OpenAI-compatible mock child entry", symbols: [] }
+    - { path: tests/unit/p1-90-openhands-gateway-preflight.test.ts, change: create, why: "配置、child lifecycle、secret 不泄露与失败关闭回归", symbols: [] }
+    - { path: docs/ledger/p1-90-openhands-model-gateway-preflight.md, change: create, why: "记录实测、证据等级、阻塞和下一施工合同", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: P190-A, test_path: tests/unit/p1-90-openhands-gateway-preflight.test.ts, level: unit, debt: "固定 digest 的实际 CLI 行为需手动 Docker 实测" }
+    - { acceptance_id: P190-B, test_path: tests/unit/p1-90-openhands-gateway-preflight.test.ts, level: integration, debt: "手动 Docker 实测必须观察到 OpenHands/LiteLLM 实际 chat-completion 请求，不得仅 curl" }
+    - { acceptance_id: P190-C, test_path: tests/unit/p1-90-openhands-gateway-preflight.test.ts, level: integration, debt: "手动 mock-only Docker 环境；网络 DENY 与负例需保留原始证据" }
+    - { acceptance_id: P190-D, test_path: tests/unit/p1-90-openhands-gateway-preflight.test.ts, level: unit, debt: "待开工交付" }
+    - { acceptance_id: P190-E, test_path: tests/unit/p1-90-openhands-gateway-preflight.test.ts, level: integration, debt: "报告须逐项标明未验证项及证据等级；报告为人工交付，不作为 Vitest 测试路径" }
+governance:
+  spec_refs:
+    - docs/specs/development-tasks-active.md#task-p1.90
+    - docs/specs/ai-assisted-development-governance.md
+    - docs/ledger/p1-67-g2-ipc-wiring-retest.md
+    - docs/ledger/p1-81-mac-acceptance-phase1.md
+  depends_on:
+    - { id: TASK-P1.66, kind: hard }
+    - { id: TASK-P1.67, kind: hard }
+  code_facts:
+    - { ref: "daemon/worker/default-worker-registry.ts::openhandsSandboxDispatchFactory", note: "main 直读：未传 modelGateway，且 P1.81 需保持范围独立" }
+    - { ref: "daemon/worker/cli-host/openhands-adapter.ts::OpenHandsSandboxAdapter", note: "main 直读：已有 modelGateway 参数和 socket env 指针；buildArgv 尚未验证 0.59.0 env override" }
+    - { ref: "daemon/worker/cli-host/model-gateway-child-host.ts::ModelGatewayChildHost", note: "P1.66：独立子进程宿主，配置仅经 stdin，密钥不经 argv/env" }
+    - { ref: "docs/ledger/p1-67-g2-ipc-wiring-retest.md:1-8", note: "P1.67 容器 UDS allow/deny 与 NetworkMode=none 已复测；上游 inline-mock/raw HTTP，非 OpenHands 模型客户端实测" }
+  non_goals:
+    - "不修改 OpenHands / Daemon / Docker Host 生产运行时代码"
+    - "不扩入 P1.81、不改变合同 / Evidence schema / Gateway 权限策略"
+    - "不放宽 NetworkMode=none、不添加容器任意出站、不默认启用 Gateway"
+    - "不使用真实供应商密钥或真实计费 endpoint"
+    - "不覆盖 Anthropic x-api-key、多供应商动态路由及其他认证协议"
+    - "立卡不授权 TASK-P1.91 或任何后续产品施工"
+  fail:
+    - "OpenHands/LiteLLM 实际请求未通过 UDS Gateway 或无 Gateway 时可直连上游"
+    - "容器存在真实供应商凭据，或 sentinel 被转发为上游认证"
+    - "需要放宽容器出站、放宽 allowlist 或修改 readonly 产品路径"
+    - "仅 raw curl 成功，没有实际模型客户端请求证据"
+  adr_revisions: []
+  defaults:
+    - "固定 OPENHANDS_IMAGE 当前 sha256 digest；不使用 latest"
+    - "只验证 OpenAI-compatible + Bearer + 本地 mock upstream"
+    - "Gateway 继续 opt-in；NetworkMode=none 原样维持"
+    - "技术验证通过后另立 TASK-P1.91；不得自动开工"
+  open_questions:
+    - "OpenHands 0.59.0 是否需要 --override-with-envs，及该版本的准确参数语义"
+    - "LiteLLM 如何连接容器内 UDS：标准库 TCP-to-UDS bridge 是否可用且可安全回收"
+    - "容器客户端是否必须设置非空 API Key sentinel，以及 Gateway 覆盖认证头的实测证明"
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+---
+
+#### 【Task CI.6】同一 PR 的 CI 新提交替代旧运行（Workflow concurrency）`[IN_PROGRESS · P-557]`
+
+> **立卡与施工说明（2026-12-16 · P-557）**：#750 的多次提交触发多轮 CI，旧提交运行仍排队，macOS Runner 队列因此积压。现行 `.github/workflows/ci.yml` 只有 `push: main`、`pull_request` 与 `workflow_dispatch` 触发，没有 workflow-level `concurrency`。本卡只增加工作流级并发组：PR 按 PR number 隔离，非 PR 事件回退到 `github.ref`；新运行可取消同组的旧运行。**此配置只作用于含该配置的工作流运行，不会追溯取消此前已排队的历史运行**；历史队列仍须单独清理。本卡与 #750 修复范围完全分离。
+>
+> **施工范围**：只修改 `.github/workflows/ci.yml` 根级并发设置，新增静态回归测试，并同步任务卡索引 / 修订流水。不得改变触发条件、必需检查名称、Job 矩阵、规则集或 Verification Image workflow。状态在同 PR 替代行为有 Actions 证据且必需 CI 通过前保持 `IN_PROGRESS`。
+
+```yaml task-card
+id: TASK-CI.6
+status: IN_PROGRESS
+contract:
+  intent:
+    title: CI workflow per-PR concurrency and superseded-run cancellation
+    description: >-
+      同一 PR 的新提交只保留最新一轮 CI，旧的 pending / in-progress CI run 自动取消；
+      不同 PR 互不取消；push main 与 workflow_dispatch 使用 ref 作为分组回退。
+    risk_level: LOW
+  acceptance:
+    - id: CI6-P1
+      check: auto
+      text: >-
+        .github/workflows/ci.yml 在 workflow 根级声明唯一 concurrency block，
+        group 为 ci-${{ github.event.pull_request.number || github.ref }}。
+    - id: CI6-P2
+      check: auto
+      text: >-
+        concurrency.cancel-in-progress 为 true；同一 PR 新提交的运行会替代旧运行，
+        且不同 PR 使用不同 group，不相互取消。
+    - id: CI6-P3
+      check: auto
+      text: >-
+        push main 与 workflow_dispatch 无 pull_request.number 时回退到 github.ref；
+        原有 on 触发器、Job 名称、矩阵和必需 status-check 上下文不变。
+    - id: CI6-P4
+      check: auto
+      text: >-
+        tests/unit/ci-workflow-concurrency.test.ts 对 workflow-level concurrency 的分组表达式、
+        cancel-in-progress 与唯一根级配置提供回归断言。
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - .github/workflows/ci.yml
+      - tests/unit/ci-workflow-concurrency.test.ts
+      - docs/specs/development-tasks-active.md
+      - docs/specs/development-tasks.md
+      - docs/specs/development-tasks-index.md
+      - docs/specs/development-tasks-changelog.md
+    readonly_paths:
+      - .github/workflows/verification-image.yml
+      - docs/specs/task-card-standard.md
+  verification:
+    commands:
+      - { alias: unit, executable: npx, args: [vitest, run, tests/unit/ci-workflow-concurrency.test.ts, --project, node] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+      - { alias: typecheck, executable: npm, args: [run, typecheck] }
+      - { alias: lint, executable: npm, args: [run, lint] }
+design:
+  approach: >-
+    在 .github/workflows/ci.yml 顶层设置 concurrency group，按
+    github.event.pull_request.number 分隔 PR；非 PR 事件回退 github.ref。
+    cancel-in-progress: true 使新运行替代同组旧运行。通过一项 Vitest 回归断言
+    锁定 YAML 结构，并用本 PR 连续两个 head 的 Actions 运行状态验证真实取消行为。
+  touches:
+    - { path: .github/workflows/ci.yml, change: modify, why: "为同一 PR 的后续提交取消过期 CI", symbols: [] }
+    - { path: tests/unit/ci-workflow-concurrency.test.ts, change: create, why: "锁定 workflow-level 并发配置", symbols: [] }
+    - { path: docs/specs/development-tasks-active.md, change: modify, why: "记录 DoR/DoD 与施工状态", symbols: [] }
+    - { path: docs/specs/development-tasks.md, change: modify, why: "在 §1.1 工程矩阵登记 TASK-CI.6", symbols: [] }
+    - { path: docs/specs/development-tasks-index.md, change: modify, why: "登记 TASK-CI.6 索引", symbols: [] }
+    - { path: docs/specs/development-tasks-changelog.md, change: modify, why: "留存 P-557 授权与范围记录", symbols: [] }
+  interfaces: []
+  test_plan:
+    - { acceptance_id: CI6-P1, test_path: tests/unit/ci-workflow-concurrency.test.ts, level: unit }
+    - { acceptance_id: CI6-P2, test_path: tests/unit/ci-workflow-concurrency.test.ts, level: unit, debt: "同 PR 新 head 取消旧运行、跨 PR 隔离为 GitHub Actions 运行态行为，须附本 PR 成对 run 证据。" }
+    - { acceptance_id: CI6-P3, test_path: tests/unit/ci-workflow-concurrency.test.ts, level: unit }
+    - { acceptance_id: CI6-P4, test_path: tests/unit/ci-workflow-concurrency.test.ts, level: unit }
+governance:
+  spec_refs:
+    - docs/specs/task-card-standard.md
+    - docs/specs/development-tasks-active.md#task-ci.6
+  depends_on: []
+  code_facts:
+    - { ref: ".github/workflows/ci.yml::on", note: "CI triggers on push to main, pull_request, and workflow_dispatch." }
+    - { ref: ".github/workflows/ci.yml::jobs.lint", note: "Existing platform matrix is materialized as named checks; this task must not rename or alter it." }
+  non_goals:
+    - "不取消历史提交已经创建的 workflow runs；历史队列需单独人工清理。"
+    - "不改 main ruleset 的 required status checks、审批规则、线性历史或 bypass 配置。"
+    - "不改 Windows continue-on-error 语义、Job 矩阵、触发条件、Verification Image workflow。"
+    - "不修改 #750 的文件、分支或 CI；本卡通过独立 PR 交付。"
+    - "不改变产品代码、Daemon、Gateway、Evidence 或合同。"
+  fail:
+    - "同一 PR 推出新 commit 后，旧 CI run 仍保持 queued / in_progress 而未被替代。"
+    - "两个不同 PR 的运行共用 group，导致互相取消。"
+    - "push main 或 workflow_dispatch 因 group 缺少回退值而不能运行。"
+    - "改变任何必需检查名称、矩阵、触发条件或 main ruleset。"
+  adr_revisions: []
+  defaults:
+    - "PR 事件以 pull_request.number 为并发组标识；其余事件以 github.ref 为标识。"
+    - "采用 cancel-in-progress: true；只保留同组最新运行。"
+  open_questions: []
+  estimate: S
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+
+---
+
+<a id="task-audited.1"></a>
+
+#### 【Task AUDITED.1】AUDITED 合同退回待批受控边 `[COMPLETED]`
+
+> **归档注记（2026-11-07 · P-162）**：本卡已 COMPLETED（[#165](https://github.com/he18718143986-design/IDE/pull/165)/`b390254`，squash；立卡基线 #164/`9067d40` P-161）。完整卡正文（yaml + 交付清单、默认/未做边界）迁入 [`development-tasks-completed.md` §3.4ac](./development-tasks-completed.md#task-audited.1)。**交付**：`state-machine.ts` 增 `USER_RETURN_TO_PENDING`；`LIFECYCLE_TRANSITIONS.AUDITED` 含 `PENDING_APPROVAL`；`EDGE_GUARDS["AUDITED->PENDING_APPROVAL"]`（落点 `PENDING_REVIEW` + reason Fail-Closed）；两份 unit 单测锁定；**未**改 orchestrator（卡标可选，刻意不做）；规范 §11.3 / §9.1.1.1 本回写与代码逐字对齐（AR1-P1）。**诚实口径**：库层边已落地；**（P-171）** 生产接线由 [`TASK-AUDITED.2`](./development-tasks-completed.md#task-audited.2) `[COMPLETED]`（#178/`71684d4`）承接；#178 合入时 `index.tsx` 父级未接 · follow-up 进行中；**不**宣称端到端闭环；不销 OP-34；不碰 D.1e / S.3。
+
+---
+
+<a id="task-audited.2"></a>
+
+#### 【Task AUDITED.2】AUDITED 退回待批生产接线 `[COMPLETED]`
+
+> **归档注记（2026-11-08 · P-171）**：本卡已 COMPLETED（[#178](https://github.com/he18718143986-design/IDE/pull/178)/`71684d4`，squash；立卡基线 #177/`7d9fc2b` P-170；含 prettier `735ca06`）。完整卡正文（yaml + 交付清单、默认/未做边界）迁入 [`development-tasks-completed.md` §3.4af](./development-tasks-completed.md#task-audited.2)。**交付**：`orchestrator.returnToPending` + `POST /api/contracts/:id/return-to-pending` + `daemon-api.returnContractToPending` + ContractCard「退回待批」/`contract-return-to-pending`；仅 AUDITED+APPROVED；走 `USER_RETURN_TO_PENDING`；本机 24 passed；tsc 0；ubuntu+macOS CI 绿。**诚实口径**：#178 合入时 `src/routes/index.tsx` 父级 `onReturnToPending` **未接线**（卡外；按卡停工）；Tina 已授权 follow-up code PR 补父级接线（**进行中**）——非永久挂账、不另立产品卡；**不**宣称端到端闭环 / e2e；不销 OP-34；不碰 D.1e / S.3；不做 DS-6 DoR。
+
+---
+
+<a id="task-ds.1"></a>
+
+#### 【Task DS.1】macOS 本机助手 · 选文件夹开项目（RFC 切片）`[COMPLETED]`
+
+> **归档注记（2026-11-08 · P-167）**：本卡已 COMPLETED（[#171](https://github.com/he18718143986-design/IDE/pull/171)/`1701cab`，squash；立卡基线 #170/`3dde462` P-166；含 prettier `f030171` + 端口 `5977a37`）。完整卡正文（yaml + 交付清单、默认/未做边界）迁入 [`development-tasks-completed.md` §3.4ad](./development-tasks-completed.md#task-ds.1)。**交付**：`daemon/desktop/macos-folder-picker.ts`（注入 `execFileSync`，无 `child_process` 直 import）+ `POST /api/desktop/pick-folder`（AUTH+loopback）+ `daemon-api` + OpenProjectEntry/Welcome darwin 选夹入口；选中后复用 open/`#token=`；与最近列表/粘贴路径/`stagent open` 共存。**诚实口径**：**完成 ≠ D.1e 完成**；`TASK-D.1e` 仍 DEFERRED；不做 Electron/Tauri/Win/Linux/单窗 IDE；不宣称端到端闭环；不销 OP-34；不激活 S.3。UI 以 Mac UA 启发式展示（Daemon 501 为准）。
+
+---
+
+<a id="task-ds.2"></a>
+
+#### 【Task DS.2】macOS 本机助手 · 新建空项目开进工作台（RFC 切片）`[COMPLETED]`
+
+> **归档注记（2026-11-08 · P-169）**：本卡已 COMPLETED（[#174](https://github.com/he18718143986-design/IDE/pull/174)/`eacd101`，squash；立卡基线 #173/`2a7c404` P-168）。完整卡正文（yaml + 交付清单、默认/未做边界）迁入 [`development-tasks-completed.md` §3.4ae](./development-tasks-completed.md#task-ds.2)。**交付**：`daemon/desktop/create-empty-project.ts` + `POST /api/desktop/create-empty-project`（AUTH+loopback，同 pick-folder 门禁）+ `daemon-api` + OpenProjectEntry/Welcome darwin「新建空项目」；流程 名→pick-folder 选父目录→mkdir（E_EXISTS/非法名失败、非 recursive）→reopen/openWorkspaceByPath；取消选夹不 create；200 仅 `{ path }`；无 token/launchUrl。三套单测 16 passed（6+5+5）；tsc 0；回归 port-map+DS.1 UI 8 passed；端口 3700–3719。**诚实口径**：**完成 ≠ D.1e 完成**；`TASK-D.1e` 仍 DEFERRED；不做 Electron/Tauri/Win/Linux/单窗 IDE；不宣称端到端闭环；未碰 orchestrator/supervisor/Seal；不销 OP-34；不激活 S.3。
+
+---

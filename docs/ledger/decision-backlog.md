@@ -78,3 +78,14 @@
 | DB-DONE-02 | `multi-worktree-cross-talk` 存量偶发——P1.83 合入后按加固生效，已从存量偶发清单移除 | P-545 / TASK-P1.83；若同签名再现则机理误判、重新评估 | 2026-12-12 | 已消化 |
 | DB-DONE-03 | supervisor 同源滞后「`renderSchemeDiagrams` | 未交付」——指令指 L1104；实读 L1104 已非该行，同源滞后在 L1111；本 PR 按实态修订 L1111（P-549） | P1.79 Q1 挂账；P-549 修正 | 2026-12-12 | 已消化（docs 修正） |
 | DB-DONE-04 | ledger README 原 L197（P1.73 行仍写「架构缺口待拍板」、未映 P-541 收窄）——本 PR 补记 P-541「已声明、待边界方向定后收窄」；清单表插入后该行现为 L198 | P-541；P-549 修正 | 2026-12-12 | 已消化（docs 修正） |
+
+
+## §5 治理例外与流程偏差（已记录，待处置）
+
+<a id="db-gov-01"></a>
+
+| ID | 一句话方向 | 出处 | 登记日期 | 状态 |
+| :--- | :--- | :--- | :--- | :--- |
+| DB-GOV-01 | P1.81 PR #748 合并授权证据缺口：P-552 仅授权施工，明确不含合并授权；PR 已合入，但已检查的 GitHub review / conversation / issue comment 记录中未找到独立合并批准 | P-552；[#748](https://github.com/he18718143986-design/IDE/pull/748) merge commit `d24944d615f7fc62c25c73677813c48280c4f6c2`；[P1.81 专项报告 §11.3](./p1-81-verification-command-container.md#113-748-merge-authorization-evidence-gap) | 2026-12-16 | **治理例外已登记 · 待 Tina 处置；不代表风险接受或追溯授权** |
+
+**事实边界**：GitHub PR API 返回 `merged_by=he18718143986-design`、`auto_merge=null`；提交者 `GitHub <noreply@github.com>` 不足以证明启用了自动合并。已检查的 PR review / conversation / issue-comment 记录为空，说明当前可查 GitHub 记录未提供独立批准证据；这不证明外部渠道绝无同期授权。不得重写 P-552、不得回填伪造的事前批准。后续处置仅接受同期原始授权证据，或 Tina 的单独治理决定。

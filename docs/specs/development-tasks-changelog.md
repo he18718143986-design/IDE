@@ -1,11 +1,29 @@
-## P-554 · 2026-12-16 · 立卡并实施 TASK-CI.6（同一 PR 新提交替代旧 CI 运行）
+## P-557 · 2026-12-16 · 立卡并实施 TASK-CI.6（同一 PR 新提交替代旧 CI 运行）
 
-- **背景与授权**：Tina 指示按 #750 CI 排队治理顺序处理，并明确要求把 workflow concurrency 改动放在独立任务 / PR，不混入 #750。#750 的现行 workflow 缺少 workflow-level concurrency；连续 head 产生多轮 queued CI。本卡编号使用 **P-554**；P-553 留给 #750 分支已记录的授权范围扩展，避免复用。
+- **背景与授权**：Tina 指示按 #750 CI 排队治理顺序处理，并明确要求把 workflow concurrency 改动放在独立任务 / PR，不混入 #750。#750 的现行 workflow 缺少 workflow-level concurrency；连续 head 产生多轮 queued CI。本卡编号使用 **P-557**；P-553 留给 #750 分支已记录的授权范围扩展，避免复用。
 - **任务卡**：新增 `TASK-CI.6`（估算 S，施工型，状态 `IN_PROGRESS`）。目标：同一 PR 的新提交自动取消同 PR 的旧 pending / in-progress CI；不同 PR 分组隔离；非 PR 事件按 `github.ref` 回退。
 - **实现范围**：`.github/workflows/ci.yml` 只新增 workflow 根级 `concurrency`（group = `ci-${{ github.event.pull_request.number || github.ref }}`，`cancel-in-progress: true`）；新增 `tests/unit/ci-workflow-concurrency.test.ts`；同步 active 卡 / §1.1 工程矩阵 / index。本卡不改 triggers、Job names、platform matrix、required status contexts、main ruleset、Verification Image workflow 或产品代码。
 - **历史运行边界**：此配置不追溯取消在配置生效前创建的旧 runs；#750 既有 queued runs 仍须通过 GitHub Actions UI 人工取消。不能把新并发配置描述为已清理旧队列。
 - **验收**：静态回归锁定唯一根级配置；同一 PR 的两个连续 head 以成对 Actions run 状态证明旧 run 被取消、新 run 继续；不同 PR 的 group 不互相影响；本 PR 必需 CI 全绿后再回写 `COMPLETED`。首轮 Docs check 发现索引已列卡但 §1.1 矩阵缺行，已把矩阵登记加入本卡 writable scope 并补上 TASK-CI.6 行。本条不授予合并批准。
 - **施工分支 / Draft PR**：`feat/ci-pr-run-concurrency`；[#751](https://github.com/he18718143986-design/IDE/pull/751)；基线 main `d24944d6`。**不修改 #750**，不合入 main。
+
+## P-555 · 2026-12-16 · 独立立卡 TASK-P1.90：OpenHands MODEL_GATEWAY 接线前技术验证与实施边界冻结
+
+- **背景与授权**：Tina 要求 OpenHands Gateway 接线独立建立任务，不并入 P1.81。本次仅建立独立技术验证任务卡；不授权修改 OpenHands / Daemon 生产代码，不授权真实供应商凭据或计费请求，也不授权 TASK-P1.91 后续施工。
+- **编号与基线**：实读 main 的任务版本头首条为 P-552（第 535 条 / 可见 `366.`），随后 P-551（第 534 条 / 可见 `365.`）；changelog 首条 P-554、其上一条 P-552，故本条使用 P-555，版本头第 536 条 / 可见 `367.`。TASK-P1.90 与 §3.4ga 未占用。
+- **立卡**：新增 TASK-P1.90 `NEW_TASK`，性质为评估 + 固定镜像实测 + mock-only 测试夹具。锁定 OpenHands 0.59.0 当前 digest，要求证明实际 OpenHands/LiteLLM 请求经容器 TCP→UDS 桥、Daemon ModelGatewayChildHost / ModelGatewayProxy 到达本地 OpenAI-compatible mock；验证 sentinel 不泄露、精确 allowlist、Gateway down fail-closed、容器 NetworkMode=none。
+- **技术边界**：P1.66 / P1.67 为硬依赖；P1.67 现有复测只证明 UDS raw HTTP allow/deny 与网络隔离，不证明 OpenHands 模型请求已通过 Gateway。0.59.0 环境覆盖参数与 LiteLLM UDS 传输仍列为必须实测的问题。首批仅 OpenAI-compatible + Bearer；不纳入 Anthropic x-api-key 等协议。
+- **范围隔离**：本卡 writable 仅验证脚本 / 测试 / 报告 / 任务台账；OpenHands adapter、default-worker-registry、Daemon、Docker Host、child Gateway 生产实现均 readonly；P1.81 状态、范围与证据不改。
+- **后续门槛**：只有 P190-A～P190-E 全部通过，才提出独立 TASK-P1.91 施工合同；技术验证失败则记录 blocker，不绕过网络或凭据边界。**立卡 ≠ 开工 ≠ 技术验证通过 ≠ 接线完成**。
+
+## P-554 · 2026-12-16 · P1.81 Mac 阶段一验收记录与 #748 授权证据缺口登记（方案 B，不关闭任务）
+
+- **背景**：PR #748 已合入 main `d24944d615f7fc62c25c73677813c48280c4f6c2`；main CI run `49107777996` 的 16 个 Job 全部成功，ARM64 验证镜像由 workflow `49107778033` 发布。Tina 报告 2026-12-15 Mac 现场完成镜像 / Daemon 配置核对、P1.81 专项测试 14/14、P0.3a/P0.3b/P1.36 回归 24/24，以及直接 Docker 平台 / 网络 DENY / 只读挂载探针。
+- **阶段一记录**：新增 `docs/ledger/p1-81-mac-acceptance-phase1.md`，逐项区分 GitHub 可查记录、用户报告的 Mac 命令结果与直接 Docker 探针；明确阶段一仅表示主线、镜像、单测 / 回归和容器基础能力有记录，不等于 Stagent 合同端到端验收或独立复核。
+- **阶段二缺口**：当前 Daemon 合同列表为空；没有真实 `SANDBOX_ENFORCED` 合同触发 Orchestrator 验证命令或 T/I obligations；没有真实 I 阶段精确只读重挂载、无镜像 Daemon 现场 BLOCKED、或合同调用路径输出 / 清理 / 挂载范围证据。OpenHands 模型 Gateway 接线涉及 TASK-P1.81 readonly 的 `daemon/worker/default-worker-registry.ts`，不扩入本卡，另行立项授权。
+- **治理登记**：`docs/ledger/decision-backlog.md` 新增 DB-GOV-01。P-552 只授权施工，不含合并授权；#748 GitHub API 记录 `merged_by=he18718143986-design`、`auto_merge=null`，已检查的 PR review / conversation / issue-comment 记录未见独立批准。该事实是**授权证据缺口 / 治理例外已登记，待 Tina 处置**，不是风险已接受；不推断外部渠道绝无同期授权，不回写或伪造事前批准。
+- **同步范围**：更新 P1.81 专项报告 §7 / §11、活动任务卡、任务索引；新增阶段一验收记录；新增 DB-GOV-01。仅六个文档文件：`p1-81-mac-acceptance-phase1.md`、`p1-81-verification-command-container.md`、`decision-backlog.md`、`development-tasks-active.md`、`development-tasks-index.md`、`development-tasks-changelog.md`。不改产品代码、测试、合同 / Evidence schema、权限语义。
+- **状态与边界**：TASK-P1.81 保持 `IN_PROGRESS`；不迁入 completed、不宣称完整通过；T1/T3 继续独立挂账；不追溯授权 #748。P-553 已由独立 TASK-P1.81a / PR #750 使用，本条使用 P-554，避免编号冲突。
 
 ## P-552 · 2026-12-13 · TASK-P1.81 开工授权与最小范围扩展（验证命令进 Linux ARM64 容器）
 
