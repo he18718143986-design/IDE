@@ -9,7 +9,7 @@ import {
   softwareContractSchema,
 } from "../../src/lib/contract.schema";
 import { git } from "../helpers/git";
-import { EMPTY_DEMO_GATE, emptySchemeDraft } from "../../src/lib/journey/scheme-draft";
+import {\n  EMPTY_DEMO_GATE,\n  emptySchemeDraft,\n} from "../../src/lib/journey/scheme-draft";
 import { buildScopePlan } from "../../daemon/supervisor/scope-plan-builder";
 import { scopePlanToContractScope } from "../../src/lib/journey/scope-plan";
 
@@ -69,10 +69,12 @@ describe("D-4：目标分支前进的合并门禁与二选一决策（HTTP 接�
       turn_id: string;
       turn_text_sha256: string;
     };
-    sourceTurns = [{
-      turn_id: registeredBody.turn_id,
-      turn_text_sha256: registeredBody.turn_text_sha256,
-    }];
+    sourceTurns = [
+      {
+        turn_id: registeredBody.turn_id,
+        turn_text_sha256: registeredBody.turn_text_sha256,
+      },
+    ];
   });
 
   afterEach(async () => {
@@ -104,20 +106,27 @@ describe("D-4：目标分支前进的合并门禁与二选一决策（HTTP 接�
     evidenceId: string;
   }> {
     const scheme = emptySchemeDraft({
-      title: "D-4 合并决策验收",
-      summary: "验证目标分支前进后的合并决策与重演流程，改动范围限定在 src。",
-      modules: ["src"],
-      mermaidFlow: "flowchart LR\n  A[执行验证] --> B[合并决策]",
+      title: "工程项目进度管控台",
+      summary:
+        "按项目维度汇总进度与预算，并对超期节点发出预警，支持月度报表导出。",
+      modules: ["工程进度管控", "财务数据与预算"],
+      mermaidFlow: "flowchart LR\\n  A[录入进度] --> B[汇总]",
       business_input_rounds: 1,
-      scheme_revision: 1,
+      scheme_revision: 2,
       acceptance: [
-        { id: "d4-acceptance", text: "REPLAY 后产生新基线证据并可合并", check: "playtest" },
+        {
+          id: "ac-1",
+          text: "页面能打开并看到进度数字",
+          check: "playtest",
+        },
       ],
     });
     const scopePlan = buildScopePlan({ repoRoot: repo, scheme });
     const projected = scopePlanToContractScope(scopePlan);
     const writablePaths =
-      projected.writable_paths.length > 0 ? projected.writable_paths : ["src/**"];
+      projected.writable_paths.length > 0
+        ? projected.writable_paths
+        : ["src/**"];
     const draft = createContractDraft({
       title: "D-4 门禁",
       description: "目标分支前进后的合并决策",
@@ -143,7 +152,10 @@ describe("D-4：目标分支前进的合并门禁与二选一决策（HTTP 接�
       verification_spec: {
         commands: projected.verification_spec.commands,
         ...(projected.verification_spec.manual_confirmation
-          ? { manual_confirmation: projected.verification_spec.manual_confirmation }
+          ? {
+              manual_confirmation:
+                projected.verification_spec.manual_confirmation,
+            }
           : {}),
       },
       lifecycle_state: "PENDING_APPROVAL",
