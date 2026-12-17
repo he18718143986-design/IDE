@@ -10,7 +10,7 @@ describe("CI workflow concurrency and macOS runner allocation", () => {
     );
 
     expect(workflow).toContain(
-      "concurrency:\\n  group: ci-${{ github.event.pull_request.number || github.ref }}\\n  cancel-in-progress: true",
+      ["concurrency:", "  group: ci-${{ github.event.pull_request.number || github.ref }}", "  cancel-in-progress: true"].join("\n"),
     );
     expect(workflow.match(/^concurrency:/gm)).toHaveLength(1);
   });
@@ -22,7 +22,7 @@ describe("CI workflow concurrency and macOS runner allocation", () => {
     );
 
     expect(workflow.match(/^    runs-on: macos-latest$/gm)).toHaveLength(1);
-    expect(workflow.match(/os: \\[ubuntu-latest, windows-latest\\]/g)).toHaveLength(4);
+    expect(workflow.split("os: [ubuntu-latest, windows-latest]").length - 1).toBe(4);
     expect(workflow).not.toContain("os: [ubuntu-latest, macos-latest, windows-latest]");
     expect(workflow).toContain("name: macOS validation (macos-latest)");
   });
@@ -32,6 +32,7 @@ describe("CI workflow concurrency and macOS runner allocation", () => {
       path.resolve(process.cwd(), ".github/workflows/ci.yml"),
       "utf8",
     );
+    const macosJob = workflow.slice(workflow.indexOf("  macos-validation:"));
 
     for (const command of [
       "run: npm run lint",
@@ -39,13 +40,13 @@ describe("CI workflow concurrency and macOS runner allocation", () => {
       "run: npx vitest run --project node --project dom",
       "run: npx vitest run tests/unit/task-c15b-rework-live-path.slow.test.ts --project node --maxWorkers 1 --testTimeout 600000 --hookTimeout 600000",
     ]) {
-      expect(workflow).toContain(command);
+      expect(macosJob).toContain(command);
     }
 
-    expect(workflow.match(/continue-on-error: true/g)).toHaveLength(4);
-    expect(workflow).toContain("if: ${{ always() }}");
-    expect(workflow).toContain("id: macos-validation-gate");
-    expect(workflow).toContain('if [ "$result" != "success" ]');
-    expect(workflow).toContain('exit "$failed"');
+    expect(macosJob.match(/continue-on-error: true/g)).toHaveLength(4);
+    expect(macosJob).toContain("if: ${{ always() }}");
+    expect(macosJob).toContain("id: macos-validation-gate");
+    expect(macosJob).toContain('if [ "$result" != "success" ]');
+    expect(macosJob).toContain('exit "$failed"');
   });
 });
