@@ -240,18 +240,38 @@ describe("D-4：目标分支前进的合并门禁与二选一决策（HTTP 接�
   });
 
   it("REPLAY_ON_CURRENT_BASELINE：合入最新基线重跑验证，新证据可正常合并", async () => {
+    const caseStartedAt = Date.now();
+    console.info("[TASK-P1.81d timing] replay-case:start");
     const { contractId, evidenceId } = await executedContract();
+    console.info(
+      "[TASK-P1.81d timing] replay-case:initial-execution-done",
+      contractId,
+      Date.now() - caseStartedAt,
+    );
     const advancedHead = advanceMain(9);
 
+    const blockedStartedAt = Date.now();
     const blocked = await postJson(
       `${base}/api/contracts/${contractId}/merge`,
       { evidence_id: evidenceId, reviewer: "tina" },
     );
+    console.info(
+      "[TASK-P1.81d timing] replay-case:initial-merge-blocked",
+      contractId,
+      Date.now() - blockedStartedAt,
+    );
     expect(blocked.status).toBe(409);
 
+    const replayStartedAt = Date.now();
+    console.info("[TASK-P1.81d timing] replay-case:decision-request-start", contractId);
     const decided = await postJson(
       `${base}/api/contracts/${contractId}/merge-decision`,
       { decision: "REPLAY_ON_CURRENT_BASELINE" },
+    );
+    console.info(
+      "[TASK-P1.81d timing] replay-case:decision-request-end",
+      contractId,
+      Date.now() - replayStartedAt,
     );
     expect(decided.status).toBe(200);
     const body = (await decided.json()) as {
