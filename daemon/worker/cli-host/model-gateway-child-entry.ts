@@ -34,12 +34,10 @@ function waitForSnapshotAck(): Promise<boolean> {
   return new Promise((resolve) => {
     let buf = "";
     let settled = false;
-    let timer: NodeJS.Timeout | undefined;
-
     const finish = (acknowledged: boolean): void => {
       if (settled) return;
       settled = true;
-      if (timer) clearTimeout(timer);
+      clearTimeout(timer);
       process.stdin.off("data", onData);
       process.stdin.off("end", onEnd);
       process.stdin.off("close", onClose);
@@ -61,7 +59,7 @@ function waitForSnapshotAck(): Promise<boolean> {
     const onEnd = (): void => finish(false);
     const onClose = (): void => finish(false);
 
-    timer = setTimeout(() => finish(false), SNAPSHOT_ACK_TIMEOUT_MS);
+    const timer = setTimeout(() => finish(false), SNAPSHOT_ACK_TIMEOUT_MS);
     process.stdin.on("data", onData);
     process.stdin.once("end", onEnd);
     process.stdin.once("close", onClose);
