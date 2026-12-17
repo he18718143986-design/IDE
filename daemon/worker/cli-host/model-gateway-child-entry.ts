@@ -7,8 +7,8 @@
  * 协议（行文本）：
  * - stdin 第一行：JSON 配置 `ModelGatewayChildConfig`（含 apiKey）。**密钥只走 stdin
  *   管道，不走 argv / env**；本进程不读任何环境变量取 Key、不读 `.stagent/`。
- * - stdout：就绪后打印 `READY <json>`（pid / 网关地址，无凭据）；收到 SIGTERM / SIGINT
- *   或 stdin 关闭（父进程消失）时打印 `SNAPSHOT <json>`，并等待父进程回写
+ * - stdout：就绪后打印 `READY <json>`（pid / 网关地址，无凭据）；收到 stdin `SHUTDOWN`
+ *   命令、SIGTERM / SIGINT 或 stdin 关闭（父进程消失）时打印 `SNAPSHOT <json>`，并等待父进程回写
  *   `SNAPSHOT_ACK` 后再清理网关并退出；ACK 超时或父进程断开则清理后以非零状态退出。
  *
  * 子进程内复用既有 `ModelGatewayProxy`（readonly，不改其实现）。上游 `inline-mock`
@@ -235,6 +235,20 @@ async function main(): Promise<void> {
     process.stdin.destroy();
     process.exitCode = exitCode;
   };
+  let commandBuf = "";
+  process.stdin.on("data", (chunk: Buffer | string) => {
+    commandBuf += typeof chunk === "string" ? chunk : chunk.toString("utf8");
+    let nl = commandBuf.indexOf("\n");
+    while (nl !== -1) {
+      const command = commandBuf.slice(0, nl).replace(/\r$/, "");
+      commandBuf = commandBuf.slice(nl + 1);
+      if (command === MODEL_GATEWAY_CHILD_LINE.shutdown) {
+        void stop();
+        return;
+      }
+      nl = commandBuf.indexOf("\n");
+    }
+  });
   process.on("SIGTERM", () => void stop());
   process.on("SIGINT", () => void stop());
   // 父进程消失（stdin 管道关闭）时自行回收，避免孤儿网关进程。

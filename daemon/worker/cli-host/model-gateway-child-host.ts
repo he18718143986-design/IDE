@@ -8,7 +8,7 @@
  * - 传参：socket 路径、allowlist / 默认上游、上游档（vendor | inline-mock）、apiKey——
  *   **配置整体经 stdin 一行 JSON 传入，密钥不进 argv、不进子进程 env**；
  * - 健康检查：等待 stdout `READY` 握手 + 对 socket 做一次连接探测；
- * - 回收：SIGTERM → 超时 SIGKILL；子进程退出后清理残留 socket 文件；
+ * - 回收：stdin `SHUTDOWN` 握手 → 超时 SIGKILL；子进程退出后清理残留 socket 文件；
  *   子进程异常退出时宿主感知（状态变 `exited` 并回调 `onExit`），失败关闭。
  *
  * 诚实边界：
@@ -29,6 +29,7 @@ export const MODEL_GATEWAY_CHILD_LINE = {
   ready: "READY",
   snapshot: "SNAPSHOT",
   snapshotAck: "SNAPSHOT_ACK",
+  shutdown: "SHUTDOWN",
   error: "ERROR",
 } as const;
 
@@ -505,7 +506,7 @@ export class ModelGatewayChildHost {
     return probeModelGatewaySocket(this.options.socketPath);
   }
 
-  /** 回收：SIGTERM → 超时 SIGKILL；幂等；返回退出信息。 */
+  /** 回收：stdin SHUTDOWN → 超时 SIGKILL；幂等；返回退出信息。 */
   async stop(): Promise<ModelGatewayChildExitInfo | undefined> {
     const child = this.child;
     if (!child || !this.exitPromise) {
@@ -519,9 +520,11 @@ export class ModelGatewayChildHost {
     this.stopRequested = true;
     this.stateValue = "stopping";
     try {
-      child.kill("SIGTERM");
+      // Use an stdin control message for graceful shutdown. Windows treats
+      // SIGTERM as a hard process termination rather than a catchable signal.
+      child.stdin?.write(MODEL_GATEWAY_CHILD_LINE.shutdown + "\n");
     } catch {
-      // 已退出
+      // 已退出或 stdin 已关闭；超时后执行强制回收
     }
     const stopTimeoutMs = this.options.stopTimeoutMs ?? 3_000;
     let timer: NodeJS.Timeout | undefined;

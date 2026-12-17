@@ -251,8 +251,8 @@ describe("TASK-P1.66 ModelGatewayChildHost", () => {
       expect(fs.existsSync(host.getAddress().slice("unix:".length))).toBe(
         false,
       );
-      expect(host.getLastSnapshot()?.egress_via).toBe("model_gateway");
     }
+    expect(host.getLastSnapshot()?.egress_via).toBe("model_gateway");
     // 幂等
     expect(await host.stop()).toEqual(info);
   });
@@ -260,7 +260,7 @@ describe("TASK-P1.66 ModelGatewayChildHost", () => {
   it("waits for the parent SNAPSHOT_ACK before stopping the gateway child", async () => {
     const raw = spawnRawGatewayChild(socketPath());
     await raw.waitForLine(MODEL_GATEWAY_CHILD_LINE.ready);
-    raw.process.kill("SIGTERM");
+    raw.process.stdin?.write(MODEL_GATEWAY_CHILD_LINE.shutdown + "\n");
 
     const snapshotLine = await raw.waitForLine(
       MODEL_GATEWAY_CHILD_LINE.snapshot,
@@ -281,7 +281,7 @@ describe("TASK-P1.66 ModelGatewayChildHost", () => {
     const sock = socketPath();
     const raw = spawnRawGatewayChild(sock);
     await raw.waitForLine(MODEL_GATEWAY_CHILD_LINE.ready);
-    raw.process.kill("SIGTERM");
+    raw.process.stdin?.write(MODEL_GATEWAY_CHILD_LINE.shutdown + "\n");
     await raw.waitForLine(MODEL_GATEWAY_CHILD_LINE.snapshot);
 
     const exit = await raw.exited;
