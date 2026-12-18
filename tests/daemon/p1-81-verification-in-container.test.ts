@@ -15,7 +15,9 @@ import {
   type SoftwareContract,
 } from "../../src/lib/contract.schema";
 import { ContractOrchestrator } from "../../daemon/pipeline/orchestrator";
+import { createTaskWorktree } from "../../daemon/git/worktree-manager";
 import { StagentDaemon } from "../../daemon/server";
+import { writeRepoTrustRecord } from "../../daemon/worker/threat-guard";
 import type {
   ContainerHostPort,
   SandboxRunInput,
@@ -496,6 +498,11 @@ function makeGitBackedRepo(): string {
   execFileSync("git", ["commit", "-q", "-m", "seed P1.81 verification repo"], {
     cwd: root,
   });
+  writeRepoTrustRecord({
+    repoRoot: root,
+    confirmedBy: "P1.81 test fixture",
+    source: "cli:stagent-trust",
+  });
   return root;
 }
 
@@ -524,12 +531,46 @@ function makePendingVerificationContract(
       control_mode: "SANDBOX_ENFORCED",
     },
   });
-  return softwareContractSchema.parse({
+  const contract = softwareContractSchema.parse({
     ...draft,
     creation_mode: "SEALED_SPEC",
-    lifecycle_state: "PENDING_APPROVAL",
-    approval: { status: "PENDING_REVIEW" },
   });
+  contract.authorization.git.task_branch = "task/" + contract.contract_id;
+  contract.authorization.git.task_worktree_branch =
+    "task/" + contract.contract_id;
+  return contract;
+}
+
+async function prepareExecutingVerificationContract(
+  orchestrator: ContractOrchestrator,
+  repoRoot: string,
+  contract: SoftwareContract,
+): Promise<string> {
+  const store = orchestrator.getStore();
+  store.save(contract);
+  store.transition({
+    contractId: contract.contract_id,
+    lifecycleState: "PENDING_APPROVAL",
+    approvalStatus: "PENDING_REVIEW",
+  });
+  store.transition({
+    contractId: contract.contract_id,
+    lifecycleState: "PREPARING",
+    approvalStatus: "APPROVED",
+    approvedBy: "p1-81-test-approver",
+    approvedAt: new Date().toISOString(),
+    approvedRevision: contract.contract_revision,
+  });
+  const worktree = await createTaskWorktree({
+    repoRoot,
+    contractId: contract.contract_id,
+    baseBranch: "main",
+  });
+  store.transition({
+    contractId: contract.contract_id,
+    lifecycleState: "EXECUTING",
+  });
+  return worktree.worktreePath;
 }
 
 function postWithoutBody<T>(
@@ -575,7 +616,7 @@ describe("TASK-P1.81 live Daemon verification boundary", () => {
       delete process.env["STAGENT_DISABLE_CONTAINER"];
 
       const unexpectedWorkerHost: ContainerHostPort = {
-        kind: "TEST",
+        kind: "DOCKER",
         isAvailable: () => true,
         run: async () => {
           throw new Error(
@@ -603,10 +644,10 @@ describe("TASK-P1.81 live Daemon verification boundary", () => {
             "require('node:fs').writeFileSync('src/p1-81-host-fallback-marker.txt','executed'); console.log('P1_81_HOST_FALLBACK_EXECUTED')",
           ],
         );
-        daemon.orchestrator.getStore().save(contract);
-        await daemon.orchestrator.approve(
-          contract.contract_id,
-          "p1-81-no-image-test",
+        const worktree = await prepareExecutingVerificationContract(
+          daemon.orchestrator,
+          repoRoot,
+          contract,
         );
 
         type ExecuteResponse = {
@@ -645,12 +686,6 @@ describe("TASK-P1.81 live Daemon verification boundary", () => {
           "verification container host unavailable",
         );
 
-        const worktree = path.join(
-          repoRoot,
-          ".stagent",
-          "worktrees",
-          "task-" + contract.contract_id,
-        );
         expect(
           fs.existsSync(
             path.join(worktree, "src", "p1-81-host-fallback-marker.txt"),
@@ -714,17 +749,10 @@ dockerIntegrationDescribe(
           "P1.81 real verification execute probe",
           ["-e", script],
         );
-        orchestrator.getStore().save(contract);
-        await orchestrator.approve(
-          contract.contract_id,
-          "p1-81-docker-test",
-        );
-
-        const worktree = path.join(
+        const worktree = await prepareExecutingVerificationContract(
+          orchestrator,
           repoRoot,
-          ".stagent",
-          "worktrees",
-          "task-" + contract.contract_id,
+          contract,
         );
         const outcome = await orchestrator.execute(contract.contract_id);
         expect(outcome.evidence.verdict.status).toBe("PASSED");
