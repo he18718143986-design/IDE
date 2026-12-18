@@ -473,11 +473,13 @@ function makeGitBackedRepo(): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "p1-81-daemon-"));
   tempDirs.push(root);
   fs.mkdirSync(path.join(root, "src"), { recursive: true });
-  fs.writeFileSync(path.join(root, ".gitignore"), ".stagent/\n");
-  fs.writeFileSync(
-    path.join(root, "package.json"),
-    JSON.stringify({ name: "p1-81-verification-acceptance", version: "1.0.0" }),
-  );
+  fs.writeFileSync(path.join(root, ".gitignore"), ".stagent/\nnode_modules/\n");
+  for (const name of ["package.json", "package-lock.json", ".npmrc"]) {
+    const source = path.join(process.cwd(), name);
+    if (fs.existsSync(source)) {
+      fs.copyFileSync(source, path.join(root, name));
+    }
+  }
   fs.writeFileSync(path.join(root, "src", "fixture.ts"), "export {};\n");
   execFileSync("git", ["init", "-q", "-b", "main"], { cwd: root });
   execFileSync("git", ["config", "user.name", "P1.81 Acceptance"], {
@@ -500,7 +502,9 @@ function makePendingVerificationContract(
   const draft = createContractDraft({
     title,
     description: "Deterministic TASK-P1.81 verification-container acceptance.",
-    acceptanceCriteria: ["The verification command runs only in its pinned container."],
+    acceptanceCriteria: [
+      "The verification command runs only in its pinned container.",
+    ],
     writablePaths: ["src"],
     commands: [
       {
@@ -557,7 +561,9 @@ function postWithoutBody<T>(
 }
 
 describe("TASK-P1.81 live Daemon verification boundary", () => {
-  it("returns BLOCKED through POST /api/contracts/:id/execute when no image is configured, without host execution", async () => {
+  it(
+    "returns BLOCKED through POST /api/contracts/:id/execute when no image is configured, without host execution",
+    async () => {
     const repoRoot = makeGitBackedRepo();
     const previousImage = process.env["STAGENT_VERIFICATION_IMAGE"];
     const previousDisable = process.env["STAGENT_DISABLE_CONTAINER"];
@@ -568,7 +574,9 @@ describe("TASK-P1.81 live Daemon verification boundary", () => {
       kind: "TEST",
       isAvailable: () => true,
       run: async () => {
-        throw new Error("unexpected Worker Host invocation in execute-only test");
+        throw new Error(
+          "unexpected Worker Host invocation in execute-only test",
+        );
       },
     };
     let daemon: StagentDaemon | undefined;
@@ -637,20 +645,23 @@ describe("TASK-P1.81 live Daemon verification boundary", () => {
         ),
       ).toBe(false);
     } finally {
-      if (daemon?.isRunning) await daemon.stop();
-      setVerificationContainerHost(undefined);
+      try {
+        if (daemon?.isRunning) await daemon.stop();
+      } finally {
+        setVerificationContainerHost(undefined);
       if (previousImage === undefined) {
         delete process.env["STAGENT_VERIFICATION_IMAGE"];
       } else {
         process.env["STAGENT_VERIFICATION_IMAGE"] = previousImage;
       }
-      if (previousDisable === undefined) {
-        delete process.env["STAGENT_DISABLE_CONTAINER"];
-      } else {
-        process.env["STAGENT_DISABLE_CONTAINER"] = previousDisable;
+        if (previousDisable === undefined) {
+          delete process.env["STAGENT_DISABLE_CONTAINER"];
+        } else {
+          process.env["STAGENT_DISABLE_CONTAINER"] = previousDisable;
+        }
       }
-    }
-  });
+    },
+  );
 });
 
 const dockerIntegrationDescribe =
