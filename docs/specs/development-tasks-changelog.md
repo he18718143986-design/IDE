@@ -1,10 +1,19 @@
+## P-562 · 2026-12-19 · TASK-P1.81a 合并与完工回写
+
+- **授权**：Tina 明确授权 #760 合并后同步、修订并重新验证 #750，在满足 main 必需门禁后合并。#760 已先合入；#750 已基于其合并提交 d4f448481784926266c37e6849a64d1c58d8c20d 重建。
+- **PR 合并**：[#750](https://github.com/he18718143986-design/IDE/pull/750) 的同步 head cced1949a9456516b11f4d361246a8045bddcd8f 以 Squash 合并至 main，merge commit 5ded3c6edd1796b75a58b7018f281d43c9b61d81。
+- **必需 CI**：run [50409756689](https://github.com/he18718143986-design/IDE/actions/runs/50409756689) 的 7 项 main ruleset 必需检查全部成功，13/13 CI jobs 成功。macOS / Ubuntu / Windows 上的 `tests/daemon/p1-81a-entrypoint-nul.test.ts` 均 16/16 通过；macOS 1000-module cold-start 中位数 592.05ms，低于未修改的 1500ms 门槛。
+- **镜像验收**：Linux ARM64 Verification Image run [50409756631](https://github.com/he18718143986-design/IDE/actions/runs/50409756631) 的 `build-linux-arm64` 成功；镜像 digest `sha256:c254bf3d9efce729a30b8df4b52de3946707b76472094017e2bb6e996a79661c`。
+- **范围与诚实口径**：合并仍只包含 #750 原六个文件；没有修改性能基准实现、采样逻辑、断言、1500ms 门槛、超时或 skip。当前 head 的所有 CI jobs 均成功；此前 Windows 可选 Job 的历史失败仅作为历史记录保留，不影响本次验收。
+- **任务状态**：TASK-P1.81a 由 `IN_PROGRESS` 更新为 `COMPLETED`；修复、16 项测试、Mac ARM64 13/13 现场验收及新 head CI / ARM64 镜像证据均已归档。TASK-P1.81 母任务继续 `IN_PROGRESS`，本次只关闭 P1.81a 子任务。
+
 ## P-561 · 2026-12-19 · TASK-P1.81a 同步 main 与验收证据修订
 
 - **授权与范围**：Tina 授权 #760 合并后，同步、修订并重新验证 #750，必需门禁满足后合并。本记录仅涵盖 #750 原六文件，不扩展产品或测试范围。
 - **基线同步**：#760 已 Squash 合入 main，提交 `d4f448481784926266c37e6849a64d1c58d8c20d`。#750 从该新 main 重建，保留 entrypoint 修复、16 项定向测试、P1.81a 专报及三处任务文档；与 #760 的 P1.81c 完工记录合并共存。
 - **已有 head 验收记录**：运行 `50402064237` 的 macOS 验证通过，1000 模块冷启动三次样本 620.93 / 480.95 / 295.04ms，中位数 480.95ms（门槛 1500ms）；Ubuntu 单测同一基准中位数 730.71ms；Windows 单测该基准中位数 1054.75ms。P1.81a 定向测试 16/16 在 macOS、Ubuntu、Windows 均通过。Verification Image run `50402064201` 的 ARM64 构建通过。
 - **可选 Windows Job 例外**：Windows Unit Job `155518295547` 仍有一个与本 PR 无关的既有断言失败：`tests/daemon/arch-graph.test.ts:118` 测得 1518.9757ms，高于既有 1500ms 门槛。该 Windows matrix Job 在 `.github/workflows/ci.yml` 明确设为 `continue-on-error`，不属于 main ruleset 的七个必需 status checks；不得描述为所有 CI Job 全绿。代码、基准采样、1500ms 阈值、超时与断言均未放宽或跳过。
-- **状态与门禁**：上述 run 的七项必需检查全部通过，但它发生在 #760 合并前。#750 已同步到新 main 后必须以新 head 重新运行完整必需 CI 与 Verification Image；在新 head 结果通过前不得合并。TASK-P1.81a 在实际合并之前继续保持 `IN_PROGRESS`。
+- **最终验收与合并**：新 head cced1949a9456516b11f4d361246a8045bddcd8f 的 CI run [50409756689](https://github.com/he18718143986-design/IDE/actions/runs/50409756689) 中七项 main 必需检查全部 `success`，13/13 CI jobs 全部成功；macOS/Ubuntu/Windows 的 P1.81a 专项测试均为 16/16，macOS 冷启动基准中位数 592.05ms（门槛仍为 1500ms）。ARM64 Verification Image run [50409756631](https://github.com/he18718143986-design/IDE/actions/runs/50409756631) 的 `build-linux-arm64` 成功。PR #750 已于 2026-12-19 Squash 合并，merge commit 5ded3c6edd1796b75a58b7018f281d43c9b61d81.
 
 ## P-560 · 2026-12-19 · TASK-P1.81c 完工回写：T 阶段只读挂载模式真实 Docker 验收闭环
 
