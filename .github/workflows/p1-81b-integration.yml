@@ -2,8 +2,8 @@ name: TASK-P1.81b v3.5 Docker Integration
 
 on:
   pull_request:
-    # TASK-P1.81b is stacked on the separately reviewed P1.81c production fix.
-    branches: [main, fix/task-p1-81c-readonly-mountmode]
+    # Independent test PR runs only when targeting the canonical main branch.
+    branches: [main]
     paths:
       - "tests/daemon/p1-81b-probe-worker-sandbox-enforced.test.ts"
       - ".github/workflows/p1-81b-integration.yml"
