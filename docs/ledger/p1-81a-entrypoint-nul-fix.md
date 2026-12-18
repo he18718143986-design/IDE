@@ -3,9 +3,9 @@
 **Task ID**: TASK-P1.81a  
 **Authorization**: P-553 (2026-12-13)  
 **Defect**: DEFECT-R11-001  
-**Status**: IN_PROGRESS  
+**Status**: COMPLETED  
 **Branch**: task/p1-81a-entrypoint-nul-fix  
-**Base Commit**: d24944d6 (main, PR #748 merged)
+**Base Commit**: d4f448481784926266c37e6849a64d1c58d8c20d (main after #760 merged)
 
 ## Executive Summary
 
@@ -184,14 +184,9 @@ docker run --rm -v $(pwd):/work debian:bookworm-slim \
 - Secret tests reached target code (L118+) after passing 4 lockfile gates
 - Fixture construction bug caught by wc -c defense assertion (exit 2)
 
-### Integration Testing (Planned)
+### Integration Testing (Completed · synchronized main head)
 
-Run vitest test suite:
-```sh
-npm test tests/daemon/p1-81a-entrypoint-nul.test.ts
-```
-
-**Expected**: 16/16 tests pass (CI environment)
+The synchronized-head CI run [50409756689](https://github.com/he18718143986-design/IDE/actions/runs/50409756689) executed the P1.81a test suite on macOS, Ubuntu, and Windows: **16/16 passed on each platform**.
 
 ## Authorization Scope
 
@@ -229,9 +224,9 @@ npm test tests/daemon/p1-81a-entrypoint-nul.test.ts
 | Path Correction (c672d22d) | ✅ COMPLETED | 2026-12-15 |
 | Draft PR Creation (#750) | ✅ COMPLETED | 2026-12-15 |
 | Mac ARM64 Acceptance Testing | ✅ COMPLETED | 2026-12-15 |
-| Container Verification | ⏳ PENDING | - |
-| CI Validation | ⏳ PENDING | - |
-| Merge Authorization | ⏳ PENDING | - |
+| Container Verification | ✅ COMPLETED | 2026-12-19 |
+| CI Validation | ✅ COMPLETED | 2026-12-19 |
+| Merge Authorization / merge | ✅ COMPLETED (Tina authorized; #750 merged) | 2026-12-19 |
 
 ## References
 
@@ -250,7 +245,7 @@ npm test tests/daemon/p1-81a-entrypoint-nul.test.ts
 - Minimal code changes (~104 lines added)
 - Fail-closed design (rejects suspicious input)
 - Preserves baseline behavior (`set -eu`)
-- Comprehensive test coverage (11 cases)
+- Comprehensive test coverage (16 cases)
 - No changes to daemon/Gateway/Evidence/Contract
 
 **Mitigation**:
@@ -269,31 +264,31 @@ npm test tests/daemon/p1-81a-entrypoint-nul.test.ts
 
 ---
 
-**Next Steps**:
-1. ✅ Complete file deployment (3/5 files remaining)
-2. Run container-based `dash -n` verification
-3. Execute test suite (`npm test`)
-4. Create Draft PR with P-553 reference
-5. Wait for CI green status
-6. Conduct Mac ARM64 acceptance testing
-7. Request merge authorization separately
+**Completion**:
+1. ✅ Container-based `dash -n` verification passed.
+2. ✅ P1.81a focused test suite passed 16/16 on macOS, Ubuntu, and Windows.
+3. ✅ Mac ARM64 acceptance passed 13/13.
+4. ✅ Synchronized-head CI run `50409756689`: seven required checks passed; 13/13 jobs succeeded.
+5. ✅ ARM64 Verification Image run `50409756631` succeeded.
+6. ✅ PR #750 Squash-merged as `5ded3c6edd1796b75a58b7018f281d43c9b61d81`.
+7. ✅ TASK-P1.81a completion recorded in P-562.
 
 ## CI performance gate investigation (2026-12-19)
 
-**Status: preliminary diagnosis; synchronized full CI rerun pending.**
+**Status: resolved by synchronized main-head CI on 2026-12-19; historical timing outlier superseded, performance threshold unchanged.**
 
 - Failed macOS Unit job from PR run [50022412984](https://github.com/he18718143986-design/IDE/actions/runs/50022412984), job `154199072735`: the only failed test file was `tests/perf/arch-graph-benchmark.test.ts`, gate 1 (1000-module cold start median <= 1500ms). Samples were 1604.72ms, 1602.28ms, and 879.32ms; median 1602.28ms. The other measured gates in that file passed (incremental update median 0.265ms; Tarjan SCC median 66.81ms). The Unit job reported 439 passed test files, 3 skipped, and one failed file; macOS Lint and Typecheck jobs were cancelled, so this workflow run is not complete CI success.
 - Nearby successful macOS validation on the same benchmark implementation: #761 run 50021868979 median 494.10ms; #765 run 50006506435 median 613.04ms; #759 run 50396449625 median 927.99ms. PR #750 does not modify `daemon/arch/graph.ts` or `tests/perf/arch-graph-benchmark.test.ts`. These observations suggest runner-time variance rather than a demonstrated regression caused by DEFECT-R11-001, but do not replace a fresh synchronized run.
 - No benchmark source, sampling logic, assertions, threshold, timeout, or skip behavior is changed. The 1500ms gate remains intact. This branch is being synchronized to current main and the complete required CI will be rerun before changing the task status or requesting merge.
 
 
-## Synchronized main and CI evidence (2026-12-19 · P-561)
+## Synchronized main and CI evidence (2026-12-19 · P-561 / P-562)
 
-**Status: synchronized baseline complete; validation evidence recorded; final post-sync CI pending.**
+**Status: final synchronized validation passed; PR #750 merged; TASK-P1.81a COMPLETED.**
 
-- #760 was squash-merged to main as `d4f448481784926266c37e6849a64d1c58d8c20d`. The #750 branch will be rebuilt on this exact main commit while preserving the original six-file scope; the #760 TASK-P1.81c completion records remain intact.
-- Prior complete validation run [50402064237](https://github.com/he18718143986-design/IDE/actions/runs/50402064237): macOS validation passed; 1000-module cold-start samples 620.93 / 480.95 / 295.04ms, median 480.95ms (unchanged limit 1500ms). Ubuntu Unit measured 730.71ms median; Windows Unit measured 1054.75ms median for the same benchmark. The focused P1.81a suite passed 16/16 on macOS, Ubuntu, and Windows.
-- Verification Image run [50402064201](https://github.com/he18718143986-design/IDE/actions/runs/50402064201) successfully built the Linux ARM64 image.
-- Windows Unit job `155518295547` had one unrelated existing failure at `tests/daemon/arch-graph.test.ts:118`: 1518.9757ms > 1500ms. The Windows matrix job is explicitly `continue-on-error` in `.github/workflows/ci.yml` and is not among the seven main required status checks. It is not represented as a fully green job. No code or assertion in `daemon/arch-graph.ts`, `tests/daemon/arch-graph.test.ts`, or `tests/perf/arch-graph-benchmark.test.ts` was changed.
-- The historical macOS failure run `50022412984` is superseded by the successful required macOS validation in `50402064237`. The 1500ms threshold, sampling logic, assertions, timeout, and skip behavior remain unchanged.
-- Because run `50402064237` preceded the #760 merge, the full required CI and Verification Image workflow must be run again after this branch is rebuilt on `d4f448481784926266c37e6849a64d1c58d8c20d`. TASK-P1.81a remains `IN_PROGRESS` until #750 is actually merged.
+- #760 was squash-merged to main as `d4f448481784926266c37e6849a64d1c58d8c20d`. #750 was rebuilt on this baseline and retained the original six-file scope.
+- Final synchronized-head CI [50409756689](https://github.com/he18718143986-design/IDE/actions/runs/50409756689), head `cced1949a9456516b11f4d361246a8045bddcd8f`: all seven required main ruleset contexts passed and all 13 CI jobs succeeded.
+- P1.81a focused suite: 16/16 passed on macOS, Ubuntu, and Windows. macOS 1000-module cold-start median: 592.05ms, below the unchanged 1500ms threshold. No benchmark source, sampling logic, assertion, threshold, timeout, or skip behavior was modified.
+- ARM64 Verification Image run [50409756631](https://github.com/he18718143986-design/IDE/actions/runs/50409756631) succeeded. Published image digest: `sha256:c254bf3d9efce729a30b8df4b52de3946707b76472094017e2bb6e996a79661c`.
+- PR [#750](https://github.com/he18718143986-design/IDE/pull/750) was Squash-merged as `5ded3c6edd1796b75a58b7018f281d43c9b61d81` on 2026-12-19.
+- Historical performance outlier from run `50022412984` and optional Windows-run failure from run `50402064237` are retained as historical evidence; they are superseded for this merge decision by the synchronized-head CI run above. The 1500ms gate remains unchanged.
