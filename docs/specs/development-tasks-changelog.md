@@ -1,3 +1,17 @@
+## P-560 · 2026-12-19 · TASK-P1.81c 完工回写：T 阶段只读挂载模式真实 Docker 验收闭环
+
+- **授权与范围**：Tina 本轮授权先更新 #760 的 TASK-P1.81c 任务记录；本次仅文档回写，不改产品代码 / 测试，不含合并授权。
+- **生产修复**：PR [#761](https://github.com/he18718143986-design/IDE/pull/761) 已合入 main（merge `7be7809134c27f221d420779acbe7d76d47a5d2e`）；标准 CI run `50021868979` 的 16 个 Job 全部成功。单测覆盖 T 阶段 `readonly_enforced` 传入 `runInSandbox`，以及 I 阶段未显式覆盖时继续使用原 `scoped` 推导。
+- **真实集成验收**：PR [#759](https://github.com/he18718143986-design/IDE/pull/759) 已合入 main（merge `d1afa8368b99d66b437681ea63ec6f8d0e338cd9`）；标准 CI run `50396449625` 13/13 jobs 成功；Linux ARM64 Docker run `50396449654` 中 R1/R2/R3/R4A/R4B 原五项全部通过。R2 的真实 Docker inspect 证明 T 阶段 `/work` bind `RW:false`；artifact `17269929015` 留存 9 个证据文件。
+- **状态更新**：`TASK-P1.81c` 从 `NEW_TASK` 更新为 `COMPLETED`，正文迁入 completed §3.4frc，工程矩阵与索引同步。`TASK-P1.81` 母任务仍 `IN_PROGRESS`；阶段二合同端到端验收与既有治理缺口不因本子任务完成而核销。
+- **PR 与治理**：本回写通过现有 Draft PR #760 提交；CI 全绿前保持 Draft，不自动合并。PR 合并仍需另行明确授权。
+
+## P-556 · 2026-12-17 · 独立立卡 TASK-P1.81c：T 阶段只读挂载模式传播修复
+
+- **历史立卡记录**：根据当时 TASK-P1.81b v3.5 R2 Docker inspect 显示 `/work RW:true` / `legacy_full_rw` 的证据，新增独立生产修复任务卡 `TASK-P1.81c`（初始状态 `NEW_TASK`）；锁定 Orchestrator → WorkerDispatchContext → 默认 OpenHands 工厂 → Adapter → `runInSandbox` 的 mode 参数传播链。
+- **原始边界**：生产施工仅限 Orchestrator、WorkerDispatchContext、默认 Worker Registry 与既有 OpenHands 单测；Docker Host / Adapter 内部 / 合同与 Evidence schema / Gateway / 网络策略不在修改范围。#759 原五项不增不减，R2 真实 Docker inspect 必须证明只读挂载。
+- **审批口径**：P-556 当时仅记录独立任务定义；生产施工和合并均须分别授权。后续施工由 #761 完成，真实集成验收由 #759 完成，当前状态以 P-560 完工记录为准。
+
 ## P-558 · 2026-12-16 · 立卡并实施 TASK-CI.6（同一 PR 新提交替代旧 CI 运行）
 
 - **背景与授权**：Tina 指示按 #750 CI 排队治理顺序处理，并明确要求把 workflow concurrency 改动放在独立任务 / PR，不混入 #750。#750 的现行 workflow 缺少 workflow-level concurrency；连续 head 产生多轮 queued CI。本卡编号使用 **P-558**；P-553 留给 #750 分支已记录的授权范围扩展，避免复用。
