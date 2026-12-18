@@ -1,3 +1,11 @@
+## P-561 · 2026-12-19 · TASK-P1.81a 同步 main 与验收证据修订
+
+- **授权与范围**：Tina 授权 #760 合并后，同步、修订并重新验证 #750，必需门禁满足后合并。本记录仅涵盖 #750 原六文件，不扩展产品或测试范围。
+- **基线同步**：#760 已 Squash 合入 main，提交 `d4f448481784926266c37e6849a64d1c58d8c20d`。#750 从该新 main 重建，保留 entrypoint 修复、16 项定向测试、P1.81a 专报及三处任务文档；与 #760 的 P1.81c 完工记录合并共存。
+- **已有 head 验收记录**：运行 `50402064237` 的 macOS 验证通过，1000 模块冷启动三次样本 620.93 / 480.95 / 295.04ms，中位数 480.95ms（门槛 1500ms）；Ubuntu 单测同一基准中位数 730.71ms；Windows 单测该基准中位数 1054.75ms。P1.81a 定向测试 16/16 在 macOS、Ubuntu、Windows 均通过。Verification Image run `50402064201` 的 ARM64 构建通过。
+- **可选 Windows Job 例外**：Windows Unit Job `155518295547` 仍有一个与本 PR 无关的既有断言失败：`tests/daemon/arch-graph.test.ts:118` 测得 1518.9757ms，高于既有 1500ms 门槛。该 Windows matrix Job 在 `.github/workflows/ci.yml` 明确设为 `continue-on-error`，不属于 main ruleset 的七个必需 status checks；不得描述为所有 CI Job 全绿。代码、基准采样、1500ms 阈值、超时与断言均未放宽或跳过。
+- **状态与门禁**：上述 run 的七项必需检查全部通过，但它发生在 #760 合并前。#750 已同步到新 main 后必须以新 head 重新运行完整必需 CI 与 Verification Image；在新 head 结果通过前不得合并。TASK-P1.81a 在实际合并之前继续保持 `IN_PROGRESS`。
+
 ## P-560 · 2026-12-19 · TASK-P1.81c 完工回写：T 阶段只读挂载模式真实 Docker 验收闭环
 
 - **授权与范围**：Tina 本轮授权先更新 #760 的 TASK-P1.81c 任务记录；本次仅文档回写，不改产品代码 / 测试，不含合并授权。
@@ -38,6 +46,14 @@
 - **治理登记**：`docs/ledger/decision-backlog.md` 新增 DB-GOV-01。P-552 只授权施工，不含合并授权；#748 GitHub API 记录 `merged_by=he18718143986-design`、`auto_merge=null`，已检查的 PR review / conversation / issue-comment 记录未见独立批准。该事实是**授权证据缺口 / 治理例外已登记，待 Tina 处置**，不是风险已接受；不推断外部渠道绝无同期授权，不回写或伪造事前批准。
 - **同步范围**：更新 P1.81 专项报告 §7 / §11、活动任务卡、任务索引；新增阶段一验收记录；新增 DB-GOV-01。仅六个文档文件：`p1-81-mac-acceptance-phase1.md`、`p1-81-verification-command-container.md`、`decision-backlog.md`、`development-tasks-active.md`、`development-tasks-index.md`、`development-tasks-changelog.md`。不改产品代码、测试、合同 / Evidence schema、权限语义。
 - **状态与边界**：TASK-P1.81 保持 `IN_PROGRESS`；不迁入 completed、不宣称完整通过；T1/T3 继续独立挂账；不追溯授权 #748。P-553 已由独立 TASK-P1.81a / PR #750 使用，本条使用 P-554，避免编号冲突。
+
+## P-553 · 2026-12-15 · TASK-P1.81a 开工授权（entrypoint NUL 剥离修复）
+
+- **背景与授权**：PR #748 合入后发现 DEFECT-R11-001：`docker/verification/entrypoint.sh` 两处命令替换 NUL 剥离——L17 `expected_lock_digest=$(cat ...)`（比对语义不可靠，MEDIUM 健壮性）与 L53 `secret_value=$(cat ...)`（secret 完整性静默改写，HIGH 正确性）。Tina 批准方案 S（~120 行最小修复），否决方案 L（~600 行加固版）。
+- **施工范围（锁死）**：`docker/verification/entrypoint.sh`（覆盖 63→~120 行）、新增 `tests/daemon/p1-81a-entrypoint-nul.test.ts`、新增 `docs/ledger/p1-81a-entrypoint-nul-fix.md`、本 changelog 条目、index 立卡。
+- **明确排除**：不改 daemon/、Gateway、Evidence、Contract schema；不做信号处理/cleanup/临时文件机制；不核销 T1/T3/DB-LAG-02。
+- **DoD**：dash 下 `dash -n` 语法通过；11 个边界用例（含 16/32/48 字节行尾 NUL、空 lockfile、空 secret、误报场景）在 Bookworm 容器实测通过；CI 全绿。
+- **审批边界**：本授权含施工与 Draft PR；**不含合并授权**。PR 全绿且 Mac ARM64 现场验收完成后，须另行取得合入批准。
 
 ## P-552 · 2026-12-13 · TASK-P1.81 开工授权与最小范围扩展（验证命令进 Linux ARM64 容器）
 
