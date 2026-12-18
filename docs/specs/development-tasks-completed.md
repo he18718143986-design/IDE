@@ -12971,6 +12971,7 @@ governance:
     demo_origin: unchanged
     illumination: unchanged
     gateway_write_scope: unchanged
+
 ```
 
 
@@ -29937,4 +29938,148 @@ governance:
 - **TASK-P1.38 writable_paths（7）**：`daemon/worker/sandbox/container-host.ts`（主改）、`daemon/worker/cli-host/docker-container-host.ts`（本方案零 diff）、`tests/unit/container-mount-scope.test.ts`、`tests/unit/docker-container-host-mounts.test.ts`、`tests/unit/p1-38-git-file-tmpfs.test.ts`、`docs/ledger/p1-38-git-file-tmpfs-remediation.md`、`docs/ledger/README.md`。
 - **TASK-P1.38 readonly_paths（9）**：零 diff；`orchestrator.ts` / `server.ts` / `contract-routes.ts` / `contract.schema.ts` / `openhands-adapter.ts` / P1.36 测试与报告 / P-440 评估原文未动。
 - `TASK-P1.38` 状态变更为 **`[COMPLETED]`**（施工 PR [#591](https://github.com/he18718143986-design/IDE/pull/591) squash `5de29c82ae9a2c491a86ec7fbdb7c1237aebc7f9`；立卡 P-442 · 完工回写 P-444）。估算 M，P1，施工型；Q1 按方案 (i) 执行。诚实口径：**`.git` 为文件时跳过 `/work/.git` tmpfs 属如实降级（该路径下 `.git` 不再被遮蔽，隔离边界弱于目录场景，已记录）；未改挂真实 gitdir；容器内运行态隔离仍未实测；Bugbot 服务侧异常未审查**；五项事实边界保留，P0 风险未宣称解除。
+
+---
+
+### 3.4frc T 阶段只读挂载模式传播修复（TASK-P1.81c · COMPLETED）
+
+<a id="task-p1.81c"></a>
+
+#### 【Task P1.81c】T 阶段只读挂载模式传播修复（OpenHands T-Phase Read-only Mount Mode Propagation）`[COMPLETED]`
+
+> **立卡说明（2026-12-17 · P-556）**：依据 TASK-P1.81b v3.5 的真实 Linux ARM64 Docker R2 失败单独立生产修复卡；本轮仅授权建立任务定义，不授权修改生产代码。TASK-P1.81b 专项 PR [#759](https://github.com/he18718143986-design/IDE/pull/759) 三轮 Docker 执行均为 R1/R3/R4A/R4B 通过、R2 失败；真实 inspect 记录 T Worker 的 /work bind `RW:true`，`SandboxRunOutcome.mountMode=legacy_full_rw`。**缺陷定位为阶段挂载模式未沿 Orchestrator → WorkerDispatchContext → OpenHands 工厂 → OpenHandsSandboxAdapter → runInSandbox 传播**，不是 Docker Host 的挂载参数生成错误。
+
+> **修复边界**：只改三个生产文件和既有 OpenHands 单测。Orchestrator 已计算 `effectiveMountMode`，但未将其写入 `WorkerDispatchContext`；上下文没有 `mountMode` 字段；默认 OpenHands 工厂创建 Adapter 时没有传入已有的 `OpenHandsAdapterOptions.mountMode`。Adapter 已会把显式 mode 写入 `SandboxRunInput`，Docker Host 也已有对应的只读挂载处理，因此不修改这两层。
+
+> **#759 测试夹具同步要求（立卡时）**：立卡时的 Probe Adapter 尚未消费 `context.mountMode`，因此当时规定必须在独立测试分支同步夹具、保持原五项数量与断言不变。该前置要求已由 PR [#759](https://github.com/he18718143986-design/IDE/pull/759) 完成：Probe fixture 消费显式 mode，原 R1/R2/R3/R4A/R4B 五项在真实 Linux ARM64 Docker 中全部通过；R2 inspect 记录 `/work RW:false`。详见下方 P-560 完工证据。
+
+> **审批边界（历史）**：P-556 首次立卡时状态为 `NEW_TASK`，立卡本身不授权施工；后续生产施工通过独立授权由 PR [#761](https://github.com/he18718143986-design/IDE/pull/761) 完成。合并与 Docker 实测证据分别记录在 #761 / #759；本次 P-560 只做完工回写，不构成 #760 的合并授权。
+
+```yaml task-card
+id: TASK-P1.81c
+status: COMPLETED
+contract:
+  intent:
+    title: T 阶段只读挂载模式传播修复
+    description: >-
+      让 Orchestrator 在 T 阶段计算出的 readonly_enforced 模式沿 WorkerDispatchContext 和默认 OpenHands
+      派工工厂传递至 OpenHandsSandboxAdapter 与 runInSandbox，使 Docker 实际执行的 /work 宿主 bind 为
+      只读；I 阶段仍根据原合同的精确 writable_paths 使用 scoped 授权挂载。
+    risk_level: HIGH
+  acceptance:
+    - { id: P181C-A, check: auto, text: "runPhaseWorker 将 effectiveMountMode 原值写入 WorkerDispatchContext；T 阶段值必须为 readonly_enforced，I 阶段未显式覆盖时保持 undefined。" }
+    - { id: P181C-B, check: auto, text: "WorkerDispatchContext 新增可选强类型 mountMode；默认 openhandsSandboxDispatchFactory 将该值原样传给 OpenHandsSandboxAdapter 的已有 mountMode 选项。" }
+    - { id: P181C-C, check: auto, text: "OpenHandsSandboxAdapter 经 runInSandbox 提交的 SandboxRunInput 保留显式 readonly_enforced；I 阶段 undefined 仍由既有逻辑按非空 writable_paths 推导 scoped。" }
+    - { id: P181C-D, check: auto, text: "既有单测证明 T readonly_enforced 与 I scoped 的模式传播；既有 GATEWAY_ENFORCED 和缺 Host fail-closed 行为不变。" }
+    - { id: P181C-E, check: auto, text: "同步 #759 既有五项 Docker suite 的 Probe 测试夹具以消费 context.mountMode 后，原五项不增不减地重跑；R2 的 Docker inspect 必须证明 /work bind RW:false 且 outcome.mountMode=readonly_enforced，R1/R3/R4A/R4B 继续通过。" }
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - daemon/pipeline/orchestrator.ts
+      - daemon/worker/worker-dispatch.ts
+      - daemon/worker/default-worker-registry.ts
+      - tests/unit/openhands-sandbox.test.ts
+    readonly_paths:
+      - daemon/worker/cli-host/openhands-adapter.ts
+      - daemon/worker/sandbox/container-host.ts
+      - daemon/worker/cli-host/docker-container-host.ts
+      - daemon/mcp/gateway.ts
+      - src/lib/contract.schema.ts
+      - src/lib/evidence.schema.ts
+      - daemon/worker/worker-adapter.interface.ts
+    strictly_forbidden_paths:
+      - .stagent/**
+      - /Users/tina/IDE/**
+      - .env*
+  dependency_changes_allowed: false
+  verification:
+    commands:
+      - { alias: p181c-unit, executable: npx, args: [vitest, run, tests/unit/openhands-sandbox.test.ts] }
+      - { alias: p181c-docker, executable: npx, args: [vitest, run, tests/daemon/p1-81b-probe-worker-sandbox-enforced.test.ts, --reporter=verbose] }
+      - { alias: typecheck, executable: npx, args: [tsc, --noEmit] }
+      - { alias: lint, executable: npm, args: [run, lint] }
+      - { alias: check-docs, executable: npm, args: [run, check:docs] }
+design:
+  approach: >-
+    不再从 writable_paths 是否为空推测阶段语义。runPhaseWorker 已计算的 effectiveMountMode 是本轮阶段挂载策略的权威值；
+    将它沿强类型 WorkerDispatchContext 传递，默认 OpenHands 工厂只负责原样映射到 Adapter 已存在的 mountMode 选项。
+    Adapter 与 Docker Host 的现有实现保持不变；I 阶段未显式覆盖时传 undefined，由 Adapter 延续原有 scoped 推导。
+  touches:
+    - { path: daemon/pipeline/orchestrator.ts, change: modify, why: "runPhaseWorker 构造 WorkerDispatchContext 时传入已计算的 effectiveMountMode；不改阶段选择、phaseContract 或授权路径", symbols: [runPhaseWorker] }
+    - { path: daemon/worker/worker-dispatch.ts, change: modify, why: "给 WorkerDispatchContext 增加可选 SandboxMountMode 字段并导入既有类型", symbols: [WorkerDispatchContext] }
+    - { path: daemon/worker/default-worker-registry.ts, change: modify, why: "默认 OpenHands 派工工厂将 context.mountMode 原样传入 OpenHandsSandboxAdapter", symbols: [openhandsSandboxDispatchFactory] }
+    - { path: tests/unit/openhands-sandbox.test.ts, change: modify, why: "覆盖 Orchestrator 阶段上下文到默认 OpenHands 工厂 / runInSandbox 输入的 T/I 模式传播和兼容性", symbols: [mockHost, contextFor] }
+  interfaces:
+    - { name: WorkerDispatchContext.mountMode, kind: type, signature: "mountMode?: SandboxMountMode | undefined", consumers: [] }
+  test_plan:
+    - { acceptance_id: P181C-A, test_path: tests/unit/openhands-sandbox.test.ts, level: unit, case: "显式 readonly_enforced 经派工上下文和默认 OpenHands 工厂传入 runInSandbox" }
+    - { acceptance_id: P181C-B, test_path: tests/unit/openhands-sandbox.test.ts, level: unit, case: "显式 readonly_enforced 经派工上下文和默认 OpenHands 工厂传入 runInSandbox" }
+    - { acceptance_id: P181C-C, test_path: tests/unit/openhands-sandbox.test.ts, level: unit, case: "显式 readonly_enforced 经派工上下文和默认 OpenHands 工厂传入 runInSandbox" }
+    - { acceptance_id: P181C-C, test_path: tests/unit/openhands-sandbox.test.ts, level: unit, case: "未显式覆盖挂载模式时保留 I-phase writable-scope 推导" }
+    - { acceptance_id: P181C-D, test_path: tests/unit/openhands-sandbox.test.ts, level: unit, case: "门禁：未注入宿主 / 宿主不可用 → E_ADAPTER_SANDBOX_LOCKED（不降级放行）" }
+    - { acceptance_id: P181C-D, test_path: tests/unit/openhands-sandbox.test.ts, level: unit, case: "GATEWAY_ENFORCED 派工不冒充沙箱：内置档仍解析到 Managed AI 工厂" }
+    - { acceptance_id: P181C-E, test_path: tests/daemon/p1-81b-probe-worker-sandbox-enforced.test.ts, level: integration, case: "R1: validates the current schema, zero-silent migration, lifecycle, and real Worktree" }
+    - { acceptance_id: P181C-E, test_path: tests/daemon/p1-81b-probe-worker-sandbox-enforced.test.ts, level: integration, case: "R2: verifies the T Worker mount is actually read-only in Docker" }
+    - { acceptance_id: P181C-E, test_path: tests/daemon/p1-81b-probe-worker-sandbox-enforced.test.ts, level: integration, case: "R3: uses default T/I hooks for a real red-to-green obligation without changing the test" }
+    - { acceptance_id: P181C-E, test_path: tests/daemon/p1-81b-probe-worker-sandbox-enforced.test.ts, level: integration, case: "R4A: rejects SANDBOX_ENFORCED dispatch when the Worker Host is unavailable" }
+    - { acceptance_id: P181C-E, test_path: tests/daemon/p1-81b-probe-worker-sandbox-enforced.test.ts, level: integration, case: "R4B: blocks default verification when the Verification Host is explicitly absent" }
+  knowledge_delta:
+    modules_upsert: []
+    decisions_add: []
+    overview_changed: false
+governance:
+  spec_refs:
+    - docs/specs/development-tasks-active.md#task-p1.81
+    - docs/specs/task-card-standard.md
+    - docs/ledger/p1-81-verification-command-container.md
+    - docs/ledger/p1-81-mac-acceptance-phase1.md
+  depends_on:
+    - { id: TASK-P1.81, kind: soft }
+  code_facts:
+    - { ref: "daemon/pipeline/orchestrator.ts::runPhaseWorker", note: "main 直读：已计算 effectiveMountMode，并以 readonly_enforced 改写 T phaseContract 的 writable_paths=[]；当前构造 WorkerDispatchContext 时未传 mountMode。" }
+    - { ref: "daemon/worker/worker-dispatch.ts::WorkerDispatchContext", note: "main 直读：上下文当前仅含 contract/gateway/costMonitor/modelClient/repoRoot/worktreeRoot/checksExtras/containerHost/designNote，没有挂载模式字段。" }
+    - { ref: "daemon/worker/default-worker-registry.ts::openhandsSandboxDispatchFactory", note: "main 直读：默认 OpenHands 工厂创建 Adapter 时传 host/verifiedOn/timeoutMs/apiKey，但未传 mountMode。" }
+    - { ref: "daemon/worker/cli-host/openhands-adapter.ts::OpenHandsAdapterOptions", note: "main 直读：已有可选 mountMode 选项；Adapter.run 已将显式值写入 SandboxRunInput，不需要改 Adapter 内部实现。" }
+    - { ref: "daemon/worker/sandbox/container-host.ts::SandboxMountMode", note: "main 直读：已有 SandboxMountMode 类型可供 WorkerDispatchContext 复用。" }
+    - { ref: "daemon/worker/cli-host/docker-container-host.ts::DockerContainerHost", note: "main 直读：Docker Host 在 mountMode/scope 缺失时走 legacy_full_rw；显式 readonly_enforced 已有实际挂载处理，禁止借本卡改写挂载生成器。" }
+  non_goals:
+    - "不修改 OpenHandsSandboxAdapter 的 mountMode 推导逻辑或 runInSandbox 调用方式；只传递已有 Adapter 选项。"
+    - "不修改 SandboxRunInput / SandboxRunOutcome / SandboxWitness、合同 Schema、Evidence Schema 或任何迁移。"
+    - "不修改 DockerContainerHost、resolveScopedMounts、mount 参数生成、容器镜像、网络策略或容器生命周期。"
+    - "不修改 Gateway 授权 / 写白名单 / env grants / 预算 / LoopGuard / 审计策略。"
+    - "不改变 GATEWAY_ENFORCED 或其他非 SANDBOX_ENFORCED 派工行为。"
+    - "不增加 #759 的集成测试用例数量；#759 的 Probe fixture 同步仅在其独立测试分支进行，不并入本生产修复 PR。"
+    - "不并入 TASK-P1.90 / P1.91，不改变 TASK-P1.81 母任务状态，不核销其他挂账。"
+  fail:
+    - "T phase Worker 的 WorkerDispatchContext.mountMode 缺失或不等于 readonly_enforced。"
+    - "T phase runInSandbox 输入 / SandboxRunOutcome 仍缺 mountMode，或 Docker inspect 显示 /work bind RW:true / legacy_full_rw。"
+    - "I phase 的授权 writable_paths 未继续得到 scoped 精确挂载，或额外扩大可写范围。"
+    - "缺 Host 未保持 E_ADAPTER_SANDBOX_LOCKED fail-closed，或 GATEWAY_ENFORCED 行为发生变化。"
+    - "为使测试通过而放宽 R2 断言、跳过 R2、减少安全检查，或伪造 Docker inspect 证据。"
+    - "改动触及 readonly / strictly forbidden 范围中的文件；命中即停工报审。"
+  adr_revisions: []
+  defaults:
+    - "T phase 使用 Orchestrator 已计算的 effectiveMountMode=readonly_enforced，不从空 writable_paths 重新猜测。"
+    - "I phase 未显式 mountMode override 时保持 undefined，由既有 OpenHands Adapter 按原合同非空 writable_paths 推导 scoped。"
+    - "只在默认 OpenHands SANDBOX_ENFORCED 工厂传递该模式；其他工厂未消费此字段时保持原行为。"
+    - "#759 五项 Docker 测试维持五项；只允许同步 Probe fixture 的 mode 输入，不改变各项验收目标或断言强度。"
+  open_questions: []
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+  delivered: { pr: 761, commit: "7be7809134c27f221d420779acbe7d76d47a5d2e" }
+```
+
+**完工回写（2026-12-19 · P-560）**：生产修复已由 PR [#761](https://github.com/he18718143986-design/IDE/pull/761) 合入 main（merge `7be7809134c27f221d420779acbe7d76d47a5d2e`）；标准 CI run `50021868979` 的 16 个 Job 全部成功，既有单测证明 T 阶段 `readonly_enforced` 透传及 I 阶段原 `scoped` 推导保持不变。测试线束 PR [#759](https://github.com/he18718143986-design/IDE/pull/759) 随后合入 main（merge `d1afa8368b99d66b437681ea63ec6f8d0e338cd9`），标准 CI run `50396449625` 的 13 个 Job 全部成功；真实 Linux ARM64 Docker run `50396449654` 中原五项 R1/R2/R3/R4A/R4B 全部通过，R2 Docker inspect 证明 T `/work` bind `RW:false`，证据 artifact `17269929015` 已留存。因此 TASK-P1.81c 的生产接线、单测、五项 Docker 集成验收和必需 CI 均完成，本卡状态更新为 `COMPLETED`。
+
+**范围边界**：本回写只关闭 TASK-P1.81c 子任务，不代表母任务 TASK-P1.81 的阶段二端到端验收全部完成；母任务继续 `IN_PROGRESS`，原有现场验收与授权证据缺口继续按原记录管理。本 PR 为文档回写，不含产品代码变更，也不构成该 PR 的合并授权。
+
+
+> **完工证据（2026-12-19 · P-560）**：
+> - 生产修复：[#761](https://github.com/he18718143986-design/IDE/pull/761)，merge `7be7809134c27f221d420779acbe7d76d47a5d2e`；标准 CI run `50021868979`，16/16 jobs 成功。T 阶段显式 `readonly_enforced` 经默认 OpenHands 工厂进入 `runInSandbox`；I 阶段未显式覆盖时仍按原 writable paths 推导 `scoped`。
+> - 集成验收：[#759](https://github.com/he18718143986-design/IDE/pull/759)，merge `d1afa8368b99d66b437681ea63ec6f8d0e338cd9`；标准 CI run `50396449625`，13/13 jobs 成功；真实 Linux ARM64 Docker run `50396449654`，R1/R2/R3/R4A/R4B 5/5 通过。R2 Docker inspect 证实 T 阶段 `/work` bind `RW:false`；证据 artifact `17269929015`。
+> - 子任务状态：`TASK-P1.81c = COMPLETED`。母任务 `TASK-P1.81` 仍为 `IN_PROGRESS`；本次不宣称完整合同端到端验收，不核销阶段二其他缺口。
 
