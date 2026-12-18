@@ -12971,7 +12971,7 @@ governance:
     demo_origin: unchanged
     illumination: unchanged
     gateway_write_scope: unchanged
-  delivered: { pr: 761, commit: "7be7809134c27f221d420779acbe7d76d47a5d2e" }
+
 ```
 
 
@@ -30070,6 +30070,7 @@ governance:
     demo_origin: unchanged
     illumination: unchanged
     gateway_write_scope: unchanged
+  delivered: { pr: 761, commit: "7be7809134c27f221d420779acbe7d76d47a5d2e" }
 ```
 
 **完工回写（2026-12-19 · P-560）**：生产修复已由 PR [#761](https://github.com/he18718143986-design/IDE/pull/761) 合入 main（merge `7be7809134c27f221d420779acbe7d76d47a5d2e`）；标准 CI run `50021868979` 的 16 个 Job 全部成功，既有单测证明 T 阶段 `readonly_enforced` 透传及 I 阶段原 `scoped` 推导保持不变。测试线束 PR [#759](https://github.com/he18718143986-design/IDE/pull/759) 随后合入 main（merge `d1afa8368b99d66b437681ea63ec6f8d0e338cd9`），标准 CI run `50396449625` 的 13 个 Job 全部成功；真实 Linux ARM64 Docker run `50396449654` 中原五项 R1/R2/R3/R4A/R4B 全部通过，R2 Docker inspect 证明 T `/work` bind `RW:false`，证据 artifact `17269929015` 已留存。因此 TASK-P1.81c 的生产接线、单测、五项 Docker 集成验收和必需 CI 均完成，本卡状态更新为 `COMPLETED`。
