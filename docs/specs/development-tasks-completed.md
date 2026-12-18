@@ -30006,7 +30006,7 @@ design:
     - { path: daemon/pipeline/orchestrator.ts, change: modify, why: "runPhaseWorker 构造 WorkerDispatchContext 时传入已计算的 effectiveMountMode；不改阶段选择、phaseContract 或授权路径", symbols: [runPhaseWorker] }
     - { path: daemon/worker/worker-dispatch.ts, change: modify, why: "给 WorkerDispatchContext 增加可选 SandboxMountMode 字段并导入既有类型", symbols: [WorkerDispatchContext] }
     - { path: daemon/worker/default-worker-registry.ts, change: modify, why: "默认 OpenHands 派工工厂将 context.mountMode 原样传入 OpenHandsSandboxAdapter", symbols: [openhandsSandboxDispatchFactory] }
-    - { path: tests/unit/openhands-sandbox.test.ts, change: modify, why: "覆盖 Orchestrator 阶段上下文到默认 OpenHands 工厂 / runInSandbox 输入的 T/I 模式传播和兼容性", symbols: [readonlyMountModePropagation] }
+    - { path: tests/unit/openhands-sandbox.test.ts, change: modify, why: "覆盖 Orchestrator 阶段上下文到默认 OpenHands 工厂 / runInSandbox 输入的 T/I 模式传播和兼容性", symbols: [openhandsSandboxDispatchFactory, runInSandbox] }
   interfaces:
     - { name: WorkerDispatchContext.mountMode, kind: type, signature: "mountMode?: SandboxMountMode | undefined", consumers: [] }
   test_plan:
