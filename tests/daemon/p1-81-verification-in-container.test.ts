@@ -466,6 +466,7 @@ describe("TASK-P1.81 verification command container", () => {
     expect(onSpawn).toHaveBeenCalledWith(1234);
   });
 
+
 const VERIFICATION_IMAGE =
   "ghcr.io/he18718143986-design/ide-verification@sha256:d677e96ebeabcf4d07aefbe143d59b611a693232ccb8a8cb05c4e68638708ead";
 
@@ -473,7 +474,10 @@ function makeGitBackedRepo(): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "p1-81-daemon-"));
   tempDirs.push(root);
   fs.mkdirSync(path.join(root, "src"), { recursive: true });
-  fs.writeFileSync(path.join(root, ".gitignore"), ".stagent/\nnode_modules/\n");
+  fs.writeFileSync(
+    path.join(root, ".gitignore"),
+    ".stagent/\nnode_modules/\n",
+  );
   for (const name of ["package.json", "package-lock.json", ".npmrc"]) {
     const source = path.join(process.cwd(), name);
     if (fs.existsSync(source)) {
@@ -564,103 +568,113 @@ describe("TASK-P1.81 live Daemon verification boundary", () => {
   it(
     "returns BLOCKED through POST /api/contracts/:id/execute when no image is configured, without host execution",
     async () => {
-    const repoRoot = makeGitBackedRepo();
-    const previousImage = process.env["STAGENT_VERIFICATION_IMAGE"];
-    const previousDisable = process.env["STAGENT_DISABLE_CONTAINER"];
-    process.env["STAGENT_VERIFICATION_IMAGE"] = "";
-    delete process.env["STAGENT_DISABLE_CONTAINER"];
+      const repoRoot = makeGitBackedRepo();
+      const previousImage = process.env["STAGENT_VERIFICATION_IMAGE"];
+      const previousDisable = process.env["STAGENT_DISABLE_CONTAINER"];
+      process.env["STAGENT_VERIFICATION_IMAGE"] = "";
+      delete process.env["STAGENT_DISABLE_CONTAINER"];
 
-    const unexpectedWorkerHost: ContainerHostPort = {
-      kind: "TEST",
-      isAvailable: () => true,
-      run: async () => {
-        throw new Error(
-          "unexpected Worker Host invocation in execute-only test",
-        );
-      },
-    };
-    let daemon: StagentDaemon | undefined;
-    try {
-      daemon = new StagentDaemon({
-        repoRoot,
-        startPort: 39400,
-        endPort: 39420,
-        enableCrashRecovery: false,
-        autoShutdownSignals: false,
-        persistenceGcIntervalMs: 0,
-        containerHost: unexpectedWorkerHost,
-        consolePublicDir: null,
-      });
-      const info = await daemon.start();
-      const command = [
-        "-e",
-        "require('node:fs').writeFileSync('src/p1-81-host-fallback-marker.txt','executed'); console.log('P1_81_HOST_FALLBACK_EXECUTED')",
-      ];
-      const contract = makePendingVerificationContract(
-        "P1.81 no-image Daemon fail-closed probe",
-        command,
-      );
-      daemon.orchestrator.getStore().save(contract);
-      await daemon.orchestrator.approve(
-        contract.contract_id,
-        "p1-81-no-image-test",
-      );
-
-      type ExecuteResponse = {
-        evidence?: {
-          verdict?: { status?: string; reason_code?: string; summary?: string };
-          verification_results?: Array<{
-            alias: string;
-            stdout: string;
-            stderr: string;
-            passed: boolean;
-          }>;
-        };
+      const unexpectedWorkerHost: ContainerHostPort = {
+        kind: "TEST",
+        isAvailable: () => true,
+        run: async () => {
+          throw new Error(
+            "unexpected Worker Host invocation in execute-only test",
+          );
+        },
       };
-      const response = await postWithoutBody<ExecuteResponse>(
-        "http://127.0.0.1:" + info.port + "/api/contracts/" +
-          encodeURIComponent(contract.contract_id) + "/execute",
-        daemon.getSessionToken() ?? "",
-      );
-
-      expect(response.statusCode).toBe(200);
-      expect(response.body.evidence?.verdict?.status).toBe("BLOCKED");
-      const verification = response.body.evidence?.verification_results?.find(
-        (item) => item.alias === "verification-smoke",
-      );
-      expect(verification?.passed).toBe(false);
-      expect(verification?.stdout).toBe("");
-      expect(verification?.stderr).toContain(
-        "verification container host unavailable",
-      );
-      const worktree = path.join(
-        repoRoot,
-        ".stagent",
-        "worktrees",
-        "task-" + contract.contract_id,
-      );
-      expect(
-        fs.existsSync(
-          path.join(worktree, "src", "p1-81-host-fallback-marker.txt"),
-        ),
-      ).toBe(false);
-    } finally {
+      let daemon: StagentDaemon | undefined;
       try {
-        if (daemon?.isRunning) await daemon.stop();
+        daemon = new StagentDaemon({
+          repoRoot,
+          startPort: 39400,
+          endPort: 39420,
+          enableCrashRecovery: false,
+          autoShutdownSignals: false,
+          persistenceGcIntervalMs: 0,
+          containerHost: unexpectedWorkerHost,
+          consolePublicDir: null,
+        });
+        const info = await daemon.start();
+        const contract = makePendingVerificationContract(
+          "P1.81 no-image Daemon fail-closed probe",
+          [
+            "-e",
+            "require('node:fs').writeFileSync('src/p1-81-host-fallback-marker.txt','executed'); console.log('P1_81_HOST_FALLBACK_EXECUTED')",
+          ],
+        );
+        daemon.orchestrator.getStore().save(contract);
+        await daemon.orchestrator.approve(
+          contract.contract_id,
+          "p1-81-no-image-test",
+        );
+
+        type ExecuteResponse = {
+          evidence?: {
+            verdict?: {
+              status?: string;
+              reason_code?: string;
+              summary?: string;
+            };
+            verification_results?: Array<{
+              alias: string;
+              stdout: string;
+              stderr: string;
+              passed: boolean;
+            }>;
+          };
+        };
+        const response = await postWithoutBody<ExecuteResponse>(
+          "http://127.0.0.1:" +
+            info.port +
+            "/api/contracts/" +
+            encodeURIComponent(contract.contract_id) +
+            "/execute",
+          daemon.getSessionToken() ?? "",
+        );
+
+        expect(response.statusCode).toBe(200);
+        expect(response.body.evidence?.verdict?.status).toBe("BLOCKED");
+        const verification =
+          response.body.evidence?.verification_results?.find(
+            (item) => item.alias === "verification-smoke",
+          );
+        expect(verification?.passed).toBe(false);
+        expect(verification?.stdout).toBe("");
+        expect(verification?.stderr).toContain(
+          "verification container host unavailable",
+        );
+
+        const worktree = path.join(
+          repoRoot,
+          ".stagent",
+          "worktrees",
+          "task-" + contract.contract_id,
+        );
+        expect(
+          fs.existsSync(
+            path.join(worktree, "src", "p1-81-host-fallback-marker.txt"),
+          ),
+        ).toBe(false);
       } finally {
-        setVerificationContainerHost(undefined);
-      if (previousImage === undefined) {
-        delete process.env["STAGENT_VERIFICATION_IMAGE"];
-      } else {
-        process.env["STAGENT_VERIFICATION_IMAGE"] = previousImage;
-      }
-        if (previousDisable === undefined) {
-          delete process.env["STAGENT_DISABLE_CONTAINER"];
-        } else {
-          process.env["STAGENT_DISABLE_CONTAINER"] = previousDisable;
+        try {
+          if (daemon?.isRunning) await daemon.stop();
+        } finally {
+          setVerificationContainerHost(undefined);
+          if (previousImage === undefined) {
+            delete process.env["STAGENT_VERIFICATION_IMAGE"];
+          } else {
+            process.env["STAGENT_VERIFICATION_IMAGE"] = previousImage;
+          }
+          if (previousDisable === undefined) {
+            delete process.env["STAGENT_DISABLE_CONTAINER"];
+          } else {
+            process.env["STAGENT_DISABLE_CONTAINER"] = previousDisable;
+          }
         }
       }
     },
+    30_000,
   );
 });
 
@@ -669,75 +683,81 @@ const dockerIntegrationDescribe =
     ? describe
     : describe.skip;
 
-dockerIntegrationDescribe("TASK-P1.81 real Orchestrator execute integration", () => {
-  it(
-    "runs a normal SANDBOX_ENFORCED verification command in the pinned Linux ARM64 image and leaves no container",
-    async () => {
-      const repoRoot = makeGitBackedRepo();
-      const host = new DockerContainerHost({
-        image: VERIFICATION_IMAGE,
-        imagePullPolicy: "never",
-        verificationRuntimeNodeModulesOverlay: true,
-        repoRoot,
-        namePrefix: "p181-execute-verification",
-      });
-      expect(host.isAvailable()).toBe(true);
+dockerIntegrationDescribe(
+  "TASK-P1.81 real Orchestrator execute integration",
+  () => {
+    it(
+      "runs a normal SANDBOX_ENFORCED verification command in the pinned Linux ARM64 image and leaves no container",
+      async () => {
+        const repoRoot = makeGitBackedRepo();
+        const host = new DockerContainerHost({
+          image: VERIFICATION_IMAGE,
+          imagePullPolicy: "never",
+          verificationRuntimeNodeModulesOverlay: true,
+          repoRoot,
+          namePrefix: "p181-execute-verification",
+        });
+        expect(host.isAvailable()).toBe(true);
 
-      const orchestrator = new ContractOrchestrator({
-        repoRoot,
-        verificationContainerHost: host,
-      });
-      const script = [
-        "const fs = require('node:fs');",
-        "if (process.platform !== 'linux' || process.arch !== 'arm64') process.exit(31);",
-        "try { fs.writeFileSync('src/p1-81-readonly-probe.txt', 'must-not-write'); process.exit(32); }",
-        "catch (error) { if (!['EROFS', 'EPERM'].includes(error.code)) throw error; }",
-        "console.log('P1_81_VERIFICATION_EXECUTE_OK:linux:arm64:readonly');",
-      ].join(" ");
-      const contract = makePendingVerificationContract(
-        "P1.81 real verification execute probe",
-        ["-e", script],
-      );
-      orchestrator.getStore().save(contract);
-      await orchestrator.approve(contract.contract_id, "p1-81-docker-test");
+        const orchestrator = new ContractOrchestrator({
+          repoRoot,
+          verificationContainerHost: host,
+        });
+        const script = [
+          "const fs = require('node:fs');",
+          "if (process.platform !== 'linux' || process.arch !== 'arm64') process.exit(31);",
+          "try { fs.writeFileSync('src/p1-81-readonly-probe.txt', 'must-not-write'); process.exit(32); }",
+          "catch (error) { if (!['EROFS', 'EPERM'].includes(error.code)) throw error; }",
+          "console.log('P1_81_VERIFICATION_EXECUTE_OK:linux:arm64:readonly');",
+        ].join(" ");
+        const contract = makePendingVerificationContract(
+          "P1.81 real verification execute probe",
+          ["-e", script],
+        );
+        orchestrator.getStore().save(contract);
+        await orchestrator.approve(
+          contract.contract_id,
+          "p1-81-docker-test",
+        );
 
-      const worktree = path.join(
-        repoRoot,
-        ".stagent",
-        "worktrees",
-        "task-" + contract.contract_id,
-      );
-      const outcome = await orchestrator.execute(contract.contract_id);
-      expect(outcome.evidence.verdict.status).toBe("PASSED");
-      const verification = outcome.evidence.verification_results.find(
-        (item) => item.alias === "verification-smoke",
-      );
-      expect(verification?.passed).toBe(true);
-      expect(verification?.stdout).toContain(
-        "P1_81_VERIFICATION_EXECUTE_OK:linux:arm64:readonly",
-      );
-      expect(
-        fs.existsSync(
-          path.join(worktree, "src", "p1-81-readonly-probe.txt"),
-        ),
-      ).toBe(false);
+        const worktree = path.join(
+          repoRoot,
+          ".stagent",
+          "worktrees",
+          "task-" + contract.contract_id,
+        );
+        const outcome = await orchestrator.execute(contract.contract_id);
+        expect(outcome.evidence.verdict.status).toBe("PASSED");
+        const verification = outcome.evidence.verification_results.find(
+          (item) => item.alias === "verification-smoke",
+        );
+        expect(verification?.passed).toBe(true);
+        expect(verification?.stdout).toContain(
+          "P1_81_VERIFICATION_EXECUTE_OK:linux:arm64:readonly",
+        );
+        expect(
+          fs.existsSync(
+            path.join(worktree, "src", "p1-81-readonly-probe.txt"),
+          ),
+        ).toBe(false);
 
-      const leftovers = execFileSync(
-        "docker",
-        [
-          "ps",
-          "-a",
-          "--filter",
-          "name=p181-execute-verification",
-          "--format",
-          "{{.Names}}",
-        ],
-        { cwd: repoRoot, encoding: "utf8" },
-      );
-      expect(leftovers.trim()).toBe("");
-    },
-    120_000,
-  );
-});
+        const leftovers = execFileSync(
+          "docker",
+          [
+            "ps",
+            "-a",
+            "--filter",
+            "name=p181-execute-verification",
+            "--format",
+            "{{.Names}}",
+          ],
+          { cwd: repoRoot, encoding: "utf8" },
+        );
+        expect(leftovers.trim()).toBe("");
+      },
+      120_000,
+    );
+  },
+);
 
 });
