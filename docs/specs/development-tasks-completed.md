@@ -30014,7 +30014,7 @@ design:
     - { acceptance_id: P181C-B, test_path: tests/unit/openhands-sandbox.test.ts, level: unit }
     - { acceptance_id: P181C-C, test_path: tests/unit/openhands-sandbox.test.ts, level: unit }
     - { acceptance_id: P181C-D, test_path: tests/unit/openhands-sandbox.test.ts, level: unit }
-    - { acceptance_id: P181C-E, test_path: tests/unit/openhands-sandbox.test.ts, level: integration, debt: "已通过 #759 独立 Probe fixture 同步后的原五项 Docker suite；Run 50396449654 的 R2 真实 Docker inspect 证明 /work bind RW:false，原四项回归同时通过。" }
+    - { acceptance_id: P181C-E, test_path: tests/daemon/p1-81b-probe-worker-sandbox-enforced.test.ts, level: integration, debt: "已通过 #759 独立 Probe fixture 同步后的原五项 Docker suite；Run 50396449654 的 R2 真实 Docker inspect 证明 /work bind RW:false，原四项回归同时通过。" }
   knowledge_delta:
     modules_upsert: []
     decisions_add: []
