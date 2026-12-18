@@ -29951,9 +29951,9 @@ governance:
 
 > **修复边界**：只改三个生产文件和既有 OpenHands 单测。Orchestrator 已计算 `effectiveMountMode`，但未将其写入 `WorkerDispatchContext`；上下文没有 `mountMode` 字段；默认 OpenHands 工厂创建 Adapter 时没有传入已有的 `OpenHandsAdapterOptions.mountMode`。Adapter 已会把显式 mode 写入 `SandboxRunInput`，Docker Host 也已有对应的只读挂载处理，因此不修改这两层。
 
-> **#759 测试夹具同步注意**：#759 的五项 Docker suite 使用独立 Probe Adapter，当前夹具刻意镜像「空 writable_paths 不自动推导 readonly_enforced」的旧行为，但未消费新的 `context.mountMode`。生产修复后，必须在 #759 的独立测试分支将该 Probe 夹具改为消费上下文显式 mode，再重跑原五项；这是测试验证线束同步，不并入本生产卡 PR、不增加用例数量。若未完成此同步，不得声称 Docker R2 已验证。
+> **#759 测试夹具同步要求（立卡时）**：立卡时的 Probe Adapter 尚未消费 `context.mountMode`，因此当时规定必须在独立测试分支同步夹具、保持原五项数量与断言不变。该前置要求已由 PR [#759](https://github.com/he18718143986-design/IDE/pull/759) 完成：Probe fixture 消费显式 mode，原 R1/R2/R3/R4A/R4B 五项在真实 Linux ARM64 Docker 中全部通过；R2 inspect 记录 `/work RW:false`。详见下方 P-560 完工证据。
 
-> **审批边界**：本卡 `NEW_TASK`；立卡 ≠ 开工。生产施工必须由 Tina 后续单卡明确授权。PR 全绿、R2 Docker 真实 inspect 通过后，仍须另行取得合入批准。
+> **审批边界（历史）**：P-556 首次立卡时状态为 `NEW_TASK`，立卡本身不授权施工；后续生产施工通过独立授权由 PR [#761](https://github.com/he18718143986-design/IDE/pull/761) 完成。合并与 Docker 实测证据分别记录在 #761 / #759；本次 P-560 只做完工回写，不构成 #760 的合并授权。
 
 ```yaml task-card
 id: TASK-P1.81c
