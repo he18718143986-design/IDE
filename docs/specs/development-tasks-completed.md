@@ -29995,6 +29995,7 @@ contract:
   verification:
     commands:
       - { alias: p181c-unit, executable: npx, args: [vitest, run, tests/unit/openhands-sandbox.test.ts] }
+      - { alias: p181c-docker, executable: npx, args: [vitest, run, tests/daemon/p1-81b-probe-worker-sandbox-enforced.test.ts, --reporter=verbose] }
       - { alias: typecheck, executable: npx, args: [tsc, --noEmit] }
       - { alias: lint, executable: npm, args: [run, lint] }
       - { alias: check-docs, executable: npm, args: [run, check:docs] }
