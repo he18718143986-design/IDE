@@ -12971,6 +12971,7 @@ governance:
     demo_origin: unchanged
     illumination: unchanged
     gateway_write_scope: unchanged
+  delivered: { pr: 761, commit: "7be7809134c27f221d420779acbe7d76d47a5d2e" }
 ```
 
 
@@ -30010,11 +30011,17 @@ design:
   interfaces:
     - { name: WorkerDispatchContext.mountMode, kind: type, signature: "mountMode?: SandboxMountMode | undefined", consumers: [] }
   test_plan:
-    - { acceptance_id: P181C-A, test_path: tests/unit/openhands-sandbox.test.ts, level: unit }
-    - { acceptance_id: P181C-B, test_path: tests/unit/openhands-sandbox.test.ts, level: unit }
-    - { acceptance_id: P181C-C, test_path: tests/unit/openhands-sandbox.test.ts, level: unit }
-    - { acceptance_id: P181C-D, test_path: tests/unit/openhands-sandbox.test.ts, level: unit }
-    - { acceptance_id: P181C-E, test_path: tests/daemon/p1-81b-probe-worker-sandbox-enforced.test.ts, level: integration, debt: "已通过 #759 独立 Probe fixture 同步后的原五项 Docker suite；Run 50396449654 的 R2 真实 Docker inspect 证明 /work bind RW:false，原四项回归同时通过。" }
+    - { acceptance_id: P181C-A, test_path: tests/unit/openhands-sandbox.test.ts, level: unit, case: "显式 readonly_enforced 经派工上下文和默认 OpenHands 工厂传入 runInSandbox" }
+    - { acceptance_id: P181C-B, test_path: tests/unit/openhands-sandbox.test.ts, level: unit, case: "显式 readonly_enforced 经派工上下文和默认 OpenHands 工厂传入 runInSandbox" }
+    - { acceptance_id: P181C-C, test_path: tests/unit/openhands-sandbox.test.ts, level: unit, case: "显式 readonly_enforced 经派工上下文和默认 OpenHands 工厂传入 runInSandbox" }
+    - { acceptance_id: P181C-C, test_path: tests/unit/openhands-sandbox.test.ts, level: unit, case: "未显式覆盖挂载模式时保留 I-phase writable-scope 推导" }
+    - { acceptance_id: P181C-D, test_path: tests/unit/openhands-sandbox.test.ts, level: unit, case: "门禁：未注入宿主 / 宿主不可用 → E_ADAPTER_SANDBOX_LOCKED（不降级放行）" }
+    - { acceptance_id: P181C-D, test_path: tests/unit/openhands-sandbox.test.ts, level: unit, case: "GATEWAY_ENFORCED 派工不冒充沙箱：内置档仍解析到 Managed AI 工厂" }
+    - { acceptance_id: P181C-E, test_path: tests/daemon/p1-81b-probe-worker-sandbox-enforced.test.ts, level: integration, case: "R1: validates the current schema, zero-silent migration, lifecycle, and real Worktree" }
+    - { acceptance_id: P181C-E, test_path: tests/daemon/p1-81b-probe-worker-sandbox-enforced.test.ts, level: integration, case: "R2: verifies the T Worker mount is actually read-only in Docker" }
+    - { acceptance_id: P181C-E, test_path: tests/daemon/p1-81b-probe-worker-sandbox-enforced.test.ts, level: integration, case: "R3: uses default T/I hooks for a real red-to-green obligation without changing the test" }
+    - { acceptance_id: P181C-E, test_path: tests/daemon/p1-81b-probe-worker-sandbox-enforced.test.ts, level: integration, case: "R4A: rejects SANDBOX_ENFORCED dispatch when the Worker Host is unavailable" }
+    - { acceptance_id: P181C-E, test_path: tests/daemon/p1-81b-probe-worker-sandbox-enforced.test.ts, level: integration, case: "R4B: blocks default verification when the Verification Host is explicitly absent" }
   knowledge_delta:
     modules_upsert: []
     decisions_add: []
