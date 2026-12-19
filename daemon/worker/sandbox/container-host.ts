@@ -851,6 +851,18 @@ export function resolveScopedMounts(
   }
 
   const normalizedRoot = path.resolve(worktreeRoot);
+  // Compare real paths against the real Worktree root. On macOS, os.tmpdir()
+  // commonly uses /var/... while realpath resolves children to /private/var/...;
+  // comparing a real child to the lexical root would falsely classify it as an escape.
+  let realWorktreeRoot: string;
+  try {
+    realWorktreeRoot = fs.realpathSync(normalizedRoot);
+  } catch {
+    throw new SandboxRejectedError(
+      "MOUNT_SCOPE_INVALID",
+      `Worktree root cannot be resolved: ${normalizedRoot}`,
+    );
+  }
 
   const containerWorkRoot = options?.containerWorkRoot ?? "/work";
   if (
@@ -1167,7 +1179,7 @@ export function resolveScopedMounts(
       );
     }
     const real = fs.realpathSync(hostSource);
-    const realRel = path.relative(normalizedRoot, real);
+    const realRel = path.relative(realWorktreeRoot, real);
     if (
       realRel === ".." ||
       realRel.startsWith(`..${path.sep}`) ||
