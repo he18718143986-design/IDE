@@ -553,9 +553,13 @@ describe("TASK-P1.81 verification command container", () => {
       cwd: root,
     });
     execFileSync("git", ["add", "-A"], { cwd: root });
-    execFileSync("git", ["commit", "-q", "-m", "seed P1.81 verification repo"], {
-      cwd: root,
-    });
+    execFileSync(
+      "git",
+      ["commit", "-q", "-m", "seed P1.81 verification repo"],
+      {
+        cwd: root,
+      },
+    );
     writeRepoTrustRecord({
       repoRoot: root,
       confirmedBy: "P1.81 test fixture",
@@ -649,7 +653,8 @@ describe("TASK-P1.81 verification command container", () => {
   function makePendingVerificationContract(title: string): SoftwareContract {
     const draft = createContractDraft({
       title,
-      description: "Deterministic TASK-P1.81 verification-container acceptance.",
+      description:
+        "Deterministic TASK-P1.81 verification-container acceptance.",
       acceptanceCriteria: [
         "The verification command runs only in its pinned container.",
       ],
@@ -749,10 +754,10 @@ describe("TASK-P1.81 verification command container", () => {
     });
   }
 
-  dockerIntegrationDescribe("TASK-P1.81 live Daemon verification boundary", () => {
-    it(
-      "returns BLOCKED through POST /api/contracts/:id/execute when no image is configured, without host execution",
-      async () => {
+  dockerIntegrationDescribe(
+    "TASK-P1.81 live Daemon verification boundary",
+    () => {
+      it("returns BLOCKED through POST /api/contracts/:id/execute when no image is configured, without host execution", async () => {
         const repoRoot = makeGitBackedRepo();
         const previousImage = process.env["STAGENT_VERIFICATION_IMAGE"];
         const previousDisable = process.env["STAGENT_DISABLE_CONTAINER"];
@@ -811,9 +816,9 @@ describe("TASK-P1.81 verification command container", () => {
             "SANDBOX_ENFORCED",
           );
           expect(response.body.evidence?.sandbox_witness?.via).toBe("exit");
-          expect(
-            response.body.evidence?.sandbox_witness?.mount_mode,
-          ).toBe("scoped");
+          expect(response.body.evidence?.sandbox_witness?.mount_mode).toBe(
+            "scoped",
+          );
           const verification =
             response.body.evidence?.verification_results?.find(
               (item) => item.command_alias === "verification-smoke",
@@ -858,164 +863,157 @@ describe("TASK-P1.81 verification command container", () => {
             }
           }
         }
-      },
-      30_000,
-    );
-  });
+      }, 30_000);
+    },
+  );
 
   dockerIntegrationDescribe(
     "TASK-P1.81 real Daemon execute integration",
     () => {
-      it(
-        "executes through the Daemon with the pinned Linux ARM64 verification image and leaves no container",
-        async () => {
-          const repoRoot = makeGitBackedRepo();
-          const previousImage = process.env["STAGENT_VERIFICATION_IMAGE"];
-          const previousDisable = process.env["STAGENT_DISABLE_CONTAINER"];
-          process.env["STAGENT_VERIFICATION_IMAGE"] = VERIFICATION_IMAGE;
-          delete process.env["STAGENT_DISABLE_CONTAINER"];
+      it("executes through the Daemon with the pinned Linux ARM64 verification image and leaves no container", async () => {
+        const repoRoot = makeGitBackedRepo();
+        const previousImage = process.env["STAGENT_VERIFICATION_IMAGE"];
+        const previousDisable = process.env["STAGENT_DISABLE_CONTAINER"];
+        process.env["STAGENT_VERIFICATION_IMAGE"] = VERIFICATION_IMAGE;
+        delete process.env["STAGENT_DISABLE_CONTAINER"];
 
-          let daemon: StagentDaemon | undefined;
+        let daemon: StagentDaemon | undefined;
+        try {
+          const workerHost = makeWorkerContainerHost(repoRoot);
+          expect(workerHost.isAvailable()).toBe(true);
+          daemon = new StagentDaemon({
+            repoRoot,
+            startPort: 39421,
+            endPort: 39441,
+            enableCrashRecovery: false,
+            autoShutdownSignals: false,
+            persistenceGcIntervalMs: 0,
+            containerHost: workerHost,
+            workerRegistry: makeP181WorkerRegistry(),
+            consolePublicDir: null,
+          });
+          const info = await daemon.start();
+          const contract = makePendingVerificationContract(
+            "P1.81 real Daemon verification execute probe",
+          );
+          const worktree = await prepareExecutingVerificationContract(
+            daemon.orchestrator,
+            repoRoot,
+            contract,
+          );
+          const workerResult = await daemon.orchestrator.runWorker(
+            contract.contract_id,
+            {
+              skipDesignStep: true,
+              twoPhase: { obligations: [], waived: [] },
+            },
+          );
+          expect(workerResult.sandbox?.via).toBe("exit");
+          expect(workerResult.sandbox?.host_kind).not.toBe("unknown");
+          expect(workerResult.sandbox?.mount_mode).toBe("scoped");
+          expect(workerResult.sandbox?.mount_count).toBeGreaterThan(0);
+
+          const baseUrl =
+            "http://127.0.0.1:" +
+            info.port +
+            "/api/contracts/" +
+            encodeURIComponent(contract.contract_id);
+          const response = await postWithoutBody<ExecuteResponse>(
+            baseUrl + "/execute",
+            daemon.getSessionToken() ?? "",
+          );
+
+          expect(response.statusCode).toBe(200);
+          expect(
+            response.body.evidence?.verdict?.status,
+            JSON.stringify({
+              verdict: response.body.evidence?.verdict,
+              commands: response.body.evidence?.verification_results?.map(
+                (item) => ({
+                  command_alias: item.command_alias,
+                  passed: item.passed,
+                  stdout_tail: item.stdout_tail,
+                  stderr_tail: item.stderr_tail,
+                }),
+              ),
+            }),
+          ).toBe("PASSED");
+          expect(response.body.evidence?.worker_control_mode).toBe(
+            "SANDBOX_ENFORCED",
+          );
+          expect(response.body.evidence?.sandbox_witness?.via).toBe("exit");
+          expect(response.body.evidence?.sandbox_witness?.mount_mode).toBe(
+            "scoped",
+          );
+          expect(
+            response.body.evidence?.sandbox_witness?.mount_count,
+          ).toBeGreaterThan(0);
+          const verification =
+            response.body.evidence?.verification_results?.find(
+              (item) => item.command_alias === "verification-smoke",
+            );
+          expect(verification?.passed).toBe(true);
+          expect(verification?.stdout_tail).toContain(
+            "P1_81_VERIFICATION_EXECUTE_OK:linux:arm64:readonly",
+          );
+          expect(verification?.stdout_tail).toContain("[REDACTED]");
+          expect(verification?.stdout_tail).not.toContain(P181_TEST_SECRET);
+          expect(verification?.stdout_tail.length).toBeLessThanOrEqual(2_000);
+          expect(
+            fs.existsSync(
+              path.join(worktree, "src", "p1-81-host-fallback-marker.txt"),
+            ),
+          ).toBe(false);
+          expect(
+            fs.existsSync(
+              path.join(worktree, "src", "p1-81-readonly-probe.txt"),
+            ),
+          ).toBe(false);
+
+          const leftovers = execFileSync(
+            "docker",
+            [
+              "ps",
+              "-a",
+              "--filter",
+              "name=stagent-verify",
+              "--format",
+              "{{.Names}}",
+            ],
+            { cwd: repoRoot, encoding: "utf8" },
+          );
+          expect(leftovers.trim()).toBe("");
+          const workerLeftovers = execFileSync(
+            "docker",
+            [
+              "ps",
+              "-a",
+              "--filter",
+              "name=p181-worker-witness",
+              "--format",
+              "{{.Names}}",
+            ],
+            { cwd: repoRoot, encoding: "utf8" },
+          );
+          expect(workerLeftovers.trim()).toBe("");
+        } finally {
           try {
-            const workerHost = makeWorkerContainerHost(repoRoot);
-            expect(workerHost.isAvailable()).toBe(true);
-            daemon = new StagentDaemon({
-              repoRoot,
-              startPort: 39421,
-              endPort: 39441,
-              enableCrashRecovery: false,
-              autoShutdownSignals: false,
-              persistenceGcIntervalMs: 0,
-              containerHost: workerHost,
-              workerRegistry: makeP181WorkerRegistry(),
-              consolePublicDir: null,
-            });
-            const info = await daemon.start();
-            const contract = makePendingVerificationContract(
-              "P1.81 real Daemon verification execute probe",
-            );
-            const worktree = await prepareExecutingVerificationContract(
-              daemon.orchestrator,
-              repoRoot,
-              contract,
-            );
-            const workerResult = await daemon.orchestrator.runWorker(
-              contract.contract_id,
-              {
-                skipDesignStep: true,
-                twoPhase: { obligations: [], waived: [] },
-              },
-            );
-            expect(workerResult.sandbox?.via).toBe("exit");
-            expect(workerResult.sandbox?.host_kind).not.toBe("unknown");
-            expect(workerResult.sandbox?.mount_mode).toBe("scoped");
-            expect(workerResult.sandbox?.mount_count).toBeGreaterThan(0);
-
-            const baseUrl =
-              "http://127.0.0.1:" +
-              info.port +
-              "/api/contracts/" +
-              encodeURIComponent(contract.contract_id);
-            const response = await postWithoutBody<ExecuteResponse>(
-              baseUrl + "/execute",
-              daemon.getSessionToken() ?? "",
-            );
-
-            expect(response.statusCode).toBe(200);
-            expect(
-              response.body.evidence?.verdict?.status,
-              JSON.stringify({
-                verdict: response.body.evidence?.verdict,
-                commands: response.body.evidence?.verification_results?.map(
-                  (item) => ({
-                    command_alias: item.command_alias,
-                    passed: item.passed,
-                    stdout_tail: item.stdout_tail,
-                    stderr_tail: item.stderr_tail,
-                  }),
-                ),
-              }),
-            ).toBe("PASSED");
-            expect(response.body.evidence?.worker_control_mode).toBe(
-              "SANDBOX_ENFORCED",
-            );
-            expect(response.body.evidence?.sandbox_witness?.via).toBe("exit");
-            expect(
-              response.body.evidence?.sandbox_witness?.mount_mode,
-            ).toBe("scoped");
-            expect(
-              response.body.evidence?.sandbox_witness?.mount_count,
-            ).toBeGreaterThan(0);
-            const verification =
-              response.body.evidence?.verification_results?.find(
-                (item) => item.command_alias === "verification-smoke",
-              );
-            expect(verification?.passed).toBe(true);
-            expect(verification?.stdout_tail).toContain(
-              "P1_81_VERIFICATION_EXECUTE_OK:linux:arm64:readonly",
-            );
-            expect(verification?.stdout_tail).toContain("[REDACTED]");
-            expect(verification?.stdout_tail).not.toContain(P181_TEST_SECRET);
-            expect(verification?.stdout_tail.length).toBeLessThanOrEqual(2_000);
-            expect(
-              fs.existsSync(
-                path.join(worktree, "src", "p1-81-host-fallback-marker.txt"),
-              ),
-            ).toBe(false);
-            expect(
-              fs.existsSync(
-                path.join(worktree, "src", "p1-81-readonly-probe.txt"),
-              ),
-            ).toBe(false);
-
-            const leftovers = execFileSync(
-              "docker",
-              [
-                "ps",
-                "-a",
-                "--filter",
-                "name=stagent-verify",
-                "--format",
-                "{{.Names}}",
-              ],
-              { cwd: repoRoot, encoding: "utf8" },
-            );
-            expect(leftovers.trim()).toBe("");
-            const workerLeftovers = execFileSync(
-              "docker",
-              [
-                "ps",
-                "-a",
-                "--filter",
-                "name=p181-worker-witness",
-                "--format",
-                "{{.Names}}",
-              ],
-              { cwd: repoRoot, encoding: "utf8" },
-            );
-            expect(workerLeftovers.trim()).toBe("");
+            if (daemon?.isRunning) await daemon.stop();
           } finally {
-            try {
-              if (daemon?.isRunning) await daemon.stop();
-            } finally {
-              setVerificationContainerHost(undefined);
-              if (previousImage === undefined) {
-                delete process.env["STAGENT_VERIFICATION_IMAGE"];
-              } else {
-                process.env["STAGENT_VERIFICATION_IMAGE"] = previousImage;
-              }
-              if (previousDisable === undefined) {
-                delete process.env["STAGENT_DISABLE_CONTAINER"];
-              } else {
-                process.env["STAGENT_DISABLE_CONTAINER"] = previousDisable;
-              }
+            setVerificationContainerHost(undefined);
+            if (previousImage === undefined) {
+              delete process.env["STAGENT_VERIFICATION_IMAGE"];
+            } else {
+              process.env["STAGENT_VERIFICATION_IMAGE"] = previousImage;
+            }
+            if (previousDisable === undefined) {
+              delete process.env["STAGENT_DISABLE_CONTAINER"];
+            } else {
+              process.env["STAGENT_DISABLE_CONTAINER"] = previousDisable;
             }
           }
-        },
-        120_000,
-      );
+        }
+      }, 120_000);
     },
   );
-
-
 });
