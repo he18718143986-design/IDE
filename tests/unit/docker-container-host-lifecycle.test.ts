@@ -306,4 +306,23 @@ describe("生命周期（mock 注入，无真实 Docker）", () => {
     expect(removeCalls).toHaveLength(1);
     expect(removeCalls[0]).toBe(ID64);
   });
+
+  it.each([
+    ["nonzero rm status", { status: 1, stdout: "", stderr: "permission denied" }, "failed"],
+    ["indeterminate rm status", { status: null, stdout: "", stderr: "", error: "ETIMEDOUT" }, "uncertain"],
+  ] as const)(
+    "normal command exit is not successful when cleanup is %s",
+    async (_label, cleanupResult, expectedStatus) => {
+      const { host } = makeHost({
+        createSync: () => ({ status: 0, stdout: ID64_STDOUT, stderr: "" }),
+        removeSync: () => cleanupResult,
+      });
+
+      await expect(
+        host.run({ worktreeRoot: worktree, argv: ["echo", "hi"] }),
+      ).rejects.toThrow(
+        `docker rm -f did not confirm removal for verified container ID (${expectedStatus})`,
+      );
+    },
+  );
 });
