@@ -312,7 +312,6 @@ class RecordingContainerHost implements ContainerHostPort {
   private inspectAndRemove(id: string) {
     const record = this.dockerRuns.find((entry) => entry.containerId === id);
     let inspectFailure: string | undefined;
-    let cleanupFailure: string | undefined;
     let removeResult:
       | {
           status: number | null;
@@ -369,14 +368,15 @@ class RecordingContainerHost implements ContainerHostPort {
           ...(result.error === undefined ? {} : { error: result.error }),
         };
         if (removeResult.status !== 0) {
-          cleanupFailure =
+          const cleanupFailure =
             removeResult.error?.message ||
             (removeResult.stderr ?? "").trim() ||
             `docker rm -f exited with ${String(removeResult.status)}`;
           if (record) record.cleanupError = cleanupFailure;
         }
       } catch (error) {
-        cleanupFailure = error instanceof Error ? error.message : String(error);
+        const cleanupFailure =
+          error instanceof Error ? error.message : String(error);
         if (record) record.cleanupError = cleanupFailure;
       }
     }
