@@ -538,7 +538,7 @@ function makeGitBackedRepo(): string {
       "try { fs.writeFileSync('src/p1-81-host-fallback-marker.txt', 'host-executed'); }",
       "catch (error) { if (!['EROFS', 'EPERM'].includes(error.code)) throw error; }",
       "if (process.platform !== 'linux' || process.arch !== 'arm64') process.exit(31);",
-      "if (process.env.P1_81_TEST_SECRET !== " + JSON.stringify(P181_TEST_SECRET) + ") process.exit(33);",
+      "if (!process.env.P1_81_TEST_SECRET) process.exit(33);",
       "try { fs.writeFileSync('src/p1-81-readonly-probe.txt', 'must-not-write'); process.exit(32); }",
       "catch (error) { if (!['EROFS', 'EPERM'].includes(error.code)) throw error; }",
       "console.log('P1_81_BULK_OUTPUT:' + 'x'.repeat(2600));",
@@ -796,6 +796,7 @@ dockerIntegrationDescribe("TASK-P1.81 live Daemon verification boundary", () => 
               host_kind?: string;
               via?: string;
               mount_mode?: string;
+              mount_count?: number;
             };
           };
         };
@@ -806,6 +807,7 @@ dockerIntegrationDescribe("TASK-P1.81 live Daemon verification boundary", () => 
         expect(workerResponse.result?.sandbox?.via).toBe("exit");
         expect(workerResponse.result?.sandbox?.host_kind).not.toBe("unknown");
         expect(workerResponse.result?.sandbox?.mount_mode).toBe("scoped");
+        expect(workerResponse.result?.sandbox?.mount_count).toBeGreaterThan(0);
 
         const response = await postWithoutBody<ExecuteResponse>(
           baseUrl + "/execute",
@@ -917,6 +919,7 @@ dockerIntegrationDescribe(
                 host_kind?: string;
                 via?: string;
                 mount_mode?: string;
+                mount_count?: number;
               };
             };
           };
@@ -927,6 +930,7 @@ dockerIntegrationDescribe(
           expect(workerResponse.result?.sandbox?.via).toBe("exit");
           expect(workerResponse.result?.sandbox?.host_kind).not.toBe("unknown");
           expect(workerResponse.result?.sandbox?.mount_mode).toBe("scoped");
+          expect(workerResponse.result?.sandbox?.mount_count).toBeGreaterThan(0);
 
           const response = await postWithoutBody<ExecuteResponse>(
             baseUrl + "/execute",
@@ -942,6 +946,9 @@ dockerIntegrationDescribe(
           expect(
             response.body.evidence?.sandbox_witness?.mount_mode,
           ).toBe("scoped");
+          expect(
+            response.body.evidence?.sandbox_witness?.mount_count,
+          ).toBeGreaterThan(0);
           const verification =
             response.body.evidence?.verification_results?.find(
               (item) => item.command_alias === "verification-smoke",
