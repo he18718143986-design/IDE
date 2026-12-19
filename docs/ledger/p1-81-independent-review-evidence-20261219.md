@@ -204,3 +204,69 @@
 - tests/daemon/p1-81-verification-in-container.test.ts：只验证 executor scope 正常恢复。
 - tests/daemon/p1-73-exec-token-scope-digest.test.ts：Scope digest 对 Gateway 文件写入的拒绝测试。
 
+
+
+## 8. U-03 命令副作用隔离专项审查（2026-12-19）
+
+### 8.1 审查边界与方法
+
+本节针对命令执行进程及其后代的文件系统副作用，区分 Gateway 受控路径与容器沙箱路径。审查依据当前 `main` 源码与既有测试；本轮没有在真实机器上执行命令、没有运行 CI，也没有修改业务源码。源码链接均指向审查时读取的 `main` 文件。
+
+### 8.2 已确认事实
+
+**U03-F01：GATEWAY_ENFORCED 的命令执行不是 OS 级 Worktree Scope 沙箱。**
+
+- `daemon/pipeline/orchestrator.ts` 的验证命令路径（约 L1439-L1461）仅在 `worker_spec.control_mode === "SANDBOX_ENFORCED"` 时，通过 `gateway.withCommandExecutor(createVerificationContainerCommandRunner(...))` 替换命令执行后端；其他控制模式直接调用 `invokeVerificationCommand()`。
+- 同文件 obligation 命令路径（约 L2139-L2154）采用相同分支：只有 `SANDBOX_ENFORCED` 进入容器 runner，其他模式直接调用 Gateway。
+- `daemon/runner/command-runner.ts` 的 `runCommand()` 使用 `spawn(executable, args, { cwd: options.cwd, env, shell: false, detached: true })`。这里将 cwd 设置为调用方给定目录，但没有 OS 级文件系统 Scope 限制；`shell:false` 只约束 shell 解析，不限制进程通过绝对路径或父目录访问其他文件。
+- `tests/daemon/p1-73-subprocess-scope-boundary.test.ts` 的 P173-D1 明确构造了“cwd 位于 Scope 内、普通子进程向 Scope 外绝对路径写入”的哨兵场景，并断言写入成功；测试标题和断言将结果标记为 `ARCHITECTURE_GAP_PENDING_DECISION`。
+- `daemon/pipeline/orchestrator.ts` 的 RuntimeInterceptor 快照把 `filesystem_permissions` 设为 `GATEWAY_ONLY`、`command_permissions` 设为 `WHITELIST_ONLY`（约 L2724-L2735），但这两个字段本身没有给普通子进程增加 OS 文件系统隔离。
+
+**结论：** Gateway 文件工具的 Scope 检查不能约束被允许启动的普通命令及其子进程。现有代码和哨兵测试共同证明：GATEWAY_ENFORCED 的“命令白名单 + Worktree cwd”不等同于“命令进程只能写合同 writable_paths”。这是明确的隔离能力缺口，不是 ExecToken 缺失问题；不得把它改写成“每次命令必须校验 exec_token”。
+
+**U03-F02：SANDBOX_ENFORCED 的主要命令执行路径确实进入容器宿主，且验收阶段设置只读挂载。**
+
+- Worker 派工的容器执行由 `daemon/worker/sandbox/container-cli-executor.ts` 走 `runInSandbox()`，该执行器拒绝 `GATEWAY_ENFORCED` / `UNCONTROLLED_EXTERNAL` 声明，只支持 `SANDBOX_ENFORCED`。
+- `daemon/worker/cli-host/docker-container-host.ts` 构造 Docker 参数时包含 `--cap-drop ALL`、`--security-opt no-new-privileges`、资源限制及网络策略；`DENY` 映射到 Docker `--network none`。有 scope/mountMode 时使用 `resolveScopedMounts()` 产生 Worktree 根只读和授权路径细粒度读写挂载；没有 scope/mountMode 才会兼容回退全卷读写。
+- `ContractOrchestrator.resolveContainerMountMode()` 将 acceptance/T 阶段映射为 `readonly_enforced`，construction/I 阶段映射为 `scoped`。验证命令路径显式传 `mountMode: "readonly_enforced"`；obligation runner 传入 `scoped` 并按 T/I 阶段提供可写和只读例外。
+- Docker runner 把容器工作目录限制在 Worktree 内，并把取消信号传给 ManagedProcess；超时或客户端被信号终止时调用容器清理。
+
+**结论：** SANDBOX_ENFORCED 的执行设计与 GATEWAY_ENFORCED 不同，不能把 P173-D1 的普通宿主子进程结果直接外推为容器内可越界。当前证据支持容器挂载层具备只读根／授权 rw 子挂载的设计，但本轮没有运行真实 Docker 对抗测试，不能宣称所有 symlink、bind mount 或宿主路径绕过都已被实测排除。
+
+**U03-F03：超时与取消有进程树回收机制，但回收失败会被记录而非阻止结果返回。**
+
+- `command-runner.ts` 使用独立进程组（`detached: true`），超时与 AbortSignal 共用 `killProcessTree()`；回收报告包含 `confirmed`，完成结果带回 `treeKill`。
+- `process-tree.ts` 在 Unix 通过负 PID 对进程组发信号，在 Windows 通过 `taskkill /T`；先 SIGTERM，宽限后 SIGKILL，并在时限内确认进程组消失。
+- `command-runner.ts` 的 `finish()` 等待 killPromise，但即使回收报告 `confirmed=false`，仍会 resolve 命令结果；源码注释也明确“回收失败不阻断结果返回，但 confirmed=false 会体现在报告中”。
+- 既有 `tests/daemon/process-tree.test.ts` 覆盖三代忽略 SIGTERM 的进程在超时及 abort 后被 SIGKILL 回收，并断言心跳停止、进程组消失及无残留进程。
+
+**结论：** 进程树清理具备实现和测试证据；但若某次回收最终 `confirmed=false`，调用方仍会收到失败命令结果而不是清理失败异常。是否必须进一步阻断后续状态推进，应结合 deadlock/PAUSED 与 evidence 消费链专项核对；本轮不据此直接认定可绕过门禁。
+
+### 8.3 挂载路径与符号链接审查边界
+
+- `resolveScopedMounts()` 对 Worktree root 做 `realpathSync`，对 readonly exception 明确拒绝 symlink 并核对真实路径仍在 Worktree 内。
+- 对 writable_paths，当前代码在生成 rw bind mount 时按 `path.resolve(normalizedRoot, rel)` 形成宿主 source；该循环未像 readonly exception 一样对已存在的 writable source 做 `lstat` symlink 拒绝及 `realpath` containment 核验。
+- 这构成需要单独验证的风险点，但仅凭 TypeScript 拼接路径尚不能断言 Docker daemon 对 symlink source 的最终解析行为或证明实际越界。故标记为 **待验证，不作为已确认缺陷**；应通过真实 Docker 集成测试验证目录 symlink、文件 symlink、dangling symlink、目标在 Worktree 外等情形。
+
+### 8.4 缺陷与后续任务裁决
+
+**已确认缺口：GATEWAY_ENFORCED 普通命令进程可写合同 Scope 外路径。** 证据不只是测试覆盖缺失：既有 P173-D1 已有可执行哨兵断言，且生产 `runCommand()` 只设 cwd、没有 OS Scope 限制。应建立独立架构修复任务，先明确产品/安全决策：是将此模式降级为“命令白名单但无文件系统隔离”，还是为命令进程增加可验证的 OS 级隔离；不得未经决策擅自改变控制模式语义。
+
+**未确证项：**
+- Docker writable bind mount 的 symlink 逃逸：需要真实 Docker 测试，暂不立缺陷。
+- `treeKill.confirmed=false` 对后续状态推进的影响：需要追踪 deadlock、暂停及 evidence 门禁链，暂不立缺陷。
+- 本轮未运行任何测试或 CI；既有测试源码只证明测试设计与断言，不代表本轮重新执行通过。
+
+### 8.5 本节证据索引（审查时 main）
+
+- `daemon/pipeline/orchestrator.ts`：验证命令控制模式分支约 L1439-L1461；obligation 命令分支约 L2115-L2154；RuntimeInterceptor 权限快照约 L2724-L2735。
+- `daemon/runner/command-runner.ts`：CommandRunnerOptions 约 L125-L148；spawn / timeout / abort / finish 约 L545-L648。
+- `daemon/runner/process-tree.ts`：进程组信号与确认逻辑约 L35-L151。
+- `daemon/worker/sandbox/container-host.ts`：输入围栏约 L520-L635；挂载计算约 L837-L1205。
+- `daemon/worker/cli-host/docker-container-host.ts`：Docker 参数与挂载执行约 L360-L470、L570-L814。
+- `daemon/worker/sandbox/container-cli-executor.ts`：SANDBOX_ENFORCED 执行器与结果验证。
+- `tests/daemon/p1-73-subprocess-scope-boundary.test.ts`：P173-D1 约 L1-L48。
+- `tests/daemon/process-tree.test.ts`：多代子进程 timeout/abort 清理测试约 L14-L23、L117-L178。
+- `tests/daemon/p0-3b-container-scope-fail-closed.test.ts`、`tests/unit/docker-container-host-mounts.test.ts`、`tests/daemon/p1-81-verification-in-container.test.ts`：容器挂载和只读模式测试。
+
+**U-03 状态：** 普通 Gateway 命令进程的 Scope 外写入缺口已确认；SANDBOX_ENFORCED 容器挂载机制有静态与既有测试证据，但真实 Docker 对抗验证未执行；symlink bind source 与回收未确认分支仍待验证。此记录不代表修复或 CI 验收完成。
