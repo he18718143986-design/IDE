@@ -96,7 +96,7 @@ function redactSafely(raw: string): string {
  */
 export function classifyCleanupResult(
   result: DockerSyncResult,
-): ContainerCleanupStatus {
+): "removed" | "failed" | "uncertain" {
   if (result.status === 0) return "removed";
   if (result.status === null) return "uncertain";
   return "failed";
