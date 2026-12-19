@@ -14,7 +14,7 @@ import {
   softwareContractSchema,
   type SoftwareContract,
 } from "../../src/lib/contract.schema";
-import { ContractOrchestrator } from "../../daemon/pipeline/orchestrator";
+import type { ContractOrchestrator } from "../../daemon/pipeline/orchestrator";
 import { AdapterRegistry } from "../../daemon/worker/adapter-registry";
 import type { CodingWorkerAdapter } from "../../daemon/worker/worker-adapter.interface";
 import type { WorkerDispatchFactory } from "../../daemon/worker/worker-dispatch";
@@ -761,10 +761,10 @@ dockerIntegrationDescribe("TASK-P1.81 live Daemon verification boundary", () => 
       process.env["STAGENT_VERIFICATION_IMAGE"] = "";
       delete process.env["STAGENT_DISABLE_CONTAINER"];
 
-      const workerHost = makeWorkerContainerHost(repoRoot);
-      expect(workerHost.isAvailable()).toBe(true);
       let daemon: StagentDaemon | undefined;
       try {
+        const workerHost = makeWorkerContainerHost(repoRoot);
+        expect(workerHost.isAvailable()).toBe(true);
         daemon = new StagentDaemon({
           repoRoot,
           startPort: 39400,
@@ -884,10 +884,10 @@ dockerIntegrationDescribe(
         process.env["STAGENT_VERIFICATION_IMAGE"] = VERIFICATION_IMAGE;
         delete process.env["STAGENT_DISABLE_CONTAINER"];
 
-        const workerHost = makeWorkerContainerHost(repoRoot);
-        expect(workerHost.isAvailable()).toBe(true);
         let daemon: StagentDaemon | undefined;
         try {
+          const workerHost = makeWorkerContainerHost(repoRoot);
+          expect(workerHost.isAvailable()).toBe(true);
           daemon = new StagentDaemon({
             repoRoot,
             startPort: 39421,
