@@ -482,6 +482,7 @@ const VERIFICATION_IMAGE =
 const WORKER_IMAGE =
   "node:22.24.0-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070";
 const P181_TEST_ADAPTER_ID = "stagent.test.p1-81-daemon-execute";
+const P181_TEST_SECRET = "p1-81-integration-secret-SHOULD-NOT-APPEAR";
 
 const dockerIntegrationDescribe =
   process.env["P1_81_ENABLE_DOCKER_INTEGRATION_TEST"] === "1"
@@ -527,14 +528,21 @@ function makeGitBackedRepo(): string {
   }
   fs.writeFileSync(path.join(root, "src", "fixture.ts"), "export {};\n");
   fs.writeFileSync(
+    path.join(root, ".p1-81-test.env"),
+    "P1_81_TEST_SECRET=" + P181_TEST_SECRET + "\n",
+  );
+  fs.writeFileSync(
     path.join(root, "verification-probe.cjs"),
     [
       "const fs = require('node:fs');",
       "try { fs.writeFileSync('src/p1-81-host-fallback-marker.txt', 'host-executed'); }",
       "catch (error) { if (!['EROFS', 'EPERM'].includes(error.code)) throw error; }",
       "if (process.platform !== 'linux' || process.arch !== 'arm64') process.exit(31);",
+      "if (process.env.P1_81_TEST_SECRET !== " + JSON.stringify(P181_TEST_SECRET) + ") process.exit(33);",
       "try { fs.writeFileSync('src/p1-81-readonly-probe.txt', 'must-not-write'); process.exit(32); }",
       "catch (error) { if (!['EROFS', 'EPERM'].includes(error.code)) throw error; }",
+      "console.log('P1_81_BULK_OUTPUT:' + 'x'.repeat(2600));",
+      "console.log('P1_81_SECRET_ECHO:' + process.env.P1_81_TEST_SECRET);",
       "console.log('P1_81_VERIFICATION_EXECUTE_OK:linux:arm64:readonly');",
       "",
     ].join("\n"),
@@ -669,6 +677,13 @@ function makePendingVerificationContract(title: string): SoftwareContract {
   contract.authorization.git.task_branch = "task/" + contract.contract_id;
   contract.authorization.git.task_worktree_branch =
     "task/" + contract.contract_id;
+  contract.authorization.execution_permissions.env_file_grants = [
+    {
+      file: ".p1-81-test.env",
+      command_aliases: ["verification-smoke"],
+      variable_names: ["P1_81_TEST_SECRET"],
+    },
+  ];
   return contract;
 }
 
@@ -935,6 +950,9 @@ dockerIntegrationDescribe(
           expect(verification?.stdout_tail).toContain(
             "P1_81_VERIFICATION_EXECUTE_OK:linux:arm64:readonly",
           );
+          expect(verification?.stdout_tail).toContain("[REDACTED]");
+          expect(verification?.stdout_tail).not.toContain(P181_TEST_SECRET);
+          expect(verification?.stdout_tail.length).toBeLessThanOrEqual(2_000);
           expect(
             fs.existsSync(
               path.join(worktree, "src", "p1-81-host-fallback-marker.txt"),
