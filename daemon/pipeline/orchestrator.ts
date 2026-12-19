@@ -1440,6 +1440,7 @@ export class ContractOrchestrator {
         gateway.callTool(
           "stagent_exec_command",
           {
+            command_alias: command.alias,
             executable: command.executable,
             args: commandArgs,
           },

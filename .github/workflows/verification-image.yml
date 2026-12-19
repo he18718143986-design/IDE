@@ -10,6 +10,7 @@ on:
       - ".npmrc"
       - "Dockerfile.verification.dockerignore"
       - ".github/workflows/verification-image.yml"
+      - "tests/daemon/p1-81-verification-in-container.test.ts"
   push:
     branches: [main]
     paths:
@@ -76,3 +77,66 @@ jobs:
         run: |
           echo "Verification image digest: ${{ steps.image.outputs.digest }}"
           echo "Configure STAGENT_VERIFICATION_IMAGE=ghcr.io/he18718143986-design/ide-verification@${{ steps.image.outputs.digest }}"
+
+  p1-81-execute-docker-integration:
+    name: P1.81 Daemon execute (Linux ARM64 Docker)
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.24.0"
+          cache: npm
+
+      - name: Install pinned Docker Engine
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y ca-certificates curl
+          sudo install -m 0755 -d /etc/apt/keyrings
+          sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+          sudo chmod a+r /etc/apt/keyrings/docker.asc
+          . /etc/os-release
+          echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu ${UBUNTU_CODENAME:-$VERSION_CODENAME} stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+          sudo apt-get update
+          DOCKER_VERSION="5:29.10.2-1~ubuntu.24.04~noble"
+          sudo apt-get install -y docker-ce="$DOCKER_VERSION" docker-ce-cli="$DOCKER_VERSION" containerd.io docker-buildx-plugin docker-compose-plugin
+          sudo systemctl restart docker
+          docker version
+          server_version="$(docker version --format '{{.Server.Version}}')"
+          node - "$server_version" <<'NODE'
+          const actual = process.argv[2].split(".").map((x) => Number.parseInt(x, 10));
+          const required = [29, 6, 1];
+          let comparison = 0;
+          for (let i = 0; i < required.length; i += 1) {
+            if ((actual[i] ?? 0) > required[i]) { comparison = 1; break; }
+            if ((actual[i] ?? 0) < required[i]) { comparison = -1; break; }
+          }
+          if (comparison < 0) {
+            console.error(`Docker Engine ${process.argv[2]} is below 29.6.1`);
+            process.exit(1);
+          }
+          console.log(`Docker Engine ${process.argv[2]} satisfies >=29.6.1`);
+          NODE
+          docker info --format 'Server={{.ServerVersion}} Architecture={{.Architecture}}'
+      - name: Install locked project dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Pull immutable Worker and Verification images
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker pull node:22.24.0-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070
+          docker pull ghcr.io/he18718143986-design/ide-verification@sha256:d677e96ebeabcf4d07aefbe143d59b611a693232ccb8a8cb05c4e68638708ead
+          docker image inspect node:22.24.0-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070 --format '{{.Os}}/{{.Architecture}} {{json .RepoDigests}}'
+          docker image inspect ghcr.io/he18718143986-design/ide-verification@sha256:d677e96ebeabcf4d07aefbe143d59b611a693232ccb8a8cb05c4e68638708ead --format '{{.Os}}/{{.Architecture}} {{json .RepoDigests}}'
+      - name: Run P1.81 live Daemon verification execute acceptance
+        env:
+          P1_81_ENABLE_DOCKER_INTEGRATION_TEST: "1"
+        run: npx vitest run tests/daemon/p1-81-verification-in-container.test.ts --reporter=verbose

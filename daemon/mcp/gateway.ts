@@ -1879,74 +1879,119 @@ export class ScopedWorktreeGateway {
         };
       }
 
-      const extraArgs = parsed.data.args ?? [];
-      // W.3 参数策略：解释器禁止动态求值参数，追加参数只允许位置参数
-      try {
-        assertAliasExtraArgsAllowed({
-          executable: spec.executable,
-          templateArgs: spec.args,
-          extraArgs,
-        });
-      } catch (err) {
-        const violation =
-          err instanceof CommandPolicyError
-            ? err.violation
-            : "OPTION_INJECTION";
-        const msg = (err as Error).message;
-        this.logAudit({
-          tool: "stagent_exec_command",
-          input: { command_alias: alias, args: extraArgs },
-          outcome: "BLOCKED",
-          violationCode: E_UNAUTHORIZED_COMMAND,
-          details: msg,
-        });
-        return {
-          isError: true,
-          content: [{ type: "text", text: msg }],
-          error: {
-            code: E_UNAUTHORIZED_COMMAND,
-            message: msg,
-            details: {
+      if (internal && parsed.data.executable !== undefined) {
+        if (parsed.data.executable !== spec.executable) {
+          const msg =
+            "Internal verification executable does not match its contract command alias";
+          this.logAudit({
+            tool: "stagent_exec_command",
+            input: {
               command_alias: alias,
-              violation,
-              executable: spec.executable,
+              executable: parsed.data.executable,
             },
-          },
-        };
-      }
+            outcome: "BLOCKED",
+            violationCode: E_UNAUTHORIZED_COMMAND,
+            details: msg,
+          });
+          return {
+            isError: true,
+            content: [
+              { type: "text", text: `[${E_UNAUTHORIZED_COMMAND}] ${msg}` },
+            ],
+            error: {
+              code: E_UNAUTHORIZED_COMMAND,
+              message: msg,
+              details: {
+                command_alias: alias,
+                expected_executable: spec.executable,
+                actual_executable: parsed.data.executable,
+              },
+            },
+          };
+        }
 
-      const offending = extraArgs.find((arg) => SHELL_METACHARACTERS.test(arg));
-      if (offending !== undefined) {
-        const msg =
-          `Argument contains shell metacharacters and is refused: ${JSON.stringify(offending)}. ` +
-          `Commands are executed as a literal argv array with shell:false; ` +
-          `pipes, chaining and substitutions are never interpreted`;
-        this.logAudit({
-          tool: "stagent_exec_command",
-          input: { command_alias: alias, args: extraArgs },
-          outcome: "BLOCKED",
-          violationCode: E_UNAUTHORIZED_COMMAND,
-          details: msg,
-        });
-        return {
-          isError: true,
-          content: [
-            { type: "text", text: `[${E_UNAUTHORIZED_COMMAND}] ${msg}` },
-          ],
-          error: {
-            code: E_UNAUTHORIZED_COMMAND,
-            message: msg,
-            details: { command_alias: alias, offending_argument: offending },
-          },
+        // Internal Orchestrator verification may resolve task-specific argv
+        // (e.g. knowledge/playtest placeholders) before entering Gateway.
+        // Bind those exact argv to the declared alias so env_file_grants and
+        // the command allowlist still use the contract's canonical identity.
+        structured = {
+          executable: spec.executable,
+          args: parsed.data.args ?? [...spec.args],
         };
-      }
+        authorizedAliasCommand =
+          `${structured.executable} ${structured.args.join(" ")}`.trim();
+      } else {
+        const extraArgs = parsed.data.args ?? [];
+        // W.3 参数策略：解释器禁止动态求值参数，追加参数只允许位置参数
+        try {
+          assertAliasExtraArgsAllowed({
+            executable: spec.executable,
+            templateArgs: spec.args,
+            extraArgs,
+          });
+        } catch (err) {
+          const violation =
+            err instanceof CommandPolicyError
+              ? err.violation
+              : "OPTION_INJECTION";
+          const msg = (err as Error).message;
+          this.logAudit({
+            tool: "stagent_exec_command",
+            input: { command_alias: alias, args: extraArgs },
+            outcome: "BLOCKED",
+            violationCode: E_UNAUTHORIZED_COMMAND,
+            details: msg,
+          });
+          return {
+            isError: true,
+            content: [{ type: "text", text: msg }],
+            error: {
+              code: E_UNAUTHORIZED_COMMAND,
+              message: msg,
+              details: {
+                command_alias: alias,
+                violation,
+                executable: spec.executable,
+              },
+            },
+          };
+        }
 
-      structured = {
-        executable: spec.executable,
-        args: [...spec.args, ...extraArgs],
-      };
-      authorizedAliasCommand =
-        `${structured.executable} ${structured.args.join(" ")}`.trim();
+        const offending = extraArgs.find((arg) =>
+          SHELL_METACHARACTERS.test(arg),
+        );
+        if (offending !== undefined) {
+          const msg =
+            `Argument contains shell metacharacters and is refused: ${JSON.stringify(offending)}. ` +
+            `Commands are executed as a literal argv array with shell:false; ` +
+            `pipes, chaining and substitutions are never interpreted`;
+          this.logAudit({
+            tool: "stagent_exec_command",
+            input: { command_alias: alias, args: extraArgs },
+            outcome: "BLOCKED",
+            violationCode: E_UNAUTHORIZED_COMMAND,
+            details: msg,
+          });
+          return {
+            isError: true,
+            content: [
+              { type: "text", text: `[${E_UNAUTHORIZED_COMMAND}] ${msg}` },
+            ],
+            error: {
+              code: E_UNAUTHORIZED_COMMAND,
+              message: msg,
+              details: { command_alias: alias, offending_argument: offending },
+            },
+          };
+        }
+
+        structured = {
+          executable: spec.executable,
+          args: [...spec.args, ...extraArgs],
+        };
+        authorizedAliasCommand =
+          `${structured.executable} ${structured.args.join(" ")}`.trim();
+      }
     } else if (parsed.data.executable !== undefined) {
       structured = {
         executable: parsed.data.executable,
