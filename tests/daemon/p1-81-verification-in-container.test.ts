@@ -785,30 +785,23 @@ dockerIntegrationDescribe("TASK-P1.81 live Daemon verification boundary", () => 
           repoRoot,
           contract,
         );
+        const workerResult = await daemon.orchestrator.runWorker(
+          contract.contract_id,
+          {
+            skipDesignStep: true,
+            twoPhase: { obligations: [], waived: [] },
+          },
+        );
+        expect(workerResult.sandbox?.via).toBe("exit");
+        expect(workerResult.sandbox?.host_kind).not.toBe("unknown");
+        expect(workerResult.sandbox?.mount_mode).toBe("scoped");
+        expect(workerResult.sandbox?.mount_count).toBeGreaterThan(0);
+
         const baseUrl =
           "http://127.0.0.1:" +
           info.port +
           "/api/contracts/" +
           encodeURIComponent(contract.contract_id);
-        type WorkerResponse = {
-          result?: {
-            sandbox?: {
-              host_kind?: string;
-              via?: string;
-              mount_mode?: string;
-              mount_count?: number;
-            };
-          };
-        };
-        const workerResponse = await postWithoutBody<WorkerResponse>(
-          baseUrl + "/run-worker",
-          daemon.getSessionToken() ?? "",
-        );
-        expect(workerResponse.result?.sandbox?.via).toBe("exit");
-        expect(workerResponse.result?.sandbox?.host_kind).not.toBe("unknown");
-        expect(workerResponse.result?.sandbox?.mount_mode).toBe("scoped");
-        expect(workerResponse.result?.sandbox?.mount_count).toBeGreaterThan(0);
-
         const response = await postWithoutBody<ExecuteResponse>(
           baseUrl + "/execute",
           daemon.getSessionToken() ?? "",
@@ -908,30 +901,23 @@ dockerIntegrationDescribe(
             repoRoot,
             contract,
           );
+          const workerResult = await daemon.orchestrator.runWorker(
+            contract.contract_id,
+            {
+              skipDesignStep: true,
+              twoPhase: { obligations: [], waived: [] },
+            },
+          );
+          expect(workerResult.sandbox?.via).toBe("exit");
+          expect(workerResult.sandbox?.host_kind).not.toBe("unknown");
+          expect(workerResult.sandbox?.mount_mode).toBe("scoped");
+          expect(workerResult.sandbox?.mount_count).toBeGreaterThan(0);
+
           const baseUrl =
             "http://127.0.0.1:" +
             info.port +
             "/api/contracts/" +
             encodeURIComponent(contract.contract_id);
-          type WorkerResponse = {
-            result?: {
-              sandbox?: {
-                host_kind?: string;
-                via?: string;
-                mount_mode?: string;
-                mount_count?: number;
-              };
-            };
-          };
-          const workerResponse = await postWithoutBody<WorkerResponse>(
-            baseUrl + "/run-worker",
-            daemon.getSessionToken() ?? "",
-          );
-          expect(workerResponse.result?.sandbox?.via).toBe("exit");
-          expect(workerResponse.result?.sandbox?.host_kind).not.toBe("unknown");
-          expect(workerResponse.result?.sandbox?.mount_mode).toBe("scoped");
-          expect(workerResponse.result?.sandbox?.mount_count).toBeGreaterThan(0);
-
           const response = await postWithoutBody<ExecuteResponse>(
             baseUrl + "/execute",
             daemon.getSessionToken() ?? "",
