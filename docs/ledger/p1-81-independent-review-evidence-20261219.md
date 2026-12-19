@@ -305,3 +305,31 @@ Issue #772 已改名为“明确 GATEWAY_ENFORCED 的命令文件系统隔离保
 - #773：真实 Docker symlink 验证待执行；当前风险不定性为已发生漏洞。保持 Open。
 - 两项不得合并为未经验证的大规模修复。
 - 本轮仅执行 GitHub 静态文件读取与 Issue 更新；未运行测试、未启动 Docker、未修改业务源码、未触发 CI。
+
+
+## 10. #772 Evidence / merge gate 一致性复核及 #773 执行环境限制（2026-12-19）
+
+### 10.1 #772 复核结论
+
+对当前 `main` 进一步检查后确认：
+- `src/lib/contract.schema.ts` 的 `worker_spec` 仅记录 `control_mode`，没有字段表达合同是否要求命令进程级文件系统 Scope 隔离。
+- `src/lib/evidence.schema.ts` 的 Evidence 仅记录 `worker_control_mode` 与可选 `sandbox_witness`，没有独立字段记录命令文件系统隔离保证边界。
+- `deriveCanMerge()` 与 `daemon/pipeline/merger.ts::assertEvidenceControlAndRevision()` 都将 GATEWAY_ENFORCED / SANDBOX_ENFORCED 作为可接受控制模式，未结合合同的命令文件系统隔离要求判断。
+- `daemon/pipeline/orchestrator.ts` RuntimeInterceptor snapshot 使用 `filesystem_permissions: GATEWAY_ONLY` 与 `command_permissions: WHITELIST_ONLY`；这些字段并未声明普通命令进程 OS 文件系统 Scope 能力。
+
+因此，单纯修改 RuntimeInterceptor 注释或规格文字不足以完成 #772 的 Evidence / merge gate 一致性。需要在合同中显式声明命令文件系统 Scope 要求，Evidence 记录实际执行事实，生成时 deriveCanMerge 与 merger 读取磁盘快照的二次门禁共同核验合同要求与执行事实一致。
+
+已另立 Issue #774（TASK-P1.81-U03c）实现该闭环。#772 的语义决策完成，但实现闭环未完成，#772 保持 Open；#774 完成完整测试与 CI 后再复核关闭 #772。
+
+### 10.2 #773 真实 Docker 对抗测试限制
+
+已检查当前可用执行容器：没有 Docker CLI（`docker: command not found`），也没有挂载 IDE 仓库工作树。因此本轮无法启动 Docker Engine / Docker Desktop、创建真实 bind mount 或读取 `docker inspect`。不把静态代码读取或 mock spawn 测试描述成真实 Docker 对抗测试。
+
+Issue #773 已追加环境限制说明，保持 Open。真实验证需在有 Docker daemon 的宿主机执行任务定义的 symlink 矩阵，保存宿主 OS、Docker Engine/Desktop 版本、inspect Mounts.Source/RW 和 Worktree 外唯一哨兵写入结果。Docker 官方资料只用于确认 bind mounts 的宿主文件系统影响，不作为本仓库漏洞复现证据。
+
+### 10.3 本轮变更状态
+
+- 新建 Issue #774：合同声明 + Evidence 事实字段 + deriveCanMerge + merger 二次门禁一致性实现。
+- #772 已评论审查发现与 #774 依赖关系，仍 Open。
+- #773 已评论当前执行环境没有 Docker daemon/CLI，真实测试未执行，仍 Open。
+- 本轮没有修改业务源码，没有运行项目测试或 CI，也没有执行 Docker mount 对抗实验。
