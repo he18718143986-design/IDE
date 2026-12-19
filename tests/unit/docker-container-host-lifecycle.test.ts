@@ -313,7 +313,7 @@ describe("生命周期（mock 注入，无真实 Docker）", () => {
   ] as const)(
     "normal command exit is not successful when cleanup is %s",
     async (_label, cleanupResult, expectedStatus) => {
-      const { host } = makeHost({
+      const { host, logs } = makeHost({
         createSync: () => ({ status: 0, stdout: ID64_STDOUT, stderr: "" }),
         removeSync: () => cleanupResult,
       });
@@ -323,6 +323,40 @@ describe("生命周期（mock 注入，无真实 Docker）", () => {
       ).rejects.toThrow(
         `docker rm -f did not confirm removal for verified container ID (${expectedStatus})`,
       );
+      const failure = logs.find(
+        (entry) => entry.kind === "sandbox.container_cleanup_failed",
+      );
+      expect(failure).toBeTruthy();
+      const detail = failure!.detail as Record<string, unknown>;
+      expect(detail["containerId"]).toBe(ID64);
+      expect(detail["ownership"]).toBe("verified");
+      expect(detail["cleanupStatus"]).toBe(expectedStatus);
+      expect(detail["action"]).toBe("manual_review");
     },
   );
+
+  it("removeSync throws → uncertain cleanup is audited and the run rejects", async () => {
+    const { host, logs } = makeHost({
+      createSync: () => ({ status: 0, stdout: ID64_STDOUT, stderr: "" }),
+      removeSync: () => {
+        throw new Error("rm transport failure");
+      },
+    });
+
+    await expect(
+      host.run({ worktreeRoot: worktree, argv: ["echo", "hi"] }),
+    ).rejects.toThrow(
+      "docker rm -f did not confirm removal for verified container ID (uncertain)",
+    );
+    expect(logs).toContainEqual(
+      expect.objectContaining({
+        kind: "sandbox.container_cleanup_failed",
+        detail: expect.objectContaining({
+          containerId: ID64,
+          cleanupStatus: "uncertain",
+          action: "manual_review",
+        }),
+      }),
+    );
+  });
 });
