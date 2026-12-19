@@ -318,7 +318,15 @@ class RecordingContainerHost implements ContainerHostPort {
     const record = this.dockerRuns.find((entry) => entry.containerId === id);
     let inspectFailure: string | undefined;
     let cleanupFailure: string | undefined;
-    let removeResult: ReturnType<typeof spawnSync> | undefined;
+    let removeResult:
+      | {
+          status: number | null;
+          stdout: string;
+          stderr: string;
+          signal: NodeJS.Signals | null;
+          error?: Error;
+        }
+      | undefined;
 
     try {
       const raw = execFileSync("docker", ["inspect", id], {
@@ -354,10 +362,17 @@ class RecordingContainerHost implements ContainerHostPort {
       if (record) record.inspectError = inspectFailure;
     } finally {
       try {
-        removeResult = spawnSync("docker", ["rm", "-f", id], {
+        const result = spawnSync("docker", ["rm", "-f", id], {
           encoding: "utf8",
           stdio: ["ignore", "pipe", "pipe"],
         });
+        removeResult = {
+          status: result.status,
+          stdout: result.stdout ?? "",
+          stderr: result.stderr ?? "",
+          signal: result.signal,
+          ...(result.error === undefined ? {} : { error: result.error }),
+        };
         if (removeResult.status !== 0) {
           cleanupFailure =
             removeResult.error?.message ||
@@ -701,6 +716,8 @@ integrationDescribe("TASK-P1.81b v3.5 SANDBOX_ENFORCED integration", () => {
     }
     const inspect = firstDockerRun.inspect;
     expect(inspect.networkMode).toBe("none");
+    expect(firstDockerRun.containerId).toMatch(/^[0-9a-f]{64}$/);
+    expect(tWorker.outcome?.containerCleanup).toBe("removed");
 
     const rootBind = inspect.mounts.find(
       (mount) => mount.Type === "bind" && mount.Destination === "/work",
@@ -751,6 +768,13 @@ integrationDescribe("TASK-P1.81b v3.5 SANDBOX_ENFORCED integration", () => {
     }
     expect(tWorker.input.mountMode).toBe("readonly_enforced");
     expect(iWorker.input.mountMode).toBe("scoped");
+    expect(tWorker.outcome?.containerCleanup).toBe("removed");
+    expect(iWorker.outcome?.containerCleanup).toBe("removed");
+    expect(
+      verificationHost.records.every(
+        (record) => record.outcome?.containerCleanup === "removed",
+      ),
+    ).toBe(true);
 
     const recordsDir = path.join(
       testRepoRoot,
@@ -902,5 +926,6 @@ integrationDescribe("TASK-P1.81b v3.5 SANDBOX_ENFORCED integration", () => {
     expect(workerRunCalls).toBe(1);
     expect(workerHost.records.length).toBe(1);
     expect(workerHost.dockerRuns.length).toBe(1);
+    expect(workerHost.records[0]?.outcome?.containerCleanup).toBe("removed");
   });
 });
