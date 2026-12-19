@@ -924,7 +924,21 @@ dockerIntegrationDescribe(
           );
 
           expect(response.statusCode).toBe(200);
-          expect(response.body.evidence?.verdict?.status).toBe("PASSED");
+          expect(
+            response.body.evidence?.verdict?.status,
+            JSON.stringify({
+              verdict: response.body.evidence?.verdict,
+              commands: response.body.evidence?.verification_results?.map(
+                (item) => ({
+                  command_alias: item.command_alias,
+                  exit_code: item.exit_code,
+                  passed: item.passed,
+                  stdout_tail: item.stdout_tail,
+                  stderr_tail: item.stderr_tail,
+                }),
+              ),
+            }),
+          ).toBe("PASSED");
           expect(response.body.evidence?.worker_control_mode).toBe(
             "SANDBOX_ENFORCED",
           );
