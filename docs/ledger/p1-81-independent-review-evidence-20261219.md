@@ -140,3 +140,67 @@
 本记录确认了若干源码行为和需要补证的风险，但**没有据此判定 P1.81 已通过，也没有将所有风险都认定为已证实缺陷**。当前阻塞重点是 executor 的并发作用域，以及 ExecToken 的正式授权边界。其余事项先按待核实语义和一致性风险管理。
 
 ---
+
+## 7. U-01 / U-02 独立补证（2026-12-19）
+
+本节基于 main 当前源码及正式运行时规范补证，是对 §3 中 U-01、U-02 的状态更新；若与前文“待补证”表述冲突，以本节为准。此次仍为静态核对，没有运行并发测试或执行实际命令。
+
+### 7.1 U-01：executor 并发调用链
+
+**已核实的调用链事实**
+
+1. ScopedWorktreeGateway.withCommandExecutor()（daemon/mcp/gateway.ts）修改同一个 Gateway 实例的 commandExecutor 字段，等待传入 operation 完成后在 finally 恢复旧值。handleExecCommand() 在最终执行点读取 this.commandExecutor。因此“字段可被重叠调用交错”是一个真实的结构性风险条件。
+2. 当前源码中发现的 Orchestrator 两处调用点：
+   - 验证命令：executeWithSignal() 内调用 gateway.withCommandExecutor(..., invokeVerificationCommand)。
+   - obligation 命令：runWorkerInternal() 内调用 gateway.withCommandExecutor(verificationRunner, invokeObligationCommand)。
+3. 对应公开入口 Orchestrator.execute(contractId) 和 Orchestrator.runWorker(contractId, ...) 都以同一 contractLockPath(repoRoot, contractId) 进入 withContractLock()。execute() 内部验证命令循环和 runWorkerInternal() 中 obligation 调用均 await 当前 scoped operation 后才继续。
+4. Daemon 的 McpHttpServer 通过 getActiveGateway() 取得活动 Gateway，但其构造默认 allowedTools 仅为 stagent_web_ingest；生产 DaemonServer 构造处未传入扩展工具清单。因此当前默认 HTTP MCP 路径没有把 stagent_exec_command 暴露为并行外部入口。
+5. tests/daemon/p1-81-verification-in-container.test.ts 覆盖的是单次 scoped operation 后恢复旧 executor；没有覆盖两个不同 executor 并发重叠、嵌套或交错完成。
+
+**补证结论**
+
+- 对当前已发现的生产 Orchestrator 命令调用链，合同级互斥锁 + 顺序 await 为 executor scope 提供了串行化；未发现当前正常生产入口会使这两处 scoped executor 操作在同一合同 Gateway 上重叠。
+- 因而，原先 U-01 的“生产路径是否并发重叠”已得到静态调用链层面的否定性证据，目前不能将 executor 串用登记为已发生缺陷。
+- 但 withCommandExecutor() 本身仍是公开的实例字段切换 API，Gateway callTool() 本身没有在该层获取合同互斥锁。未来新增调用点、绕过 Orchestrator 的直接调用或测试／集成代码若并发使用同一 Gateway，仍可能触发交错。当前测试也未对此提供防回归保护。
+
+**状态：U-01 部分关闭（当前受控生产调用链已补证；通用 API 的并发安全性仍未由实现本身保证）。**
+
+建议：不把“已发生竞态”列为缺陷；R-01 降为防御性改进。优先考虑将 executor 作为单次执行参数传递，或增加明确的并发拒绝／串行化机制，并补充交错测试。若决定保留当前设计，应将“所有 scoped executor 调用必须处于合同锁内且不可并发重入”写成可测试不变量。
+
+### 7.2 U-02：ExecToken 正式授权范围
+
+**正式规范与实现证据**
+
+1. docs/specs/runtime-contract-and-safety.md §5.1“双层 Token”将外部 session-token 与内部 exec_token 区分，说明 exec_token 绑定 contract_id + Worktree；§5.2 规定 PAUSED／越界时硬吊销，恢复使用一次性 resume_token + jti。
+2. 同一规范 §2 的阶段表将签署后授权描述为 Worker 只能在该合同 Worktree 的 writable_paths 内施工；确认方案前禁止下发 exec_token。该段描述的是施工写范围，没有写明“每条验证命令执行前必须校验 exec_token”。
+3. daemon/mcp/gateway.ts 的 ScopedGatewayOptions.execToken 注释明确写为“签署后施工写权”，并说明配置后写／删必须持有未吊销 token；assertExecTokenOrDeny() 实际只在 handleWriteFile() 和 handleDeleteFile() 的副作用前被调用。
+4. handleExecCommand() 走的是另一套授权链：合同 verification_spec.commands 中的 alias/executable 匹配、追加参数策略、Shell 元字符拒绝、合同命令白名单和 command-runner 精确匹配；SANDBOX_ENFORCED 的 Orchestrator 路径再用 verification container runner 作为执行后端。
+5. daemon/core/exec-token.ts 的 assertExecTokenForWrite() 方法注释本身定义为“Gateway 写路径校验”，检查 token 存在／有效、合同 ID、Worktree 和 writable_scope_digest。tests/daemon/p1-73-exec-token-scope-digest.test.ts 的 Gateway 集成用例验证的是 stagent_write_file 在 Scope digest 不匹配时被拒绝，并未把 stagent_exec_command 纳入 token 校验测试。
+
+**补证结论**
+
+- 当前可查的正式规范和实现共同支持：exec_token 的直接、明确适用范围是签署后的 Worktree 文件施工写权，在 Gateway 中落实为 stagent_write_file 与 stagent_delete_file 的写／删前校验；它不是当前命令别名／验证命令白名单的替代物。
+- 当前未找到正式规范要求 stagent_exec_command 每次调用必须直接持有或校验 exec_token。因此，之前“命令路径未调用 ExecToken helper”这一源码观察不能被提升为授权违规；按现有规范文本，命令执行走合同命令授权与执行隔离机制。
+- **仍保留一个更窄的边界问题**：命令进程可能产生文件系统副作用。SANDBOX_ENFORCED 下由容器挂载范围约束；非该模式的命令路径是否允许对合同 writable scope 以外的路径产生副作用，需按各 control_mode 的正式承诺和 runner/OS 隔离边界另行审查。这是命令副作用隔离问题，不应偷换成“ExecToken 必须加到命令入口”。
+
+**状态：U-02 的直接令牌适用范围已补证；不构成缺陷。命令副作用与不同 control_mode 的文件系统隔离仍是独立审查项。**
+
+### 7.3 补证后行动项调整
+
+| 原 ID / 要求 | 补证后状态 | 后续处理 |
+|---|---|---|
+| U-01 | 当前 Orchestrator 生产路径串行化已获得源码证据；通用 Gateway API 仍非并发安全 | 不报告已发生竞态；R-01 作为防御性改进或调用约束，不阻断当前路径 |
+| U-02 | ExecToken 适用范围为 Gateway 文件写／删；命令执行走独立合同命令授权链 | 撤销“exec 命令缺 token 校验即违规”的推断；单独检查命令副作用隔离 |
+| R-02 | 原“决定是否将命令纳入 ExecToken”的前置决策已由现有规范基本回答 | 不把 exec_token 校验机械添加到命令入口；若要改变令牌范围，必须先修改规范并单独授权 |
+
+**引用源码（main 当前版本）**
+
+- daemon/mcp/gateway.ts：withCommandExecutor()、assertExecTokenOrDeny()、handleWriteFile()、handleDeleteFile()、handleExecCommand()、最终 this.commandExecutor(...) 调用。
+- daemon/pipeline/orchestrator.ts：execute()、runWorker() 的 withContractLock()；两处 withCommandExecutor() 调用；Gateway 构建时注入 execToken。
+- daemon/mcp/http-server.ts：默认 allowed tools 仅注册 stagent_web_ingest，JSON-RPC tool call 通过 Gateway dispatch。
+- daemon/server.ts：MCP Server 构造绑定 orchestrator.getActiveGateway()，且未覆盖默认 allowed tools。
+- daemon/core/exec-token.ts：ExecTokenClaims、issueExecToken()、assertExecTokenForWrite()。
+- docs/specs/runtime-contract-and-safety.md：§2 阶段授权表、§5.1 双层 Token、§5.2 越界吊销。
+- tests/daemon/p1-81-verification-in-container.test.ts：只验证 executor scope 正常恢复。
+- tests/daemon/p1-73-exec-token-scope-digest.test.ts：Scope digest 对 Gateway 文件写入的拒绝测试。
+
