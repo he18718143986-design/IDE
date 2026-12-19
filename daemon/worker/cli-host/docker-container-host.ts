@@ -841,7 +841,11 @@ export class DockerContainerHost implements ContainerHostPort {
         via = "rejected";
       }
     } catch (err) {
-      const cleanupStatus = this.cleanupContainerById(containerId);
+      const cleanupStatus = this.cleanupContainerById(
+        containerId,
+        path.resolve(safe.worktreeRoot),
+        name,
+      );
       cleanupMaterializedSecrets(materialized);
       cleanupRuntimeNodeModulesMountpoint();
       return {
@@ -916,7 +920,11 @@ export class DockerContainerHost implements ContainerHostPort {
 
       // TASK #775：持有可信 ID，一律按 ID 清理（无 --rm，正常退出也须显式 rm）。
       // 不得把 Docker CLI 的 {code, signal} 当作容器运行状态。
-      const cleanupStatus = this.cleanupContainerById(containerId);
+      const cleanupStatus = this.cleanupContainerById(
+        containerId,
+        path.resolve(safe.worktreeRoot),
+        name,
+      );
       if (cleanupStatus !== "removed") {
         // A successful docker start exit is not a successful sandbox run until
         // Docker confirms removal of the exact container instance.
@@ -1032,9 +1040,81 @@ export class DockerContainerHost implements ContainerHostPort {
     };
   }
 
-  /** 持有可信 ID 时按 ID 清理并分类结果（removed / failed / uncertain）。 */
-  private cleanupContainerById(id: string): ContainerCleanupStatus {
-    return classifyCleanupResult(this.removeContainerSync(id));
+  /** 持有可信 ID 时按 ID 清理；任何未确认状态都留下可审计残留记录。 */
+  private cleanupContainerById(
+    id: string,
+    worktreeRoot: string,
+    name: string,
+  ): ContainerCleanupStatus {
+    let result: DockerSyncResult;
+    try {
+      result = this.removeContainerSync(id);
+    } catch (error) {
+      result = {
+        status: null,
+        stdout: "",
+        stderr: "",
+        error: redactSafely(
+          error instanceof Error ? error.message : String(error),
+        ).slice(0, 200),
+      };
+    }
+    const status = classifyCleanupResult(result);
+    if (status !== "removed") {
+      this.logContainerCleanupFailure(worktreeRoot, name, id, status, result);
+    }
+    return status;
+  }
+
+  private logContainerCleanupFailure(
+    worktreeRoot: string,
+    name: string,
+    id: string,
+    status: Exclude<ContainerCleanupStatus, "removed" | "skipped" | "unverified_residue">,
+    result: DockerSyncResult,
+  ): void {
+    const repoRoot =
+      (typeof this.opts.repoRoot === "string" &&
+      this.opts.repoRoot.trim() !== ""
+        ? path.resolve(this.opts.repoRoot)
+        : undefined) ?? inferDaemonRepoRootFromWorktree(worktreeRoot);
+    const detail: Record<string, unknown> = {
+      containerName: name,
+      containerId: id,
+      ownership: "verified",
+      cleanupStatus: status,
+      action: "manual_review",
+      statusCode: result.status,
+      ...(result.error === undefined
+        ? {}
+        : { error: redactSafely(result.error).slice(0, 200) }),
+      ...(result.signal === null || result.signal === undefined
+        ? {}
+        : { signal: result.signal }),
+      ...(result.stderr.trim() === ""
+        ? {}
+        : { stderr: redactSafely(result.stderr).slice(-400) }),
+    };
+    if (repoRoot !== undefined) {
+      try {
+        (this.opts.appendDaemonLog ?? appendDaemonLog)(repoRoot, {
+          level: "warn",
+          kind: "sandbox.container_cleanup_failed",
+          detail,
+        });
+        return;
+      } catch {
+        // Logging failure must not turn an unconfirmed cleanup into success.
+      }
+    }
+    console.warn(
+      JSON.stringify({
+        ts: new Date().toISOString(),
+        level: "warn",
+        kind: "sandbox.container_cleanup_failed",
+        detail,
+      }),
+    );
   }
 
   private logContainerResidue(
