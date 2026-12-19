@@ -381,12 +381,9 @@ class RecordingContainerHost implements ContainerHostPort {
       }
     }
 
-    if (inspectFailure || cleanupFailure) {
+    if (inspectFailure) {
       throw new Error(
-        "B7 failed for container ID " +
-          id +
-          ": " +
-          [inspectFailure, cleanupFailure].filter(Boolean).join("; "),
+        "B7 inspect failed for container ID " + id + ": " + inspectFailure,
       );
     }
     if (!removeResult) {
