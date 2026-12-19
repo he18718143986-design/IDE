@@ -931,7 +931,6 @@ dockerIntegrationDescribe(
               commands: response.body.evidence?.verification_results?.map(
                 (item) => ({
                   command_alias: item.command_alias,
-                  exit_code: item.exit_code,
                   passed: item.passed,
                   stdout_tail: item.stdout_tail,
                   stderr_tail: item.stderr_tail,
