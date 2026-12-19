@@ -186,3 +186,39 @@ The main implementation, 16-job main CI, published immutable ARM64 image, and th
 
 The separate #748 merge-authorization evidence gap is recorded as a governance exception and remains unresolved. Neither technical test success nor this documentation update supplies retroactive merge authorization. T1 / T3 remain outside TASK-P1.81 and are not closed by the container implementation. No task status is upgraded by this addendum.
 
+
+
+
+## 12. Daemon execute integration and merge record — PR #769 (2026-12-19)
+
+### 12.1 Merge facts
+
+PR [#769](https://github.com/he18718143986-design/IDE/pull/769), `fix(p1-81): bind Daemon verification commands to contract aliases`, was squash-merged into `main` at **2026-12-19T01:40:57Z**.
+
+- PR head: `e7e553137a4a2fc35357d2dc7056a2b4afff7ee6`.
+- Merge commit / then-current `main` HEAD: `789b7c5f25b99d8e07428bd3dd47fcdc6481fc5a`.
+- GitHub reports PR state `closed`, `merged=true`, base `main`.
+- The merge commit signature is reported as verified by GitHub.
+- The PR's required CI checks were reported green before merge (15/15).
+- Local field validation reported on the PR: Daemon Docker integration suite **16/16 passed** against the earlier implementation head; after final formatting, the combined Daemon integration + container mount-scope run was **33/33 passed**. These are local-run results, distinct from GitHub Actions.
+
+### 12.2 Scope delivered
+
+The merge binds the canonical contract command alias through the Orchestrator → Gateway internal verification call so command-scoped environment-file grants are applied to the intended alias. Gateway verifies the supplied executable against the alias contract and preserves the external Worker alias / constrained-extra-argument validation path.
+
+The merged acceptance coverage exercises the real Daemon HTTP execute route both with missing verification-image configuration (fail-closed BLOCKED, no host fallback) and with the pinned Linux ARM64 verification image, including a genuine `SANDBOX_ENFORCED` Worker witness seeded through the Orchestrator using a test-only fixed Docker adapter. It also covers Evidence redaction / bounded output, mount witness metadata, read-only enforcement, and container cleanup. The test-only adapter is not evidence that production OpenHands/model Gateway behavior was changed or validated.
+
+### 12.3 Status and remaining work
+
+**TASK-P1.81 remains `IN_PROGRESS`.** #769 closes the command-alias / Daemon execute integration gap; it does not close the outstanding production contract-path and end-to-end acceptance obligations recorded in §7 and §11.4.
+
+Do not repeat the implementation or test work already merged in #759 (v3.5 SANDBOX_ENFORCED integration probes), #761 (T-phase read-only mount-mode propagation), #765 (macOS D-4 replay timeout diagnosis/fix), or #769 (Daemon execute / command-alias integration). Their merges are historical implementation facts, not substitutes for the remaining acceptance evidence.
+
+Next work is evidence-first and must use the actual supported contract submission path:
+1. Establish a valid `SANDBOX_ENFORCED` contract in the Mac Daemon and capture the contract identity / sanitized API response. Do not infer contract creation or execution from an empty contract list or from `stagent check obligations`.
+2. Drive a real contract command through Daemon → Orchestrator → Gateway → configured verification container, and retain sanitized Evidence / Daemon logs demonstrating the selected image digest, Linux ARM64 runtime, bounded and redacted output, actual mount set, and cleanup.
+3. Demonstrate the T then I obligation lifecycle through that same contract path, including the exact T-written test file being re-mounted read-only for I. #759's integration probes remain separate evidence and must not be overstated as Mac production-runtime evidence.
+4. Run a separate live no-image Daemon case and prove the command returns BLOCKED with no host fallback marker or host execution.
+5. Reconcile the collected artifacts against the existing DoD before changing task status. Keep T1 / T3 and DB-GOV-01 outside this task's closure decision.
+
+Evidence handling: preserve sanitized terminal transcripts, request/response metadata, Daemon/container lifecycle identifiers, and immutable image digest. Never record tokens, secret values, or `.stagent/` contents. Classify each result as GitHub CI, local test, user-reported field evidence, or independently reproduced runtime evidence; do not merge these evidence classes.
