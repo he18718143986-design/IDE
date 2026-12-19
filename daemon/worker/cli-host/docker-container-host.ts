@@ -917,6 +917,13 @@ export class DockerContainerHost implements ContainerHostPort {
       // TASK #775：持有可信 ID，一律按 ID 清理（无 --rm，正常退出也须显式 rm）。
       // 不得把 Docker CLI 的 {code, signal} 当作容器运行状态。
       const cleanupStatus = this.cleanupContainerById(containerId);
+      if (cleanupStatus !== "removed") {
+        // A successful docker start exit is not a successful sandbox run until
+        // Docker confirms removal of the exact container instance.
+        throw new Error(
+          `docker rm -f did not confirm removal for verified container ID (${cleanupStatus}); manual review required`,
+        );
+      }
 
       const outcomeMountMode: SandboxMountMode = mountSpec
         ? mountSpec.mode
