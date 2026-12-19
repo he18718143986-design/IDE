@@ -215,6 +215,7 @@ describe("TASK-P0.3b-1: 容器文件系统 Scope 挂载规格纯函数与合法�
   describe("P03B1-P3: 宿主侧 0 字节空占位文件计算与预置逻辑", () => {
     it("纯函数计算：通过 fileExists 探测函数计算需要预创建占位的路径", () => {
       const worktreeRoot = path.join(tmpDir, "worktree");
+      fs.mkdirSync(worktreeRoot, { recursive: true });
 
       const existingSet = new Set(["src/existing.ts"]);
       const spec = resolveScopedMounts(
@@ -404,7 +405,7 @@ describe("TASK-P0.3b-1: 容器文件系统 Scope 挂载规格纯函数与合法�
   describe("P03B1-P5: 纯函数无需 Docker 环境全面执行验证", () => {
     it("整个测试套件在纯内存/本地临时文件下极速完成，无任何真实 Docker 依赖", () => {
       const spec = resolveScopedMounts(
-        "/fake/host/worktree",
+        tmpDir,
         ["pkg/mod.go", "pkg/util.go"],
         {
           fileExists: () => false,
