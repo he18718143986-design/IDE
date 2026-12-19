@@ -270,3 +270,38 @@
 - `tests/daemon/p0-3b-container-scope-fail-closed.test.ts`、`tests/unit/docker-container-host-mounts.test.ts`、`tests/daemon/p1-81-verification-in-container.test.ts`：容器挂载和只读模式测试。
 
 **U-03 状态：** 普通 Gateway 命令进程的 Scope 外写入缺口已确认；SANDBOX_ENFORCED 容器挂载机制有静态与既有测试证据，但真实 Docker 对抗验证未执行；symlink bind source 与回收未确认分支仍待验证。此记录不代表修复或 CI 验收完成。
+
+
+## 9. U-03 隔离语义决策与 Docker writable bind symlink 独立核查（2026-12-19）
+
+### 9.1 Issue #772 隔离语义决策
+
+**决策：采用方案 1。** `GATEWAY_ENFORCED` 保留为现有控制模式，但其保证边界明确限定为 Gateway 文件工具受控与命令白名单约束；它**不提供普通命令进程及其后代的 OS 级合同文件系统 Scope 隔离**。
+
+理由：U-03 已有生产调用链和 P173-D1 哨兵测试证明，普通宿主命令可写入 Scope 外绝对路径。当前没有跨平台 OS 级隔离实现及真实对抗验证。继续将该模式描述为完整文件系统隔离会形成不实安全承诺。
+
+该决策不改变当前执行行为、不扩大权限、不把 GATEWAY_ENFORCED 升级为 SANDBOX_ENFORCED。需要命令进程级 Scope 隔离的合同或任务，必须要求 SANDBOX_ENFORCED（并通过有效 SandboxWitness / merge gate），否则拒绝该保证。后续必须复核 RuntimeInterceptor、Evidence、控制模式说明及 deriveCanMerge / merger 的实际语义；仅改文案不能代替执行约束，也不得把 GATEWAY_ENFORCED 当成命令文件系统隔离证据。
+
+Issue #772 已改名为“明确 GATEWAY_ENFORCED 的命令文件系统隔离保证边界”，并将此决策追加到 Issue body 与讨论评论。决策已确定，但代码／Schema／Evidence／merger 的一致性审查和修订仍未执行，Issue 保持 Open。
+
+### 9.2 Docker writable bind source 符号链接独立审查
+
+**代码事实：** `daemon/worker/sandbox/container-host.ts` 的 `resolveScopedMounts()` 对 Worktree root 解析 `realpathSync`；readonly exception 分支显式 `lstatSync` 拒绝 symlink，并用 `realpathSync` 检查目标仍在 Worktree 内。相对地，scoped writable mount 循环（约 L1088-L1104）仅执行 `path.resolve(normalizedRoot, rel)`，随后将该路径作为 `:rw` Docker bind source；该循环未对 writable source 或其现有父路径执行对应的 symlink / realpath containment 检查。
+
+**外部行为依据：** Docker 官方 bind mounts 文档说明 bind source 是 Docker daemon host 上的路径，bind mount 默认可写，容器内写入会反映到宿主文件系统。Moby 历史 issue 记录了 Docker bind mount 处理 symlink 的具体情形（见下列外部参考）。这些资料说明一旦源路径解析到 Worktree 外，后果可能涉及宿主目录；但它们不能替代本仓库实际 Docker Engine / Docker Desktop 版本上的复现。
+
+**定性：待验证的高风险实现缺口，不是已确认的可利用逃逸。** 代码差异足以证明 writable source 缺少显式 canonical containment validation；但本轮没有启动 Docker、没有运行 symlink 对抗测试，不能断言最终 Docker mount 一定越界，也不能推断所有平台一致。
+
+独立任务已建立：Issue #773，要求在真实 Docker 环境中验证 symlink 作为 mount source、symlink 父组件、file/directory、dangling/cycle、目标内外 Worktree 等情况，并以唯一临时哨兵确认是否能改写 Worktree 外文件。若复现，再建立实现修复与回归测试；本项不与 #772 混合。
+
+外部参考：
+- Docker 官方 Bind mounts 文档：https://docs.docker.com/engine/storage/bind-mounts/ （bind source 位于 daemon host、默认 rw、写入会反映宿主；同时说明 recursive submount 的只读行为与内核版本有关）。
+- Moby issue #42376：https://github.com/moby/moby/issues/42376 （记录 bind mount 与 symlink 组合的实际行为案例；不是本仓库复现）。
+- Moby issue #14220：https://github.com/moby/moby/issues/14220 （维护者说明 mount 到 symlink path 时 symlink 会先被解析；属于特定目标路径情形，不应过度外推到所有 source-path 场景）。
+
+### 9.3 任务边界与状态
+
+- #772：语义决策已完成；后续控制模式 / Evidence / merge gate 一致性检查待执行。保持 Open。
+- #773：真实 Docker symlink 验证待执行；当前风险不定性为已发生漏洞。保持 Open。
+- 两项不得合并为未经验证的大规模修复。
+- 本轮仅执行 GitHub 静态文件读取与 Issue 更新；未运行测试、未启动 Docker、未修改业务源码、未触发 CI。
