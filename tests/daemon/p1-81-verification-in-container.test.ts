@@ -481,9 +481,9 @@ type ExecuteResponse = {
       summary?: string;
     };
     verification_results?: Array<{
-      alias: string;
-      stdout: string;
-      stderr: string;
+      command_alias: string;
+      stdout_tail: string;
+      stderr_tail: string;
       passed: boolean;
     }>;
   };
@@ -685,11 +685,11 @@ describe("TASK-P1.81 live Daemon verification boundary", () => {
         expect(response.body.evidence?.verdict?.status).toBe("BLOCKED");
         const verification =
           response.body.evidence?.verification_results?.find(
-            (item) => item.alias === "verification-smoke",
+            (item) => item.command_alias === "verification-smoke",
           );
         expect(verification?.passed).toBe(false);
-        expect(verification?.stdout).toBe("");
-        expect(verification?.stderr).toContain(
+        expect(verification?.stdout_tail).toBe("");
+        expect(verification?.stderr_tail).toContain(
           "verification container host unavailable",
         );
         expect(
@@ -770,10 +770,10 @@ dockerIntegrationDescribe(
           expect(response.body.evidence?.verdict?.status).toBe("PASSED");
           const verification =
             response.body.evidence?.verification_results?.find(
-              (item) => item.alias === "verification-smoke",
+              (item) => item.command_alias === "verification-smoke",
             );
           expect(verification?.passed).toBe(true);
-          expect(verification?.stdout).toContain(
+          expect(verification?.stdout_tail).toContain(
             "P1_81_VERIFICATION_EXECUTE_OK:linux:arm64:readonly",
           );
           expect(
