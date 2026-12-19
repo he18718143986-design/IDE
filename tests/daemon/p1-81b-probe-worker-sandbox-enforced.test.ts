@@ -15,11 +15,6 @@ import {
   DockerContainerHost,
   parseContainerId,
 } from "../../daemon/worker/cli-host/docker-container-host";
-import {
-  spawnManaged,
-  type ManagedProcess,
-  type ManagedProcessOptions,
-} from "../../daemon/worker/cli-host/process-host";
 import type { WorkerRunResult } from "../../daemon/worker/ai-worker";
 import {
   E_ADAPTER_SANDBOX_LOCKED,
