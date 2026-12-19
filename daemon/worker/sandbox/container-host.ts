@@ -141,6 +141,21 @@ export interface SandboxRunInput {
   mountMode?: SandboxMountMode | undefined;
 }
 
+/**
+ * TASK #775 阶段 A：Docker 容器清理结果。
+ * - removed：`docker rm -f <id>` status 0
+ * - failed：非零退出（含 "No such container"；不据此推断清理成功）
+ * - uncertain：status null（超时/信号/结果不确定）
+ * - skipped：create 之前即拒绝，未执行清理
+ * - unverified_residue：可能已创建容器但无可信 Container ID，未执行清理
+ */
+export type ContainerCleanupStatus =
+  | "removed"
+  | "failed"
+  | "uncertain"
+  | "skipped"
+  | "unverified_residue";
+
 export interface SandboxRunOutcome {
   exitCode: number | null;
   stdout: string;
@@ -154,6 +169,8 @@ export interface SandboxRunOutcome {
   stdoutBytes?: number | undefined;
   stderrBytes?: number | undefined;
   truncated?: boolean | undefined;
+  /** TASK #775 阶段 A：容器清理结果（仅 Docker 宿主写入；无可信 ID 为 unverified_residue） */
+  containerCleanup?: ContainerCleanupStatus | undefined;
   /** TASK-P0.3b-2: 实际生效挂载模式 */
   mountMode?: SandboxMountMode | undefined;
   /** TASK-P0.3b-2: 实际生效挂载项总数 */

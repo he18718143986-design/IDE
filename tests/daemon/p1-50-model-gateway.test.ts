@@ -310,7 +310,10 @@ describe("TASK-P1.50 MODEL_GATEWAY G2+C1+W1+E1", () => {
     const sock = path.join(dir, "gw.sock");
     fs.writeFileSync(sock, "");
     const key = "sk-run-path-must-strip";
-    const seen: string[][] = [];
+    const id64 = "a".repeat(64);
+    const createCalls: string[][] = [];
+    const startCalls: Array<{ command: string; args: string[] }> = [];
+    const removeCalls: string[] = [];
     const host = new DockerContainerHost({
       forceAvailable: true,
       modelGateway: {
@@ -318,8 +321,12 @@ describe("TASK-P1.50 MODEL_GATEWAY G2+C1+W1+E1", () => {
         stripVendorSecrets: true,
         llmBaseUrl: "http://model-gateway/",
       },
-      spawn: (spec) => {
-        seen.push([spec.command, ...spec.args]);
+      createSync: (args) => {
+        createCalls.push(args);
+        return { status: 0, stdout: `${id64}\n`, stderr: "" };
+      },
+      spawn: (opts) => {
+        startCalls.push({ command: opts.command, args: opts.args });
         return {
           pid: 4242,
           lines: (async function* () {})(),
@@ -328,7 +335,10 @@ describe("TASK-P1.50 MODEL_GATEWAY G2+C1+W1+E1", () => {
           stderr: () => "",
         };
       },
-      cleanup: () => undefined,
+      removeSync: (id) => {
+        removeCalls.push(id);
+        return { status: 0, stdout: "", stderr: "" };
+      },
     });
     const work = path.join(dir, "wt");
     fs.mkdirSync(work);
@@ -339,11 +349,22 @@ describe("TASK-P1.50 MODEL_GATEWAY G2+C1+W1+E1", () => {
       secretFiles: [containerSecretFile("LLM_API_KEY", key)],
     });
     expect(outcome.via).toBe("exit");
-    expect(seen.length).toBe(1);
-    const argv = seen[0]!.join("\0");
-    expect(argv).toContain("--network\0none");
-    expect(argv).not.toContain(key);
-    expect(argv).toContain(MODEL_GATEWAY_SOCKET_ENV_KEY);
+
+    // 保留原有断言：create argv 仍验证网络隔离 / 网关 socket / 不泄漏 Key
+    expect(createCalls.length).toBe(1);
+    const createArgv = createCalls[0]!.join("\0");
+    expect(createArgv).toContain("--network\0none");
+    expect(createArgv).not.toContain(key);
+    expect(createArgv).toContain(MODEL_GATEWAY_SOCKET_ENV_KEY);
+
+    // TASK #775 生命周期身份链断言
+    expect(createCalls[0]![0]).toBe("create"); // 走 create，不是旧 run
+    expect(createCalls[0]).not.toContain("--rm"); // 不再 run --rm
+    expect(startCalls.length).toBe(1);
+    expect(startCalls[0]!.command).toBe("docker");
+    expect(startCalls[0]!.args).toEqual(["start", "--attach", id64]); // start 用 create 返回的同一 ID
+    expect(removeCalls).toEqual([id64]); // rm 收到同一 ID
+    expect(outcome.containerCleanup).toBe("removed");
   });
 
   it("C1：OpenHands adapter MODEL_GATEWAY 模式不把 Key 放进 sandboxInput", async () => {

@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { appendDaemonLog } from "../../core/debug-log";
+import { appendDaemonLog, redactSecrets } from "../../core/debug-log";
 import {
   CONTAINER_SECRET_ENV_KEYS,
   GIT_TMPFS_SKIP_LOG_KIND,
@@ -13,6 +13,7 @@ import {
   prepareHostPlaceholders,
   resolveScopedMounts,
   validateSandboxInput,
+  type ContainerCleanupStatus,
   type ContainerHostPort,
   type GitTmpfsSkipLogDetail,
   type SandboxMount,
@@ -60,6 +61,64 @@ export interface DockerProbe {
   detail: string;
 }
 
+/** `spawnSync` 归一化结果（create/remove 注入与结果分类复用） */
+export interface DockerSyncResult {
+  /** null = 进程未正常退出（spawn 失败 / 信号 / 超时） */
+  status: number | null;
+  stdout: string;
+  stderr: string;
+  signal?: string | null;
+  error?: string;
+}
+
+/**
+ * TASK #775：严格解析 `docker create` 成功 stdout。
+ * 仅接受 `<64 位小写 hex>\n`；不 trim、不从混合输出提取、不允许多行/多 token。
+ */
+export function parseContainerId(raw: string): string | null {
+  const m = /^([0-9a-f]{64})\n$/.exec(raw);
+  return m?.[1] ?? null;
+}
+
+/** 脱敏（fail-closed）：脱敏失败时不回退原文，返回固定占位符。 */
+function redactSafely(raw: string): string {
+  try {
+    return redactSecrets(raw);
+  } catch {
+    return "[REDACTED]";
+  }
+}
+
+/**
+ * TASK #775：`docker rm -f` 结果分类（方案 2：失败关闭，不依赖 stderr 格式）。
+ * status 0 → removed；status null → uncertain；其余非零 → failed。
+ * 不因 stderr 含 "No such container" 推断清理成功。
+ */
+export function classifyCleanupResult(
+  result: DockerSyncResult,
+): ContainerCleanupStatus {
+  if (result.status === 0) return "removed";
+  if (result.status === null) return "uncertain";
+  return "failed";
+}
+
+type CreateResultKind =
+  | "success_with_valid_id"
+  | "success_with_invalid_id"
+  | "indeterminate_failure";
+
+/**
+ * create 结果只分三类；任何数字非零一律 indeterminate（不据 stderr 文字判定拒绝）。
+ */
+function classifyCreateResult(result: DockerSyncResult): CreateResultKind {
+  if (result.status === 0) {
+    return parseContainerId(result.stdout) === null
+      ? "success_with_invalid_id"
+      : "success_with_valid_id";
+  }
+  return "indeterminate_failure";
+}
+
 export interface DockerContainerHostOptions {
   /** docker 可执行文件，默认 `docker` */
   dockerPath?: string;
@@ -101,10 +160,15 @@ export interface DockerContainerHostOptions {
   /** 测试可替换 spawn（默认 `spawnManaged`） */
   spawn?: typeof spawnManaged;
   /**
-   * 测试可替换容器清理（默认 `docker rm -f`）。
-   * 容器客户端被 SIGKILL 时容器本身不会随之消失，必须显式清理，避免孤儿容器。
+   * 测试可替换 `docker create` 同步执行（默认 spawnSync 封装）。
    */
-  cleanup?: (name: string) => void;
+  createSync?: (args: string[]) => DockerSyncResult;
+  /**
+   * 测试可替换 `docker rm -f` 同步执行（默认 spawnSync 封装）。
+   * 入参只接受已通过 parseContainerId 校验的完整 64 位小写 hex ID。
+   * 容器客户端被 SIGKILL 时容器本身不会随之消失，必须按 ID 显式清理，避免孤儿容器。
+   */
+  removeSync?: (id: string) => DockerSyncResult;
   /**
    * TASK-P1.40：daemon 仓库根（写入 `.stagent/logs/daemon.jsonl`）。
    * 缺省时从 worktree 路径反推 `<repo>/.stagent/worktrees/...`；
@@ -205,6 +269,9 @@ const DOCKER_CLIENT_ENV = [
   "DOCKER_TLS_VERIFY",
   "DOCKER_CERT_PATH",
 ] as const;
+
+/** TASK #775：create 结果无可信 ID 时的残留日志 kind */
+const CONTAINER_RESIDUE_LOG_KIND = "sandbox.container_residue_unverified";
 
 function clientEnv(): NodeJS.ProcessEnv {
   const out: NodeJS.ProcessEnv = {};
@@ -358,7 +425,7 @@ export class DockerContainerHost implements ContainerHostPort {
   }
 
   /**
-   * 构造 `docker run` argv（纯构建，便于逐字断言）。
+   * 构造 `docker create` argv（纯构建，便于逐字断言）。
    * `secrets` 为已物化的只读挂载；测试可不传。不得把 secret 明文塞进 `-e`。
    */
   buildArgs(
@@ -391,8 +458,7 @@ export class DockerContainerHost implements ContainerHostPort {
     }
 
     const args: string[] = [
-      "run",
-      "--rm",
+      "create",
       "--name",
       name,
       ...(this.opts.imagePullPolicy === undefined
@@ -504,6 +570,21 @@ export class DockerContainerHost implements ContainerHostPort {
     return args;
   }
 
+  /** 构造 `docker start --attach <id>` argv；id 必须已通过 parseContainerId 校验。 */
+  buildStartArgs(id: string): string[] {
+    return ["start", "--attach", id];
+  }
+
+  /** 构造 `docker rm -f <id>` argv；仅接受完整 64 位小写 hex，否则失败关闭。 */
+  buildRemoveArgs(id: string): string[] {
+    if (!/^[0-9a-f]{64}$/.test(id)) {
+      throw new Error(
+        "[E_CONTAINER_ID_INVALID] docker rm requires a validated 64-hex container id",
+      );
+    }
+    return ["rm", "-f", id];
+  }
+
   private mountArg(mount: SandboxMount): string {
     const target = assertMountTarget(mount.target, this.containerWorkRoot);
     const source = path.resolve(mount.source);
@@ -583,6 +664,7 @@ export class DockerContainerHost implements ContainerHostPort {
       via: "rejected",
       rejection,
       durationMs: Date.now() - started,
+      containerCleanup: "skipped",
     });
 
     if (!this.isAvailable()) {
@@ -682,13 +764,68 @@ export class DockerContainerHost implements ContainerHostPort {
       throw err;
     }
 
+    // TASK #775 阶段 A：create 阶段 —— 取得并严格校验完整 Container ID
+    let createResult: DockerSyncResult;
+    try {
+      createResult = this.createContainerSync(args);
+    } catch (err) {
+      // createSync 抛异常 → 归一化为 indeterminate_failure：不按名称/ID 删除，
+      // 只记残留并失败关闭，绝不宣称「未创建」或「已清理」。
+      const summary = redactSafely(
+        err instanceof Error ? err.message : String(err),
+      ).slice(0, 200);
+      this.logContainerResidue(
+        path.resolve(safe.worktreeRoot),
+        name,
+        {
+          status: null,
+          stdout: "",
+          stderr: "",
+          error: summary,
+        },
+      );
+      cleanupMaterializedSecrets(materialized);
+      cleanupRuntimeNodeModulesMountpoint();
+      return {
+        ...rejected(
+          "HOST_UNAVAILABLE",
+          `docker create threw (indeterminate result): ${summary}`,
+        ),
+        containerCleanup: "unverified_residue",
+      };
+    }
+    const containerId =
+      classifyCreateResult(createResult) === "success_with_valid_id"
+        ? parseContainerId(createResult.stdout)
+        : null;
+
+    if (containerId === null) {
+      // 无可信 ID（success_with_invalid_id / indeterminate_failure）：
+      // 一律不按名称/标签/PID 删除，只记残留并失败关闭。
+      this.logContainerResidue(
+        path.resolve(safe.worktreeRoot),
+        name,
+        createResult,
+      );
+      cleanupMaterializedSecrets(materialized);
+      cleanupRuntimeNodeModulesMountpoint();
+      const reason =
+        createResult.status === 0
+          ? "docker create succeeded but returned no valid full container id"
+          : "docker create result indeterminate (no trusted container id)";
+      return {
+        ...rejected("HOST_UNAVAILABLE", reason),
+        containerCleanup: "unverified_residue",
+      };
+    }
+
     let proc: ManagedProcess;
     let via: SandboxRunOutcome["via"] = "exit";
     try {
       // TASK-P1.11: Docker client 仅注入 clientEnv() 白名单环境变量
       proc = (this.opts.spawn ?? spawnManaged)({
         command: this.docker(),
-        args,
+        args: this.buildStartArgs(containerId),
         cwd: path.resolve(safe.worktreeRoot),
         env: clientEnv(),
         ...(signal === undefined ? {} : { signal }),
@@ -704,12 +841,16 @@ export class DockerContainerHost implements ContainerHostPort {
         via = "rejected";
       }
     } catch (err) {
+      const cleanupStatus = this.cleanupContainerById(containerId);
       cleanupMaterializedSecrets(materialized);
       cleanupRuntimeNodeModulesMountpoint();
-      return rejected(
-        "HOST_UNAVAILABLE",
-        `failed to launch docker client: ${err instanceof Error ? err.message : String(err)}`,
-      );
+      return {
+        ...rejected(
+          "HOST_UNAVAILABLE",
+          `failed to launch docker start: ${err instanceof Error ? err.message : String(err)}`,
+        ),
+        containerCleanup: cleanupStatus,
+      };
     }
 
     try {
@@ -773,10 +914,9 @@ export class DockerContainerHost implements ContainerHostPort {
         via = "SIGKILL";
       }
 
-      if (via !== "exit") {
-        // docker 客户端被杀不会带走容器：显式清理，避免孤儿容器
-        this.cleanupContainer(name);
-      }
+      // TASK #775：持有可信 ID，一律按 ID 清理（无 --rm，正常退出也须显式 rm）。
+      // 不得把 Docker CLI 的 {code, signal} 当作容器运行状态。
+      const cleanupStatus = this.cleanupContainerById(containerId);
 
       const outcomeMountMode: SandboxMountMode = mountSpec
         ? mountSpec.mode
@@ -800,6 +940,7 @@ export class DockerContainerHost implements ContainerHostPort {
           ? { rejection: "HOST_UNAVAILABLE" as const }
           : {}),
         durationMs: Date.now() - started,
+        containerCleanup: cleanupStatus,
         mountMode: outcomeMountMode,
         mountCount: outcomeMountCount,
         ...(skippedDueToGitFile
@@ -852,19 +993,88 @@ export class DockerContainerHost implements ContainerHostPort {
     emitGitTmpfsSkipLog(detail);
   }
 
-  private cleanupContainer(name: string): void {
-    if (this.opts.cleanup !== undefined) {
-      this.opts.cleanup(name);
-      return;
+  private createContainerSync(args: string[]): DockerSyncResult {
+    if (this.opts.createSync !== undefined) return this.opts.createSync(args);
+    const r = spawnSync(this.docker(), args, {
+      encoding: "utf8",
+      timeout: this.opts.probeTimeoutMs ?? 5_000,
+      env: clientEnv(),
+    });
+    return {
+      status: r.status,
+      stdout: r.stdout ?? "",
+      stderr: r.stderr ?? "",
+      ...(r.signal === null ? {} : { signal: r.signal }),
+      ...(r.error === undefined ? {} : { error: r.error.message }),
+    };
+  }
+
+  private removeContainerSync(id: string): DockerSyncResult {
+    if (this.opts.removeSync !== undefined) return this.opts.removeSync(id);
+    const r = spawnSync(this.docker(), this.buildRemoveArgs(id), {
+      encoding: "utf8",
+      timeout: 5_000,
+      env: clientEnv(),
+    });
+    return {
+      status: r.status,
+      stdout: r.stdout ?? "",
+      stderr: r.stderr ?? "",
+      ...(r.signal === null ? {} : { signal: r.signal }),
+      ...(r.error === undefined ? {} : { error: r.error.message }),
+    };
+  }
+
+  /** 持有可信 ID 时按 ID 清理并分类结果（removed / failed / uncertain）。 */
+  private cleanupContainerById(id: string): ContainerCleanupStatus {
+    return classifyCleanupResult(this.removeContainerSync(id));
+  }
+
+  private logContainerResidue(
+    worktreeRoot: string,
+    name: string,
+    result: DockerSyncResult,
+  ): void {
+    const repoRoot =
+      (typeof this.opts.repoRoot === "string" &&
+      this.opts.repoRoot.trim() !== ""
+        ? path.resolve(this.opts.repoRoot)
+        : undefined) ?? inferDaemonRepoRootFromWorktree(worktreeRoot);
+    const detail: Record<string, unknown> = {
+      containerName: name,
+      ownership: "unconfirmed",
+      action: "manual_review",
+      status: result.status,
+      ...(result.error === undefined
+        ? {}
+        : { error: redactSafely(result.error).slice(0, 200) }),
+      ...(result.signal === null || result.signal === undefined
+        ? {}
+        : { signal: result.signal }),
+      ...(result.stderr.trim() === ""
+        ? {}
+        : { stderr: redactSafely(result.stderr).slice(-400) }),
+    };
+    if (repoRoot !== undefined) {
+      try {
+        (this.opts.appendDaemonLog ?? appendDaemonLog)(repoRoot, {
+          level: "warn",
+          kind: CONTAINER_RESIDUE_LOG_KIND,
+          detail,
+        });
+        return;
+      } catch {
+        // 可观测性失败不得阻断失败关闭
+      }
     }
-    try {
-      spawnSync(this.docker(), ["rm", "-f", name], {
-        encoding: "utf8",
-        timeout: 5_000,
-      });
-    } catch {
-      // 清理失败不覆盖真实终止态；容器残留由运维侧 docker ps 可见
-    }
+    console.warn(
+      JSON.stringify({
+        ts: new Date().toISOString(),
+        level: "warn",
+        kind: CONTAINER_RESIDUE_LOG_KIND,
+        detail,
+      }),
+    );
   }
 }
 
