@@ -15,6 +15,9 @@ import {
   type SoftwareContract,
 } from "../../src/lib/contract.schema";
 import { ContractOrchestrator } from "../../daemon/pipeline/orchestrator";
+import { AdapterRegistry } from "../../daemon/worker/adapter-registry";
+import type { CodingWorkerAdapter } from "../../daemon/worker/worker-adapter.interface";
+import type { WorkerDispatchFactory } from "../../daemon/worker/worker-dispatch";
 import { createTaskWorktree } from "../../daemon/git/worktree-manager";
 import { StagentDaemon } from "../../daemon/server";
 import { writeRepoTrustRecord } from "../../daemon/worker/threat-guard";
@@ -22,7 +25,11 @@ import type {
   ContainerHostPort,
   SandboxRunInput,
 } from "../../daemon/worker/sandbox/container-host";
-import { resolveScopedMounts } from "../../daemon/worker/sandbox/container-host";
+import {
+  resolveScopedMounts,
+  runInSandbox,
+  sandboxWitness,
+} from "../../daemon/worker/sandbox/container-host";
 import {
   DockerContainerHost,
   type DockerProbe,
@@ -472,6 +479,14 @@ describe("TASK-P1.81 verification command container", () => {
 
 const VERIFICATION_IMAGE =
   "ghcr.io/he18718143986-design/ide-verification@sha256:d677e96ebeabcf4d07aefbe143d59b611a693232ccb8a8cb05c4e68638708ead";
+const WORKER_IMAGE =
+  "node:22.24.0-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070";
+const P181_TEST_ADAPTER_ID = "stagent.test.p1-81-daemon-execute";
+
+const dockerIntegrationDescribe =
+  process.env["P1_81_ENABLE_DOCKER_INTEGRATION_TEST"] === "1"
+    ? describe
+    : describe.skip;
 
 type ExecuteResponse = {
   evidence?: {
@@ -479,6 +494,13 @@ type ExecuteResponse = {
       status?: string;
       reason_code?: string;
       summary?: string;
+    };
+    worker_control_mode?: string;
+    sandbox_witness?: {
+      host_kind?: string;
+      via?: string;
+      mount_mode?: string;
+      mount_count?: number;
     };
     verification_results?: Array<{
       command_alias: string;
@@ -536,6 +558,88 @@ function makeGitBackedRepo(): string {
   return root;
 }
 
+function makeWorkerContainerHost(repoRoot: string): DockerContainerHost {
+  return new DockerContainerHost({
+    image: WORKER_IMAGE,
+    imagePullPolicy: "never",
+    repoRoot,
+    namePrefix: "p181-worker-witness",
+  });
+}
+
+function makeP181WorkerRegistry(): AdapterRegistry {
+  const registry = new AdapterRegistry();
+  const adapter: CodingWorkerAdapter = {
+    declaration: {
+      adapter_id: P181_TEST_ADAPTER_ID,
+      protocol_version: "1.0.0",
+      model_metering_source: "LOCAL_ESTIMATE",
+      tool_interception_supported: false,
+      filesystem_permissions: "DIRECT_UNCONTROLLED",
+      command_permissions: "UNRESTRICTED_SHELL",
+      cancellation_supported: true,
+      session_recovery_supported: false,
+      network_requirements: "NONE",
+      platform_support: ["darwin-arm64"],
+      known_limitations: [
+        "Test-only fixed command adapter; no model call or production OpenHands integration.",
+      ],
+    },
+    kind: "MANAGED_AI",
+    run: async () => ({
+      changes: [],
+      log: [],
+      usage: { inputTokens: 0, outputTokens: 0 },
+    }),
+  };
+  registry.register(adapter, "SANDBOX_ENFORCED");
+
+  const dispatchFactory: WorkerDispatchFactory = (context) => ({
+    run: async (signal) => {
+      const host = context.containerHost;
+      if (host === undefined) {
+        throw new Error("P1.81 test Worker ContainerHost was not provided");
+      }
+      const input: SandboxRunInput = {
+        worktreeRoot: context.worktreeRoot,
+        argv: [
+          "node",
+          "-e",
+          "if(process.platform!=='linux'||process.arch!=='arm64')process.exit(41);console.log('P1_81_WORKER_WITNESS_OK:linux:arm64')",
+        ],
+        timeoutMs: 30_000,
+        maxOutputChars: 10_000,
+        networkPolicy: "DENY",
+        mountMode: "scoped",
+        scope: {
+          writable_paths:
+            context.contract.authorization.file_system_scope.writable_paths,
+          strict_pattern_paths: true,
+        },
+      };
+      const outcome = await runInSandbox(host, input, signal);
+      if (outcome.via !== "exit" || outcome.exitCode !== 0) {
+        throw new Error(
+          "P1.81 test Worker did not complete in its Docker sandbox: " +
+            outcome.via +
+            " / " +
+            String(outcome.exitCode),
+        );
+      }
+      return {
+        applied: false,
+        changes: [],
+        log: [outcome.stdout],
+        usage: { inputTokens: 0, outputTokens: 0 },
+        blockers: [],
+        sandbox: sandboxWitness(host, input, outcome),
+      };
+    },
+  });
+  registry.registerDispatchFactory(P181_TEST_ADAPTER_ID, dispatchFactory);
+  return registry;
+}
+
 function makePendingVerificationContract(title: string): SoftwareContract {
   const draft = createContractDraft({
     title,
@@ -554,7 +658,7 @@ function makePendingVerificationContract(title: string): SoftwareContract {
       },
     ],
     workerSpec: {
-      adapter_id: "stagent.test.p1-81-verification",
+      adapter_id: P181_TEST_ADAPTER_ID,
       control_mode: "SANDBOX_ENFORCED",
     },
   });
@@ -632,7 +736,7 @@ function postWithoutBody<T>(
   });
 }
 
-describe("TASK-P1.81 live Daemon verification boundary", () => {
+dockerIntegrationDescribe("TASK-P1.81 live Daemon verification boundary", () => {
   it(
     "returns BLOCKED through POST /api/contracts/:id/execute when no image is configured, without host execution",
     async () => {
@@ -642,15 +746,8 @@ describe("TASK-P1.81 live Daemon verification boundary", () => {
       process.env["STAGENT_VERIFICATION_IMAGE"] = "";
       delete process.env["STAGENT_DISABLE_CONTAINER"];
 
-      const unexpectedWorkerHost: ContainerHostPort = {
-        kind: "DOCKER",
-        isAvailable: () => true,
-        run: async () => {
-          throw new Error(
-            "unexpected Worker Host invocation in execute-only test",
-          );
-        },
-      };
+      const workerHost = makeWorkerContainerHost(repoRoot);
+      expect(workerHost.isAvailable()).toBe(true);
       let daemon: StagentDaemon | undefined;
       try {
         daemon = new StagentDaemon({
@@ -660,7 +757,8 @@ describe("TASK-P1.81 live Daemon verification boundary", () => {
           enableCrashRecovery: false,
           autoShutdownSignals: false,
           persistenceGcIntervalMs: 0,
-          containerHost: unexpectedWorkerHost,
+          containerHost: workerHost,
+          workerRegistry: makeP181WorkerRegistry(),
           consolePublicDir: null,
         });
         const info = await daemon.start();
@@ -672,17 +770,42 @@ describe("TASK-P1.81 live Daemon verification boundary", () => {
           repoRoot,
           contract,
         );
-        const response = await postWithoutBody<ExecuteResponse>(
+        const baseUrl =
           "http://127.0.0.1:" +
-            info.port +
-            "/api/contracts/" +
-            encodeURIComponent(contract.contract_id) +
-            "/execute",
+          info.port +
+          "/api/contracts/" +
+          encodeURIComponent(contract.contract_id);
+        type WorkerResponse = {
+          result?: {
+            sandbox?: {
+              host_kind?: string;
+              via?: string;
+              mount_mode?: string;
+            };
+          };
+        };
+        const workerResponse = await postWithoutBody<WorkerResponse>(
+          baseUrl + "/run-worker",
+          daemon.getSessionToken() ?? "",
+        );
+        expect(workerResponse.result?.sandbox?.via).toBe("exit");
+        expect(workerResponse.result?.sandbox?.host_kind).not.toBe("unknown");
+        expect(workerResponse.result?.sandbox?.mount_mode).toBe("scoped");
+
+        const response = await postWithoutBody<ExecuteResponse>(
+          baseUrl + "/execute",
           daemon.getSessionToken() ?? "",
         );
 
         expect(response.statusCode).toBe(200);
         expect(response.body.evidence?.verdict?.status).toBe("BLOCKED");
+        expect(response.body.evidence?.worker_control_mode).toBe(
+          "SANDBOX_ENFORCED",
+        );
+        expect(response.body.evidence?.sandbox_witness?.via).toBe("exit");
+        expect(
+          response.body.evidence?.sandbox_witness?.mount_mode,
+        ).toBe("scoped");
         const verification =
           response.body.evidence?.verification_results?.find(
             (item) => item.command_alias === "verification-smoke",
@@ -697,6 +820,19 @@ describe("TASK-P1.81 live Daemon verification boundary", () => {
             path.join(worktree, "src", "p1-81-host-fallback-marker.txt"),
           ),
         ).toBe(false);
+        const workerLeftovers = execFileSync(
+          "docker",
+          [
+            "ps",
+            "-a",
+            "--filter",
+            "name=p181-worker-witness",
+            "--format",
+            "{{.Names}}",
+          ],
+          { cwd: repoRoot, encoding: "utf8" },
+        );
+        expect(workerLeftovers.trim()).toBe("");
       } finally {
         try {
           if (daemon?.isRunning) await daemon.stop();
@@ -719,11 +855,6 @@ describe("TASK-P1.81 live Daemon verification boundary", () => {
   );
 });
 
-const dockerIntegrationDescribe =
-  process.env["P1_81_ENABLE_DOCKER_INTEGRATION_TEST"] === "1"
-    ? describe
-    : describe.skip;
-
 dockerIntegrationDescribe(
   "TASK-P1.81 real Daemon execute integration",
   () => {
@@ -736,6 +867,8 @@ dockerIntegrationDescribe(
         process.env["STAGENT_VERIFICATION_IMAGE"] = VERIFICATION_IMAGE;
         delete process.env["STAGENT_DISABLE_CONTAINER"];
 
+        const workerHost = makeWorkerContainerHost(repoRoot);
+        expect(workerHost.isAvailable()).toBe(true);
         let daemon: StagentDaemon | undefined;
         try {
           daemon = new StagentDaemon({
@@ -745,7 +878,8 @@ dockerIntegrationDescribe(
             enableCrashRecovery: false,
             autoShutdownSignals: false,
             persistenceGcIntervalMs: 0,
-            containerHost: null,
+            containerHost: workerHost,
+            workerRegistry: makeP181WorkerRegistry(),
             consolePublicDir: null,
           });
           const info = await daemon.start();
@@ -757,17 +891,42 @@ dockerIntegrationDescribe(
             repoRoot,
             contract,
           );
-          const response = await postWithoutBody<ExecuteResponse>(
+          const baseUrl =
             "http://127.0.0.1:" +
-              info.port +
-              "/api/contracts/" +
-              encodeURIComponent(contract.contract_id) +
-              "/execute",
+            info.port +
+            "/api/contracts/" +
+            encodeURIComponent(contract.contract_id);
+          type WorkerResponse = {
+            result?: {
+              sandbox?: {
+                host_kind?: string;
+                via?: string;
+                mount_mode?: string;
+              };
+            };
+          };
+          const workerResponse = await postWithoutBody<WorkerResponse>(
+            baseUrl + "/run-worker",
+            daemon.getSessionToken() ?? "",
+          );
+          expect(workerResponse.result?.sandbox?.via).toBe("exit");
+          expect(workerResponse.result?.sandbox?.host_kind).not.toBe("unknown");
+          expect(workerResponse.result?.sandbox?.mount_mode).toBe("scoped");
+
+          const response = await postWithoutBody<ExecuteResponse>(
+            baseUrl + "/execute",
             daemon.getSessionToken() ?? "",
           );
 
           expect(response.statusCode).toBe(200);
           expect(response.body.evidence?.verdict?.status).toBe("PASSED");
+          expect(response.body.evidence?.worker_control_mode).toBe(
+            "SANDBOX_ENFORCED",
+          );
+          expect(response.body.evidence?.sandbox_witness?.via).toBe("exit");
+          expect(
+            response.body.evidence?.sandbox_witness?.mount_mode,
+          ).toBe("scoped");
           const verification =
             response.body.evidence?.verification_results?.find(
               (item) => item.command_alias === "verification-smoke",
@@ -800,6 +959,19 @@ dockerIntegrationDescribe(
             { cwd: repoRoot, encoding: "utf8" },
           );
           expect(leftovers.trim()).toBe("");
+          const workerLeftovers = execFileSync(
+            "docker",
+            [
+              "ps",
+              "-a",
+              "--filter",
+              "name=p181-worker-witness",
+              "--format",
+              "{{.Names}}",
+            ],
+            { cwd: repoRoot, encoding: "utf8" },
+          );
+          expect(workerLeftovers.trim()).toBe("");
         } finally {
           try {
             if (daemon?.isRunning) await daemon.stop();
