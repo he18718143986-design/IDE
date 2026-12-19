@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -11,7 +11,10 @@ import {
 } from "../../daemon/git/worktree-manager";
 import { ContractOrchestrator } from "../../daemon/pipeline/orchestrator";
 import { AdapterRegistry } from "../../daemon/worker/adapter-registry";
-import { DockerContainerHost } from "../../daemon/worker/cli-host/docker-container-host";
+import {
+  DockerContainerHost,
+  parseContainerId,
+} from "../../daemon/worker/cli-host/docker-container-host";
 import {
   spawnManaged,
   type ManagedProcess,
@@ -80,6 +83,7 @@ type InspectedMount = {
 
 type DockerRunInspection = {
   containerName: string;
+  containerId?: string;
   argv: string[];
   inspect?: {
     platform?: string | undefined;
@@ -230,7 +234,6 @@ class RecordingContainerHost implements ContainerHostPort {
   readonly records: RecordedRun[] = [];
   readonly dockerRuns: DockerRunInspection[] = [];
   private available = true;
-  private readonly cleaned = new Set<string>();
   private readonly realHost: DockerContainerHost;
 
   constructor(options: {
@@ -245,8 +248,10 @@ class RecordingContainerHost implements ContainerHostPort {
       ...(options.verificationRuntimeNodeModulesOverlay === true
         ? { verificationRuntimeNodeModulesOverlay: true }
         : {}),
-      spawn: (spawnOptions) => this.spawnAndInspect(spawnOptions),
-      cleanup: (name) => this.cleanupOnce(name),
+      createSync: (args) => this.createAndRecord(args),
+      // The production host passes only its strictly validated create ID here.
+      // Inspect happens before rm, and rm is attempted even when inspect fails.
+      removeSync: (id) => this.inspectAndRemove(id),
     });
     this.kind = this.realHost.kind ?? "docker/unknown";
   }
@@ -283,49 +288,54 @@ class RecordingContainerHost implements ContainerHostPort {
     }
   }
 
-  private spawnAndInspect(options: ManagedProcessOptions): ManagedProcess {
-    const commandName = path.basename(options.command);
-    if (commandName !== "docker" || options.args[0] !== "run") {
-      return spawnManaged(options);
-    }
-
-    const nameIndex = options.args.indexOf("--name");
+  private createAndRecord(args: string[]) {
+    const result = spawnSync("docker", args, {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    const nameIndex = args.indexOf("--name");
     const containerName =
-      nameIndex >= 0 ? options.args[nameIndex + 1] : undefined;
-    if (
-      typeof containerName !== "string" ||
-      !/^[A-Za-z0-9_.-]+$/.test(containerName)
-    ) {
-      throw new Error("B7 failed: docker run did not provide a valid --name");
-    }
-
-    // The test wrapper removes only --rm so that the exited container can be inspected.
-    const dockerArgv = options.args.filter((arg) => arg !== "--rm");
-    const record: DockerRunInspection = {
+      nameIndex >= 0 && typeof args[nameIndex + 1] === "string"
+        ? args[nameIndex + 1]!
+        : "unknown";
+    const containerId =
+      result.status === 0 ? parseContainerId(result.stdout ?? "") : null;
+    this.dockerRuns.push({
       containerName,
-      argv: [...dockerArgv],
+      ...(containerId === null ? {} : { containerId }),
+      argv: [...args],
+    });
+    return {
+      status: result.status,
+      stdout: result.stdout ?? "",
+      stderr: result.stderr ?? "",
+      ...(result.signal === null ? {} : { signal: result.signal }),
+      ...(result.error === undefined ? {} : { error: result.error.message }),
     };
-    this.dockerRuns.push(record);
+  }
 
-    const process = spawnManaged({ ...options, args: dockerArgv });
-    const exited = process.exited.then(async (exitResult) => {
-      let inspectFailure: string | undefined;
-      let cleanupFailure: string | undefined;
-      try {
-        const raw = execFileSync("docker", ["inspect", containerName], {
-          encoding: "utf8",
-          stdio: ["ignore", "pipe", "pipe"],
-        });
-        const parsed = JSON.parse(raw) as Array<{
-          Platform?: string;
-          HostConfig?: { NetworkMode?: string };
-          State?: { ExitCode?: number };
-          Mounts?: InspectedMount[];
-        }>;
-        const inspected = parsed[0];
-        if (!inspected || !Array.isArray(inspected.Mounts)) {
-          throw new Error("docker inspect returned no container Mounts array");
-        }
+  private inspectAndRemove(id: string) {
+    const record = this.dockerRuns.find((entry) => entry.containerId === id);
+    let inspectFailure: string | undefined;
+    let cleanupFailure: string | undefined;
+    let removeResult: ReturnType<typeof spawnSync> | undefined;
+
+    try {
+      const raw = execFileSync("docker", ["inspect", id], {
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      const parsed = JSON.parse(raw) as Array<{
+        Platform?: string;
+        HostConfig?: { NetworkMode?: string };
+        State?: { ExitCode?: number };
+        Mounts?: InspectedMount[];
+      }>;
+      const inspected = parsed[0];
+      if (!inspected || !Array.isArray(inspected.Mounts)) {
+        throw new Error("docker inspect returned no container Mounts array");
+      }
+      if (record) {
         record.inspect = {
           ...(inspected.Platform === undefined
             ? {}
@@ -335,45 +345,52 @@ class RecordingContainerHost implements ContainerHostPort {
             : { networkMode: inspected.HostConfig.NetworkMode }),
           ...(inspected.State?.ExitCode === undefined
             ? {}
-            : {
-                exitCode: inspected.State.ExitCode,
-              }),
+            : { exitCode: inspected.State.ExitCode }),
           mounts: inspected.Mounts,
         };
-      } catch (error) {
-        inspectFailure = error instanceof Error ? error.message : String(error);
-        record.inspectError = inspectFailure;
-      } finally {
-        try {
-          this.cleanupOnce(containerName);
-        } catch (error) {
+      }
+    } catch (error) {
+      inspectFailure = error instanceof Error ? error.message : String(error);
+      if (record) record.inspectError = inspectFailure;
+    } finally {
+      try {
+        removeResult = spawnSync("docker", ["rm", "-f", id], {
+          encoding: "utf8",
+          stdio: ["ignore", "pipe", "pipe"],
+        });
+        if (removeResult.status !== 0) {
           cleanupFailure =
-            error instanceof Error ? error.message : String(error);
-          record.cleanupError = cleanupFailure;
+            removeResult.error?.message ||
+            (removeResult.stderr ?? "").trim() ||
+            `docker rm -f exited with ${String(removeResult.status)}`;
+          if (record) record.cleanupError = cleanupFailure;
         }
+      } catch (error) {
+        cleanupFailure = error instanceof Error ? error.message : String(error);
+        if (record) record.cleanupError = cleanupFailure;
       }
+    }
 
-      if (inspectFailure || cleanupFailure) {
-        throw new Error(
-          "B7 failed for " +
-            containerName +
-            ": " +
-            [inspectFailure, cleanupFailure].filter(Boolean).join("; "),
-        );
-      }
-      return exitResult;
-    });
-
-    return { ...process, exited } as ManagedProcess;
-  }
-
-  private cleanupOnce(containerName: string): void {
-    if (this.cleaned.has(containerName)) return;
-    this.cleaned.add(containerName);
-    execFileSync("docker", ["rm", "-f", containerName], {
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
-    });
+    if (inspectFailure || cleanupFailure) {
+      throw new Error(
+        "B7 failed for container ID " +
+          id +
+          ": " +
+          [inspectFailure, cleanupFailure].filter(Boolean).join("; "),
+      );
+    }
+    if (!removeResult) {
+      throw new Error("B7 failed: docker rm -f was not attempted");
+    }
+    return {
+      status: removeResult.status,
+      stdout: removeResult.stdout ?? "",
+      stderr: removeResult.stderr ?? "",
+      ...(removeResult.signal === null ? {} : { signal: removeResult.signal }),
+      ...(removeResult.error === undefined
+        ? {}
+        : { error: removeResult.error.message }),
+    };
   }
 }
 
