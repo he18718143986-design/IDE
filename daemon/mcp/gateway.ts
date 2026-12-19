@@ -1895,7 +1895,9 @@ export class ScopedWorktreeGateway {
           });
           return {
             isError: true,
-            content: [{ type: "text", text: `[${E_UNAUTHORIZED_COMMAND}] ${msg}` }],
+            content: [
+              { type: "text", text: `[${E_UNAUTHORIZED_COMMAND}] ${msg}` },
+            ],
             error: {
               code: E_UNAUTHORIZED_COMMAND,
               message: msg,
