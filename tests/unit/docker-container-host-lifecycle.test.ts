@@ -359,4 +359,59 @@ describe("生命周期（mock 注入，无真实 Docker）", () => {
       }),
     );
   });
+
+  it("docker create preserves the original run isolation and scoped mount arguments", () => {
+    const host = new DockerContainerHost({
+      forceAvailable: true,
+      image: "example/verification@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      imagePullPolicy: "never",
+      memoryLimit: "1536m",
+      cpus: "1.5",
+      pidsLimit: 128,
+      capAdd: ["DAC_OVERRIDE"],
+      verificationRuntimeNodeModulesOverlay: true,
+    });
+    const args = host.buildArgs(
+      {
+        worktreeRoot: worktree,
+        argv: ["node", "-e", "process.exit(0)"],
+        networkPolicy: "DENY",
+        mountMode: "readonly_enforced",
+        scope: { writable_paths: [] },
+        mounts: [{ source: worktree, target: "/input", readonly: true }],
+        env: { STAGENT_TEST_FLAG: "1" },
+      },
+      "stagent-create-args-test",
+    );
+
+    expect(args[0]).toBe("create");
+    expect(args).not.toContain("--rm");
+    expect(args).toContain("--pull=never");
+    expect(args).toContain("--network");
+    expect(args[args.indexOf("--network") + 1]).toBe("none");
+    expect(args).toContain("--cap-drop");
+    expect(args[args.indexOf("--cap-drop") + 1]).toBe("ALL");
+    expect(args).toContain("--cap-add");
+    expect(args[args.indexOf("--cap-add") + 1]).toBe("DAC_OVERRIDE");
+    expect(args).toContain("--security-opt");
+    expect(args[args.indexOf("--security-opt") + 1]).toBe("no-new-privileges");
+    expect(args).toContain("--pids-limit");
+    expect(args[args.indexOf("--pids-limit") + 1]).toBe("128");
+    expect(args).toContain("--memory");
+    expect(args[args.indexOf("--memory") + 1]).toBe("1536m");
+    expect(args).toContain("--cpus");
+    expect(args[args.indexOf("--cpus") + 1]).toBe("1.5");
+    expect(args).toContain("--tmpfs");
+    expect(args).toContain("/work/node_modules:rw,noexec,nosuid,nodev");
+    expect(args).toContain("/work/.tmp:rw,noexec,nosuid,nodev");
+    expect(args).toContain("-w");
+    expect(args[args.indexOf("-w") + 1]).toBe("/work");
+    expect(args).toContain("-e");
+    expect(args).toContain("STAGENT_TEST_FLAG=1");
+    expect(args).toContain("-v");
+    expect(args.some((arg) => arg.endsWith(":/input:ro"))).toBe(true);
+    expect(args).toContain("example/verification@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
+    expect(args.slice(-3)).toEqual(["node", "-e", "process.exit(0)"]);
+  });
+
 });
