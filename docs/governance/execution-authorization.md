@@ -62,6 +62,23 @@ A missing historical approval must remain an evidence gap
 until resolved through contemporaneous evidence or an
 explicit user governance decision.
 
+### 2.6 Default execution posture
+
+Absent explicit, operation-specific authorization, the default
+posture is **STRICT_READ_ONLY / DESIGN_ONLY**.
+
+This is a persistent policy default, not an authorization record.
+It grants no permission to implement, write repository files,
+create branches, build, run tests, perform browser runtime work,
+capture screenshots, create or execute contracts, operate production,
+commit, create pull requests, approve, or merge.
+
+An explicit authorization may permit only the operations and
+resources stated in that authorization. Session-specific permission
+is ephemeral and does not change this policy default for future
+sessions. The scope and stop conditions of the applicable task card
+remain controlling.
+
 ## 3. Roles
 
 The existing three-party role separation remains authoritative:
