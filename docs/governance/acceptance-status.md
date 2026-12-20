@@ -26,10 +26,13 @@ If current main HEAD differs from Snapshot Baseline:
 
 1. Mark the entire snapshot HISTORICAL.
 2. Do not present any row as a current verified status.
-3. Reconcile each row against its authoritative source.
-4. Update the snapshot baseline only after reconciliation.
-5. Preserve the previous snapshot history.
-6. The next maintainer must append `Superseded: <new-sha>` to the document header; do not rewrite the existing snapshot table or its historical claims.
+3. Preserve the previous snapshot history and its original claims.
+4. Baseline drift alone does not require a replacement snapshot.
+5. Only when a replacement snapshot is explicitly needed, reconcile
+   every row against its authoritative source, update the baseline
+   after reconciliation, and append the applicable
+   `Superseded: <new-sha>` disposition metadata without rewriting
+   the prior snapshot table or historical claims.
 
 A matching commit does not prove that external issue,
 CI, or environment state is unchanged.
@@ -135,17 +138,28 @@ f5cf19a11a4c20273b8901594f12bba97ca308c0
 
 They do not establish current-main UX acceptance.
 
-## 9. Status Update Rules
+## 9. Snapshot Generation and Status Update Rules
 
-When a task changes:
+When an underlying task or issue changes:
 
 1. Update the authoritative task card or issue first.
 2. Update its evidence record.
-3. Recheck the current repository baseline.
-4. Update the relevant snapshot row.
-5. Record the new verified_at_commit.
-6. Preserve the previous snapshot history.
-7. Never extend a snapshot's validity by changing `verified_at_commit`; recheck authoritative sources and create a new snapshot instead.
+3. Do not automatically refresh this snapshot solely because
+   the underlying status or main HEAD changed.
+
+Generate a new snapshot only when a current reconciliation is
+explicitly needed (for example, a phase review, merge request, or
+acceptance review). When generating one:
+
+1. Resolve and record the repository baseline.
+2. Recheck every item against its authoritative source.
+3. Record the verification date, source, result, and
+   `verified_at_commit` for each item.
+4. Preserve all prior snapshots and their historical claims.
+
+Never extend a snapshot's validity by changing
+`verified_at_commit`. A baseline mismatch makes it HISTORICAL
+under §2 but creates no automatic refresh obligation.
 
 This file must not become the source of truth for
 underlying task status.
@@ -208,8 +222,9 @@ This snapshot is a point-in-time reconciliation, not a status
 source of truth. GitHub issue / PR states and CI / environment
 state must be rechecked when the snapshot is next used. If main
 HEAD advances, this snapshot becomes HISTORICAL under §2; preserve
-it and create another reconciled snapshot rather than editing its
-claims or changing verified_at_commit.
+it. A replacement snapshot is generated only when explicitly
+needed, after full reconciliation; do not edit historical claims
+or change verified_at_commit.
 
 
 ---
@@ -217,6 +232,8 @@ claims or changing verified_at_commit.
 ## 11. Reconciled Snapshot — 2b9bf361
 
 > Snapshot Baseline: 2b9bf3610893dd786f94ada82bd5da9e08dd85df
+> Snapshot Disposition: HISTORICAL
+> Superseded: 98864069e8dc2fc35e7f021ac4421630db45ab87
 > Snapshot Status: CURRENT AT PREPARATION; becomes HISTORICAL when this closeout commit advances main
 > Prepared: 2026-12-20
 > Last checked: 2026-12-20
@@ -278,5 +295,6 @@ This snapshot is a point-in-time reconciliation, not a status
 source of truth. GitHub issue / PR states and CI / environment
 state must be rechecked when the snapshot is next used. If main
 HEAD advances, this snapshot becomes HISTORICAL under §2; preserve
-it and create another reconciled snapshot rather than editing its
-claims or changing verified_at_commit.
+it. A replacement snapshot is generated only when explicitly
+needed, after full reconciliation; do not edit historical claims
+or change verified_at_commit.
