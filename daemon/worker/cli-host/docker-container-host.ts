@@ -114,7 +114,10 @@ async function settleWithin<T>(
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([
-      promise.then((value) => ({ settled: true as const, value })),
+      promise.then(
+        (value) => ({ settled: true as const, value }),
+        () => ({ settled: false as const }),
+      ),
       new Promise<{ settled: false }>((resolve) => {
         timer = setTimeout(() => resolve({ settled: false }), timeoutMs);
       }),
