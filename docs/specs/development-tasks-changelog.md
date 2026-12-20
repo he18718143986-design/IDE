@@ -1,3 +1,12 @@
+## P-564 · 2026-12-20 · DEC-GOV-009 验收快照按需生成策略确认与落地
+
+- **确认与授权**：Tina 于 2026-12-20 审阅并确认 DEC-GOV-009；明确授权仅修改 `docs/governance/decision-records.md`、`docs/governance/acceptance-status.md`、`docs/specs/development-tasks-changelog.md`，单一 commit + Draft PR，不含合并授权。
+- **决策**：验收快照采用按需生成，不再因 main 前进或底层任务状态变化而自动刷新。历史快照不可变保留；基线漂移只触发 HISTORICAL 判定与历史保护，不自动产生替代快照义务。需要当前状态时，必须重新核验权威来源。
+- **实施范围**：追加 DEC-GOV-009（CONFIRMED）；澄清 §2 的基线漂移处理；修订 §9 的快照生成规则；将 §10.4 与 §11.5 的替代快照表述改为条件式；为 §11 追加 HISTORICAL disposition 与 `Superseded: 98864069e8dc2fc35e7f021ac4421630db45ab87`。不改变 §11 原基线、表格、逐项历史结果或 `verified_at_commit`。
+- **首次实践**：本次不生成新快照。PR #778 的合并使 §11 的基线与 main HEAD 不同，因此只追加历史处置元数据；不将旧快照改写为当前状态。
+- **编号核验**：施工前直接读取 main 上的 changelog；首条为 P-563，全文不存在 P-564，因此本条使用 P-564。未修改任务 index、矩阵或其他 specs / ledger 文件。
+- **提交边界**：仅三个授权路径；单一 commit 与 Draft PR；不含合并授权。提交前必须核对文件清单严格等于上述三条路径。
+
 ## P-563 · 2026-12-20 · TASK-GOV-001 首次登记与完工回写
 
 - **授权与范围**：Tina 明确授权仅修改 `docs/governance/acceptance-status.md`、`docs/specs/development-tasks-index.md`、`docs/specs/development-tasks-changelog.md`，以一个 commit 提交并创建一个 Draft PR；不含合并授权。其他路径禁止修改。

@@ -135,6 +135,40 @@ References:
 - docs/ledger/p1-81-verification-command-container.md
 - docs/governance/audit-registry/frontend-ux-audit.md
 
+
+### DEC-GOV-009: Acceptance snapshots are generated on demand
+
+Status: CONFIRMED
+
+Confirmed by Tina on 2026-12-20 after review of the decision draft.
+
+The `acceptance-status.md` snapshots are generated on demand,
+not continuously refreshed whenever main advances.
+
+Rules:
+
+- Preserve historical snapshots. Append disposition metadata; do not
+  rewrite their original tables or historical claims.
+- Generate a new snapshot only when a current reconciliation is
+  explicitly needed, such as a phase review, merge request, or
+  acceptance review.
+- Every generated snapshot must record its baseline SHA, verification
+  date, authoritative source for each item, and item-level result.
+- A main-baseline mismatch makes a snapshot HISTORICAL under §2,
+  but does not by itself require a replacement snapshot.
+- When current status is needed, recheck authoritative sources; never
+  infer current status solely from an older snapshot.
+
+The snapshot format, evidence classifications, §2 historical
+validity semantics, and item-level verification requirements remain
+unchanged.
+
+Reason: repeated main advances from e6766e49 through 1b4740da,
+2b9bf361, and 98864069 demonstrated that mandatory refresh after
+every merge creates an unbounded maintenance obligation. The audit
+value of a snapshot is its traceability and verifiability, not
+permanent synchronization with main.
+
 ## 4. Audit Principles
 
 ### DEC-AUDIT-001: Source review is not runtime acceptance
