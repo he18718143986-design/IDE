@@ -81,6 +81,7 @@ type DockerRunInspection = {
   containerId?: string;
   argv: string[];
   inspect?: {
+    containerId: string;
     platform?: string | undefined;
     networkMode?: string | undefined;
     exitCode?: number | undefined;
@@ -312,6 +313,10 @@ class RecordingContainerHost implements ContainerHostPort {
   private inspectAndRemove(id: string) {
     const record = this.dockerRuns.find((entry) => entry.containerId === id);
     let inspectFailure: string | undefined;
+    if (!record) {
+      inspectFailure =
+        "no create record exists for the verified container ID";
+    }
     let removeResult:
       | {
           status: number | null;
@@ -323,22 +328,31 @@ class RecordingContainerHost implements ContainerHostPort {
       | undefined;
 
     try {
+      if (!record) {
+        throw new Error(inspectFailure);
+      }
       const raw = execFileSync("docker", ["inspect", id], {
         encoding: "utf8",
         stdio: ["ignore", "pipe", "pipe"],
       });
       const parsed = JSON.parse(raw) as Array<{
+        Id?: string;
         Platform?: string;
         HostConfig?: { NetworkMode?: string };
         State?: { ExitCode?: number };
         Mounts?: InspectedMount[];
       }>;
       const inspected = parsed[0];
-      if (!inspected || !Array.isArray(inspected.Mounts)) {
+      if (!inspected || inspected.Id !== id) {
+        throw new Error(
+          "docker inspect returned a different or missing container ID",
+        );
+      }
+      if (!Array.isArray(inspected.Mounts)) {
         throw new Error("docker inspect returned no container Mounts array");
       }
-      if (record) {
-        record.inspect = {
+      record.inspect = {
+          containerId: inspected.Id,
           ...(inspected.Platform === undefined
             ? {}
             : { platform: inspected.Platform }),
@@ -349,8 +363,7 @@ class RecordingContainerHost implements ContainerHostPort {
             ? {}
             : { exitCode: inspected.State.ExitCode }),
           mounts: inspected.Mounts,
-        };
-      }
+      };
     } catch (error) {
       inspectFailure = error instanceof Error ? error.message : String(error);
       if (record) record.inspectError = inspectFailure;
@@ -709,6 +722,7 @@ integrationDescribe("TASK-P1.81b v3.5 SANDBOX_ENFORCED integration", () => {
     const inspect = firstDockerRun.inspect;
     expect(inspect.networkMode).toBe("none");
     expect(firstDockerRun.containerId).toMatch(/^[0-9a-f]{64}$/);
+    expect(inspect.containerId).toBe(firstDockerRun.containerId);
     expect(tWorker.outcome?.containerCleanup).toBe("removed");
 
     const rootBind = inspect.mounts.find(
@@ -767,6 +781,13 @@ integrationDescribe("TASK-P1.81b v3.5 SANDBOX_ENFORCED integration", () => {
         (record) => record.outcome?.containerCleanup === "removed",
       ),
     ).toBe(true);
+    for (const run of [
+      ...workerHost.dockerRuns,
+      ...verificationHost.dockerRuns,
+    ]) {
+      expect(run.containerId).toMatch(/^[0-9a-f]{64}$/);
+      expect(run.inspect?.containerId).toBe(run.containerId);
+    }
 
     const recordsDir = path.join(
       testRepoRoot,
