@@ -262,6 +262,32 @@ describe("生命周期（mock 注入，无真实 Docker）", () => {
     expect(outcome.containerCleanup).toBe("removed");
   });
 
+  it(
+    "start timeout with stuck stop/exited still removes the verified ID and rejects",
+    async () => {
+      const { host, removeCalls } = makeHost({
+        createSync: () => ({ status: 0, stdout: ID64_STDOUT, stderr: "" }),
+        spawn: () =>
+          fakeProcess({
+            exited: new Promise(() => undefined),
+            stop: () => new Promise(() => undefined),
+          }),
+      });
+
+      await expect(
+        host.run({
+          worktreeRoot: worktree,
+          argv: ["echo", "hi"],
+          timeoutMs: 1,
+        }),
+      ).rejects.toThrow(
+        "docker start --attach did not confirm process exit; container cleanup was attempted by verified ID",
+      );
+      expect(removeCalls).toEqual([ID64]);
+    },
+    10_000,
+  );
+
   it("正常退出 → create → start --attach → rm 顺序，且 ID 逐字节一致", async () => {
     const events: string[] = [];
     const startArgvs: string[][] = [];
