@@ -6,7 +6,7 @@ import {
 } from "./evidence-signer";
 import fs from "node:fs";
 import path from "node:path";
-import { createHash } from "node:crypto";
+import { createHash, createPublicKey } from "node:crypto";
 import { ContractStore } from "./contract-store";
 import {
   archiveContractRecords,
@@ -151,6 +151,13 @@ export interface EvidenceTrustPolicy {
   enforceMergeControlledTrust?: boolean | undefined;
   /** 是否跳过本地默认公钥扫描（用于无根/隔离测试场景） */
   ignoreDefaultKey?: boolean | undefined;
+  /**
+   * 严格信任根隔离：仅信任本策略显式指定的唯一 Ed25519 公钥。
+   * 启用后忽略 STAGENT_EVIDENCE_PUBLIC_KEY_PEM/PATH 与默认全局公钥，
+   * 禁止 integrity-only 降级，且显式公钥缺失/不可读/无效时 fail-closed。
+   * 缺省 false：保持既有信任集合与回退语义不变。
+   */
+  strictTrustRoot?: boolean | undefined;
 }
 
 export interface EvidenceSignatureGateResult {
@@ -228,6 +235,11 @@ export function assertEvidenceSignatureGate(
     );
   }
 
+  const strictTrustRoot =
+    typeof expectedPublicKeyOrPolicy === "object" &&
+    expectedPublicKeyOrPolicy !== null &&
+    expectedPublicKeyOrPolicy.strictTrustRoot === true;
+
   // 规范化信任策略配置
   const policy: EvidenceTrustPolicy =
     typeof expectedPublicKeyOrPolicy === "string"
@@ -240,19 +252,87 @@ export function assertEvidenceSignatureGate(
           ...(expectedPublicKeyOrPolicy ?? {}),
         };
 
+  if (strictTrustRoot) {
+    if (
+      policy.allowIntegrityOnly === true ||
+      policy.enforceMergeControlledTrust === false
+    ) {
+      throw new MergeGateError(
+        E_EVIDENCE_UNTRUSTED_KEY,
+        "Strict evidence trust policy forbids integrity-only downgrade or disabling merge-controlled trust",
+      );
+    }
+    policy.strictTrustRoot = true;
+    policy.enforceMergeControlledTrust = true;
+    policy.ignoreDefaultKey = true;
+    policy.allowIntegrityOnly = false;
+  }
+
   // 汇总所有系统可信公钥来源（不可信的自带公钥严禁混入此集合）
   const trustedPublicKeys: string[] = [];
+  const pushStrictPublicKey = (keyPem: string, source: string): void => {
+    const trimmed = keyPem.trim();
+    if (!trimmed.includes("-----BEGIN PUBLIC KEY-----")) {
+      throw new MergeGateError(
+        E_EVIDENCE_UNTRUSTED_KEY,
+        `Strict evidence trust policy requires a public key PEM from ${source}`,
+      );
+    }
+    try {
+      const publicKey = createPublicKey(trimmed);
+      if (publicKey.asymmetricKeyType !== "ed25519") {
+        throw new Error("not an Ed25519 public key");
+      }
+    } catch {
+      throw new MergeGateError(
+        E_EVIDENCE_UNTRUSTED_KEY,
+        `Strict evidence trust policy has invalid Ed25519 public key from ${source}`,
+      );
+    }
+    trustedPublicKeys.push(trimmed);
+  };
   if (policy.expectedPublicKey && policy.expectedPublicKey.trim()) {
-    trustedPublicKeys.push(policy.expectedPublicKey.trim());
+    if (strictTrustRoot) {
+      pushStrictPublicKey(policy.expectedPublicKey, "expectedPublicKey");
+    } else {
+      trustedPublicKeys.push(policy.expectedPublicKey.trim());
+    }
   }
   if (Array.isArray(policy.trustedPublicKeys)) {
     for (const key of policy.trustedPublicKeys) {
       if (typeof key === "string" && key.trim()) {
-        trustedPublicKeys.push(key.trim());
+        if (strictTrustRoot) {
+          pushStrictPublicKey(key, "trustedPublicKeys");
+        } else {
+          trustedPublicKeys.push(key.trim());
+        }
       }
     }
   }
-  if (
+  if (policy.trustedPublicKeyPath && strictTrustRoot) {
+    if (!fs.existsSync(policy.trustedPublicKeyPath)) {
+      throw new MergeGateError(
+        E_EVIDENCE_UNTRUSTED_KEY,
+        `Strict evidence trust policy public key file not found: ${policy.trustedPublicKeyPath}`,
+      );
+    }
+    let pKey: string;
+    try {
+      pKey = fs.readFileSync(policy.trustedPublicKeyPath, "utf8").trim();
+    } catch {
+      throw new MergeGateError(
+        E_EVIDENCE_UNTRUSTED_KEY,
+        `Strict evidence trust policy public key file is unreadable: ${policy.trustedPublicKeyPath}`,
+      );
+    }
+    if (!pKey) {
+      throw new MergeGateError(
+        E_EVIDENCE_UNTRUSTED_KEY,
+        `Strict evidence trust policy public key file is empty: ${policy.trustedPublicKeyPath}`,
+      );
+    }
+    pushStrictPublicKey(pKey, policy.trustedPublicKeyPath);
+  } else if (
     policy.trustedPublicKeyPath &&
     fs.existsSync(policy.trustedPublicKeyPath)
   ) {
@@ -263,23 +343,25 @@ export function assertEvidenceSignatureGate(
       // ignore read error
     }
   }
-  if (process.env["STAGENT_EVIDENCE_PUBLIC_KEY_PEM"]) {
-    const envPem = process.env["STAGENT_EVIDENCE_PUBLIC_KEY_PEM"].trim();
-    if (envPem) trustedPublicKeys.push(envPem);
-  }
-  if (process.env["STAGENT_EVIDENCE_PUBLIC_KEY_PATH"]) {
-    const envPath = process.env["STAGENT_EVIDENCE_PUBLIC_KEY_PATH"].trim();
-    if (fs.existsSync(envPath)) {
-      try {
-        const envKey = fs.readFileSync(envPath, "utf8").trim();
-        if (envKey) trustedPublicKeys.push(envKey);
-      } catch {
-        // ignore read error
+  if (!strictTrustRoot) {
+    if (process.env["STAGENT_EVIDENCE_PUBLIC_KEY_PEM"]) {
+      const envPem = process.env["STAGENT_EVIDENCE_PUBLIC_KEY_PEM"].trim();
+      if (envPem) trustedPublicKeys.push(envPem);
+    }
+    if (process.env["STAGENT_EVIDENCE_PUBLIC_KEY_PATH"]) {
+      const envPath = process.env["STAGENT_EVIDENCE_PUBLIC_KEY_PATH"].trim();
+      if (fs.existsSync(envPath)) {
+        try {
+          const envKey = fs.readFileSync(envPath, "utf8").trim();
+          if (envKey) trustedPublicKeys.push(envKey);
+        } catch {
+          // ignore read error
+        }
       }
     }
   }
   // 系统默认公钥路径（若已落盘并且存在，作为本机受信任根之一）
-  if (!policy.ignoreDefaultKey) {
+  if (!strictTrustRoot && !policy.ignoreDefaultKey) {
     try {
       const defaultPubPath = getDefaultPublicKeyPath();
       if (fs.existsSync(defaultPubPath)) {
@@ -289,6 +371,20 @@ export function assertEvidenceSignatureGate(
     } catch {
       // ignore
     }
+  }
+
+  if (strictTrustRoot) {
+    const uniqueStrictKeys = [...new Set(trustedPublicKeys)];
+    if (uniqueStrictKeys.length !== 1) {
+      throw new MergeGateError(
+        E_EVIDENCE_UNTRUSTED_KEY,
+        uniqueStrictKeys.length === 0
+          ? "Strict evidence trust policy requires exactly one explicit trusted public key"
+          : "Strict evidence trust policy received conflicting explicit trusted public keys",
+      );
+    }
+    trustedPublicKeys.length = 0;
+    trustedPublicKeys.push(uniqueStrictKeys[0]!);
   }
 
   // TASK-P0.15 Scope A: 凭据信任根强制判定

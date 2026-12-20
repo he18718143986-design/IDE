@@ -23,6 +23,7 @@ import {
   savePrivateKeyWith0400,
   signEvidencePayload,
 } from "../../daemon/pipeline/evidence-signer";
+import { resolveHttpMergeTrustPolicy } from "../../daemon/http/contract-routes";
 
 describe("TASK-P0.15 Scope A: Evidence 信任根强制与受控合并门禁", () => {
   let repo: string;
@@ -434,5 +435,329 @@ describe("TASK-P0.15 Scope A: Evidence 信任根强制与受控合并门禁", ()
     expect(commitMsg).toContain(
       `Evidence-Signature: ${evidence.signature?.signature}`,
     );
+  });
+
+  it("P015-STRICT-P1 严格模式仅信任显式专用公钥路径并可通过合并", async () => {
+    const { contract, evidence } = await setupExecutedContract(
+      "strict trusted root valid flow",
+      trustedKeyPair.privateKeyPem,
+      trustedKeyPair.publicKeyPem,
+    );
+    const evidencePath = path.join(
+      repo,
+      ".stagent",
+      "evidence",
+      `${contract.contract_id}-${evidence.evidence_id}.json`,
+    );
+
+    const gateRes = assertEvidenceSignatureGate(evidencePath, evidence, {
+      strictTrustRoot: true,
+      trustedPublicKeyPath: trustedPubPath,
+    });
+    expect(gateRes.trustMode).toBe("trusted");
+
+    const mergeResult = await squashMerge({
+      repoRoot: repo,
+      contractId: contract.contract_id,
+      evidence,
+      reviewer: "auditor",
+      trustPolicy: {
+        strictTrustRoot: true,
+        trustedPublicKeyPath: trustedPubPath,
+      },
+    });
+    expect(mergeResult.contract.lifecycle_state).toBe("MERGED");
+  });
+
+  it("P015-STRICT-P2 严格模式排除环境变量扩根（旧行为保留）", async () => {
+    const attackerPubPath = path.join(keyDir, "attacker-pub.pem");
+    fs.writeFileSync(attackerPubPath, attackerKeyPair.publicKeyPem, "utf8");
+    const { contract, evidence } = await setupExecutedContract(
+      "strict env expansion rejected",
+      attackerKeyPair.privateKeyPem,
+      attackerKeyPair.publicKeyPem,
+    );
+    const evidencePath = path.join(
+      repo,
+      ".stagent",
+      "evidence",
+      `${contract.contract_id}-${evidence.evidence_id}.json`,
+    );
+
+    process.env["STAGENT_EVIDENCE_PUBLIC_KEY_PATH"] = attackerPubPath;
+    process.env["STAGENT_EVIDENCE_PUBLIC_KEY_PEM"] =
+      attackerKeyPair.publicKeyPem;
+
+    // 未启用严格模式时，环境变量扩根仍按旧语义生效
+    const legacy = assertEvidenceSignatureGate(evidencePath, evidence, {
+      ignoreDefaultKey: true,
+    });
+    expect(legacy.trustMode).toBe("trusted");
+
+    // 严格模式仅信任显式专用公钥，忽略环境变量扩根
+    expect(() =>
+      assertEvidenceSignatureGate(evidencePath, evidence, {
+        strictTrustRoot: true,
+        trustedPublicKeyPath: trustedPubPath,
+      }),
+    ).toThrowError(
+      expect.objectContaining({ code: EVIDENCE_SIGNATURE_INVALID }),
+    );
+  });
+
+  it("P015-STRICT-P3 严格模式无显式公钥时 fail-closed，即使 env/自带公钥可用", async () => {
+    const attackerPubPath = path.join(keyDir, "attacker-pub.pem");
+    fs.writeFileSync(attackerPubPath, attackerKeyPair.publicKeyPem, "utf8");
+    const { contract, evidence } = await setupExecutedContract(
+      "strict missing explicit root",
+      attackerKeyPair.privateKeyPem,
+      attackerKeyPair.publicKeyPem,
+    );
+    const evidencePath = path.join(
+      repo,
+      ".stagent",
+      "evidence",
+      `${contract.contract_id}-${evidence.evidence_id}.json`,
+    );
+
+    process.env["STAGENT_EVIDENCE_PUBLIC_KEY_PATH"] = attackerPubPath;
+    process.env["STAGENT_EVIDENCE_PUBLIC_KEY_PEM"] =
+      attackerKeyPair.publicKeyPem;
+
+    expect(() =>
+      assertEvidenceSignatureGate(evidencePath, evidence, {
+        strictTrustRoot: true,
+      }),
+    ).toThrowError(
+      expect.objectContaining({
+        code: E_EVIDENCE_UNTRUSTED_KEY,
+        message: expect.stringMatching(
+          /requires exactly one explicit trusted public key/i,
+        ),
+      }),
+    );
+  });
+
+  it("P015-STRICT-P4 严格模式公钥路径缺失/空/不可读/无效 PEM 均 fail-closed", async () => {
+    const { contract, evidence } = await setupExecutedContract(
+      "strict invalid key sources",
+      trustedKeyPair.privateKeyPem,
+      trustedKeyPair.publicKeyPem,
+    );
+    const evidencePath = path.join(
+      repo,
+      ".stagent",
+      "evidence",
+      `${contract.contract_id}-${evidence.evidence_id}.json`,
+    );
+    const strictPolicy = (keyPath: string) => ({
+      strictTrustRoot: true,
+      trustedPublicKeyPath: keyPath,
+    });
+
+    expect(() =>
+      assertEvidenceSignatureGate(
+        evidencePath,
+        evidence,
+        strictPolicy(path.join(keyDir, "missing-pub.pem")),
+      ),
+    ).toThrowError(
+      expect.objectContaining({
+        code: E_EVIDENCE_UNTRUSTED_KEY,
+        message: expect.stringMatching(/not found/i),
+      }),
+    );
+
+    const emptyPubPath = path.join(keyDir, "empty-pub.pem");
+    fs.writeFileSync(emptyPubPath, "  \n", "utf8");
+    expect(() =>
+      assertEvidenceSignatureGate(
+        evidencePath,
+        evidence,
+        strictPolicy(emptyPubPath),
+      ),
+    ).toThrowError(
+      expect.objectContaining({
+        code: E_EVIDENCE_UNTRUSTED_KEY,
+        message: expect.stringMatching(/is empty/i),
+      }),
+    );
+
+    const unreadablePubPath = path.join(keyDir, "dir-as-pub.pem");
+    fs.mkdirSync(unreadablePubPath);
+    expect(() =>
+      assertEvidenceSignatureGate(
+        evidencePath,
+        evidence,
+        strictPolicy(unreadablePubPath),
+      ),
+    ).toThrowError(
+      expect.objectContaining({
+        code: E_EVIDENCE_UNTRUSTED_KEY,
+        message: expect.stringMatching(/unreadable/i),
+      }),
+    );
+
+    const invalidPubPath = path.join(keyDir, "invalid-pub.pem");
+    fs.writeFileSync(invalidPubPath, "not a public key", "utf8");
+    expect(() =>
+      assertEvidenceSignatureGate(
+        evidencePath,
+        evidence,
+        strictPolicy(invalidPubPath),
+      ),
+    ).toThrowError(
+      expect.objectContaining({
+        code: E_EVIDENCE_UNTRUSTED_KEY,
+        message: expect.stringMatching(
+          /public key PEM|invalid Ed25519 public key/i,
+        ),
+      }),
+    );
+  });
+
+  it("P015-STRICT-P5 严格模式拒绝冲突的多个显式公钥", async () => {
+    const attackerPubPath = path.join(keyDir, "attacker-pub.pem");
+    fs.writeFileSync(attackerPubPath, attackerKeyPair.publicKeyPem, "utf8");
+    const { contract, evidence } = await setupExecutedContract(
+      "strict conflicting keys",
+      trustedKeyPair.privateKeyPem,
+      trustedKeyPair.publicKeyPem,
+    );
+    const evidencePath = path.join(
+      repo,
+      ".stagent",
+      "evidence",
+      `${contract.contract_id}-${evidence.evidence_id}.json`,
+    );
+
+    expect(() =>
+      assertEvidenceSignatureGate(evidencePath, evidence, {
+        strictTrustRoot: true,
+        expectedPublicKey: trustedKeyPair.publicKeyPem,
+        trustedPublicKeyPath: attackerPubPath,
+      }),
+    ).toThrowError(
+      expect.objectContaining({
+        code: E_EVIDENCE_UNTRUSTED_KEY,
+        message: expect.stringMatching(
+          /conflicting explicit trusted public keys/i,
+        ),
+      }),
+    );
+  });
+
+  it("P015-STRICT-P6 严格模式禁止 integrity-only 降级", async () => {
+    const { contract, evidence } = await setupExecutedContract(
+      "strict no integrity-only",
+      attackerKeyPair.privateKeyPem,
+      attackerKeyPair.publicKeyPem,
+    );
+    const evidencePath = path.join(
+      repo,
+      ".stagent",
+      "evidence",
+      `${contract.contract_id}-${evidence.evidence_id}.json`,
+    );
+
+    expect(() =>
+      assertEvidenceSignatureGate(evidencePath, evidence, {
+        strictTrustRoot: true,
+        trustedPublicKeyPath: trustedPubPath,
+        allowIntegrityOnly: true,
+        enforceMergeControlledTrust: false,
+      }),
+    ).toThrowError(
+      expect.objectContaining({
+        code: E_EVIDENCE_UNTRUSTED_KEY,
+        message: expect.stringMatching(/forbids integrity-only/i),
+      }),
+    );
+  });
+
+  it("P015-STRICT-P7 严格模式排除默认全局公钥", async () => {
+    const fakeHome = fs.mkdtempSync(
+      path.join(os.tmpdir(), "stagent-p015-home-"),
+    );
+    const fakeDefaultKeyDir = path.join(fakeHome, ".stagent", "keys");
+    fs.mkdirSync(fakeDefaultKeyDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(fakeDefaultKeyDir, "evidence-ed25519.pub.pem"),
+      attackerKeyPair.publicKeyPem,
+      "utf8",
+    );
+    const originalHome = process.env["HOME"];
+    const { contract, evidence } = await setupExecutedContract(
+      "strict default key excluded",
+      attackerKeyPair.privateKeyPem,
+      attackerKeyPair.publicKeyPem,
+    );
+    const evidencePath = path.join(
+      repo,
+      ".stagent",
+      "evidence",
+      `${contract.contract_id}-${evidence.evidence_id}.json`,
+    );
+
+    try {
+      process.env["HOME"] = fakeHome;
+      // 非严格模式会信任该默认全局公钥（验证测试夹具生效）
+      const legacy = assertEvidenceSignatureGate(evidencePath, evidence, {
+        ignoreDefaultKey: false,
+      });
+      expect(legacy.trustMode).toBe("trusted");
+
+      // 严格模式只信任显式专用公钥，不读取默认全局公钥
+      expect(() =>
+        assertEvidenceSignatureGate(evidencePath, evidence, {
+          strictTrustRoot: true,
+          trustedPublicKeyPath: trustedPubPath,
+        }),
+      ).toThrowError(
+        expect.objectContaining({ code: EVIDENCE_SIGNATURE_INVALID }),
+      );
+    } finally {
+      if (originalHome === undefined) {
+        delete process.env["HOME"];
+      } else {
+        process.env["HOME"] = originalHome;
+      }
+      safeRmSync(fakeHome);
+    }
+  });
+
+  it("P015-STRICT-P8 HTTP 合并严格策略仅由服务端环境显式启用并绑定公钥", () => {
+    expect(
+      resolveHttpMergeTrustPolicy({} as NodeJS.ProcessEnv),
+    ).toBeUndefined();
+    expect(
+      resolveHttpMergeTrustPolicy({
+        STAGENT_EVIDENCE_STRICT_TRUST: "0",
+        STAGENT_EVIDENCE_PUBLIC_KEY_PATH: trustedPubPath,
+      } as NodeJS.ProcessEnv),
+    ).toBeUndefined();
+    expect(
+      resolveHttpMergeTrustPolicy({
+        STAGENT_EVIDENCE_STRICT_TRUST: "1",
+        STAGENT_EVIDENCE_PUBLIC_KEY_PATH: trustedPubPath,
+      } as NodeJS.ProcessEnv),
+    ).toEqual({
+      strictTrustRoot: true,
+      trustedPublicKeyPath: trustedPubPath,
+    });
+    expect(
+      resolveHttpMergeTrustPolicy({
+        STAGENT_EVIDENCE_STRICT_TRUST: "true",
+        STAGENT_EVIDENCE_PUBLIC_KEY_PEM: trustedKeyPair.publicKeyPem,
+      } as NodeJS.ProcessEnv),
+    ).toEqual({
+      strictTrustRoot: true,
+      expectedPublicKey: trustedKeyPair.publicKeyPem.trim(),
+    });
+    expect(
+      resolveHttpMergeTrustPolicy({
+        STAGENT_EVIDENCE_STRICT_TRUST: "1",
+      } as NodeJS.ProcessEnv),
+    ).toEqual({ strictTrustRoot: true });
   });
 });
