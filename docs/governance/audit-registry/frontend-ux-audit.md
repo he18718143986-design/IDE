@@ -197,7 +197,7 @@ INCONCLUSIVE - NOT EXECUTED
 Severity: P1
 
 Evidence:
-SOURCE_REVIEW
+SOURCE_REVIEW_ONLY — `ReleasePane.tsx:165–179` (publish button invokes `publish()` directly), `ReleasePane.tsx:77–90` (`publish()` creates a release draft and immediately calls `runRelease()` without a confirmation breakpoint), and `routes/index.tsx:4193` (caller renders `ReleasePane` directly without a confirmation wrapper).
 
 Affected file:
 src/components/release/ReleasePane.tsx

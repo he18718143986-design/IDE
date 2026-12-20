@@ -91,6 +91,12 @@ Issue #763 remains OPEN in the inspected GitHub state.
 PR #765 was merged, but the merge alone does not prove
 that all issue acceptance criteria were satisfied.
 
+PR #765 retained a `[WIP]` title and was merged at commit
+`37d03568`. Its merged content comprised diagnostic work,
+fixture corrections, and a lightweight baseline-gate CLI entry
+point. This merge does not establish completion of Issue #763
+or satisfaction of its acceptance criteria.
+
 The required D-4 acceptance conditions include:
 
 - Preserving original assertions and test cases.
