@@ -687,6 +687,7 @@ describe("TASK-P0.15 Scope A: Evidence 信任根强制与受控合并门禁", ()
       "utf8",
     );
     const originalHome = process.env["HOME"];
+    const originalUserProfile = process.env["USERPROFILE"];
     const { contract, evidence } = await setupExecutedContract(
       "strict default key excluded",
       attackerKeyPair.privateKeyPem,
@@ -701,6 +702,8 @@ describe("TASK-P0.15 Scope A: Evidence 信任根强制与受控合并门禁", ()
 
     try {
       process.env["HOME"] = fakeHome;
+      // os.homedir() 使用平台对应的主目录变量；Windows 使用 USERPROFILE。
+      process.env["USERPROFILE"] = fakeHome;
       // 非严格模式会信任该默认全局公钥（验证测试夹具生效）
       const legacy = assertEvidenceSignatureGate(evidencePath, evidence, {
         ignoreDefaultKey: false,
@@ -721,6 +724,11 @@ describe("TASK-P0.15 Scope A: Evidence 信任根强制与受控合并门禁", ()
         delete process.env["HOME"];
       } else {
         process.env["HOME"] = originalHome;
+      }
+      if (originalUserProfile === undefined) {
+        delete process.env["USERPROFILE"];
+      } else {
+        process.env["USERPROFILE"] = originalUserProfile;
       }
       safeRmSync(fakeHome);
     }
