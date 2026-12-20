@@ -824,7 +824,10 @@ function hasPatternPathChars(str: string): boolean {
  * 4. 禁止将 Worktree 根目录直接作为 writable 挂载；
  * 5. 禁止包含受保护目录段（如 `.git`、`.stagent`）；
  * 6. 禁止重复挂载路径；
- * 7. 禁止嵌套读写冲突（如父子目录/文件同为可写）。
+ * 7. 禁止嵌套读写冲突（如父子目录/文件同为可写）；
+ * 8. 拒绝 writable bind source 的叶子或祖先组件为 symlink（仅覆盖 writable
+ *    bind source 自身风险；不消除 worktree 根挂载携带的 symlink，也不代表
+ *    host node_modules 整体写穿问题或 B3 已解除）。
  *
  * 生成规格：
  * - 根挂载：worktreeRoot -> containerWorkRoot:ro
@@ -1088,6 +1091,67 @@ export function resolveScopedMounts(
   for (const rel of normalizedWritables) {
     const hostSource = path.resolve(normalizedRoot, rel);
     const containerTarget = path.posix.join(containerWorkRoot, rel);
+
+    // Defense-in-depth for writable bind sources only: reject a symlink leaf
+    // or any symlink ancestor before emitting the ":rw" bind. For placeholder
+    // paths (leaf absent), every existing prefix component is checked and the
+    // deepest existing ancestor is used for the realpath containment check.
+    // This does not cover symlinks carried by the root mount and does not
+    // resolve the broader host node_modules / B3 write-isolation problem.
+    const relSegments = rel.split("/");
+    let existingAncestor = normalizedRoot;
+    let missingComponent = false;
+    for (let i = 0; i < relSegments.length; i++) {
+      const segment = relSegments[i];
+      if (segment === undefined) continue;
+      const componentPath = path.join(existingAncestor, segment);
+      let stat: ReturnType<typeof fs.lstatSync> | undefined;
+      try {
+        stat = fs.lstatSync(componentPath);
+      } catch (err) {
+        const code = (err as NodeJS.ErrnoException).code;
+        if (code === "ENOENT" || code === "ENOTDIR") {
+          missingComponent = true;
+          break;
+        }
+        throw new SandboxRejectedError(
+          "MOUNT_SCOPE_INVALID",
+          `Writable bind source cannot be inspected (${rel}): ${code ?? String(err)}`,
+        );
+      }
+      if (stat.isSymbolicLink()) {
+        const kind =
+          i === relSegments.length - 1 ? "source" : "ancestor component";
+        throw new SandboxRejectedError(
+          "MOUNT_SCOPE_INVALID",
+          `Writable bind ${kind} must not be a symlink: ${rel}`,
+        );
+      }
+      existingAncestor = componentPath;
+    }
+
+    let realTarget: string;
+    try {
+      realTarget = fs.realpathSync(
+        missingComponent ? existingAncestor : hostSource,
+      );
+    } catch (err) {
+      throw new SandboxRejectedError(
+        "MOUNT_SCOPE_INVALID",
+        `Writable bind source cannot be resolved: ${rel} (${String(err)})`,
+      );
+    }
+    const realRel = path.relative(realWorktreeRoot, realTarget);
+    if (
+      realRel === ".." ||
+      realRel.startsWith(`..${path.sep}`) ||
+      path.isAbsolute(realRel)
+    ) {
+      throw new SandboxRejectedError(
+        "MOUNT_SCOPE_INVALID",
+        `Writable bind source resolves outside Worktree: ${rel}`,
+      );
+    }
 
     entries.push({
       type: "bind",

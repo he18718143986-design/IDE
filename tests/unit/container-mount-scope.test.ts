@@ -413,3 +413,140 @@ describe("TASK-P0.3b-1: 容器文件系统 Scope 挂载规格纯函数与合法�
     });
   });
 });
+
+describe("D: resolveScopedMounts writable bind source symlink 拒绝", () => {
+  let tmpDir: string;
+
+  beforeEach(() => {
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "d-writable-symlink-"));
+  });
+
+  afterEach(() => {
+    if (tmpDir && fs.existsSync(tmpDir)) {
+      safeRmSync(tmpDir);
+    }
+  });
+
+  const createWorktree = (): string => {
+    const worktreeRoot = path.join(tmpDir, "worktree");
+    fs.mkdirSync(worktreeRoot, { recursive: true });
+    return worktreeRoot;
+  };
+
+  const createDirSymlink = (target: string, linkPath: string): void => {
+    fs.symlinkSync(
+      target,
+      linkPath,
+      process.platform === "win32" ? "junction" : "dir",
+    );
+  };
+
+  const expectMountInvalid = (
+    worktreeRoot: string,
+    writablePaths: readonly string[],
+  ): void => {
+    let error: unknown;
+    try {
+      resolveScopedMounts(worktreeRoot, writablePaths);
+    } catch (err) {
+      error = err;
+    }
+    expect(error).toBeInstanceOf(SandboxRejectedError);
+    expect((error as SandboxRejectedError).code).toBe("MOUNT_SCOPE_INVALID");
+  };
+
+  it("断言 1/2：叶子 symlink 被拒绝且错误可归因为 SandboxRejectedError / MOUNT_SCOPE_INVALID", () => {
+    const worktreeRoot = createWorktree();
+    const outside = path.join(tmpDir, "outside");
+    fs.mkdirSync(outside);
+    createDirSymlink(outside, path.join(worktreeRoot, "linked"));
+
+    expectMountInvalid(worktreeRoot, ["linked"]);
+  });
+
+  it("断言 3：真实目录不误拒，正常生成 :rw bind", () => {
+    const worktreeRoot = createWorktree();
+    const srcDir = path.join(worktreeRoot, "src");
+    fs.mkdirSync(srcDir);
+
+    const spec = resolveScopedMounts(worktreeRoot, ["src"]);
+
+    expect(spec.mode).toBe("scoped");
+    expect(spec.placeholderPaths).toEqual([]);
+    expect(spec.entries).toContainEqual({
+      type: "bind",
+      source: path.resolve(srcDir),
+      target: "/work/src",
+      readonly: false,
+    });
+    expect(spec.dockerArgs).toContain(`${path.resolve(srcDir)}:/work/src:rw`);
+  });
+
+  it("断言 4：指向 worktree 内部路径的叶子 symlink 与祖先 symlink 均拒绝", () => {
+    const worktreeRoot = createWorktree();
+    const realDir = path.join(worktreeRoot, "real-dir");
+    const realSub = path.join(realDir, "sub");
+    fs.mkdirSync(realSub, { recursive: true });
+    createDirSymlink(realDir, path.join(worktreeRoot, "internal-link"));
+    createDirSymlink(realDir, path.join(worktreeRoot, "alias"));
+
+    expectMountInvalid(worktreeRoot, ["internal-link"]);
+    expectMountInvalid(worktreeRoot, ["alias/sub"]);
+  });
+
+  it("断言 5：指向 worktree 外部以及祖先目录为 symlink 的路径均拒绝", () => {
+    const worktreeRoot = createWorktree();
+    const outside = path.join(tmpDir, "outside-ancestor");
+    fs.mkdirSync(outside);
+    fs.writeFileSync(path.join(outside, "file.ts"), "outside", "utf-8");
+    createDirSymlink(outside, path.join(worktreeRoot, "outside-link"));
+
+    expectMountInvalid(worktreeRoot, ["outside-link"]);
+    expectMountInvalid(worktreeRoot, ["outside-link/file.ts"]);
+  });
+
+  it("占位路径：leaf 不存在时拒绝最深已存在祖先为 symlink 的路径", () => {
+    const worktreeRoot = createWorktree();
+    const outside = path.join(tmpDir, "outside-placeholder");
+    fs.mkdirSync(outside);
+    createDirSymlink(outside, path.join(worktreeRoot, "placeholder-link"));
+
+    expectMountInvalid(worktreeRoot, [
+      "placeholder-link/new-dir/missing/new-file.ts",
+    ]);
+  });
+
+  it("占位路径：真实目录下不存在的新文件仍按 placeholderPaths 处理", () => {
+    const worktreeRoot = createWorktree();
+    const pkgDir = path.join(worktreeRoot, "pkg");
+    fs.mkdirSync(pkgDir);
+
+    const spec = resolveScopedMounts(worktreeRoot, ["pkg/new/file.ts"]);
+
+    expect(spec.placeholderPaths).toEqual(["pkg/new/file.ts"]);
+    expect(spec.dockerArgs).toContain(
+      `${path.resolve(pkgDir, "new/file.ts")}:/work/pkg/new/file.ts:rw`,
+    );
+  });
+
+  it("readonly_enforced 既有语义不变：仍仅生成根 :ro 与 .git 遮蔽", () => {
+    const worktreeRoot = createWorktree();
+    const outside = path.join(tmpDir, "outside-readonly");
+    fs.mkdirSync(outside);
+    createDirSymlink(outside, path.join(worktreeRoot, "linked"));
+
+    const spec = resolveScopedMounts(worktreeRoot, ["linked"], {
+      mode: "readonly_enforced",
+    });
+
+    expect(spec.mode).toBe("readonly_enforced");
+    expect(spec.writablePaths).toEqual([]);
+    expect(spec.entries).toHaveLength(2);
+    expect(spec.dockerArgs).toEqual([
+      "-v",
+      `${path.resolve(worktreeRoot)}:/work:ro`,
+      "--tmpfs",
+      "/work/.git:rw,noexec,nosuid",
+    ]);
+  });
+});
