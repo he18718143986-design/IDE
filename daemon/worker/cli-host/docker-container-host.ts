@@ -102,6 +102,28 @@ export function classifyCleanupResult(
   return "failed";
 }
 
+type SettledWithin<T> =
+  | { settled: true; value: T }
+  | { settled: false };
+
+/** Bound lifecycle waits so a lost child "close" event cannot bypass container cleanup. */
+async function settleWithin<T>(
+  promise: Promise<T>,
+  timeoutMs: number,
+): Promise<SettledWithin<T>> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise.then((value) => ({ settled: true as const, value })),
+      new Promise<{ settled: false }>((resolve) => {
+        timer = setTimeout(() => resolve({ settled: false }), timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
+
 type CreateResultKind =
   | "success_with_valid_id"
   | "success_with_invalid_id"
@@ -896,12 +918,32 @@ export class DockerContainerHost implements ContainerHostPort {
         timeoutPromise,
       ]);
       if (timeoutHandle !== undefined) clearTimeout(timeoutHandle);
+      let exitResult: Awaited<ManagedProcess["exited"]> | undefined;
+      let exitUnconfirmed = false;
       if (first === "timeout") {
         via = "timeout";
-        await proc.stop();
+        // stop() normally performs SIGINT -> SIGTERM -> SIGKILL, but neither
+        // stop() nor the child's "close" event may be allowed to block rm.
+        const stopResult = await settleWithin(
+          Promise.resolve().then(() => proc.stop()),
+          2_500,
+        );
+        if (!stopResult.settled) {
+          exitUnconfirmed = true;
+        }
       }
-      const { code, signal: processSignal } = await proc.exited;
-      await Promise.all([drainStdout, drainStderr]).catch(() => undefined);
+
+      const exited = await settleWithin(proc.exited, 1_000);
+      if (exited.settled) {
+        exitResult = exited.value;
+      } else {
+        // Keep the verified ID and proceed to docker rm -f even when the
+        // Docker CLI's close event is lost. This is never reported as success.
+        exitUnconfirmed = true;
+        via = "rejected";
+      }
+      const code = exitResult?.code ?? -1;
+      const processSignal = exitResult?.signal ?? null;
 
       // A watchdog may terminate the Docker client by PID rather than through
       // this host's AbortSignal. Any signalled client exit must still trigger
@@ -925,11 +967,23 @@ export class DockerContainerHost implements ContainerHostPort {
         path.resolve(safe.worktreeRoot),
         name,
       );
+      // Drain output only after the container cleanup attempt. A stuck stream
+      // must not postpone removal of the already-verified container.
+      await settleWithin(
+        Promise.all([drainStdout, drainStderr]).then(() => undefined),
+        1_000,
+      );
       if (cleanupStatus !== "removed") {
         // A successful docker start exit is not a successful sandbox run until
         // Docker confirms removal of the exact container instance.
         throw new Error(
           `docker rm -f did not confirm removal for verified container ID (${cleanupStatus}); manual review required`,
+        );
+      }
+
+      if (exitUnconfirmed) {
+        throw new Error(
+          "docker start --attach did not confirm process exit; container cleanup was attempted by verified ID",
         );
       }
 
