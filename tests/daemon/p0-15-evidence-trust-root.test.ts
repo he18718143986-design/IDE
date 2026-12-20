@@ -13,6 +13,7 @@ import {
   E_EVIDENCE_UNTRUSTED_KEY,
   EVIDENCE_SIGNATURE_INVALID,
   EVIDENCE_SIGNATURE_MISSING,
+  resolveMergeTrustPolicyFromEnv,
 } from "../../daemon/pipeline/merger";
 import {
   createContractDraft,
@@ -23,7 +24,7 @@ import {
   savePrivateKeyWith0400,
   signEvidencePayload,
 } from "../../daemon/pipeline/evidence-signer";
-import { resolveHttpMergeTrustPolicy } from "../../daemon/http/contract-routes";
+import { mergeDogfoodingEvidence } from "../../scripts/dogfooding-run";
 
 describe("TASK-P0.15 Scope A: Evidence 信任根强制与受控合并门禁", () => {
   let repo: string;
@@ -734,18 +735,18 @@ describe("TASK-P0.15 Scope A: Evidence 信任根强制与受控合并门禁", ()
     }
   });
 
-  it("P015-STRICT-P8 HTTP 合并严格策略仅由服务端环境显式启用并绑定公钥", () => {
+  it("P015-STRICT-P8 共享策略仅由服务端环境显式启用并绑定公钥", () => {
     expect(
-      resolveHttpMergeTrustPolicy({} as NodeJS.ProcessEnv),
+      resolveMergeTrustPolicyFromEnv({} as NodeJS.ProcessEnv),
     ).toBeUndefined();
     expect(
-      resolveHttpMergeTrustPolicy({
+      resolveMergeTrustPolicyFromEnv({
         STAGENT_EVIDENCE_STRICT_TRUST: "0",
         STAGENT_EVIDENCE_PUBLIC_KEY_PATH: trustedPubPath,
       } as NodeJS.ProcessEnv),
     ).toBeUndefined();
     expect(
-      resolveHttpMergeTrustPolicy({
+      resolveMergeTrustPolicyFromEnv({
         STAGENT_EVIDENCE_STRICT_TRUST: "1",
         STAGENT_EVIDENCE_PUBLIC_KEY_PATH: trustedPubPath,
       } as NodeJS.ProcessEnv),
@@ -754,7 +755,7 @@ describe("TASK-P0.15 Scope A: Evidence 信任根强制与受控合并门禁", ()
       trustedPublicKeyPath: trustedPubPath,
     });
     expect(
-      resolveHttpMergeTrustPolicy({
+      resolveMergeTrustPolicyFromEnv({
         STAGENT_EVIDENCE_STRICT_TRUST: "true",
         STAGENT_EVIDENCE_PUBLIC_KEY_PEM: trustedKeyPair.publicKeyPem,
       } as NodeJS.ProcessEnv),
@@ -763,9 +764,101 @@ describe("TASK-P0.15 Scope A: Evidence 信任根强制与受控合并门禁", ()
       expectedPublicKey: trustedKeyPair.publicKeyPem.trim(),
     });
     expect(
-      resolveHttpMergeTrustPolicy({
+      resolveMergeTrustPolicyFromEnv({
         STAGENT_EVIDENCE_STRICT_TRUST: "1",
       } as NodeJS.ProcessEnv),
     ).toEqual({ strictTrustRoot: true });
+    // 请求体即使携带同名字段，也不是环境配置，不得启用严格模式。
+    expect(
+      resolveMergeTrustPolicyFromEnv({
+        STAGENT_EVIDENCE_STRICT_TRUST: "0",
+        trustPolicy: { strictTrustRoot: true },
+      } as unknown as NodeJS.ProcessEnv),
+    ).toBeUndefined();
+    expect(
+      resolveMergeTrustPolicyFromEnv({
+        STAGENT_EVIDENCE_STRICT_TRUST: " TRUE ",
+        STAGENT_EVIDENCE_PUBLIC_KEY_PATH: ` ${trustedPubPath} `,
+      } as NodeJS.ProcessEnv),
+    ).toEqual({
+      strictTrustRoot: true,
+      trustedPublicKeyPath: trustedPubPath,
+    });
+  });
+
+  it("P2-CLI-STRICT-P1 dogfooding 合并调用传入共享严格策略并成功验签", async () => {
+    const { contract, evidence } = await setupExecutedContract(
+      "dogfooding strict trust accepted",
+      trustedKeyPair.privateKeyPem,
+      trustedKeyPair.publicKeyPem,
+    );
+
+    const result = await mergeDogfoodingEvidence(
+      {
+        repoRoot: repo,
+        contractId: contract.contract_id,
+        evidence,
+        reviewer: "local-user",
+      },
+      squashMerge,
+      {
+        STAGENT_EVIDENCE_STRICT_TRUST: "1",
+        STAGENT_EVIDENCE_PUBLIC_KEY_PATH: trustedPubPath,
+      } as NodeJS.ProcessEnv,
+    );
+
+    expect(result.contract.lifecycle_state).toBe("MERGED");
+  });
+
+  it("P2-CLI-STRICT-P2 dogfooding 严格模式缺少显式公钥时 fail-closed", async () => {
+    const { contract, evidence } = await setupExecutedContract(
+      "dogfooding strict trust missing root",
+      attackerKeyPair.privateKeyPem,
+      attackerKeyPair.publicKeyPem,
+    );
+    delete process.env["STAGENT_EVIDENCE_PUBLIC_KEY_PATH"];
+    delete process.env["STAGENT_EVIDENCE_PUBLIC_KEY_PEM"];
+
+    await expect(
+      mergeDogfoodingEvidence(
+        {
+          repoRoot: repo,
+          contractId: contract.contract_id,
+          evidence,
+          reviewer: "local-user",
+        },
+        squashMerge,
+        { STAGENT_EVIDENCE_STRICT_TRUST: "1" } as NodeJS.ProcessEnv,
+      ),
+    ).rejects.toThrowError(
+      expect.objectContaining({ code: E_EVIDENCE_UNTRUSTED_KEY }),
+    );
+  });
+
+  it("P2-CLI-COMPAT-P1 严格开关关闭时 dogfooding 保持旧环境公钥信任语义", async () => {
+    const attackerPubPath = path.join(keyDir, "attacker-pub.pem");
+    fs.writeFileSync(attackerPubPath, attackerKeyPair.publicKeyPem, "utf8");
+    const { contract, evidence } = await setupExecutedContract(
+      "dogfooding legacy trust compatibility",
+      attackerKeyPair.privateKeyPem,
+      attackerKeyPair.publicKeyPem,
+    );
+    process.env["STAGENT_EVIDENCE_PUBLIC_KEY_PATH"] = attackerPubPath;
+
+    const result = await mergeDogfoodingEvidence(
+      {
+        repoRoot: repo,
+        contractId: contract.contract_id,
+        evidence,
+        reviewer: "local-user",
+      },
+      squashMerge,
+      {
+        STAGENT_EVIDENCE_STRICT_TRUST: "0",
+        STAGENT_EVIDENCE_PUBLIC_KEY_PATH: trustedPubPath,
+      } as NodeJS.ProcessEnv,
+    );
+
+    expect(result.contract.lifecycle_state).toBe("MERGED");
   });
 });
