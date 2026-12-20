@@ -41,7 +41,7 @@ import {
   loadLatestEvidenceSnapshot,
   squashMerge,
   TargetBranchAdvancedError,
-  type EvidenceTrustPolicy,
+  resolveMergeTrustPolicyFromEnv,
 } from "../pipeline/merger";
 import { getArchiveRetryTask } from "../pipeline/records-archive";
 import { closeRound } from "../protection/protection-list";
@@ -88,26 +88,6 @@ function resolveSchemeSnapshotForConfirmation(
     draft.scheme_revision,
   );
   return found.ok ? found.snapshot : null;
-}
-
-/**
- * P2-EVIDENCE-TRUST-ISOLATION：HTTP 合并入口的严格信任根策略（仅服务端环境配置，
- * 不接受请求体输入）。
- * - STAGENT_EVIDENCE_STRICT_TRUST=1|true 时启用 strictTrustRoot；
- * - 专用公钥通过显式策略字段绑定（门禁不再隐式读取环境变量扩根）；
- * - 未启用严格模式返回 undefined，保持既有 HTTP 合并信任语义不变。
- */
-export function resolveHttpMergeTrustPolicy(
-  env: NodeJS.ProcessEnv = process.env,
-): EvidenceTrustPolicy | undefined {
-  const flag = env["STAGENT_EVIDENCE_STRICT_TRUST"]?.trim().toLowerCase();
-  if (flag !== "1" && flag !== "true") return undefined;
-  const pem = env["STAGENT_EVIDENCE_PUBLIC_KEY_PEM"]?.trim();
-  const keyPath = env["STAGENT_EVIDENCE_PUBLIC_KEY_PATH"]?.trim();
-  const policy: EvidenceTrustPolicy = { strictTrustRoot: true };
-  if (pem) policy.expectedPublicKey = pem;
-  if (keyPath) policy.trustedPublicKeyPath = keyPath;
-  return policy;
 }
 
 export async function handleContractRoutes(
@@ -848,7 +828,7 @@ export async function handleContractRoutes(
           return;
         }
         await server.stopEvidenceWatcher(contractId);
-        const trustPolicy = resolveHttpMergeTrustPolicy();
+        const trustPolicy = resolveMergeTrustPolicyFromEnv();
         const result = await squashMerge({
           repoRoot: server.repoRoot,
           contractId,

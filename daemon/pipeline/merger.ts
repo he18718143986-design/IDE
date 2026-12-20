@@ -160,6 +160,25 @@ export interface EvidenceTrustPolicy {
   strictTrustRoot?: boolean | undefined;
 }
 
+/**
+ * P2-EVIDENCE-TRUST-ISOLATION：统一解析所有合并入口的服务端信任策略。
+ * 只负责启用开关与绑定显式公钥；公钥有效性、缺失及冲突由签名门禁 fail-closed 判定。
+ * 未启用严格模式返回 undefined，以保持既有非严格信任语义。
+ */
+export function resolveMergeTrustPolicyFromEnv(
+  env: NodeJS.ProcessEnv = process.env,
+): EvidenceTrustPolicy | undefined {
+  const flag = env["STAGENT_EVIDENCE_STRICT_TRUST"]?.trim().toLowerCase();
+  if (flag !== "1" && flag !== "true") return undefined;
+
+  const pem = env["STAGENT_EVIDENCE_PUBLIC_KEY_PEM"]?.trim();
+  const keyPath = env["STAGENT_EVIDENCE_PUBLIC_KEY_PATH"]?.trim();
+  const policy: EvidenceTrustPolicy = { strictTrustRoot: true };
+  if (pem) policy.expectedPublicKey = pem;
+  if (keyPath) policy.trustedPublicKeyPath = keyPath;
+  return policy;
+}
+
 export interface EvidenceSignatureGateResult {
   signatureRecord: EvidenceSignatureRecord;
   canonicalHash: string;

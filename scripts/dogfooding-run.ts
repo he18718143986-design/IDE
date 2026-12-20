@@ -20,10 +20,16 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import { pathToFileURL } from "node:url";
 
 import { ContractOrchestrator } from "../daemon/pipeline/orchestrator";
 import { ContractStore } from "../daemon/pipeline/contract-store";
-import { squashMerge } from "../daemon/pipeline/merger";
+import {
+  squashMerge,
+  resolveMergeTrustPolicyFromEnv,
+  type MergeOptions,
+  type MergeResult,
+} from "../daemon/pipeline/merger";
 import { CostMonitor } from "../daemon/guard/cost-monitor";
 import { ScopedWorktreeGateway } from "../daemon/mcp/gateway";
 import {
@@ -40,6 +46,22 @@ import {
 } from "../src/lib/contract.schema";
 
 const REPO_ROOT = process.cwd();
+
+/**
+ * 统一为 dogfooding 的合并调用注入服务端信任策略。
+ * merge 参数仅用于隔离测试；生产入口始终使用 squashMerge。
+ */
+export async function mergeDogfoodingEvidence(
+  options: Omit<MergeOptions, "trustPolicy">,
+  merge: typeof squashMerge = squashMerge,
+  env: NodeJS.ProcessEnv = process.env,
+): Promise<MergeResult> {
+  const trustPolicy = resolveMergeTrustPolicyFromEnv(env);
+  return merge({
+    ...options,
+    ...(trustPolicy === undefined ? {} : { trustPolicy }),
+  });
+}
 
 /** 自举改动的落点（合同 writable_paths 与 Worker 提案必须完全一致） */
 const TARGET_EXISTING = "bin/stagent.ts";
@@ -340,7 +362,7 @@ async function main(): Promise<void> {
 
   // 4) 合并门禁 Gate 0~4 + Trailer + 现场清理
   const mergeStart = process.hrtime.bigint();
-  const merged = await squashMerge({
+  const merged = await mergeDogfoodingEvidence({
     repoRoot: REPO_ROOT,
     contractId: contract.contract_id,
     evidence: outcome.evidence,
@@ -411,7 +433,12 @@ async function main(): Promise<void> {
   console.log(`指标落盘  : ${path.relative(REPO_ROOT, outFile)}`);
 }
 
-main().catch((err) => {
-  console.error(`[dogfooding] 失败：${(err as Error).message}`);
-  process.exit(1);
-});
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href
+) {
+  main().catch((err) => {
+    console.error(`[dogfooding] 失败：${(err as Error).message}`);
+    process.exit(1);
+  });
+}
