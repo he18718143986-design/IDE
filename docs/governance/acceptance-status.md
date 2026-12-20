@@ -157,8 +157,10 @@ underlying task status.
 
 > Snapshot Baseline: 1b4740da85716ca0828d890916c4bbf98f723c0f
 > Snapshot Status: CURRENT AT PREPARATION; re-resolve main HEAD before reuse
+> Snapshot Disposition: HISTORICAL
 > Prepared: 2026-12-20
 > Last checked: 2026-12-20
+> Superseded: 2b9bf3610893dd786f94ada82bd5da9e08dd85df
 > Reconciliation: Each row below was checked against its named authoritative source. Repository claims are bound to this commit; GitHub issue / PR states are point-in-time external observations.
 
 | Workstream | Status | Evidence class | verified_at_commit | Authoritative source | last_checked_at |
@@ -201,6 +203,76 @@ used to mark the other PASS, COMPLETED, or production-ready.
 See DEC-GOV-008 in decision-records.md.
 
 ### 10.4 Snapshot limitations
+
+This snapshot is a point-in-time reconciliation, not a status
+source of truth. GitHub issue / PR states and CI / environment
+state must be rechecked when the snapshot is next used. If main
+HEAD advances, this snapshot becomes HISTORICAL under §2; preserve
+it and create another reconciled snapshot rather than editing its
+claims or changing verified_at_commit.
+
+
+---
+
+## 11. Reconciled Snapshot — 2b9bf361
+
+> Snapshot Baseline: 2b9bf3610893dd786f94ada82bd5da9e08dd85df
+> Snapshot Status: CURRENT AT PREPARATION; becomes HISTORICAL when this closeout commit advances main
+> Prepared: 2026-12-20
+> Last checked: 2026-12-20
+> Reconciliation: Repository sources and GitHub PR / issue states were re-read against main at this baseline. External states are point-in-time observations and must be checked again before reuse.
+
+| Workstream | Status | Evidence class | verified_at_commit | Authoritative source | last_checked_at |
+| --- | --- | --- | --- | --- | --- |
+| TASK-GOV-001 governance baseline delivery (Phase A/B/C) | DELIVERED | Merged repository / PR records | 2b9bf3610893dd786f94ada82bd5da9e08dd85df | PR #776 (merge 1b4740da85716ca0828d890916c4bbf98f723c0f); PR #777 (merge 2b9bf3610893dd786f94ada82bd5da9e08dd85df); docs/governance/README.md and governance documents | 2026-12-20 |
+| P1.81 verification container | IN_PROGRESS | Mixed / partial | 2b9bf3610893dd786f94ada82bd5da9e08dd85df | TASK-P1.81 in development-tasks-active.md; p1-81-verification-command-container.md; PR #748 and #769 | 2026-12-20 |
+| P1.81a entrypoint hardening | COMPLETED | Task record / CI evidence | 2b9bf3610893dd786f94ada82bd5da9e08dd85df | p1-81a-entrypoint-nul-fix.md; P-562; PR #750 (merge 5ded3c6edd1796b75a58b7018f281d43c9b61d81) | 2026-12-20 |
+| P1.81d D-4 timeout investigation | OPEN | GitHub issue / PR records | 2b9bf3610893dd786f94ada82bd5da9e08dd85df | Issue #763 (OPEN); PR #765 (MERGED; merge 37d03568334594b447fa05d735fb43876f77fea4; issue remains open) | 2026-12-20 |
+| P1.81 PR #748 authorization gap | OPEN EXCEPTION | Governance record | 2b9bf3610893dd786f94ada82bd5da9e08dd85df | DB-GOV-01 in decision-backlog.md; PR #748 | 2026-12-20 |
+| PR #769 | MERGED | Repository record | 2b9bf3610893dd786f94ada82bd5da9e08dd85df | GitHub PR #769; merge commit 789b7c5f25b99d8e07428bd3dd47fcdc6481fc5a | 2026-12-20 |
+| PR #770 | OPEN | Repository record | 2b9bf3610893dd786f94ada82bd5da9e08dd85df | GitHub PR #770 | 2026-12-20 |
+| Frontend UX Audit | NOT ACCEPTED | SOURCE_REVIEW_ONLY | 2b9bf3610893dd786f94ada82bd5da9e08dd85df | UX-AUDIT-001 in audit-registry/frontend-ux-audit.md | 2026-12-20 |
+| Browser runtime UX audit | NOT_EXECUTED | NOT_EXECUTED | 2b9bf3610893dd786f94ada82bd5da9e08dd85df | UX-AUDIT-001, runtime review requirements | 2026-12-20 |
+| Current-main screenshots | NOT_EXECUTED | NOT_EXECUTED | 2b9bf3610893dd786f94ada82bd5da9e08dd85df | UX-AUDIT-001, current-main visual evidence requirements | 2026-12-20 |
+| TASK-L.2 to TASK-L.5 | COMPLETED | Task matrix / merge records | 2b9bf3610893dd786f94ada82bd5da9e08dd85df | development-tasks.md §1.1; PRs #8, #15, #18, and #14 | 2026-12-20 |
+| TASK-L.14 to TASK-L.16 | COMPLETED | Specification / task record | 2b9bf3610893dd786f94ada82bd5da9e08dd85df | docs/specs/release-and-operations.md status header | 2026-12-20 |
+| North-star E2E scenario | NOT DELIVERED | Specification | 2b9bf3610893dd786f94ada82bd5da9e08dd85df | docs/specs/verification-strategy.md, §§2.1 and 3 | 2026-12-20 |
+| Three consecutive unattended real task cards | NOT DELIVERED | Specification | 2b9bf3610893dd786f94ada82bd5da9e08dd85df | docs/specs/verification-strategy.md, §§2.1 and 3 | 2026-12-20 |
+
+### 11.1 TASK-GOV-001 delivery boundary
+
+Phase A/B/C governance documentation is present on this baseline:
+PR #776 added the five governance documents; PR #777 added the
+governance README index, the persistent default execution posture,
+DEC-GOV-008, and the reconciled snapshot. This records document
+delivery only. The task-card first-registration and closeout entry
+are performed by the subsequent P-563 documentation commit; they
+are not retroactively represented as having existed at this baseline.
+
+### 11.2 P1.81 acceptance domain
+
+TASK-P1.81 remains IN_PROGRESS. PR #748 and PR #769 merges,
+standalone probes, and phase-level evidence do not establish
+completion of the real contract-driven Orchestrator verification
+and T/I obligation path. The #748 merge-authorization evidence gap
+remains separately tracked by DB-GOV-01; no retroactive approval
+is inferred. Issue #763 remains OPEN even though PR #765 merged.
+
+### 11.3 Frontend UX acceptance domain
+
+Frontend UX remains NOT ACCEPTED. The registry is source-review
+only; browser runtime review and current-main screenshots remain
+NOT_EXECUTED. The five P1 and five P2 source-review findings
+remain registered in UX-AUDIT-001.
+
+### 11.4 Independence of acceptance domains
+
+P1.81 technical verification acceptance and frontend UX acceptance
+are independent. Evidence or completion in one domain cannot be
+used to mark the other PASS, COMPLETED, or production-ready.
+See DEC-GOV-008 in decision-records.md.
+
+### 11.5 Snapshot limitations
 
 This snapshot is a point-in-time reconciliation, not a status
 source of truth. GitHub issue / PR states and CI / environment

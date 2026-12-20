@@ -1,3 +1,14 @@
+## P-563 · 2026-12-20 · TASK-GOV-001 首次登记与完工回写
+
+- **授权与范围**：Tina 明确授权仅修改 `docs/governance/acceptance-status.md`、`docs/specs/development-tasks-index.md`、`docs/specs/development-tasks-changelog.md`，以一个 commit 提交并创建一个 Draft PR；不含合并授权。其他路径禁止修改。
+- **背景与交付事实**：TASK-GOV-001（治理基线文档化）Phase A/B/C 已完成文档交付：PR [#776](https://github.com/he18718143986-design/IDE/pull/776) 合入五份治理文档，squash merge `1b4740da85716ca0828d890916c4bbf98f723c0f`；PR [#777](https://github.com/he18718143986-design/IDE/pull/777) 合入治理 README 索引、默认执行模式、DEC-GOV-008 与快照 §10，squash merge `2b9bf3610893dd786f94ada82bd5da9e08dd85df`。
+- **登记事实**：本条是 TASK-GOV-001 在交付完成后的首次任务索引登记与完工回写，同期进行。登记前核对 index、active、completed、changelog 均无本卡记录；不伪称事前立卡，不补造历史授权编号，不追溯授权既往操作。任务状态记为 `COMPLETED`，仅表示本卡所述治理文档交付与台账登记完成。
+- **快照刷新**：保留 §10 原文，将其标记为 HISTORICAL 并注明 `Superseded: 2b9bf3610893dd786f94ada82bd5da9e08dd85df`；追加 §11，以当时 main HEAD `2b9bf3610893dd786f94ada82bd5da9e08dd85df` 为基线，逐项重新核对任务卡、治理台账、规范、审计登记册及 GitHub Issue / PR 状态。新快照仅在该基线成立；本次 closeout commit 合入后 main 再前进，§11 即按 §2 规则转为 HISTORICAL，不伪称其仍为 current。
+- **未改变的状态**：TASK-P1.81 仍为 `IN_PROGRESS`；Issue #763 仍 OPEN；DB-GOV-01 仍为待处置治理例外；Frontend UX 仍 NOT ACCEPTED，浏览器运行时审计和当前主线截图仍未执行。Phase A/B/C 文档交付不等于这些验收域完成。
+- **维护观察**：本次发现的“会话任务编号与 index 立卡核对缺失”作为本条维护观察记录；后续会话开工前应核对任务是否已登记于 index。未新增 DB-GOV-02，未修改 decision-backlog.md。
+- **门禁修正与后续授权（同日）**：PR #778 的首轮 `npm run check:docs` 报告 `status-sync` 与 `link-anchor` 两项真实 ERROR。经核验 `scripts/docs-check/checks.ts`，用户明确批准将 `docs/specs/development-tasks.md` 纳入修正范围：§1.1 增加 TASK-GOV-001 / COMPLETED 矩阵行；索引中的 P-563 链接改为 changelog 文件链接、不带锚点。此为原三文件授权后的明确范围扩展，最终精确范围为本条记录的三文件加 `development-tasks.md`，不修改 checker、不撤销索引登记、不跳过门禁。用户另明确授权仅在新 head diff 恰为这四个路径且必需 CI 全绿时合并；失败门禁不得绕过。
+- **执行记录**：本条记录本次首次登记、快照刷新、单一 docs commit 与 Draft PR 创建；PR 合并仅按后续明确授权的四文件范围与 CI 全绿条件执行；不得绕过失败门禁。
+
 ## P-562 · 2026-12-19 · TASK-P1.81a 合并与完工回写
 
 - **授权**：Tina 明确授权 #760 合并后同步、修订并重新验证 #750，在满足 main 必需门禁后合并。#760 已先合入；#750 已基于其合并提交 d4f448481784926266c37e6849a64d1c58d8c20d 重建。
