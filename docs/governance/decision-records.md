@@ -113,6 +113,28 @@ Session-specific authorization must not be copied into
 persistent governance documentation as though it applied
 to future sessions.
 
+### DEC-GOV-008: Acceptance domains are independent
+
+Status: CONFIRMED
+
+P1.81 verification-container acceptance and frontend UX
+acceptance are separate acceptance domains with different
+scope, authoritative criteria, and evidence requirements.
+
+- P1.81 requires evidence for its authorized Daemon / contract
+  verification paths, including the applicable T/I obligations.
+- Frontend UX acceptance requires its own runtime, interaction,
+  accessibility, responsive, and visual evidence.
+- Passing or completing either domain does not imply that the
+  other domain has passed or is complete.
+- Overall product delivery or production readiness must not be
+  inferred from a single domain; every applicable acceptance gate
+  must be independently satisfied.
+
+References:
+- docs/ledger/p1-81-verification-command-container.md
+- docs/governance/audit-registry/frontend-ux-audit.md
+
 ## 4. Audit Principles
 
 ### DEC-AUDIT-001: Source review is not runtime acceptance

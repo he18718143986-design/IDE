@@ -3,6 +3,8 @@
 > Document ID: TASK-GOV-001-STATUS
 > Status: DRAFT
 > Snapshot Baseline: e6766e497d8ca3c8f438f35111f807fc5aad8ab6
+> Snapshot Disposition: HISTORICAL
+> Superseded: 1b4740da85716ca0828d890916c4bbf98f723c0f
 > Prepared: 2026-12-20
 
 ## 1. Purpose
@@ -147,3 +149,62 @@ When a task changes:
 
 This file must not become the source of truth for
 underlying task status.
+
+
+---
+
+## 10. Reconciled Snapshot — 1b4740da
+
+> Snapshot Baseline: 1b4740da85716ca0828d890916c4bbf98f723c0f
+> Snapshot Status: CURRENT AT PREPARATION; re-resolve main HEAD before reuse
+> Prepared: 2026-12-20
+> Last checked: 2026-12-20
+> Reconciliation: Each row below was checked against its named authoritative source. Repository claims are bound to this commit; GitHub issue / PR states are point-in-time external observations.
+
+| Workstream | Status | Evidence class | verified_at_commit | Authoritative source | last_checked_at |
+| --- | --- | --- | --- | --- | --- |
+| P1.81 verification container | IN_PROGRESS | Mixed / partial | 1b4740da85716ca0828d890916c4bbf98f723c0f | TASK-P1.81 in development-tasks-active.md; p1-81-verification-command-container.md; PR #748 and #769 | 2026-12-20 |
+| P1.81a entrypoint hardening | COMPLETED | Task record / CI evidence | 1b4740da85716ca0828d890916c4bbf98f723c0f | p1-81a-entrypoint-nul-fix.md; P-562; PR #750 | 2026-12-20 |
+| P1.81d D-4 timeout investigation | OPEN | GitHub issue / PR records | 1b4740da85716ca0828d890916c4bbf98f723c0f | Issue #763 (OPEN); PR #765 (MERGED; issue remains open) | 2026-12-20 |
+| P1.81 PR #748 authorization gap | OPEN EXCEPTION | Governance record | 1b4740da85716ca0828d890916c4bbf98f723c0f | DB-GOV-01 in decision-backlog.md; PR #748 | 2026-12-20 |
+| PR #769 | MERGED | Repository record | 1b4740da85716ca0828d890916c4bbf98f723c0f | GitHub PR #769; merge commit 789b7c5f25b99d8e07428bd3dd47fcdc6481fc5a | 2026-12-20 |
+| PR #770 | OPEN | Repository record | 1b4740da85716ca0828d890916c4bbf98f723c0f | GitHub PR #770 | 2026-12-20 |
+| Frontend UX Audit | NOT ACCEPTED | SOURCE_REVIEW_ONLY | 1b4740da85716ca0828d890916c4bbf98f723c0f | UX-AUDIT-001 in audit-registry/frontend-ux-audit.md | 2026-12-20 |
+| Browser runtime UX audit | NOT_EXECUTED | NOT_EXECUTED | 1b4740da85716ca0828d890916c4bbf98f723c0f | UX-AUDIT-001, §7–§12 | 2026-12-20 |
+| Current-main screenshots | NOT_EXECUTED | NOT_EXECUTED | 1b4740da85716ca0828d890916c4bbf98f723c0f | UX-AUDIT-001, §8 and §12 | 2026-12-20 |
+| TASK-L.2 to TASK-L.5 | DESIGN FINALIZED / PENDING CONSTRUCTION | Specification | 1b4740da85716ca0828d890916c4bbf98f723c0f | docs/specs/verification-strategy.md, status header and task references | 2026-12-20 |
+| TASK-L.14 to TASK-L.16 | COMPLETED | Specification / task record | 1b4740da85716ca0828d890916c4bbf98f723c0f | docs/specs/release-and-operations.md, status header | 2026-12-20 |
+| North-star E2E scenario | NOT DELIVERED | Specification | 1b4740da85716ca0828d890916c4bbf98f723c0f | docs/specs/verification-strategy.md, §§2.1 and 3 | 2026-12-20 |
+| Three consecutive unattended real task cards | NOT DELIVERED | Specification | 1b4740da85716ca0828d890916c4bbf98f723c0f | docs/specs/verification-strategy.md, §§2.1 and 3 | 2026-12-20 |
+
+### 10.1 P1.81 acceptance domain
+
+TASK-P1.81 remains IN_PROGRESS. PR #748 and PR #769 merges,
+standalone probes, and phase-level evidence do not establish
+completion of the real contract-driven Orchestrator verification
+and T/I obligation path. The #748 merge-authorization evidence gap
+remains separately tracked by DB-GOV-01; no retroactive approval
+is inferred.
+
+### 10.2 Frontend UX acceptance domain
+
+Frontend UX remains NOT ACCEPTED. The registry is source-review
+only; browser runtime review and current-main screenshots remain
+NOT_EXECUTED. The five P1 and five P2 source-review findings
+remain registered in UX-AUDIT-001.
+
+### 10.3 Independence of acceptance domains
+
+P1.81 technical verification acceptance and frontend UX acceptance
+are independent. Evidence or completion in one domain cannot be
+used to mark the other PASS, COMPLETED, or production-ready.
+See DEC-GOV-008 in decision-records.md.
+
+### 10.4 Snapshot limitations
+
+This snapshot is a point-in-time reconciliation, not a status
+source of truth. GitHub issue / PR states and CI / environment
+state must be rechecked when the snapshot is next used. If main
+HEAD advances, this snapshot becomes HISTORICAL under §2; preserve
+it and create another reconciled snapshot rather than editing its
+claims or changing verified_at_commit.
