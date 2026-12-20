@@ -26,7 +26,7 @@
 - **[VERIFIED]** `creation_mode` 由服务端在创建合同时写入：带 `confirmation_id` → `SEALED_SPEC`，否则 `LEGACY_DIRECT`（`daemon/http/contract-routes.ts:218-223`）；这不会改变默认合同工厂对 `worker_spec` 的默认值。
 - **[VERIFIED]** 默认 `GATEWAY_ENFORCED` 的合同验证/T/I 义务命令在宿主通过 `ScopedWorktreeGateway → runCommand → spawn` 执行（见 §2 证据链），而依赖准备可能把 `worktree/node_modules` 建为指向 host `node_modules` 的普通 symlink（`daemon/deps/resolver.ts:29-33,79-81`）。
 - **[VERIFIED]** 因此存在明确暴露点：worktree 内运行的宿主进程可沿 `node_modules` symlink 写入 host 仓库依赖目录；当前写保护探针只检查 `.stagent` 且只对临时子目录 chmod（`daemon/deps/write-protection-probe.ts:16-21,23-88`、`daemon/deps/strategy.ts:79-95`），不能证明 host `node_modules` 不可写。
-- **[VERIFIED]** `approve()` 对真实 `worktreePath` 重新执行 `planDependencyStrategy`（`daemon/pipeline/orchestrator.ts:2649-2670`），预检无法约束实际执行阶段的依赖决策；上一轮 P2 设计已将其标记为 B1/B3 阻断（见同目录 `P2-EVIDENCE-TRUST-ISOLATION-FIXTURE-GATE.md`）。
+- **[VERIFIED]** `approve()` 对真实 `worktreePath` 重新执行 `planDependencyStrategy`（`daemon/pipeline/orchestrator.ts:2649-2670`），预检无法约束实际执行阶段的依赖决策；上一轮 P2 设计已将其标记为 B1/B3 阻断（见同目录 `p2-evidence-trust-isolation-fixture-gate.md`）。
 - **本文问题陈述（DESIGN PROPOSAL）**：确定“宿主依赖目录写隔离（Host Node Modules Write Isolation）”的威胁边界，比较强制容器、禁止 host symlink/独立副本、Host OS 级隔离等方案，并明确当前状态、验收断言与后续授权边界。本文不提供实施补丁。
 
 ---
@@ -521,7 +521,7 @@
     - 随 worktree 清理流程释放（本设计不授权自动清理失败现场；沿用 P2 设计的半配置保留语义）；
     - host `repoRoot/node_modules` 仅作为可能的只读复制来源/锁文件参照，任何写入都不得落到 host；副本写入只影响 worktree。
   - **失败处理**：安装/复制/校验失败返回明确错误，不落 symlink、不自动重试、不自动 fallback 到 host。
-- **与 P2 三阶段的衔接**：保留 `P2-EVIDENCE-TRUST-ISOLATION-FIXTURE-GATE.md` 的 Phase 1/2/3、真实 worktreePath 绑定、失效检查与不自动清理；将 Phase 2 的“旧 probe 安全证明”替换为 B-copy 的 `securityProof.kind = "ISOLATED_COPY_MANIFEST"`（或 B-min 的显式 fail-closed），`SHARED_SYMLINK` 不再作为合法策略。
+- **与 P2 三阶段的衔接**：保留 `p2-evidence-trust-isolation-fixture-gate.md` 的 Phase 1/2/3、真实 worktreePath 绑定、失效检查与不自动清理；将 Phase 2 的“旧 probe 安全证明”替换为 B-copy 的 `securityProof.kind = "ISOLATED_COPY_MANIFEST"`（或 B-min 的显式 fail-closed），`SHARED_SYMLINK` 不再作为合法策略。
 
 #### 15.3.2 `probeWriteProtection` 与旧策略处理
 
