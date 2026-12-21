@@ -693,7 +693,7 @@ describe("E2E / G-07 故障注入回归（8 大分支）", () => {
       const orchestrator = seed(contract);
       await orchestrator.admit(contract.contract_id);
       await runMockSandboxWorker(orchestrator, contract.contract_id);
-    const outcome = await orchestrator.execute(contract.contract_id);
+      const outcome = await orchestrator.execute(contract.contract_id);
 
       // PASSED 即证明两个宿主变量都没进子进程（白名单 + 凭据硬拒绝）
       expect(outcome.evidence.verdict.status).toBe("PASSED");
