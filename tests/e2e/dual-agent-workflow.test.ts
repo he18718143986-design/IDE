@@ -382,7 +382,7 @@ describe("E2E / Protected 保护模式全链路（1 张卡 + Gate 0~4 + Trailer 
       evidenceFile,
       JSON.stringify({
         ...(JSON.parse(originalEvidence) as Record<string, unknown>),
-        contract_id: "contract_other",
+        contract_id: pending.contract_id,
       }),
       "utf8",
     );
