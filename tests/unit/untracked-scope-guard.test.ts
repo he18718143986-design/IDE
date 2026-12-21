@@ -259,7 +259,15 @@ describe("编排器：未跟踪文件越界阻断", () => {
 
     store = new ContractStore(repo);
     const containerHost = createMockContainerHost();
-    orchestrator = new ContractOrchestrator({ repoRoot: repo, containerHost, verificationContainerHost: containerHost });
+    orchestrator = new ContractOrchestrator({
+
+      repoRoot: repo,
+
+      containerHost,
+
+      verificationContainerHost: containerHost,
+
+    });
   });
 
   afterEach(() => {

@@ -260,7 +260,10 @@ describe("D-5：Gateway 真实登记 / 撤销命令超时", () => {
 
     const result = await gateway.withCommandExecutor(
       createMockCommandExecutor(),
-      () => gateway.callTool("stagent_exec_command", { command_alias: "verify" }),
+      () =>
+        gateway.callTool("stagent_exec_command", {
+          command_alias: "verify",
+        }),
       { containerExecution: true },
     );
 

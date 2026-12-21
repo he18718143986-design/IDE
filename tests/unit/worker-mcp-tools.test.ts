@@ -105,7 +105,10 @@ function makeContract(
   });
 }
 
-async function callWithMockContainer(gateway: ScopedWorktreeGateway, input: unknown) {
+async function callWithMockContainer(
+  gateway: ScopedWorktreeGateway,
+  input: unknown,
+) {
   return gateway.withCommandExecutor(
     createMockCommandExecutor(),
     () => gateway.callTool("stagent_exec_command", input),

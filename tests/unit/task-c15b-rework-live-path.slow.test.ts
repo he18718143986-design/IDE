@@ -70,7 +70,15 @@ describe(
       git(repo, ["commit", "-q", "-m", "init"]);
       store = new ContractStore(repo);
       const containerHost = createMockContainerHost();
-      orchestrator = new ContractOrchestrator({ repoRoot: repo, containerHost, verificationContainerHost: containerHost });
+      orchestrator = new ContractOrchestrator({
+
+        repoRoot: repo,
+
+        containerHost,
+
+        verificationContainerHost: containerHost,
+
+      });
     });
 
     afterEach(() => {

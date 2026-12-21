@@ -1,41 +1,65 @@
 import fs from "node:fs";
 import path from "node:path";
+
+import { AdapterRegistry } from "../../daemon/worker/adapter-registry";
+import { AiWorker, type WorkerModelClient } from "../../daemon/worker/ai-worker";
+import { DockerContainerHost } from "../../daemon/worker/cli-host/docker-container-host";
+import { OPENHANDS_CAPABILITY } from "../../daemon/worker/cli-host/openhands-adapter";
+import type { ContractOrchestrator } from "../../daemon/pipeline/orchestrator";
 import {
   CommandSecurityError,
   type CommandResult,
   type CommandRunnerOptions,
 } from "../../daemon/runner/command-runner";
-import type {
-  ContainerHostPort,
-  SandboxRunInput,
-  SandboxRunOutcome,
+import {
+  runInSandbox,
+  sandboxWitness,
+  type ContainerHostPort,
+  type SandboxRunInput,
+  type SandboxRunOutcome,
 } from "../../daemon/worker/sandbox/container-host";
-import { DockerContainerHost } from "../../daemon/worker/cli-host/docker-container-host";
-import { AdapterRegistry } from "../../daemon/worker/adapter-registry";
 import type { CodingWorkerAdapter } from "../../daemon/worker/worker-adapter.interface";
-import { OPENHANDS_CAPABILITY } from "../../daemon/worker/cli-host/openhands-adapter";
-import type { WorkerModelClient } from "../../daemon/worker/ai-worker";
-import type { ContractOrchestrator } from "../../daemon/pipeline/orchestrator";
 import type { WorkerDispatchFactory } from "../../daemon/worker/worker-dispatch";
 
 /**
  * Deterministic A2 test doubles. They model only the command effects exercised
- * by unit tests without invoking a host process or bypassing Gateway checks.
+ * by tests without invoking a host process or bypassing Gateway checks.
  */
-export function createMockCommandExecutor(): (command: string, options: CommandRunnerOptions) => Promise<CommandResult> {
+export function createMockCommandExecutor(): (
+  command: string,
+  options: CommandRunnerOptions,
+) => Promise<CommandResult> {
   return async (command, options) => {
     const argv = options.argv;
     const executable = argv?.executable ?? "";
     const args = argv?.args ?? [];
     const script = args[0] === "-e" ? (args[1] ?? "") : "";
+
     if (executable.includes("does-not-exist-j62")) {
       throw Object.assign(new Error("spawn ENOENT"), { code: "ENOENT" });
     }
+
+    if (
+      options.allowedCommands !== undefined &&
+      !options.allowedCommands.includes(command)
+    ) {
+      throw new CommandSecurityError(
+        "Command is not authorized by the contract allowlist",
+        command,
+        "E_UNAUTHORIZED_COMMAND",
+      );
+    }
+
     let exitCode = 0;
     let stdout = "";
-    let stderr = "";
     let truncated = false;
     let stdoutBytes = 0;
+
+    const exit = /process\.exit\((\d+)\)/.exec(script);
+    if (exit) {
+      exitCode = Number(exit[1]);
+    }
+
     const bombMarker = script.includes("GW-TAIL")
       ? "GW-TAIL"
       : script.includes("EVI-TAIL")
@@ -52,51 +76,45 @@ export function createMockCommandExecutor(): (command: string, options: CommandR
       stdoutBytes =
         bombMarker === "GW-TAIL" ? 12 * 1024 * 1024 : 20 * 1024 * 1024;
       truncated = true;
-    }
-    if (
-      options.allowedCommands !== undefined &&
-      !options.allowedCommands.includes(command)
-    ) {
-      throw new CommandSecurityError(
-        "Command is not authorized by the contract allowlist",
-        command,
-        "E_UNAUTHORIZED_COMMAND",
-      );
-    }
-    const exit = /process\.exit\((\d+)\)/.exec(script);
-    if (exit) exitCode = Number(exit[1]);
-    if (script.includes("process.argv.slice(1)")) {
+    } else if (script.includes("process.argv.slice(1)")) {
       stdout = JSON.stringify(args.slice(2)) + "\n";
     } else if (script.includes("env_state")) {
       const env = options.resolvedEnv ?? {};
       stdout = JSON.stringify({
-        env_state: env["STAGENT_HOST_SECRET"] === undefined ? "absent" : "LEAK",
+        env_state:
+          env["STAGENT_HOST_SECRET"] === undefined ? "absent" : "LEAK",
         allowed: String(env["ALLOWED_FLAG"]),
         hasPath: typeof env["PATH"] === "string",
       }) + "\n";
     } else if (script.includes("GRANTED_API_TOKEN")) {
-      const granted = options.envOptions?.extraEnv?.["GRANTED_API_TOKEN"] ?? options.resolvedEnv?.["GRANTED_API_TOKEN"];
+      const granted =
+        options.envOptions?.extraEnv?.["GRANTED_API_TOKEN"] ??
+        options.resolvedEnv?.["GRANTED_API_TOKEN"];
       stdout = JSON.stringify({ granted: String(granted) }) + "\n";
     }
+
     options.onSpawn?.(4242);
     return {
       command,
       exitCode,
       stdout,
-      stderr,
+      stderr: "",
       durationMs: 1,
       timedOut: false,
       aborted: false,
       sanitizedEnvKeys: [],
       truncated,
       stdoutBytes: stdoutBytes || Buffer.byteLength(stdout),
-      stderrBytes: Buffer.byteLength(stderr),
+      stderrBytes: 0,
       secretRedacted: false,
     };
   };
 }
 
-/** Minimal verification host for orchestrator unit fixtures; only simple node -e scripts are modeled. */
+/**
+ * Minimal verification host for orchestrator fixtures. It models only the
+ * explicit test-script effects used here and never spawns a host process.
+ */
 export function createMockContainerHost(): ContainerHostPort {
   return {
     kind: "test/mock-container",
@@ -105,11 +123,41 @@ export function createMockContainerHost(): ContainerHostPort {
       const executable = path.basename(input.argv[0] ?? "");
       const args = input.argv.slice(1);
       const script = args[0] === "-e" ? (args[1] ?? "") : "";
+      const argvText = input.argv.join(" ");
       let exitCode = 0;
       let stdout = "";
       let stdoutBytes: number | undefined;
       let truncated: boolean | undefined;
-      let via: SandboxRunOutcome["via"] = "exit";
+      const via: SandboxRunOutcome["via"] = "exit";
+
+      // P1.57 asserts that the real baseline check emits its canonical alias.
+      if (argvText.includes("baseline-safety-secrets")) {
+        stdout = "baseline-safety-secrets\n";
+      }
+
+      // Playtest CLI evidence lookup runs inside the task Worktree.
+      if (argvText.includes("check playtest")) {
+        const id = /--contract-id\s+([A-Za-z0-9._-]+)/.exec(argvText)?.[1];
+        const evidenceFile = id
+          ? path.join(
+              input.worktreeRoot,
+              ".stagent",
+              "evidence",
+              "playtest-" + id + ".json",
+            )
+          : "";
+        const approved = evidenceFile !== "" && fs.existsSync(evidenceFile);
+        exitCode = approved ? 0 : 1;
+        stdout = approved
+          ? JSON.stringify({
+              status: "PLAYTEST_APPROVED",
+              verdict: "APPROVED",
+            })
+          : JSON.stringify({
+              status: "PLAYTEST_UNCONFIRMED",
+              verdict: "UNCONFIRMED",
+            });
+      }
 
       if (script.includes("EVI-TAIL")) {
         stdout = "a".repeat(2 * 1024 * 1024) + "\nEVI-TAIL\n";
@@ -117,54 +165,93 @@ export function createMockContainerHost(): ContainerHostPort {
         truncated = true;
       }
 
-      // Domain-specific simulation for the P0.4 baseline test-integrity fixture:
-      // model Node's require(testFile) assertion without spawning a host process.
-      const requiredTest = /require\(['"]\.\/tests\/unit\/a\.test\.js['"]\)/.test(script);
+      // P0.4 baseline integrity: inspect the real test and implementation files
+      // in the mounted Worktree instead of treating arbitrary scripts as pass.
+      const requiredTest =
+        /require\(['"]\.\/tests\/unit\/a\.test\.js['"]\)/.test(script);
       if (requiredTest) {
-        const testPath = path.join(input.worktreeRoot, "tests", "unit", "a.test.js");
+        const testPath = path.join(
+          input.worktreeRoot,
+          "tests",
+          "unit",
+          "a.test.js",
+        );
         const sourcePath = path.join(input.worktreeRoot, "src", "a.js");
         if (!fs.existsSync(testPath) || !fs.existsSync(sourcePath)) {
           exitCode = 1;
         } else {
           const testSource = fs.readFileSync(testPath, "utf8");
           const implementation = fs.readFileSync(sourcePath, "utf8");
-          const expected = /content\.includes\(['"]([^'"]+)['"]\)/.exec(testSource)?.[1];
-          if (expected !== undefined && !implementation.includes(expected)) {
+          const expected =
+            /content\.includes\(['"]([^'"]+)['"]\)/.exec(testSource)?.[1];
+          if (
+            expected !== undefined &&
+            !implementation.includes(expected)
+          ) {
             exitCode = 1;
           }
         }
       }
 
-      // P0.4 recovery-failure case intentionally removes the backup while the
-      // verification command runs, so recovery fails closed as the test asserts.
-      if (script.includes("stagent-p04-added.bak") && /unlinkSync/.test(script)) {
-        const rel = /path\.resolve\(process\.cwd\(\),\s*['"]([^'"]*stagent-p04-added\.bak)['"]\)/.exec(script)?.[1];
+      // P0.4 recovery-failure case removes its backup during verification.
+      if (
+        script.includes("stagent-p04-added.bak") &&
+        /unlinkSync/.test(script)
+      ) {
+        const rel =
+          /path\.resolve\(process\.cwd\(\),\s*['"]([^'"]*stagent-p04-added\.bak)['"]\)/.exec(
+            script,
+          )?.[1];
         if (rel) {
           const backup = path.resolve(input.worktreeRoot, rel);
-          try { fs.rmSync(backup, { force: true }); } catch { /* fail closed downstream */ }
+          try {
+            fs.rmSync(backup, { force: true });
+          } catch {
+            /* recovery must fail closed */
+          }
         }
       }
 
-      // Timeout fixture (P04-I3): a 10s script under a 1s command budget must time out.
-      if (script.includes("setTimeout") && (input.timeoutMs ?? 60_000) < 10_000) {
-        return { exitCode: 124, stdout, stderr: "", via: "timeout", durationMs: input.timeoutMs ?? 1 };
+      // P04-I3: a 10s fixture under a 1s command budget reports timeout.
+      if (
+        script.includes("setTimeout") &&
+        (input.timeoutMs ?? 60_000) < 10_000
+      ) {
+        return {
+          exitCode: 124,
+          stdout,
+          stderr: "",
+          via: "timeout",
+          durationMs: input.timeoutMs ?? 1,
+        };
       }
 
-      const exit = /process\.exit\((\d+)\)/.exec(script);
-      if (exit && exitCode === 0) exitCode = Number(exit[1]);
+      const explicitExit = /process\.exit\((\d+)\)/.exec(script);
+      if (explicitExit && exitCode === 0) {
+        exitCode = Number(explicitExit[1]);
+      }
+
       if (executable === "node") {
-        const directories = [...script.matchAll(/mkdirSync\(['"]([^'"]+)['"]/g)];
+        const directories = [
+          ...script.matchAll(/mkdirSync\(['"]([^'"]+)['"]/g),
+        ];
         for (const match of directories) {
           const target = path.resolve(input.worktreeRoot, match[1] ?? "");
           fs.mkdirSync(target, { recursive: true });
         }
-        const writes = [...script.matchAll(/writeFileSync\(['"]([^'"]+)['"],\s*(['"])(.*?)\2/gs)];
+
+        const writes = [
+          ...script.matchAll(
+            /writeFileSync\(['"]([^'"]+)['"],\s*(['"])(.*?)\2/gs,
+          ),
+        ];
         for (const match of writes) {
           const target = path.resolve(input.worktreeRoot, match[1] ?? "");
           fs.mkdirSync(path.dirname(target), { recursive: true });
           fs.writeFileSync(target, match[3] ?? "");
         }
       }
+
       return {
         exitCode,
         stdout,
@@ -179,10 +266,8 @@ export function createMockContainerHost(): ContainerHostPort {
 }
 
 /**
- * Install a deterministic verification host for tests that construct a real
- * StagentDaemon. The server still creates its normal pinned-image host, while
- * this test-only seam avoids requiring a local Docker daemon in CI.
- * Always invoke the returned disposer in afterEach.
+ * Install a deterministic verification host for tests constructing a real
+ * StagentDaemon. Always call the disposer in afterEach.
  */
 export function installMockVerificationContainerHost(): () => void {
   const previousImage = process.env["STAGENT_VERIFICATION_IMAGE"];
@@ -209,8 +294,8 @@ export function installMockVerificationContainerHost(): () => void {
 }
 
 /**
- * Create a registry-routed Worker result that carries a sandbox witness.
- * The tested adapter stub is not used as a local execution fallback.
+ * Run a Registry-dispatched Worker that supplies a valid sandbox witness.
+ * This helper is for tests that do not exercise the actual AI model changes.
  */
 export async function runMockSandboxWorker(
   orchestrator: ContractOrchestrator,
@@ -229,6 +314,7 @@ export async function runMockSandboxWorker(
     }),
   };
   registry.register(adapter, "SANDBOX_ENFORCED");
+
   const factory: WorkerDispatchFactory = (context) => ({
     run: async () => ({
       applied: true,
@@ -246,6 +332,7 @@ export async function runMockSandboxWorker(
     }),
   });
   registry.registerDispatchFactory(adapterId, factory);
+
   const modelClient: WorkerModelClient = {
     generateChanges: async () => ({
       changes: [],
@@ -253,6 +340,7 @@ export async function runMockSandboxWorker(
       usage: { inputTokens: 0, outputTokens: 0 },
     }),
   };
+
   await orchestrator.runWorker(contractId, {
     registry,
     containerHost,
@@ -260,4 +348,61 @@ export async function runMockSandboxWorker(
     skipDesignStep: true,
     twoPhase: { obligations: [], waived: [] },
   });
+}
+
+/**
+ * A2-compatible Registry for integration tests that exercise the real AiWorker
+ * and supplied modelClient while using a deterministic mock container probe.
+ */
+export function createMockSandboxAiWorkerRegistry(): AdapterRegistry {
+  const adapterId = "stagent.builtin.ai-sdk";
+  const registry = new AdapterRegistry();
+  const adapter: CodingWorkerAdapter = {
+    declaration: { ...OPENHANDS_CAPABILITY, adapter_id: adapterId },
+    kind: "CLI",
+    run: async () => {
+      throw new Error(
+        "test adapter must dispatch through its registered factory",
+      );
+    },
+  };
+  registry.register(adapter, "SANDBOX_ENFORCED");
+
+  const factory: WorkerDispatchFactory = (context) => {
+    const worker = new AiWorker({
+      gateway: context.gateway,
+      costMonitor: context.costMonitor,
+      modelClient: context.modelClient,
+      declaration: OPENHANDS_CAPABILITY,
+      repoRoot: context.repoRoot,
+      ...(context.designNote === undefined
+        ? {}
+        : { designNote: context.designNote }),
+      ...(context.checksExtras === undefined
+        ? {}
+        : { checksExtras: context.checksExtras }),
+    });
+
+    return {
+      run: async (signal) => {
+        const host = context.containerHost;
+        if (host === undefined || host.isAvailable() !== true) {
+          throw new Error(
+            "mock sandbox worker requires an available ContainerHostPort",
+          );
+        }
+        const input: SandboxRunInput = {
+          worktreeRoot: context.worktreeRoot,
+          argv: ["node", "-e", "process.exit(0)"],
+          networkPolicy: "DENY",
+          timeoutMs: 1_000,
+        };
+        const outcome = await runInSandbox(host, input, signal);
+        const result = await worker.run(signal);
+        return { ...result, sandbox: sandboxWitness(host, input, outcome) };
+      },
+    };
+  };
+  registry.registerDispatchFactory(adapterId, factory);
+  return registry;
 }
