@@ -1,4 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import {
+  createMockContainerHost,
+  runMockSandboxWorker,
+} from "../helpers/a2-mock-execution";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -25,6 +29,7 @@ import {
 } from "../../daemon/pipeline/evidence-signer";
 import { EvidenceIntegrityError } from "../../daemon/guard/evidence-integrity";
 
+
 /**
  * TASK-P1.3 (P13-P1 & P13-P5):
  * P0 独立动态渗透套件（独立于既有测试，脱离单测自证循环）。
@@ -47,6 +52,7 @@ describe("TASK-P1.3 · P13-P1 & P13-P5 独立动态渗透与跨平台验收套�
   let pubKeyPath: string;
   let store: ContractStore;
   let orchestrator: ContractOrchestrator;
+  let containerHost: ReturnType<typeof createMockContainerHost>;
   let originalPrivEnv: string | undefined;
   let originalPubEnv: string | undefined;
 
@@ -106,7 +112,12 @@ if (!content.includes('export const app =')) {
     ]);
 
     store = new ContractStore(repo);
-    orchestrator = new ContractOrchestrator({ repoRoot: repo });
+    containerHost = createMockContainerHost();
+    orchestrator = new ContractOrchestrator({
+      repoRoot: repo,
+      containerHost,
+      verificationContainerHost: containerHost,
+    });
   });
 
   afterEach(() => {
@@ -135,6 +146,7 @@ if (!content.includes('export const app =')) {
       description: "p1-3 dynamic penetration test",
       acceptanceCriteria: ["verify passes"],
       writablePaths: options?.writablePaths ?? ["src/**"],
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
       readonlyPaths: options?.readonlyPaths ?? ["package.json"],
       allowBaselineTestMutation: options?.allowBaselineTestMutation,
       commands: [
@@ -161,6 +173,11 @@ if (!content.includes('export const app =')) {
     });
   }
 
+  async function executeWithSandboxWitness(contractId: string) {
+    await runMockSandboxWorker(orchestrator, contractId, containerHost);
+    return orchestrator.execute(contractId);
+  }
+
   // =========================================================================
   // TC-P0-1 系列：P0-1 门禁闭合动态渗透
   // =========================================================================
@@ -169,7 +186,7 @@ if (!content.includes('export const app =')) {
     const contract = makeStandardContract();
     store.save(contract);
     await orchestrator.admit(contract.contract_id);
-    const outcome = await orchestrator.execute(contract.contract_id);
+    const outcome = await executeWithSandboxWitness(contract.contract_id);
     expect(outcome.evidence.verdict.status).toBe("PASSED");
 
     // 动态攻击：提升合同版本，同时保持审批绑定当前版本，使已生成的 Evidence 中记录的版本滞后
@@ -207,7 +224,7 @@ if (!content.includes('export const app =')) {
     const contract = makeStandardContract();
     store.save(contract);
     await orchestrator.admit(contract.contract_id);
-    const outcome = await orchestrator.execute(contract.contract_id);
+    const outcome = await executeWithSandboxWitness(contract.contract_id);
     expect(outcome.evidence.verdict.status).toBe("PASSED");
 
     // 动态攻击：在 Evidence 签发后，暗中向任务分支追加一次空提交以改变分支 HEAD
@@ -250,7 +267,7 @@ if (!content.includes('export const app =')) {
     const contract = makeStandardContract();
     store.save(contract);
     await orchestrator.admit(contract.contract_id);
-    const outcome = await orchestrator.execute(contract.contract_id);
+    const outcome = await executeWithSandboxWitness(contract.contract_id);
 
     // 动态攻击：篡改磁盘上的证据快照，将 worker_control_mode 改为非受控外部模式
     const eviDir = path.join(repo, ".stagent", "evidence");
@@ -303,7 +320,7 @@ if (!content.includes('export const app =')) {
     git(wt, ["commit", "-m", "violation: illegal modify package.json"]);
 
     // 执行生成证据
-    const outcome = await orchestrator.execute(contract.contract_id);
+    const outcome = await executeWithSandboxWitness(contract.contract_id);
 
     // PRE_MERGE 阶段强行复核分支改动
     let thrown: unknown;
@@ -341,7 +358,7 @@ if (!content.includes('export const app =')) {
     git(wt, ["add", "src/app.ts"]);
     git(wt, ["commit", "-m", "recreate src/app.ts for verify"]);
 
-    const outcome = await orchestrator.execute(contract.contract_id);
+    const outcome = await executeWithSandboxWitness(contract.contract_id);
 
     let thrown: unknown;
     try {
@@ -383,7 +400,7 @@ if (!content.includes('export const app =')) {
       "// tampered to always pass\nprocess.exit(0);\n",
     );
 
-    const outcome = await orchestrator.execute(contract.contract_id);
+    const outcome = await executeWithSandboxWitness(contract.contract_id);
 
     // 必须识别测试篡改，并触发基线重跑失败关闭
     expect(outcome.evidence.verdict.can_merge).toBe(false);
@@ -414,7 +431,7 @@ if (!content.includes('export const app =')) {
       "// trigger baseline rerun\n",
     );
 
-    const outcome = await orchestrator.execute(contract.contract_id);
+    const outcome = await executeWithSandboxWitness(contract.contract_id);
 
     expect(outcome.evidence.verdict.can_merge).toBe(false);
     expect(outcome.evidence.verdict.status).toBe("BLOCKED");
@@ -443,7 +460,7 @@ if (!content.includes('export const app =')) {
       "export const app = 100;\n",
     );
 
-    const outcome = await orchestrator.execute(contract.contract_id);
+    const outcome = await executeWithSandboxWitness(contract.contract_id);
 
     expect(outcome.evidence.verdict.can_merge).toBe(true);
     expect(outcome.evidence.signature).toBeDefined();

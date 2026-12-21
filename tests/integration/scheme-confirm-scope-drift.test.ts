@@ -183,6 +183,7 @@ describe("T-HTTP S205–S207 范围预检与快照漂移（真 Daemon）", () =>
       description: scheme.summary || "J.4",
       acceptanceCriteria: ["verify passes"],
       writablePaths: writable,
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
       ...(useManual
         ? {
             commands: projected.verification_spec.commands,
@@ -444,6 +445,7 @@ describe("T-HTTP S205–S207 范围预检与快照漂移（真 Daemon）", () =>
         description: "1.0 snapshot",
         acceptanceCriteria: ["ok"],
         writablePaths: ["src/**"],
+        workerSpec: { control_mode: "SANDBOX_ENFORCED" },
         commands: [
           {
             alias: "verify",

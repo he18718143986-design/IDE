@@ -138,9 +138,15 @@ export function createMockContainerHost(): ContainerHostPort {
       // Playtest CLI evidence lookup runs inside the task Worktree.
       if (argvText.includes("check playtest")) {
         const id = /--contract-id\s+([A-Za-z0-9._-]+)/.exec(argvText)?.[1];
+        const repositoryRoot = path.resolve(
+          input.worktreeRoot,
+          "..",
+          "..",
+          "..",
+        );
         const evidenceFile = id
           ? path.join(
-              input.worktreeRoot,
+              repositoryRoot,
               ".stagent",
               "evidence",
               "playtest-" + id + ".json",
@@ -161,27 +167,30 @@ export function createMockContainerHost(): ContainerHostPort {
 
       if (script.includes("EVI-TAIL")) {
         stdout = "a".repeat(2 * 1024 * 1024) + "\nEVI-TAIL\n";
-        stdoutBytes = 20 * 1024 * 1024;
+        stdoutBytes = 50 * 1024 * 1024;
         truncated = true;
       }
 
       // P0.4 baseline integrity: inspect the real test and implementation files
       // in the mounted Worktree instead of treating arbitrary scripts as pass.
-      const requiredTest =
-        /require\(['"]\.\/tests\/unit\/a\.test\.js['"]\)/.test(script);
-      if (requiredTest) {
-        const testPath = path.join(
-          input.worktreeRoot,
-          "tests",
-          "unit",
-          "a.test.js",
-        );
-        const sourcePath = path.join(input.worktreeRoot, "src", "a.js");
-        if (!fs.existsSync(testPath) || !fs.existsSync(sourcePath)) {
+      const requiredTest = /require\(['"]\.\/(tests\/unit\/[A-Za-z0-9._/-]+\.test\.js)['"]\)/.exec(script)?.[1];
+      if (requiredTest !== undefined) {
+        const testPath = path.resolve(input.worktreeRoot, requiredTest);
+        const relativeTest = path.relative(input.worktreeRoot, testPath);
+        const appSource = path.join(input.worktreeRoot, "src", "app.ts");
+        const legacySource = path.join(input.worktreeRoot, "src", "a.js");
+        const implementationPath = fs.existsSync(appSource)
+          ? appSource
+          : legacySource;
+        if (
+          relativeTest.startsWith("..") ||
+          !fs.existsSync(testPath) ||
+          !fs.existsSync(implementationPath)
+        ) {
           exitCode = 1;
         } else {
           const testSource = fs.readFileSync(testPath, "utf8");
-          const implementation = fs.readFileSync(sourcePath, "utf8");
+          const implementation = fs.readFileSync(implementationPath, "utf8");
           const expected =
             /content\.includes\(['"]([^'"]+)['"]\)/.exec(testSource)?.[1];
           if (

@@ -8,6 +8,10 @@
  * 不宣称产品/UI e2e 闭环；不改 playtest-guard / C.23 装配 / CLI。
  */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import {
+  createMockContainerHost,
+  runMockSandboxWorker,
+} from "../helpers/a2-mock-execution";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -72,6 +76,7 @@ function northstarContract(): SoftwareContract {
     description: "验证链真跑 check playtest",
     acceptanceCriteria: ["与参考站一模一样"],
     writablePaths: ["src/**"],
+    workerSpec: { control_mode: "SANDBOX_ENFORCED" },
     references: [REF],
     // 显式给一条必过命令；playtest 由 C.23 withPlaytestCommand 追加
     commands: [
@@ -98,6 +103,7 @@ describe("L17F-P4：可复现执行出口（orchestrator 验证链）", () => {
   let savedPath: string | undefined;
   let store: ContractStore;
   let orchestrator: ContractOrchestrator;
+  let containerHost: ReturnType<typeof createMockContainerHost>;
 
   beforeEach(() => {
     repo = fs.mkdtempSync(path.join(os.tmpdir(), "stagent-l17f-int-"));
@@ -122,7 +128,12 @@ describe("L17F-P4：可复现执行出口（orchestrator 验证链）", () => {
     process.env["PATH"] = `${shimDir}${path.delimiter}${savedPath ?? ""}`;
 
     store = new ContractStore(repo);
-    orchestrator = new ContractOrchestrator({ repoRoot: repo });
+    containerHost = createMockContainerHost();
+    orchestrator = new ContractOrchestrator({
+      repoRoot: repo,
+      containerHost,
+      verificationContainerHost: containerHost,
+    });
   });
 
   afterEach(() => {
@@ -142,6 +153,15 @@ describe("L17F-P4：可复现执行出口（orchestrator 验证链）", () => {
     // 故意不写证据
 
     await orchestrator.approve(contract.contract_id, "tina");
+    await runMockSandboxWorker(
+
+      orchestrator,
+
+      contract.contract_id,
+
+      containerHost,
+
+    );
     const outcome = await orchestrator.execute(contract.contract_id);
 
     const playtest = outcome.evidence.verification_results.find(
@@ -164,6 +184,15 @@ describe("L17F-P4：可复现执行出口（orchestrator 验证链）", () => {
     seedEvidence(repo, contract.contract_id);
 
     await orchestrator.approve(contract.contract_id, "tina");
+    await runMockSandboxWorker(
+
+      orchestrator,
+
+      contract.contract_id,
+
+      containerHost,
+
+    );
     const outcome = await orchestrator.execute(contract.contract_id);
 
     const playtest = outcome.evidence.verification_results.find(
@@ -183,6 +212,7 @@ describe("L17F-P4：可复现执行出口（orchestrator 验证链）", () => {
       description: "无参考站",
       acceptanceCriteria: ["x"],
       writablePaths: ["src/**"],
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
       commands: [
         {
           alias: "verify",
@@ -204,6 +234,15 @@ describe("L17F-P4：可复现执行出口（orchestrator 验证链）", () => {
     ).toBe(false);
     store.save(contract);
     await orchestrator.approve(contract.contract_id, "tina");
+    await runMockSandboxWorker(
+
+      orchestrator,
+
+      contract.contract_id,
+
+      containerHost,
+
+    );
     const outcome = await orchestrator.execute(contract.contract_id);
     expect(
       outcome.evidence.verification_results.some(

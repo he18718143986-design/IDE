@@ -33,6 +33,10 @@ import { ContractOrchestrator } from "../../daemon/pipeline/orchestrator";
 import { ContractStore } from "../../daemon/pipeline/contract-store";
 import { git } from "../helpers/git";
 import type { WorkerModelClient } from "../../daemon/worker/ai-worker";
+import {
+  createMockContainerHost,
+  createMockSandboxAiWorkerRegistry,
+} from "../helpers/a2-mock-execution";
 
 function makeContract(
   opts: {
@@ -53,6 +57,7 @@ function makeContract(
     description: "先红后绿",
     acceptanceCriteria: ["义务测试先红后绿"],
     writablePaths: opts.writablePaths ?? ["src/**", "tests/**"],
+    workerSpec: { control_mode: "SANDBOX_ENFORCED" },
     readonlyPaths: ["docs/**"],
     strictlyForbiddenPaths: [".env*"],
     maxVerificationRetries: opts.maxVerificationRetries ?? 5,
@@ -478,9 +483,11 @@ describe("TASK-L.4 两段式施工", () => {
 
 describe("TASK-L.4 生产调度接线（orchestrator.runWorker）", () => {
   let repo: string;
+  let containerHost: ReturnType<typeof createMockContainerHost>;
 
   beforeEach(() => {
     repo = fs.mkdtempSync(path.join(os.tmpdir(), "stagent-l4-prod-"));
+    containerHost = createMockContainerHost();
     git(repo, ["init", "-q", "-b", "main"]);
     git(repo, ["config", "user.email", "t@example.com"]);
     git(repo, ["config", "user.name", "T"]);
@@ -506,12 +513,22 @@ describe("TASK-L.4 生产调度接线（orchestrator.runWorker）", () => {
     safeRmSync(repo);
   });
 
+  function makeOrchestrator(): ContractOrchestrator {
+    return new ContractOrchestrator({
+      repoRoot: repo,
+      containerHost,
+      verificationContainerHost: containerHost,
+      registry: createMockSandboxAiWorkerRegistry(),
+    });
+  }
+
   function seedExecuting() {
     const draft = createContractDraft({
       title: "L.4 prod",
       description: "two-phase via runWorker",
       acceptanceCriteria: ["登录成功"],
       writablePaths: ["src/**", "tests/**"],
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
       maxVerificationRetries: 5,
       supervisorMetadata: {
         suggestion_id: "scheme:l4-prod",
@@ -542,7 +559,7 @@ describe("TASK-L.4 生产调度接线（orchestrator.runWorker）", () => {
 
   it("有未豁免义务：runWorker 走 T→I，I 段不能改测试", async () => {
     const contractId = seedExecuting();
-    const orchestrator = new ContractOrchestrator({ repoRoot: repo });
+    const orchestrator = makeOrchestrator();
     await orchestrator.approve(contractId, "tina");
 
     const iDenied: boolean[] = [];
@@ -633,6 +650,7 @@ describe("TASK-L.4 生产调度接线（orchestrator.runWorker）", () => {
       description: "no auto",
       acceptanceCriteria: ["手测"],
       writablePaths: ["src/**"],
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
       supervisorMetadata: {
         suggestion_id: "scheme:l4-waive",
         acceptance_refs: [{ id: "ac-play", text: "手测", check: "playtest" }],
@@ -655,7 +673,7 @@ describe("TASK-L.4 生产调度接线（orchestrator.runWorker）", () => {
       approval: { status: "PENDING_REVIEW" },
     });
     new ContractStore(repo).save(contract);
-    const orchestrator = new ContractOrchestrator({ repoRoot: repo });
+    const orchestrator = makeOrchestrator();
     await orchestrator.approve(contract.contract_id, "tina");
 
     let calls = 0;

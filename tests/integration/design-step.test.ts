@@ -11,6 +11,10 @@ import path from "node:path";
 import { safeRmSync } from "../helpers/tmp";
 import { git } from "../helpers/git";
 import {
+  createMockContainerHost,
+  createMockSandboxAiWorkerRegistry,
+} from "../helpers/a2-mock-execution";
+import {
   createContractDraft,
   softwareContractSchema,
   type SoftwareContract,
@@ -112,9 +116,11 @@ function makeNote(
 
 describe("TASK-L.11 design-step 生产路径", () => {
   let repo: string;
+  let containerHost: ReturnType<typeof createMockContainerHost>;
 
   beforeEach(() => {
     repo = fs.mkdtempSync(path.join(os.tmpdir(), "stagent-l11-"));
+    containerHost = createMockContainerHost();
     git(repo, ["init", "-q", "-b", "main"]);
     git(repo, ["config", "user.email", "t@example.com"]);
     git(repo, ["config", "user.name", "T"]);
@@ -138,6 +144,15 @@ describe("TASK-L.11 design-step 生产路径", () => {
     safeRmSync(repo);
   });
 
+  function makeOrchestrator(): ContractOrchestrator {
+    return new ContractOrchestrator({
+      repoRoot: repo,
+      containerHost,
+      verificationContainerHost: containerHost,
+      registry: createMockSandboxAiWorkerRegistry(),
+    });
+  }
+
   function seed(
     opts: {
       dependencyChangesAllowed?: boolean;
@@ -149,6 +164,7 @@ describe("TASK-L.11 design-step 生产路径", () => {
       description: "design step wiring",
       acceptanceCriteria: ["能用"],
       writablePaths: ["src/**", "tests/**"],
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
       maxVerificationRetries: 3,
       supervisorMetadata: {
         suggestion_id: "scheme:l11",
@@ -189,7 +205,7 @@ describe("TASK-L.11 design-step 生产路径", () => {
 
   it("合法 DesignNote → Worker 指令含「技术方案」与 touches", async () => {
     const seeded = seed();
-    const orchestrator = new ContractOrchestrator({ repoRoot: repo });
+    const orchestrator = makeOrchestrator();
     await orchestrator.approve(seeded.contract_id, "tina");
     const live = new ContractStore(repo).get(seeded.contract_id)!;
 
@@ -256,7 +272,7 @@ describe("TASK-L.11 design-step 生产路径", () => {
 
   it("costs_money 决策 → PENDING_RESUME + DESIGN_ESCALATION", async () => {
     const seeded = seed({ dependencyChangesAllowed: true });
-    const orchestrator = new ContractOrchestrator({ repoRoot: repo });
+    const orchestrator = makeOrchestrator();
     await orchestrator.approve(seeded.contract_id, "tina");
     const live = new ContractStore(repo).get(seeded.contract_id)!;
 
@@ -314,7 +330,7 @@ describe("TASK-L.11 design-step 生产路径", () => {
       stubId,
     });
     const store = new ContractStore(repo);
-    const orchestrator = new ContractOrchestrator({ repoRoot: repo });
+    const orchestrator = makeOrchestrator();
     await orchestrator.approve(seeded.contract_id, "tina");
     const live = store.get(seeded.contract_id)!;
 

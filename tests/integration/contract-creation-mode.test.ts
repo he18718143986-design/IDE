@@ -155,6 +155,7 @@ describe("TASK-P1.31 合同 creation_mode（真 Daemon）", () => {
       description: "P1.31 creation_mode",
       acceptanceCriteria: ["verify passes"],
       writablePaths: ["src/**"],
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
       commands: [
         {
           alias: "verify",
@@ -196,6 +197,7 @@ describe("TASK-P1.31 合同 creation_mode（真 Daemon）", () => {
       description: "P1.31 creation_mode",
       acceptanceCriteria: ["verify passes"],
       writablePaths: writable,
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
       commands: projected.verification_spec.commands,
       ...(useManual ? { manualConfirmation: manual } : {}),
       strictlyForbiddenPaths: projected.forbidden_paths,
