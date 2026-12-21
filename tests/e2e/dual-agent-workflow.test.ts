@@ -379,11 +379,25 @@ describe("E2E / Protected 保护模式全链路（1 张卡 + Gate 0~4 + Trailer 
     fs.writeFileSync(evidenceFile, originalEvidence, "utf8");
 
     // Gate 2b：证据不属于本合同
+    const mismatchedEvidence = JSON.parse(originalEvidence) as Record<
+      string,
+      unknown
+    > & {
+      sandbox_witness?: Record<string, unknown>;
+    };
     fs.writeFileSync(
       evidenceFile,
       JSON.stringify({
-        ...(JSON.parse(originalEvidence) as Record<string, unknown>),
+        ...mismatchedEvidence,
         contract_id: pending.contract_id,
+        ...(mismatchedEvidence.sandbox_witness === undefined
+          ? {}
+          : {
+              sandbox_witness: {
+                ...mismatchedEvidence.sandbox_witness,
+                contract_id: pending.contract_id,
+              },
+            }),
       }),
       "utf8",
     );
