@@ -7,12 +7,36 @@ import path from "node:path";
 import { ContractStore } from "../../daemon/pipeline/contract-store";
 import { ContractOrchestrator } from "../../daemon/pipeline/orchestrator";
 import { InvalidStateTransitionError } from "../../daemon/core/contract-mutex";
+import { runCommand } from "../../daemon/runner/command-runner";
+import type { ContainerHostPort } from "../../daemon/worker/sandbox/container-host";
 import {
   createContractDraft,
   softwareContractSchema,
   type SoftwareContract,
 } from "../../src/lib/contract.schema";
 import { git } from "../helpers/git";
+
+function testVerificationHost(): ContainerHostPort {
+  return {
+    kind: "docker/test-a2",
+    isAvailable: () => true,
+    run: async (input) => {
+      const [executable, ...args] = input.argv;
+      const result = await runCommand(executable ?? "", {
+        cwd: input.worktreeRoot,
+        argv: { executable: executable ?? "", args },
+        timeoutMs: input.timeoutMs ?? 30_000,
+      });
+      return {
+        exitCode: result.exitCode,
+        stdout: result.stdout,
+        stderr: result.stderr,
+        via: result.timedOut ? "timeout" : "exit",
+        durationMs: result.durationMs,
+      };
+    },
+  };
+}
 
 function pendingContract(options: {
   title: string;
@@ -25,6 +49,7 @@ function pendingContract(options: {
     description: "M5 orchestrator test",
     acceptanceCriteria: ["command passes"],
     writablePaths: options.writablePaths ?? ["src/**"],
+    workerSpec: { control_mode: "SANDBOX_ENFORCED" },
     commands: [
       {
         alias: "verify",
@@ -62,7 +87,10 @@ describe("M5 / Daemon 权威合同管线", () => {
     git(repo, ["commit", "-q", "-m", "init"]);
 
     store = new ContractStore(repo);
-    orchestrator = new ContractOrchestrator({ repoRoot: repo });
+    orchestrator = new ContractOrchestrator({
+      repoRoot: repo,
+      verificationContainerHost: testVerificationHost(),
+    });
   });
 
   afterEach(() => {
@@ -124,7 +152,8 @@ describe("M5 / Daemon 权威合同管线", () => {
     const outcome = await orchestrator.execute(contract.contract_id);
     expect(outcome.contract.lifecycle_state).toBe("AUDITED");
     expect(outcome.evidence.verdict.status).toBe("PASSED");
-    expect(outcome.evidence.verdict.can_merge).toBe(true);
+    // A2: verification-only SANDBOX execution has no worker witness, so merge stays blocked.
+    expect(outcome.evidence.verdict.can_merge).toBe(false);
     expect(outcome.evidence.verification_results).toHaveLength(1);
     expect(outcome.evidence.git_info.task_commit_sha).not.toBe("unknown");
     expect(
@@ -186,7 +215,10 @@ describe("M5 / Test Integrity：Evidence tests_modified 留痕", () => {
     git(repo, ["commit", "-q", "-m", "init"]);
 
     store = new ContractStore(repo);
-    orchestrator = new ContractOrchestrator({ repoRoot: repo });
+    orchestrator = new ContractOrchestrator({
+      repoRoot: repo,
+      verificationContainerHost: testVerificationHost(),
+    });
   });
 
   afterEach(() => {
@@ -246,6 +278,7 @@ describe("M5 / Test Integrity：Evidence tests_modified 留痕", () => {
       description: "无自动化命令",
       acceptanceCriteria: ["人工核对"],
       writablePaths: ["src/**"],
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
       commands: [],
       manualConfirmation: {
         reason_required: true,
@@ -285,7 +318,10 @@ describe("TASK-AUDITED.2 / returnToPending", () => {
     git(repo, ["commit", "-q", "-m", "init"]);
 
     store = new ContractStore(repo);
-    orchestrator = new ContractOrchestrator({ repoRoot: repo });
+    orchestrator = new ContractOrchestrator({
+      repoRoot: repo,
+      verificationContainerHost: testVerificationHost(),
+    });
   });
 
   afterEach(() => {

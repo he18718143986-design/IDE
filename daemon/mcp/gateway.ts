@@ -120,6 +120,38 @@ export function resolveCommandTimeoutSeconds(
   return byExecutable?.timeout_seconds ?? 60;
 }
 
+/**
+ * A2 执行模式门禁：只有 SANDBOX_ENFORCED 合同允许执行命令。
+ *
+ * 该门禁只声明“非 SANDBOX_ENFORCED 合同不可执行”，不解除 B1/B3：
+ * SHARED_SYMLINK 仍在，host node_modules 整体写隔离仍需 A/B 其他批次解决。
+ */
+export const E_CONTROL_MODE_NOT_ENFORCED =
+  "E_CONTROL_MODE_NOT_ENFORCED" as const;
+
+export function readContractControlMode(contract: unknown): string | undefined {
+  if (typeof contract !== "object" || contract === null) return undefined;
+  const workerSpec = (contract as { worker_spec?: unknown }).worker_spec;
+  if (typeof workerSpec !== "object" || workerSpec === null) return undefined;
+  const mode = (workerSpec as { control_mode?: unknown }).control_mode;
+  return typeof mode === "string" ? mode : undefined;
+}
+
+export function assertContractControlModeEnforced(
+  contract: unknown,
+  subject = "contract",
+): void {
+  const mode = readContractControlMode(contract);
+  if (mode === "SANDBOX_ENFORCED") return;
+  const modeLabel =
+    typeof mode === "string" && mode.trim().length > 0 ? mode : "<missing>";
+  throw new CommandSecurityError(
+    `Contract control_mode '${modeLabel}' is not executable; only SANDBOX_ENFORCED is enforced and host spawn is disabled`,
+    subject,
+    E_CONTROL_MODE_NOT_ENFORCED,
+  );
+}
+
 /** 看门狗只需这三个能力；用窄接口避免 gateway 依赖整个引擎实现 */
 export interface CommandTimeoutTracker {
   trackCommand(input: {
@@ -260,6 +292,12 @@ export interface ScopedGatewayOptions {
   phaseOverlay?: PhaseOverlay | undefined;
   /** TASK-P1.81: replace only the final command execution backend; all Gateway checks remain here. */
   commandExecutor?: typeof runCommand | undefined;
+  /**
+   * A2: explicit container-backend capability marker for the injected
+   * commandExecutor. Only container-backed executors may execute
+   * SANDBOX_ENFORCED contracts; default runCommand remains host execution.
+   */
+  commandExecutorIsContainer?: boolean | undefined;
 }
 
 /** TASK-L.4：运行期写范围收窄（只收窄不放宽） */
@@ -304,6 +342,7 @@ export class ScopedWorktreeGateway {
   /** TASK-L.4：可变运行期收窄；不写回合同 */
   private phaseOverlay: PhaseOverlay | undefined;
   private commandExecutor: typeof runCommand;
+  private commandExecutorIsContainer: boolean;
 
   private auditLog: AuditLogEntry[] = [];
   private modifiedFiles: Set<string> = new Set();
@@ -340,6 +379,9 @@ export class ScopedWorktreeGateway {
     this.graveyardGate = options.graveyardGate;
     this.phaseOverlay = options.phaseOverlay;
     this.commandExecutor = options.commandExecutor ?? runCommand;
+    this.commandExecutorIsContainer =
+      options.commandExecutor !== undefined &&
+      options.commandExecutorIsContainer === true;
   }
 
   /** TASK-J.18d：派工后可热更新（resume / 重派） */
@@ -477,13 +519,17 @@ export class ScopedWorktreeGateway {
   public async withCommandExecutor<T>(
     commandExecutor: typeof runCommand,
     operation: () => Promise<T>,
+    options?: { containerExecution?: boolean },
   ): Promise<T> {
     const previous = this.commandExecutor;
+    const previousIsContainer = this.commandExecutorIsContainer;
     this.commandExecutor = commandExecutor;
+    this.commandExecutorIsContainer = options?.containerExecution === true;
     try {
       return await operation();
     } finally {
       this.commandExecutor = previous;
+      this.commandExecutorIsContainer = previousIsContainer;
     }
   }
 
@@ -2168,6 +2214,62 @@ export class ScopedWorktreeGateway {
     // 3.5 G-09：命令执行次数独立记账（与工具调用分列，超限即熔断）
     const commandBudgetDenial = this.consumeCommandExecutionBudget();
     if (commandBudgetDenial) return commandBudgetDenial;
+
+    // A2 execution-mode gate: invoked directly at stagent_exec_command before
+    // any commandExecutor/runCommand call. Missing, unknown or non-SANDBOX
+    // control modes are refused; SANDBOX_ENFORCED also requires a container
+    // backend and never falls back to host runCommand.
+    const controlMode = readContractControlMode(this.contract);
+    if (controlMode !== "SANDBOX_ENFORCED") {
+      const modeLabel =
+        typeof controlMode === "string" && controlMode.trim().length > 0
+          ? controlMode
+          : "<missing>";
+      const msg = `Contract control_mode '${modeLabel}' is not executable; only SANDBOX_ENFORCED is enforced and host spawn is disabled`;
+      this.logAudit({
+        tool: "stagent_exec_command",
+        input: { command },
+        outcome: "BLOCKED",
+        violationCode: E_CONTROL_MODE_NOT_ENFORCED,
+        details: msg,
+      });
+      return {
+        isError: true,
+        content: [
+          { type: "text", text: `[${E_CONTROL_MODE_NOT_ENFORCED}] ${msg}` },
+        ],
+        error: {
+          code: E_CONTROL_MODE_NOT_ENFORCED,
+          message: msg,
+          details: { control_mode: modeLabel },
+        },
+      };
+    }
+    if (!this.commandExecutorIsContainer) {
+      const msg =
+        "SANDBOX_ENFORCED contract requires a container command backend; host command execution is disabled";
+      this.logAudit({
+        tool: "stagent_exec_command",
+        input: { command },
+        outcome: "BLOCKED",
+        violationCode: E_CONTROL_MODE_NOT_ENFORCED,
+        details: msg,
+      });
+      return {
+        isError: true,
+        content: [
+          { type: "text", text: `[${E_CONTROL_MODE_NOT_ENFORCED}] ${msg}` },
+        ],
+        error: {
+          code: E_CONTROL_MODE_NOT_ENFORCED,
+          message: msg,
+          details: {
+            control_mode: "SANDBOX_ENFORCED",
+            container_backend_available: false,
+          },
+        },
+      };
+    }
 
     // 3.6 环境白名单 + 合同 env-file 授权（按 alias 生效）
     const commandEnv = this.buildCommandEnv(parsed.data.command_alias);
