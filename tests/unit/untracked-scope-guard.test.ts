@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import { safeRmSync } from "../helpers/tmp";
+import { createMockContainerHost } from "../helpers/a2-mock-execution";
 import os from "node:os";
 import path from "node:path";
 
@@ -222,6 +223,7 @@ function pendingContract(options: {
     description: "TASK-W.2b untracked scope guard",
     acceptanceCriteria: ["command passes"],
     writablePaths: options.writablePaths ?? ["src/**"],
+    workerSpec: { control_mode: "SANDBOX_ENFORCED" },
     commands: [
       {
         alias: "verify",
@@ -256,7 +258,8 @@ describe("编排器：未跟踪文件越界阻断", () => {
     git(repo, ["commit", "-q", "-m", "init"]);
 
     store = new ContractStore(repo);
-    orchestrator = new ContractOrchestrator({ repoRoot: repo });
+    const containerHost = createMockContainerHost();
+    orchestrator = new ContractOrchestrator({ repoRoot: repo, containerHost, verificationContainerHost: containerHost });
   });
 
   afterEach(() => {

@@ -7,6 +7,7 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import { safeRmSync } from "../helpers/tmp";
+import { createMockContainerHost } from "../helpers/a2-mock-execution";
 import os from "node:os";
 import path from "node:path";
 import { ContractStore } from "../../daemon/pipeline/contract-store";
@@ -35,6 +36,7 @@ function pendingContract(options: {
     description: "C.15b live path",
     acceptanceCriteria: options.acceptance ?? ["按钮可点"],
     writablePaths: ["src/**"],
+    workerSpec: { control_mode: "SANDBOX_ENFORCED" },
     commands: [
       {
         alias: "verify",
@@ -71,7 +73,8 @@ describe("TASK-C.15b live path / orchestrator", { timeout: 120_000 }, () => {
     git(repo, ["add", "."]);
     git(repo, ["commit", "-q", "-m", "init"]);
     store = new ContractStore(repo);
-    orchestrator = new ContractOrchestrator({ repoRoot: repo });
+    const containerHost = createMockContainerHost();
+      orchestrator = new ContractOrchestrator({ repoRoot: repo, containerHost, verificationContainerHost: containerHost });
   });
 
   afterEach(() => {
@@ -169,6 +172,7 @@ describe("TASK-C.15b live path / HTTP API", { timeout: 120_000 }, () => {
       description: "C.15b http",
       acceptanceCriteria: ["按钮可点"],
       writablePaths: ["src/**"],
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
       commands: [
         {
           alias: "verify",

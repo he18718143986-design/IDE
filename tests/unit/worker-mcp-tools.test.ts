@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import { safeRmSync } from "../helpers/tmp";
+import { createMockCommandExecutor } from "../helpers/a2-mock-execution";
 import os from "node:os";
 import path from "node:path";
 import { createHash } from "node:crypto";
@@ -74,6 +75,7 @@ function makeContract(
     writablePaths: ["src/**"],
     readonlyPaths: ["docs/**"],
     strictlyForbiddenPaths: [".env*", "package-lock.json"],
+    workerSpec: { control_mode: "SANDBOX_ENFORCED" },
     commands: options.commands ?? DEFAULT_COMMANDS,
     ...(options.maxFileModifications === undefined
       ? {}
@@ -101,6 +103,14 @@ function makeContract(
       },
     },
   });
+}
+
+async function callWithMockContainer(gateway: ScopedWorktreeGateway, input: unknown) {
+  return gateway.withCommandExecutor(
+    createMockCommandExecutor(),
+    () => gateway.callTool("stagent_exec_command", input),
+    { containerExecution: true },
+  );
 }
 
 describe("W.2 / 五大受控 MCP 工具", () => {
@@ -222,7 +232,7 @@ describe("W.2 / 五大受控 MCP 工具", () => {
   });
 
   it("exec_command 按合同别名执行（exit 0）", async () => {
-    const res = await gateway.callTool("stagent_exec_command", {
+    const res = await callWithMockContainer(gateway, {
       command_alias: "noop",
     });
     expect(res.isError).toBe(false);
@@ -231,7 +241,7 @@ describe("W.2 / 五大受控 MCP 工具", () => {
   });
 
   it("exec_command 未知别名返回 E_UNAUTHORIZED_COMMAND 并列出可用别名", async () => {
-    const res = await gateway.callTool("stagent_exec_command", {
+    const res = await callWithMockContainer(gateway, {
       command_alias: "rm-rf",
     });
     expect(res.isError).toBe(true);
@@ -310,7 +320,7 @@ describe("W.2 / 五大受控 MCP 工具", () => {
   it.each([["&&"], ["|"], [";"], ["$(whoami)"]])(
     "args 含 shell 元字符 %s → E_UNAUTHORIZED_COMMAND，且命令未执行",
     async (metachar) => {
-      const res = await gateway.callTool("stagent_exec_command", {
+      const res = await callWithMockContainer(gateway, {
         command_alias: "noop",
         args: [metachar, "touch", "src/pwned"],
       });
@@ -321,7 +331,7 @@ describe("W.2 / 五大受控 MCP 工具", () => {
   );
 
   it("旧式 command 字符串拼接被命令安全校验拦截（E_UNAUTHORIZED_COMMAND）", async () => {
-    const res = await gateway.callTool("stagent_exec_command", {
+    const res = await callWithMockContainer(gateway, {
       command: "node -e process.exit(0); touch src/pwned",
     });
     expect(res.isError).toBe(true);
@@ -330,7 +340,7 @@ describe("W.2 / 五大受控 MCP 工具", () => {
   });
 
   it("额外 args 以字面量整体透传，不被 shell 拆分", async () => {
-    const res = await gateway.callTool("stagent_exec_command", {
+    const res = await callWithMockContainer(gateway, {
       command_alias: "argv",
       args: ["a b", "c"],
     });

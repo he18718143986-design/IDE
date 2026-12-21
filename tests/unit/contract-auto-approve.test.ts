@@ -44,6 +44,7 @@ function pendingContract(writablePaths: string[]): SoftwareContract {
     description: "TASK-D.2 admit()",
     acceptanceCriteria: ["验证命令通过"],
     writablePaths,
+    workerSpec: { control_mode: "SANDBOX_ENFORCED" },
     commands: [
       {
         alias: "verify",

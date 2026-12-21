@@ -73,6 +73,7 @@ describe("TASK-H.6 dirty guidance", () => {
       description: "dirty ack",
       acceptanceCriteria: ["noop"],
       writablePaths: ["docs/**"],
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
       commands: [
         {
           alias: "verify",
