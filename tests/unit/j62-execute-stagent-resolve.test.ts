@@ -107,7 +107,7 @@ describe("TASK-J.62 execute 路径解析产品 CLI", () => {
       commandExecutorSpy,
       () =>
         gateway.callTool(
-            "stagent_exec_command",
+          "stagent_exec_command",
           { executable: "stagent", args },
           { internal: true },
         ),
@@ -145,7 +145,7 @@ describe("TASK-J.62 execute 路径解析产品 CLI", () => {
       commandExecutorSpy,
       () =>
         gateway.callTool(
-            "stagent_exec_command",
+          "stagent_exec_command",
           { executable: "node", args },
           { internal: true },
         ),
@@ -180,7 +180,7 @@ describe("TASK-J.62 execute 路径解析产品 CLI", () => {
       commandExecutorSpy,
       () =>
         gateway.callTool(
-            "stagent_exec_command",
+          "stagent_exec_command",
           { executable: "stagent", args },
           { internal: true },
         ),
@@ -211,7 +211,7 @@ describe("TASK-J.62 execute 路径解析产品 CLI", () => {
       commandExecutorSpy,
       () =>
         gateway.callTool(
-            "stagent_exec_command",
+          "stagent_exec_command",
           { executable: "stagent-does-not-exist-j62", args: [] },
           { internal: true },
         ),
@@ -242,7 +242,7 @@ describe("TASK-J.62 execute 路径解析产品 CLI", () => {
       commandExecutorSpy,
       () =>
         gateway.callTool(
-            "stagent_exec_command",
+          "stagent_exec_command",
           { executable: "node", args: failArgs },
           { internal: true },
         ),
@@ -256,7 +256,7 @@ describe("TASK-J.62 execute 路径解析产品 CLI", () => {
       commandExecutorSpy,
       () =>
         gateway.callTool(
-            "stagent_exec_command",
+          "stagent_exec_command",
           { executable: "node", args: ["-e", "console.log('nope')"] },
           { internal: true },
         ),
@@ -283,7 +283,7 @@ describe("TASK-J.62 execute 路径解析产品 CLI", () => {
       commandExecutorSpy,
       () =>
         gateway.callTool(
-            "stagent_exec_command",
+          "stagent_exec_command",
           {
             executable: "stagent",
             args: ["check", "baseline-gate", "--id", "other"],
