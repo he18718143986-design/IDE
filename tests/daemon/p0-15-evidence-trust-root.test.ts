@@ -127,11 +127,7 @@ describe("TASK-P0.15 Scope A: Evidence 信任根强制与受控合并门禁", ()
     store.save(c);
 
     await orchestrator.approve(c.contract_id, "auditor");
-    await runMockSandboxWorker(
-      orchestrator,
-      c.contract_id,
-      containerHost,
-    );
+    await runMockSandboxWorker(orchestrator, c.contract_id, containerHost);
     const worktree = path.join(
       repo,
       ".stagent",

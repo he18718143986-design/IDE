@@ -143,6 +143,7 @@ describe("Chaos 4 / Evidence 体积硬上限", () => {
   let repo: string;
   let store: ContractStore;
   let orchestrator: ContractOrchestrator;
+  let containerHost: ReturnType<typeof createMockContainerHost>;
 
   beforeEach(() => {
     repo = fs.mkdtempSync(path.join(os.tmpdir(), "stagent-chaos4-evi-"));
@@ -154,11 +155,12 @@ describe("Chaos 4 / Evidence 体积硬上限", () => {
     git(repo, ["add", "."]);
     git(repo, ["commit", "-q", "-m", "init"]);
     store = new ContractStore(repo);
-    const containerHost = createMockContainerHost();
+    containerHost = createMockContainerHost();
     orchestrator = new ContractOrchestrator({
       repoRoot: repo,
       containerHost,
       verificationContainerHost: containerHost,
+      registry: createMockSandboxAiWorkerRegistry(),
     });
   });
 
@@ -187,17 +189,17 @@ describe("Chaos 4 / Evidence 体积硬上限", () => {
     });
     const contract: SoftwareContract = softwareContractSchema.parse({
       ...draft,
+      worker_spec: {
+        ...draft.worker_spec,
+        control_mode: "SANDBOX_ENFORCED",
+      },
       creation_mode: "SEALED_SPEC",
       lifecycle_state: "PENDING_APPROVAL",
       approval: { status: "PENDING_REVIEW" },
     });
     store.save(contract);
     await orchestrator.approve(contract.contract_id, "tina");
-    await runMockSandboxWorker(
-      orchestrator,
-      contract.contract_id,
-      containerHost,
-    );
+    await runMockSandboxWorker(orchestrator, contract.contract_id, containerHost);
     const outcome = await orchestrator.execute(contract.contract_id);
 
     expect(outcome.evidence.verdict.status).toBe("PASSED");

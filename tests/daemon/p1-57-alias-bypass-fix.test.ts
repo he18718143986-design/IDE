@@ -452,11 +452,7 @@ describe("TASK-P1.57 合同执行集成（orchestrator）", () => {
     ]);
     store.save(contract);
     await orchestrator.approve(contract.contract_id, "tina");
-        await runMockSandboxWorker(
-        orchestrator,
-        contract.contract_id,
-        containerHost,
-      );
+    await runMockSandboxWorker(orchestrator, contract.contract_id, containerHost);
     const outcome = await orchestrator.execute(contract.contract_id);
 
     // 伪造命令未执行：任何结果 stdout 都不含其输出

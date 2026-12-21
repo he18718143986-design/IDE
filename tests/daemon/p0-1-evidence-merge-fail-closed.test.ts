@@ -179,7 +179,17 @@ describe("TASK-P0.1 第二道封锁：assertEvidenceControlAndRevision（合并�
     expectCode(
       () =>
         assertEvidenceControlAndRevision(
-          { worker_control_mode: "SANDBOX_ENFORCED", contract_revision: 1, sandbox_witness: { host_kind: "docker/29.6.1", via: "exit", exit_code: 0, duration_ms: 100, worktree_root: "/test/worktree" } },
+          {
+            worker_control_mode: "SANDBOX_ENFORCED",
+            contract_revision: 1,
+            sandbox_witness: {
+              host_kind: "docker/29.6.1",
+              via: "exit",
+              exit_code: 0,
+              duration_ms: 100,
+              worktree_root: "/test/worktree",
+            },
+          },
           2,
         ),
       E_EVIDENCE_REVISION_MISMATCH,

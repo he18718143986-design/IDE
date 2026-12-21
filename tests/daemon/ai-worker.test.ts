@@ -58,6 +58,10 @@ describe("M5-fix / 受控 AI Worker", () => {
     });
     const parsed = softwareContractSchema.parse({
       ...draft,
+      worker_spec: {
+        ...draft.worker_spec,
+        control_mode: "SANDBOX_ENFORCED",
+      },
       creation_mode: "SEALED_SPEC",
       lifecycle_state: "EXECUTING",
       approval: {
@@ -365,9 +369,11 @@ describe("M5-fix / 受控 AI Worker", () => {
 
 describe("M5-fix / 编排器 runWorker", () => {
   let repo: string;
+  let containerHost: ReturnType<typeof createMockContainerHost>;
 
   beforeEach(() => {
     repo = fs.mkdtempSync(path.join(os.tmpdir(), "stagent-worker-flow-"));
+    containerHost = createMockContainerHost();
     git(repo, ["init", "-q", "-b", "main"]);
     git(repo, ["config", "user.email", "t@example.com"]);
     git(repo, ["config", "user.name", "T"]);
@@ -387,6 +393,7 @@ describe("M5-fix / 编排器 runWorker", () => {
       description: "add b",
       acceptanceCriteria: ["pass"],
       writablePaths: ["src/**"],
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
       commands: [
         {
           alias: "verify",
@@ -405,7 +412,12 @@ describe("M5-fix / 编排器 runWorker", () => {
     });
     new ContractStore(repo).save(contract);
 
-    const orchestrator = new ContractOrchestrator({ repoRoot: repo });
+    const orchestrator = new ContractOrchestrator({
+      repoRoot: repo,
+      containerHost,
+      verificationContainerHost: containerHost,
+      registry: createMockSandboxAiWorkerRegistry(),
+    });
     await orchestrator.approve(contract.contract_id, "tina");
 
     const result = await orchestrator.runWorker(contract.contract_id, {

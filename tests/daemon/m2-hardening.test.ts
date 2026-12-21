@@ -170,7 +170,8 @@ describe("M2 / TASK-A.2 stagent_declare_complete", () => {
     ].join(" ");
     const execRes = await gateway.withCommandExecutor(
       createMockCommandExecutor(),
-      () => gateway.callTool(
+      () =>
+        gateway.callTool(
           "stagent_exec_command",
           { command: cmd },
           { internal: true },

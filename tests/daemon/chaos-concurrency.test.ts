@@ -32,7 +32,7 @@ function makeContract(title: string): SoftwareContract {
     description: "chaos concurrency",
     acceptanceCriteria: ["verify passes"],
     writablePaths: ["src/**"],
-    workerSpec: { control_mode: "SANDBOX_ENFORCED" },
+        workerSpec: { control_mode: "SANDBOX_ENFORCED" },
     commands: [
       {
         alias: "verify",
@@ -226,11 +226,7 @@ describe("Chaos 3 / 双开并发抢占：状态转移排他性", () => {
     const next = makeContract("after lock release");
     store.save(next);
     await orchestrator.approve(next.contract_id, "tina");
-    await runMockSandboxWorker(
-      orchestrator,
-      next.contract_id,
-      containerHost,
-    );
+    await runMockSandboxWorker(orchestrator, next.contract_id, containerHost);
     const outcome = await orchestrator.execute(next.contract_id);
     expect(outcome.contract.lifecycle_state).toBe("AUDITED");
 
@@ -300,7 +296,7 @@ describe("Chaos 3 / HTTP 层并发语义：409 Conflict", () => {
         description: "chaos3",
         acceptanceCriteria: ["ok"],
         writablePaths: ["src/**"],
-      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
+        workerSpec: { control_mode: "SANDBOX_ENFORCED" },
         commands: [
           {
             alias: "verify",
@@ -359,13 +355,9 @@ describe("Chaos 3 / HTTP 层并发语义：409 Conflict", () => {
       expect(approvedBody.contract.approval.approved_by).toBe("tina");
 
       await runMockSandboxWorker(
-
         daemon!.orchestrator,
-
         contract.contract_id,
-
         containerHost,
-
       );
 
       const [a, b] = await Promise.all([
