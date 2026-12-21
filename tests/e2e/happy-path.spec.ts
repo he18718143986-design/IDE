@@ -4,6 +4,7 @@ import { safeRmSync } from "../helpers/tmp";
 import os from "node:os";
 import path from "node:path";
 import { createDaemon, type StagentDaemon } from "../../daemon/server";
+import type { ContractOrchestrator } from "../../daemon/pipeline/orchestrator";
 import {
   createContractDraft,
   softwareContractSchema,
@@ -12,6 +13,7 @@ import { git } from "../helpers/git";
 import {
   createMockContainerHost,
   installMockVerificationContainerHost,
+  runMockSandboxWorker,
 } from "../helpers/a2-mock-execution";
 
 // TASK-P1.69：D-A 注入九条底线后 CI 并发下可超默认 30s；仅抬超时，断言零 diff。
@@ -141,6 +143,10 @@ describe("E2E / happy path：创建 → 审批 → 执行 → 验证 → 人工�
     fs.writeFileSync(
       path.join(worktree, "src", "b.ts"),
       "export const b = 2;\n",
+    );
+    await runMockSandboxWorker(
+      (daemon as unknown as { orchestrator: ContractOrchestrator }).orchestrator,
+      contract.contract_id,
     );
 
     // 4. 执行验证 → Evidence

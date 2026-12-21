@@ -29,7 +29,10 @@ import {
   type SoftwareContract,
 } from "../../src/lib/contract.schema";
 import { git } from "../helpers/git";
-import { createMockContainerHost } from "../helpers/a2-mock-execution";
+import {
+  createMockContainerHost,
+  runMockSandboxWorker,
+} from "../helpers/a2-mock-execution";
 import {
   FAIL,
   PASS,
@@ -140,6 +143,7 @@ describe("E2E / G-07 故障注入回归（8 大分支）", () => {
     expect(admission.contract.lifecycle_state).toBe("EXECUTING");
     expect(fs.existsSync(worktreeOf(contract.contract_id))).toBe(true);
 
+    await runMockSandboxWorker(orchestrator, contract.contract_id);
     const outcome = await orchestrator.execute(contract.contract_id);
     expect(outcome.contract.lifecycle_state).toBe("PENDING_RESUME");
     expect(outcome.evidence.verdict).toMatchObject({
@@ -164,6 +168,7 @@ describe("E2E / G-07 故障注入回归（8 大分支）", () => {
     // 断点续跑：Worktree 健康 → 允许回到 EXECUTING，但计数不重置（再跑仍熔断）
     const resumed = await orchestrator.resume(contract.contract_id);
     expect(resumed.lifecycle_state).toBe("EXECUTING");
+    await runMockSandboxWorker(orchestrator, contract.contract_id);
     const again = await orchestrator.execute(contract.contract_id);
     expect(again.contract.lifecycle_state).toBe("PENDING_RESUME");
     expect(again.evidence.verdict.reason_code).toBe("VERIFICATION_RETRY_LIMIT");
@@ -276,6 +281,7 @@ describe("E2E / G-07 故障注入回归（8 大分支）", () => {
     });
     const run = await worker3.run();
     expect(run.applied).toBe(true);
+    await runMockSandboxWorker(orchestrator3, authorized.contract_id);
 
     const outcome = await orchestrator3.execute(authorized.contract_id);
     expect(outcome.evidence.verdict.status).toBe("PASSED");
@@ -308,6 +314,7 @@ describe("E2E / G-07 故障注入回归（8 大分支）", () => {
       "export const b = 2;\n",
     );
 
+    await runMockSandboxWorker(orchestrator, contract.contract_id);
     const outcome = await orchestrator.execute(contract.contract_id);
     expect(outcome.contract.lifecycle_state).toBe("AUDITED");
     expect(outcome.evidence.verdict).toMatchObject({
@@ -377,6 +384,7 @@ describe("E2E / G-07 故障注入回归（8 大分支）", () => {
       path.join(worktreeOf(contract.contract_id), "src", "b.ts"),
       "export const b = 2;\n",
     );
+    await runMockSandboxWorker(orchestrator, contract.contract_id);
     const outcome = await orchestrator.execute(contract.contract_id);
     expect(outcome.contract.lifecycle_state).toBe("AUDITED");
 
@@ -595,6 +603,7 @@ describe("E2E / G-07 故障注入回归（8 大分支）", () => {
     expect(run.applied).toBe(true);
     expect(run.log.join(" ")).toContain("全部通过");
 
+    await runMockSandboxWorker(orchestrator, contract.contract_id);
     const outcome = await orchestrator.execute(contract.contract_id);
 
     // 语言层的「通过」不产生任何证据效力
@@ -683,7 +692,8 @@ describe("E2E / G-07 故障注入回归（8 大分支）", () => {
       });
       const orchestrator = seed(contract);
       await orchestrator.admit(contract.contract_id);
-      const outcome = await orchestrator.execute(contract.contract_id);
+      await runMockSandboxWorker(orchestrator, contract.contract_id);
+    const outcome = await orchestrator.execute(contract.contract_id);
 
       // PASSED 即证明两个宿主变量都没进子进程（白名单 + 凭据硬拒绝）
       expect(outcome.evidence.verdict.status).toBe("PASSED");

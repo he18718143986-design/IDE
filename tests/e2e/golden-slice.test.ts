@@ -15,6 +15,7 @@ import { safeRmSync } from "../helpers/tmp";
 import { git } from "../helpers/git";
 import {
   createMockContainerHost,
+  createMockSandboxAiWorkerRegistry,
   installMockVerificationContainerHost,
 } from "../helpers/a2-mock-execution";
 import { createDaemon, type StagentDaemon } from "../../daemon/server";
@@ -500,6 +501,7 @@ describe("TASK-L.6 黄金切片 E2E（一句需求 → 合入）", () => {
     ).orchestrator;
     const workerResult = await orchestrator.runWorker(contractId, {
       modelClient,
+      registry: createMockSandboxAiWorkerRegistry(),
       twoPhase: {
         readObligationReport: (phase) =>
           phase === "t"
