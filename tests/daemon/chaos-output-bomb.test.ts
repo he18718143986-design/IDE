@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import {
   createMockContainerHost,
+  createMockSandboxAiWorkerRegistry,
   createMockCommandExecutor,
   runMockSandboxWorker,
 } from "../helpers/a2-mock-execution";
@@ -199,7 +200,11 @@ describe("Chaos 4 / Evidence 体积硬上限", () => {
     });
     store.save(contract);
     await orchestrator.approve(contract.contract_id, "tina");
-    await runMockSandboxWorker(orchestrator, contract.contract_id, containerHost);
+    await runMockSandboxWorker(
+      orchestrator,
+      contract.contract_id,
+      containerHost,
+    );
     const outcome = await orchestrator.execute(contract.contract_id);
 
     expect(outcome.evidence.verdict.status).toBe("PASSED");

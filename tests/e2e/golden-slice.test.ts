@@ -408,7 +408,14 @@ describe("TASK-L.6 黄金切片 E2E（一句需求 → 合入）", () => {
     );
     expect(frozen.status).toBe(201);
 
-    const contractDraft = buildConfirmContractFromScopePlan(scheme, plan);
+    const builtContractDraft = buildConfirmContractFromScopePlan(scheme, plan);
+    const contractDraft = {
+      ...builtContractDraft,
+      worker_spec: {
+        ...builtContractDraft.worker_spec,
+        control_mode: "SANDBOX_ENFORCED" as const,
+      },
+    };
     const pending = {
       ...contractDraft,
       lifecycle_state: "PENDING_APPROVAL" as const,

@@ -19,6 +19,10 @@ import {
   createContractDraft,
   softwareContractSchema,
 } from "../../src/lib/contract.schema";
+import {
+  createMockContainerHost,
+  createMockSandboxAiWorkerRegistry,
+} from "../helpers/a2-mock-execution";
 import { git } from "../helpers/git";
 
 const fakeClient = (

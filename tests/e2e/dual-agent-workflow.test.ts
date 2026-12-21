@@ -31,8 +31,19 @@ import {
  */
 const pendingContract = (
   params: Parameters<typeof basePendingContract>[0],
-): SoftwareContract =>
-  basePendingContract({ ...params, creationMode: "SEALED_SPEC" });
+): SoftwareContract => {
+  const contract = basePendingContract({
+    ...params,
+    creationMode: "SEALED_SPEC",
+  });
+  return {
+    ...contract,
+    worker_spec: {
+      ...contract.worker_spec,
+      control_mode: "SANDBOX_ENFORCED",
+    },
+  };
+};
 
 /**
  * TASK-E.1：双 Agent 协同 + Vibe / Protected 双模式全链路（真实编排器驱动）。

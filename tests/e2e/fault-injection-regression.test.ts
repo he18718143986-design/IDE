@@ -44,8 +44,19 @@ import {
  */
 const pendingContract = (
   params: Parameters<typeof basePendingContract>[0],
-): SoftwareContract =>
-  basePendingContract({ ...params, creationMode: "SEALED_SPEC" });
+): SoftwareContract => {
+  const contract = basePendingContract({
+    ...params,
+    creationMode: "SEALED_SPEC",
+  });
+  return {
+    ...contract,
+    worker_spec: {
+      ...contract.worker_spec,
+      control_mode: "SANDBOX_ENFORCED",
+    },
+  };
+};
 
 /**
  * TASK-E.1 / G-07：8 大故障分支回归（真实 Orchestrator + 状态机 + Git 临时仓库）。

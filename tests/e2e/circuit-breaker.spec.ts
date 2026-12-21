@@ -61,6 +61,7 @@ describe("E2E / 差异化拦截：可恢复熔断 vs 安全中止", () => {
       description: "fails",
       acceptanceCriteria: ["never"],
       writablePaths: ["src/**"],
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
       maxVerificationRetries: 1,
       commands: [
         {
@@ -111,6 +112,7 @@ describe("E2E / 差异化拦截：可恢复熔断 vs 安全中止", () => {
       description: "out of scope",
       acceptanceCriteria: ["x"],
       writablePaths: ["src/**"],
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
     });
     const executing = softwareContractSchema.parse({
       ...contract,

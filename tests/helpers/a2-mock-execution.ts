@@ -123,7 +123,10 @@ export function createMockContainerHost(): ContainerHostPort {
   return {
     kind: "test/mock-container",
     isAvailable: () => true,
-    run: async (input: SandboxRunInput): Promise<SandboxRunOutcome> => {
+    run: async (
+      input: SandboxRunInput,
+      signal?: AbortSignal,
+    ): Promise<SandboxRunOutcome> => {
       const executable = path.basename(input.argv[0] ?? "");
       const args = input.argv.slice(1);
       const script = args[0] === "-e" ? (args[1] ?? "") : "";
@@ -180,8 +183,7 @@ export function createMockContainerHost(): ContainerHostPort {
       ) {
         const containerEnv = input.env ?? {};
         const leaked = Boolean(
-          containerEnv["OPENAI_API_KEY"] ||
-            containerEnv["STAGENT_E1_PROBE"],
+          containerEnv["OPENAI_API_KEY"] || containerEnv["STAGENT_E1_PROBE"],
         );
         exitCode = leaked ? 1 : 0;
       }
@@ -280,6 +282,32 @@ export function createMockContainerHost(): ContainerHostPort {
           const target = path.resolve(input.worktreeRoot, match[1] ?? "");
           fs.mkdirSync(path.dirname(target), { recursive: true });
           fs.writeFileSync(target, match[3] ?? "");
+        }
+      }
+
+      // Model a long-running verification process: keep it alive until the
+      // orchestrator aborts the request, then report the container kill.
+      if (script.includes("setTimeout") && signal !== undefined) {
+        if (!signal.aborted) {
+          await new Promise<void>((resolve) => {
+            const onAbort = (): void => {
+              signal.removeEventListener("abort", onAbort);
+              resolve();
+            };
+            signal.addEventListener("abort", onAbort, { once: true });
+            if (signal.aborted) onAbort();
+          });
+        }
+        if (signal.aborted) {
+          return {
+            exitCode: null,
+            stdout,
+            stderr: "",
+            via: "SIGKILL",
+            durationMs: 1,
+            ...(stdoutBytes === undefined ? {} : { stdoutBytes }),
+            ...(truncated === undefined ? {} : { truncated }),
+          };
         }
       }
 

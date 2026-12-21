@@ -58,6 +58,7 @@ describe("E2E / happy path：创建 → 审批 → 执行 → 验证 → 人工�
       description: "add b",
       acceptanceCriteria: ["pass"],
       writablePaths: ["src/**"],
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
       commands: [
         {
           alias: "verify",
