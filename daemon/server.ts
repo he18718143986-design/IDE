@@ -300,7 +300,10 @@ import {
   E_WORKER_PROMOTION_REFUSED,
   WorkerRegistrationError,
 } from "./worker/verify/worker-registration";
-import { WorkerRegistrationService } from "./worker/verify/worker-registration-service";
+import {
+  WorkerRegistrationService,
+  createWorkerRuntimeContainerHost,
+} from "./worker/verify/worker-registration-service";
 import {
   createVault,
   getActiveVault,
@@ -458,7 +461,8 @@ export interface DaemonServerOptions extends PortFinderOptions {
   workerRegistry?: AdapterRegistry;
   /**
    * TASK-P0.3a：容器宿主端口注入（SANDBOX_ENFORCED 派工与执行用）。
-   * 缺省构造 new DockerContainerHost()（环境可用时）；测试可注入 mock / stub。
+   * 缺省构造启用 node_modules overlay 的 Worker Docker 宿主（环境可用时）；测试可注入 mock / stub。
+   * overlay 能力不可用时 fail-closed 置为 undefined（不降级为无 overlay 挂载）。
    * 设置 STAGENT_DISABLE_CONTAINER=1 时强制置为 undefined 并在 daemon.jsonl 输出 WARNING 日志。
    */
   containerHost?: ContainerHostPort | null;
@@ -775,7 +779,23 @@ export class StagentDaemon {
     } else if (options.containerHost !== undefined) {
       containerHost = options.containerHost ?? undefined;
     } else {
-      containerHost = new DockerContainerHost();
+      try {
+        containerHost = createWorkerRuntimeContainerHost({
+          repoRoot: this.repoRoot,
+        });
+      } catch (err) {
+        containerHost = undefined;
+        appendDaemonLog(this.repoRoot, {
+          level: "warn",
+          kind: "worker_container_overlay_unavailable",
+          code: "E_WORKER_OVERLAY_UNAVAILABLE",
+          detail: {
+            message:
+              "Worker container host node_modules overlay capability unavailable; SANDBOX_ENFORCED Worker dispatch remains fail-closed",
+            reason: err instanceof Error ? err.message : String(err),
+          },
+        });
+      }
     }
 
     // P1.81: verification uses a separate, digest-pinned image; it never changes

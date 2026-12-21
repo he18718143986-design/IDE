@@ -16,6 +16,7 @@
  * 只会抛 `E_WORKER_NO_EXECUTOR`。
  */
 
+import path from "node:path";
 import { AdapterRegistry, AdapterRegistrationError } from "../adapter-registry";
 import {
   diagnoseControlledDispatch,
@@ -35,7 +36,10 @@ import {
   type AdapterTaskInput,
   type CodingWorkerAdapter,
 } from "../worker-adapter.interface";
-import { DockerContainerHost } from "../cli-host/docker-container-host";
+import {
+  DockerContainerHost,
+  type DockerContainerHostOptions,
+} from "../cli-host/docker-container-host";
 import type { ContainerHostPort } from "../sandbox/container-host";
 import {
   E_PROBE_EXECUTOR_UNIMPLEMENTED,
@@ -113,8 +117,68 @@ export interface WorkerRegistrationServiceOptions {
     target_mode: ProbeTargetMode;
     record: WorkerRecord;
   }) => ProbeExecutionPort;
-  /** 构造容器宿主（测试注入桩；缺省 `new DockerContainerHost()`） */
+  /** 构造容器宿主（测试注入桩；缺省为带 node_modules overlay 的 Worker Docker 宿主） */
   createContainerHost?: () => ContainerHostPort;
+}
+
+export type WorkerRuntimeContainerHostOptions = Omit<
+  DockerContainerHostOptions,
+  "verificationRuntimeNodeModulesOverlay" | "repoRoot"
+> & { repoRoot: string };
+
+/**
+ * A1: Worker SANDBOX_ENFORCED 默认容器宿主。
+ *
+ * 强制启用 verificationRuntimeNodeModulesOverlay，并在构造期验证 Docker 参数
+ * 确实携带 `/work/node_modules` 与 `/work/.tmp` 的 tmpfs 挂载；能力缺失直接
+ * 抛错 fail-closed，绝不回退到无 overlay 的 Docker 挂载。该防护只覆盖 Worker
+ * 容器路径的 node_modules overlay，不代表 GATEWAY_ENFORCED 宿主 spawn 暴露
+ * 已消除，也不代表 B3 解除。
+ */
+export function createWorkerRuntimeContainerHost(
+  options: WorkerRuntimeContainerHostOptions,
+): DockerContainerHost {
+  const host = new DockerContainerHost({
+    ...options,
+    repoRoot: options.repoRoot,
+    verificationRuntimeNodeModulesOverlay: true,
+  });
+  assertWorkerRuntimeOverlayCapability(host, options);
+  return host;
+}
+
+function assertWorkerRuntimeOverlayCapability(
+  host: DockerContainerHost,
+  options: Pick<
+    WorkerRuntimeContainerHostOptions,
+    "repoRoot" | "containerWorkRoot"
+  >,
+): void {
+  const containerWorkRoot = path.posix.normalize(
+    options.containerWorkRoot ?? "/work",
+  );
+  const expectedNodeModules = `${path.posix.join(containerWorkRoot, "node_modules")}:rw,noexec,nosuid,nodev`;
+  const expectedTmp = `${path.posix.join(containerWorkRoot, ".tmp")}:rw,noexec,nosuid,nodev`;
+  let args: string[];
+  try {
+    args = host.buildArgs(
+      {
+        worktreeRoot: options.repoRoot,
+        argv: ["true"],
+        networkPolicy: "DENY",
+      },
+      "stagent-worker-overlay-capability",
+    );
+  } catch (err) {
+    throw new Error(
+      `Worker container host overlay capability unavailable: ${err instanceof Error ? err.message : String(err)}`,
+    );
+  }
+  if (!args.includes(expectedNodeModules) || !args.includes(expectedTmp)) {
+    throw new Error(
+      "Worker container host overlay capability unavailable: required tmpfs mounts were not emitted",
+    );
+  }
 }
 
 /** 内建标识：无启动命令的内建适配器在视图里没有 `launch` */
@@ -180,7 +244,11 @@ export class WorkerRegistrationService {
     this.now = options.now ?? (() => new Date().toISOString());
     this.probePortFactory = options.probePortFactory;
     this.createContainerHost =
-      options.createContainerHost ?? (() => new DockerContainerHost());
+      options.createContainerHost ??
+      (() =>
+        createWorkerRuntimeContainerHost({
+          repoRoot: this.repoRoot,
+        }));
   }
 
   /** 列表：内建（来自注册表）+ 自注册（来自 `.stagent/workers.json`） */

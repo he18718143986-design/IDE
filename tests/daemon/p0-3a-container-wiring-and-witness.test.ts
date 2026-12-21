@@ -3,8 +3,12 @@ import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { writeRepoTrustRecord } from "../../daemon/worker/threat-guard";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { StagentDaemon } from "../../daemon/server";
+import {
+  getVerificationContainerHostConfiguration,
+  setVerificationContainerHost,
+} from "../../daemon/worker/sandbox/verification-container-runner";
 import { ContractStore } from "../../daemon/pipeline/contract-store";
 import { ContractOrchestrator } from "../../daemon/pipeline/orchestrator";
 import {
@@ -201,6 +205,104 @@ describe("TASK-P0.3a: container-wiring-and-witness 生产接线与端到端见�
     );
     expect(warning).toBeDefined();
     expect(warning.detail.source).toBe("env:STAGENT_DISABLE_CONTAINER=1");
+  });
+
+  it("A1-P1: 默认 Worker containerHost 启用 node_modules overlay 并绑定 repoRoot", () => {
+    const daemon = new StagentDaemon({ repoRoot: repo });
+    const orch = (daemon as unknown as { orchestrator: ContractOrchestrator })
+      .orchestrator;
+    const workerHost = (orch as unknown as { containerHost?: unknown })
+      .containerHost;
+    expect(workerHost).toBeInstanceOf(DockerContainerHost);
+    const dockerHost = workerHost as DockerContainerHost;
+    const opts = (
+      dockerHost as unknown as {
+        opts: {
+          repoRoot?: string;
+          verificationRuntimeNodeModulesOverlay?: boolean;
+        };
+      }
+    ).opts;
+    expect(opts.verificationRuntimeNodeModulesOverlay).toBe(true);
+    expect(path.resolve(opts.repoRoot ?? "")).toBe(path.resolve(repo));
+    const args = dockerHost.buildArgs(
+      {
+        worktreeRoot: repo,
+        argv: ["node", "-v"],
+        networkPolicy: "DENY",
+      },
+      "a1-worker-overlay",
+    );
+    expect(args).toContain("/work/node_modules:rw,noexec,nosuid,nodev");
+    expect(args).toContain("/work/.tmp:rw,noexec,nosuid,nodev");
+  });
+
+  it("A1-P4: overlay 能力不可用时 Worker 默认 containerHost fail-closed，不降级为无 overlay 宿主", () => {
+    const buildArgsSpy = vi
+      .spyOn(DockerContainerHost.prototype, "buildArgs")
+      .mockReturnValue(["run"]);
+    try {
+      const daemon = new StagentDaemon({ repoRoot: repo });
+      const orch = (daemon as unknown as { orchestrator: ContractOrchestrator })
+        .orchestrator;
+      expect(
+        (orch as unknown as { containerHost?: unknown }).containerHost,
+      ).toBeUndefined();
+
+      const logPath = path.join(repo, ".stagent", "logs", "daemon.jsonl");
+      const lines = fs
+        .readFileSync(logPath, "utf-8")
+        .trim()
+        .split("\n")
+        .map((l) => JSON.parse(l));
+      const warning = lines.find(
+        (e) =>
+          e.level === "warn" &&
+          e.code === "E_WORKER_OVERLAY_UNAVAILABLE" &&
+          e.kind === "worker_container_overlay_unavailable",
+      );
+      expect(warning).toBeDefined();
+      expect(warning.detail.message).toContain("fail-closed");
+    } finally {
+      buildArgsSpy.mockRestore();
+    }
+  });
+
+  it("A1-P5: verification host 构造行为不变（no-pull + overlay）", () => {
+    const previousImage = process.env["STAGENT_VERIFICATION_IMAGE"];
+    const previousDisable = process.env["STAGENT_DISABLE_CONTAINER"];
+    process.env["STAGENT_VERIFICATION_IMAGE"] =
+      `ghcr.io/he18718143986-design/ide-verification@sha256:${"b".repeat(64)}`;
+    delete process.env["STAGENT_DISABLE_CONTAINER"];
+    try {
+      new StagentDaemon({ repoRoot: repo });
+      const { configured, host } = getVerificationContainerHostConfiguration();
+      expect(configured).toBe(true);
+      expect(host).toBeInstanceOf(DockerContainerHost);
+      const args = (host as DockerContainerHost).buildArgs(
+        {
+          worktreeRoot: repo,
+          argv: ["node", "-v"],
+          networkPolicy: "DENY",
+        },
+        "a1-verification-regression",
+      );
+      expect(args).toContain("--pull=never");
+      expect(args).toContain("/work/node_modules:rw,noexec,nosuid,nodev");
+      expect(args).toContain("/work/.tmp:rw,noexec,nosuid,nodev");
+    } finally {
+      setVerificationContainerHost(undefined);
+      if (previousImage === undefined) {
+        delete process.env["STAGENT_VERIFICATION_IMAGE"];
+      } else {
+        process.env["STAGENT_VERIFICATION_IMAGE"] = previousImage;
+      }
+      if (previousDisable === undefined) {
+        delete process.env["STAGENT_DISABLE_CONTAINER"];
+      } else {
+        process.env["STAGENT_DISABLE_CONTAINER"] = previousDisable;
+      }
+    }
   });
 
   it("P03A-P2: 宿主不可用时派工被拒 (E_ADAPTER_SANDBOX_LOCKED)", async () => {

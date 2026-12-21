@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, afterEach, vi } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -11,8 +11,15 @@ import type {
   ContainerHostPort,
   SandboxRunOutcome,
 } from "../../daemon/worker/sandbox/container-host";
-import { DockerContainerHost } from "../../daemon/worker/cli-host/docker-container-host";
-import { WorkerRegistrationService } from "../../daemon/worker/verify/worker-registration-service";
+import {
+  DockerContainerHost,
+  type DockerProbe,
+} from "../../daemon/worker/cli-host/docker-container-host";
+import type { ManagedProcess } from "../../daemon/worker/cli-host/process-host";
+import {
+  WorkerRegistrationService,
+  createWorkerRuntimeContainerHost,
+} from "../../daemon/worker/verify/worker-registration-service";
 import type { WorkerDispatchFactory } from "../../daemon/worker/worker-dispatch";
 
 /**
@@ -286,5 +293,162 @@ describe("W.9d · 行投影 Docker host probe 成本", () => {
     expect(sandbox?.launch).toBeDefined();
     expect(sandbox?.created_at).toBeDefined();
     expect(sandbox?.updated_at).toBeDefined();
+  });
+});
+
+describe("A1: Worker 默认容器宿主 node_modules overlay 接线与能力门禁", () => {
+  const availableProbe: DockerProbe = {
+    ok: true,
+    server_version: "test",
+    detail: "injected test probe",
+  };
+
+  it("A1-P1: WorkerRegistrationService 默认工厂启用 overlay 并绑定 repoRoot", () => {
+    const repoRoot = tmpRepoRoot();
+    const registry = new AdapterRegistry();
+    registry.register(
+      executableAdapter("a1.default.sandbox"),
+      "SANDBOX_ENFORCED",
+    );
+    registry.registerDispatchFactory("a1.default.sandbox", stubFactory());
+    const probeSpy = vi
+      .spyOn(
+        DockerContainerHost.prototype as unknown as {
+          probe: () => DockerProbe;
+        },
+        "probe",
+      )
+      .mockReturnValue(availableProbe);
+    const buildArgsSpy = vi.spyOn(DockerContainerHost.prototype, "buildArgs");
+    try {
+      const service = new WorkerRegistrationService({ repoRoot, registry });
+      const row = service.get("a1.default.sandbox");
+      expect(row.dispatchable).toBe(true);
+      expect(buildArgsSpy).toHaveBeenCalled();
+      const capabilityArgs = buildArgsSpy.mock.results[0]?.value as
+        string[] | undefined;
+      expect(capabilityArgs).toContain(
+        "/work/node_modules:rw,noexec,nosuid,nodev",
+      );
+      expect(capabilityArgs).toContain("/work/.tmp:rw,noexec,nosuid,nodev");
+      const sharedHost = (
+        service as unknown as { sharedContainerHost?: unknown }
+      ).sharedContainerHost;
+      expect(sharedHost).toBeInstanceOf(DockerContainerHost);
+      const opts = (
+        sharedHost as unknown as {
+          opts: {
+            repoRoot?: string;
+            verificationRuntimeNodeModulesOverlay?: boolean;
+          };
+        }
+      ).opts;
+      expect(opts.repoRoot).toBe(repoRoot);
+      expect(opts.verificationRuntimeNodeModulesOverlay).toBe(true);
+    } finally {
+      buildArgsSpy.mockRestore();
+      probeSpy.mockRestore();
+    }
+  });
+
+  it("A1-P2: overlay mountpoint 为 symlink 时拒绝挂载（MOUNT_SCOPE_INVALID）", async () => {
+    const repoRoot = tmpRepoRoot();
+    const worktree = path.join(repoRoot, "worktree");
+    fs.mkdirSync(path.join(worktree, "src"), { recursive: true });
+    const outside = path.join(repoRoot, "outside");
+    fs.mkdirSync(outside);
+    fs.symlinkSync(
+      outside,
+      path.join(worktree, "node_modules"),
+      process.platform === "win32" ? "junction" : "dir",
+    );
+    const host = createWorkerRuntimeContainerHost({
+      repoRoot,
+      probe: () => availableProbe,
+      spawn: () => {
+        throw new Error("must not spawn when overlay mountpoint is a symlink");
+      },
+    });
+    const outcome = await host.run({
+      worktreeRoot: worktree,
+      argv: ["true"],
+      networkPolicy: "DENY",
+      mountMode: "scoped",
+      scope: { writable_paths: [] },
+    });
+    expect(outcome.via).toBe("rejected");
+    expect(outcome.rejection).toBe("MOUNT_SCOPE_INVALID");
+  });
+
+  it("A1-P3: overlay mountpoint 为真实目录时正常挂载并携带 tmpfs 参数", async () => {
+    const repoRoot = tmpRepoRoot();
+    const worktree = path.join(repoRoot, "worktree");
+    fs.mkdirSync(path.join(worktree, "src"), { recursive: true });
+    fs.mkdirSync(path.join(worktree, "node_modules"));
+    fs.mkdirSync(path.join(worktree, ".tmp"));
+    let spawnedArgs: string[] = [];
+    const fakeProcess: ManagedProcess = {
+      pid: 4242,
+      lines: (async function* () {})(),
+      stderrLines: (async function* () {})(),
+      exited: Promise.resolve({ code: 0, signal: null }),
+      stop: async () => ({ via: "exit", ms: 1 }),
+      stderr: () => "",
+    };
+    const host = createWorkerRuntimeContainerHost({
+      repoRoot,
+      probe: () => availableProbe,
+      spawn: (options) => {
+        spawnedArgs = options.args;
+        return fakeProcess;
+      },
+    });
+    const outcome = await host.run({
+      worktreeRoot: worktree,
+      argv: ["true"],
+      networkPolicy: "DENY",
+      mountMode: "readonly_enforced",
+    });
+    expect(outcome.via).toBe("exit");
+    expect(spawnedArgs).toContain("--tmpfs");
+    expect(spawnedArgs).toContain("/work/node_modules:rw,noexec,nosuid,nodev");
+    expect(spawnedArgs).toContain("/work/.tmp:rw,noexec,nosuid,nodev");
+  });
+
+  it("A1-P4: overlay 能力缺失时 fail-closed，不静默降级为无 overlay 宿主", () => {
+    const repoRoot = tmpRepoRoot();
+    const registry = new AdapterRegistry();
+    registry.register(executableAdapter("a1.failclosed"), "SANDBOX_ENFORCED");
+    registry.registerDispatchFactory("a1.failclosed", stubFactory());
+    const probeSpy = vi
+      .spyOn(
+        DockerContainerHost.prototype as unknown as {
+          probe: () => DockerProbe;
+        },
+        "probe",
+      )
+      .mockReturnValue(availableProbe);
+    const buildArgsSpy = vi
+      .spyOn(DockerContainerHost.prototype, "buildArgs")
+      .mockReturnValue(["run"]);
+    try {
+      expect(() =>
+        createWorkerRuntimeContainerHost({
+          repoRoot,
+          probe: () => availableProbe,
+        }),
+      ).toThrow(/overlay capability unavailable/);
+
+      const service = new WorkerRegistrationService({ repoRoot, registry });
+      const row = service.get("a1.failclosed");
+      expect(row.dispatchable).toBe(false);
+      expect(
+        (service as unknown as { sharedContainerHost?: unknown })
+          .sharedContainerHost,
+      ).toBeUndefined();
+    } finally {
+      buildArgsSpy.mockRestore();
+      probeSpy.mockRestore();
+    }
   });
 });
