@@ -84,9 +84,8 @@ describe("TASK-C.4 架构雷达性能门禁与降级策略测试", () => {
     // Warm up the same add/remove/update path before measuring. The CI runner
     // can JIT-compile Cytoscape operations on the first call; measure steady-state
     // updates across fresh but equivalent 1000-node / 2000-edge graphs.
-    const warmup = create1000NodeGraph();
-    patchGraphElements(warmup.cy, diff);
-    warmup.cy.destroy();
+    patchGraphElements(cy, diff);
+    cy.destroy();
 
     const durations: number[] = [];
     for (let sample = 0; sample < 5; sample++) {
@@ -101,14 +100,15 @@ describe("TASK-C.4 架构雷达性能门禁与降级策略测试", () => {
       expect(sampleGraph.getElementById("src/module_new.ts").nonempty()).toBe(
         true,
       );
-      expect(sampleGraph.getElementById("src/module_3.ts").data("exports")).toEqual([
-        "updatedExport",
-      ]);
+      expect(
+        sampleGraph.getElementById("src/module_3.ts").data("exports"),
+      ).toEqual(["updatedExport"]);
       sampleGraph.destroy();
     }
 
     const sortedDurations = [...durations].sort((a, b) => a - b);
-    const medianDuration = sortedDurations[Math.floor(sortedDurations.length / 2)];
+    const medianDuration =
+      sortedDurations[Math.floor(sortedDurations.length / 2)];
     // Keep the 16ms frame-budget gate; use the median to avoid a single
     // scheduler/GC outlier deciding the result.
     expect(medianDuration).toBeLessThanOrEqual(16);
