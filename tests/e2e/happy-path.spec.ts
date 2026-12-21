@@ -12,7 +12,6 @@ import {
 import { git } from "../helpers/git";
 import {
   createMockContainerHost,
-  installMockVerificationContainerHost,
   runMockSandboxWorker,
 } from "../helpers/a2-mock-execution";
 
@@ -23,7 +22,6 @@ describe("E2E / happy path：创建 → 审批 → 执行 → 验证 → 人工�
   let daemon: StagentDaemon;
   let base: string;
   let token: string;
-  let restoreVerificationContainerHost: (() => void) | null = null;
 
   beforeAll(async () => {
     repo = fs.mkdtempSync(path.join(os.tmpdir(), "stagent-e2e-happy-"));
@@ -35,7 +33,6 @@ describe("E2E / happy path：创建 → 审批 → 执行 → 验证 → 人工�
     git(repo, ["add", "."]);
     git(repo, ["commit", "-q", "-m", "init"]);
 
-    restoreVerificationContainerHost = installMockVerificationContainerHost();
     daemon = createDaemon({
       repoRoot: repo,
       containerHost: createMockContainerHost(),
@@ -46,14 +43,24 @@ describe("E2E / happy path：创建 → 审批 → 执行 → 验证 → 人工�
       enableCrashRecovery: false,
     });
     const info = await daemon.start();
+    const daemonOrchestrator = (
+      daemon as unknown as { orchestrator: ContractOrchestrator }
+    ).orchestrator;
+    if (
+      !Reflect.set(
+        daemonOrchestrator,
+        "verificationContainerHost",
+        createMockContainerHost(),
+      )
+    ) {
+      throw new Error("failed to inject test verification ContainerHostPort");
+    }
     base = `http://127.0.0.1:${info.port}`;
     token = daemon.getSessionToken() ?? "";
   });
 
   afterAll(async () => {
     await daemon?.stop();
-    restoreVerificationContainerHost?.();
-    restoreVerificationContainerHost = null;
     safeRmSync(repo);
   });
 

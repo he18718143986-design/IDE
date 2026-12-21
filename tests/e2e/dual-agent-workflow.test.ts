@@ -71,6 +71,7 @@ function seed(contract: SoftwareContract): ContractOrchestrator {
   return new ContractOrchestrator({
     repoRoot: repo,
     containerHost: createMockContainerHost(),
+    verificationContainerHost: createMockContainerHost(),
   });
 }
 

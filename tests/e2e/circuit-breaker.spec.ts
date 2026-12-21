@@ -84,6 +84,7 @@ describe("E2E / 差异化拦截：可恢复熔断 vs 安全中止", () => {
     const orchestrator = new ContractOrchestrator({
       repoRoot: repo,
       containerHost: createMockContainerHost(),
+      verificationContainerHost: createMockContainerHost(),
     });
     await orchestrator.approve(contract.contract_id, "e2e");
 
