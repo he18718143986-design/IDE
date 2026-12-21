@@ -71,13 +71,9 @@ describe(
       store = new ContractStore(repo);
       const containerHost = createMockContainerHost();
       orchestrator = new ContractOrchestrator({
-
         repoRoot: repo,
-
         containerHost,
-
         verificationContainerHost: containerHost,
-
       });
     });
 

@@ -2,7 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { AdapterRegistry } from "../../daemon/worker/adapter-registry";
-import { AiWorker, type WorkerModelClient } from "../../daemon/worker/ai-worker";
+import {
+  AiWorker,
+  type WorkerModelClient,
+} from "../../daemon/worker/ai-worker";
 import { DockerContainerHost } from "../../daemon/worker/cli-host/docker-container-host";
 import { OPENHANDS_CAPABILITY } from "../../daemon/worker/cli-host/openhands-adapter";
 import type { ContractOrchestrator } from "../../daemon/pipeline/orchestrator";
@@ -80,12 +83,13 @@ export function createMockCommandExecutor(): (
       stdout = JSON.stringify(args.slice(2)) + "\n";
     } else if (script.includes("env_state")) {
       const env = options.resolvedEnv ?? {};
-      stdout = JSON.stringify({
-        env_state:
-          env["STAGENT_HOST_SECRET"] === undefined ? "absent" : "LEAK",
-        allowed: String(env["ALLOWED_FLAG"]),
-        hasPath: typeof env["PATH"] === "string",
-      }) + "\n";
+      stdout =
+        JSON.stringify({
+          env_state:
+            env["STAGENT_HOST_SECRET"] === undefined ? "absent" : "LEAK",
+          allowed: String(env["ALLOWED_FLAG"]),
+          hasPath: typeof env["PATH"] === "string",
+        }) + "\n";
     } else if (script.includes("GRANTED_API_TOKEN")) {
       const granted =
         options.envOptions?.extraEnv?.["GRANTED_API_TOKEN"] ??
@@ -135,9 +139,13 @@ export function createMockContainerHost(): ContainerHostPort {
         stdout = "baseline-safety-secrets\n";
       }
 
-      // Playtest CLI evidence lookup runs inside the task Worktree.
-      if (argvText.includes("check playtest")) {
-        const id = /--contract-id\s+([A-Za-z0-9._-]+)/.exec(argvText)?.[1];
+      // buildPlaytestCommand emits ["stagent", "check", "playtest", contractId].
+      const playtestIndex = input.argv.findIndex(
+        (value, index) =>
+          value === "check" && input.argv[index + 1] === "playtest",
+      );
+      if (playtestIndex >= 0) {
+        const id = input.argv[playtestIndex + 2];
         const repositoryRoot = path.resolve(
           input.worktreeRoot,
           "..",
@@ -149,7 +157,7 @@ export function createMockContainerHost(): ContainerHostPort {
               repositoryRoot,
               ".stagent",
               "evidence",
-              "playtest-" + id + ".json",
+              "playtest-" + id.replace(/[^A-Za-z0-9._-]/g, "_") + ".json",
             )
           : "";
         const approved = evidenceFile !== "" && fs.existsSync(evidenceFile);
@@ -165,6 +173,19 @@ export function createMockContainerHost(): ContainerHostPort {
             });
       }
 
+      // G-07 #8: only the explicit container env crosses the boundary.
+      if (
+        script.includes("process.env.OPENAI_API_KEY") ||
+        script.includes("process.env.STAGENT_E1_PROBE")
+      ) {
+        const containerEnv = input.env ?? {};
+        const leaked = Boolean(
+          containerEnv["OPENAI_API_KEY"] ||
+            containerEnv["STAGENT_E1_PROBE"],
+        );
+        exitCode = leaked ? 1 : 0;
+      }
+
       if (script.includes("EVI-TAIL")) {
         stdout = "a".repeat(2 * 1024 * 1024) + "\nEVI-TAIL\n";
         stdoutBytes = 50 * 1024 * 1024;
@@ -173,7 +194,10 @@ export function createMockContainerHost(): ContainerHostPort {
 
       // P0.4 baseline integrity: inspect the real test and implementation files
       // in the mounted Worktree instead of treating arbitrary scripts as pass.
-      const requiredTest = /require\(['"]\.\/(tests\/unit\/[A-Za-z0-9._/-]+\.test\.js)['"]\)/.exec(script)?.[1];
+      const requiredTest =
+        /require\(['"]\.\/(tests\/unit\/[A-Za-z0-9._/-]+\.test\.js)['"]\)/.exec(
+          script,
+        )?.[1];
       if (requiredTest !== undefined) {
         const testPath = path.resolve(input.worktreeRoot, requiredTest);
         const relativeTest = path.relative(input.worktreeRoot, testPath);
@@ -191,12 +215,10 @@ export function createMockContainerHost(): ContainerHostPort {
         } else {
           const testSource = fs.readFileSync(testPath, "utf8");
           const implementation = fs.readFileSync(implementationPath, "utf8");
-          const expected =
-            /content\.includes\(['"]([^'"]+)['"]\)/.exec(testSource)?.[1];
-          if (
-            expected !== undefined &&
-            !implementation.includes(expected)
-          ) {
+          const expected = /content\.includes\(['"]([^'"]+)['"]\)/.exec(
+            testSource,
+          )?.[1];
+          if (expected !== undefined && !implementation.includes(expected)) {
             exitCode = 1;
           }
         }

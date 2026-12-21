@@ -74,15 +74,11 @@ describe("TASK-C.15b live path / orchestrator", { timeout: 120_000 }, () => {
     git(repo, ["commit", "-q", "-m", "init"]);
     store = new ContractStore(repo);
     const containerHost = createMockContainerHost();
-      orchestrator = new ContractOrchestrator({
-
-        repoRoot: repo,
-
-        containerHost,
-
-        verificationContainerHost: containerHost,
-
-      });
+    orchestrator = new ContractOrchestrator({
+      repoRoot: repo,
+      containerHost,
+      verificationContainerHost: containerHost,
+    });
   });
 
   afterEach(() => {

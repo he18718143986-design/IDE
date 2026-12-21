@@ -104,23 +104,13 @@ describe("TASK-J.62 execute 路径解析产品 CLI", () => {
     expect(fs.existsSync(BIN)).toBe(true);
 
     await gateway.withCommandExecutor(
-
       commandExecutorSpy,
-
-      () =>
-
-        gateway.callTool(
-
-          "stagent_exec_command",
-
-          { executable: "stagent", args },
-
-          { internal: true },
-
-        ),
-
+      () => gateway.callTool(
+        "stagent_exec_command",
+        { executable: "stagent", args },
+        { internal: true },
+      ),
       { containerExecution: true },
-
     );
 
     expect(commandExecutorSpy).toHaveBeenCalledTimes(1);
@@ -151,23 +141,13 @@ describe("TASK-J.62 execute 路径解析产品 CLI", () => {
     ]);
 
     const result = await gateway.withCommandExecutor(
-
       commandExecutorSpy,
-
-      () =>
-
-        gateway.callTool(
-
-          "stagent_exec_command",
-
-          { executable: "node", args },
-
-          { internal: true },
-
-        ),
-
+      () => gateway.callTool(
+        "stagent_exec_command",
+        { executable: "node", args },
+        { internal: true },
+      ),
       { containerExecution: true },
-
     );
 
     expect(result.isError).toBe(false);
@@ -195,23 +175,13 @@ describe("TASK-J.62 execute 路径解析产品 CLI", () => {
     spy.mockReturnValue("");
 
     const result = await gateway.withCommandExecutor(
-
       commandExecutorSpy,
-
-      () =>
-
-        gateway.callTool(
-
-          "stagent_exec_command",
-
-          { executable: "stagent", args },
-
-          { internal: true },
-
-        ),
-
+      () => gateway.callTool(
+        "stagent_exec_command",
+        { executable: "stagent", args },
+        { internal: true },
+      ),
       { containerExecution: true },
-
     );
 
     expect(result.isError).toBe(true);
@@ -235,23 +205,13 @@ describe("TASK-J.62 execute 路径解析产品 CLI", () => {
     ]);
 
     const result = await gateway.withCommandExecutor(
-
       commandExecutorSpy,
-
-      () =>
-
-        gateway.callTool(
-
-          "stagent_exec_command",
-
-          { executable: "stagent-does-not-exist-j62", args: [] },
-
-          { internal: true },
-
-        ),
-
+      () => gateway.callTool(
+        "stagent_exec_command",
+        { executable: "stagent-does-not-exist-j62", args: [] },
+        { internal: true },
+      ),
       { containerExecution: true },
-
     );
 
     expect(result.isError).toBe(true);
@@ -275,46 +235,26 @@ describe("TASK-J.62 execute 路径解析产品 CLI", () => {
     ]);
 
     const failing = await gateway.withCommandExecutor(
-
       commandExecutorSpy,
-
-      () =>
-
-        gateway.callTool(
-
-          "stagent_exec_command",
-
-          { executable: "node", args: failArgs },
-
-          { internal: true },
-
-        ),
-
+      () => gateway.callTool(
+        "stagent_exec_command",
+        { executable: "node", args: failArgs },
+        { internal: true },
+      ),
       { containerExecution: true },
-
     );
     expect(failing.isError).toBe(true);
     expect((failing.data as { exitCode?: number }).exitCode).toBe(3);
     expect(failing.error?.code).toBe("E_VERIFICATION_FAILED");
 
     const notWhitelisted = await gateway.withCommandExecutor(
-
       commandExecutorSpy,
-
-      () =>
-
-        gateway.callTool(
-
-          "stagent_exec_command",
-
-          { executable: "node", args: ["-e", "console.log('nope')"] },
-
-          { internal: true },
-
-        ),
-
+      () => gateway.callTool(
+        "stagent_exec_command",
+        { executable: "node", args: ["-e", "console.log('nope')"] },
+        { internal: true },
+      ),
       { containerExecution: true },
-
     );
     expect(notWhitelisted.isError).toBe(true);
     expect(notWhitelisted.error?.code).toBe("E_UNAUTHORIZED_COMMAND");
@@ -335,12 +275,14 @@ describe("TASK-J.62 execute 路径解析产品 CLI", () => {
     // 合同里没有这一条 → 不得因「解析后自动入白名单」而放行
     const result = await gateway.withCommandExecutor(
       commandExecutorSpy,
-      () =>
-        gateway.callTool(
-          "stagent_exec_command",
-          { executable: "stagent", args: ["check", "baseline-gate", "--id", "other"] },
-          { internal: true },
-        ),
+      () => gateway.callTool(
+        "stagent_exec_command",
+        {
+          executable: "stagent",
+          args: ["check", "baseline-gate", "--id", "other"],
+        },
+        { internal: true },
+      ),
       { containerExecution: true },
     );
 
