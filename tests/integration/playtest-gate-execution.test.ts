@@ -154,13 +154,9 @@ describe("L17F-P4：可复现执行出口（orchestrator 验证链）", () => {
 
     await orchestrator.approve(contract.contract_id, "tina");
     await runMockSandboxWorker(
-
       orchestrator,
-
       contract.contract_id,
-
       containerHost,
-
     );
     const outcome = await orchestrator.execute(contract.contract_id);
 
@@ -185,13 +181,9 @@ describe("L17F-P4：可复现执行出口（orchestrator 验证链）", () => {
 
     await orchestrator.approve(contract.contract_id, "tina");
     await runMockSandboxWorker(
-
       orchestrator,
-
       contract.contract_id,
-
       containerHost,
-
     );
     const outcome = await orchestrator.execute(contract.contract_id);
 
@@ -235,13 +227,9 @@ describe("L17F-P4：可复现执行出口（orchestrator 验证链）", () => {
     store.save(contract);
     await orchestrator.approve(contract.contract_id, "tina");
     await runMockSandboxWorker(
-
       orchestrator,
-
       contract.contract_id,
-
       containerHost,
-
     );
     const outcome = await orchestrator.execute(contract.contract_id);
     expect(

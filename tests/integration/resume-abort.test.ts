@@ -135,13 +135,9 @@ describe("M8 / Resume 与 Abort 动作端点（Bearer 保护）", () => {
     expect(approvedBody.contract.lifecycle_state).toBe("EXECUTING");
     expect(approvedBody.contract.approval.approved_by).toBe("reviewer-1");
     await runMockSandboxWorker(
-
       daemon!.orchestrator,
-
       contract.contract_id,
-
       containerHost,
-
     );
   }
 
