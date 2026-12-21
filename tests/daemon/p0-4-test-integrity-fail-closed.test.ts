@@ -4,7 +4,10 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { writeRepoTrustRecord } from "../../daemon/worker/threat-guard";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createMockContainerHost, runMockSandboxWorker } from "../helpers/a2-mock-execution";
+import {
+  createMockContainerHost,
+  runMockSandboxWorker,
+} from "../helpers/a2-mock-execution";
 import {
   BASELINE_REAL_CHECK_SYNTHETIC_ALIAS,
   REQUIRED_BASELINE_GATES,

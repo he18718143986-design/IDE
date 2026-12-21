@@ -376,7 +376,7 @@ function pendingContract(
     description,
     acceptanceCriteria: ["command passes"],
     writablePaths: ["src/**"],
-      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
+    workerSpec: { control_mode: "SANDBOX_ENFORCED" },
     commands,
   });
   return softwareContractSchema.parse({
@@ -410,7 +410,11 @@ describe("TASK-P1.63 合同执行集成（只升不降）", () => {
     git(repo, ["commit", "-q", "-m", "init"]);
     store = new ContractStore(repo);
     const containerHost = createMockContainerHost();
-    orchestrator = new ContractOrchestrator({ repoRoot: repo, containerHost, verificationContainerHost: containerHost });
+    orchestrator = new ContractOrchestrator({
+      repoRoot: repo,
+      containerHost,
+      verificationContainerHost: containerHost,
+    });
   });
 
   afterEach(() => {

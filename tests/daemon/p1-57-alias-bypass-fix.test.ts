@@ -7,7 +7,10 @@
  * - B8：零底线合同在 verdict.summary 显式标注，豁免语义不变。
  */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createMockContainerHost, runMockSandboxWorker } from "../helpers/a2-mock-execution";
+import {
+  createMockContainerHost,
+  runMockSandboxWorker,
+} from "../helpers/a2-mock-execution";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -352,7 +355,11 @@ describe("TASK-P1.57 合同执行集成（orchestrator）", () => {
     git(repo, ["commit", "-q", "-m", "init"]);
     store = new ContractStore(repo);
     containerHost = createMockContainerHost();
-    orchestrator = new ContractOrchestrator({ repoRoot: repo, containerHost, verificationContainerHost: containerHost });
+    orchestrator = new ContractOrchestrator({
+      repoRoot: repo,
+      containerHost,
+      verificationContainerHost: containerHost,
+    });
   });
 
   afterEach(() => {
@@ -382,7 +389,11 @@ describe("TASK-P1.57 合同执行集成（orchestrator）", () => {
         ]);
         store.save(contract);
         await orchestrator.approve(contract.contract_id, "tina");
-        await runMockSandboxWorker(orchestrator, contract.contract_id, containerHost);
+        await runMockSandboxWorker(
+          orchestrator,
+          contract.contract_id,
+          containerHost,
+        );
         const outcome = await orchestrator.execute(contract.contract_id);
         expect(outcome.evidence.verdict.summary).not.toContain(
           BASELINE_EXEMPTION_SUMMARY_NOTE,
@@ -441,7 +452,11 @@ describe("TASK-P1.57 合同执行集成（orchestrator）", () => {
     ]);
     store.save(contract);
     await orchestrator.approve(contract.contract_id, "tina");
-        await runMockSandboxWorker(orchestrator, contract.contract_id, containerHost);
+        await runMockSandboxWorker(
+        orchestrator,
+        contract.contract_id,
+        containerHost,
+      );
     const outcome = await orchestrator.execute(contract.contract_id);
 
     // 伪造命令未执行：任何结果 stdout 都不含其输出

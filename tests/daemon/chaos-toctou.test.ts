@@ -1,5 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { createMockContainerHost, runMockSandboxWorker } from "../helpers/a2-mock-execution";
+import {
+  createMockContainerHost,
+  runMockSandboxWorker,
+} from "../helpers/a2-mock-execution";
 import fs from "node:fs";
 import { safeRmSync } from "../helpers/tmp";
 import os from "node:os";
@@ -31,7 +34,7 @@ function makeContract(title: string): SoftwareContract {
     description: "chaos toctou",
     acceptanceCriteria: ["verify passes"],
     writablePaths: ["src/**"],
-      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
+    workerSpec: { control_mode: "SANDBOX_ENFORCED" },
     commands: [
       {
         alias: "verify",
@@ -68,7 +71,11 @@ describe("Chaos 2 / 手贱外挂党：TOCTOU 与证据防篡改", () => {
 
     store = new ContractStore(repo);
     containerHost = createMockContainerHost();
-    orchestrator = new ContractOrchestrator({ repoRoot: repo, containerHost, verificationContainerHost: containerHost });
+    orchestrator = new ContractOrchestrator({
+      repoRoot: repo,
+      containerHost,
+      verificationContainerHost: containerHost,
+    });
   });
 
   afterEach(() => {
@@ -83,7 +90,11 @@ describe("Chaos 2 / 手贱外挂党：TOCTOU 与证据防篡改", () => {
     const contract = makeContract(title);
     store.save(contract);
     await orchestrator.approve(contract.contract_id, "tina");
-    await runMockSandboxWorker(orchestrator, contract.contract_id, containerHost);
+    await runMockSandboxWorker(
+      orchestrator,
+      contract.contract_id,
+      containerHost,
+    );
     const worktree = worktreeFor(contract.contract_id);
     fs.mkdirSync(path.join(worktree, "src"), { recursive: true });
     fs.writeFileSync(

@@ -5,7 +5,10 @@ import path from "node:path";
 
 import { safeRmSync } from "../helpers/tmp";
 import { git } from "../helpers/git";
-import { createMockContainerHost, runMockSandboxWorker } from "../helpers/a2-mock-execution";
+import {
+  createMockContainerHost,
+  runMockSandboxWorker,
+} from "../helpers/a2-mock-execution";
 import { ContractStore } from "../../daemon/pipeline/contract-store";
 import { ContractOrchestrator } from "../../daemon/pipeline/orchestrator";
 import {
@@ -397,7 +400,11 @@ describe("TASK-P1.10 P110-P2：mergeInternal Outbox 入队失败（端到端）"
     const contract = makeContract(title);
     store.save(contract);
     await orchestrator.approve(contract.contract_id, "tina");
-    await runMockSandboxWorker(orchestrator, contract.contract_id, containerHost);
+    await runMockSandboxWorker(
+      orchestrator,
+      contract.contract_id,
+      containerHost,
+    );
     const worktree = path.join(
       repo,
       ".stagent",
@@ -435,7 +442,11 @@ describe("TASK-P1.10 P110-P2：mergeInternal Outbox 入队失败（端到端）"
     git(repo, ["commit", "-q", "-m", "init"]);
     store = new ContractStore(repo);
     containerHost = createMockContainerHost();
-    orchestrator = new ContractOrchestrator({ repoRoot: repo, containerHost, verificationContainerHost: containerHost });
+    orchestrator = new ContractOrchestrator({
+      repoRoot: repo,
+      containerHost,
+      verificationContainerHost: containerHost,
+    });
   });
 
   afterEach(() => {

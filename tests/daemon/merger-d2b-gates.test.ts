@@ -1,5 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { createMockContainerHost, runMockSandboxWorker } from "../helpers/a2-mock-execution";
+import {
+  createMockContainerHost,
+  runMockSandboxWorker,
+} from "../helpers/a2-mock-execution";
 import fs from "node:fs";
 import { safeRmSync } from "../helpers/tmp";
 import os from "node:os";
@@ -76,7 +79,11 @@ describe("TASK-D.2b / 合并前未跟踪文件门禁", () => {
     const contract = makeContract(title);
     store.save(contract);
     await orchestrator.approve(contract.contract_id, "tina");
-    await runMockSandboxWorker(orchestrator, contract.contract_id, containerHost);
+    await runMockSandboxWorker(
+      orchestrator,
+      contract.contract_id,
+      containerHost,
+    );
     const worktree = path.join(
       repo,
       ".stagent",
@@ -104,7 +111,11 @@ describe("TASK-D.2b / 合并前未跟踪文件门禁", () => {
 
     store = new ContractStore(repo);
     containerHost = createMockContainerHost();
-    orchestrator = new ContractOrchestrator({ repoRoot: repo, containerHost, verificationContainerHost: containerHost });
+    orchestrator = new ContractOrchestrator({
+      repoRoot: repo,
+      containerHost,
+      verificationContainerHost: containerHost,
+    });
   });
 
   afterEach(() => {

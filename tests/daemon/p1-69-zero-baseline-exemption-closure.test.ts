@@ -80,7 +80,11 @@ describe("TASK-P1.69 零底线豁免封堵（D-A + D-C）", { timeout: 120_000 }
     git(repo, ["commit", "-q", "-m", "init"]);
     store = new ContractStore(repo);
     const containerHost = createMockContainerHost();
-    orchestrator = new ContractOrchestrator({ repoRoot: repo, containerHost, verificationContainerHost: containerHost });
+    orchestrator = new ContractOrchestrator({
+      repoRoot: repo,
+      containerHost,
+      verificationContainerHost: containerHost,
+    });
     const backend = new MemoryVaultBackend();
     const vault = await createVault({ repoRoot: os.tmpdir(), backend });
     await vault.setSecret("P169_FIXTURE_SAMPLE_NAME", "Qz7vK9xWLr4jT8nB");

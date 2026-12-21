@@ -587,12 +587,15 @@ describe("TASK-P0.3a: container-wiring-and-witness 生产接线与端到端见�
 
   it("P03A-P7: GATEWAY_ENFORCED 合同在 approve 入口按 A2 拒绝，不进入执行或合并", async () => {
     const orchestrator = new ContractOrchestrator({ repoRoot: repo });
-    const contract = makeContract({ title: "gateway mode rejected by A2", controlMode: "GATEWAY_ENFORCED" });
+    const contract = makeContract({
+      title: "gateway mode rejected by A2",
+      controlMode: "GATEWAY_ENFORCED",
+    });
     store.save(contract);
 
-    const error = await orchestrator.approve(contract.contract_id, "tina").catch(
-      (err: unknown) => err,
-    );
+    const error = await orchestrator
+      .approve(contract.contract_id, "tina")
+      .catch((err: unknown) => err);
     expect(error).toMatchObject({ code: "E_CONTROL_MODE_NOT_ENFORCED" });
     expect(fs.existsSync(worktreeOf(contract.contract_id))).toBe(false);
     expect(store.get(contract.contract_id)?.lifecycle_state).toBe(

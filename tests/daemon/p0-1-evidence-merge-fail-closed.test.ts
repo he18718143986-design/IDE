@@ -1,7 +1,10 @@
 import { signEvidencePayload } from "../../daemon/pipeline/evidence-signer";
 import { getDefaultWitnessNonceStore } from "../../daemon/pipeline/sandbox-witness-nonce";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { createMockContainerHost, runMockSandboxWorker } from "../helpers/a2-mock-execution";
+import {
+  createMockContainerHost,
+  runMockSandboxWorker,
+} from "../helpers/a2-mock-execution";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -159,7 +162,16 @@ describe("TASK-P0.1 第二道封锁：assertEvidenceControlAndRevision（合并�
     expectCode(
       () =>
         assertEvidenceControlAndRevision(
-          { worker_control_mode: "SANDBOX_ENFORCED", sandbox_witness: { host_kind: "docker/29.6.1", via: "exit", exit_code: 0, duration_ms: 100, worktree_root: "/test/worktree" } },
+          {
+            worker_control_mode: "SANDBOX_ENFORCED",
+            sandbox_witness: {
+              host_kind: "docker/29.6.1",
+              via: "exit",
+              exit_code: 0,
+              duration_ms: 100,
+              worktree_root: "/test/worktree",
+            },
+          },
           2,
         ),
       E_EVIDENCE_REVISION_MISMATCH,
@@ -177,7 +189,17 @@ describe("TASK-P0.1 第二道封锁：assertEvidenceControlAndRevision（合并�
   it("SANDBOX_ENFORCED 且版本一致时提供合法见证即可放行", () => {
     expect(() =>
       assertEvidenceControlAndRevision(
-        { worker_control_mode: "SANDBOX_ENFORCED", contract_revision: 2, sandbox_witness: { host_kind: "docker/29.6.1", via: "exit", exit_code: 0, duration_ms: 100, worktree_root: "/test/worktree" } },
+        {
+          worker_control_mode: "SANDBOX_ENFORCED",
+          contract_revision: 2,
+          sandbox_witness: {
+            host_kind: "docker/29.6.1",
+            via: "exit",
+            exit_code: 0,
+            duration_ms: 100,
+            worktree_root: "/test/worktree",
+          },
+        },
         2,
       ),
     ).not.toThrow();
@@ -253,7 +275,11 @@ describe("TASK-P0.1 端到端：真实证据快照 + squashMerge", () => {
     const contract = makeContract(title);
     store.save(contract);
     await orchestrator.approve(contract.contract_id, "tina");
-    await runMockSandboxWorker(orchestrator, contract.contract_id, containerHost);
+    await runMockSandboxWorker(
+      orchestrator,
+      contract.contract_id,
+      containerHost,
+    );
     const worktree = worktreeOf(contract.contract_id);
     fs.mkdirSync(path.join(worktree, "src"), { recursive: true });
     fs.writeFileSync(
@@ -312,7 +338,11 @@ describe("TASK-P0.1 端到端：真实证据快照 + squashMerge", () => {
     git(repo, ["commit", "-q", "-m", "init"]);
     store = new ContractStore(repo);
     containerHost = createMockContainerHost();
-    orchestrator = new ContractOrchestrator({ repoRoot: repo, containerHost, verificationContainerHost: containerHost });
+    orchestrator = new ContractOrchestrator({
+      repoRoot: repo,
+      containerHost,
+      verificationContainerHost: containerHost,
+    });
   });
 
   afterEach(() => {
@@ -373,6 +403,11 @@ describe("TASK-P0.1 端到端：真实证据快照 + squashMerge", () => {
     const { contract, evidence } = await audited("revision mismatch");
     rewriteSnapshot(contract.contract_id, evidence, (raw) => {
       raw["contract_revision"] = contract.contract_revision + 1;
+      const witness = raw["sandbox_witness"] as Record<string, unknown>;
+      raw["sandbox_witness"] = {
+        ...witness,
+        contract_revision: contract.contract_revision + 1,
+      };
     });
     await expectMergeRejected(
       contract.contract_id,

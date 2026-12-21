@@ -1,5 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { createMockContainerHost, createMockCommandExecutor } from "../helpers/a2-mock-execution";
+import {
+  createMockContainerHost,
+  createMockCommandExecutor,
+  runMockSandboxWorker,
+} from "../helpers/a2-mock-execution";
 import fs from "node:fs";
 
 /** 清理兜底：沙箱拒绝删除临时目录时不影响断言 */
@@ -151,7 +155,11 @@ describe("Chaos 4 / Evidence 体积硬上限", () => {
     git(repo, ["commit", "-q", "-m", "init"]);
     store = new ContractStore(repo);
     const containerHost = createMockContainerHost();
-    orchestrator = new ContractOrchestrator({ repoRoot: repo, containerHost, verificationContainerHost: containerHost });
+    orchestrator = new ContractOrchestrator({
+      repoRoot: repo,
+      containerHost,
+      verificationContainerHost: containerHost,
+    });
   });
 
   afterEach(() => {
@@ -185,6 +193,11 @@ describe("Chaos 4 / Evidence 体积硬上限", () => {
     });
     store.save(contract);
     await orchestrator.approve(contract.contract_id, "tina");
+    await runMockSandboxWorker(
+      orchestrator,
+      contract.contract_id,
+      containerHost,
+    );
     const outcome = await orchestrator.execute(contract.contract_id);
 
     expect(outcome.evidence.verdict.status).toBe("PASSED");

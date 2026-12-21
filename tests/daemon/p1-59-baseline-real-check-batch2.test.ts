@@ -838,7 +838,7 @@ function pendingContract(
     description: "TASK-P1.59 batch2 integration",
     acceptanceCriteria: ["batch2"],
     writablePaths: ["src/**"],
-      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
+    workerSpec: { control_mode: "SANDBOX_ENFORCED" },
     commands,
   });
   return softwareContractSchema.parse({
@@ -889,7 +889,11 @@ describe("TASK-P1.59 合同执行集成", () => {
     git(repo, ["commit", "-q", "-m", "init"]);
     store = new ContractStore(repo);
     const containerHost = createMockContainerHost();
-    orchestrator = new ContractOrchestrator({ repoRoot: repo, containerHost, verificationContainerHost: containerHost });
+    orchestrator = new ContractOrchestrator({
+      repoRoot: repo,
+      containerHost,
+      verificationContainerHost: containerHost,
+    });
   }
 
   // TASK-P1.63：凭据项登记后须有活跃库事实源——装测试用内存库（固定样本），用后复原

@@ -44,7 +44,7 @@ function makeContract(title: string): SoftwareContract {
     description: "chaos crash recovery",
     acceptanceCriteria: ["verify passes"],
     writablePaths: ["src/**"],
-      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
+    workerSpec: { control_mode: "SANDBOX_ENFORCED" },
     commands: [
       {
         alias: "verify",
@@ -88,7 +88,11 @@ describe("Chaos 1 / 中途拔线党：崩溃恢复与锁清理", () => {
 
     store = new ContractStore(repo);
     containerHost = createMockContainerHost();
-    orchestrator = new ContractOrchestrator({ repoRoot: repo, containerHost, verificationContainerHost: containerHost });
+    orchestrator = new ContractOrchestrator({
+      repoRoot: repo,
+      containerHost,
+      verificationContainerHost: containerHost,
+    });
   });
 
   afterEach(() => {
