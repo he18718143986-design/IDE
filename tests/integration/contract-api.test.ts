@@ -137,7 +137,11 @@ describe("M5 / 合同 HTTP API（Bearer 保护）", { timeout: 120_000 }, () => 
     );
     expect(reApproved.status).toBe(409);
 
-    await runMockSandboxWorker(daemon!.orchestrator, contract.contract_id, containerHost);
+    await runMockSandboxWorker(
+      daemon!.orchestrator,
+      contract.contract_id,
+      containerHost,
+    );
 
     const executed = await fetch(
       `${base}/api/contracts/${contract.contract_id}/execute`,
@@ -382,7 +386,11 @@ describe("M5 / 合同 HTTP API（Bearer 保护）", { timeout: 120_000 }, () => 
       headers: auth(),
       body: JSON.stringify({ reviewer: "t" }),
     });
-    await runMockSandboxWorker(daemon!.orchestrator, contract.contract_id, containerHost);
+    await runMockSandboxWorker(
+      daemon!.orchestrator,
+      contract.contract_id,
+      containerHost,
+    );
     const executed = await fetch(
       `${base}/api/contracts/${contract.contract_id}/execute`,
       { method: "POST", headers: auth() },

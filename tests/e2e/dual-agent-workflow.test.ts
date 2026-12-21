@@ -18,6 +18,7 @@ import {
 } from "../../daemon/protection/protection-list";
 import type { SoftwareContract } from "../../src/lib/contract.schema";
 import { git } from "../helpers/git";
+import { createMockContainerHost } from "../helpers/a2-mock-execution";
 import {
   PASS,
   TAMPERED_TEST,
@@ -57,14 +58,17 @@ const pendingContract = (
  *   4 字段 Git Trailer；与用户改动冲突时永远以用户版本为准（User-First Discard）。
  *
  * 全过程使用真实 `ContractOrchestrator` / `ContractStore` / `squashMerge` /
- * 真实 Git 临时仓库（`os.tmpdir()`，符合 test-isolation 守卫），不使用任何 mock。
+ * 真实 Git 临时仓库（`os.tmpdir()`，符合 test-isolation 守卫）；只 mock 独立验证容器宿主。
  */
 
 let repo: string;
 
 function seed(contract: SoftwareContract): ContractOrchestrator {
   new ContractStore(repo).save(contract);
-  return new ContractOrchestrator({ repoRoot: repo });
+  return new ContractOrchestrator({
+    repoRoot: repo,
+    containerHost: createMockContainerHost(),
+  });
 }
 
 function worktreeOf(contractId: string): string {

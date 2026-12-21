@@ -29,6 +29,7 @@ import {
   type SoftwareContract,
 } from "../../src/lib/contract.schema";
 import { git } from "../helpers/git";
+import { createMockContainerHost } from "../helpers/a2-mock-execution";
 import {
   FAIL,
   PASS,
@@ -86,7 +87,10 @@ let repo: string;
 /** 把合同落盘，返回真实编排器（本套件一律用真编排器驱动，不走 HTTP 层） */
 function seed(contract: SoftwareContract): ContractOrchestrator {
   new ContractStore(repo).save(contract);
-  return new ContractOrchestrator({ repoRoot: repo });
+  return new ContractOrchestrator({
+    repoRoot: repo,
+    containerHost: createMockContainerHost(),
+  });
 }
 
 function worktreeOf(contractId: string): string {

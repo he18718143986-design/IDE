@@ -13,6 +13,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { safeRmSync } from "../helpers/tmp";
 import { git } from "../helpers/git";
+import {
+  createMockContainerHost,
+  installMockVerificationContainerHost,
+} from "../helpers/a2-mock-execution";
 import { createDaemon, type StagentDaemon } from "../../daemon/server";
 import { ContractOrchestrator } from "../../daemon/pipeline/orchestrator";
 import type { IntentCompilerModelClient } from "../../daemon/supervisor/intent-compiler/compile-loop";
@@ -71,6 +75,7 @@ describe("TASK-L.6 黄金切片 E2E（一句需求 → 合入）", () => {
   let capture: CaptureAdapter;
   let shimDir: string | null = null;
   let savedPath: string | undefined;
+  let restoreVerificationContainerHost: (() => void) | null = null;
   let userAuthGestures: string[];
 
   beforeEach(async () => {
@@ -149,6 +154,7 @@ describe("TASK-L.6 黄金切片 E2E（一句需求 → 合入）", () => {
     process.env["PATH"] = `${shimDir}${path.delimiter}${savedPath ?? ""}`;
 
     capture = new CaptureAdapter();
+    restoreVerificationContainerHost = installMockVerificationContainerHost();
     const intentStub: IntentCompilerModelClient = {
       async generate(req) {
         const from = req.enums.ub[0] ?? req.enums.ua[0] ?? "U1";
@@ -227,6 +233,7 @@ describe("TASK-L.6 黄金切片 E2E（一句需求 → 合入）", () => {
 
     daemon = createDaemon({
       repoRoot: repo,
+      containerHost: createMockContainerHost(),
       startPort: 3970,
       endPort: 3979,
       enableCrashRecovery: false,
@@ -250,6 +257,8 @@ describe("TASK-L.6 黄金切片 E2E（一句需求 → 合入）", () => {
       /* ignore */
     }
     daemon = null;
+    restoreVerificationContainerHost?.();
+    restoreVerificationContainerHost = null;
     if (savedPath === undefined) delete process.env["PATH"];
     else process.env["PATH"] = savedPath;
     if (shimDir) {

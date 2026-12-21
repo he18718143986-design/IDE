@@ -114,11 +114,7 @@ describe("TASK-P1.2 / P12-P3 ~ P12-P5: Evidence Ed25519 签名与合流验签集
     store.save(c);
 
     await orchestrator.approve(c.contract_id, "auditor");
-    await runMockSandboxWorker(
-      orchestrator,
-      c.contract_id,
-      containerHost,
-    );
+    await runMockSandboxWorker(orchestrator, c.contract_id, containerHost);
     const worktree = path.join(
       repo,
       ".stagent",

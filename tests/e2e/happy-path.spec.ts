@@ -9,6 +9,10 @@ import {
   softwareContractSchema,
 } from "../../src/lib/contract.schema";
 import { git } from "../helpers/git";
+import {
+  createMockContainerHost,
+  installMockVerificationContainerHost,
+} from "../helpers/a2-mock-execution";
 
 // TASK-P1.69：D-A 注入九条底线后 CI 并发下可超默认 30s；仅抬超时，断言零 diff。
 // prettier-ignore
@@ -17,6 +21,7 @@ describe("E2E / happy path：创建 → 审批 → 执行 → 验证 → 人工�
   let daemon: StagentDaemon;
   let base: string;
   let token: string;
+  let restoreVerificationContainerHost: (() => void) | null = null;
 
   beforeAll(async () => {
     repo = fs.mkdtempSync(path.join(os.tmpdir(), "stagent-e2e-happy-"));
@@ -28,8 +33,10 @@ describe("E2E / happy path：创建 → 审批 → 执行 → 验证 → 人工�
     git(repo, ["add", "."]);
     git(repo, ["commit", "-q", "-m", "init"]);
 
+    restoreVerificationContainerHost = installMockVerificationContainerHost();
     daemon = createDaemon({
       repoRoot: repo,
+      containerHost: createMockContainerHost(),
       // 端口段：与其余套件不重叠（原 3710–3715 与 repo-tree-api 的 3710–3719 重叠），
       // 登记表见 tests/unit/test-port-map.test.ts
       startPort: 4629,
@@ -43,6 +50,8 @@ describe("E2E / happy path：创建 → 审批 → 执行 → 验证 → 人工�
 
   afterAll(async () => {
     await daemon?.stop();
+    restoreVerificationContainerHost?.();
+    restoreVerificationContainerHost = null;
     safeRmSync(repo);
   });
 

@@ -32,7 +32,7 @@ function makeContract(title: string): SoftwareContract {
     description: "chaos concurrency",
     acceptanceCriteria: ["verify passes"],
     writablePaths: ["src/**"],
-        workerSpec: { control_mode: "SANDBOX_ENFORCED" },
+    workerSpec: { control_mode: "SANDBOX_ENFORCED" },
     commands: [
       {
         alias: "verify",
