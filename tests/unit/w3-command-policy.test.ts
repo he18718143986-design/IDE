@@ -222,7 +222,7 @@ describe("W.3 命令白名单与参数策略", () => {
     ).toBe("BARE_INTERPRETER");
   });
 
-  it("端口被占用时返回 E_PORT_CONFLICT 与白话说明", async () => {
+  it("GATEWAY_ENFORCED 合同的有效命令仍在执行入口被 A2 拒绝", async () => {
     const res = await gateway.callTool(
       "stagent_exec_command",
       { command_alias: "port" },
@@ -230,8 +230,8 @@ describe("W.3 命令白名单与参数策略", () => {
     );
     expect(res.isError).toBe(true);
     expect(res.error?.code).toBe("E_CONTROL_MODE_NOT_ENFORCED");
-    expect(res.error?.message).toContain("端口被占用");
-    expect(res.error?.message).toContain("不是测试断言失败");
+    expect(res.error?.message).toContain("only SANDBOX_ENFORCED");
+    expect(res.error?.message).toContain("host spawn is disabled");
   });
 
   it("包启动器（npx/npm exec 等）拒绝追加位置参数", async () => {

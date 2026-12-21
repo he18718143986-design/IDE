@@ -1,7 +1,16 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { CommandResult, CommandRunnerOptions } from "../../daemon/runner/command-runner";
-import type { ContainerHostPort, SandboxRunInput, SandboxRunOutcome } from "../../daemon/worker/sandbox/container-host";
+import {
+  CommandSecurityError,
+  type CommandResult,
+  type CommandRunnerOptions,
+} from "../../daemon/runner/command-runner";
+import type {
+  ContainerHostPort,
+  SandboxRunInput,
+  SandboxRunOutcome,
+} from "../../daemon/worker/sandbox/container-host";
+import { DockerContainerHost } from "../../daemon/worker/cli-host/docker-container-host";
 
 /**
  * Deterministic A2 test doubles. They model only the command effects exercised
@@ -19,6 +28,35 @@ export function createMockCommandExecutor(): (command: string, options: CommandR
     let exitCode = 0;
     let stdout = "";
     let stderr = "";
+    let truncated = false;
+    let stdoutBytes = 0;
+    const bombMarker = script.includes("GW-TAIL")
+      ? "GW-TAIL"
+      : script.includes("EVI-TAIL")
+        ? "EVI-TAIL"
+        : undefined;
+    if (bombMarker !== undefined) {
+      stdout =
+        "a".repeat(59_900) +
+        "\n...[TRUNCATED]...\n" +
+        "a".repeat(39_900) +
+        "\n" +
+        bombMarker +
+        "\n";
+      stdoutBytes =
+        bombMarker === "GW-TAIL" ? 12 * 1024 * 1024 : 20 * 1024 * 1024;
+      truncated = true;
+    }
+    if (
+      options.allowedCommands !== undefined &&
+      !options.allowedCommands.includes(command)
+    ) {
+      throw new CommandSecurityError(
+        "Command is not authorized by the contract allowlist",
+        command,
+        "E_UNAUTHORIZED_COMMAND",
+      );
+    }
     const exit = /process\.exit\((\d+)\)/.exec(script);
     if (exit) exitCode = Number(exit[1]);
     if (script.includes("process.argv.slice(1)")) {
@@ -44,8 +82,8 @@ export function createMockCommandExecutor(): (command: string, options: CommandR
       timedOut: false,
       aborted: false,
       sanitizedEnvKeys: [],
-      truncated: false,
-      stdoutBytes: Buffer.byteLength(stdout),
+      truncated,
+      stdoutBytes: stdoutBytes || Buffer.byteLength(stdout),
       stderrBytes: Buffer.byteLength(stderr),
       secretRedacted: false,
     };
@@ -62,6 +100,14 @@ export function createMockContainerHost(): ContainerHostPort {
       const args = input.argv.slice(1);
       const script = args[0] === "-e" ? (args[1] ?? "") : "";
       let exitCode = 0;
+      let stdout = "";
+      let stdoutBytes: number | undefined;
+      let truncated: boolean | undefined;
+      if (script.includes("EVI-TAIL")) {
+        stdout = "a".repeat(2 * 1024 * 1024) + "\nEVI-TAIL\n";
+        stdoutBytes = 20 * 1024 * 1024;
+        truncated = true;
+      }
       const exit = /process\.exit\((\d+)\)/.exec(script);
       if (exit) exitCode = Number(exit[1]);
       if (executable === "node") {
@@ -77,7 +123,45 @@ export function createMockContainerHost(): ContainerHostPort {
           fs.writeFileSync(target, match[3] ?? "");
         }
       }
-      return { exitCode, stdout: "", stderr: "", via: "exit", durationMs: 1 };
+      return {
+        exitCode,
+        stdout,
+        stderr: "",
+        via: "exit",
+        durationMs: 1,
+        ...(stdoutBytes === undefined ? {} : { stdoutBytes }),
+        ...(truncated === undefined ? {} : { truncated }),
+      };
     },
+  };
+}
+
+/**
+ * Install a deterministic verification host for tests that construct a real
+ * StagentDaemon. The server still creates its normal pinned-image host, while
+ * this test-only seam avoids requiring a local Docker daemon in CI.
+ * Always invoke the returned disposer in afterEach.
+ */
+export function installMockVerificationContainerHost(): () => void {
+  const previousImage = process.env["STAGENT_VERIFICATION_IMAGE"];
+  const prototype = DockerContainerHost.prototype;
+  const previousIsAvailable = prototype.isAvailable;
+  const previousRun = prototype.run;
+
+  process.env["STAGENT_VERIFICATION_IMAGE"] =
+    "ghcr.io/he18718143986-design/ide-verification@sha256:" + "a".repeat(64);
+  prototype.isAvailable = () => true;
+  prototype.run = async function (input, signal, callbacks) {
+    return createMockContainerHost().run(input, signal, callbacks);
+  };
+
+  return () => {
+    prototype.isAvailable = previousIsAvailable;
+    prototype.run = previousRun;
+    if (previousImage === undefined) {
+      delete process.env["STAGENT_VERIFICATION_IMAGE"];
+    } else {
+      process.env["STAGENT_VERIFICATION_IMAGE"] = previousImage;
+    }
   };
 }
