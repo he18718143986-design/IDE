@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { createMockContainerHost, runMockSandboxWorker } from "../helpers/a2-mock-execution";
 import fs from "node:fs";
 import { safeRmSync } from "../helpers/tmp";
 import os from "node:os";
@@ -31,6 +32,7 @@ describe("TASK-P0.2 / 全量候选变更门禁集成测试", () => {
   let repo: string;
   let store: ContractStore;
   let orchestrator: ContractOrchestrator;
+  let containerHost: ReturnType<typeof createMockContainerHost>;
 
   const makeContract = (
     title: string,
@@ -41,6 +43,7 @@ describe("TASK-P0.2 / 全量候选变更门禁集成测试", () => {
       description: "p0.2 candidate scope test",
       acceptanceCriteria: ["pass"],
       writablePaths: ["src/**"],
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
       readonlyPaths: ["package.json", "docs/**"],
       strictlyForbiddenPaths: [".env*"],
       commands: [
@@ -66,6 +69,7 @@ describe("TASK-P0.2 / 全量候选变更门禁集成测试", () => {
     const contract = makeContract(title, options);
     store.save(contract);
     await orchestrator.approve(contract.contract_id, "tina");
+    await runMockSandboxWorker(orchestrator, contract.contract_id, containerHost);
     const worktree = path.join(
       repo,
       ".stagent",
@@ -108,7 +112,8 @@ describe("TASK-P0.2 / 全量候选变更门禁集成测试", () => {
     git(repo, ["commit", "-q", "-m", "init"]);
 
     store = new ContractStore(repo);
-    orchestrator = new ContractOrchestrator({ repoRoot: repo });
+    containerHost = createMockContainerHost();
+    orchestrator = new ContractOrchestrator({ repoRoot: repo, containerHost, verificationContainerHost: containerHost });
   });
 
   afterEach(() => {

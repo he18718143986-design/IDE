@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { createMockContainerHost } from "../helpers/a2-mock-execution";
 import fs from "node:fs";
 import { safeRmSync } from "../helpers/tmp";
 import os from "node:os";
@@ -43,6 +44,7 @@ function makeContract(title: string): SoftwareContract {
     description: "chaos crash recovery",
     acceptanceCriteria: ["verify passes"],
     writablePaths: ["src/**"],
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
     commands: [
       {
         alias: "verify",
@@ -72,6 +74,7 @@ describe("Chaos 1 / 中途拔线党：崩溃恢复与锁清理", () => {
   let repo: string;
   let store: ContractStore;
   let orchestrator: ContractOrchestrator;
+  let containerHost: ReturnType<typeof createMockContainerHost>;
 
   beforeEach(() => {
     repo = fs.mkdtempSync(path.join(os.tmpdir(), "stagent-chaos1-"));
@@ -84,7 +87,8 @@ describe("Chaos 1 / 中途拔线党：崩溃恢复与锁清理", () => {
     git(repo, ["commit", "-q", "-m", "init"]);
 
     store = new ContractStore(repo);
-    orchestrator = new ContractOrchestrator({ repoRoot: repo });
+    containerHost = createMockContainerHost();
+    orchestrator = new ContractOrchestrator({ repoRoot: repo, containerHost, verificationContainerHost: containerHost });
   });
 
   afterEach(() => {

@@ -108,6 +108,7 @@ function makeContract(
     description: "按开工编号查找规划快照",
     acceptanceCriteria: ["验证命令通过"],
     writablePaths: writable,
+    workerSpec: { control_mode: "SANDBOX_ENFORCED" },
     ...(useManual
       ? {
           commands: projected.verification_spec.commands,

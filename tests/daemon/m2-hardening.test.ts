@@ -28,6 +28,7 @@ import {
 } from "../../daemon/git/worktree-manager";
 import { createContractDraft } from "../../src/lib/contract.schema";
 import { git } from "../helpers/git";
+import { createMockCommandExecutor } from "../helpers/a2-mock-execution";
 
 describe("M2 / TASK-A.2 stagent_read_file 大小与二进制保护", () => {
   let root: string;
@@ -101,6 +102,7 @@ describe("M2 / TASK-A.2 stagent_declare_complete", () => {
       description: "x",
       acceptanceCriteria: ["y"],
       writablePaths: ["src/**"],
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
       commands: [
         {
           alias: "ok",
@@ -166,10 +168,10 @@ describe("M2 / TASK-A.2 stagent_declare_complete", () => {
       contract.verification_spec.commands[0]?.executable,
       ...(contract.verification_spec.commands[0]?.args ?? []),
     ].join(" ");
-    const execRes = await gateway.callTool(
-      "stagent_exec_command",
-      { command: cmd },
-      { internal: true },
+    const execRes = await gateway.withCommandExecutor(
+      createMockCommandExecutor(),
+      () => gateway.callTool("stagent_exec_command", { command: cmd }, { internal: true }),
+      { containerExecution: true },
     );
     expect(execRes.isError).toBe(false);
 

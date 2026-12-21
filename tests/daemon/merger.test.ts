@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { createMockContainerHost, runMockSandboxWorker } from "../helpers/a2-mock-execution";
 import fs from "node:fs";
 import { safeRmSync } from "../helpers/tmp";
 import os from "node:os";
@@ -34,6 +35,7 @@ describe("M8 / TASK-D.2 Squash-Merge 与 Git Trailer", () => {
   let repo: string;
   let store: ContractStore;
   let orchestrator: ContractOrchestrator;
+  let containerHost: ReturnType<typeof createMockContainerHost>;
 
   const makeContract = (title: string) => {
     const draft = createContractDraft({
@@ -41,6 +43,7 @@ describe("M8 / TASK-D.2 Squash-Merge 与 Git Trailer", () => {
       description: "merge flow",
       acceptanceCriteria: ["pass"],
       writablePaths: ["src/**"],
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
       commands: [
         {
           alias: "verify",
@@ -73,7 +76,8 @@ describe("M8 / TASK-D.2 Squash-Merge 与 Git Trailer", () => {
     git(repo, ["commit", "-q", "-m", "init"]);
 
     store = new ContractStore(repo);
-    orchestrator = new ContractOrchestrator({ repoRoot: repo });
+    containerHost = createMockContainerHost();
+    orchestrator = new ContractOrchestrator({ repoRoot: repo, containerHost, verificationContainerHost: containerHost });
   });
 
   afterEach(() => {
@@ -84,6 +88,7 @@ describe("M8 / TASK-D.2 Squash-Merge 与 Git Trailer", () => {
     const contract = makeContract("merge happy");
     store.save(contract);
     await orchestrator.approve(contract.contract_id, "tina");
+    await runMockSandboxWorker(orchestrator, contract.contract_id, containerHost);
 
     // 在 Worktree 内产生真实改动（由 execute 提交到任务分支）
     const worktree = path.join(
@@ -152,6 +157,7 @@ describe("M8 / TASK-D.2 Squash-Merge 与 Git Trailer", () => {
     const contract = makeContract("not audited");
     store.save(contract);
     await orchestrator.approve(contract.contract_id, "tina");
+    await runMockSandboxWorker(orchestrator, contract.contract_id, containerHost);
 
     await expect(
       squashMerge({
@@ -196,6 +202,7 @@ describe("M8 / TASK-D.2 Squash-Merge 与 Git Trailer", () => {
     const contract = makeContract("stale");
     store.save(contract);
     await orchestrator.approve(contract.contract_id, "tina");
+    await runMockSandboxWorker(orchestrator, contract.contract_id, containerHost);
     const outcome = await orchestrator.execute(contract.contract_id);
 
     const evidencePath = path.join(
@@ -226,6 +233,7 @@ describe("M8 / TASK-D.2 Squash-Merge 与 Git Trailer", () => {
     const contract = makeContract("dirty untracked");
     store.save(contract);
     await orchestrator.approve(contract.contract_id, "tina");
+    await runMockSandboxWorker(orchestrator, contract.contract_id, containerHost);
 
     // Worktree 内产生真实改动，确保任务分支领先 base
     const worktree = path.join(
@@ -280,6 +288,7 @@ describe("M8 / TASK-D.2 Squash-Merge 与 Git Trailer", () => {
     const contract = makeContract("dirty unstaged");
     store.save(contract);
     await orchestrator.approve(contract.contract_id, "tina");
+    await runMockSandboxWorker(orchestrator, contract.contract_id, containerHost);
     const outcome = await orchestrator.execute(contract.contract_id);
 
     // 已跟踪文件被就地修改但未 commit
@@ -483,6 +492,7 @@ describe("M8 / TASK-D.2 Squash-Merge 与 Git Trailer", () => {
     const contract = makeContract(title);
     store.save(contract);
     await orchestrator.approve(contract.contract_id, "tina");
+    await runMockSandboxWorker(orchestrator, contract.contract_id, containerHost);
     const worktree = path.join(
       repo,
       ".stagent",
@@ -650,6 +660,7 @@ describe("M8 / TASK-D.2 Squash-Merge 与 Git Trailer", () => {
       description: "merge with manual confirmation",
       acceptanceCriteria: ["manual review"],
       writablePaths: ["src/**"],
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
       commands: [
         {
           alias: "verify",
@@ -672,6 +683,7 @@ describe("M8 / TASK-D.2 Squash-Merge 与 Git Trailer", () => {
     });
     store.save(contract);
     await orchestrator.approve(contract.contract_id, "tina");
+    await runMockSandboxWorker(orchestrator, contract.contract_id, containerHost);
 
     const worktree = path.join(
       repo,

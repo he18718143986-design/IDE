@@ -6,6 +6,7 @@
  * - D-C：非底线合同占用保留别名 baseline-real-check → fail-closed（守卫在 baselineRequired 外）。
  */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { createMockContainerHost } from "../helpers/a2-mock-execution";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -52,6 +53,7 @@ function pendingContract(
     description: "P1.69 zero-baseline exemption closure",
     acceptanceCriteria: ["command passes"],
     writablePaths: ["src/**"],
+    workerSpec: { control_mode: "SANDBOX_ENFORCED" },
     commands,
   });
   return softwareContractSchema.parse({
@@ -77,7 +79,8 @@ describe("TASK-P1.69 零底线豁免封堵（D-A + D-C）", { timeout: 120_000 }
     git(repo, ["add", "."]);
     git(repo, ["commit", "-q", "-m", "init"]);
     store = new ContractStore(repo);
-    orchestrator = new ContractOrchestrator({ repoRoot: repo });
+    const containerHost = createMockContainerHost();
+    orchestrator = new ContractOrchestrator({ repoRoot: repo, containerHost, verificationContainerHost: containerHost });
     const backend = new MemoryVaultBackend();
     const vault = await createVault({ repoRoot: os.tmpdir(), backend });
     await vault.setSecret("P169_FIXTURE_SAMPLE_NAME", "Qz7vK9xWLr4jT8nB");
@@ -160,6 +163,7 @@ describe("TASK-P1.69 零底线豁免封堵（D-A + D-C）", { timeout: 120_000 }
       description: "P1.69 zero-command G1 regression",
       acceptanceCriteria: ["人工核对"],
       writablePaths: ["src/**"],
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
       commands: [],
       manualConfirmation: {
         reason_required: true,

@@ -2,6 +2,7 @@
  * 脏主仓签署：无确认 → E_WORKTREE_DIRTY；acknowledgeDirty → EXECUTING
  */
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { createMockContainerHost } from "../helpers/a2-mock-execution";
 import fs from "node:fs";
 import { safeRmSync } from "../helpers/tmp";
 import os from "node:os";
@@ -45,6 +46,7 @@ describe("approve + acknowledgeDirty", () => {
       description: "ack dirty walk",
       acceptanceCriteria: ["noop"],
       writablePaths: ["docs/**"],
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
       commands: [
         {
           alias: "verify",

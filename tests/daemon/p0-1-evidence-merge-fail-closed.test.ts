@@ -1,6 +1,7 @@
 import { signEvidencePayload } from "../../daemon/pipeline/evidence-signer";
 import { getDefaultWitnessNonceStore } from "../../daemon/pipeline/sandbox-witness-nonce";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { createMockContainerHost, runMockSandboxWorker } from "../helpers/a2-mock-execution";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -59,13 +60,21 @@ describe("TASK-P0.1 第一道封锁：deriveCanMerge（生成时）", () => {
     );
   });
 
-  it("P01-P2：GATEWAY_ENFORCED / SANDBOX_ENFORCED 进入正常验收逻辑（SANDBOX_ENFORCED 需合法见证才放行）", () => {
-    // GATEWAY_ENFORCED 正常放行
+  it("P01-P2：SANDBOX_ENFORCED 只有提供合法见证才进入正常验收逻辑", () => {
+    // SANDBOX_ENFORCED with a valid witness is eligible.
     expect(
       deriveCanMerge({
         ...PASSING_GATES,
-        workerControlMode: "GATEWAY_ENFORCED",
+        workerControlMode: "SANDBOX_ENFORCED",
         contractRevision: 1,
+        sandboxWitness: {
+          host_kind: "docker/29.6.1",
+          via: "exit",
+          exit_code: 0,
+          duration_ms: 100,
+          worktree_root: "/test/worktree",
+        },
+        worktreeRoot: "/test/worktree",
       }),
     ).toBe(true);
     // SANDBOX_ENFORCED 缺见证 fail-closed (P03A-P5)
@@ -98,7 +107,7 @@ describe("TASK-P0.1 第一道封锁：deriveCanMerge（生成时）", () => {
     expect(
       deriveCanMerge({
         ...PASSING_GATES,
-        workerControlMode: "GATEWAY_ENFORCED",
+        workerControlMode: "SANDBOX_ENFORCED",
       }),
     ).toBe(false);
   });
@@ -150,7 +159,7 @@ describe("TASK-P0.1 第二道封锁：assertEvidenceControlAndRevision（合并�
     expectCode(
       () =>
         assertEvidenceControlAndRevision(
-          { worker_control_mode: "GATEWAY_ENFORCED" },
+          { worker_control_mode: "SANDBOX_ENFORCED", sandbox_witness: { host_kind: "docker/29.6.1", via: "exit", exit_code: 0, duration_ms: 100, worktree_root: "/test/worktree" } },
           2,
         ),
       E_EVIDENCE_REVISION_MISMATCH,
@@ -158,17 +167,17 @@ describe("TASK-P0.1 第二道封锁：assertEvidenceControlAndRevision（合并�
     expectCode(
       () =>
         assertEvidenceControlAndRevision(
-          { worker_control_mode: "GATEWAY_ENFORCED", contract_revision: 1 },
+          { worker_control_mode: "SANDBOX_ENFORCED", contract_revision: 1, sandbox_witness: { host_kind: "docker/29.6.1", via: "exit", exit_code: 0, duration_ms: 100, worktree_root: "/test/worktree" } },
           2,
         ),
       E_EVIDENCE_REVISION_MISMATCH,
     );
   });
 
-  it("受控档位且版本一致时放行（SANDBOX_ENFORCED 需合法见证才放行）", () => {
+  it("SANDBOX_ENFORCED 且版本一致时提供合法见证即可放行", () => {
     expect(() =>
       assertEvidenceControlAndRevision(
-        { worker_control_mode: "GATEWAY_ENFORCED", contract_revision: 2 },
+        { worker_control_mode: "SANDBOX_ENFORCED", contract_revision: 2, sandbox_witness: { host_kind: "docker/29.6.1", via: "exit", exit_code: 0, duration_ms: 100, worktree_root: "/test/worktree" } },
         2,
       ),
     ).not.toThrow();
@@ -206,6 +215,7 @@ describe("TASK-P0.1 端到端：真实证据快照 + squashMerge", () => {
   let repo: string;
   let store: ContractStore;
   let orchestrator: ContractOrchestrator;
+  let containerHost: ReturnType<typeof createMockContainerHost>;
 
   const makeContract = (title: string) => {
     const draft = createContractDraft({
@@ -213,6 +223,7 @@ describe("TASK-P0.1 端到端：真实证据快照 + squashMerge", () => {
       description: "p0-1 merge fail-closed",
       acceptanceCriteria: ["pass"],
       writablePaths: ["src/**"],
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
       commands: [
         {
           alias: "verify",
@@ -242,6 +253,7 @@ describe("TASK-P0.1 端到端：真实证据快照 + squashMerge", () => {
     const contract = makeContract(title);
     store.save(contract);
     await orchestrator.approve(contract.contract_id, "tina");
+    await runMockSandboxWorker(orchestrator, contract.contract_id, containerHost);
     const worktree = worktreeOf(contract.contract_id);
     fs.mkdirSync(path.join(worktree, "src"), { recursive: true });
     fs.writeFileSync(
@@ -299,7 +311,8 @@ describe("TASK-P0.1 端到端：真实证据快照 + squashMerge", () => {
     git(repo, ["add", "."]);
     git(repo, ["commit", "-q", "-m", "init"]);
     store = new ContractStore(repo);
-    orchestrator = new ContractOrchestrator({ repoRoot: repo });
+    containerHost = createMockContainerHost();
+    orchestrator = new ContractOrchestrator({ repoRoot: repo, containerHost, verificationContainerHost: containerHost });
   });
 
   afterEach(() => {
@@ -309,7 +322,7 @@ describe("TASK-P0.1 端到端：真实证据快照 + squashMerge", () => {
   it("P01-P4：新证据写入合同版本与受控档位，can_merge 由二者参与派生", async () => {
     const { contract, evidence } = await audited("fresh evidence");
     expect(evidence.contract_revision).toBe(contract.contract_revision);
-    expect(evidence.worker_control_mode).toBe("GATEWAY_ENFORCED");
+    expect(evidence.worker_control_mode).toBe("SANDBOX_ENFORCED");
     expect(evidence.verdict.can_merge).toBe(true);
     const onDisk = evidenceBundleSchema.parse(
       JSON.parse(
@@ -476,7 +489,7 @@ describe("TASK-P0.1 端到端：真实证据快照 + squashMerge", () => {
     ).toThrowError(/已消费|E_CANNOT_MERGE/);
   });
 
-  it("P01-P8：受控证据（GATEWAY_ENFORCED + 版本齐全）合并路径零回归", async () => {
+  it("P01-P8：SANDBOX_ENFORCED 合法见证与版本齐全时合并路径零回归", async () => {
     const { contract, evidence } = await audited("controlled happy");
     const result = await squashMerge({
       repoRoot: repo,

@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { createMockContainerHost, createMockCommandExecutor } from "../helpers/a2-mock-execution";
 import fs from "node:fs";
 
 /** 清理兜底：沙箱拒绝删除临时目录时不影响断言 */
@@ -149,7 +150,8 @@ describe("Chaos 4 / Evidence 体积硬上限", () => {
     git(repo, ["add", "."]);
     git(repo, ["commit", "-q", "-m", "init"]);
     store = new ContractStore(repo);
-    orchestrator = new ContractOrchestrator({ repoRoot: repo });
+    const containerHost = createMockContainerHost();
+    orchestrator = new ContractOrchestrator({ repoRoot: repo, containerHost, verificationContainerHost: containerHost });
   });
 
   afterEach(() => {
@@ -163,6 +165,7 @@ describe("Chaos 4 / Evidence 体积硬上限", () => {
       description: "chaos4",
       acceptanceCriteria: ["verify passes"],
       writablePaths: ["src/**"],
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
       maxDurationSeconds: 120,
       commands: [
         {
@@ -214,6 +217,7 @@ describe("Chaos 4 / Evidence 体积硬上限", () => {
         description: "chaos4",
         acceptanceCriteria: ["ok"],
         writablePaths: ["src/**"],
+        workerSpec: { control_mode: "SANDBOX_ENFORCED" },
         commands: [
           {
             alias: "verify",
@@ -225,13 +229,18 @@ describe("Chaos 4 / Evidence 体积硬上限", () => {
         ],
       });
       const gateway = new ScopedWorktreeGateway(worktree, contract);
-      const res = await gateway.callTool(
-        "stagent_exec_command",
-        {
-          executable: "node",
-          args: ["-e", bombScript(12 * 1024 * 1024, "GW-TAIL")],
-        },
-        { internal: true },
+      const res = await gateway.withCommandExecutor(
+        createMockCommandExecutor(),
+        () =>
+          gateway.callTool(
+            "stagent_exec_command",
+            {
+              executable: "node",
+              args: ["-e", bombScript(12 * 1024 * 1024, "GW-TAIL")],
+            },
+            { internal: true },
+          ),
+        { containerExecution: true },
       );
       const data = res.data as {
         truncated: boolean;
