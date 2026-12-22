@@ -29638,7 +29638,7 @@ contract:
   verification:
     commands:
       - { alias: batch-b-migration, executable: npx, args: [vitest, run, tests/unit/migration-v113.test.ts] }
-      - { alias: batch-a-sample, executable: npx, args: [vitest, run, tests/daemon/deps-reuse.test.ts, tests/unit/app-preview-runner.test.ts, tests/unit/pre-merge-fingerprint-fallback.test.ts, tests/unit/worker-adapter.test.ts] }
+      - { alias: batch-a-sample, executable: npx, args: [vitest, run, tests/daemon/deps-reuse.test.ts, tests/daemon/write-protection.test.ts, tests/unit/app-preview-runner.test.ts, tests/unit/pre-merge-fingerprint-fallback.test.ts, tests/unit/worker-adapter.test.ts] }
       - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
       - { alias: check-docs, executable: npm, args: [run, check:docs] }
 design:
