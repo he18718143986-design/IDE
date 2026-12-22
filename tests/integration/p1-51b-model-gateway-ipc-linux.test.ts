@@ -140,7 +140,7 @@ type DockerRunEvidence = {
     env_keys: string[];
     vendor_secret_env_present: boolean;
     gateway_socket_mount_present: boolean;
-    mounts: Array<{ type?: string; source?: string; destination?: string }>;
+    mounts: Array<{ type?: string | undefined; source?: string | undefined; destination?: string | undefined }>;
   };
   inspect_error?: string;
   cleanup_error?: string;
@@ -198,9 +198,9 @@ async function waitForSocket(
 async function startMockUpstream(): Promise<{
   server: http.Server;
   port: number;
-  requests: Array<{ authorization_present: boolean; host?: string }>;
+  requests: Array<{ authorization_present: boolean; host?: string | undefined }>;
 }> {
-  const requests: Array<{ authorization_present: boolean; host?: string }> = [];
+  const requests: Array<{ authorization_present: boolean; host?: string | undefined }> = [];
   const server = http.createServer((req, res) => {
     requests.push({
       authorization_present:
