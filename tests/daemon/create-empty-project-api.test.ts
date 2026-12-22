@@ -6,6 +6,7 @@ import path from "node:path";
 import http from "node:http";
 import { createDaemon, type StagentDaemon } from "../../daemon/server";
 import * as createMod from "../../daemon/desktop/create-empty-project";
+import * as openWorkspace from "../../daemon/core/open-workspace";
 
 function requestJson<T>(
   url: string,
@@ -52,6 +53,7 @@ describe("TASK-DS.2 POST /api/desktop/create-empty-project (DS2-P2 / DS2-P5)", (
   let daemon: StagentDaemon | null = null;
   let prevHome: string | undefined;
   let createSpy: ReturnType<typeof vi.spyOn> | null = null;
+  let sessionSpy: ReturnType<typeof vi.spyOn> | null = null;
 
   beforeEach(() => {
     repo = fs.mkdtempSync(path.join(os.tmpdir(), "stagent-ds2-api-repo-"));
@@ -64,6 +66,8 @@ describe("TASK-DS.2 POST /api/desktop/create-empty-project (DS2-P2 / DS2-P5)", (
   afterEach(async () => {
     createSpy?.mockRestore();
     createSpy = null;
+    sessionSpy?.mockRestore();
+    sessionSpy = null;
     if (daemon?.isRunning) await daemon.stop();
     daemon = null;
     if (prevHome === undefined) delete process.env["STAGENT_HOME"];
@@ -131,6 +135,14 @@ describe("TASK-DS.2 POST /api/desktop/create-empty-project (DS2-P2 / DS2-P5)", (
     expect(created.body).not.toHaveProperty("launchUrl");
     expect(JSON.stringify(created.body)).not.toContain(token!);
 
+    sessionSpy = vi
+      .spyOn(openWorkspace, "ensureWorkspaceSession")
+      .mockResolvedValue({
+        port: 3702,
+        token: "a".repeat(64),
+        reused: false,
+      });
+
     // 创建后复用既有 open 通道（#token=；不进 query）
     const opened = await requestJson<{
       launchUrl: string;
@@ -140,7 +152,8 @@ describe("TASK-DS.2 POST /api/desktop/create-empty-project (DS2-P2 / DS2-P5)", (
       headers: { ...auth, "content-type": "application/json" },
       body: JSON.stringify({ path: created.body.path }),
     });
-    expect(opened.status).toBe(200);
+    expect(opened.status, JSON.stringify(opened.body)).toBe(200);
+    expect(sessionSpy).toHaveBeenCalledWith(created.body.path);
     expect(opened.body.path).toBe(created.body.path);
     expect(opened.body.launchUrl).toMatch(/#token=/);
     expect(opened.body.launchUrl).not.toMatch(/[?&]token=/);
