@@ -132,8 +132,7 @@ function dockerContainerEvents(
     .map((line) => JSON.parse(line) as Record<string, unknown>)
     .filter((event) => {
       const actor = event["Actor"] as
-        { Attributes?: Record<string, string> }
-        | undefined;
+        { Attributes?: Record<string, string> } | undefined;
       return actor?.Attributes?.["name"]?.startsWith(namePrefix) === true;
     });
 }
