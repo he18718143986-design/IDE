@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { safeRmSync } from "../helpers/tmp";
 import {
   ScopedWorktreeGateway,
@@ -37,6 +38,41 @@ import {
   createMockContainerHost,
   createMockSandboxAiWorkerRegistry,
 } from "../helpers/a2-mock-execution";
+
+const STAGENT_ROOT = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../..",
+);
+
+function writeFixturePackageLock(
+  repoRoot: string,
+  name: string,
+  dependencies: Record<string, string> = {},
+  devDependencies: Record<string, string> = {},
+): void {
+  const lock = JSON.parse(
+    fs.readFileSync(path.join(STAGENT_ROOT, "package-lock.json"), "utf8"),
+  ) as {
+    name: string;
+    version: string;
+    packages: Record<string, Record<string, unknown>>;
+  };
+  const version = "1.0.0";
+  lock.name = name;
+  lock.version = version;
+  lock.packages[""] = {
+    name,
+    version,
+    ...(Object.keys(dependencies).length > 0 ? { dependencies } : {}),
+    ...(Object.keys(devDependencies).length > 0 ? { devDependencies } : {}),
+  };
+  fs.writeFileSync(
+    path.join(repoRoot, "package-lock.json"),
+    JSON.stringify(lock, null, 2) + "\n",
+    "utf8",
+  );
+}
+
 
 function makeContract(
   opts: {
@@ -500,11 +536,14 @@ describe("TASK-L.4 生产调度接线（orchestrator.runWorker）", () => {
       JSON.stringify({
         name: "l4-prod",
         private: true,
-        devDependencies: { vitest: "^3.0.0" },
+        devDependencies: { vitest: "^4.1.10" },
         scripts: { test: "vitest run" },
       }),
       "utf8",
     );
+    writeFixturePackageLock(repo, "l4-prod", {}, {
+      vitest: "^4.1.10",
+    });
     git(repo, ["add", "."]);
     git(repo, ["commit", "-q", "-m", "init"]);
   });

@@ -51,6 +51,41 @@ import { buildGatePack } from "../../daemon/guard/worker-graveyard-gate";
 import { MergeGateError, squashMerge } from "../../daemon/pipeline/merger";
 import { evidenceBundleSchema } from "../../src/lib/evidence.schema";
 
+const STAGENT_ROOT = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../..",
+);
+
+function writeFixturePackageLock(
+  repoRoot: string,
+  name: string,
+  dependencies: Record<string, string> = {},
+  devDependencies: Record<string, string> = {},
+): void {
+  const lock = JSON.parse(
+    fs.readFileSync(path.join(STAGENT_ROOT, "package-lock.json"), "utf8"),
+  ) as {
+    name: string;
+    version: string;
+    packages: Record<string, Record<string, unknown>>;
+  };
+  const version = "1.0.0";
+  lock.name = name;
+  lock.version = version;
+  lock.packages[""] = {
+    name,
+    version,
+    ...(Object.keys(dependencies).length > 0 ? { dependencies } : {}),
+    ...(Object.keys(devDependencies).length > 0 ? { devDependencies } : {}),
+  };
+  fs.writeFileSync(
+    path.join(repoRoot, "package-lock.json"),
+    JSON.stringify(lock, null, 2) + "\n",
+    "utf8",
+  );
+}
+
+
 /** 端口登记声明（TM-GI · 3950–3959）——供 test-port-map 扫描；本套件当前不起 HTTP。 */
 const _PORT_RESERVATION = { startPort: 3950, endPort: 3959 };
 void _PORT_RESERVATION;
@@ -141,6 +176,7 @@ function initRepo(): string {
       2,
     ),
   );
+  writeFixturePackageLock(repo, "tm-gi", { lodash: "^4.0.0" });
   git(repo, ["add", "."]);
   git(repo, ["commit", "-q", "-m", "init"]);
   return repo;

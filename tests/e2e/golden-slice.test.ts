@@ -49,6 +49,35 @@ const GREETING = "你好，黄金切片";
 const STUB_PREVIEW_BADGE = "真机预览（非 Demo 假页）";
 const REAL_APP_MARKER = "GOLDEN_SLICE_APP";
 
+function writeFixturePackageLock(
+  repoRoot: string,
+  name: string,
+  dependencies: Record<string, string> = {},
+  devDependencies: Record<string, string> = {},
+): void {
+  const lock = JSON.parse(
+    fs.readFileSync(path.join(STAGENT_ROOT, "package-lock.json"), "utf8"),
+  ) as {
+    name: string;
+    version: string;
+    packages: Record<string, Record<string, unknown>>;
+  };
+  const version = "1.0.0";
+  lock.name = name;
+  lock.version = version;
+  lock.packages[""] = {
+    name,
+    version,
+    ...(Object.keys(dependencies).length > 0 ? { dependencies } : {}),
+    ...(Object.keys(devDependencies).length > 0 ? { devDependencies } : {}),
+  };
+  fs.writeFileSync(
+    path.join(repoRoot, "package-lock.json"),
+    JSON.stringify(lock, null, 2) + "\n",
+    "utf8",
+  );
+}
+
 class CaptureAdapter implements ChatAdapter {
   calls: AdapterRunInput[] = [];
   info() {
@@ -116,7 +145,7 @@ describe("TASK-L.6 黄金切片 E2E（一句需求 → 合入）", () => {
             test: "node -e \"require('assert').strictEqual(1 + 1, 2)\"",
             typecheck: "node -e \"require('assert').ok(1 < 2)\"",
           },
-          devDependencies: { vitest: "^3.0.0" },
+          devDependencies: { vitest: "^4.1.10" },
         },
         null,
         2,
@@ -136,6 +165,9 @@ describe("TASK-L.6 黄金切片 E2E（一句需求 → 合入）", () => {
         "",
       ].join("\n"),
     );
+    writeFixturePackageLock(repo, "golden-slice-app", {}, {
+      vitest: "^4.1.10",
+    });
     git(repo, ["add", "."]);
     git(repo, ["commit", "-q", "-m", "init golden fixture"]);
 
@@ -461,11 +493,11 @@ describe("TASK-L.6 黄金切片 E2E（一句需求 → 合入）", () => {
     );
     expect(fs.existsSync(worktree)).toBe(true);
 
-    // 真跑 vitest / stagent check：共享 IDE node_modules
-    const nmLink = path.join(worktree, "node_modules");
-    if (!fs.existsSync(nmLink)) {
-      fs.symlinkSync(path.join(STAGENT_ROOT, "node_modules"), nmLink, "dir");
-    }
+    // 真跑 vitest / stagent check：使用 B2 隔离依赖副本
+    const nmPath = path.join(worktree, "node_modules");
+    const nmStat = fs.lstatSync(nmPath);
+    expect(nmStat.isDirectory()).toBe(true);
+    expect(nmStat.isSymbolicLink()).toBe(false);
 
     const redTest = [
       'import { it, expect } from "vitest";',

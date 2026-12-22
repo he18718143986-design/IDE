@@ -10,7 +10,10 @@ import {
   DaemonStatusResponse,
 } from "../../daemon/server";
 import { readPidLock } from "../../daemon/core/pid-lock";
-import { createContractDraft, softwareContractSchema } from "../../src/lib/contract.schema";
+import {
+  createContractDraft,
+  softwareContractSchema,
+} from "../../src/lib/contract.schema";
 
 function httpGet<T = Record<string, unknown>>(
   url: string,
@@ -51,10 +54,12 @@ function httpPost<T = Record<string, unknown>>(
         method: "POST",
         headers: {
           ...headers,
-          ...(payload === undefined ? {} : {
-            "content-type": "application/json",
-            "content-length": String(Buffer.byteLength(payload)),
-          }),
+          ...(payload === undefined
+            ? {}
+            : {
+                "content-type": "application/json",
+                "content-length": String(Buffer.byteLength(payload)),
+              }),
         },
       },
       (res) => {
@@ -183,7 +188,11 @@ describe("Task 1.1: Stagent Daemon Server Lifecycle", () => {
     await expect(daemon.start()).rejects.toThrow("already running");
   });
   it("does not accept dependencyPreparation from an HTTP approve body", async () => {
-    daemon = createDaemon({ repoRoot: tempDir, startPort: 3545, endPort: 3550 });
+    daemon = createDaemon({
+      repoRoot: tempDir,
+      startPort: 3545,
+      endPort: 3550,
+    });
     const info = await daemon.start();
     fs.mkdirSync(path.join(tempDir, "src"), { recursive: true });
     const draft = createContractDraft({
@@ -192,7 +201,15 @@ describe("Task 1.1: Stagent Daemon Server Lifecycle", () => {
       acceptanceCriteria: ["approve payload cannot supply process-local ports"],
       writablePaths: ["src/**"],
       workerSpec: { control_mode: "SANDBOX_ENFORCED" },
-      commands: [],
+      commands: [
+        {
+          alias: "verify",
+          executable: "node",
+          args: ["-e", "process.exit(0)"],
+          expected_exit_code: 0,
+          timeout_seconds: 30,
+        },
+      ],
     });
     const contract = softwareContractSchema.parse({
       ...draft,
@@ -200,7 +217,9 @@ describe("Task 1.1: Stagent Daemon Server Lifecycle", () => {
       approval: { status: "PENDING_REVIEW" },
     });
     daemon.orchestrator.getStore().save(contract);
-    const approveSpy = vi.spyOn(daemon.orchestrator, "approve").mockResolvedValue(contract);
+    const approveSpy = vi
+      .spyOn(daemon.orchestrator, "approve")
+      .mockResolvedValue(contract);
 
     const response = await httpPost(
       `http://127.0.0.1:${info.port}/api/contracts/${contract.contract_id}/approve`,
@@ -216,5 +235,4 @@ describe("Task 1.1: Stagent Daemon Server Lifecycle", () => {
     expect(options).not.toHaveProperty("dependencyPreparation");
     expect(options).toHaveProperty("acknowledgeDirty", false);
   });
-
 });

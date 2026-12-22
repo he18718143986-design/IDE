@@ -2704,16 +2704,24 @@ export class ContractOrchestrator {
     const oldEntry = fs.lstatSync(nodeModulesPath, { throwIfNoEntry: false });
     if (oldEntry?.isSymbolicLink()) {
       const removed = await unmountDependencySymlink(worktreePath);
-      const remaining = fs.lstatSync(nodeModulesPath, { throwIfNoEntry: false });
+      const remaining = fs.lstatSync(nodeModulesPath, {
+        throwIfNoEntry: false,
+      });
       if (!removed || remaining?.isSymbolicLink()) {
-        throw new Error("E_DEPENDENCY_HOST_SYMLINK_FORBIDDEN: failed to remove stale symlink");
+        throw new Error(
+          "E_DEPENDENCY_HOST_SYMLINK_FORBIDDEN: failed to remove stale symlink",
+        );
       }
     }
 
     const input = { repoRoot: this.repoRoot, contractId, worktreePath };
-    const validated = await this.dependencyPreparation.validateForWorktree(input);
+    const validated =
+      await this.dependencyPreparation.validateForWorktree(input);
     assertDependencyPreparationBindingCurrent(validated, input);
-    if (validated.consumed) throw new Error("E_DEPENDENCY_PLAN_CONSUMED: dependency plan has already been applied");
+    if (validated.consumed)
+      throw new Error(
+        "E_DEPENDENCY_PLAN_CONSUMED: dependency plan has already been applied",
+      );
     validated.consumed = true;
     await this.dependencyPreparation.applyValidated(validated);
     assertDependencyPreparationBindingCurrent(validated, input);

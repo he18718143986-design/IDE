@@ -431,7 +431,12 @@ describe("TASK-AUDITED.2 / returnToPending", () => {
             worktreePathReal: worktree,
             lockfilePath: null,
             lockfileSha256: null,
-            manifestPath: path.join(root, ".stagent", "dependency-manifests", `${input.contractId}.json`),
+            manifestPath: path.join(
+              root,
+              ".stagent",
+              "dependency-manifests",
+              `${input.contractId}.json`,
+            ),
           },
           action: "NO_DEPENDENCIES",
           securityProof: { kind: "NO_DECLARED_DEPENDENCIES" },
@@ -456,24 +461,43 @@ describe("TASK-AUDITED.2 / returnToPending", () => {
 
   it("cleans a stale host node_modules symlink before invoking the preparation port", async () => {
     const contractId = "b2-stale-link";
-    const worktree = path.join(repo, ".stagent", "worktrees", `task-${contractId}`);
+    const worktree = path.join(
+      repo,
+      ".stagent",
+      "worktrees",
+      `task-${contractId}`,
+    );
     const hostNodeModules = path.join(repo, "node_modules");
     fs.mkdirSync(worktree, { recursive: true });
     fs.mkdirSync(hostNodeModules, { recursive: true });
     fs.writeFileSync(path.join(hostNodeModules, "host.txt"), "host");
-    fs.symlinkSync(hostNodeModules, path.join(worktree, "node_modules"),
-      process.platform === "win32" ? "junction" : "dir");
+    fs.symlinkSync(
+      hostNodeModules,
+      path.join(worktree, "node_modules"),
+      process.platform === "win32" ? "junction" : "dir",
+    );
     let sawCleanPath = false;
     const port: DependencyPreparationPort = {
       validateForWorktree: async (input) => {
-        sawCleanPath = fs.lstatSync(path.join(input.worktreePath, "node_modules"), { throwIfNoEntry: false }) === undefined;
+        sawCleanPath =
+          fs.lstatSync(path.join(input.worktreePath, "node_modules"), {
+            throwIfNoEntry: false,
+          }) === undefined;
         const root = fs.realpathSync(input.repoRoot);
         const worktreeReal = fs.realpathSync(input.worktreePath);
         return {
           binding: {
-            repoRootReal: root, contractId: input.contractId, worktreePathReal: worktreeReal,
-            lockfilePath: null, lockfileSha256: null,
-            manifestPath: path.join(root, ".stagent", "dependency-manifests", `${input.contractId}.json`),
+            repoRootReal: root,
+            contractId: input.contractId,
+            worktreePathReal: worktreeReal,
+            lockfilePath: null,
+            lockfileSha256: null,
+            manifestPath: path.join(
+              root,
+              ".stagent",
+              "dependency-manifests",
+              `${input.contractId}.json`,
+            ),
           },
           action: "NO_DEPENDENCIES",
           securityProof: { kind: "NO_DECLARED_DEPENDENCIES" },
@@ -482,11 +506,21 @@ describe("TASK-AUDITED.2 / returnToPending", () => {
       },
       applyValidated: async () => {},
     };
-    const injected = new ContractOrchestrator({ repoRoot: repo, dependencyPreparation: port });
-    await (injected as unknown as { prepareDependencies(id: string): Promise<void> }).prepareDependencies(contractId);
+    const injected = new ContractOrchestrator({
+      repoRoot: repo,
+      dependencyPreparation: port,
+    });
+    await (
+      injected as unknown as { prepareDependencies(id: string): Promise<void> }
+    ).prepareDependencies(contractId);
     expect(sawCleanPath).toBe(true);
-    expect(fs.lstatSync(path.join(worktree, "node_modules"), { throwIfNoEntry: false })).toBeUndefined();
-    expect(fs.readFileSync(path.join(hostNodeModules, "host.txt"), "utf8")).toBe("host");
+    expect(
+      fs.lstatSync(path.join(worktree, "node_modules"), {
+        throwIfNoEntry: false,
+      }),
+    ).toBeUndefined();
+    expect(
+      fs.readFileSync(path.join(hostNodeModules, "host.txt"), "utf8"),
+    ).toBe("host");
   });
-
 });
