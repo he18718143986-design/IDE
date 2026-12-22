@@ -62,7 +62,7 @@ describe("CI workflow concurrency and macOS runner allocation", () => {
     expect(macosJob).toContain('exit "$failed"');
   });
 
-  test("runs the P1.66 lifecycle regression before full CI and gates other jobs on macOS", async () => {
+  test("runs the P1.66 lifecycle regression and starts non-macOS jobs after change detection", async () => {
     const workflow = await readFile(
       path.resolve(process.cwd(), ".github/workflows/ci.yml"),
       "utf8",
@@ -81,9 +81,32 @@ describe("CI workflow concurrency and macOS runner allocation", () => {
     expect(macosJob).toContain(
       "P166_OUTCOME: ${{ steps.p166-lifecycle.outcome }}",
     );
-    expect(
-      workflow.split("needs: [changes, macos-validation]").length - 1,
-    ).toBe(7);
-    expect(workflow).toContain("needs.macos-validation.result == 'success'");
+    const parallelJobs = [
+      "docs",
+      "knowledge",
+      "perf-gate",
+      "lint",
+      "typecheck",
+      "test",
+      "test-slow",
+    ];
+    for (const job of parallelJobs) {
+      const jobBlock = workflow
+        .split(`  ${job}:\n`)[1]
+        ?.split(/\n {2}[\w-]+:\n/)[0];
+
+      if (!jobBlock) {
+        throw new Error(`Missing CI job: ${job}`);
+      }
+      expect(jobBlock).toContain("needs: [changes]");
+      expect(jobBlock).toContain(
+        "if: ${{ always() && needs.changes.result == 'success' }}",
+      );
+    }
+    expect(macosJob).toContain("needs: changes");
+    expect(macosJob).toContain("if: ${{ always() }}");
+    expect(workflow).not.toContain(
+      "needs.macos-validation.result == 'success'",
+    );
   });
 });
