@@ -104,9 +104,9 @@ describe("Task 1.2: Dependency Cache Isolation", () => {
     expect(stat.isDirectory()).toBe(true);
     expect(stat.isSymbolicLink()).toBe(false);
     expect(fs.existsSync(path.join(tempHost, "node_modules"))).toBe(true);
-    expect(
-      fs.readFileSync(path.join(hostPackageDir, "index.js"), "utf8"),
-    ).toBe("module.exports = 'host';");
+    expect(fs.readFileSync(path.join(hostPackageDir, "index.js"), "utf8")).toBe(
+      "module.exports = 'host';",
+    );
 
     const manifest = JSON.parse(
       fs.readFileSync(first.binding.manifestPath, "utf8"),

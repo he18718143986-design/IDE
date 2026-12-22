@@ -249,13 +249,16 @@ function manifestShape(value: unknown): value is DependencyCopyManifest {
       return (
         typeof f["path"] === "string" &&
         !path.posix.isAbsolute(f["path"]) &&
-        !f["path"].split("/").some((p) => p === "" || p === "." || p === "..") &&
+        !f["path"]
+          .split("/")
+          .some((p) => p === "" || p === "." || p === "..") &&
         typeof f["sha256"] === "string" &&
         /^[a-f0-9]{64}$/.test(f["sha256"]) &&
         Number.isSafeInteger(f["size"]) &&
         (f["size"] as number) >= 0 &&
         Number.isSafeInteger(f["mode"]) &&
-        (f["symlink_target"] === null || typeof f["symlink_target"] === "string")
+        (f["symlink_target"] === null ||
+          typeof f["symlink_target"] === "string")
       );
     })
   );

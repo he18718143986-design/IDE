@@ -55,21 +55,85 @@ function writeFixturePackageLock(
   dependencies: Record<string, string> = {},
   devDependencies: Record<string, string> = {},
 ): void {
-  const lock = JSON.parse(
+  type LockPackage = {
+    dependencies?: Record<string, string>;
+    optionalDependencies?: Record<string, string>;
+    peerDependencies?: Record<string, string>;
+    peerDependenciesMeta?: Record<string, { optional?: boolean }>;
+    [key: string]: unknown;
+  };
+
+  const source = JSON.parse(
     fs.readFileSync(path.join(STAGENT_ROOT, "package-lock.json"), "utf8"),
   ) as {
-    name: string;
-    version: string;
-    packages: Record<string, Record<string, unknown>>;
+    lockfileVersion: number;
+    packages: Record<string, LockPackage>;
   };
+  const sourcePackages = source.packages;
+  const included = new Set<string>();
+  const pending = [
+    ...Object.keys(dependencies),
+    ...Object.keys(devDependencies),
+  ].map((dependency) => `node_modules/${dependency}`);
+
+  while (pending.length > 0) {
+    const packagePath = pending.pop()!;
+    if (included.has(packagePath)) continue;
+
+    const packageInfo = sourcePackages[packagePath];
+    if (!packageInfo) {
+      throw new Error(`fixture lockfile is missing ${packagePath}`);
+    }
+    included.add(packagePath);
+
+    const dependencyNames = new Set([
+      ...Object.keys(packageInfo.dependencies ?? {}),
+      ...Object.keys(packageInfo.optionalDependencies ?? {}),
+    ]);
+    for (const peerName of Object.keys(packageInfo.peerDependencies ?? {})) {
+      if (!packageInfo.peerDependenciesMeta?.[peerName]?.optional) {
+        dependencyNames.add(peerName);
+      }
+    }
+
+    for (const dependencyName of dependencyNames) {
+      const directPath = `node_modules/${dependencyName}`;
+      if (sourcePackages[directPath]) {
+        pending.push(directPath);
+        continue;
+      }
+
+      const candidates = Object.keys(sourcePackages).filter((candidate) =>
+        candidate.endsWith(`/node_modules/${dependencyName}`),
+      );
+      if (candidates.length !== 1) {
+        throw new Error(
+          `fixture lockfile cannot resolve ${dependencyName} from ${packagePath}`,
+        );
+      }
+      pending.push(candidates[0]!);
+    }
+  }
+
   const version = "1.0.0";
-  lock.name = name;
-  lock.version = version;
-  lock.packages[""] = {
+  const packages: Record<string, LockPackage> = {
+    "": {
+      name,
+      version,
+      ...(Object.keys(dependencies).length > 0 ? { dependencies } : {}),
+      ...(Object.keys(devDependencies).length > 0 ? { devDependencies } : {}),
+    },
+  };
+  for (const packagePath of [...included].sort()) {
+    packages[packagePath] = sourcePackages[packagePath]!;
+  }
+
+  const lock = {
     name,
     version,
-    ...(Object.keys(dependencies).length > 0 ? { dependencies } : {}),
-    ...(Object.keys(devDependencies).length > 0 ? { devDependencies } : {}),
+    lockfileVersion: source.lockfileVersion,
+    requires: true,
+    packages,
   };
   fs.writeFileSync(
     path.join(repoRoot, "package-lock.json"),
@@ -104,10 +168,13 @@ describe("TASK-L.6 黄金切片 E2E（一句需求 → 合入）", () => {
   let capture: CaptureAdapter;
   let shimDir: string | null = null;
   let savedPath: string | undefined;
+  let savedNpmOffline: string | undefined;
   let userAuthGestures: string[];
 
   beforeEach(async () => {
     userAuthGestures = [];
+    savedNpmOffline = process.env["NPM_CONFIG_OFFLINE"];
+    process.env["NPM_CONFIG_OFFLINE"] = "true";
     repo = fs.mkdtempSync(path.join(os.tmpdir(), "stagent-l6-golden-"));
     git(repo, ["init", "-q", "-b", "main"]);
     git(repo, ["config", "user.email", "golden@example.com"]);
@@ -165,9 +232,14 @@ describe("TASK-L.6 黄金切片 E2E（一句需求 → 合入）", () => {
         "",
       ].join("\n"),
     );
-    writeFixturePackageLock(repo, "golden-slice-app", {}, {
-      vitest: "^4.1.10",
-    });
+    writeFixturePackageLock(
+      repo,
+      "golden-slice-app",
+      {},
+      {
+        vitest: "^4.1.10",
+      },
+    );
     git(repo, ["add", "."]);
     git(repo, ["commit", "-q", "-m", "init golden fixture"]);
 
@@ -293,6 +365,11 @@ describe("TASK-L.6 黄金切片 E2E（一句需求 → 合入）", () => {
   });
 
   afterEach(async () => {
+    if (savedNpmOffline === undefined) {
+      delete process.env["NPM_CONFIG_OFFLINE"];
+    } else {
+      process.env["NPM_CONFIG_OFFLINE"] = savedNpmOffline;
+    }
     try {
       if (daemon?.isRunning) await daemon.stop();
     } catch {
