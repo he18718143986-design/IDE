@@ -288,7 +288,11 @@ import {
   setRuntimeKey,
 } from "./worker/key-store";
 // TASK-W.6：daemon 启动 / 项目打开时装配默认受控 Worker 注册表
-import { createDefaultWorkerRegistry } from "./worker/default-worker-registry";
+import {
+  createDefaultWorkerRegistry,
+  workerModelGatewayDockerOptions,
+  type WorkerModelGatewayConfig,
+} from "./worker/default-worker-registry";
 import type { AdapterRegistry } from "./worker/adapter-registry";
 import {
   E_PROBE_EXECUTOR_UNIMPLEMENTED,
@@ -759,8 +763,17 @@ export class StagentDaemon {
     this.graphEngine.subscribe((payload) => {
       this.broadcast("TASK_GRAPH_UPDATED", payload);
     });
+    const workerModelGatewayConfig: WorkerModelGatewayConfig | undefined =
+      this.modelGatewayChildWiring === null
+        ? undefined
+        : { hostSocketPath: this.modelGatewayChildWiring.socketPath };
     this.workerRegistry =
-      options.workerRegistry ?? createDefaultWorkerRegistry();
+      options.workerRegistry ??
+      (workerModelGatewayConfig === undefined
+        ? createDefaultWorkerRegistry()
+        : createDefaultWorkerRegistry({
+            modelGateway: workerModelGatewayConfig,
+          }));
 
     let containerHost: ContainerHostPort | undefined;
     let verificationContainerHost: ContainerHostPort | undefined;
@@ -780,9 +793,22 @@ export class StagentDaemon {
       containerHost = options.containerHost ?? undefined;
     } else {
       try {
-        containerHost = createWorkerRuntimeContainerHost({
+        const workerHost = createWorkerRuntimeContainerHost({
           repoRoot: this.repoRoot,
+          ...(workerModelGatewayConfig === undefined
+            ? {}
+            : {
+                modelGateway: workerModelGatewayDockerOptions(
+                  workerModelGatewayConfig,
+                ),
+              }),
         });
+        containerHost =
+          workerModelGatewayConfig === undefined
+            ? workerHost
+            : withModelGatewayReadinessGate(workerHost, () =>
+                this.assertModelGatewayChildReady(),
+              );
       } catch (err) {
         containerHost = undefined;
         appendDaemonLog(this.repoRoot, {
@@ -7396,6 +7422,53 @@ export class StagentDaemon {
       this.modelGatewayChildHost = null;
     }
   }
+}
+
+/**
+ * Explicit MODEL_GATEWAY wiring: Worker container execution is refused while
+ * the gateway child is not ready or has exited unexpectedly. The proxy keeps
+ * the underlying DockerContainerHost instance/methods intact (including A1's
+ * overlay capability) and never falls back to host/direct execution.
+ */
+function withModelGatewayReadinessGate(
+  host: ContainerHostPort,
+  assertGatewayReady: () => void,
+): ContainerHostPort {
+  const guardedRun: ContainerHostPort["run"] = async (
+    input,
+    signal,
+    callbacks,
+  ) => {
+    try {
+      assertGatewayReady();
+    } catch (err) {
+      return {
+        exitCode: null,
+        stdout: "",
+        stderr: err instanceof Error ? err.message : String(err),
+        via: "rejected",
+        rejection: "HOST_UNAVAILABLE",
+        durationMs: 0,
+      };
+    }
+    return host.run(input, signal, callbacks);
+  };
+  const guardedIsAvailable = (): boolean => {
+    try {
+      assertGatewayReady();
+    } catch {
+      return false;
+    }
+    return host.isAvailable();
+  };
+  return new Proxy(host as unknown as object, {
+    get(target, prop) {
+      if (prop === "run") return guardedRun;
+      if (prop === "isAvailable") return guardedIsAvailable;
+      const value = Reflect.get(target, prop, target);
+      return typeof value === "function" ? value.bind(target) : value;
+    },
+  }) as unknown as ContainerHostPort;
 }
 
 function defaultChatAdapters(repoRoot: string): ChatAdapter[] {

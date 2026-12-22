@@ -17,7 +17,13 @@ import {
   OPENHANDS_DEFAULT_TIMEOUT_MS,
   OPENHANDS_VERIFIED_ON,
   OpenHandsSandboxAdapter,
+  type OpenHandsModelGatewayOptions,
 } from "./cli-host/openhands-adapter";
+import type { DockerModelGatewayOptions } from "./cli-host/docker-container-host";
+import {
+  MODEL_GATEWAY_CONTAINER_SOCKET_PATH,
+  MODEL_GATEWAY_SOCKET_ENV_KEY,
+} from "./cli-host/model-gateway-proxy";
 import {
   CURSOR_AGENT_WORKER_ADAPTER_ID,
   CursorAgentAdapter,
@@ -45,6 +51,74 @@ import { buildWorkerTaskInstruction } from "./session-task-injector";
  *   它同样是宿主进程外部 CLI，且 `tool_interception_supported === false`，
  *   两档受控都够不上（详见 `cli-host/cursor-agent-adapter.ts` 文件头）。
  */
+
+/** Worker 容器路径经 MODEL_GATEWAY Unix socket 时写入容器的基准地址指针。 */
+export const WORKER_MODEL_GATEWAY_LLM_BASE_URL =
+  "http://model-gateway/" as const;
+
+/**
+ * 显式启用 ModelGateway 时，registry dispatch factory 与 Worker Docker host
+ * 共用的网关配置。只包含宿主 socket 路径与可选地址指针；不含供应商密钥。
+ */
+export interface WorkerModelGatewayConfig {
+  /** 宿主侧 ModelGatewayChildHost / ModelGatewayProxy 的 Unix socket 路径。 */
+  hostSocketPath: string;
+  /** 可选：写入容器的 LLM_BASE_URL；缺省为 `http://model-gateway/`。 */
+  llmBaseUrl?: string;
+}
+
+export interface WorkerModelGatewayResolvedConfig {
+  hostSocketPath: string;
+  containerSocketPath: string;
+  socketEnvKey: string;
+  llmBaseUrl: string;
+}
+
+export function resolveWorkerModelGatewayConfig(
+  config: WorkerModelGatewayConfig,
+): WorkerModelGatewayResolvedConfig {
+  const hostSocketPath = config.hostSocketPath.trim();
+  if (hostSocketPath.length === 0) {
+    throw new Error("Worker modelGateway hostSocketPath must be non-empty");
+  }
+  const llmBaseUrl =
+    config.llmBaseUrl === undefined
+      ? WORKER_MODEL_GATEWAY_LLM_BASE_URL
+      : config.llmBaseUrl.trim();
+  if (llmBaseUrl.length === 0) {
+    throw new Error("Worker modelGateway llmBaseUrl must be non-empty");
+  }
+  return {
+    hostSocketPath,
+    containerSocketPath: MODEL_GATEWAY_CONTAINER_SOCKET_PATH,
+    socketEnvKey: MODEL_GATEWAY_SOCKET_ENV_KEY,
+    llmBaseUrl,
+  };
+}
+
+export function workerModelGatewayDockerOptions(
+  config: WorkerModelGatewayConfig,
+): DockerModelGatewayOptions {
+  const resolved = resolveWorkerModelGatewayConfig(config);
+  return {
+    hostSocketPath: resolved.hostSocketPath,
+    containerSocketPath: resolved.containerSocketPath,
+    socketEnvKey: resolved.socketEnvKey,
+    llmBaseUrl: resolved.llmBaseUrl,
+    stripVendorSecrets: true,
+  };
+}
+
+export function workerModelGatewayOpenHandsOptions(
+  config: WorkerModelGatewayConfig,
+): OpenHandsModelGatewayOptions {
+  const resolved = resolveWorkerModelGatewayConfig(config);
+  return {
+    enabled: true,
+    socketPath: resolved.containerSocketPath,
+    llmBaseUrl: resolved.llmBaseUrl,
+  };
+}
 
 /** 合同默认 worker_spec.adapter_id（见 contract.schema DEFAULT_WORKER_SPEC） */
 export const BUILTIN_AI_SDK_ADAPTER_ID = "stagent.builtin.ai-sdk" as const;
@@ -181,68 +255,84 @@ export function openhandsControlMode(
  * 2. 执行只经 `OpenHandsSandboxAdapter.run()` → `runInSandbox()`；
  * 3. 返回值携带 `sandbox` 见证；缺失即视为未入沙箱，不得记为受控证据。
  */
-export const openhandsSandboxDispatchFactory: WorkerDispatchFactory = (
-  context,
-) => ({
-  run: async (signal) => {
-    const host = context.containerHost;
-    if (host === undefined) {
-      throw new WorkerDispatchError(
-        E_ADAPTER_SANDBOX_LOCKED,
-        OPENHANDS_WORKER_ADAPTER_ID,
-        "沙箱派工工厂未拿到 ContainerHostPort；拒绝执行（不降级为本地执行）",
-      );
-    }
-    const adapter = new OpenHandsSandboxAdapter({
-      host,
-      verifiedOn: OPENHANDS_VERIFIED_ON,
-      ...(context.mountMode === undefined
-        ? {}
-        : { mountMode: context.mountMode }),
-      // TASK-P1.36（P136-P3）：显式传入超时，注释与实现一致（不再落到宿主 60 秒缺省）
-      timeoutMs: OPENHANDS_DEFAULT_TIMEOUT_MS,
-      apiKey: () => process.env["LLM_API_KEY"],
-    });
-    const instruction = buildWorkerTaskInstruction({
-      contract: context.contract,
-      worktreeRoot: context.worktreeRoot,
-      declaration: adapter.declaration,
-      ...(context.designNote === undefined
-        ? {}
-        : { designNote: context.designNote }),
-      ...(context.checksExtras === undefined
-        ? {}
-        : { checksExtras: context.checksExtras }),
-    });
-    const outcome = await adapter.run(
-      {
-        contract: context.contract,
-        contract_revision: context.contract.contract_revision,
-        worktree_root: context.worktreeRoot,
-        system_prompt: [
-          instruction.system_prompt,
-          "",
-          "【容器内路径映射】",
-          `宿主 Worktree \`${context.worktreeRoot}\` 在容器内挂载为 \`/work\`（唯一挂载点）。`,
-          "容器内一切路径以 `/work` 为根；宿主其他路径对你不可见，越界即失败。",
-        ].join("\n"),
-        exposed_tools: [...instruction.exposed_tools],
-      },
-      signal,
-    );
+export interface OpenHandsSandboxDispatchFactoryOptions {
+  /** 显式配置时启用容器 MODEL_GATEWAY；导出工厂供 registry/system tests 复用。 */
+  modelGateway?: WorkerModelGatewayConfig;
+}
 
-    const witness = outcome.sandbox;
-    return {
-      // 容器内进程直接写入挂载的 Worktree；此处据真实终止态判定，不猜
-      applied: witness?.via === "exit" && witness.exit_code === 0,
-      changes: outcome.changes,
-      log: outcome.log,
-      usage: outcome.usage,
-      blockers: [],
-      ...(witness === undefined ? {} : { sandbox: witness }),
-    };
-  },
-});
+export function createOpenHandsSandboxDispatchFactory(
+  options: OpenHandsSandboxDispatchFactoryOptions = {},
+): WorkerDispatchFactory {
+  const modelGateway =
+    options.modelGateway === undefined
+      ? undefined
+      : workerModelGatewayOpenHandsOptions(options.modelGateway);
+  return (context) => ({
+    run: async (signal) => {
+      const host = context.containerHost;
+      if (host === undefined) {
+        throw new WorkerDispatchError(
+          E_ADAPTER_SANDBOX_LOCKED,
+          OPENHANDS_WORKER_ADAPTER_ID,
+          "沙箱派工工厂未拿到 ContainerHostPort；拒绝执行（不降级为本地执行）",
+        );
+      }
+      const adapter = new OpenHandsSandboxAdapter({
+        host,
+        verifiedOn: OPENHANDS_VERIFIED_ON,
+        ...(context.mountMode === undefined
+          ? {}
+          : { mountMode: context.mountMode }),
+        // TASK-P1.36（P136-P3）：显式传入超时，注释与实现一致（不再落到宿主 60 秒缺省）
+        timeoutMs: OPENHANDS_DEFAULT_TIMEOUT_MS,
+        apiKey: () => process.env["LLM_API_KEY"],
+        ...(modelGateway === undefined ? {} : { modelGateway }),
+      });
+      const instruction = buildWorkerTaskInstruction({
+        contract: context.contract,
+        worktreeRoot: context.worktreeRoot,
+        declaration: adapter.declaration,
+        ...(context.designNote === undefined
+          ? {}
+          : { designNote: context.designNote }),
+        ...(context.checksExtras === undefined
+          ? {}
+          : { checksExtras: context.checksExtras }),
+      });
+      const outcome = await adapter.run(
+        {
+          contract: context.contract,
+          contract_revision: context.contract.contract_revision,
+          worktree_root: context.worktreeRoot,
+          system_prompt: [
+            instruction.system_prompt,
+            "",
+            "【容器内路径映射】",
+            `宿主 Worktree \`${context.worktreeRoot}\` 在容器内挂载为 \`/work\`（唯一挂载点）。`,
+            "容器内一切路径以 `/work` 为根；宿主其他路径对你不可见，越界即失败。",
+          ].join("\n"),
+          exposed_tools: [...instruction.exposed_tools],
+        },
+        signal,
+      );
+
+      const witness = outcome.sandbox;
+      return {
+        // 容器内进程直接写入挂载的 Worktree；此处据真实终止态判定，不猜
+        applied: witness?.via === "exit" && witness.exit_code === 0,
+        changes: outcome.changes,
+        log: outcome.log,
+        usage: outcome.usage,
+        blockers: [],
+        ...(witness === undefined ? {} : { sandbox: witness }),
+      };
+    },
+  });
+}
+
+/** 默认（未显式配置 MODEL_GATEWAY）的 OpenHands 沙箱派工工厂，保持原默认行为。 */
+export const openhandsSandboxDispatchFactory: WorkerDispatchFactory =
+  createOpenHandsSandboxDispatchFactory();
 
 /**
  * 构造默认注册表。
@@ -253,8 +343,21 @@ export const openhandsSandboxDispatchFactory: WorkerDispatchFactory = (
  *
  * Claude Code worker 仅登记、不挂工厂，指向它的派工一律被门禁拒绝。
  */
-export function createDefaultWorkerRegistry(): AdapterRegistry {
+export interface DefaultWorkerRegistryOptions {
+  /** 显式配置时由 OpenHands 容器 Worker 使用 MODEL_GATEWAY；未传保持默认行为。 */
+  modelGateway?: WorkerModelGatewayConfig;
+}
+
+export function createDefaultWorkerRegistry(
+  options: DefaultWorkerRegistryOptions = {},
+): AdapterRegistry {
   const registry = new AdapterRegistry();
+  const openhandsFactory =
+    options.modelGateway === undefined
+      ? openhandsSandboxDispatchFactory
+      : createOpenHandsSandboxDispatchFactory({
+          modelGateway: options.modelGateway,
+        });
 
   const ids = [BUILTIN_AI_SDK_ADAPTER_ID, MANAGED_AI_ADAPTER_ID];
   const unique = [...new Set(ids)];
@@ -284,7 +387,7 @@ export function createDefaultWorkerRegistry(): AdapterRegistry {
   if (openhandsMode === "SANDBOX_ENFORCED") {
     registry.registerDispatchFactory(
       OPENHANDS_WORKER_ADAPTER_ID,
-      openhandsSandboxDispatchFactory,
+      openhandsFactory,
     );
   }
 
