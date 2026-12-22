@@ -9,7 +9,6 @@ import {
   planDependencyStrategy,
   runIsolatedInstall,
 } from "../../daemon/deps/strategy";
-import { mountDependencySymlink } from "../../daemon/deps/resolver";
 
 describe("M8-fix / TASK-A.3 写保护探测与依赖降级", () => {
   let repo: string;
@@ -52,25 +51,7 @@ describe("M8-fix / TASK-A.3 写保护探测与依赖降级", () => {
     },
   );
 
-  it("写保护不可证明时拒绝建立共享依赖视图", async () => {
-    const result = await mountDependencySymlink({
-      repoRoot: repo,
-      worktreePath: worktree,
-      probeFn: async (dir) => ({
-        proven: false,
-        method: "unavailable",
-        checkedPath: dir,
-        reason: "simulated root/Windows behavior",
-      }),
-    });
-
-    expect(result.success).toBe(false);
-    expect(result.warning).toContain("WRITE_PROTECTION_UNPROVEN");
-    expect(result.probe?.proven).toBe(false);
-    expect(fs.existsSync(path.join(worktree, "node_modules"))).toBe(false);
-  });
-
-  it("锁文件一致 + 探测通过 → SHARED_SYMLINK", async () => {
+  it("锁文件一致 + 探测通过 → ISOLATED_INSTALL（host symlink 挂载路径已关闭）", async () => {
     const plan = await planDependencyStrategy({
       repoRoot: repo,
       worktreePath: worktree,
@@ -81,7 +62,7 @@ describe("M8-fix / TASK-A.3 写保护探测与依赖降级", () => {
       }),
     });
 
-    expect(plan.strategy).toBe("SHARED_SYMLINK");
+    expect(plan.strategy).toBe("ISOLATED_INSTALL");
     expect(plan.lockfile.consistent).toBe(true);
     expect(plan.requiresAuthorization).toBe(false);
     expect(plan.reasons).toHaveLength(0);

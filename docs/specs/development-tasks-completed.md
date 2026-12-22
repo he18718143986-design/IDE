@@ -29638,7 +29638,7 @@ contract:
   verification:
     commands:
       - { alias: batch-b-migration, executable: npx, args: [vitest, run, tests/unit/migration-v113.test.ts] }
-      - { alias: batch-a-sample, executable: npx, args: [vitest, run, tests/daemon/deps-reuse.test.ts, tests/unit/app-preview-runner.test.ts, tests/unit/pre-merge-fingerprint-fallback.test.ts, tests/unit/worker-adapter.test.ts] }
+      - { alias: batch-a-sample, executable: npx, args: [vitest, run, tests/daemon/deps-reuse.test.ts, tests/daemon/write-protection.test.ts, tests/unit/app-preview-runner.test.ts, tests/unit/pre-merge-fingerprint-fallback.test.ts, tests/unit/worker-adapter.test.ts] }
       - { alias: docs-check-tests, executable: npx, args: [vitest, run, tests/unit/docs-check.test.ts] }
       - { alias: check-docs, executable: npm, args: [run, check:docs] }
 design:
@@ -29674,7 +29674,7 @@ design:
     - { acceptance_id: P139-P1, test_path: tests/unit/docs-check.test.ts, level: unit, debt: "归因表属专项报告文档交付，已随 #597/#598 交付、完工回写 P-449 定稿；门禁 npm run check:docs，不写成产品行为 it()" }
     - { acceptance_id: P139-P2, test_path: tests/unit/migration-v113.test.ts, level: unit, case: "备份 fsync 抛 EPERM 时仍完成迁移并保留备份（Windows CI 回归）" }
     - { acceptance_id: P139-P2, test_path: tests/unit/migration-v113.test.ts, level: unit, case: "备份 fsync 抛非 EPERM 错误时仍失败（负向：不吞掉真实 I/O 错误）" }
-    - { acceptance_id: P139-P2, test_path: tests/daemon/deps-reuse.test.ts, level: unit, case: "should mount host node_modules into worktree via zero-copy symlink in under 500ms" }
+    - { acceptance_id: P139-P2, test_path: tests/daemon/write-protection.test.ts, level: unit, case: "锁文件一致 + 探测通过 → ISOLATED_INSTALL（host symlink 挂载路径已关闭）" }
     - { acceptance_id: P139-P2, test_path: tests/unit/app-preview-runner.test.ts, level: unit, case: "启动后 waitReady 成功，GET 得到 200；端口落在 4200～4210" }
     - { acceptance_id: P139-P2, test_path: tests/unit/pre-merge-fingerprint-fallback.test.ts, level: unit, case: "性能门禁③：合并前全量指纹复核耗时中位数 ≤ 80ms（5次采样取中位数；TASK-CI.1 macOS 实测 ~53ms）" }
     - { acceptance_id: P139-P3, test_path: tests/unit/migration-v113.test.ts, level: unit, case: "备份 fsync 抛非 EPERM 错误时仍失败（负向：不吞掉真实 I/O 错误）" }

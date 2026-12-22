@@ -4,31 +4,18 @@ import { safeRmSync } from "../helpers/tmp";
 import path from "node:path";
 import os from "node:os";
 import {
-  mountDependencySymlink,
-  unmountDependencySymlink,
-} from "../../daemon/deps/resolver";
-import {
   setupWorktreeCacheIsolation,
   cleanupWorktreeCaches,
   ISOLATED_CACHE_DIRECTORIES,
 } from "../../daemon/deps/cache-isolator";
-import { measureSchedulingStallMs } from "../helpers/load";
 
-describe("Task 1.2: Dependency Reuse and Cache Isolation", () => {
+describe("Task 1.2: Dependency Cache Isolation", () => {
   let tempHost: string;
   let tempWorktree: string;
 
   beforeEach(() => {
     tempHost = fs.mkdtempSync(path.join(os.tmpdir(), "stagent-host-"));
     tempWorktree = fs.mkdtempSync(path.join(os.tmpdir(), "stagent-wt-"));
-
-    // Create fake host node_modules with sample package
-    const hostNodeModules = path.join(tempHost, "node_modules");
-    fs.mkdirSync(path.join(hostNodeModules, "sample-pkg"), { recursive: true });
-    fs.writeFileSync(
-      path.join(hostNodeModules, "sample-pkg", "package.json"),
-      JSON.stringify({ name: "sample-pkg", version: "1.0.0" }),
-    );
   });
 
   afterEach(() => {
@@ -38,77 +25,6 @@ describe("Task 1.2: Dependency Reuse and Cache Isolation", () => {
     } catch {
       // Ignore cleanup error
     }
-  });
-
-  it("should mount host node_modules into worktree via zero-copy symlink in under 500ms", async () => {
-    // 零拷贝的**本质证据**是下面的 isSymbolicLink；500ms 只是「顺手用 symlink
-    // 而不是 install」的性能旁证。并发下进程会被整段饿死，所以阈值随实测抖动放宽。
-    const stall = await measureSchedulingStallMs();
-    // Windows CI：chmod 只读探测在 ACL 下无法 proven（write-protection-probe.ts）；
-    // 本用例验证零拷贝挂载本身，写保护探测另有语义，不在此强绑。
-    const result = await mountDependencySymlink({
-      repoRoot: tempHost,
-      worktreePath: tempWorktree,
-      requireWriteProtectionProof: false,
-    });
-
-    expect(result.success).toBe(true);
-    const budgetMs = 500 + stall * 3;
-    expect(
-      result.durationMs,
-      `挂载耗时超出预算 ${Math.round(budgetMs)}ms（本机调度抖动 ${Math.round(stall)}ms）`,
-    ).toBeLessThan(budgetMs);
-
-    const wtNodeModules = path.join(tempWorktree, "node_modules");
-    expect(fs.existsSync(wtNodeModules)).toBe(true);
-
-    const lstat = fs.lstatSync(wtNodeModules);
-    // Unix: dir symlink；Windows: junction（Node 上通常 isSymbolicLink，偶发以目录呈现）
-    expect(lstat.isSymbolicLink() || lstat.isDirectory()).toBe(true);
-
-    // Verify content accessible through symlink
-    const pkgPath = path.join(wtNodeModules, "sample-pkg", "package.json");
-    expect(fs.existsSync(pkgPath)).toBe(true);
-    const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf-8"));
-    expect(pkg.name).toBe("sample-pkg");
-  });
-
-  it("should gracefully handle missing host node_modules", async () => {
-    const emptyHost = fs.mkdtempSync(path.join(os.tmpdir(), "empty-host-"));
-    try {
-      const result = await mountDependencySymlink({
-        repoRoot: emptyHost,
-        worktreePath: tempWorktree,
-      });
-
-      expect(result.success).toBe(false);
-      expect(result.warning).toContain("does not exist");
-    } finally {
-      safeRmSync(emptyHost);
-    }
-  });
-
-  it("should safely unmount dependency symlink without touching host node_modules", async () => {
-    await mountDependencySymlink({
-      repoRoot: tempHost,
-      worktreePath: tempWorktree,
-      requireWriteProtectionProof: false,
-    });
-
-    const unmounted = await unmountDependencySymlink(tempWorktree);
-    expect(unmounted).toBe(true);
-
-    const wtNodeModules = path.join(tempWorktree, "node_modules");
-    expect(fs.existsSync(wtNodeModules)).toBe(false);
-
-    // Host node_modules must remain intact
-    const hostPkg = path.join(
-      tempHost,
-      "node_modules",
-      "sample-pkg",
-      "package.json",
-    );
-    expect(fs.existsSync(hostPkg)).toBe(true);
   });
 
   it("should isolate build tool cache directories inside the worktree", async () => {
