@@ -8,6 +8,7 @@
  * - 「不适用」仅知识库项（NA-KB-1），六条件逐条反例，读取失败 BLOCKED，NA-γ 不可通过。
  */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { createMockContainerHost } from "../helpers/a2-mock-execution";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -658,6 +659,7 @@ function pendingContract(
     description: "P1.58 baseline real-check batch1",
     acceptanceCriteria: ["command passes"],
     writablePaths: ["src/**"],
+    workerSpec: { control_mode: "SANDBOX_ENFORCED" },
     commands,
   });
   return softwareContractSchema.parse({
@@ -695,7 +697,12 @@ describe("TASK-P1.58 合同执行集成（orchestrator 聚合阶段）", () => {
     git(repo, ["add", "."]);
     git(repo, ["commit", "-q", "-m", "init"]);
     store = new ContractStore(repo);
-    orchestrator = new ContractOrchestrator({ repoRoot: repo });
+    const containerHost = createMockContainerHost();
+    orchestrator = new ContractOrchestrator({
+      repoRoot: repo,
+      containerHost,
+      verificationContainerHost: containerHost,
+    });
   }
 
   // TASK-P1.63：凭据项登记后须有活跃库事实源——装测试用内存库（固定样本），用后复原

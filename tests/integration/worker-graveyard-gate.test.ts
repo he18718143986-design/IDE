@@ -10,6 +10,10 @@ import { fileURLToPath } from "node:url";
 import { safeRmSync } from "../helpers/tmp";
 import { git } from "../helpers/git";
 import {
+  createMockContainerHost,
+  createMockSandboxAiWorkerRegistry,
+} from "../helpers/a2-mock-execution";
+import {
   createContractDraft,
   softwareContractSchema,
   type SoftwareContract,
@@ -169,6 +173,7 @@ function freezeBound(
     description: "graveyard wiring",
     acceptanceCriteria: ["ok"],
     writablePaths: projected.writable_paths,
+    workerSpec: { control_mode: "SANDBOX_ENFORCED" },
   });
   const contract = softwareContractSchema.parse({
     ...draft,
@@ -212,6 +217,7 @@ function seedLegacyContract(repo: string): SoftwareContract {
     description: "legacy direct-sign",
     acceptanceCriteria: ["ok"],
     writablePaths: ["package.json", "src/**"],
+    workerSpec: { control_mode: "SANDBOX_ENFORCED" },
     commands: [
       {
         alias: "noop",
@@ -304,7 +310,13 @@ describe("TM-GI worker graveyard gate wiring", () => {
     const repo = initRepo();
     const tomb = entryOf("T-MONGO");
     const seeded = seedBoundContract(repo, [tomb]);
-    const orch = new ContractOrchestrator({ repoRoot: repo });
+    const containerHost = createMockContainerHost();
+    const orch = new ContractOrchestrator({
+      repoRoot: repo,
+      containerHost,
+      verificationContainerHost: containerHost,
+      registry: createMockSandboxAiWorkerRegistry(),
+    });
     await orch.approve(seeded.contract_id, "tina");
 
     const change = changeForGate(
@@ -419,7 +431,13 @@ describe("TM-GI worker graveyard gate wiring", () => {
   it("TM-GI-04 旧直签 + mongoose → 放行且 graveyard_check unavailable", async () => {
     const repo = initRepo();
     const seeded = seedLegacyContract(repo);
-    const orch = new ContractOrchestrator({ repoRoot: repo });
+    const containerHost = createMockContainerHost();
+    const orch = new ContractOrchestrator({
+      repoRoot: repo,
+      containerHost,
+      verificationContainerHost: containerHost,
+      registry: createMockSandboxAiWorkerRegistry(),
+    });
     await orch.approve(seeded.contract_id, "tina");
 
     const modelClient: WorkerModelClient = {

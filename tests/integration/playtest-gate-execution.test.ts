@@ -8,6 +8,10 @@
  * 不宣称产品/UI e2e 闭环；不改 playtest-guard / C.23 装配 / CLI。
  */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import {
+  createMockContainerHost,
+  runMockSandboxWorker,
+} from "../helpers/a2-mock-execution";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -72,6 +76,7 @@ function northstarContract(): SoftwareContract {
     description: "验证链真跑 check playtest",
     acceptanceCriteria: ["与参考站一模一样"],
     writablePaths: ["src/**"],
+    workerSpec: { control_mode: "GATEWAY_ENFORCED" },
     references: [REF],
     // 显式给一条必过命令；playtest 由 C.23 withPlaytestCommand 追加
     commands: [
@@ -98,6 +103,7 @@ describe("L17F-P4：可复现执行出口（orchestrator 验证链）", () => {
   let savedPath: string | undefined;
   let store: ContractStore;
   let orchestrator: ContractOrchestrator;
+  let containerHost: ReturnType<typeof createMockContainerHost>;
 
   beforeEach(() => {
     repo = fs.mkdtempSync(path.join(os.tmpdir(), "stagent-l17f-int-"));
@@ -122,7 +128,12 @@ describe("L17F-P4：可复现执行出口（orchestrator 验证链）", () => {
     process.env["PATH"] = `${shimDir}${path.delimiter}${savedPath ?? ""}`;
 
     store = new ContractStore(repo);
-    orchestrator = new ContractOrchestrator({ repoRoot: repo });
+    containerHost = createMockContainerHost();
+    orchestrator = new ContractOrchestrator({
+      repoRoot: repo,
+      containerHost,
+      verificationContainerHost: containerHost,
+    });
   });
 
   afterEach(() => {
@@ -132,7 +143,7 @@ describe("L17F-P4：可复现执行出口（orchestrator 验证链）", () => {
     if (repo) safeRmSync(repo);
   });
 
-  it("北极星无证据：verification 含 alias=playtest 真执行且 passed=false（Fail-Closed）", async () => {
+  it("北极星无证据：GATEWAY_ENFORCED 合同在 approve 入口被执行模式门禁拒绝", async () => {
     const contract = northstarContract();
     expect(
       contract.verification_spec.commands.some((c) => c.alias === "playtest"),
@@ -141,40 +152,28 @@ describe("L17F-P4：可复现执行出口（orchestrator 验证链）", () => {
     seedLiveRelease(repo, contract.contract_id);
     // 故意不写证据
 
-    await orchestrator.approve(contract.contract_id, "tina");
-    const outcome = await orchestrator.execute(contract.contract_id);
-
-    const playtest = outcome.evidence.verification_results.find(
-      (r) => r.command_alias === "playtest",
-    );
-    expect(playtest).toBeDefined();
-    expect(playtest!.passed).toBe(false);
-    expect(playtest!.exit_code).toBe(1);
-    // 真执行痕迹：stdout 含 guard JSON，不是缺 --contract-id 空转
-    expect(playtest!.stdout_tail).toMatch(/UNCONFIRMED|PLAYTEST_UNCONFIRMED/);
-    expect(playtest!.stdout_tail).not.toMatch(/missing --contract-id/);
-    expect(outcome.evidence.verdict.can_merge).toBe(false);
-    expect(outcome.evidence.verdict.status).not.toBe("PASSED");
+    await expect(
+      orchestrator.approve(contract.contract_id, "tina"),
+    ).rejects.toMatchObject({ code: "E_CONTROL_MODE_NOT_ENFORCED" });
+    expect(store.get(contract.contract_id)).toMatchObject({
+      lifecycle_state: "PENDING_APPROVAL",
+      approval: { status: "PENDING_REVIEW" },
+    });
   });
 
-  it("北极星有匹配证据：playtest passed=true，整轮可 PASSED", async () => {
+  it("北极星有匹配证据：证据也不能绕过 GATEWAY_ENFORCED 执行模式门禁", async () => {
     const contract = northstarContract();
     store.save(contract);
     seedLiveRelease(repo, contract.contract_id);
     seedEvidence(repo, contract.contract_id);
 
-    await orchestrator.approve(contract.contract_id, "tina");
-    const outcome = await orchestrator.execute(contract.contract_id);
-
-    const playtest = outcome.evidence.verification_results.find(
-      (r) => r.command_alias === "playtest",
-    );
-    expect(playtest).toBeDefined();
-    expect(playtest!.passed).toBe(true);
-    expect(playtest!.exit_code).toBe(0);
-    expect(playtest!.stdout_tail).toMatch(/APPROVED|PLAYTEST_APPROVED/);
-    expect(outcome.evidence.verdict.status).toBe("PASSED");
-    expect(outcome.evidence.verdict.can_merge).toBe(true);
+    await expect(
+      orchestrator.approve(contract.contract_id, "tina"),
+    ).rejects.toMatchObject({ code: "E_CONTROL_MODE_NOT_ENFORCED" });
+    expect(store.get(contract.contract_id)).toMatchObject({
+      lifecycle_state: "PENDING_APPROVAL",
+      approval: { status: "PENDING_REVIEW" },
+    });
   });
 
   it("非北极星合同：verification 结果不含 playtest", async () => {
@@ -183,6 +182,7 @@ describe("L17F-P4：可复现执行出口（orchestrator 验证链）", () => {
       description: "无参考站",
       acceptanceCriteria: ["x"],
       writablePaths: ["src/**"],
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
       commands: [
         {
           alias: "verify",
@@ -204,6 +204,11 @@ describe("L17F-P4：可复现执行出口（orchestrator 验证链）", () => {
     ).toBe(false);
     store.save(contract);
     await orchestrator.approve(contract.contract_id, "tina");
+    await runMockSandboxWorker(
+      orchestrator,
+      contract.contract_id,
+      containerHost,
+    );
     const outcome = await orchestrator.execute(contract.contract_id);
     expect(
       outcome.evidence.verification_results.some(

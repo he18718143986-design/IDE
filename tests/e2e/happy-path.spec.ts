@@ -4,11 +4,16 @@ import { safeRmSync } from "../helpers/tmp";
 import os from "node:os";
 import path from "node:path";
 import { createDaemon, type StagentDaemon } from "../../daemon/server";
+import type { ContractOrchestrator } from "../../daemon/pipeline/orchestrator";
 import {
   createContractDraft,
   softwareContractSchema,
 } from "../../src/lib/contract.schema";
 import { git } from "../helpers/git";
+import {
+  createMockContainerHost,
+  runMockSandboxWorker,
+} from "../helpers/a2-mock-execution";
 
 // TASK-P1.69：D-A 注入九条底线后 CI 并发下可超默认 30s；仅抬超时，断言零 diff。
 // prettier-ignore
@@ -30,6 +35,7 @@ describe("E2E / happy path：创建 → 审批 → 执行 → 验证 → 人工�
 
     daemon = createDaemon({
       repoRoot: repo,
+      containerHost: createMockContainerHost(),
       // 端口段：与其余套件不重叠（原 3710–3715 与 repo-tree-api 的 3710–3719 重叠），
       // 登记表见 tests/unit/test-port-map.test.ts
       startPort: 4629,
@@ -37,6 +43,18 @@ describe("E2E / happy path：创建 → 审批 → 执行 → 验证 → 人工�
       enableCrashRecovery: false,
     });
     const info = await daemon.start();
+    const daemonOrchestrator = (
+      daemon as unknown as { orchestrator: ContractOrchestrator }
+    ).orchestrator;
+    if (
+      !Reflect.set(
+        daemonOrchestrator,
+        "verificationContainerHost",
+        createMockContainerHost(),
+      )
+    ) {
+      throw new Error("failed to inject test verification ContainerHostPort");
+    }
     base = `http://127.0.0.1:${info.port}`;
     token = daemon.getSessionToken() ?? "";
   });
@@ -58,6 +76,7 @@ describe("E2E / happy path：创建 → 审批 → 执行 → 验证 → 人工�
       description: "add b",
       acceptanceCriteria: ["pass"],
       writablePaths: ["src/**"],
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
       commands: [
         {
           alias: "verify",
@@ -131,6 +150,10 @@ describe("E2E / happy path：创建 → 审批 → 执行 → 验证 → 人工�
     fs.writeFileSync(
       path.join(worktree, "src", "b.ts"),
       "export const b = 2;\n",
+    );
+    await runMockSandboxWorker(
+      (daemon as unknown as { orchestrator: ContractOrchestrator }).orchestrator,
+      contract.contract_id,
     );
 
     // 4. 执行验证 → Evidence

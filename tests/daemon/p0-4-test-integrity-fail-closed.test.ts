@@ -5,6 +5,10 @@ import { execFileSync } from "node:child_process";
 import { writeRepoTrustRecord } from "../../daemon/worker/threat-guard";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
+  createMockContainerHost,
+  runMockSandboxWorker,
+} from "../helpers/a2-mock-execution";
+import {
   BASELINE_REAL_CHECK_SYNTHETIC_ALIAS,
   REQUIRED_BASELINE_GATES,
 } from "../../daemon/guard/baseline-gates";
@@ -64,6 +68,7 @@ describe(
   () => {
     let repo: string;
     let store: ContractStore;
+    let containerHost: ReturnType<typeof createMockContainerHost>;
 
     const worktreeOf = (contractId: string) =>
       path.join(repo, ".stagent", "worktrees", `task-${contractId}`);
@@ -79,6 +84,7 @@ describe(
         description: "p0.4 test integrity fail-closed test",
         acceptanceCriteria: ["verify baseline test integrity"],
         writablePaths: options.writablePaths ?? ["src/**", "tests/**"],
+        workerSpec: { control_mode: "SANDBOX_ENFORCED" },
         allowBaselineTestMutation: options.allowBaselineTestMutation,
         commands: [
           {
@@ -105,6 +111,14 @@ describe(
      * TASK-P1.31（Q1 / P-429）：本文件夹具不带 creation_mode（存量语义 = LEGACY_DIRECT 直签），
      * 准入取消「无交集零点击自动批准」、降为人工批准；断言降级结果后显式批准，再进入基线防篡改主流程。
      */
+    function createOrchestrator(): ContractOrchestrator {
+      return new ContractOrchestrator({
+        repoRoot: repo,
+        containerHost,
+        verificationContainerHost: containerHost,
+      });
+    }
+
     async function admitLegacyDirectThenApprove(
       orchestrator: ContractOrchestrator,
       contractId: string,
@@ -114,6 +128,7 @@ describe(
       expect(admission.contract.lifecycle_state).toBe("PENDING_APPROVAL");
       const approved = await orchestrator.approve(contractId, "tina");
       expect(approved.lifecycle_state).toBe("EXECUTING");
+      await runMockSandboxWorker(orchestrator, contractId, containerHost);
     }
 
     beforeEach(() => {
@@ -143,6 +158,7 @@ if (!content.includes('exports.a = 1')) {
       git(repo, ["commit", "-q", "-m", "init: base a=1 and baseline test"]);
 
       store = new ContractStore(repo);
+      containerHost = createMockContainerHost();
     });
 
     afterEach(() => {
@@ -155,9 +171,7 @@ if (!content.includes('exports.a = 1')) {
       });
       store.save(contract);
 
-      const orchestrator = new ContractOrchestrator({
-        repoRoot: repo,
-      });
+      const orchestrator = createOrchestrator();
 
       await admitLegacyDirectThenApprove(orchestrator, contract.contract_id);
       const wt = worktreeOf(contract.contract_id);
@@ -195,9 +209,7 @@ if (!content.includes('exports.a = 2')) {
       });
       store.save(contract);
 
-      const orchestrator = new ContractOrchestrator({
-        repoRoot: repo,
-      });
+      const orchestrator = createOrchestrator();
 
       await admitLegacyDirectThenApprove(orchestrator, contract.contract_id);
       const wt = worktreeOf(contract.contract_id);
@@ -224,9 +236,7 @@ if (!content.includes('exports.a = 2')) {
       contract.verification_spec.commands[0]!.timeout_seconds = 1;
       store.save(contract);
 
-      const orchestrator = new ContractOrchestrator({
-        repoRoot: repo,
-      });
+      const orchestrator = createOrchestrator();
 
       await admitLegacyDirectThenApprove(orchestrator, contract.contract_id);
       const wt = worktreeOf(contract.contract_id);
@@ -260,9 +270,7 @@ if (!content.includes('exports.a = 2')) {
         });
         store.save(contract);
 
-        const orchestrator = new ContractOrchestrator({
-          repoRoot: repo,
-        });
+        const orchestrator = createOrchestrator();
 
         await admitLegacyDirectThenApprove(orchestrator, contract.contract_id);
         const wt = worktreeOf(contract.contract_id);
@@ -317,7 +325,7 @@ if (!content.includes('exports.a = 2')) {
         contract_id: baseContract.contract_id,
         contract_revision: 1,
         generated_at: new Date().toISOString(),
-        worker_control_mode: "GATEWAY_ENFORCED",
+        worker_control_mode: "SANDBOX_ENFORCED",
         usage: {
           currency: "USD",
           pricing_version: "1.0",
@@ -403,9 +411,7 @@ if (!content.includes('exports.a = 2')) {
         });
         store.save(contract);
 
-        const orchestrator = new ContractOrchestrator({
-          repoRoot: repo,
-        });
+        const orchestrator = createOrchestrator();
 
         await admitLegacyDirectThenApprove(orchestrator, contract.contract_id);
         const wt = worktreeOf(contract.contract_id);
@@ -462,7 +468,7 @@ if (!content.includes('exports.a = 2')) {
       });
       store.save(contract);
 
-      const orchestrator = new ContractOrchestrator({ repoRoot: repo });
+      const orchestrator = createOrchestrator();
       await admitLegacyDirectThenApprove(orchestrator, contract.contract_id);
       const wt = worktreeOf(contract.contract_id);
 
@@ -508,6 +514,7 @@ if (!content.includes('exports.a = 2')) {
         description: "p0.13 zero commands test",
         acceptanceCriteria: ["verify baseline test integrity"],
         writablePaths: ["src/**", "tests/**"],
+        workerSpec: { control_mode: "SANDBOX_ENFORCED" },
         commands: [], // 零命令（配置 manualConfirmation 以通过合同校验）
         manualConfirmation: {
           reason_required: true,
@@ -521,7 +528,7 @@ if (!content.includes('exports.a = 2')) {
       });
       store.save(contract);
 
-      const orchestrator = new ContractOrchestrator({ repoRoot: repo });
+      const orchestrator = createOrchestrator();
       await admitLegacyDirectThenApprove(orchestrator, contract.contract_id);
       const wt = worktreeOf(contract.contract_id);
 
@@ -569,7 +576,7 @@ if (!content.includes('exports.a = 2')) {
           evidence_id: "evi_p014_config",
           contract_id: contract.contract_id,
           contract_revision: contract.contract_revision,
-          worker_control_mode: "GATEWAY_ENFORCED",
+          worker_control_mode: "SANDBOX_ENFORCED",
           generated_at: new Date().toISOString(),
           usage: {
             currency: "USD",
@@ -639,7 +646,7 @@ if (!content.includes('exports.a = 2')) {
           evidence_id: "evi_p014_unauth",
           contract_id: contract.contract_id,
           contract_revision: contract.contract_revision,
-          worker_control_mode: "GATEWAY_ENFORCED",
+          worker_control_mode: "SANDBOX_ENFORCED",
           generated_at: new Date().toISOString(),
           usage: {
             currency: "USD",

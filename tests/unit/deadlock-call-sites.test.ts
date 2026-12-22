@@ -24,6 +24,7 @@ import {
 } from "../../src/lib/contract.schema";
 import { initRepo } from "../helpers/e2e-repo";
 import { diskDeleteBlocked, safeRmSync } from "../helpers/tmp";
+import { createMockCommandExecutor } from "../helpers/a2-mock-execution";
 
 /**
  * TASK-D.3：D-2 / D-5 的**生产调用点**验收。
@@ -198,6 +199,7 @@ describe("D-5：Gateway 真实登记 / 撤销命令超时", () => {
       description: "命令超时登记",
       acceptanceCriteria: ["ok"],
       writablePaths: ["src/**"],
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
       commands: [
         {
           alias: "verify",
@@ -256,9 +258,14 @@ describe("D-5：Gateway 真实登记 / 撤销命令超时", () => {
       deadlock: tracker,
     });
 
-    const result = await gateway.callTool("stagent_exec_command", {
-      command_alias: "verify",
-    });
+    const result = await gateway.withCommandExecutor(
+      createMockCommandExecutor(),
+      () =>
+        gateway.callTool("stagent_exec_command", {
+          command_alias: "verify",
+        }),
+      { containerExecution: true },
+    );
 
     expect(result.isError).toBeFalsy();
     expect(tracker.tracked).toHaveLength(1);

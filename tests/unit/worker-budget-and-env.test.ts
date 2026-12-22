@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import { safeRmSync } from "../helpers/tmp";
+import { createMockCommandExecutor } from "../helpers/a2-mock-execution";
 import os from "node:os";
 import path from "node:path";
 
@@ -95,6 +96,7 @@ function makeContract(options: ContractOptions = {}) {
     description: "验证预算熔断与环境隔离",
     acceptanceCriteria: ["预算与环境策略生效"],
     writablePaths: ["src/**"],
+    workerSpec: { control_mode: "SANDBOX_ENFORCED" },
     commands: DEFAULT_COMMANDS,
   });
 
@@ -134,6 +136,17 @@ function makeContract(options: ContractOptions = {}) {
       },
     },
   });
+}
+
+async function callWithMockContainer(
+  gateway: ScopedWorktreeGateway,
+  input: unknown,
+) {
+  return gateway.withCommandExecutor(
+    createMockCommandExecutor(),
+    () => gateway.callTool("stagent_exec_command", input),
+    { containerExecution: true },
+  );
 }
 
 describe("W.3 / G-09 工具与命令分列记账", () => {
@@ -197,12 +210,12 @@ describe("W.3 / G-09 工具与命令分列记账", () => {
   it("max_command_executions 达到上限后精确熔断", async () => {
     const gateway = gatewayFor({ maxCommandExecutions: 1 });
 
-    const first = await gateway.callTool("stagent_exec_command", {
+    const first = await callWithMockContainer(gateway, {
       command_alias: "noop",
     });
     expect(first.isError).toBe(false);
 
-    const second = await gateway.callTool("stagent_exec_command", {
+    const second = await callWithMockContainer(gateway, {
       command_alias: "noop",
     });
     expect(second.isError).toBe(true);
@@ -220,8 +233,8 @@ describe("W.3 / G-09 工具与命令分列记账", () => {
       maxCommandExecutions: 1,
     });
 
-    await gateway.callTool("stagent_exec_command", { command_alias: "noop" });
-    const blocked = await gateway.callTool("stagent_exec_command", {
+    await callWithMockContainer(gateway, { command_alias: "noop" });
+    const blocked = await callWithMockContainer(gateway, {
       command_alias: "noop",
     });
 
@@ -242,7 +255,7 @@ describe("W.3 / G-09 工具与命令分列记账", () => {
       });
       expect(res.isError).toBe(false);
     }
-    const exec = await gateway.callTool("stagent_exec_command", {
+    const exec = await callWithMockContainer(gateway, {
       command_alias: "noop",
     });
     expect(exec.isError).toBe(false);
@@ -428,7 +441,7 @@ describe("W.3 / 环境变量白名单与 env-file 授权", () => {
       makeContract({ allowedEnvNames: ["ALLOWED_FLAG"] }),
     );
 
-    const res = await gateway.callTool("stagent_exec_command", {
+    const res = await callWithMockContainer(gateway, {
       command_alias: "env",
     });
     expect(res.isError).toBe(false);
@@ -474,7 +487,7 @@ describe("W.3 / 环境变量白名单与 env-file 授权", () => {
       }),
     );
 
-    const res = await gateway.callTool("stagent_exec_command", {
+    const res = await callWithMockContainer(gateway, {
       command_alias: "envfile",
     });
     expect(res.isError).toBe(false);
@@ -503,7 +516,7 @@ describe("W.3 / 环境变量白名单与 env-file 授权", () => {
     );
 
     // env 脚本不打印 GRANTED_API_TOKEN，改用 noop 验证不会因授权而放宽命令
-    const res = await gateway.callTool("stagent_exec_command", {
+    const res = await callWithMockContainer(gateway, {
       command_alias: "noop",
     });
     expect(res.isError).toBe(false);
@@ -537,7 +550,7 @@ describe("W.3 / 别名参数白名单（解释器逃逸与选项注入）", () =
   ])(
     "node 别名附加 %s 被拒绝（%s），命令不执行",
     async (argument, violation) => {
-      const res = await gateway().callTool("stagent_exec_command", {
+      const res = await callWithMockContainer(gateway(), {
         command_alias: "noop",
         args: [argument],
       });
@@ -550,7 +563,7 @@ describe("W.3 / 别名参数白名单（解释器逃逸与选项注入）", () =
   );
 
   it("python3 别名附加 -c 被拒绝", async () => {
-    const res = await gateway().callTool("stagent_exec_command", {
+    const res = await callWithMockContainer(gateway(), {
       command_alias: "py",
       args: ["-c", "print(1)"],
     });
@@ -562,7 +575,7 @@ describe("W.3 / 别名参数白名单（解释器逃逸与选项注入）", () =
   });
 
   it("解释器从 stdin 读脚本（参数 '-'）被拒绝", async () => {
-    const res = await gateway().callTool("stagent_exec_command", {
+    const res = await callWithMockContainer(gateway(), {
       command_alias: "noop",
       args: ["-"],
     });
@@ -573,7 +586,7 @@ describe("W.3 / 别名参数白名单（解释器逃逸与选项注入）", () =
   });
 
   it("位置参数仍然允许（argv 字面量透传）", async () => {
-    const res = await gateway().callTool("stagent_exec_command", {
+    const res = await callWithMockContainer(gateway(), {
       command_alias: "argv",
       args: ["a b", "c"],
     });
@@ -582,7 +595,7 @@ describe("W.3 / 别名参数白名单（解释器逃逸与选项注入）", () =
   });
 
   it("合同模板中的 -e 不受影响（仅约束 Worker 追加参数）", async () => {
-    const res = await gateway().callTool("stagent_exec_command", {
+    const res = await callWithMockContainer(gateway(), {
       command_alias: "noop",
     });
     expect(res.isError).toBe(false);

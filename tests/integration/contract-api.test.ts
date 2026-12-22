@@ -1,4 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import {
+  createMockContainerHost,
+  installMockVerificationContainerHost,
+  runMockSandboxWorker,
+} from "../helpers/a2-mock-execution";
 import fs from "node:fs";
 import { safeRmSync } from "../helpers/tmp";
 import os from "node:os";
@@ -16,6 +21,8 @@ describe("M5 / 合同 HTTP API（Bearer 保护）", { timeout: 120_000 }, () => 
   let daemon: StagentDaemon | null = null;
   let base: string;
   let token: string;
+  let containerHost: ReturnType<typeof createMockContainerHost>;
+  let restoreVerificationHost: (() => void) | null = null;
 
   beforeEach(async () => {
     repo = fs.mkdtempSync(path.join(os.tmpdir(), "stagent-m5-api-"));
@@ -27,8 +34,11 @@ describe("M5 / 合同 HTTP API（Bearer 保护）", { timeout: 120_000 }, () => 
     git(repo, ["add", "."]);
     git(repo, ["commit", "-q", "-m", "init"]);
 
+    containerHost = createMockContainerHost();
+    restoreVerificationHost = installMockVerificationContainerHost();
     daemon = createDaemon({
       repoRoot: repo,
+      containerHost,
       startPort: 3680,
       endPort: 3685,
       enableCrashRecovery: false,
@@ -41,6 +51,8 @@ describe("M5 / 合同 HTTP API（Bearer 保护）", { timeout: 120_000 }, () => 
   afterEach(async () => {
     if (daemon?.isRunning) await daemon.stop();
     daemon = null;
+    restoreVerificationHost?.();
+    restoreVerificationHost = null;
     safeRmSync(repo);
   });
 
@@ -62,6 +74,7 @@ describe("M5 / 合同 HTTP API（Bearer 保护）", { timeout: 120_000 }, () => 
       description: "M5 API test",
       acceptanceCriteria: ["verify passes"],
       writablePaths: ["src/**"],
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
       commands: [
         {
           alias: "verify",
@@ -124,6 +137,12 @@ describe("M5 / 合同 HTTP API（Bearer 保护）", { timeout: 120_000 }, () => 
     );
     expect(reApproved.status).toBe(409);
 
+    await runMockSandboxWorker(
+      daemon!.orchestrator,
+      contract.contract_id,
+      containerHost,
+    );
+
     const executed = await fetch(
       `${base}/api/contracts/${contract.contract_id}/execute`,
       { method: "POST", headers: auth() },
@@ -167,6 +186,7 @@ describe("M5 / 合同 HTTP API（Bearer 保护）", { timeout: 120_000 }, () => 
       description: "TASK-D.2 有交集路径",
       acceptanceCriteria: ["verify passes"],
       writablePaths: ["src/**"],
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
       commands: [
         {
           alias: "verify",
@@ -339,6 +359,7 @@ describe("M5 / 合同 HTTP API（Bearer 保护）", { timeout: 120_000 }, () => 
       description: "watch",
       acceptanceCriteria: ["pass"],
       writablePaths: ["src/**"],
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
       commands: [
         {
           alias: "verify",
@@ -365,6 +386,11 @@ describe("M5 / 合同 HTTP API（Bearer 保护）", { timeout: 120_000 }, () => 
       headers: auth(),
       body: JSON.stringify({ reviewer: "t" }),
     });
+    await runMockSandboxWorker(
+      daemon!.orchestrator,
+      contract.contract_id,
+      containerHost,
+    );
     const executed = await fetch(
       `${base}/api/contracts/${contract.contract_id}/execute`,
       { method: "POST", headers: auth() },

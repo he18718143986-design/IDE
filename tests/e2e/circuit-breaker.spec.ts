@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import fs from "node:fs";
 import { safeRmSync } from "../helpers/tmp";
+import { createMockContainerHost } from "../helpers/a2-mock-execution";
 import os from "node:os";
 import path from "node:path";
 import { createDaemon, type StagentDaemon } from "../../daemon/server";
@@ -61,6 +62,7 @@ describe("E2E / 差异化拦截：可恢复熔断 vs 安全中止", () => {
       description: "fails",
       acceptanceCriteria: ["never"],
       writablePaths: ["src/**"],
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
       maxVerificationRetries: 1,
       commands: [
         {
@@ -79,7 +81,11 @@ describe("E2E / 差异化拦截：可恢复熔断 vs 安全中止", () => {
       approval: { status: "PENDING_REVIEW" },
     });
     new ContractStore(repo).save(contract);
-    const orchestrator = new ContractOrchestrator({ repoRoot: repo });
+    const orchestrator = new ContractOrchestrator({
+      repoRoot: repo,
+      containerHost: createMockContainerHost(),
+      verificationContainerHost: createMockContainerHost(),
+    });
     await orchestrator.approve(contract.contract_id, "e2e");
 
     const outcome = await orchestrator.execute(contract.contract_id);
@@ -111,6 +117,7 @@ describe("E2E / 差异化拦截：可恢复熔断 vs 安全中止", () => {
       description: "out of scope",
       acceptanceCriteria: ["x"],
       writablePaths: ["src/**"],
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
     });
     const executing = softwareContractSchema.parse({
       ...contract,

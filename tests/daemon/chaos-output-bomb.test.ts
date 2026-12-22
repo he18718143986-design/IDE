@@ -1,4 +1,10 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import {
+  createMockContainerHost,
+  createMockSandboxAiWorkerRegistry,
+  createMockCommandExecutor,
+  runMockSandboxWorker,
+} from "../helpers/a2-mock-execution";
 import fs from "node:fs";
 
 /** 清理兜底：沙箱拒绝删除临时目录时不影响断言 */
@@ -138,6 +144,7 @@ describe("Chaos 4 / Evidence 体积硬上限", () => {
   let repo: string;
   let store: ContractStore;
   let orchestrator: ContractOrchestrator;
+  let containerHost: ReturnType<typeof createMockContainerHost>;
 
   beforeEach(() => {
     repo = fs.mkdtempSync(path.join(os.tmpdir(), "stagent-chaos4-evi-"));
@@ -149,7 +156,13 @@ describe("Chaos 4 / Evidence 体积硬上限", () => {
     git(repo, ["add", "."]);
     git(repo, ["commit", "-q", "-m", "init"]);
     store = new ContractStore(repo);
-    orchestrator = new ContractOrchestrator({ repoRoot: repo });
+    containerHost = createMockContainerHost();
+    orchestrator = new ContractOrchestrator({
+      repoRoot: repo,
+      containerHost,
+      verificationContainerHost: containerHost,
+      registry: createMockSandboxAiWorkerRegistry(),
+    });
   });
 
   afterEach(() => {
@@ -163,6 +176,7 @@ describe("Chaos 4 / Evidence 体积硬上限", () => {
       description: "chaos4",
       acceptanceCriteria: ["verify passes"],
       writablePaths: ["src/**"],
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
       maxDurationSeconds: 120,
       commands: [
         {
@@ -176,12 +190,21 @@ describe("Chaos 4 / Evidence 体积硬上限", () => {
     });
     const contract: SoftwareContract = softwareContractSchema.parse({
       ...draft,
+      worker_spec: {
+        ...draft.worker_spec,
+        control_mode: "SANDBOX_ENFORCED",
+      },
       creation_mode: "SEALED_SPEC",
       lifecycle_state: "PENDING_APPROVAL",
       approval: { status: "PENDING_REVIEW" },
     });
     store.save(contract);
     await orchestrator.approve(contract.contract_id, "tina");
+    await runMockSandboxWorker(
+      orchestrator,
+      contract.contract_id,
+      containerHost,
+    );
     const outcome = await orchestrator.execute(contract.contract_id);
 
     expect(outcome.evidence.verdict.status).toBe("PASSED");
@@ -214,6 +237,7 @@ describe("Chaos 4 / Evidence 体积硬上限", () => {
         description: "chaos4",
         acceptanceCriteria: ["ok"],
         writablePaths: ["src/**"],
+        workerSpec: { control_mode: "SANDBOX_ENFORCED" },
         commands: [
           {
             alias: "verify",
@@ -225,13 +249,18 @@ describe("Chaos 4 / Evidence 体积硬上限", () => {
         ],
       });
       const gateway = new ScopedWorktreeGateway(worktree, contract);
-      const res = await gateway.callTool(
-        "stagent_exec_command",
-        {
-          executable: "node",
-          args: ["-e", bombScript(12 * 1024 * 1024, "GW-TAIL")],
-        },
-        { internal: true },
+      const res = await gateway.withCommandExecutor(
+        createMockCommandExecutor(),
+        () =>
+          gateway.callTool(
+            "stagent_exec_command",
+            {
+              executable: "node",
+              args: ["-e", bombScript(12 * 1024 * 1024, "GW-TAIL")],
+            },
+            { internal: true },
+          ),
+        { containerExecution: true },
       );
       const data = res.data as {
         truncated: boolean;

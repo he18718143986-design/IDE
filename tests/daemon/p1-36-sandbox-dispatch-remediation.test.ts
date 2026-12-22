@@ -210,20 +210,17 @@ describe("TASK-P1.36：SANDBOX_ENFORCED + OpenHands 派工修证", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it("P136-P1 / P136-P5：内置 GATEWAY_ENFORCED 合同缺钥仍抛原文", async () => {
+  it("P136-P1 / A2：内置 GATEWAY_ENFORCED 合同在 approve 时被执行模式门禁拒绝", async () => {
     const orchestrator = new ContractOrchestrator({ repoRoot: repo });
-    const contract = makeContract({ title: "builtin gateway without key" });
+    const contract = makeContract({ title: "builtin gateway denied by A2" });
     store.save(contract);
-    await orchestrator.approve(contract.contract_id, "tina");
 
     await expect(
-      orchestrator.runWorker(contract.contract_id, {
-        skipDesignStep: true,
-        twoPhase: { obligations: [], waived: [] },
-      }),
-    ).rejects.toThrow(
-      "OPENAI_API_KEY is not configured; set it via the console settings or the Daemon environment.",
-    );
+      orchestrator.approve(contract.contract_id, "tina"),
+    ).rejects.toMatchObject({
+      name: "CommandSecurityError",
+      code: "E_CONTROL_MODE_NOT_ENFORCED",
+    });
   });
 
   it("P136-P5：宿主不可用时 OpenHands 沙箱合同仍 E_ADAPTER_SANDBOX_LOCKED，桩宿主零调用", async () => {

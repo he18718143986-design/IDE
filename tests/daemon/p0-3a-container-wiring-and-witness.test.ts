@@ -83,14 +83,10 @@ describe("TASK-P0.3a: container-wiring-and-witness 生产接线与端到端见�
       description: "p0-3a container wiring and witness test",
       acceptanceCriteria: ["pass"],
       writablePaths: ["src/**"],
-      ...(options.adapterId
-        ? {
-            workerSpec: {
-              adapter_id: options.adapterId,
-              control_mode: options.controlMode ?? "SANDBOX_ENFORCED",
-            },
-          }
-        : {}),
+      workerSpec: {
+        ...(options.adapterId ? { adapter_id: options.adapterId } : {}),
+        control_mode: options.controlMode ?? "SANDBOX_ENFORCED",
+      },
       commands: [
         {
           alias: "verify",
@@ -589,34 +585,22 @@ describe("TASK-P0.3a: container-wiring-and-witness 生产接线与端到端见�
     ).toThrowError(/沙箱见证 Nonce 格式非法/);
   });
 
-  it("P03A-P7: GATEWAY_ENFORCED 路径零回归", async () => {
+  it("P03A-P7: GATEWAY_ENFORCED 合同在 approve 入口按 A2 拒绝，不进入执行或合并", async () => {
     const orchestrator = new ContractOrchestrator({ repoRoot: repo });
-    const contract = makeContract({ title: "gateway zero regression" });
+    const contract = makeContract({
+      title: "gateway mode rejected by A2",
+      controlMode: "GATEWAY_ENFORCED",
+    });
     store.save(contract);
-    await orchestrator.approve(contract.contract_id, "tina");
 
-    const worktree = worktreeOf(contract.contract_id);
-    fs.mkdirSync(path.join(worktree, "src"), { recursive: true });
-    fs.writeFileSync(
-      path.join(worktree, "src", "c.ts"),
-      "export const c = 3;\n",
+    const error = await orchestrator
+      .approve(contract.contract_id, "tina")
+      .catch((err: unknown) => err);
+    expect(error).toMatchObject({ code: "E_CONTROL_MODE_NOT_ENFORCED" });
+    expect(fs.existsSync(worktreeOf(contract.contract_id))).toBe(false);
+    expect(store.get(contract.contract_id)?.lifecycle_state).toBe(
+      "PENDING_APPROVAL",
     );
-
-    const outcome = await orchestrator.execute(contract.contract_id);
-    expect(outcome.contract.lifecycle_state).toBe("AUDITED");
-    expect(outcome.evidence.worker_control_mode).toBe("GATEWAY_ENFORCED");
-    expect(outcome.evidence.sandbox_witness).toBeUndefined();
-    expect(outcome.evidence.verdict.can_merge).toBe(true);
-
-    await expect(
-      squashMerge({
-        repoRoot: repo,
-        contractId: contract.contract_id,
-        evidence: outcome.evidence,
-        reviewer: "tina",
-      }),
-    ).resolves.toBeDefined();
-    expect(store.get(contract.contract_id)?.lifecycle_state).toBe("MERGED");
   });
 
   // ── TASK-P0.1a 专项测试（P01A-P1 ~ P6）──────────────────────────────

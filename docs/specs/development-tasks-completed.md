@@ -4589,7 +4589,7 @@ design:
     - { acceptance_id: L17F-P1, test_path: tests/unit/playtest-gate-execution.test.ts, level: unit, case: "旁路后可真执行（非空转）" }
     - { acceptance_id: L17F-P2, test_path: tests/unit/playtest-gate-execution.test.ts, level: unit, case: "无证据 → UNCONFIRMED、exitCode=1（不得合并通过）" }
     - { acceptance_id: L17F-P3, test_path: tests/unit/playtest-gate-execution.test.ts, level: unit, case: "createContractDraft 无 references → commands 不含 playtest" }
-    - { acceptance_id: L17F-P4, test_path: tests/integration/playtest-gate-execution.test.ts, level: integration, case: "北极星无证据：verification 含 alias=playtest 真执行且 passed=false（Fail-Closed）" }
+    - { acceptance_id: L17F-P4, test_path: tests/integration/playtest-gate-execution.test.ts, level: integration, case: "北极星无证据：GATEWAY_ENFORCED 合同在 approve 入口被执行模式门禁拒绝" }
 governance:
   spec_refs:
     - docs/specs/development-tasks-completed.md#task-l.17c
@@ -12748,14 +12748,14 @@ design:
   test_plan:
     - { acceptance_id: P01-P1, test_path: tests/daemon/p0-1-evidence-merge-fail-closed.test.ts, level: unit, case: "P01-P1：UNCONTROLLED_EXTERNAL 与控制模式缺失均 can_merge=false" }
     - { acceptance_id: P01-P1, test_path: tests/unit/evidence-schema-v11.test.ts, level: unit, case: "P01-P1：控制模式缺失同样 can_merge=false" }
-    - { acceptance_id: P01-P2, test_path: tests/daemon/p0-1-evidence-merge-fail-closed.test.ts, level: unit, case: "P01-P2：GATEWAY_ENFORCED / SANDBOX_ENFORCED 进入正常验收逻辑" }
+    - { acceptance_id: P01-P2, test_path: tests/daemon/p0-1-evidence-merge-fail-closed.test.ts, level: unit, case: "P01-P2：SANDBOX_ENFORCED 只有提供合法见证才进入正常验收逻辑" }
     - { acceptance_id: P01-P3, test_path: tests/daemon/p0-1-evidence-merge-fail-closed.test.ts, level: unit, case: "P01-P3：合同版本缺失时 can_merge=false" }
     - { acceptance_id: P01-P4, test_path: tests/daemon/p0-1-evidence-merge-fail-closed.test.ts, level: unit, case: "P01-P4：新证据写入合同版本与受控档位" }
     - { acceptance_id: P01-P5, test_path: tests/daemon/p0-1-evidence-merge-fail-closed.test.ts, level: unit, case: "P01-P5：contract_revision 缺失或不符" }
     - { acceptance_id: P01-P6, test_path: tests/daemon/p0-1-evidence-merge-fail-closed.test.ts, level: unit, case: "P01-P6：构造 UNCONTROLLED_EXTERNAL + PASSED + can_merge=true 的异常证据，绕不过 merger" }
     - { acceptance_id: P01-P7, test_path: tests/daemon/p0-1-evidence-merge-fail-closed.test.ts, level: unit, case: "P01-P7：旧证据缺 contract_revision" }
     - { acceptance_id: P01-P8, test_path: tests/daemon/merger.test.ts, level: unit, case: "AUDITED + PASSED 时执行 squash merge" }
-    - { acceptance_id: P01-P8, test_path: tests/daemon/p0-1-evidence-merge-fail-closed.test.ts, level: unit, case: "P01-P8：受控证据（GATEWAY_ENFORCED + 版本齐全）合并路径零回归" }
+    - { acceptance_id: P01-P8, test_path: tests/daemon/p0-1-evidence-merge-fail-closed.test.ts, level: unit, case: "P01-P8：SANDBOX_ENFORCED 合法见证与版本齐全时合并路径零回归" }
     - { acceptance_id: P01-P9, test_path: tests/unit/evidence-schema-v11.test.ts, level: unit, case: "P01-P9：Schema 兼容面不变" }
 governance:
   spec_refs:
@@ -13097,7 +13097,7 @@ design:
     - { acceptance_id: P03A-P4, test_path: tests/unit/container-witness-verify.test.ts, level: unit, case: "合法有效见证：校验通过返回原见证对象" }
     - { acceptance_id: P03A-P5, test_path: tests/daemon/p0-3a-container-wiring-and-witness.test.ts, level: integration, case: "P03A-P3 & P03A-P5: 真实入箱执行见证落盘，有合法见证放行合并，缺见证阻断合并" }
     - { acceptance_id: P03A-P6, test_path: tests/daemon/p0-3a-container-wiring-and-witness.test.ts, level: integration, case: "P03A-P5 & P03A-P6: 负向测试拦截异常/伪造见证 (fail-closed)" }
-    - { acceptance_id: P03A-P7, test_path: tests/daemon/p0-3a-container-wiring-and-witness.test.ts, level: integration, case: "P03A-P7: GATEWAY_ENFORCED 路径零回归" }
+    - { acceptance_id: P03A-P7, test_path: tests/daemon/p0-3a-container-wiring-and-witness.test.ts, level: integration, case: "P03A-P7: GATEWAY_ENFORCED 合同在 approve 入口按 A2 拒绝，不进入执行或合并" }
 governance:
   delivered: { pr: 424, commit: 5de16ebe326f7e8614ceb3fefd3494cba35400a6 }
   spec_refs:
@@ -21294,7 +21294,7 @@ design:
   test_plan:
     - { acceptance_id: P136-P1, test_path: tests/daemon/p1-36-sandbox-dispatch-remediation.test.ts, level: integration, case: "P136-P1 / P136-P3 / P136-P5：无托管密钥时 OpenHands 沙箱合同 runWorker 到达桩宿主 run（secretFiles 为空、DENY、timeoutMs=900000）" }
     - { acceptance_id: P136-P1, test_path: tests/daemon/p1-36-sandbox-dispatch-remediation.test.ts, level: unit, case: "P136-P1：占位客户端调用即抛错，且不发出任何网络请求" }
-    - { acceptance_id: P136-P1, test_path: tests/daemon/p1-36-sandbox-dispatch-remediation.test.ts, level: integration, case: "P136-P1 / P136-P5：内置 GATEWAY_ENFORCED 合同缺钥仍抛原文" }
+    - { acceptance_id: P136-P1, test_path: tests/daemon/p1-36-sandbox-dispatch-remediation.test.ts, level: integration, case: "P136-P1 / A2：内置 GATEWAY_ENFORCED 合同在 approve 时被执行模式门禁拒绝" }
     - { acceptance_id: P136-P2, test_path: tests/daemon/p1-36-sandbox-dispatch-remediation.test.ts, level: unit, case: "P136-P2：DockerContainerHost 缺省镜像等于 OPENHANDS_IMAGE 摘要引用；显式传 image 不受影响" }
     - { acceptance_id: P136-P3, test_path: tests/daemon/p1-36-sandbox-dispatch-remediation.test.ts, level: unit, case: "P136-P3：OPENHANDS_DEFAULT_TIMEOUT_MS 为 900_000" }
     - { acceptance_id: P136-P4, test_path: tests/daemon/p1-36-sandbox-dispatch-remediation.test.ts, level: unit, case: "P136-P4：known_limitations 无「均不挂载」与「随根目录挂载」矛盾表述，secret 一行不动" }

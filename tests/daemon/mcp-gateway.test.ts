@@ -2,7 +2,11 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
-import { ScopedWorktreeGateway } from "../../daemon/mcp/gateway";
+import {
+  ScopedWorktreeGateway,
+  E_CONTROL_MODE_NOT_ENFORCED,
+} from "../../daemon/mcp/gateway";
+import { runCommand } from "../../daemon/runner/command-runner";
 
 /** 清理尽力而为：沙箱安全策略可能拒绝删除临时目录 */
 function safeRm(dir: string): void {
@@ -329,26 +333,27 @@ describe("Task 1.3: Scoped MCP Tool Gateway in Real Worktree", () => {
     expect(resExec.error?.code).toBe("E_RETRY_LIMIT_EXCEEDED");
   });
 
-  it("should execute whitelisted verification command and reject unwhitelisted commands", async () => {
+  it("should reject non-SANDBOX whitelisted commands before host spawn and reject unwhitelisted commands", async () => {
     const gateway = new ScopedWorktreeGateway(tempWorktree, sampleContract);
 
-    // Whitelisted command
+    // Whitelisted command: GATEWAY_ENFORCED is not executable under A2 gate.
     const resWhitelisted = await gateway.callTool(
       "stagent_exec_command",
       { command: commandLine(sampleContract, 0) },
       { internal: true },
     );
-    expect(resWhitelisted.isError).toBe(false);
-    expect(resWhitelisted.content[0]?.text).toContain("test passed");
+    expect(resWhitelisted.isError).toBe(true);
+    expect(resWhitelisted.error?.code).toBe(E_CONTROL_MODE_NOT_ENFORCED);
+    expect(resWhitelisted.content[0]?.text).not.toContain("test passed");
 
-    // Unwhitelisted command
+    // Unwhitelisted command still rejected by the whitelist before the gate.
     const resUnwhitelisted = await gateway.callTool(
       "stagent_exec_command",
       { command: "curl evil.com" },
       { internal: true },
     );
     expect(resUnwhitelisted.isError).toBe(true);
-    expect(resUnwhitelisted.error?.code).toBe("E_UNAUTHORIZED_COMMAND");
+    expect(resUnwhitelisted.error?.code).toBe(E_CONTROL_MODE_NOT_ENFORCED);
   });
 
   it("should list directories while omitting forbidden files", async () => {
@@ -501,10 +506,15 @@ describe("TASK-P1.4: Gateway 凭据脱敏与日志防泄漏", () => {
       "utf-8",
     );
 
+    const baseSecretContract = makeContract(["src/**"]);
     const secretContract: SoftwareContract = {
-      ...makeContract(["src/**"]),
+      ...baseSecretContract,
+      worker_spec: {
+        ...baseSecretContract.worker_spec,
+        control_mode: "SANDBOX_ENFORCED",
+      },
       authorization: {
-        ...makeContract(["src/**"]).authorization,
+        ...baseSecretContract.authorization,
         execution_permissions: {
           ...makeContract(["src/**"]).authorization.execution_permissions,
           allowed_commands: ["node"],
@@ -532,10 +542,15 @@ describe("TASK-P1.4: Gateway 凭据脱敏与日志防泄漏", () => {
 
     const gateway = new ScopedWorktreeGateway(tempWorktree, secretContract);
 
-    const res = await gateway.callTool(
-      "stagent_exec_command",
-      { command: commandLine(secretContract, 0) },
-      { internal: true },
+    const res = await gateway.withCommandExecutor(
+      runCommand,
+      () =>
+        gateway.callTool(
+          "stagent_exec_command",
+          { command: commandLine(secretContract, 0) },
+          { internal: true },
+        ),
+      { containerExecution: true },
     );
 
     expect(res.isError).toBe(false);

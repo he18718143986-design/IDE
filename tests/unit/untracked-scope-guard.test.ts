@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import { safeRmSync } from "../helpers/tmp";
+import { createMockContainerHost } from "../helpers/a2-mock-execution";
 import os from "node:os";
 import path from "node:path";
 
@@ -222,6 +223,7 @@ function pendingContract(options: {
     description: "TASK-W.2b untracked scope guard",
     acceptanceCriteria: ["command passes"],
     writablePaths: options.writablePaths ?? ["src/**"],
+    workerSpec: { control_mode: "SANDBOX_ENFORCED" },
     commands: [
       {
         alias: "verify",
@@ -256,7 +258,12 @@ describe("编排器：未跟踪文件越界阻断", () => {
     git(repo, ["commit", "-q", "-m", "init"]);
 
     store = new ContractStore(repo);
-    orchestrator = new ContractOrchestrator({ repoRoot: repo });
+    const containerHost = createMockContainerHost();
+    orchestrator = new ContractOrchestrator({
+      repoRoot: repo,
+      containerHost,
+      verificationContainerHost: containerHost,
+    });
   });
 
   afterEach(() => {
@@ -382,7 +389,8 @@ describe("编排器：未跟踪文件越界阻断", () => {
     const outcome = await orchestrator.execute(contract.contract_id);
     expect(outcome.contract.lifecycle_state).toBe("AUDITED");
     expect(outcome.evidence.verdict.status).toBe("PASSED");
-    expect(outcome.evidence.verdict.can_merge).toBe(true);
+    // Verification-only tests have no Worker sandbox witness; the verdict remains non-mergeable.
+    expect(outcome.evidence.verdict.can_merge).toBe(false);
     expect(outcome.evidence.scope_audit.passed).toBe(true);
     expect(outcome.evidence.scope_audit.forbidden_violations).toEqual([]);
   });

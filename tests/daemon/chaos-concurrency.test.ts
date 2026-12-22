@@ -1,4 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import {
+  createMockContainerHost,
+  installMockVerificationContainerHost,
+  runMockSandboxWorker,
+} from "../helpers/a2-mock-execution";
 import fs from "node:fs";
 import { safeRmSync } from "../helpers/tmp";
 import os from "node:os";
@@ -27,6 +32,7 @@ function makeContract(title: string): SoftwareContract {
     description: "chaos concurrency",
     acceptanceCriteria: ["verify passes"],
     writablePaths: ["src/**"],
+    workerSpec: { control_mode: "SANDBOX_ENFORCED" },
     commands: [
       {
         alias: "verify",
@@ -60,6 +66,7 @@ describe("Chaos 3 / 双开并发抢占：状态转移排他性", () => {
   let repo: string;
   let store: ContractStore;
   let orchestrator: ContractOrchestrator;
+  let containerHost: ReturnType<typeof createMockContainerHost>;
 
   beforeEach(() => {
     repo = fs.mkdtempSync(path.join(os.tmpdir(), "stagent-chaos3-"));
@@ -72,7 +79,12 @@ describe("Chaos 3 / 双开并发抢占：状态转移排他性", () => {
     git(repo, ["commit", "-q", "-m", "init"]);
 
     store = new ContractStore(repo);
-    orchestrator = new ContractOrchestrator({ repoRoot: repo });
+    containerHost = createMockContainerHost();
+    orchestrator = new ContractOrchestrator({
+      repoRoot: repo,
+      containerHost,
+      verificationContainerHost: containerHost,
+    });
   });
 
   afterEach(() => {
@@ -120,6 +132,11 @@ describe("Chaos 3 / 双开并发抢占：状态转移排他性", () => {
     const contract = makeContract("concurrent execute");
     store.save(contract);
     await orchestrator.approve(contract.contract_id, "tina");
+    await runMockSandboxWorker(
+      orchestrator,
+      contract.contract_id,
+      containerHost,
+    );
 
     const results = await raceAll([
       () => orchestrator.execute(contract.contract_id),
@@ -140,6 +157,11 @@ describe("Chaos 3 / 双开并发抢占：状态转移排他性", () => {
     const contract = makeContract("concurrent merge");
     store.save(contract);
     await orchestrator.approve(contract.contract_id, "tina");
+    await runMockSandboxWorker(
+      orchestrator,
+      contract.contract_id,
+      containerHost,
+    );
     // 任务分支必须领先 base：否则 squash 无内容可提交
     fs.writeFileSync(
       path.join(worktreeFor(contract.contract_id), "src", "feature.ts"),
@@ -204,6 +226,7 @@ describe("Chaos 3 / 双开并发抢占：状态转移排他性", () => {
     const next = makeContract("after lock release");
     store.save(next);
     await orchestrator.approve(next.contract_id, "tina");
+    await runMockSandboxWorker(orchestrator, next.contract_id, containerHost);
     const outcome = await orchestrator.execute(next.contract_id);
     expect(outcome.contract.lifecycle_state).toBe("AUDITED");
 
@@ -218,8 +241,10 @@ describe("Chaos 3 / 双开并发抢占：状态转移排他性", () => {
 describe("Chaos 3 / HTTP 层并发语义：409 Conflict", () => {
   let repo: string;
   let daemon: StagentDaemon | null = null;
+  let restoreVerificationHost: (() => void) | null = null;
   let base: string;
   let token: string;
+  let containerHost: ReturnType<typeof createMockContainerHost>;
 
   beforeEach(async () => {
     repo = fs.mkdtempSync(path.join(os.tmpdir(), "stagent-chaos3-api-"));
@@ -231,8 +256,11 @@ describe("Chaos 3 / HTTP 层并发语义：409 Conflict", () => {
     git(repo, ["add", "."]);
     git(repo, ["commit", "-q", "-m", "init"]);
 
+    restoreVerificationHost = installMockVerificationContainerHost();
+    containerHost = createMockContainerHost();
     daemon = createDaemon({
       repoRoot: repo,
+      containerHost,
       // 端口段：与其余套件不重叠（原 3770–3775 与 ws-auth-handshake、ws-security 重叠），
       // 登记表见 tests/unit/test-port-map.test.ts
       startPort: 4509,
@@ -247,6 +275,8 @@ describe("Chaos 3 / HTTP 层并发语义：409 Conflict", () => {
   afterEach(async () => {
     if (daemon?.isRunning) await daemon.stop();
     daemon = null;
+    restoreVerificationHost?.();
+    restoreVerificationHost = null;
     safeRmSync(repo);
   });
 
@@ -266,6 +296,7 @@ describe("Chaos 3 / HTTP 层并发语义：409 Conflict", () => {
         description: "chaos3",
         acceptanceCriteria: ["ok"],
         writablePaths: ["src/**"],
+        workerSpec: { control_mode: "SANDBOX_ENFORCED" },
         commands: [
           {
             alias: "verify",
@@ -322,6 +353,12 @@ describe("Chaos 3 / HTTP 层并发语义：409 Conflict", () => {
       };
       expect(approvedBody.contract.lifecycle_state).toBe("EXECUTING");
       expect(approvedBody.contract.approval.approved_by).toBe("tina");
+
+      await runMockSandboxWorker(
+        daemon!.orchestrator,
+        contract.contract_id,
+        containerHost,
+      );
 
       const [a, b] = await Promise.all([
         fetch(`${base}/api/contracts/${contract.contract_id}/execute`, {

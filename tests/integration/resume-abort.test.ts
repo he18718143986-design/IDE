@@ -1,4 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import {
+  createMockContainerHost,
+  installMockVerificationContainerHost,
+  runMockSandboxWorker,
+} from "../helpers/a2-mock-execution";
 import fs from "node:fs";
 import { safeRmSync } from "../helpers/tmp";
 import os from "node:os";
@@ -21,6 +26,8 @@ describe("M8 / Resume 与 Abort 动作端点（Bearer 保护）", () => {
   let daemon: StagentDaemon | null = null;
   let base: string;
   let token: string;
+  let containerHost: ReturnType<typeof createMockContainerHost>;
+  let restoreVerificationHost: (() => void) | null = null;
 
   beforeEach(async () => {
     repo = fs.mkdtempSync(path.join(os.tmpdir(), "stagent-m8-actions-"));
@@ -32,8 +39,11 @@ describe("M8 / Resume 与 Abort 动作端点（Bearer 保护）", () => {
     git(repo, ["add", "."]);
     git(repo, ["commit", "-q", "-m", "init"]);
 
+    containerHost = createMockContainerHost();
+    restoreVerificationHost = installMockVerificationContainerHost();
     daemon = createDaemon({
       repoRoot: repo,
+      containerHost,
       startPort: 3690,
       endPort: 3695,
       enableCrashRecovery: false,
@@ -46,6 +56,8 @@ describe("M8 / Resume 与 Abort 动作端点（Bearer 保护）", () => {
   afterEach(async () => {
     if (daemon?.isRunning) await daemon.stop();
     daemon = null;
+    restoreVerificationHost?.();
+    restoreVerificationHost = null;
     safeRmSync(repo);
   });
 
@@ -67,6 +79,7 @@ describe("M8 / Resume 与 Abort 动作端点（Bearer 保护）", () => {
       description: "M8 action endpoints test",
       acceptanceCriteria: ["verify passes"],
       writablePaths: ["src/**"],
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
       commands: [
         {
           alias: "verify",
@@ -121,6 +134,11 @@ describe("M8 / Resume 与 Abort 动作端点（Bearer 保护）", () => {
     };
     expect(approvedBody.contract.lifecycle_state).toBe("EXECUTING");
     expect(approvedBody.contract.approval.approved_by).toBe("reviewer-1");
+    await runMockSandboxWorker(
+      daemon!.orchestrator,
+      contract.contract_id,
+      containerHost,
+    );
   }
 
   /** 直接把合同落盘状态改写为 PENDING_RESUME（模拟熔断/崩溃自愈后的挂起态） */

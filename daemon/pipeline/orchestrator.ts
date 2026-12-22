@@ -23,7 +23,10 @@ import {
   type TestIntegrityEvidence,
 } from "../../src/lib/evidence.schema";
 import { ContractStore } from "./contract-store";
-import { ScopedWorktreeGateway } from "../mcp/gateway";
+import {
+  ScopedWorktreeGateway,
+  assertContractControlModeEnforced,
+} from "../mcp/gateway";
 import {
   getExecTokenStore,
   tokenFingerprint,
@@ -761,6 +764,9 @@ export class ContractOrchestrator {
           );
         }
 
+        // A2: 待审批合同若 control_mode 非 SANDBOX_ENFORCED，直接拒绝且不修改合同/审批。
+        assertContractControlModeEnforced(current, `approve:${contractId}`);
+
         // TASK-C.22 / SSOT v2.0.2：Demo 门禁对“已生成未确认”也必须拒绝。
         // 新主路径传入快照求值结果；旧路径回退最新 Demo 记录。
         {
@@ -1304,6 +1310,9 @@ export class ContractOrchestrator {
       );
     }
 
+    // A2: 进行中合同到达执行检查点时同样强制门禁，fail-closed 且不修改状态。
+    assertContractControlModeEnforced(current, `execute:${contractId}`);
+
     // TASK-J.28：合同已登记任一条底线命令时，在构建网关前补齐缺项，
     // 使白名单与执行清单一致。空命令合同保持零命令兜底语义（G1 / N-⑩）。
     // TASK-P1.57（F2）：同名同形幂等跳过（SEALED_SPEC 正常路径不回归）；
@@ -1457,6 +1466,7 @@ export class ContractOrchestrator {
                 mountMode: "readonly_enforced",
               }),
               invokeVerificationCommand,
+              { containerExecution: true },
             )
           : await invokeVerificationCommand();
       if (res.error?.code === "E_SANDBOX_CONTAINER_BLOCKED") {
@@ -2051,6 +2061,11 @@ export class ContractOrchestrator {
     phase: "t" | "i",
     obligations: readonly TestObligation[],
   ): Promise<void> {
+    // A2: obligation 命令执行入口门禁（早于记录写入与 stagent_exec_command）。
+    assertContractControlModeEnforced(
+      contract,
+      `obligation:${contract.contract_id}:${phase}`,
+    );
     const dir = path.join(
       this.repoRoot,
       ".stagent",
@@ -2150,6 +2165,7 @@ export class ContractOrchestrator {
             ? await gateway.withCommandExecutor(
                 verificationRunner,
                 invokeObligationCommand,
+                { containerExecution: true },
               )
             : await invokeObligationCommand();
         if (res.error?.code === "E_SANDBOX_CONTAINER_BLOCKED") {
@@ -2248,6 +2264,9 @@ export class ContractOrchestrator {
           "run-worker",
         );
       }
+
+      // A2: 非 SANDBOX_ENFORCED 合同不得进入 Worker 执行路径。
+      assertContractControlModeEnforced(current, `run-worker:${contractId}`);
 
       // TASK-L.11：EXECUTING 内、T 段之前先跑设计步骤
       let activeDesignNote: DesignNote | undefined;

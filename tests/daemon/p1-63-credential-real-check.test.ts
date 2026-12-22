@@ -11,6 +11,7 @@
  * 全部样本为固定测试值（不是真实凭据），只装进测试用内存库。
  */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { createMockContainerHost } from "../helpers/a2-mock-execution";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
@@ -375,6 +376,7 @@ function pendingContract(
     description,
     acceptanceCriteria: ["command passes"],
     writablePaths: ["src/**"],
+    workerSpec: { control_mode: "SANDBOX_ENFORCED" },
     commands,
   });
   return softwareContractSchema.parse({
@@ -407,7 +409,12 @@ describe("TASK-P1.63 合同执行集成（只升不降）", () => {
     git(repo, ["add", "."]);
     git(repo, ["commit", "-q", "-m", "init"]);
     store = new ContractStore(repo);
-    orchestrator = new ContractOrchestrator({ repoRoot: repo });
+    const containerHost = createMockContainerHost();
+    orchestrator = new ContractOrchestrator({
+      repoRoot: repo,
+      containerHost,
+      verificationContainerHost: containerHost,
+    });
   });
 
   afterEach(() => {

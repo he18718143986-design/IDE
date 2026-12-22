@@ -194,7 +194,8 @@ describe("W.3 命令白名单与参数策略", () => {
       { executable: "node", args: ["-e", "process.exit(0)"] },
       { internal: true },
     );
-    expect(internalCall.isError).toBe(false);
+    expect(internalCall.isError).toBe(true);
+    expect(internalCall.error?.code).toBe("E_CONTROL_MODE_NOT_ENFORCED");
   });
 
   it("已授权 npx vitest run，追加 --config x 必须被拒", async () => {
@@ -221,16 +222,16 @@ describe("W.3 命令白名单与参数策略", () => {
     ).toBe("BARE_INTERPRETER");
   });
 
-  it("端口被占用时返回 E_PORT_CONFLICT 与白话说明", async () => {
+  it("GATEWAY_ENFORCED 合同的有效命令仍在执行入口被 A2 拒绝", async () => {
     const res = await gateway.callTool(
       "stagent_exec_command",
       { command_alias: "port" },
       { internal: true },
     );
     expect(res.isError).toBe(true);
-    expect(res.error?.code).toBe("E_PORT_CONFLICT");
-    expect(res.error?.message).toContain("端口被占用");
-    expect(res.error?.message).toContain("不是测试断言失败");
+    expect(res.error?.code).toBe("E_CONTROL_MODE_NOT_ENFORCED");
+    expect(res.error?.message).toContain("only SANDBOX_ENFORCED");
+    expect(res.error?.message).toContain("host spawn is disabled");
   });
 
   it("包启动器（npx/npm exec 等）拒绝追加位置参数", async () => {
@@ -280,14 +281,14 @@ describe("W.3 命令白名单与参数策略", () => {
       { command_alias: "portMention" },
       { internal: true },
     );
-    expect(mention.error?.code).toBe("E_VERIFICATION_FAILED");
+    expect(mention.error?.code).toBe("E_CONTROL_MODE_NOT_ENFORCED");
 
     const assertion = await gateway.callTool(
       "stagent_exec_command",
       { command_alias: "portAssert" },
       { internal: true },
     );
-    expect(assertion.error?.code).toBe("E_VERIFICATION_FAILED");
+    expect(assertion.error?.code).toBe("E_CONTROL_MODE_NOT_ENFORCED");
   });
 
   it("runCommand 白名单只做精确匹配，不再按前缀放行", async () => {

@@ -1,4 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import {
+  createMockContainerHost,
+  runMockSandboxWorker,
+} from "../helpers/a2-mock-execution";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
@@ -26,6 +30,7 @@ describe("TASK-P1.2 / P12-P3 ~ P12-P5: Evidence Ed25519 签名与合流验签集
   let keyDir: string;
   let store: ContractStore;
   let orchestrator: ContractOrchestrator;
+  let containerHost: ReturnType<typeof createMockContainerHost>;
   let originalPrivEnv: string | undefined;
   let originalPubEnv: string | undefined;
 
@@ -56,7 +61,12 @@ describe("TASK-P1.2 / P12-P3 ~ P12-P5: Evidence Ed25519 签名与合流验签集
     git(repo, ["commit", "-q", "-m", "init"]);
 
     store = new ContractStore(repo);
-    orchestrator = new ContractOrchestrator({ repoRoot: repo });
+    containerHost = createMockContainerHost();
+    orchestrator = new ContractOrchestrator({
+      repoRoot: repo,
+      containerHost,
+      verificationContainerHost: containerHost,
+    });
   });
 
   afterEach(() => {
@@ -80,6 +90,7 @@ describe("TASK-P1.2 / P12-P3 ~ P12-P5: Evidence Ed25519 签名与合流验签集
       description: "p1 signature gate test",
       acceptanceCriteria: ["verify passes"],
       writablePaths: ["src/**"],
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
       commands: [
         {
           alias: "verify",
@@ -103,6 +114,7 @@ describe("TASK-P1.2 / P12-P3 ~ P12-P5: Evidence Ed25519 签名与合流验签集
     store.save(c);
 
     await orchestrator.approve(c.contract_id, "auditor");
+    await runMockSandboxWorker(orchestrator, c.contract_id, containerHost);
     const worktree = path.join(
       repo,
       ".stagent",

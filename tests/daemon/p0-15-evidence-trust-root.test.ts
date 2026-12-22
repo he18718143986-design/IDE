@@ -1,4 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import {
+  createMockContainerHost,
+  runMockSandboxWorker,
+} from "../helpers/a2-mock-execution";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
@@ -87,13 +91,19 @@ describe("TASK-P0.15 Scope A: Evidence 信任根强制与受控合并门禁", ()
     signerPubPem?: string,
   ) => {
     const store = new ContractStore(repo);
-    const orchestrator = new ContractOrchestrator({ repoRoot: repo });
+    const containerHost = createMockContainerHost();
+    const orchestrator = new ContractOrchestrator({
+      repoRoot: repo,
+      containerHost,
+      verificationContainerHost: containerHost,
+    });
 
     const draft = createContractDraft({
       title,
       description: "p0.15 trust root test",
       acceptanceCriteria: ["verify passes"],
       writablePaths: ["src/**"],
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
       commands: [
         {
           alias: "verify",
@@ -117,6 +127,7 @@ describe("TASK-P0.15 Scope A: Evidence 信任根强制与受控合并门禁", ()
     store.save(c);
 
     await orchestrator.approve(c.contract_id, "auditor");
+    await runMockSandboxWorker(orchestrator, c.contract_id, containerHost);
     const worktree = path.join(
       repo,
       ".stagent",

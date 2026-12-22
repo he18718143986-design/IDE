@@ -1,4 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import {
+  createMockContainerHost,
+  installMockVerificationContainerHost,
+  runMockSandboxWorker,
+} from "../helpers/a2-mock-execution";
 import fs from "node:fs";
 import process from "node:process";
 import { safeRmSync } from "../helpers/tmp";
@@ -28,6 +33,8 @@ describe("D-4：目标分支前进的合并门禁与二选一决策（HTTP 接�
   let daemon: StagentDaemon | null = null;
   let base: string;
   let token: string;
+  let containerHost: ReturnType<typeof createMockContainerHost>;
+  let restoreVerificationHost: (() => void) | null = null;
   let originalTimingEnv: string | undefined;
 
   beforeEach(async () => {
@@ -43,8 +50,11 @@ describe("D-4：目标分支前进的合并门禁与二选一决策（HTTP 接�
     git(repo, ["add", "."]);
     git(repo, ["commit", "-q", "-m", "init"]);
 
+    containerHost = createMockContainerHost();
+    restoreVerificationHost = installMockVerificationContainerHost();
     daemon = createDaemon({
       repoRoot: repo,
+      containerHost,
       // 端口段：与其余套件不重叠（原 3790–3795 与 ws-security 的 3781–3790 重叠），
       // 登记表见 tests/unit/test-port-map.test.ts
       startPort: 4559,
@@ -59,6 +69,8 @@ describe("D-4：目标分支前进的合并门禁与二选一决策（HTTP 接�
   afterEach(async () => {
     if (daemon?.isRunning) await daemon.stop();
     daemon = null;
+    restoreVerificationHost?.();
+    restoreVerificationHost = null;
     if (originalTimingEnv === undefined) {
       delete process.env["STAGENT_P181D_TIMING"];
     } else {
@@ -94,6 +106,7 @@ describe("D-4：目标分支前进的合并门禁与二选一决策（HTTP 接�
       description: "目标分支前进后的合并决策",
       acceptanceCriteria: ["verify passes"],
       writablePaths: ["src/**"],
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
       commands: [
         {
           alias: "verify",
@@ -124,6 +137,15 @@ describe("D-4：目标分支前进的合并门禁与二选一决策（HTTP 接�
       { reviewer: "d4-tester" },
     );
     expect(approvedRes.status).toBe(200);
+    await runMockSandboxWorker(
+
+      daemon!.orchestrator,
+
+      contract.contract_id,
+
+      containerHost,
+
+    );
 
     // Worker 的真实改动：落在任务 Worktree 里，由 execute 提交
     const worktree = path.join(

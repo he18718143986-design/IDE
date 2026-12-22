@@ -5,6 +5,7 @@ import path from "node:path";
 import { safeRmSync } from "../helpers/tmp";
 
 import { ScopedWorktreeGateway } from "../../daemon/mcp/gateway";
+import { createMockCommandExecutor } from "../helpers/a2-mock-execution";
 import {
   packageLocalBaselineGateBin,
   packageLocalTsxPath,
@@ -15,16 +16,8 @@ import {
   softwareContractSchema,
 } from "../../src/lib/contract.schema";
 
-// 只把 runCommand 换成 spy（保留其余导出，CommandSecurityError 的 instanceof
-// 语义不变），用于直接断言「网关交给执行器的 argv 是什么」。
-vi.mock("../../daemon/runner/command-runner", async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import("../../daemon/runner/command-runner")>();
-  return { ...actual, runCommand: vi.fn(actual.runCommand) };
-});
-
-const { runCommand } = await import("../../daemon/runner/command-runner");
-const runCommandSpy = vi.mocked(runCommand);
+// Deterministic container executor mock records final argv; it never spawns a host process.
+const commandExecutorSpy = vi.fn(createMockCommandExecutor());
 
 /**
  * TASK-J.62：合同 `execute` 路径解析产品 CLI。
@@ -56,6 +49,7 @@ function makeContract(commands: CommandSpec[]) {
     description: "验证 execute 路径解析产品 CLI",
     acceptanceCriteria: ["命令可被解析并执行"],
     writablePaths: ["src/**"],
+    workerSpec: { control_mode: "SANDBOX_ENFORCED" },
     commands: commands as never,
   });
   const approved = softwareContractSchema.parse({
@@ -77,7 +71,7 @@ beforeEach(() => {
   fs.mkdirSync(path.join(worktree, "src"), { recursive: true });
   fs.mkdirSync(path.join(worktree, ".git"), { recursive: true });
   fs.writeFileSync(path.join(worktree, "package.json"), "{}\n");
-  runCommandSpy.mockClear();
+  commandExecutorSpy.mockClear();
 });
 
 afterEach(() => {
@@ -109,14 +103,19 @@ describe("TASK-J.62 execute 路径解析产品 CLI", () => {
     expect(fs.existsSync(TSX)).toBe(true);
     expect(fs.existsSync(BIN)).toBe(true);
 
-    await gateway.callTool(
-      "stagent_exec_command",
-      { executable: "stagent", args },
-      { internal: true },
+    await gateway.withCommandExecutor(
+      commandExecutorSpy,
+      () =>
+        gateway.callTool(
+          "stagent_exec_command",
+          { executable: "stagent", args },
+          { internal: true },
+        ),
+      { containerExecution: true },
     );
 
-    expect(runCommandSpy).toHaveBeenCalledTimes(1);
-    const [commandArg, options] = runCommandSpy.mock.calls[0]!;
+    expect(commandExecutorSpy).toHaveBeenCalledTimes(1);
+    const [commandArg, options] = commandExecutorSpy.mock.calls[0]!;
     const argv = options?.argv as { executable: string; args: string[] };
     expect(argv.executable).toBe(process.execPath);
     expect(argv.args[0]).toBe(TSX);
@@ -142,15 +141,20 @@ describe("TASK-J.62 execute 路径解析产品 CLI", () => {
       },
     ]);
 
-    const result = await gateway.callTool(
-      "stagent_exec_command",
-      { executable: "node", args },
-      { internal: true },
+    const result = await gateway.withCommandExecutor(
+      commandExecutorSpy,
+      () =>
+        gateway.callTool(
+          "stagent_exec_command",
+          { executable: "node", args },
+          { internal: true },
+        ),
+      { containerExecution: true },
     );
 
     expect(result.isError).toBe(false);
     expect((result.data as { exitCode: number }).exitCode).toBe(0);
-    const [, options] = runCommandSpy.mock.calls[0]!;
+    const [, options] = commandExecutorSpy.mock.calls[0]!;
     const argv = options?.argv as { executable: string; args: string[] };
     expect(argv).toEqual({ executable: "node", args });
     expect(options?.allowedCommands).toEqual([`node ${args.join(" ")}`]);
@@ -172,10 +176,15 @@ describe("TASK-J.62 execute 路径解析产品 CLI", () => {
     const spy = vi.spyOn(process, "execPath", "get");
     spy.mockReturnValue("");
 
-    const result = await gateway.callTool(
-      "stagent_exec_command",
-      { executable: "stagent", args },
-      { internal: true },
+    const result = await gateway.withCommandExecutor(
+      commandExecutorSpy,
+      () =>
+        gateway.callTool(
+          "stagent_exec_command",
+          { executable: "stagent", args },
+          { internal: true },
+        ),
+      { containerExecution: true },
     );
 
     expect(result.isError).toBe(true);
@@ -184,7 +193,7 @@ describe("TASK-J.62 execute 路径解析产品 CLI", () => {
       (result.error?.details as { reason?: string } | undefined)?.reason,
     ).toBe("missing_exec_path");
     // 解析在 runCommand 之前返回 → 执行器一次都没被调用
-    expect(runCommandSpy).not.toHaveBeenCalled();
+    expect(commandExecutorSpy).not.toHaveBeenCalled();
   });
 
   it("J62-P4：spawn ENOENT 返回 E_COMMAND_SPAWN_FAILED 并带 spawn_code", async () => {
@@ -198,10 +207,15 @@ describe("TASK-J.62 execute 路径解析产品 CLI", () => {
       },
     ]);
 
-    const result = await gateway.callTool(
-      "stagent_exec_command",
-      { executable: "stagent-does-not-exist-j62", args: [] },
-      { internal: true },
+    const result = await gateway.withCommandExecutor(
+      commandExecutorSpy,
+      () =>
+        gateway.callTool(
+          "stagent_exec_command",
+          { executable: "stagent-does-not-exist-j62", args: [] },
+          { internal: true },
+        ),
+      { containerExecution: true },
     );
 
     expect(result.isError).toBe(true);
@@ -224,19 +238,29 @@ describe("TASK-J.62 execute 路径解析产品 CLI", () => {
       },
     ]);
 
-    const failing = await gateway.callTool(
-      "stagent_exec_command",
-      { executable: "node", args: failArgs },
-      { internal: true },
+    const failing = await gateway.withCommandExecutor(
+      commandExecutorSpy,
+      () =>
+        gateway.callTool(
+          "stagent_exec_command",
+          { executable: "node", args: failArgs },
+          { internal: true },
+        ),
+      { containerExecution: true },
     );
     expect(failing.isError).toBe(true);
     expect((failing.data as { exitCode?: number }).exitCode).toBe(3);
     expect(failing.error?.code).toBe("E_VERIFICATION_FAILED");
 
-    const notWhitelisted = await gateway.callTool(
-      "stagent_exec_command",
-      { executable: "node", args: ["-e", "console.log('nope')"] },
-      { internal: true },
+    const notWhitelisted = await gateway.withCommandExecutor(
+      commandExecutorSpy,
+      () =>
+        gateway.callTool(
+          "stagent_exec_command",
+          { executable: "node", args: ["-e", "console.log('nope')"] },
+          { internal: true },
+        ),
+      { containerExecution: true },
     );
     expect(notWhitelisted.isError).toBe(true);
     expect(notWhitelisted.error?.code).toBe("E_UNAUTHORIZED_COMMAND");
@@ -255,13 +279,18 @@ describe("TASK-J.62 execute 路径解析产品 CLI", () => {
     ]);
 
     // 合同里没有这一条 → 不得因「解析后自动入白名单」而放行
-    const result = await gateway.callTool(
-      "stagent_exec_command",
-      {
-        executable: "stagent",
-        args: ["check", "baseline-gate", "--id", "other"],
-      },
-      { internal: true },
+    const result = await gateway.withCommandExecutor(
+      commandExecutorSpy,
+      () =>
+        gateway.callTool(
+          "stagent_exec_command",
+          {
+            executable: "stagent",
+            args: ["check", "baseline-gate", "--id", "other"],
+          },
+          { internal: true },
+        ),
+      { containerExecution: true },
     );
 
     expect(result.isError).toBe(true);

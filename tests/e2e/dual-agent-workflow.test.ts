@@ -19,6 +19,10 @@ import {
 import type { SoftwareContract } from "../../src/lib/contract.schema";
 import { git } from "../helpers/git";
 import {
+  createMockContainerHost,
+  runMockSandboxWorker,
+} from "../helpers/a2-mock-execution";
+import {
   PASS,
   TAMPERED_TEST,
   initRepo,
@@ -31,8 +35,19 @@ import {
  */
 const pendingContract = (
   params: Parameters<typeof basePendingContract>[0],
-): SoftwareContract =>
-  basePendingContract({ ...params, creationMode: "SEALED_SPEC" });
+): SoftwareContract => {
+  const contract = basePendingContract({
+    ...params,
+    creationMode: "SEALED_SPEC",
+  });
+  return {
+    ...contract,
+    worker_spec: {
+      ...contract.worker_spec,
+      control_mode: "SANDBOX_ENFORCED",
+    },
+  };
+};
 
 /**
  * TASK-E.1：双 Agent 协同 + Vibe / Protected 双模式全链路（真实编排器驱动）。
@@ -46,14 +61,18 @@ const pendingContract = (
  *   4 字段 Git Trailer；与用户改动冲突时永远以用户版本为准（User-First Discard）。
  *
  * 全过程使用真实 `ContractOrchestrator` / `ContractStore` / `squashMerge` /
- * 真实 Git 临时仓库（`os.tmpdir()`，符合 test-isolation 守卫），不使用任何 mock。
+ * 真实 Git 临时仓库（`os.tmpdir()`，符合 test-isolation 守卫）；只 mock 独立验证容器宿主。
  */
 
 let repo: string;
 
 function seed(contract: SoftwareContract): ContractOrchestrator {
   new ContractStore(repo).save(contract);
-  return new ContractOrchestrator({ repoRoot: repo });
+  return new ContractOrchestrator({
+    repoRoot: repo,
+    containerHost: createMockContainerHost(),
+    verificationContainerHost: createMockContainerHost(),
+  });
 }
 
 function worktreeOf(contractId: string): string {
@@ -72,6 +91,7 @@ function readSilentRecords(): Array<Record<string, unknown>> {
 
 /** 用真实网关 + 假模型客户端驱动一次 Worker 写入（网关/预算/范围校验都是真的） */
 async function runWorkerOnce(
+  orchestrator: ContractOrchestrator,
   contract: SoftwareContract,
   worktree: string,
   changes: Array<{ path: string; content: string }>,
@@ -94,6 +114,7 @@ async function runWorkerOnce(
   });
   const result = await worker.run();
   expect(result.applied).toBe(true);
+  await runMockSandboxWorker(orchestrator, contract.contract_id);
 }
 
 beforeEach(() => {
@@ -154,7 +175,7 @@ describe("E2E / Vibe 自由模式全链路（零弹窗 + 自动检查点 + 一�
     const admission = await orchestrator.admit(contract.contract_id);
     const worktree = worktreeOf(contract.contract_id);
 
-    await runWorkerOnce(admission.contract, worktree, [
+    await runWorkerOnce(orchestrator, admission.contract, worktree, [
       { path: "src/b.ts", content: "export const b = 2;\n" },
     ]);
 
@@ -197,7 +218,7 @@ describe("E2E / Vibe 自由模式全链路（零弹窗 + 自动检查点 + 一�
     const admission = await orchestrator.admit(contract.contract_id);
     const worktree = worktreeOf(contract.contract_id);
 
-    await runWorkerOnce(admission.contract, worktree, [
+    await runWorkerOnce(orchestrator, admission.contract, worktree, [
       { path: "src/b.ts", content: "export const b = 2;\n" },
     ]);
     const outcome = await orchestrator.execute(contract.contract_id);
@@ -315,7 +336,7 @@ describe("E2E / Protected 保护模式全链路（1 张卡 + Gate 0~4 + Trailer 
     const orchestrator = seed(contract);
     const admission = await orchestrator.admit(contract.contract_id);
     const worktree = worktreeOf(contract.contract_id);
-    await runWorkerOnce(admission.contract, worktree, [
+    await runWorkerOnce(orchestrator, admission.contract, worktree, [
       { path: "src/b.ts", content: "export const b = 2;\n" },
     ]);
     const outcome = await orchestrator.execute(contract.contract_id);
@@ -358,11 +379,25 @@ describe("E2E / Protected 保护模式全链路（1 张卡 + Gate 0~4 + Trailer 
     fs.writeFileSync(evidenceFile, originalEvidence, "utf8");
 
     // Gate 2b：证据不属于本合同
+    const mismatchedEvidence = JSON.parse(originalEvidence) as Record<
+      string,
+      unknown
+    > & {
+      sandbox_witness?: Record<string, unknown>;
+    };
     fs.writeFileSync(
       evidenceFile,
       JSON.stringify({
-        ...(JSON.parse(originalEvidence) as Record<string, unknown>),
-        contract_id: "contract_other",
+        ...mismatchedEvidence,
+        contract_id: pending.contract_id,
+        ...(mismatchedEvidence.sandbox_witness === undefined
+          ? {}
+          : {
+              sandbox_witness: {
+                ...mismatchedEvidence.sandbox_witness,
+                contract_id: pending.contract_id,
+              },
+            }),
       }),
       "utf8",
     );
@@ -442,7 +477,7 @@ describe("E2E / Protected 保护模式全链路（1 张卡 + Gate 0~4 + Trailer 
 
     const worktree = worktreeOf(contract.contract_id);
     // AI 改了登录文件（与用户即将改的同一文件冲突），并新增一个不冲突文件
-    await runWorkerOnce(approved.contract, worktree, [
+    await runWorkerOnce(orchestrator, approved.contract, worktree, [
       {
         path: "src/auth/login.ts",
         content: "export const login = () => 'AI';\n",

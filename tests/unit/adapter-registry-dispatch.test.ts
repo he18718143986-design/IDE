@@ -291,7 +291,7 @@ describe("D. 真实派工路径：orchestrator 经 Registry 派工", () => {
       description: "registry-driven worker dispatch",
       acceptanceCriteria: ["能用"],
       writablePaths: ["src/**"],
-      workerSpec: { adapter_id: adapterId },
+      workerSpec: { adapter_id: adapterId, control_mode: "SANDBOX_ENFORCED" },
       commands: [
         {
           alias: "verify",
