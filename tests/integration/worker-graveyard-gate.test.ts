@@ -199,10 +199,9 @@ function createFixtureDependencyPreparationPort(
         throw new Error("fixture dependency plan is not install-bound");
       }
 
-      fs.mkdirSync(
-        path.join(plan.binding.worktreePathReal, "node_modules"),
-        { recursive: true },
-      );
+      fs.mkdirSync(path.join(plan.binding.worktreePathReal, "node_modules"), {
+        recursive: true,
+      });
       fs.mkdirSync(path.dirname(plan.binding.manifestPath), {
         recursive: true,
       });
