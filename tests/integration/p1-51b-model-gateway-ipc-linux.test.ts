@@ -145,9 +145,9 @@ type DockerMountEvidence = {
 type DockerRunEvidence = {
   argv_has_vendor_key: boolean;
   inspection?: {
-    network_mode?: string;
-    state?: string;
-    exit_code?: number | null;
+    network_mode?: string | undefined;
+    state?: string | undefined;
+    exit_code?: number | null | undefined;
     env_keys: string[];
     vendor_secret_env_present: boolean;
     gateway_socket_mount_present: boolean;
