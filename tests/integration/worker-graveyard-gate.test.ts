@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { safeRmSync } from "../helpers/tmp";
 import { git } from "../helpers/git";
@@ -50,6 +51,185 @@ import {
 import { buildGatePack } from "../../daemon/guard/worker-graveyard-gate";
 import { MergeGateError, squashMerge } from "../../daemon/pipeline/merger";
 import { evidenceBundleSchema } from "../../src/lib/evidence.schema";
+import type { DependencyPreparationPort } from "../../daemon/deps/resolver";
+
+const STAGENT_ROOT = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../..",
+);
+
+function writeFixturePackageLock(
+  repoRoot: string,
+  name: string,
+  dependencies: Record<string, string> = {},
+  devDependencies: Record<string, string> = {},
+): void {
+  type LockPackage = {
+    dependencies?: Record<string, string>;
+    optionalDependencies?: Record<string, string>;
+    peerDependencies?: Record<string, string>;
+    peerDependenciesMeta?: Record<string, { optional?: boolean }>;
+    [key: string]: unknown;
+  };
+
+  const source = JSON.parse(
+    fs.readFileSync(path.join(STAGENT_ROOT, "package-lock.json"), "utf8"),
+  ) as {
+    lockfileVersion: number;
+    packages: Record<string, LockPackage>;
+  };
+  const sourcePackages = source.packages;
+  const included = new Set<string>();
+  const pending = [
+    ...Object.keys(dependencies),
+    ...Object.keys(devDependencies),
+  ].map((dependency) => `node_modules/${dependency}`);
+
+  while (pending.length > 0) {
+    const packagePath = pending.pop()!;
+    if (included.has(packagePath)) continue;
+
+    const packageInfo = sourcePackages[packagePath];
+    if (!packageInfo) {
+      throw new Error(`fixture lockfile is missing ${packagePath}`);
+    }
+    included.add(packagePath);
+
+    const dependencyNames = new Set([
+      ...Object.keys(packageInfo.dependencies ?? {}),
+      ...Object.keys(packageInfo.optionalDependencies ?? {}),
+    ]);
+    for (const peerName of Object.keys(packageInfo.peerDependencies ?? {})) {
+      if (!packageInfo.peerDependenciesMeta?.[peerName]?.optional) {
+        dependencyNames.add(peerName);
+      }
+    }
+
+    for (const dependencyName of dependencyNames) {
+      const directPath = `node_modules/${dependencyName}`;
+      if (sourcePackages[directPath]) {
+        pending.push(directPath);
+        continue;
+      }
+
+      const candidates = Object.keys(sourcePackages).filter((candidate) =>
+        candidate.endsWith(`/node_modules/${dependencyName}`),
+      );
+      if (candidates.length !== 1) {
+        throw new Error(
+          `fixture lockfile cannot resolve ${dependencyName} from ${packagePath}`,
+        );
+      }
+      pending.push(candidates[0]!);
+    }
+  }
+
+  const version = "1.0.0";
+  const packages: Record<string, LockPackage> = {
+    "": {
+      name,
+      version,
+      ...(Object.keys(dependencies).length > 0 ? { dependencies } : {}),
+      ...(Object.keys(devDependencies).length > 0 ? { devDependencies } : {}),
+    },
+  };
+  for (const packagePath of [...included].sort()) {
+    packages[packagePath] = sourcePackages[packagePath]!;
+  }
+
+  const lock = {
+    name,
+    version,
+    lockfileVersion: source.lockfileVersion,
+    requires: true,
+    packages,
+  };
+  // Keep the fixture lockfile byte-identical across host/worktree checkouts.
+  fs.writeFileSync(
+    path.join(repoRoot, ".gitattributes"),
+    "package-lock.json -text\n",
+    "utf8",
+  );
+  fs.writeFileSync(
+    path.join(repoRoot, "package-lock.json"),
+    JSON.stringify(lock, null, 2) + "\n",
+    "utf8",
+  );
+}
+
+function createFixtureDependencyPreparationPort(
+  repoRoot: string,
+): DependencyPreparationPort {
+  const hash = (data: Buffer | string): string =>
+    createHash("sha256").update(data).digest("hex");
+
+  return {
+    async validateForWorktree(input) {
+      const repoRootReal = fs.realpathSync(repoRoot);
+      const worktreePathReal = fs.realpathSync(input.worktreePath);
+      const hostLockfilePath = path.join(repoRootReal, "package-lock.json");
+      const lockfilePath = path.join(worktreePathReal, "package-lock.json");
+      const hostLockfile = fs.readFileSync(hostLockfilePath);
+      const worktreeLockfile = fs.readFileSync(lockfilePath);
+      const lockfileSha256 = hash(worktreeLockfile);
+      if (hash(hostLockfile) !== lockfileSha256) {
+        throw new Error("fixture host/worktree lockfiles differ");
+      }
+
+      return {
+        binding: {
+          repoRootReal,
+          contractId: input.contractId,
+          worktreePathReal,
+          lockfilePath,
+          lockfileSha256,
+          manifestPath: path.join(
+            repoRootReal,
+            ".stagent",
+            "dependency-manifests",
+            `${input.contractId}.json`,
+          ),
+        },
+        action: "INSTALL",
+        securityProof: { kind: "ISOLATED_COPY_MANIFEST" },
+        consumed: false,
+      };
+    },
+
+    async applyValidated(plan) {
+      if (
+        plan.action !== "INSTALL" ||
+        !plan.binding.lockfilePath ||
+        !plan.binding.lockfileSha256
+      ) {
+        throw new Error("fixture dependency plan is not install-bound");
+      }
+
+      fs.mkdirSync(path.join(plan.binding.worktreePathReal, "node_modules"), {
+        recursive: true,
+      });
+      fs.mkdirSync(path.dirname(plan.binding.manifestPath), {
+        recursive: true,
+      });
+
+      const manifest = {
+        lockfile_sha256: plan.binding.lockfileSha256,
+        source: "test-fixture-port:empty-private-copy",
+        files: [],
+        created_at: "2026-12-22T00:00:00.000Z",
+      };
+      const raw = `${JSON.stringify(manifest, null, 2)}\n`;
+      fs.writeFileSync(plan.binding.manifestPath, raw, {
+        flag: "wx",
+        mode: 0o600,
+      });
+      plan.securityProof = {
+        kind: "ISOLATED_COPY_MANIFEST",
+        manifestSha256: hash(raw),
+      };
+    },
+  };
+}
 
 /** 端口登记声明（TM-GI · 3950–3959）——供 test-port-map 扫描；本套件当前不起 HTTP。 */
 const _PORT_RESERVATION = { startPort: 3950, endPort: 3959 };
@@ -141,6 +321,7 @@ function initRepo(): string {
       2,
     ),
   );
+  writeFixturePackageLock(repo, "tm-gi", { lodash: "^4.0.0" });
   git(repo, ["add", "."]);
   git(repo, ["commit", "-q", "-m", "init"]);
   return repo;
@@ -316,6 +497,7 @@ describe("TM-GI worker graveyard gate wiring", () => {
       containerHost,
       verificationContainerHost: containerHost,
       registry: createMockSandboxAiWorkerRegistry(),
+      dependencyPreparation: createFixtureDependencyPreparationPort(repo),
     });
     await orch.approve(seeded.contract_id, "tina");
 
@@ -437,6 +619,7 @@ describe("TM-GI worker graveyard gate wiring", () => {
       containerHost,
       verificationContainerHost: containerHost,
       registry: createMockSandboxAiWorkerRegistry(),
+      dependencyPreparation: createFixtureDependencyPreparationPort(repo),
     });
     await orch.approve(seeded.contract_id, "tina");
 

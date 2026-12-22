@@ -10,6 +10,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { safeRmSync } from "../helpers/tmp";
 import { git } from "../helpers/git";
@@ -19,6 +20,7 @@ import {
 } from "../helpers/a2-mock-execution";
 import { createDaemon, type StagentDaemon } from "../../daemon/server";
 import { ContractOrchestrator } from "../../daemon/pipeline/orchestrator";
+import type { DependencyPreparationPort } from "../../daemon/deps/resolver";
 import type { IntentCompilerModelClient } from "../../daemon/supervisor/intent-compiler/compile-loop";
 import {
   readSchemeLedger,
@@ -48,6 +50,206 @@ const USER_TEXT = "我要一个问候页，打开就能看到问候语";
 const GREETING = "你好，黄金切片";
 const STUB_PREVIEW_BADGE = "真机预览（非 Demo 假页）";
 const REAL_APP_MARKER = "GOLDEN_SLICE_APP";
+
+function createFixtureDependencyPreparationPort(
+  repoRoot: string,
+): DependencyPreparationPort {
+  const hash = (data: Buffer | string): string =>
+    createHash("sha256").update(data).digest("hex");
+
+  return {
+    async validateForWorktree(input) {
+      const repoRootReal = fs.realpathSync(repoRoot);
+      const worktreePathReal = fs.realpathSync(input.worktreePath);
+      const expectedWorktreePath = path.join(
+        repoRootReal,
+        ".stagent",
+        "worktrees",
+        `task-${input.contractId}`,
+      );
+      if (
+        path.resolve(input.repoRoot) !== repoRootReal ||
+        path.resolve(input.worktreePath) !== expectedWorktreePath ||
+        worktreePathReal !== expectedWorktreePath
+      ) {
+        throw new Error("fixture dependency plan path binding is invalid");
+      }
+
+      const hostLockfilePath = path.join(repoRootReal, "package-lock.json");
+      const lockfilePath = path.join(worktreePathReal, "package-lock.json");
+      const hostLockfile = fs.readFileSync(hostLockfilePath);
+      const worktreeLockfile = fs.readFileSync(lockfilePath);
+      const lockfileSha256 = hash(worktreeLockfile);
+      if (hash(hostLockfile) !== lockfileSha256) {
+        throw new Error("fixture host/worktree lockfiles differ");
+      }
+
+      return {
+        binding: {
+          repoRootReal,
+          contractId: input.contractId,
+          worktreePathReal,
+          lockfilePath,
+          lockfileSha256,
+          manifestPath: path.join(
+            repoRootReal,
+            ".stagent",
+            "dependency-manifests",
+            `${input.contractId}.json`,
+          ),
+        },
+        action: "INSTALL",
+        securityProof: { kind: "ISOLATED_COPY_MANIFEST" },
+        consumed: false,
+      };
+    },
+
+    async applyValidated(plan) {
+      if (
+        plan.action !== "INSTALL" ||
+        !plan.binding.lockfilePath ||
+        !plan.binding.lockfileSha256
+      ) {
+        throw new Error("fixture dependency plan is not install-bound");
+      }
+
+      const currentLockHash = hash(fs.readFileSync(plan.binding.lockfilePath));
+      const hostLockHash = hash(
+        fs.readFileSync(
+          path.join(plan.binding.repoRootReal, "package-lock.json"),
+        ),
+      );
+      if (
+        currentLockHash !== plan.binding.lockfileSha256 ||
+        hostLockHash !== plan.binding.lockfileSha256
+      ) {
+        throw new Error("fixture lockfile binding changed before apply");
+      }
+
+      fs.mkdirSync(path.join(plan.binding.worktreePathReal, "node_modules"), {
+        recursive: true,
+      });
+      fs.mkdirSync(path.dirname(plan.binding.manifestPath), {
+        recursive: true,
+      });
+
+      const manifest = {
+        lockfile_sha256: plan.binding.lockfileSha256,
+        source: "test-fixture-port:empty-private-copy",
+        files: [],
+        created_at: "2026-12-22T00:00:00.000Z",
+      };
+      const raw = `${JSON.stringify(manifest, null, 2)}\n`;
+      fs.writeFileSync(plan.binding.manifestPath, raw, {
+        flag: "wx",
+        mode: 0o600,
+      });
+      plan.securityProof = {
+        kind: "ISOLATED_COPY_MANIFEST",
+        manifestSha256: hash(raw),
+      };
+    },
+  };
+}
+
+function writeFixturePackageLock(
+  repoRoot: string,
+  name: string,
+  dependencies: Record<string, string> = {},
+  devDependencies: Record<string, string> = {},
+): void {
+  type LockPackage = {
+    dependencies?: Record<string, string>;
+    optionalDependencies?: Record<string, string>;
+    peerDependencies?: Record<string, string>;
+    peerDependenciesMeta?: Record<string, { optional?: boolean }>;
+    [key: string]: unknown;
+  };
+
+  const source = JSON.parse(
+    fs.readFileSync(path.join(STAGENT_ROOT, "package-lock.json"), "utf8"),
+  ) as {
+    lockfileVersion: number;
+    packages: Record<string, LockPackage>;
+  };
+  const sourcePackages = source.packages;
+  const included = new Set<string>();
+  const pending = [
+    ...Object.keys(dependencies),
+    ...Object.keys(devDependencies),
+  ].map((dependency) => `node_modules/${dependency}`);
+
+  while (pending.length > 0) {
+    const packagePath = pending.pop()!;
+    if (included.has(packagePath)) continue;
+
+    const packageInfo = sourcePackages[packagePath];
+    if (!packageInfo) {
+      throw new Error(`fixture lockfile is missing ${packagePath}`);
+    }
+    included.add(packagePath);
+
+    const dependencyNames = new Set([
+      ...Object.keys(packageInfo.dependencies ?? {}),
+      ...Object.keys(packageInfo.optionalDependencies ?? {}),
+    ]);
+    for (const peerName of Object.keys(packageInfo.peerDependencies ?? {})) {
+      if (!packageInfo.peerDependenciesMeta?.[peerName]?.optional) {
+        dependencyNames.add(peerName);
+      }
+    }
+
+    for (const dependencyName of dependencyNames) {
+      const directPath = `node_modules/${dependencyName}`;
+      if (sourcePackages[directPath]) {
+        pending.push(directPath);
+        continue;
+      }
+
+      const candidates = Object.keys(sourcePackages).filter((candidate) =>
+        candidate.endsWith(`/node_modules/${dependencyName}`),
+      );
+      if (candidates.length !== 1) {
+        throw new Error(
+          `fixture lockfile cannot resolve ${dependencyName} from ${packagePath}`,
+        );
+      }
+      pending.push(candidates[0]!);
+    }
+  }
+
+  const version = "1.0.0";
+  const packages: Record<string, LockPackage> = {
+    "": {
+      name,
+      version,
+      ...(Object.keys(dependencies).length > 0 ? { dependencies } : {}),
+      ...(Object.keys(devDependencies).length > 0 ? { devDependencies } : {}),
+    },
+  };
+  for (const packagePath of [...included].sort()) {
+    packages[packagePath] = sourcePackages[packagePath]!;
+  }
+
+  const lock = {
+    name,
+    version,
+    lockfileVersion: source.lockfileVersion,
+    requires: true,
+    packages,
+  };
+  // Keep the fixture lockfile byte-identical across host/worktree checkouts.
+  fs.writeFileSync(
+    path.join(repoRoot, ".gitattributes"),
+    "package-lock.json -text\n",
+    "utf8",
+  );
+  fs.writeFileSync(
+    path.join(repoRoot, "package-lock.json"),
+    JSON.stringify(lock, null, 2) + "\n",
+    "utf8",
+  );
+}
 
 class CaptureAdapter implements ChatAdapter {
   calls: AdapterRunInput[] = [];
@@ -116,7 +318,7 @@ describe("TASK-L.6 黄金切片 E2E（一句需求 → 合入）", () => {
             test: "node -e \"require('assert').strictEqual(1 + 1, 2)\"",
             typecheck: "node -e \"require('assert').ok(1 < 2)\"",
           },
-          devDependencies: { vitest: "^3.0.0" },
+          devDependencies: { vitest: "^4.1.10" },
         },
         null,
         2,
@@ -135,6 +337,14 @@ describe("TASK-L.6 黄金切片 E2E（一句需求 → 合入）", () => {
         "});",
         "",
       ].join("\n"),
+    );
+    writeFixturePackageLock(
+      repo,
+      "golden-slice-app",
+      {},
+      {
+        vitest: "^4.1.10",
+      },
     );
     git(repo, ["add", "."]);
     git(repo, ["commit", "-q", "-m", "init golden fixture"]);
@@ -255,6 +465,15 @@ describe("TASK-L.6 黄金切片 E2E（一句需求 → 合入）", () => {
       )
     ) {
       throw new Error("failed to inject test verification ContainerHostPort");
+    }
+    if (
+      !Reflect.set(
+        daemonOrchestrator,
+        "dependencyPreparation",
+        createFixtureDependencyPreparationPort(repo),
+      )
+    ) {
+      throw new Error("failed to inject test DependencyPreparationPort");
     }
     base = `http://127.0.0.1:${info.port}`;
     token = daemon.getSessionToken() ?? "";
@@ -461,11 +680,11 @@ describe("TASK-L.6 黄金切片 E2E（一句需求 → 合入）", () => {
     );
     expect(fs.existsSync(worktree)).toBe(true);
 
-    // 真跑 vitest / stagent check：共享 IDE node_modules
-    const nmLink = path.join(worktree, "node_modules");
-    if (!fs.existsSync(nmLink)) {
-      fs.symlinkSync(path.join(STAGENT_ROOT, "node_modules"), nmLink, "dir");
-    }
+    // 真跑 vitest / stagent check：使用 B2 隔离依赖副本
+    const nmPath = path.join(worktree, "node_modules");
+    const nmStat = fs.lstatSync(nmPath);
+    expect(nmStat.isDirectory()).toBe(true);
+    expect(nmStat.isSymbolicLink()).toBe(false);
 
     const redTest = [
       'import { it, expect } from "vitest";',

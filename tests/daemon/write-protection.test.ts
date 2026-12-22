@@ -128,7 +128,11 @@ describe("M8-fix / TASK-A.3 写保护探测与依赖降级", () => {
       },
     });
     expect(calls[1]?.cmd).toBe("pnpm");
-    expect(calls[1]?.args).toEqual(["install", "--frozen-lockfile"]);
+    expect(calls[1]?.args).toEqual([
+      "install",
+      "--frozen-lockfile",
+      "--package-import-method=copy",
+    ]);
   });
 
   it("隔离安装失败如实返回 success=false", async () => {

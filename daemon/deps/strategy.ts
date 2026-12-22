@@ -146,7 +146,7 @@ export async function runIsolatedInstall(options: {
     manager === "npm"
       ? ["ci", "--no-audit", "--no-fund"]
       : manager === "pnpm"
-        ? ["install", "--frozen-lockfile"]
+        ? ["install", "--frozen-lockfile", "--package-import-method=copy"]
         : ["install", "--immutable"];
 
   const start = performance.now();
