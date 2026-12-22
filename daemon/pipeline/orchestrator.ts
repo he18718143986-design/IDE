@@ -132,7 +132,13 @@ import {
 } from "../supervisor/preview/resolve-playtest-check-args";
 import { OpenAiWorkerClient } from "../worker/openai-client";
 import type { ModelGatewayWitnessSnapshot } from "../worker/cli-host/model-gateway-proxy";
-import { planDependencyStrategy, runIsolatedInstall } from "../deps/strategy";
+import {
+  assertDependencyPreparationBindingCurrent,
+  assertValidatedDependencyCopy,
+  createDefaultDependencyPreparationPort,
+  unmountDependencySymlink,
+  type DependencyPreparationPort,
+} from "../deps/resolver";
 import {
   createTaskWorktree,
   DirtyWorktreeConfirmationRequiredError,
@@ -230,6 +236,8 @@ export interface OrchestratorOptions {
    * an explicit undefined means production is unconfigured and must BLOCK.
    */
   verificationContainerHost?: ContainerHostPort | undefined;
+  /** Process-local dependency preparation seam for isolated-copy fixtures. */
+  dependencyPreparation?: DependencyPreparationPort | undefined;
 }
 
 export interface ExecutionOutcome {
@@ -513,6 +521,7 @@ export class ContractOrchestrator {
   private readonly containerHost: ContainerHostPort | undefined;
   /** Dedicated verification host; never implicitly aliases the production Worker host. */
   private readonly verificationContainerHost: ContainerHostPort | undefined;
+  private readonly dependencyPreparation: DependencyPreparationPort;
   /**
    * TASK-W.5c-iii：合同 → 最近一次派工的沙箱执行见证。
    *
@@ -534,6 +543,33 @@ export class ContractOrchestrator {
     this.designNoteGenerator = options.designNoteGenerator;
     this.workerRegistry = options.registry ?? createDefaultWorkerRegistry();
     this.containerHost = options.containerHost;
+    this.dependencyPreparation =
+      options.dependencyPreparation ??
+      createDefaultDependencyPreparationPort({
+        repoRoot: this.repoRoot,
+        runner: (command, args, cwd) =>
+          new Promise((resolve) => {
+            const child = spawn(command, args, {
+              cwd,
+              stdio: "ignore",
+              env: { ...process.env, CI: "true" },
+              detached: true,
+            });
+            const timer = setTimeout(() => {
+              void killProcessTree(child.pid ?? 0, { graceMs: 1_000 }).finally(
+                () => resolve({ code: 124 }),
+              );
+            }, 300_000);
+            child.on("close", (code) => {
+              clearTimeout(timer);
+              resolve({ code: code ?? 1 });
+            });
+            child.on("error", () => {
+              clearTimeout(timer);
+              resolve({ code: 1 });
+            });
+          }),
+      });
     // Production Daemon always passes verificationContainerHost explicitly,
     // including undefined when its digest-pinned image is unavailable. Direct
     // Orchestrator tests may inject containerHost, but that path is never used
@@ -2659,47 +2695,29 @@ export class ContractOrchestrator {
   }
 
   /**
-   * 依赖准备（ADR-002）：host symlink 挂载路径已关闭。
-   * 锁文件不一致（需变更依赖）时仍等待用户授权；
-   * 锁文件一致时使用既有 Worktree 隔离安装路径。
+   * B2: Phase 2 validates a worktree-bound plan; Phase 3 applies or reuses a
+   * manifest-verified private copy. This covers dependency-copy integrity only and does not unblock B3.
    */
   private async prepareDependencies(contractId: string): Promise<void> {
     const worktreePath = getWorktreePath(this.repoRoot, contractId);
-    const plan = await planDependencyStrategy({
-      repoRoot: this.repoRoot,
-      worktreePath,
-    });
+    const nodeModulesPath = path.join(worktreePath, "node_modules");
+    const oldEntry = fs.lstatSync(nodeModulesPath, { throwIfNoEntry: false });
+    if (oldEntry?.isSymbolicLink()) {
+      const removed = await unmountDependencySymlink(worktreePath);
+      const remaining = fs.lstatSync(nodeModulesPath, { throwIfNoEntry: false });
+      if (!removed || remaining?.isSymbolicLink()) {
+        throw new Error("E_DEPENDENCY_HOST_SYMLINK_FORBIDDEN: failed to remove stale symlink");
+      }
+    }
 
-    // 需要变更依赖时必须由用户显式授权，先不安装
-    if (plan.requiresAuthorization || !plan.lockfile.name) return;
-
-    await runIsolatedInstall({
-      worktreePath,
-      runner: (command, args, cwd) =>
-        new Promise((resolve) => {
-          // 独立进程组：包管理器的后代进程（postinstall、node-gyp 等）
-          // 必须整树回收，否则会残留占用 Worktree 文件锁
-          const child = spawn(command, args, {
-            cwd,
-            stdio: "ignore",
-            env: { ...process.env, CI: "true" },
-            detached: true,
-          });
-          const timer = setTimeout(() => {
-            void killProcessTree(child.pid ?? 0, { graceMs: 1_000 }).finally(
-              () => resolve({ code: 124 }),
-            );
-          }, 300_000);
-          child.on("close", (code) => {
-            clearTimeout(timer);
-            resolve({ code: code ?? 1 });
-          });
-          child.on("error", () => {
-            clearTimeout(timer);
-            resolve({ code: 1 });
-          });
-        }),
-    });
+    const input = { repoRoot: this.repoRoot, contractId, worktreePath };
+    const validated = await this.dependencyPreparation.validateForWorktree(input);
+    assertDependencyPreparationBindingCurrent(validated, input);
+    if (validated.consumed) throw new Error("E_DEPENDENCY_PLAN_CONSUMED: dependency plan has already been applied");
+    validated.consumed = true;
+    await this.dependencyPreparation.applyValidated(validated);
+    assertDependencyPreparationBindingCurrent(validated, input);
+    assertValidatedDependencyCopy(validated);
   }
 
   private buildRuntime(

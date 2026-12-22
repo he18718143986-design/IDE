@@ -123,8 +123,8 @@ export function resolveCommandTimeoutSeconds(
 /**
  * A2 执行模式门禁：只有 SANDBOX_ENFORCED 合同允许执行命令。
  *
- * 该门禁只声明“非 SANDBOX_ENFORCED 合同不可执行”，不解除 B1/B3：
- * SHARED_SYMLINK 仍在，host node_modules 整体写隔离仍需 A/B 其他批次解决。
+ * 该门禁只声明“非 SANDBOX_ENFORCED 合同不可执行”，不解除 B3：
+ * host symlink 挂载路径已关闭；worktree 独立依赖副本由 B2 单独验收。
  */
 export const E_CONTROL_MODE_NOT_ENFORCED =
   "E_CONTROL_MODE_NOT_ENFORCED" as const;

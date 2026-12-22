@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeEach, afterEach } from "vitest";
+import { describe, expect, it, beforeEach, afterEach, vi } from "vitest";
 import fs from "node:fs";
 import { safeRmSync } from "../helpers/tmp";
 import path from "node:path";
@@ -10,6 +10,7 @@ import {
   DaemonStatusResponse,
 } from "../../daemon/server";
 import { readPidLock } from "../../daemon/core/pid-lock";
+import { createContractDraft, softwareContractSchema } from "../../src/lib/contract.schema";
 
 function httpGet<T = Record<string, unknown>>(
   url: string,
@@ -40,13 +41,21 @@ function httpGet<T = Record<string, unknown>>(
 function httpPost<T = Record<string, unknown>>(
   url: string,
   headers: Record<string, string> = {},
+  body?: unknown,
 ): Promise<{ statusCode: number; body: T }> {
   return new Promise((resolve, reject) => {
+    const payload = body === undefined ? undefined : JSON.stringify(body);
     const req = http.request(
       url,
       {
         method: "POST",
-        headers,
+        headers: {
+          ...headers,
+          ...(payload === undefined ? {} : {
+            "content-type": "application/json",
+            "content-length": String(Buffer.byteLength(payload)),
+          }),
+        },
       },
       (res) => {
         let raw = "";
@@ -67,7 +76,7 @@ function httpPost<T = Record<string, unknown>>(
       },
     );
     req.on("error", reject);
-    req.end();
+    req.end(payload);
   });
 }
 
@@ -173,4 +182,39 @@ describe("Task 1.1: Stagent Daemon Server Lifecycle", () => {
     await daemon.start();
     await expect(daemon.start()).rejects.toThrow("already running");
   });
+  it("does not accept dependencyPreparation from an HTTP approve body", async () => {
+    daemon = createDaemon({ repoRoot: tempDir, startPort: 3545, endPort: 3550 });
+    const info = await daemon.start();
+    fs.mkdirSync(path.join(tempDir, "src"), { recursive: true });
+    const draft = createContractDraft({
+      title: "HTTP cannot inject dependency preparation",
+      description: "request body injection boundary",
+      acceptanceCriteria: ["approve payload cannot supply process-local ports"],
+      writablePaths: ["src/**"],
+      workerSpec: { control_mode: "SANDBOX_ENFORCED" },
+      commands: [],
+    });
+    const contract = softwareContractSchema.parse({
+      ...draft,
+      lifecycle_state: "PENDING_APPROVAL",
+      approval: { status: "PENDING_REVIEW" },
+    });
+    daemon.orchestrator.getStore().save(contract);
+    const approveSpy = vi.spyOn(daemon.orchestrator, "approve").mockResolvedValue(contract);
+
+    const response = await httpPost(
+      `http://127.0.0.1:${info.port}/api/contracts/${contract.contract_id}/approve`,
+      { authorization: `Bearer ${daemon.getSessionToken() ?? ""}` },
+      {
+        reviewer: "fixture",
+        dependencyPreparation: { validateForWorktree: "client supplied" },
+      },
+    );
+    expect(response.statusCode).toBe(200);
+    expect(approveSpy).toHaveBeenCalledOnce();
+    const options = approveSpy.mock.calls[0]?.[2];
+    expect(options).not.toHaveProperty("dependencyPreparation");
+    expect(options).toHaveProperty("acknowledgeDirty", false);
+  });
+
 });

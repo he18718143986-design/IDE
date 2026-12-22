@@ -15,6 +15,7 @@ import {
   type SoftwareContract,
 } from "../../src/lib/contract.schema";
 import { git } from "../helpers/git";
+import type { DependencyPreparationPort } from "../../daemon/deps/resolver";
 
 function testVerificationHost(): ContainerHostPort {
   return {
@@ -410,4 +411,82 @@ describe("TASK-AUDITED.2 / returnToPending", () => {
       orchestrator.returnToPending(contract.contract_id),
     ).rejects.toBeInstanceOf(InvalidStateTransitionError);
   });
+  it("uses a constructor-injected dependency preparation port within the normal approve flow", async () => {
+    const contract = pendingContract({
+      title: "injected dependency preparation",
+      command: { executable: "node", args: ["-e", "process.exit(0)"] },
+    });
+    store.save(contract);
+    let validateCalls = 0;
+    let applyCalls = 0;
+    const port: DependencyPreparationPort = {
+      validateForWorktree: async (input) => {
+        validateCalls += 1;
+        const root = fs.realpathSync(input.repoRoot);
+        const worktree = fs.realpathSync(input.worktreePath);
+        return {
+          binding: {
+            repoRootReal: root,
+            contractId: input.contractId,
+            worktreePathReal: worktree,
+            lockfilePath: null,
+            lockfileSha256: null,
+            manifestPath: path.join(root, ".stagent", "dependency-manifests", `${input.contractId}.json`),
+          },
+          action: "NO_DEPENDENCIES",
+          securityProof: { kind: "NO_DECLARED_DEPENDENCIES" },
+          consumed: false,
+        };
+      },
+      applyValidated: async (plan) => {
+        applyCalls += 1;
+        expect(plan.consumed).toBe(true);
+      },
+    };
+    const injected = new ContractOrchestrator({
+      repoRoot: repo,
+      verificationContainerHost: testVerificationHost(),
+      dependencyPreparation: port,
+    });
+    const approved = await injected.approve(contract.contract_id, "tina");
+    expect(approved.lifecycle_state).toBe("EXECUTING");
+    expect(validateCalls).toBe(1);
+    expect(applyCalls).toBe(1);
+  });
+
+  it("cleans a stale host node_modules symlink before invoking the preparation port", async () => {
+    const contractId = "b2-stale-link";
+    const worktree = path.join(repo, ".stagent", "worktrees", `task-${contractId}`);
+    const hostNodeModules = path.join(repo, "node_modules");
+    fs.mkdirSync(worktree, { recursive: true });
+    fs.mkdirSync(hostNodeModules, { recursive: true });
+    fs.writeFileSync(path.join(hostNodeModules, "host.txt"), "host");
+    fs.symlinkSync(hostNodeModules, path.join(worktree, "node_modules"),
+      process.platform === "win32" ? "junction" : "dir");
+    let sawCleanPath = false;
+    const port: DependencyPreparationPort = {
+      validateForWorktree: async (input) => {
+        sawCleanPath = fs.lstatSync(path.join(input.worktreePath, "node_modules"), { throwIfNoEntry: false }) === undefined;
+        const root = fs.realpathSync(input.repoRoot);
+        const worktreeReal = fs.realpathSync(input.worktreePath);
+        return {
+          binding: {
+            repoRootReal: root, contractId: input.contractId, worktreePathReal: worktreeReal,
+            lockfilePath: null, lockfileSha256: null,
+            manifestPath: path.join(root, ".stagent", "dependency-manifests", `${input.contractId}.json`),
+          },
+          action: "NO_DEPENDENCIES",
+          securityProof: { kind: "NO_DECLARED_DEPENDENCIES" },
+          consumed: false,
+        };
+      },
+      applyValidated: async () => {},
+    };
+    const injected = new ContractOrchestrator({ repoRoot: repo, dependencyPreparation: port });
+    await (injected as unknown as { prepareDependencies(id: string): Promise<void> }).prepareDependencies(contractId);
+    expect(sawCleanPath).toBe(true);
+    expect(fs.lstatSync(path.join(worktree, "node_modules"), { throwIfNoEntry: false })).toBeUndefined();
+    expect(fs.readFileSync(path.join(hostNodeModules, "host.txt"), "utf8")).toBe("host");
+  });
+
 });
