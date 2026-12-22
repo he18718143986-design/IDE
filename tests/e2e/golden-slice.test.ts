@@ -113,9 +113,7 @@ function createFixtureDependencyPreparationPort(
         throw new Error("fixture dependency plan is not install-bound");
       }
 
-      const currentLockHash = hash(
-        fs.readFileSync(plan.binding.lockfilePath),
-      );
+      const currentLockHash = hash(fs.readFileSync(plan.binding.lockfilePath));
       const hostLockHash = hash(
         fs.readFileSync(
           path.join(plan.binding.repoRootReal, "package-lock.json"),
