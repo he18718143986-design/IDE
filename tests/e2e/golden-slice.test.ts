@@ -168,13 +168,13 @@ describe("TASK-L.6 黄金切片 E2E（一句需求 → 合入）", () => {
   let capture: CaptureAdapter;
   let shimDir: string | null = null;
   let savedPath: string | undefined;
-  let savedNpmOffline: string | undefined;
+  let savedNpmPreferOffline: string | undefined;
   let userAuthGestures: string[];
 
   beforeEach(async () => {
     userAuthGestures = [];
-    savedNpmOffline = process.env["NPM_CONFIG_OFFLINE"];
-    process.env["NPM_CONFIG_OFFLINE"] = "true";
+    savedNpmPreferOffline = process.env["NPM_CONFIG_PREFER_OFFLINE"];
+    process.env["NPM_CONFIG_PREFER_OFFLINE"] = "true";
     repo = fs.mkdtempSync(path.join(os.tmpdir(), "stagent-l6-golden-"));
     git(repo, ["init", "-q", "-b", "main"]);
     git(repo, ["config", "user.email", "golden@example.com"]);
@@ -365,10 +365,10 @@ describe("TASK-L.6 黄金切片 E2E（一句需求 → 合入）", () => {
   });
 
   afterEach(async () => {
-    if (savedNpmOffline === undefined) {
-      delete process.env["NPM_CONFIG_OFFLINE"];
+    if (savedNpmPreferOffline === undefined) {
+      delete process.env["NPM_CONFIG_PREFER_OFFLINE"];
     } else {
-      process.env["NPM_CONFIG_OFFLINE"] = savedNpmOffline;
+      process.env["NPM_CONFIG_PREFER_OFFLINE"] = savedNpmPreferOffline;
     }
     try {
       if (daemon?.isRunning) await daemon.stop();
