@@ -531,18 +531,28 @@ interface ValidatedDependencyPlan {
 
 ### 9.5 第二轮阻断项汇总（NEW）
 
-| 阻断 ID | 状态 | 事实/依据 | 解除条件 |
+| 阻断 ID | 当前状态 | 历史事实（原 BLOCKED 裁定，保留） | 解除依据 / 当前处理 |
 |---|---|---|---|
-| B1 | **BLOCKED — CURRENT PROBE DOES NOT ESTABLISH THE REQUIRED SECURITY PROPERTY** | `write-protection-probe.ts:30-38,66,74-86` 仅对临时子目录 chmod 并测试其写入拒绝；不修改/检查 `.stagent` targetDir；不能证明 targetDir 不可写或其他进程不能在其下创建（§1.4.1） | 需重新设计并验证真正对目标目录/host 依赖的写保护证明，或改变安全要求（另立审批），本轮不得以术语/假设消除 |
-| B3 | **BLOCKED — CURRENT SHARED_SYMLINK DOES NOT ESTABLISH HOST NODE_MODULES WRITE ISOLATION** | `resolver.ts:29-33,79-81` 创建普通 symlink；无 host `node_modules` 只读控制；probe 目标是 `.stagent`（`strategy.ts:81`、`resolver.ts:50`）；worktree 进程可经 symlink 写 host 依赖（§5.4） | 需引入并验证 OS/容器/只读挂载/隔离依赖副本等真正限制 host 依赖写入的机制；在此之前 `SHARED_SYMLINK` 与 `ISOLATED_INSTALL` 默认路径均不得自动应用 |
-| 原 B1（approve 两阶段路径） | **保留设计，当前仍属 BLOCKED 整体的一部分** | `approve` 先创建真实 worktree 后再校验/应用；在安全证明缺失时 Phase 2 fail-closed；三阶段结构保留供后续实现 | 与上述安全证明机制一并评审/实现授权 |
+| B1 | **已解除（Phase 2B 前置阻断解除）** | 原审查确认：`write-protection-probe.ts:30-38,66,74-86` 仅对临时子目录 chmod 并测试其写入拒绝；不修改/检查 `.stagent` targetDir；不能证明 targetDir 不可写或其他进程不能在其下创建（§1.4.1）。该结论作为当时的 BLOCKED 事实保留。 | **解除依据：PR #788 / 合并提交 `73bff9f2`。** B1 前置批次已合并，原 B1 冻结条件按该合并基线解除；本表仅更新当前状态，不删除原阻断事实。 |
+| B3 | **已解除（2026-12-22 签署裁定）** | 原审查确认：`resolver.ts:29-33,79-81` 创建普通 symlink；无 host `node_modules` 只读控制；probe 目标是 `.stagent`（`strategy.ts:81`、`resolver.ts:50`）；worktree 进程可经 symlink 写 host 依赖（§5.4）。该结论作为当时的 BLOCKED 事实保留。 | **解除依据：PR #792 / 合并提交 `a5efd6b1`，以及 2026-12-22 签署裁定。** PR #792 归档的真实 Docker 边界证据与签署裁定构成本项解除依据；不删除原风险描述。 |
+| 原 B1（approve 两阶段路径） | **已解除（按 B1 合并基线解除）** | 原设计曾将 `approve` 先创建真实 worktree、再校验/应用，以及安全证明缺失时 Phase 2 fail-closed，列为 BLOCKED 整体的一部分；该历史设计状态保留。 | **解除依据：PR #788 / 合并提交 `73bff9f2`。** 本行只表示原 B1 冻结前置状态已解除，不扩大生产源码、合同 schema 或 P1.81 验收授权。 |
 
-- **本轮最终设计裁定：`BLOCKED`**。不得将 BLOCKED 改写为 ACCEPTED/READY；保留的三阶段拆分、真实 worktreePath 绑定、plan 失效规则、fail-closed、半配置不自动清理、T1–T18 测试矩阵、兼容性分析与 TOCTOU 披露作为后续修订基础。
+- **历史设计裁定（第二轮修订时）：`BLOCKED`**。该历史结论及其三阶段拆分、真实 worktreePath 绑定、plan 失效规则、fail-closed、半配置不自动清理、T1–T18 测试矩阵、兼容性分析与 TOCTOU 披露均予保留。
+- **当前阶段状态（2026-12-22）：B1/B3 原冻结前置条件已按上表解除，Phase 2B 可进入 B2/B3 Gate 验证。** 解除冻结不等于 Phase 2B Gate 已通过，也不等于 P1.81 阶段二验收通过；Gate 结论以本轮 `PHASE2B_GATE_EVIDENCE` 记录为准。
 
 ---
 
-## 10. 交付声明（第二轮修订）
+## 10. 交付声明（阶段状态更新：2026-12-22）
 
-- **DESIGN ONLY — IMPLEMENTATION NOT AUTHORIZED.** 本文仅为路径 A 生产代码修复设计；**第二轮修订仅基于只读源码核查修改了本设计文档**，未修改任何生产源码、测试源码、配置或 package 文件，未创建 worktree/分支，未安装依赖，未运行测试/命令，未操作 Daemon/进程/端口/合同/密钥，未提交/推送/创建 PR，未执行 Phase 2B/B2/B3。
-- **最终设计状态：`BLOCKED`**（B1/B3 安全阻断，见 §0.1、§1.4.1、§5.4、§9.5）。不得以 ACCEPTED/READY 表述；待安全证明/只读依赖视图机制另行设计、验证并获授权后重新审查，再讨论实现。
-- 后续实现（若另行授权）应遵循：Phase 1→2→3 拆分、真实 worktreePath 验证、fail-closed 不进入 `ISOLATED_INSTALL`、绑定/失效规则、失败现场不自动清理、测试矩阵（含 T1–T21，特别是 T2/T19/T20/T21 安全断言）。任何超出本文范围的 schema/接口/状态机变更都必须单独申请授权。
+- **状态更新范围**：本次仅更新本文 §9.5 与本节的文档状态；不修改生产源码、测试源码、配置、package 文件或合同 schema，不移除任何 skip/环境门禁，不操作 Daemon/进程/合同/密钥/端口，不执行 P1.81 阶段二验收。
+- **B1/B3 解除依据**：B1 按 PR #788 / 合并提交 `73bff9f2` 解除；B3 按 PR #792 / 合并提交 `a5efd6b1` 与 2026-12-22 签署裁定解除。原第二轮 BLOCKED 事实描述保留于 §0.1、§1.4.1、§5.4 和 §9.5，§9.5 当前状态以解除记录为准。
+- **B2/B3 Gate 执行记录**：指定的四个 Gate 文件已在 GitHub Actions CI #1904 的 Ubuntu 单测 job（job `157562657331`）执行成功，运行 head SHA 与授权基线完全一致。B2：`deps-reuse.test.ts` 4/4、`phase2a-dependency-preparation-evidence.test.ts` 2/2；B3：真实 Docker 边界测试 2/2；A2 escape-hatch 负例 8/8。真实 Docker 证据报告 Linux / Docker Engine `29.4.2`，`B3_REAL_CONTAINER_EVIDENCE.status=PASSED`。完整 Ubuntu 回归汇总：444 个测试文件通过、4 个跳过；4219 项测试通过、39 项跳过。跳过项与既有平台/环境条件保持不变。
+- **证据来源说明**：CI #1904 是对 `a5efd6b1eed3801644fe1e84c695a1d58f504488` 的 push 运行，四个目标 Gate 文件及完整 Ubuntu suite 已在该提交上实际执行；该记录验证的是与本次文档变更前相同的代码树，不应误述为本次文档 PR 新触发的测试运行。检查证据时 workflow 总体仍在 queued，剩余 macOS validation job 尚未完成；Ubuntu 单测 job 本身已 success。
+- **PHASE2B_GATE_EVIDENCE 原始结构化记录**：
+
+```text
+PHASE2B_GATE_EVIDENCE {"baseline_sha":"a5efd6b1eed3801644fe1e84c695a1d58f504488","workflow":"CI","run_number":1904,"run_id":51033260503,"run_url":"https://github.com/he18718143986-design/IDE/actions/runs/51033260503","event":"push","head_sha":"a5efd6b1eed3801644fe1e84c695a1d58f504488","ubuntu_test_job_id":157562657331,"ubuntu_test_job_conclusion":"success","gates":{"B2":{"tests/daemon/deps-reuse.test.ts":"4 passed, 0 skipped","tests/daemon/phase2a-dependency-preparation-evidence.test.ts":"2 passed, 0 skipped","negative_assertions":{"tampered_lockfile_binding":{"evidence_status":"BLOCKED","reason_code":"PREPARATION_INTERRUPTED","apply_calls":0,"worktree_node_modules_created":false},"legacy_probe_proof":{"applyValidated_rejected_with":"E_FIXTURE_DEPENDENCY_SECURITY_PROOF_INVALID","copy_assertion_rejected_with":"E_DEPENDENCY_COPY_INVALID"},"lockfile_mismatch":{"rejected_with":"E_DEPENDENCY_LOCKFILE_MISMATCH","worktree_node_modules_created":false,"host_node_modules_preserved":true}}},"B3":{"tests/integration/b3-real-container-boundary.test.ts":"2 passed, 0 skipped","docker":{"platform":"linux","server_version":"29.4.2","evidence_status":"PASSED"},"attack_symlink_negative":{"host_absolute_symlink_detected":true,"dispatch_once":true,"rejection":"MOUNT_SCOPE_INVALID","container_created":false,"host_fallback_write":false,"host_sentinel_unchanged":true},"normal_tmpfs_positive":{"container_exit_code":0,"tmpfs_visible":true,"container_write_succeeded":true,"host_sentinel_masked":true,"host_overlay_file_not_written":true,"container_auto_removed":true}},"A2_escape_hatch":{"tests/daemon/a2-execution-mode-gate.test.ts":"8 passed, 0 skipped","environment":"STAGENT_DISABLE_CONTAINER=1","non_sandbox_contract_rejected_with":"E_CONTROL_MODE_NOT_ENFORCED","host_executor_called":false},"regression":{"test_files_passed":444,"test_files_skipped":4,"tests_passed":4219,"tests_skipped":39}},"workflow_overall_at_capture":{"status":"queued","remaining":"macOS validation job queued; Ubuntu test job completed successfully"},"execution_provenance":"These four gate files ran in CI #1904 on the exact authorized baseline SHA. This is the existing push-triggered run on the unchanged code tree, not a fresh workflow_dispatch launched by this document-only change."}
+```
+
+- **裁定边界**：以上仅记录 B1/B3 冻结前置解除及当前基线上的 B2/B3 Gate 执行结果。Phase 2B Gate 记录不等于 P1.81 阶段二验收通过；P1.81 阶段二仍需单独授权、独立执行及单独裁定。
+- 后续实现（若另行授权）仍应遵循本文对 Phase 1→2→3、真实 worktreePath 验证、fail-closed、绑定/失效规则及失败现场处理的设计约束。任何生产实现、schema/接口/状态机改动均不属于本次授权。
