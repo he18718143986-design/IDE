@@ -1,0 +1,89 @@
+name: TASK-P1.51b MODEL_GATEWAY Unix Socket IPC (Linux ARM64)
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "tests/integration/p1-51b-model-gateway-ipc-linux.test.ts"
+      - ".github/workflows/p1-51b-gateway-ipc.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: p151b-gateway-ipc-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  gateway-ipc:
+    name: Real Docker Unix socket IPC (Linux ARM64)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.24.0"
+          cache: npm
+
+      - name: Install pinned Docker Engine and Python control runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y ca-certificates curl python3
+          sudo install -m 0755 -d /etc/apt/keyrings
+          sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+          sudo chmod a+r /etc/apt/keyrings/docker.asc
+          . /etc/os-release
+          echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu ${UBUNTU_CODENAME:-$VERSION_CODENAME} stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+          sudo apt-get update
+          DOCKER_VERSION="5:29.10.2-1~ubuntu.24.04~noble"
+          sudo apt-get install -y docker-ce="$DOCKER_VERSION" docker-ce-cli="$DOCKER_VERSION" containerd.io docker-buildx-plugin docker-compose-plugin
+          sudo systemctl restart docker
+          docker version
+          server_version="$(docker version --format '{{.Server.Version}}')"
+          node - "$server_version" <<'NODE'
+          const actual = process.argv[2].split(".").map((x) => Number.parseInt(x, 10));
+          const required = [29, 6, 1];
+          let comparison = 0;
+          for (let i = 0; i < required.length; i += 1) {
+            if ((actual[i] ?? 0) > required[i]) { comparison = 1; break; }
+            if ((actual[i] ?? 0) < required[i]) { comparison = -1; break; }
+          }
+          if (comparison < 0) {
+            console.error("Docker Engine " + process.argv[2] + " is below 29.6.1");
+            process.exit(1);
+          }
+          console.log("Docker Engine " + process.argv[2] + " satisfies >=29.6.1");
+          NODE
+          test "$(uname -m)" = "aarch64"
+          docker info --format 'Server={{.ServerVersion}} Architecture={{.Architecture}}'
+
+      - name: Install locked project dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Pull the pinned Linux ARM64 probe image
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker pull node:22.24.0-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070
+          docker image inspect node:22.24.0-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070 --format '{{.Os}}/{{.Architecture}} {{json .RepoDigests}}'
+          python3 --version
+
+      - name: Run the real Unix socket IPC test (gate enabled)
+        env:
+          P1_51B_ENABLE_IPC_TEST: "1"
+        run: npx vitest run tests/integration/p1-51b-model-gateway-ipc-linux.test.ts --reporter=verbose
+
+      - name: Upload raw gateway IPC evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p1-51b-gateway-ipc-evidence
+          path: ${{ runner.temp }}/task-p1-51b-gateway-ipc/
+          if-no-files-found: warn
