@@ -86,8 +86,8 @@ jobs:
     # 不挂 docs-only 豁免：纯文档 PR 正是最需要它的时候。
     # 卡头会核对代码里的符号与测试用例，所以代码改动同样要跑。
     name: Docs check
-    needs: [changes, macos-validation]
-    if: ${{ always() && needs.changes.result == 'success' && needs.macos-validation.result == 'success' }}
+    needs: [changes]
+    if: ${{ always() && needs.changes.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -106,8 +106,8 @@ jobs:
   knowledge:
     # ADR-0016 自举：本仓也要证明 docs/system 不是摆设。
     name: Knowledge check
-    needs: [changes, macos-validation]
-    if: ${{ always() && needs.changes.result == 'success' && needs.macos-validation.result == 'success' }}
+    needs: [changes]
+    if: ${{ always() && needs.changes.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -132,8 +132,8 @@ jobs:
     # PR 描述或 docs 新增行须引用真实存在的任务卡号，否则本 job 失败。
     # 非 pull_request 事件由脚本直接放行。需在 ruleset 中设为 required 才会挡合并。
     name: Perf threshold gate
-    needs: [changes, macos-validation]
-    if: ${{ always() && needs.changes.result == 'success' && needs.macos-validation.result == 'success' }}
+    needs: [changes]
+    if: ${{ always() && needs.changes.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -154,9 +154,9 @@ jobs:
 
   lint:
     name: Lint (${{ matrix.os }})
-    needs: [changes, macos-validation]
+    needs: [changes]
     # Always materialize the required check; classify failure must fail closed.
-    if: ${{ always() && needs.changes.result == 'success' && needs.macos-validation.result == 'success' }}
+    if: ${{ always() && needs.changes.result == 'success' }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -196,9 +196,9 @@ jobs:
 
   typecheck:
     name: Typecheck (${{ matrix.os }})
-    needs: [changes, macos-validation]
+    needs: [changes]
     # Always materialize the required check; classify failure must fail closed.
-    if: ${{ always() && needs.changes.result == 'success' && needs.macos-validation.result == 'success' }}
+    if: ${{ always() && needs.changes.result == 'success' }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -237,9 +237,9 @@ jobs:
 
   test:
     name: Unit tests (${{ matrix.os }})
-    needs: [changes, macos-validation]
+    needs: [changes]
     # Always materialize the required check; classify failure must fail closed.
-    if: ${{ always() && needs.changes.result == 'success' && needs.macos-validation.result == 'success' }}
+    if: ${{ always() && needs.changes.result == 'success' }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -278,9 +278,9 @@ jobs:
 
   test-slow:
     name: Slow tests (${{ matrix.os }})
-    needs: [changes, macos-validation]
+    needs: [changes]
     # Always materialize the required check; classify failure must fail closed.
-    if: ${{ always() && needs.changes.result == 'success' && needs.macos-validation.result == 'success' }}
+    if: ${{ always() && needs.changes.result == 'success' }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
