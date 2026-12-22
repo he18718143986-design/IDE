@@ -7,12 +7,12 @@ import {
 } from "./write-protection-probe";
 
 /**
- * 依赖复用决策（规范 TASK-A.3 / ADR-002）。
- * 顺序：锁文件一致性 → 写保护可证明 → 才允许共享只读依赖视图；
- * 任一条件不满足则降级为 Worktree 独立安装，需要变更依赖时要求用户授权。
+ * 依赖策略（规范 TASK-A.3 / ADR-002）。
+ * host symlink 挂载路径已关闭；所有策略决策均使用 Worktree 独立安装。
+ * lockfile 一致性与写保护探测仍用于诊断及授权判定，不再启用共享依赖视图。
  */
 
-export type DependencyStrategy = "SHARED_SYMLINK" | "ISOLATED_INSTALL";
+export type DependencyStrategy = "ISOLATED_INSTALL";
 
 export interface LockfileCheck {
   name: string | null;
@@ -91,10 +91,7 @@ export async function planDependencyStrategy(options: {
     reasons.push("Host node_modules does not exist");
   }
 
-  const strategy: DependencyStrategy =
-    consistent && probe.proven && hostNodeModulesExists
-      ? "SHARED_SYMLINK"
-      : "ISOLATED_INSTALL";
+  const strategy: DependencyStrategy = "ISOLATED_INSTALL";
 
   return {
     strategy,

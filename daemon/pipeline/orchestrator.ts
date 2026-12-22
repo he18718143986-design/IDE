@@ -133,7 +133,6 @@ import {
 import { OpenAiWorkerClient } from "../worker/openai-client";
 import type { ModelGatewayWitnessSnapshot } from "../worker/cli-host/model-gateway-proxy";
 import { planDependencyStrategy, runIsolatedInstall } from "../deps/strategy";
-import { mountDependencySymlink } from "../deps/resolver";
 import {
   createTaskWorktree,
   DirtyWorktreeConfirmationRequiredError,
@@ -2660,10 +2659,9 @@ export class ContractOrchestrator {
   }
 
   /**
-   * 依赖准备（ADR-002）：
-   * - 锁文件一致 + 写保护可证明 → 建立只读共享 symlink 视图
-   * - 锁文件不一致（需变更依赖）→ 等待用户授权，不自动安装
-   * - 写保护不可证明 → 在 Worktree 内隔离安装（不污染主工程）
+   * 依赖准备（ADR-002）：host symlink 挂载路径已关闭。
+   * 锁文件不一致（需变更依赖）时仍等待用户授权；
+   * 锁文件一致时使用既有 Worktree 隔离安装路径。
    */
   private async prepareDependencies(contractId: string): Promise<void> {
     const worktreePath = getWorktreePath(this.repoRoot, contractId);
@@ -2671,14 +2669,6 @@ export class ContractOrchestrator {
       repoRoot: this.repoRoot,
       worktreePath,
     });
-
-    if (plan.strategy === "SHARED_SYMLINK") {
-      await mountDependencySymlink({
-        repoRoot: this.repoRoot,
-        worktreePath,
-      });
-      return;
-    }
 
     // 需要变更依赖时必须由用户显式授权，先不安装
     if (plan.requiresAuthorization || !plan.lockfile.name) return;
