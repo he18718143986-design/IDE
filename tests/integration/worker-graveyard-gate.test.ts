@@ -144,6 +144,12 @@ function writeFixturePackageLock(
     requires: true,
     packages,
   };
+  // Keep the fixture lockfile byte-identical across host/worktree checkouts.
+  fs.writeFileSync(
+    path.join(repoRoot, ".gitattributes"),
+    "package-lock.json -text\n",
+    "utf8",
+  );
   fs.writeFileSync(
     path.join(repoRoot, "package-lock.json"),
     JSON.stringify(lock, null, 2) + "\n",
