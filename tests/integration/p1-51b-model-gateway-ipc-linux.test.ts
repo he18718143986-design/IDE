@@ -421,7 +421,9 @@ gatedDescribe("TASK-P1.51b Linux ARM64 MODEL_GATEWAY AF_UNIX IPC", () => {
           if (typeof containerName !== "string" || containerName.length === 0) {
             throw new Error("Docker run did not include a container name");
           }
-          dockerRecord.argv_has_vendor_key = args.join("\0").includes(VENDOR_KEY);
+          dockerRecord.argv_has_vendor_key = args
+            .join("\0")
+            .includes(VENDOR_KEY);
 
           // Remove only --rm so the exited container can be inspected.
           const rmIndex = args.indexOf("--rm");
@@ -436,7 +438,8 @@ gatedDescribe("TASK-P1.51b Linux ARM64 MODEL_GATEWAY AF_UNIX IPC", () => {
               });
               const parsed = JSON.parse(raw) as DockerInspect[];
               const item = parsed[0];
-              if (!item) throw new Error("docker inspect returned an empty array");
+              if (!item)
+                throw new Error("docker inspect returned an empty array");
               const env = item.Config?.Env ?? [];
               const mounts = (item.Mounts ?? []).map((mount) => ({
                 type: mount.Type,
@@ -563,22 +566,22 @@ gatedDescribe("TASK-P1.51b Linux ARM64 MODEL_GATEWAY AF_UNIX IPC", () => {
             containerResult?.container_env?.llm_api_key_file_present ?? null,
           secret_file_exists_in_container:
             containerResult?.container_env?.secret_file_exists ?? null,
-          socket_env:
-            containerResult?.container_env?.socket_env ?? null,
-          llm_base_url:
-            containerResult?.container_env?.llm_base_url ?? null,
+          socket_env: containerResult?.container_env?.socket_env ?? null,
+          llm_base_url: containerResult?.container_env?.llm_base_url ?? null,
         },
         mock_upstream: {
           request_count: upstream.requests.length,
-          authorization_header_seen:
-            upstream.requests.some((request) => request.authorization_present),
+          authorization_header_seen: upstream.requests.some(
+            (request) => request.authorization_present,
+          ),
           secret_value_recorded: false,
         },
         model_gateway_witness: mockSnapshot,
       };
 
       const checks = {
-        docker_exit_ok: dockerOutcome.via === "exit" && dockerOutcome.exitCode === 0,
+        docker_exit_ok:
+          dockerOutcome.via === "exit" && dockerOutcome.exitCode === 0,
         network_mode_none: inspect?.network_mode === "none",
         gateway_unix_bind_mount_present:
           inspect?.gateway_socket_mount_present === true,
@@ -587,12 +590,14 @@ gatedDescribe("TASK-P1.51b Linux ARM64 MODEL_GATEWAY AF_UNIX IPC", () => {
           containerResult?.container_env?.llm_api_key_present === false &&
           containerResult?.container_env?.llm_api_key_file_present === false &&
           containerResult?.container_env?.secret_file_exists === false,
-        no_vendor_secret_in_docker_argv: dockerRecord.argv_has_vendor_key === false,
+        no_vendor_secret_in_docker_argv:
+          dockerRecord.argv_has_vendor_key === false,
         socket_env_injected:
           containerResult?.container_env?.socket_env ===
           MODEL_GATEWAY_CONTAINER_SOCKET_PATH,
         llm_base_url_injected:
-          containerResult?.container_env?.llm_base_url === "http://model-gateway/",
+          containerResult?.container_env?.llm_base_url ===
+          "http://model-gateway/",
         gateway_allow_200: gatewayAllowOk,
         gateway_deny_403: gatewayDenyOk,
         python_af_unix_200: pythonOk,
