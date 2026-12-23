@@ -535,11 +535,26 @@ describe("卡对照代码", () => {
 describe("声明识别", () => {
   it("只认声明，不认引用", () => {
     const src =
-      "interface P {\n  onApply?: (x: string) => void;\n}\nexport { baz as qux };\nfoo();\nasync function run() {}\n";
+      "interface P {\n  onApply?: (x: string) => void;\n}\nexport { baz as qux };\nconst result = foo();\nasync function run() {}\n";
     expect(declaresSymbol(src, "onApply")).toBe(true);
     expect(declaresSymbol(src, "baz")).toBe(true);
     expect(declaresSymbol(src, "run")).toBe(true);
     expect(declaresSymbol(src, "foo")).toBe(false);
+  });
+
+  it("方法参数注释含 ASCII 右括号时仍识别方法声明", () => {
+    const src = [
+      "class Orchestrator {",
+      "  private async writeEvidence(",
+      "    contract: SoftwareContract,",
+      "    /** P1.81: obligations (red/green sha + exit codes), signed in bundle. */",
+      '    input: { obligations?: EvidenceBundle["obligations"] },',
+      "  ): Promise<EvidenceBundle> {",
+      "    return {} as EvidenceBundle;",
+      "  }",
+      "}",
+    ].join("\n");
+    expect(declaresSymbol(src, "writeEvidence")).toBe(true);
   });
 
   it("用例标题支持三种引号与 test()", () => {

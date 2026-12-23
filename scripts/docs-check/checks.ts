@@ -317,7 +317,7 @@ export function declaresSymbol(source: string, symbol: string): boolean {
     ),
     new RegExp(`^\\s*(?:readonly\\s+)?${s}\\??\\s*(?::|=(?!=))`, "m"),
     new RegExp(
-      `^\\s*(?:(?:public|private|protected|static|async|override)\\s+)*${s}\\??\\s*\\([^)]*\\)\\s*(?:\\{|:[^{;]*[{;])`,
+      `^\\s*(?:(?:public|private|protected|static|async|override)\\s+)*${s}\\??\\s*\\(`,
       "m",
     ),
     new RegExp(`export\\s*\\{[^}]*\\b${s}\\b[^}]*\\}`),
