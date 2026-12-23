@@ -218,8 +218,67 @@ export async function runTwoPhaseConstruction(
       const gateway = host.buildGateway(tOverlay);
       await hooks.afterGatewayBuilt?.("t", gateway);
       const extras = obligationChecksExtras("t", derived.obligations);
-      await hooks.runT(gateway, extras);
-      tWritten = tPhaseLockedPaths([...gateway.getModifiedFiles()]);
+      try {
+        await hooks.runT(gateway, extras);
+      } catch (error) {
+        const errorCode =
+          typeof error === "object" &&
+          error !== null &&
+          "code" in error
+            ? (error as { code?: unknown }).code
+            : undefined;
+        if (errorCode !== "T_PHASE_MANAGED_WRITE_FAILED") throw error;
+        // A managed-write failure is a failed T attempt, not an obligation report.
+        // Preserve any writes already accepted by Gateway
+        // so I-phase will still lock those paths after a later T retry succeeds.
+        tWritten = [
+          ...new Set([
+            ...tWritten,
+            ...tPhaseLockedPaths([...gateway.getModifiedFiles()]),
+          ]),
+        ];
+        verificationRetries += 1;
+        if (verificationRetries > maxRetries) {
+          const suspension_path = writeSuspension(
+            host.repoRoot,
+            contract.contract_id,
+            {
+              reason: "VERIFICATION_RETRY_LIMIT",
+              phase: "t",
+              detail:
+                "T-phase managed-write application failed after exhausting verification retries",
+              i_green_failures: iFailState.consecutiveFailures,
+              returned_to_t: returnedToT,
+            },
+          );
+          host.transitionPendingResume?.(
+            "VERIFICATION_RETRY_LIMIT",
+            "T-phase Worker or managed-write application exhausted retries",
+          );
+          reason_codes.push("VERIFICATION_RETRY_LIMIT");
+          return {
+            phase: "two_phase",
+            can_merge: false,
+            ...(redSha === undefined ? {} : { red_sha: redSha }),
+            ...(plain_waivers.length > 0 ? { plain_waivers } : {}),
+            returned_to_t: returnedToT,
+            suspended: true,
+            suspension_path,
+            t_attempts: tAttempts,
+            i_attempts: iAttempts,
+            obligations: obligationEvidence,
+            reason_codes,
+          };
+        }
+        // Do not materialize an obligation report for a failed/partially-applied attempt.
+        continue;
+      }
+      tWritten = [
+        ...new Set([
+          ...tWritten,
+          ...tPhaseLockedPaths([...gateway.getModifiedFiles()]),
+        ]),
+      ];
 
       if (host.commitRedSha) {
         redSha = await host.commitRedSha(gateway);
