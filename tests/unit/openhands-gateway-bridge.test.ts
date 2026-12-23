@@ -207,7 +207,12 @@ describe("OpenHands MODEL_GATEWAY bridge wiring", () => {
 
         child = spawn(
           process.env["PYTHON"] ?? "python3",
-          ["-c", OPENHANDS_GATEWAY_BRIDGE_PYTHON, String(port), "--bridge-only"],
+          [
+            "-c",
+            OPENHANDS_GATEWAY_BRIDGE_PYTHON,
+            String(port),
+            "--bridge-only",
+          ],
           {
             env: { ...process.env, [SOCKET_ENV]: socketPath },
             stdio: ["ignore", "ignore", "pipe"],
@@ -227,7 +232,10 @@ describe("OpenHands MODEL_GATEWAY bridge wiring", () => {
           },
         );
 
-        const sentBody = JSON.stringify({ model: "mock-model", input: "hello" });
+        const sentBody = JSON.stringify({
+          model: "mock-model",
+          input: "hello",
+        });
         const result = await new Promise<{ statusCode: number; body: string }>(
           (resolve, reject) => {
             const request = http.request(
