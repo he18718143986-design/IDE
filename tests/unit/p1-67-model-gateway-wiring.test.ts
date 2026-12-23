@@ -574,11 +574,46 @@ describe("TASK-P1.67 Worker container MODEL_GATEWAY default wiring", () => {
       llmBaseUrl: WORKER_MODEL_GATEWAY_LLM_BASE_URL,
       stripVendorSecrets: true,
     });
+    const calls = await invokeOpenHandsFactoryWithStubHost(
+      factory!,
+      repoRoot,
+      worktreeRoot,
+    );
+    expect(calls).toHaveLength(1);
+    const input = calls[0]!;
+    const bridgeUrl = input.env?.["LLM_BASE_URL"];
+    expect(bridgeUrl).toBe(WORKER_MODEL_GATEWAY_LLM_BASE_URL);
+
+    // The Docker host must preserve the adapter-provided gateway pointer;
+    // when no adapter URL is present, the generic gateway URL remains fallback.
+    const applyGatewayEnv = (
+      containerHost as unknown as {
+        withModelGatewayEnv: (value: SandboxRunInput) => SandboxRunInput;
+      }
+    ).withModelGatewayEnv.bind(containerHost);
+    const preserved = applyGatewayEnv({
+      worktreeRoot,
+      argv: ["true"],
+      networkPolicy: "DENY",
+      ...(input.env === undefined ? {} : { env: input.env }),
+    });
+    expect(preserved.env?.["LLM_BASE_URL"]).toBe(bridgeUrl);
+    const fallback = applyGatewayEnv({
+      worktreeRoot,
+      argv: ["true"],
+      networkPolicy: "DENY",
+      env: {},
+    });
+    expect(fallback.env?.["LLM_BASE_URL"]).toBe(
+      WORKER_MODEL_GATEWAY_LLM_BASE_URL,
+    );
+
     const args = containerHost!.buildArgs(
       {
         worktreeRoot,
         argv: ["true"],
         networkPolicy: "DENY",
+        ...(input.env === undefined ? {} : { env: input.env }),
       },
       "p167-wired-worker",
     );
@@ -590,25 +625,15 @@ describe("TASK-P1.67 Worker container MODEL_GATEWAY default wiring", () => {
     expect(joined).toContain(
       `${MODEL_GATEWAY_SOCKET_ENV_KEY}=${MODEL_GATEWAY_CONTAINER_SOCKET_PATH}`,
     );
-    expect(joined).toContain(
-      `LLM_BASE_URL=${WORKER_MODEL_GATEWAY_LLM_BASE_URL}`,
-    );
+    expect(joined).toContain(`LLM_BASE_URL=${bridgeUrl}`);
     expect(joined).not.toContain(MOCK_KEY);
     expect(JSON.stringify(containerHost!.opts?.modelGateway)).not.toContain(
       MOCK_KEY,
     );
-
-    const calls = await invokeOpenHandsFactoryWithStubHost(
-      factory!,
-      repoRoot,
-      worktreeRoot,
-    );
-    expect(calls).toHaveLength(1);
-    const input = calls[0]!;
     expect(input.env?.[MODEL_GATEWAY_SOCKET_ENV_KEY]).toBe(
       MODEL_GATEWAY_CONTAINER_SOCKET_PATH,
     );
-    expect(input.env?.["LLM_BASE_URL"]).toBe(WORKER_MODEL_GATEWAY_LLM_BASE_URL);
+    expect(input.env?.["LLM_BASE_URL"]).toBe(bridgeUrl);
     expect(input.secretFiles ?? []).toEqual([]);
     expect(JSON.stringify(input)).not.toContain(MOCK_KEY);
     expect(input.networkPolicy ?? "DENY").toBe("DENY");

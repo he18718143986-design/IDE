@@ -1,3 +1,4 @@
+import { randomInt } from "node:crypto";
 import type { NetworkPolicy } from "../../../src/lib/contract.schema";
 import {
   containerSecretFile,
@@ -34,6 +35,57 @@ import type {
  * 声明与实现脱节。隔离由运行时围栏负责（见 `sandbox/container-host.ts` 与
  * `worker-dispatch.ts::requireControlledDispatch`），见 W.5c-iii ruling A。
  */
+
+/**
+ * OpenHands MODEL_GATEWAY bridge bootstrap.
+ *
+ * The container image already ships Python. This stdlib-only relay accepts HTTP
+ * on container loopback and forwards the byte stream to the mounted gateway
+ * Unix socket. No general-purpose network egress is enabled.
+ */
+export const OPENHANDS_GATEWAY_BRIDGE_PYTHON = String.raw`import os
+import runpy
+import select
+import socket
+import socketserver
+import sys
+import threading
+
+class _UnixSocketRelay(socketserver.BaseRequestHandler):
+    def handle(self):
+        upstream = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        try:
+            upstream.connect(os.environ["STAGENT_MODEL_GATEWAY_SOCKET"])
+            peers = (self.request, upstream)
+            while True:
+                readable, _, exceptional = select.select(peers, (), peers)
+                if exceptional:
+                    return
+                for source in readable:
+                    payload = source.recv(65536)
+                    if not payload:
+                        return
+                    target = upstream if source is self.request else self.request
+                    target.sendall(payload)
+        finally:
+            upstream.close()
+
+class _LoopbackBridge(socketserver.ThreadingTCPServer):
+    allow_reuse_address = True
+    daemon_threads = True
+    request_queue_size = 64
+
+port = int(sys.argv[1])
+server = _LoopbackBridge(("127.0.0.1", port), _UnixSocketRelay)
+threading.Thread(target=server.serve_forever, daemon=True).start()
+os.environ["LLM_BASE_URL"] = "http://127.0.0.1:%d" % port
+
+if len(sys.argv) > 2 and sys.argv[2] == "--bridge-only":
+    threading.Event().wait()
+else:
+    sys.argv = ["openhands.core.main"] + sys.argv[2:]
+    runpy.run_module("openhands.core.main", run_name="__main__", alter_sys=True)
+`;
 
 export const OPENHANDS_ADAPTER_ID = "stagent.openhands.sandbox.v0" as const;
 
@@ -158,8 +210,8 @@ export interface OpenHandsModelGatewayOptions {
   /** 为 true 时启用 C1：不调用 secretFilesForKey 注入供应商 Key */
   enabled: boolean;
   /**
-   * 写入容器的 LLM_BASE_URL（网关地址指针，不是供应商 URL、不是 Key）。
-   * 若省略，仍可透传宿主 FORWARD_ENV 中的 LLM_BASE_URL（调用方须保证其指向网关）。
+   * 容器启动时使用的通用网关地址指针。
+   * OpenHands 桥接进程启动后会把运行时 LLM_BASE_URL 改为容器 loopback。
    */
   llmBaseUrl?: string;
   /** 可选：写入 STAGENT_MODEL_GATEWAY_SOCKET */
@@ -183,11 +235,28 @@ export class OpenHandsSandboxAdapter implements CodingWorkerAdapter {
   readonly declaration = OPENHANDS_CAPABILITY;
   readonly kind = "CLI" as const;
 
+  private readonly modelGatewayBridgePort: number | undefined;
+
   constructor(private readonly opts: OpenHandsAdapterOptions) {
     if (opts.host === undefined || opts.host === null) {
       throw new Error(
         "OpenHandsSandboxAdapter requires a ContainerHostPort; there is no local fallback (TASK-W.5c-iii)",
       );
+    }
+    if (opts.modelGateway?.enabled === true) {
+      if (
+        opts.modelGateway.socketPath === undefined ||
+        opts.modelGateway.socketPath.trim().length === 0
+      ) {
+        throw new Error(
+          "OpenHands MODEL_GATEWAY bridge requires a mounted Unix socket path",
+        );
+      }
+      // Chosen once per adapter so argv, container Env, and the listener agree.
+      // The bridge binds only inside the isolated container namespace.
+      this.modelGatewayBridgePort = randomInt(49_152, 65_536);
+    } else {
+      this.modelGatewayBridgePort = undefined;
     }
   }
 
@@ -214,6 +283,23 @@ export class OpenHandsSandboxAdapter implements CodingWorkerAdapter {
     if (this.opts.maxBudgetPerTask !== undefined) {
       argv.push("-b", String(this.opts.maxBudgetPerTask));
     }
+    if (this.opts.modelGateway?.enabled === true) {
+      const bridgePort = this.modelGatewayBridgePort;
+      if (bridgePort === undefined) {
+        throw new Error(
+          "OpenHands MODEL_GATEWAY bridge port was not initialized",
+        );
+      }
+      // python -c starts the relay in the container, then runs the upstream CLI
+      // in the same Python process so normal container signals/termination apply.
+      return [
+        "python",
+        "-c",
+        OPENHANDS_GATEWAY_BRIDGE_PYTHON,
+        String(bridgePort),
+        ...argv.slice(3),
+      ];
+    }
     return argv;
   }
 
@@ -230,12 +316,15 @@ export class OpenHandsSandboxAdapter implements CodingWorkerAdapter {
     }
     const gw = this.opts.modelGateway;
     if (gw?.enabled === true) {
-      if (gw.llmBaseUrl !== undefined && gw.llmBaseUrl.length > 0) {
-        env["LLM_BASE_URL"] = gw.llmBaseUrl;
-      }
-      if (gw.socketPath !== undefined && gw.socketPath.length > 0) {
-        env["STAGENT_MODEL_GATEWAY_SOCKET"] = gw.socketPath;
-      }
+      const configuredUrl = gw.llmBaseUrl?.trim();
+      // Preserve the configured gateway pointer in the container. The Python
+      // bootstrap replaces it with its loopback relay URL immediately before
+      // starting OpenHands, so LiteLLM does not connect to the placeholder.
+      env["LLM_BASE_URL"] =
+        configuredUrl && configuredUrl.length > 0
+          ? configuredUrl
+          : "http://model-gateway/";
+      env["STAGENT_MODEL_GATEWAY_SOCKET"] = gw.socketPath!;
     }
     // W.9f / C1：故意不写 LLM_API_KEY / 其它 CONTAINER_SECRET_ENV_KEYS
     return env;
