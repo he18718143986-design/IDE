@@ -173,111 +173,116 @@ describe("OpenHands MODEL_GATEWAY bridge wiring", () => {
     expect(env[SOCKET_ENV]).toBeUndefined();
   });
 
-  it("relays an HTTP request over loopback TCP to the mounted Unix socket", async () => {
-    const directory = fs.mkdtempSync(
-      path.join(os.tmpdir(), "openhands-gw-bridge-"),
-    );
-    const socketPath = path.join(directory, "upstream.sock");
-    const port = await reserveLoopbackPort();
-    let child: ChildProcess | undefined;
-    const upstream = http.createServer((request, response) => {
-      const chunks: Buffer[] = [];
-      request.on("data", (chunk: Buffer) => chunks.push(chunk));
-      request.on("end", () => {
-        response.writeHead(202, { "content-type": "application/json" });
-        response.end(
-          JSON.stringify({
-            method: request.method,
-            url: request.url,
-            body: Buffer.concat(chunks).toString("utf8"),
-          }),
-        );
-      });
-    });
-
-    try {
-      await new Promise<void>((resolve, reject) => {
-        upstream.once("error", reject);
-        upstream.listen(socketPath, () => resolve());
-      });
-
-      child = spawn(
-        process.env["PYTHON"] ?? "python3",
-        ["-c", OPENHANDS_GATEWAY_BRIDGE_PYTHON, String(port), "--bridge-only"],
-        {
-          env: { ...process.env, [SOCKET_ENV]: socketPath },
-          stdio: ["ignore", "ignore", "pipe"],
-        },
+  // Unix-domain socket filesystem paths are unavailable on the Windows runner;
+  // the actual relay integration test runs on POSIX.
+  it.skipIf(process.platform === "win32")(
+    "relays an HTTP request over loopback TCP to the mounted Unix socket",
+    async () => {
+      const directory = fs.mkdtempSync(
+        path.join(os.tmpdir(), "openhands-gw-bridge-"),
       );
-      let stderr = "";
-      child.stderr?.on("data", (chunk: Buffer) => {
-        stderr += chunk.toString("utf8");
-      });
-      const spawned = new Promise<void>((resolve, reject) => {
-        child!.once("spawn", resolve);
-        child!.once("error", reject);
-      });
-      await Promise.all([spawned, waitForLoopback(port, child)]).catch(
-        (error) => {
-          throw new Error(String(error) + "; bridge stderr: " + stderr);
-        },
-      );
-
-      const sentBody = JSON.stringify({ model: "mock-model", input: "hello" });
-      const result = await new Promise<{ statusCode: number; body: string }>(
-        (resolve, reject) => {
-          const request = http.request(
-            {
-              host: "127.0.0.1",
-              port,
-              path: "/v1/chat/completions?bridge-test=1",
-              method: "POST",
-              headers: {
-                "content-type": "application/json",
-                connection: "close",
-              },
-            },
-            (response) => {
-              const chunks: Buffer[] = [];
-              response.on("data", (chunk: Buffer) => chunks.push(chunk));
-              response.on("end", () =>
-                resolve({
-                  statusCode: response.statusCode ?? 0,
-                  body: Buffer.concat(chunks).toString("utf8"),
-                }),
-              );
-            },
+      const socketPath = path.join(directory, "upstream.sock");
+      const port = await reserveLoopbackPort();
+      let child: ChildProcess | undefined;
+      const upstream = http.createServer((request, response) => {
+        const chunks: Buffer[] = [];
+        request.on("data", (chunk: Buffer) => chunks.push(chunk));
+        request.on("end", () => {
+          response.writeHead(202, { "content-type": "application/json" });
+          response.end(
+            JSON.stringify({
+              method: request.method,
+              url: request.url,
+              body: Buffer.concat(chunks).toString("utf8"),
+            }),
           );
-          request.once("error", reject);
-          request.end(sentBody);
-        },
-      );
-
-      expect(result.statusCode).toBe(202);
-      expect(JSON.parse(result.body)).toEqual({
-        method: "POST",
-        url: "/v1/chat/completions?bridge-test=1",
-        body: sentBody,
+        });
       });
-    } finally {
-      if (
-        child &&
-        child.pid !== undefined &&
-        child.exitCode === null &&
-        child.signalCode === null
-      ) {
-        child.kill("SIGTERM");
-        await new Promise<void>((resolve) =>
-          child!.once("exit", () => resolve()),
-        );
-      }
-      await new Promise<void>((resolve) => upstream.close(() => resolve()));
+
       try {
-        fs.unlinkSync(socketPath);
-      } catch {
-        // The mock HTTP server may already have removed its Unix socket.
+        await new Promise<void>((resolve, reject) => {
+          upstream.once("error", reject);
+          upstream.listen(socketPath, () => resolve());
+        });
+
+        child = spawn(
+          process.env["PYTHON"] ?? "python3",
+          ["-c", OPENHANDS_GATEWAY_BRIDGE_PYTHON, String(port), "--bridge-only"],
+          {
+            env: { ...process.env, [SOCKET_ENV]: socketPath },
+            stdio: ["ignore", "ignore", "pipe"],
+          },
+        );
+        let stderr = "";
+        child.stderr?.on("data", (chunk: Buffer) => {
+          stderr += chunk.toString("utf8");
+        });
+        const spawned = new Promise<void>((resolve, reject) => {
+          child!.once("spawn", resolve);
+          child!.once("error", reject);
+        });
+        await Promise.all([spawned, waitForLoopback(port, child)]).catch(
+          (error) => {
+            throw new Error(String(error) + "; bridge stderr: " + stderr);
+          },
+        );
+
+        const sentBody = JSON.stringify({ model: "mock-model", input: "hello" });
+        const result = await new Promise<{ statusCode: number; body: string }>(
+          (resolve, reject) => {
+            const request = http.request(
+              {
+                host: "127.0.0.1",
+                port,
+                path: "/v1/chat/completions?bridge-test=1",
+                method: "POST",
+                headers: {
+                  "content-type": "application/json",
+                  connection: "close",
+                },
+              },
+              (response) => {
+                const chunks: Buffer[] = [];
+                response.on("data", (chunk: Buffer) => chunks.push(chunk));
+                response.on("end", () =>
+                  resolve({
+                    statusCode: response.statusCode ?? 0,
+                    body: Buffer.concat(chunks).toString("utf8"),
+                  }),
+                );
+              },
+            );
+            request.once("error", reject);
+            request.end(sentBody);
+          },
+        );
+
+        expect(result.statusCode).toBe(202);
+        expect(JSON.parse(result.body)).toEqual({
+          method: "POST",
+          url: "/v1/chat/completions?bridge-test=1",
+          body: sentBody,
+        });
+      } finally {
+        if (
+          child &&
+          child.pid !== undefined &&
+          child.exitCode === null &&
+          child.signalCode === null
+        ) {
+          child.kill("SIGTERM");
+          await new Promise<void>((resolve) =>
+            child!.once("exit", () => resolve()),
+          );
+        }
+        await new Promise<void>((resolve) => upstream.close(() => resolve()));
+        try {
+          fs.unlinkSync(socketPath);
+        } catch {
+          // The mock HTTP server may already have removed its Unix socket.
+        }
+        fs.rmSync(directory, { recursive: true, force: true });
       }
-      fs.rmSync(directory, { recursive: true, force: true });
-    }
-  });
+    },
+  );
 });
