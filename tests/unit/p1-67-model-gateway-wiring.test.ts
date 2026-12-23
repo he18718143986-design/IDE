@@ -22,7 +22,33 @@ import {
   minimalChildEnv,
   probeModelGatewaySocket,
 } from "../../daemon/worker/cli-host/model-gateway-child-host";
-import { STAGENT_UPSTREAM_HOST_HEADER } from "../../daemon/worker/cli-host/model-gateway-proxy";
+import {
+  MODEL_GATEWAY_CONTAINER_SOCKET_PATH,
+  MODEL_GATEWAY_SOCKET_ENV_KEY,
+  STAGENT_UPSTREAM_HOST_HEADER,
+} from "../../daemon/worker/cli-host/model-gateway-proxy";
+import {
+  createDefaultWorkerRegistry,
+  OPENHANDS_WORKER_ADAPTER_ID,
+  openhandsSandboxDispatchFactory,
+  WORKER_MODEL_GATEWAY_LLM_BASE_URL,
+} from "../../daemon/worker/default-worker-registry";
+import type { AdapterRegistry } from "../../daemon/worker/adapter-registry";
+import {
+  E_ADAPTER_SANDBOX_LOCKED,
+  requireControlledDispatch,
+  type WorkerDispatchContext,
+  type WorkerDispatchFactory,
+} from "../../daemon/worker/worker-dispatch";
+import type {
+  ContainerHostPort,
+  SandboxRunInput,
+} from "../../daemon/worker/sandbox/container-host";
+import {
+  createContractDraft,
+  softwareContractSchema,
+  type SoftwareContract,
+} from "../../src/lib/contract.schema";
 import { safeRmSync } from "../helpers/tmp";
 
 /** 显式 mock 常量——不是任何真实供应商密钥。 */
@@ -91,6 +117,126 @@ function isAlive(pid: number): boolean {
   } catch {
     return false;
   }
+}
+
+type WorkerHostInspection = {
+  isAvailable: () => boolean;
+  run: (input: unknown) => Promise<{
+    via: string;
+    rejection?: string;
+    stderr: string;
+  }>;
+  buildArgs: (input: unknown, name: string) => string[];
+  opts?: {
+    modelGateway?: {
+      hostSocketPath?: string;
+      containerSocketPath?: string;
+      socketEnvKey?: string;
+      llmBaseUrl?: string;
+      stripVendorSecrets?: boolean;
+    };
+    verificationRuntimeNodeModulesOverlay?: boolean;
+  };
+};
+
+function workerWiringInternals(daemon: StagentDaemon): {
+  containerHost?: WorkerHostInspection;
+  workerRegistry?: AdapterRegistry;
+} {
+  const orchestrator = (
+    daemon as unknown as {
+      orchestrator: {
+        containerHost?: unknown;
+        workerRegistry?: unknown;
+      };
+    }
+  ).orchestrator;
+  return {
+    ...(orchestrator.containerHost === undefined
+      ? {}
+      : {
+          containerHost:
+            orchestrator.containerHost as unknown as WorkerHostInspection,
+        }),
+    ...(orchestrator.workerRegistry === undefined
+      ? {}
+      : {
+          workerRegistry: orchestrator.workerRegistry as AdapterRegistry,
+        }),
+  };
+}
+
+function makeOpenHandsWorkerContract(): SoftwareContract {
+  const draft = createContractDraft({
+    title: "P1.67 Worker model gateway wiring",
+    description: "explicit MODEL_GATEWAY config must reach OpenHands adapter",
+    acceptanceCriteria: ["gateway socket config is shared"],
+    writablePaths: ["src/**"],
+    workerSpec: {
+      adapter_id: OPENHANDS_WORKER_ADAPTER_ID,
+      control_mode: "SANDBOX_ENFORCED",
+    },
+    commands: [
+      {
+        alias: "verify",
+        executable: "node",
+        args: ["-e", "process.exit(0)"],
+        expected_exit_code: 0,
+        timeout_seconds: 30,
+      },
+    ],
+  });
+  return softwareContractSchema.parse({
+    ...draft,
+    creation_mode: "SEALED_SPEC",
+    lifecycle_state: "EXECUTING",
+    approval: {
+      status: "APPROVED",
+      approved_by: "p167-test",
+      approved_at: new Date().toISOString(),
+    },
+  });
+}
+
+async function invokeOpenHandsFactoryWithStubHost(
+  factory: WorkerDispatchFactory,
+  repoRoot: string,
+  worktreeRoot: string,
+): Promise<SandboxRunInput[]> {
+  const calls: SandboxRunInput[] = [];
+  const host: ContainerHostPort = {
+    kind: "docker/p167-stub",
+    isAvailable: () => true,
+    run: async (input) => {
+      calls.push(input);
+      return {
+        exitCode: 0,
+        stdout: "stub-ok",
+        stderr: "",
+        via: "exit",
+        durationMs: 1,
+      };
+    },
+  };
+  const contract = makeOpenHandsWorkerContract();
+  const context: WorkerDispatchContext = {
+    contract,
+    gateway: {} as never,
+    costMonitor: {} as never,
+    modelClient: {} as never,
+    repoRoot,
+    worktreeRoot,
+    containerHost: host,
+  };
+  await factory(context).run();
+  return calls;
+}
+
+function prepareWorkerPaths(): { repoRoot: string; worktreeRoot: string } {
+  const repoRoot = tmpDir();
+  const worktreeRoot = path.join(repoRoot, "worktree");
+  fs.mkdirSync(path.join(worktreeRoot, "src"), { recursive: true });
+  return { repoRoot, worktreeRoot };
 }
 
 function httpOverUnix(
@@ -229,6 +375,18 @@ describe("TASK-P1.67 ModelGatewayChild wiring via server.ts", () => {
       expect.objectContaining({ code: E_MODEL_GATEWAY_CHILD_UNAVAILABLE }),
     );
 
+    const workerHost = workerWiringInternals(daemon).containerHost;
+    expect(workerHost).toBeDefined();
+    expect(workerHost?.isAvailable()).toBe(false);
+    const rejected = await workerHost!.run({
+      worktreeRoot: tmpDir(),
+      argv: ["true"],
+      networkPolicy: "DENY",
+    });
+    expect(rejected.via).toBe("rejected");
+    expect(rejected.rejection).toBe("HOST_UNAVAILABLE");
+    expect(rejected.stderr).toContain("model gateway child");
+
     // Daemon HTTP 仍可停；故障态不静默清掉「曾异常」的事实直到 stop 回收。
     expect(daemon.isRunning).toBe(true);
     await daemon.stop();
@@ -316,5 +474,180 @@ describe("TASK-P1.67 ModelGatewayChild wiring via server.ts", () => {
       expect.objectContaining({ code: E_MODEL_GATEWAY_CHILD_UNAVAILABLE }),
     );
     await daemon.stop();
+  });
+});
+
+describe("TASK-P1.67 Worker container MODEL_GATEWAY default wiring", () => {
+  const previousLlmApiKey = process.env["LLM_API_KEY"];
+  const previousLlmBaseUrl = process.env["LLM_BASE_URL"];
+
+  afterEach(() => {
+    if (previousLlmApiKey === undefined) {
+      delete process.env["LLM_API_KEY"];
+    } else {
+      process.env["LLM_API_KEY"] = previousLlmApiKey;
+    }
+    if (previousLlmBaseUrl === undefined) {
+      delete process.env["LLM_BASE_URL"];
+    } else {
+      process.env["LLM_BASE_URL"] = previousLlmBaseUrl;
+    }
+  });
+
+  it("omitted modelGatewayChild keeps default registry factory and Docker host unchanged", async () => {
+    delete process.env["LLM_API_KEY"];
+    delete process.env["LLM_BASE_URL"];
+    const { repoRoot, worktreeRoot } = prepareWorkerPaths();
+    const daemon = createDaemon({
+      repoRoot,
+      startPort: 5361,
+      endPort: 5364,
+      enableCrashRecovery: false,
+      consolePublicDir: null,
+      intentCompilerModelClient: null,
+    });
+    DAEMONS.push(daemon);
+    const { containerHost, workerRegistry } = workerWiringInternals(daemon);
+    expect(workerRegistry).toBeDefined();
+    expect(containerHost).toBeDefined();
+    expect(
+      workerRegistry!.getDispatchFactory(OPENHANDS_WORKER_ADAPTER_ID),
+    ).toBe(openhandsSandboxDispatchFactory);
+    expect(containerHost!.opts?.modelGateway).toBeUndefined();
+    const args = containerHost!.buildArgs(
+      {
+        worktreeRoot,
+        argv: ["true"],
+        networkPolicy: "DENY",
+      },
+      "p167-default-worker",
+    );
+    expect(args.join("\0")).toContain("--network\0none");
+    expect(args.join("\0")).not.toContain(MODEL_GATEWAY_CONTAINER_SOCKET_PATH);
+    expect(args.join("\0")).not.toContain(MODEL_GATEWAY_SOCKET_ENV_KEY);
+
+    const calls = await invokeOpenHandsFactoryWithStubHost(
+      openhandsSandboxDispatchFactory,
+      repoRoot,
+      worktreeRoot,
+    );
+    expect(calls).toHaveLength(1);
+    expect(calls[0]!.env?.[MODEL_GATEWAY_SOCKET_ENV_KEY]).toBeUndefined();
+    expect(calls[0]!.env?.["LLM_BASE_URL"]).toBeUndefined();
+  });
+
+  it("explicit modelGatewayChild shares the same socket config between registry factory and Worker Docker host", async () => {
+    process.env["LLM_API_KEY"] = MOCK_KEY;
+    delete process.env["LLM_BASE_URL"];
+    const { repoRoot, worktreeRoot } = prepareWorkerPaths();
+    const socket = socketPath();
+    const daemon = createDaemon({
+      repoRoot,
+      startPort: 5365,
+      endPort: 5368,
+      enableCrashRecovery: false,
+      consolePublicDir: null,
+      intentCompilerModelClient: null,
+      modelGatewayChild: {
+        socketPath: socket,
+        apiKey: MOCK_KEY,
+        allowlist: ["api.openai.com"],
+        defaultUpstreamHost: "api.openai.com",
+        upstream: { kind: "inline-mock", marker: "p167-worker-wiring" },
+        startTimeoutMs: 15_000,
+      },
+    });
+    DAEMONS.push(daemon);
+    const { containerHost, workerRegistry } = workerWiringInternals(daemon);
+    expect(workerRegistry).toBeDefined();
+    expect(containerHost).toBeDefined();
+    const factory = workerRegistry!.getDispatchFactory(
+      OPENHANDS_WORKER_ADAPTER_ID,
+    );
+    expect(factory).toBeDefined();
+    expect(factory).not.toBe(openhandsSandboxDispatchFactory);
+
+    expect(containerHost!.opts?.modelGateway).toEqual({
+      hostSocketPath: socket,
+      containerSocketPath: MODEL_GATEWAY_CONTAINER_SOCKET_PATH,
+      socketEnvKey: MODEL_GATEWAY_SOCKET_ENV_KEY,
+      llmBaseUrl: WORKER_MODEL_GATEWAY_LLM_BASE_URL,
+      stripVendorSecrets: true,
+    });
+    const args = containerHost!.buildArgs(
+      {
+        worktreeRoot,
+        argv: ["true"],
+        networkPolicy: "DENY",
+      },
+      "p167-wired-worker",
+    );
+    const joined = args.join("\0");
+    expect(joined).toContain("--network\0none");
+    expect(joined).toContain(
+      `${socket}:${MODEL_GATEWAY_CONTAINER_SOCKET_PATH}`,
+    );
+    expect(joined).toContain(
+      `${MODEL_GATEWAY_SOCKET_ENV_KEY}=${MODEL_GATEWAY_CONTAINER_SOCKET_PATH}`,
+    );
+    expect(joined).toContain(
+      `LLM_BASE_URL=${WORKER_MODEL_GATEWAY_LLM_BASE_URL}`,
+    );
+    expect(joined).not.toContain(MOCK_KEY);
+    expect(JSON.stringify(containerHost!.opts?.modelGateway)).not.toContain(
+      MOCK_KEY,
+    );
+
+    const calls = await invokeOpenHandsFactoryWithStubHost(
+      factory!,
+      repoRoot,
+      worktreeRoot,
+    );
+    expect(calls).toHaveLength(1);
+    const input = calls[0]!;
+    expect(input.env?.[MODEL_GATEWAY_SOCKET_ENV_KEY]).toBe(
+      MODEL_GATEWAY_CONTAINER_SOCKET_PATH,
+    );
+    expect(input.env?.["LLM_BASE_URL"]).toBe(WORKER_MODEL_GATEWAY_LLM_BASE_URL);
+    expect(input.secretFiles ?? []).toEqual([]);
+    expect(JSON.stringify(input)).not.toContain(MOCK_KEY);
+    expect(input.networkPolicy ?? "DENY").toBe("DENY");
+  });
+
+  it("fails closed on Worker container path while gateway child is not ready or faulted", async () => {
+    const { repoRoot, worktreeRoot } = prepareWorkerPaths();
+    const socket = socketPath();
+    const daemon = createDaemon({
+      repoRoot,
+      startPort: 5369,
+      endPort: 5372,
+      enableCrashRecovery: false,
+      consolePublicDir: null,
+      intentCompilerModelClient: null,
+      modelGatewayChild: {
+        socketPath: socket,
+        apiKey: MOCK_KEY,
+        allowlist: ["api.openai.com"],
+        upstream: { kind: "inline-mock", marker: "p167-worker-not-ready" },
+      },
+    });
+    DAEMONS.push(daemon);
+    const { containerHost, workerRegistry } = workerWiringInternals(daemon);
+    expect(containerHost).toBeDefined();
+    expect(workerRegistry).toBeDefined();
+    expect(containerHost!.isAvailable()).toBe(false);
+    expect(() =>
+      requireControlledDispatch(workerRegistry!, OPENHANDS_WORKER_ADAPTER_ID, {
+        containerHost: containerHost as unknown as ContainerHostPort,
+      }),
+    ).toThrow(E_ADAPTER_SANDBOX_LOCKED);
+    const rejected = await containerHost!.run({
+      worktreeRoot,
+      argv: ["true"],
+      networkPolicy: "DENY",
+    });
+    expect(rejected.via).toBe("rejected");
+    expect(rejected.rejection).toBe("HOST_UNAVAILABLE");
+    expect(rejected.stderr).toContain("model gateway child");
   });
 });
