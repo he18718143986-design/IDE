@@ -122,7 +122,7 @@ describe("OpenHands MODEL_GATEWAY bridge wiring", () => {
     else process.env[SOCKET_ENV] = previousSocket;
   });
 
-  it("injects a loopback URL and Python bridge command only when gateway is enabled", () => {
+  it("injects the gateway URL and Python bridge command only when gateway is enabled", () => {
     process.env["LLM_BASE_URL"] = "http://vendor-endpoint.invalid/v1";
     const adapter = new OpenHandsSandboxAdapter({
       host: makeHost(),
@@ -136,7 +136,7 @@ describe("OpenHands MODEL_GATEWAY bridge wiring", () => {
     const env = adapter.containerEnv();
     const argv = adapter.buildArgv(makeTask());
 
-    expect(env["LLM_BASE_URL"]).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/);
+    expect(env["LLM_BASE_URL"]).toBe("http://model-gateway/");
     expect(env[SOCKET_ENV]).toBe("/run/model-gateway/sock");
     expect(argv.slice(0, 3)).toEqual([
       "python",

@@ -582,9 +582,9 @@ describe("TASK-P1.67 Worker container MODEL_GATEWAY default wiring", () => {
     expect(calls).toHaveLength(1);
     const input = calls[0]!;
     const bridgeUrl = input.env?.["LLM_BASE_URL"];
-    expect(bridgeUrl).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/);
+    expect(bridgeUrl).toBe(WORKER_MODEL_GATEWAY_LLM_BASE_URL);
 
-    // The Docker host must preserve an adapter-provided loopback endpoint;
+    // The Docker host must preserve the adapter-provided gateway pointer;
     // when no adapter URL is present, the generic gateway URL remains fallback.
     const applyGatewayEnv = (
       containerHost as unknown as {

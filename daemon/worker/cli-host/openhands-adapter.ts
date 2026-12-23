@@ -210,7 +210,8 @@ export interface OpenHandsModelGatewayOptions {
   /** 为 true 时启用 C1：不调用 secretFilesForKey 注入供应商 Key */
   enabled: boolean;
   /**
-   * 通用网关地址 fallback；OpenHands 启用桥接时会将 LLM_BASE_URL 固定为容器 loopback。
+   * 容器启动时使用的通用网关地址指针。
+   * OpenHands 桥接进程启动后会把运行时 LLM_BASE_URL 改为容器 loopback。
    */
   llmBaseUrl?: string;
   /** 可选：写入 STAGENT_MODEL_GATEWAY_SOCKET */
@@ -315,15 +316,14 @@ export class OpenHandsSandboxAdapter implements CodingWorkerAdapter {
     }
     const gw = this.opts.modelGateway;
     if (gw?.enabled === true) {
-      const bridgePort = this.modelGatewayBridgePort;
-      if (bridgePort === undefined) {
-        throw new Error(
-          "OpenHands MODEL_GATEWAY bridge port was not initialized",
-        );
-      }
-      // OpenHands/LiteLLM speaks HTTP over loopback; the bootstrap relays it to
-      // the mounted Unix socket before executing the unmodified upstream CLI.
-      env["LLM_BASE_URL"] = `http://127.0.0.1:${bridgePort}`;
+      const configuredUrl = gw.llmBaseUrl?.trim();
+      // Preserve the configured gateway pointer in the container. The Python
+      // bootstrap replaces it with its loopback relay URL immediately before
+      // starting OpenHands, so LiteLLM does not connect to the placeholder.
+      env["LLM_BASE_URL"] =
+        configuredUrl && configuredUrl.length > 0
+          ? configuredUrl
+          : "http://model-gateway/";
       env["STAGENT_MODEL_GATEWAY_SOCKET"] = gw.socketPath!;
     }
     // W.9f / C1：故意不写 LLM_API_KEY / 其它 CONTAINER_SECRET_ENV_KEYS
