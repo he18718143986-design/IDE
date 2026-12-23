@@ -1,4 +1,6 @@
 import { randomInt } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
 import type { NetworkPolicy } from "../../../src/lib/contract.schema";
 import {
   containerSecretFile,
@@ -142,11 +144,11 @@ export const OPENHANDS_CAPABILITY: AdapterCapabilityDeclaration = {
   network_requirements: "EXPLICIT_ONLY",
   platform_support: [...OPENHANDS_PLATFORM_SUPPORT],
   known_limitations: [
-    "容器内文件读写不经过 ScopedWorktreeGateway，隔离边界是容器挂载：只有任务 Worktree 挂进 /work，宿主根与主仓 .git / .stagent 不挂载（任务 Worktree 自身 .git 指针文件的处理按挂载模式区分，见下条）",
+    "容器内文件操作不逐次经过 ScopedWorktreeGateway：I 阶段遵守既有 scoped 挂载；T 阶段 readonly_enforced 不允许容器写入，模型只返回 changes JSON，由 Daemon 经 Gateway 落盘。只有任务 Worktree 挂进 /work，宿主根与主仓 .git / .stagent 不挂载",
     "容器内工具调用不经 Gateway，本进程无法逐次拦截审计，故不得记为 GATEWAY_ENFORCED",
     "仅兑现网络策略 DENY（--network none）；EXPLICIT_TARGETS / USER_APPROVED 无法在 docker run 层逐目标限制出站，一律拒绝而非降级放行",
-    "因出站被 DENY，容器内无法调用模型 API：本适配器可启动 headless CLI 并完成隔离负例，但「模型驱动的端到端改动」未实测，verified_on 不覆盖该场景",
-    "变更由容器内进程直接写入挂载的 Worktree，适配器不回传逐文件内容，diff 与范围校验由后续网关侧采集",
+    "容器始终使用 --network none，不能直连外网；只有显式启用 MODEL_GATEWAY 时，才可经挂载 Unix socket 与容器 loopback bridge 访问宿主代理。verified_on 尚不覆盖模型驱动端到端改动",
+    "T 阶段 OpenHands 不直接写入只读 Worktree：适配器解析最终 changes JSON 并回传逐文件内容，由 Daemon 经 ScopedWorktreeGateway 写入；I 阶段不接入本批次 changes 应用链路",
     "usage 按字符数粗估（LOCAL_ESTIMATE），非 provider 回传计量，不能用于账单对账",
     "模型 API Key 经只读 secret 文件挂载注入（约定路径 /run/secrets/LLM_API_KEY，并以 LLM_API_KEY_FILE 指向该路径；不以普通 Env 明文直通）；打开该文件的容器进程仍可读明文，docker inspect Env 不再承载该键值——不宣称绝对不可读",
     "TASK-P1.50 MODEL_GATEWAY（C1）启用时：供应商 Key 不进容器（secretFiles 为空）；容器只见 LLM_BASE_URL / STAGENT_MODEL_GATEWAY_SOCKET 等网关指针",
@@ -230,6 +232,249 @@ function redact(text: string, secret: string | undefined): string {
 /** 粗估 token（1 token ≈ 4 字符），与 `ai-worker` 同口径 */
 const estimateTokens = (text: string | undefined): number =>
   Math.ceil((text ?? "").length / 4);
+
+export type OpenHandsManagedWriteStatus =
+  "accepted" | "missing" | "invalid-json" | "invalid-shape" | "invalid-path";
+
+export interface OpenHandsManagedWriteParseResult {
+  status: OpenHandsManagedWriteStatus;
+  changes: Array<{ path: string; content: string }>;
+  log: string[];
+  reason?: string;
+}
+
+function extractJsonObjects(output: string): string[] {
+  const objects: string[] = [];
+  let start = -1;
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+
+  for (let index = 0; index < output.length; index += 1) {
+    const character = output[index]!;
+    if (depth === 0) {
+      if (character === "{") {
+        start = index;
+        depth = 1;
+        inString = false;
+        escaped = false;
+      }
+      continue;
+    }
+
+    if (inString) {
+      if (escaped) {
+        escaped = false;
+      } else if (character === "\\") {
+        escaped = true;
+      } else if (character === '"') {
+        inString = false;
+      }
+      continue;
+    }
+
+    if (character === '"') {
+      inString = true;
+    } else if (character === "{") {
+      depth += 1;
+    } else if (character === "}") {
+      depth -= 1;
+      if (depth === 0 && start >= 0) {
+        objects.push(output.slice(start, index + 1));
+        start = -1;
+      }
+    }
+  }
+
+  return objects;
+}
+
+function validateManagedWritePath(
+  worktreeRoot: string,
+  rawPath: string,
+): { ok: true; path: string } | { ok: false; reason: string } {
+  if (rawPath.length === 0 || rawPath.includes("\0")) {
+    return { ok: false, reason: "empty-or-nul-path" };
+  }
+  if (
+    rawPath.includes("\\") ||
+    path.isAbsolute(rawPath) ||
+    path.win32.isAbsolute(rawPath) ||
+    /^[a-zA-Z]:/.test(rawPath) ||
+    rawPath.startsWith("/")
+  ) {
+    return { ok: false, reason: "absolute-or-platform-path" };
+  }
+
+  const segments = rawPath.split("/");
+  if (
+    segments.length === 0 ||
+    segments.some(
+      (segment) => segment.length === 0 || segment === "." || segment === "..",
+    )
+  ) {
+    return { ok: false, reason: "traversal-or-noncanonical-segment" };
+  }
+
+  let root: string;
+  try {
+    root = fs.realpathSync(worktreeRoot);
+  } catch {
+    return { ok: false, reason: "worktree-root-unavailable" };
+  }
+
+  const absolutePath = path.resolve(root, ...segments);
+  const relativePath = path.relative(root, absolutePath);
+  if (
+    relativePath.length === 0 ||
+    relativePath === ".." ||
+    relativePath.startsWith(".." + path.sep) ||
+    path.isAbsolute(relativePath)
+  ) {
+    return { ok: false, reason: "path-escapes-worktree" };
+  }
+
+  let cursor = root;
+  for (let index = 0; index < segments.length; index += 1) {
+    cursor = path.join(cursor, segments[index]!);
+    let stat: fs.Stats;
+    try {
+      stat = fs.lstatSync(cursor);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+        break;
+      }
+      return { ok: false, reason: "path-component-unreadable" };
+    }
+
+    if (stat.isSymbolicLink()) {
+      return { ok: false, reason: "symlink-component" };
+    }
+    const isLeaf = index === segments.length - 1;
+    if (!isLeaf && !stat.isDirectory()) {
+      return { ok: false, reason: "non-directory-parent" };
+    }
+    if (isLeaf && !stat.isFile()) {
+      return { ok: false, reason: "target-not-regular-file" };
+    }
+  }
+
+  return { ok: true, path: segments.join("/") };
+}
+
+/**
+ * Parse the Worker-managed write envelope from OpenHands' final stdout.
+ * The entire batch is rejected when any item is malformed or unsafe.
+ */
+export function parseOpenHandsManagedWriteOutput(
+  stdout: string,
+  worktreeRoot: string,
+): OpenHandsManagedWriteParseResult {
+  const escape = String.fromCharCode(27);
+  const ansiPattern = new RegExp(`${escape}\\[[0-?]*[ -/]*[@-~]`, "g");
+  const cleanOutput = stdout.replace(ansiPattern, "");
+  const candidates = extractJsonObjects(cleanOutput);
+  const candidate = candidates
+    .filter((value) => /"changes"\s*:/.test(value))
+    .at(-1);
+
+  if (candidate === undefined) {
+    return {
+      status: /"changes"\s*:/.test(cleanOutput) ? "invalid-json" : "missing",
+      changes: [],
+      log: [],
+    };
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(candidate) as unknown;
+  } catch {
+    return {
+      status: "invalid-json",
+      changes: [],
+      log: [],
+    };
+  }
+
+  if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return {
+      status: "invalid-shape",
+      changes: [],
+      log: [],
+    };
+  }
+
+  const envelope = parsed as Record<string, unknown>;
+  const keys = Object.keys(envelope).sort();
+  if (
+    keys.length !== 2 ||
+    keys[0] !== "changes" ||
+    keys[1] !== "log" ||
+    !Array.isArray(envelope["changes"]) ||
+    !Array.isArray(envelope["log"]) ||
+    !envelope["log"].every((line) => typeof line === "string")
+  ) {
+    return {
+      status: "invalid-shape",
+      changes: [],
+      log: [],
+    };
+  }
+
+  const changes: Array<{ path: string; content: string }> = [];
+  const seen = new Set<string>();
+  for (const item of envelope["changes"]) {
+    if (item === null || typeof item !== "object" || Array.isArray(item)) {
+      return {
+        status: "invalid-shape",
+        changes: [],
+        log: [],
+      };
+    }
+    const change = item as Record<string, unknown>;
+    const changeKeys = Object.keys(change).sort();
+    if (
+      changeKeys.length !== 2 ||
+      changeKeys[0] !== "content" ||
+      changeKeys[1] !== "path" ||
+      typeof change["path"] !== "string" ||
+      typeof change["content"] !== "string"
+    ) {
+      return {
+        status: "invalid-shape",
+        changes: [],
+        log: [],
+      };
+    }
+
+    const checked = validateManagedWritePath(worktreeRoot, change["path"]);
+    if (!checked.ok) {
+      return {
+        status: "invalid-path",
+        changes: [],
+        log: [],
+        reason: checked.reason,
+      };
+    }
+    if (seen.has(checked.path)) {
+      return {
+        status: "invalid-shape",
+        changes: [],
+        log: [],
+        reason: "duplicate-path",
+      };
+    }
+    seen.add(checked.path);
+    changes.push({ path: checked.path, content: change["content"] });
+  }
+
+  return {
+    status: "accepted",
+    changes,
+    log: envelope["log"] as string[],
+  };
+}
 
 export class OpenHandsSandboxAdapter implements CodingWorkerAdapter {
   readonly declaration = OPENHANDS_CAPABILITY;
@@ -382,6 +627,12 @@ export class OpenHandsSandboxAdapter implements CodingWorkerAdapter {
     // 唯一执行路径：进入容器围栏。此处没有 if/else 的本地分支。
     const outcome = await runSandbox(this.opts.host, sandboxInput, signal);
 
+    const isTPhaseManagedWrite =
+      mountMode === "readonly_enforced" &&
+      input.system_prompt.includes("STAGENT_MANAGED_WRITE_PHASE=T");
+    const managedWrite = isTPhaseManagedWrite
+      ? parseOpenHandsManagedWriteOutput(outcome.stdout, input.worktree_root)
+      : undefined;
     const log = [
       `openhands: adapter=${OPENHANDS_ADAPTER_ID} kind=${this.kind}`,
       `sandbox: host=${this.opts.host.kind ?? "unknown"} via=${outcome.via} exit=${String(outcome.exitCode)} duration_ms=${outcome.durationMs}`,
@@ -393,6 +644,20 @@ export class OpenHandsSandboxAdapter implements CodingWorkerAdapter {
       ...(outcome.stderr.trim().length === 0
         ? []
         : [`stderr: ${redact(outcome.stderr.slice(-2000), key)}`]),
+      ...(managedWrite === undefined
+        ? []
+        : managedWrite.log.map((line) => `worker-log: ${redact(line, key)}`)),
+      ...(managedWrite === undefined
+        ? []
+        : [
+            "openhands: managed_write_output status=" +
+              managedWrite.status +
+              " count=" +
+              String(managedWrite.changes.length) +
+              (managedWrite.reason === undefined
+                ? ""
+                : " reason=" + managedWrite.reason),
+          ]),
     ];
 
     if (outcome.via === "rejected") {
@@ -409,8 +674,8 @@ export class OpenHandsSandboxAdapter implements CodingWorkerAdapter {
     }
 
     return {
-      // 变更由容器内进程直接写入挂载的 Worktree；本适配器不回传逐文件内容
-      changes: [],
+      // 仅 T-phase readonly_enforced 输出受管 JSON；非 T 阶段保持既有空 changes 行为。
+      changes: managedWrite?.changes ?? [],
       log,
       usage: {
         inputTokens: estimateTokens(input.system_prompt),

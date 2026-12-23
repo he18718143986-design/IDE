@@ -112,7 +112,10 @@ import {
   requireControlledDispatch,
   type WorkerDispatchContext,
 } from "../worker/worker-dispatch";
-import { createDefaultWorkerRegistry } from "../worker/default-worker-registry";
+import {
+  createDefaultWorkerRegistry,
+  OPENHANDS_WORKER_ADAPTER_ID,
+} from "../worker/default-worker-registry";
 import { resolveEvidenceControlMode } from "../worker/worker-adapter.interface";
 import type {
   ContainerHostPort,
@@ -488,6 +491,116 @@ function resolveKnowledgeCheckArgs(
     if (next[i] === "__STAGENT_CONTRACT_ID__") next[i] = ctx.contractId;
   }
   return next;
+}
+
+class TPhaseManagedWriteError extends Error {
+  readonly code = "T_PHASE_MANAGED_WRITE_FAILED";
+
+  constructor(message: string) {
+    super(message);
+    this.name = "TPhaseManagedWriteError";
+  }
+}
+
+/**
+ * Apply a whole T-phase managed-write batch through the existing Scoped Gateway.
+ * Validate every path before the first write so an out-of-obligation item cannot
+ * cause a partially-applied batch.
+ */
+export async function applyTPhaseManagedChanges(
+  gateway: ScopedWorktreeGateway,
+  changes: readonly WorkerChange[],
+  obligationPaths: readonly string[],
+): Promise<void> {
+  const allowedPaths = new Set(obligationPaths);
+  const seenPaths = new Set<string>();
+
+  let realWorktreeRoot: string;
+  try {
+    realWorktreeRoot = fs.realpathSync(gateway.getWorktreeRoot());
+  } catch {
+    throw new TPhaseManagedWriteError(
+      "T-phase managed write batch rejected: Worktree root is unavailable",
+    );
+  }
+
+  for (const change of changes) {
+    if (
+      change === null ||
+      typeof change !== "object" ||
+      typeof change.path !== "string" ||
+      typeof change.content !== "string" ||
+      change.path.includes("\\") ||
+      path.isAbsolute(change.path) ||
+      path.win32.isAbsolute(change.path) ||
+      !allowedPaths.has(change.path) ||
+      seenPaths.has(change.path)
+    ) {
+      throw new TPhaseManagedWriteError(
+        "T-phase managed write batch rejected: every change must target " +
+          "one unique relative obligation test path",
+      );
+    }
+
+    const segments = change.path.split("/");
+    if (
+      segments.length === 0 ||
+      segments.some(
+        (segment) =>
+          segment.length === 0 || segment === "." || segment === "..",
+      )
+    ) {
+      throw new TPhaseManagedWriteError(
+        "T-phase managed write batch rejected: non-canonical path",
+      );
+    }
+
+    let cursor = realWorktreeRoot;
+    for (const segment of segments) {
+      cursor = path.join(cursor, segment);
+      try {
+        const stat = fs.lstatSync(cursor);
+        if (stat.isSymbolicLink()) {
+          throw new TPhaseManagedWriteError(
+            "T-phase managed write batch rejected: symlink path component",
+          );
+        }
+      } catch (error) {
+        if (error instanceof TPhaseManagedWriteError) throw error;
+        if ((error as NodeJS.ErrnoException).code === "ENOENT") break;
+        throw new TPhaseManagedWriteError(
+          "T-phase managed write batch rejected: path component is unreadable",
+        );
+      }
+    }
+
+    seenPaths.add(change.path);
+  }
+
+  for (const change of changes) {
+    try {
+      const result = await gateway.callTool("stagent_write_file", {
+        path: change.path,
+        content: change.content,
+      });
+      if (result.isError === true) {
+        throw new TPhaseManagedWriteError(
+          "T-phase managed write rejected by ScopedWorktreeGateway for '" +
+            change.path +
+            "': " +
+            JSON.stringify(result.content),
+        );
+      }
+    } catch (error) {
+      if (error instanceof TPhaseManagedWriteError) throw error;
+      throw new TPhaseManagedWriteError(
+        "T-phase managed write failed for '" +
+          change.path +
+          "': " +
+          (error instanceof Error ? error.message : String(error)),
+      );
+    }
+  }
 }
 
 export class ContractOrchestrator {
@@ -2542,7 +2655,7 @@ export class ContractOrchestrator {
         gateway: ScopedWorktreeGateway,
         extras: string[],
         phase?: "t" | "i",
-      ): Promise<void> => {
+      ): Promise<WorkerChange[]> => {
         const costMonitor = gateway.getCostMonitor();
         if (!costMonitor) {
           throw new Error(
@@ -2565,6 +2678,19 @@ export class ContractOrchestrator {
                 },
               }
             : current;
+        const phaseExtras =
+          phase === "t"
+            ? [
+                ...extras,
+                [
+                  "STAGENT_MANAGED_WRITE_PHASE=T：T 阶段容器挂载为 readonly_enforced，禁止尝试在容器内创建或修改文件。",
+                  "请把每个义务测试文件的完整内容放入最终 JSON 的 changes:[{path,content}]；",
+                  "path 必须是合同 acceptance obligation 对应的相对 test_path。",
+                  "Daemon 会在 obligation report 生成前逐项通过 stagent_write_file 受管 Gateway 应用。",
+                  "不得输出 diff，不得绕过受管协议。",
+                ].join(" "),
+              ]
+            : extras;
         const context: WorkerDispatchContext = {
           contract: phaseContract,
           gateway,
@@ -2572,7 +2698,7 @@ export class ContractOrchestrator {
           modelClient,
           repoRoot: this.repoRoot,
           worktreeRoot,
-          checksExtras: extras,
+          checksExtras: phaseExtras,
           ...(effectiveMountMode === undefined
             ? {}
             : { mountMode: effectiveMountMode }),
@@ -2595,7 +2721,7 @@ export class ContractOrchestrator {
         // TASK-W.6：两段式 T/I 段同样经 Registry 解析出的工厂派工
         const worker = dispatchFactory(context);
         const result = await worker.run(signal);
-        // TASK-W.5c-iii & TASK-P1.4：两段式每段都记（附带 Nonce 绑定）
+        // TASK-W.5c-iii & TASK-P1.4：即使后续受管写入失败，也保留真实沙箱见证。
         const rawWitness = result.sandbox;
         const boundWitness =
           rawWitness !== undefined && phaseNonceBinding !== undefined
@@ -2608,11 +2734,19 @@ export class ContractOrchestrator {
               }
             : rawWitness;
         this.recordSandboxWitness(contractId, boundWitness);
-        bag.changes.push(...result.changes);
         bag.log.push(...result.log);
         bag.usage.inputTokens += result.usage.inputTokens;
         bag.usage.outputTokens += result.usage.outputTokens;
-        bag.applied = bag.applied || result.applied;
+
+        const deferOpenHandsTChanges =
+          phase === "t" &&
+          current.worker_spec.adapter_id === OPENHANDS_WORKER_ADAPTER_ID &&
+          result.changes.length > 0;
+        if (!deferOpenHandsTChanges) {
+          bag.applied = bag.applied || result.applied;
+          bag.changes.push(...result.changes);
+        }
+        return result.changes;
       };
 
       const hooks: TwoPhaseHooks = {
@@ -2621,7 +2755,23 @@ export class ContractOrchestrator {
         runT:
           userHooks.runT ??
           (async (gateway, extras) => {
-            await runPhaseWorker(gateway, extras, "t");
+            const changes = await runPhaseWorker(gateway, extras, "t");
+            if (
+              current.worker_spec.adapter_id === OPENHANDS_WORKER_ADAPTER_ID &&
+              changes.length > 0
+            ) {
+              await applyTPhaseManagedChanges(
+                gateway,
+                changes,
+                derived.obligations.map((obligation) => obligation.test_path),
+              );
+              bag.applied = true;
+              bag.changes.push(...changes);
+              bag.log.push(
+                "T-phase managed writes applied through ScopedWorktreeGateway: count=" +
+                  String(changes.length),
+              );
+            }
             if (userHooks.readObligationReport === undefined) {
               await this.materializeObligationReport(
                 current,
