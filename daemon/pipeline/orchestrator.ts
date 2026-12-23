@@ -646,6 +646,15 @@ export class ContractOrchestrator {
   private readonly sandboxWitnesses = new Map<string, SandboxWitness>();
   /** TASK-P1.50：可选 MODEL_GATEWAY 见证快照（由宿主网关注入；无凭据）。 */
   private modelGatewayWitnessSnapshot: ModelGatewayWitnessSnapshot | undefined;
+  /**
+   * P1.81 obligations → Evidence: latest real T/I stage obligations returned by
+   * runTwoPhaseConstruction for each contract (in-process, keyed by contractId).
+   * Cleared at the start of every runWorker; consumed by execute() -> writeEvidence.
+   */
+  private readonly latestTwoPhaseObligations = new Map<
+    string,
+    TwoPhaseResult["obligations"]
+  >();
 
   constructor(options: OrchestratorOptions) {
     this.repoRoot = path.resolve(options.repoRoot);
@@ -1513,6 +1522,8 @@ export class ContractOrchestrator {
 
     // 规范 §5.2：Evidence 必须对应真实任务提交；合并前将 Worktree 改动固化到任务分支
     await this.commitWorktree(worktreePath, contractId);
+    // Green-stage commit SHA: the task branch commit containing T tests + I implementation.
+    const greenCommitSha = this.syncGit(worktreePath, ["rev-parse", "HEAD"]);
 
     const verificationResults: VerificationResultInput[] = [];
     const portConflictAliases: string[] = [];
@@ -2025,11 +2036,18 @@ export class ContractOrchestrator {
                         ? ("KNOWLEDGE_DRIFT" as const)
                         : ("UNSAFE_EXECUTION" as const);
 
+    const evidenceObligations = this.buildEvidenceObligations(
+      contractId,
+      greenCommitSha,
+    );
     const evidence = await this.writeEvidence(
       current,
       {
         status,
         ...(reasonCode === undefined ? {} : { reasonCode }),
+        ...(evidenceObligations === undefined
+          ? {}
+          : { obligations: evidenceObligations }),
         // TASK-W.5c-ii：档位如实记三值（SANDBOX_ENFORCED 是受控档位，不再收窄为
         // UNCONTROLLED_EXTERNAL——收窄会让「受控派工成功」产出「不可合并证据」）。
         // TASK-W.5c-iii：声明档还要经执行面校正（见 writeEvidence 里的
@@ -2250,6 +2268,7 @@ export class ContractOrchestrator {
       test_count: 0,
       assertion_failures: 0,
       collection_or_compile_errors: 1,
+      exit_code: 1,
     };
 
     if (cmd) {
@@ -2330,6 +2349,12 @@ export class ContractOrchestrator {
           stdout?: string;
           stderr?: string;
         };
+        const actualExitCode =
+          typeof data.exitCode === "number" && Number.isInteger(data.exitCode)
+            ? data.exitCode
+            : res.isError
+              ? 1
+              : 0;
         const stdout = (data.stdout ?? "").trim();
         // vitest/jest JSON 可能夹在其它日志里：取最后一个 {...} 块
         let parsed: unknown = null;
@@ -2352,14 +2377,22 @@ export class ContractOrchestrator {
           }
         }
         if (parsed !== null) {
-          report = parsed;
+          report =
+            typeof parsed === "object" &&
+            parsed !== null &&
+            !Array.isArray(parsed)
+              ? {
+                  ...(parsed as Record<string, unknown>),
+                  exit_code: actualExitCode,
+                }
+              : parsed;
         } else {
-          const exit = data.exitCode ?? (res.isError ? 1 : 0);
           report = {
             schema: "stagent-obligation-report-v1",
             test_count: 1,
-            assertion_failures: exit === 0 ? 0 : 1,
+            assertion_failures: actualExitCode === 0 ? 0 : 1,
             collection_or_compile_errors: 0,
+            exit_code: actualExitCode,
           };
         }
       } catch (error) {
@@ -2371,6 +2404,7 @@ export class ContractOrchestrator {
           test_count: 0,
           assertion_failures: 0,
           collection_or_compile_errors: 1,
+          exit_code: 1,
         };
       }
     }
@@ -2403,6 +2437,8 @@ export class ContractOrchestrator {
     try {
       // TASK-W.5c-iii：新的一轮派工，先清掉上一轮的沙箱见证——证据面只认本轮实况
       this.sandboxWitnesses.delete(contractId);
+      // P1.81: clear previous T/I obligation results; only real results from this run may reach Evidence.
+      this.latestTwoPhaseObligations.delete(contractId);
       const current = this.store.get(contractId);
       if (!current) throw new Error(`Contract not found: ${contractId}`);
       if (current.lifecycle_state !== "EXECUTING") {
@@ -2806,6 +2842,17 @@ export class ContractOrchestrator {
       };
 
       const twoPhase = await this.runTwoPhase(contractId, hooks, signal);
+      if (twoPhase.phase === "two_phase" && twoPhase.obligations.length > 0) {
+        this.latestTwoPhaseObligations.set(
+          contractId,
+          twoPhase.obligations.map((item) => ({
+            acceptance_id: item.acceptance_id,
+            test_path: item.test_path,
+            ...(item.red === undefined ? {} : { red: { ...item.red } }),
+            ...(item.green === undefined ? {} : { green: { ...item.green } }),
+          })),
+        );
+      }
       const sandboxWitness = this.sandboxWitnesses.get(contractId);
 
       return {
@@ -3310,6 +3357,47 @@ export class ContractOrchestrator {
     );
   }
 
+  private buildEvidenceObligations(
+    contractId: string,
+    greenCommitSha: string | null,
+  ): NonNullable<EvidenceBundle["obligations"]> | undefined {
+    const staged = this.latestTwoPhaseObligations.get(contractId);
+    if (staged === undefined || staged.length === 0) return undefined;
+    if (
+      greenCommitSha === null ||
+      greenCommitSha.trim() === "" ||
+      greenCommitSha === "unknown"
+    ) {
+      return undefined;
+    }
+    const obligations: NonNullable<EvidenceBundle["obligations"]> = [];
+    for (const item of staged) {
+      const red = item.red;
+      const green = item.green;
+      if (red?.classification !== "red" || green?.classification !== "green") {
+        return undefined;
+      }
+      if (
+        typeof red.sha !== "string" ||
+        red.sha.length === 0 ||
+        red.sha === "unknown" ||
+        typeof red.exit_code !== "number" ||
+        !Number.isInteger(red.exit_code) ||
+        typeof green.exit_code !== "number" ||
+        !Number.isInteger(green.exit_code)
+      ) {
+        return undefined;
+      }
+      obligations.push({
+        acceptance_id: item.acceptance_id,
+        test_path: item.test_path,
+        red: { sha: red.sha, exit_code: red.exit_code },
+        green: { sha: greenCommitSha, exit_code: green.exit_code },
+      });
+    }
+    return obligations.length > 0 ? obligations : undefined;
+  }
+
   private async writeEvidence(
     contract: SoftwareContract,
     input: {
@@ -3333,6 +3421,8 @@ export class ContractOrchestrator {
         "GATEWAY_ENFORCED" | "SANDBOX_ENFORCED" | "UNCONTROLLED_EXTERNAL";
       /** TASK-J.18d：墓地检查可用性 */
       graveyardCheck?: "snapshot" | "unavailable";
+      /** P1.81: real T/I stage obligations (red/green sha + exit codes), signed in bundle. */
+      obligations?: EvidenceBundle["obligations"];
     },
     costMonitor?: CostMonitor,
     worktreePath?: string,
@@ -3603,6 +3693,9 @@ export class ContractOrchestrator {
         };
       })(),
       tests_modified: input.testsModified ?? false,
+      ...(input.obligations === undefined || input.obligations.length === 0
+        ? {}
+        : { obligations: input.obligations }),
       // TASK-P0.2a & TASK-P0.1a: 受控执行落盘必须含完整 test_integrity 记录（区分占位与真实重跑）
       ...(effectiveTestIntegrity !== undefined
         ? { test_integrity: effectiveTestIntegrity }

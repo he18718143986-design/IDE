@@ -86,7 +86,11 @@ export interface TwoPhaseResult {
   obligations: Array<{
     acceptance_id: string;
     test_path: string;
-    red?: { classification: ObligationRunClass };
+    red?: {
+      classification: ObligationRunClass;
+      exit_code: number;
+      sha: string;
+    };
     green?: { exit_code: number; classification: ObligationRunClass };
   }>;
   reason_codes: string[];
@@ -144,6 +148,27 @@ function readReport(
     throw new Error(`obligation report missing: ${p}`);
   }
   return JSON.parse(fs.readFileSync(p, "utf8"));
+}
+
+/**
+ * Read the real process exit code recorded by the obligation runner/report.
+ * Older report fixtures may omit exit_code; classification is only a fallback.
+ */
+function readReportExitCode(report: unknown): number | undefined {
+  if (typeof report !== "object" || report === null || Array.isArray(report)) {
+    return undefined;
+  }
+  const value = (report as Record<string, unknown>)["exit_code"];
+  return typeof value === "number" && Number.isInteger(value)
+    ? value
+    : undefined;
+}
+
+function resolvePhaseExitCode(
+  report: unknown,
+  classification: ObligationRunClass,
+): number {
+  return readReportExitCode(report) ?? (classification === "green" ? 0 : 1);
 }
 
 /**
@@ -287,9 +312,15 @@ export async function runTwoPhaseConstruction(
       const report = readReport(host, hooks, "t");
       const classification = classifyRun(report);
       const verdict = evaluatePhaseCheck("t", classification);
+      const redExitCode = resolvePhaseExitCode(report, classification);
+      const redCommitSha = redSha ?? "unknown";
 
       for (const ev of obligationEvidence) {
-        ev.red = { classification };
+        ev.red = {
+          classification,
+          exit_code: redExitCode,
+          sha: redCommitSha,
+        };
       }
 
       if (verdict.ok) {
@@ -354,11 +385,12 @@ export async function runTwoPhaseConstruction(
       const report = readReport(host, hooks, "i");
       const classification = classifyRun(report);
       const verdict = evaluatePhaseCheck("i", classification);
+      const greenExitCode = resolvePhaseExitCode(report, classification);
 
       for (const ev of obligationEvidence) {
         ev.green = {
           classification,
-          exit_code: classification === "green" ? 0 : 1,
+          exit_code: greenExitCode,
         };
       }
 
