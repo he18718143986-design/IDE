@@ -59,11 +59,16 @@ async function reserveLoopbackPort(): Promise<number> {
   return address.port;
 }
 
-async function waitForLoopback(port: number, child: ChildProcess): Promise<void> {
+async function waitForLoopback(
+  port: number,
+  child: ChildProcess,
+): Promise<void> {
   const deadline = Date.now() + 8_000;
   while (Date.now() < deadline) {
     if (child.exitCode !== null) {
-      throw new Error("bridge process exited early with code " + child.exitCode);
+      throw new Error(
+        "bridge process exited early with code " + child.exitCode,
+      );
     }
     const connected = await new Promise<boolean>((resolve) => {
       const socket = net.connect({ host: "127.0.0.1", port });
@@ -112,12 +117,7 @@ describe("OpenHands MODEL_GATEWAY bridge wiring", () => {
       OPENHANDS_GATEWAY_BRIDGE_PYTHON,
     ]);
     expect(argv[3]).toMatch(/^\d+$/);
-    expect(argv.slice(4)).toEqual([
-      "-t",
-      "bridge test prompt",
-      "-d",
-      "/work",
-    ]);
+    expect(argv.slice(4)).toEqual(["-t", "bridge test prompt", "-d", "/work"]);
     expect(adapter.secretFilesForKey(MOCK_SECRET)).toEqual([]);
     expect(
       JSON.stringify({
@@ -176,12 +176,7 @@ describe("OpenHands MODEL_GATEWAY bridge wiring", () => {
 
       child = spawn(
         process.env["PYTHON"] ?? "python3",
-        [
-          "-c",
-          OPENHANDS_GATEWAY_BRIDGE_PYTHON,
-          String(port),
-          "--bridge-only",
-        ],
+        ["-c", OPENHANDS_GATEWAY_BRIDGE_PYTHON, String(port), "--bridge-only"],
         {
           env: { ...process.env, [SOCKET_ENV]: socketPath },
           stdio: ["ignore", "ignore", "pipe"],
