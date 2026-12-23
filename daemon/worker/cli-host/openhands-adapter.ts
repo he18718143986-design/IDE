@@ -309,8 +309,9 @@ function validateManagedWritePath(
   const segments = rawPath.split("/");
   if (
     segments.length === 0 ||
-    segments.some((segment) =>
-      segment.length === 0 || segment === "." || segment === "..",
+    segments.some(
+      (segment) =>
+        segment.length === 0 || segment === "." || segment === "..",
     )
   ) {
     return { ok: false, reason: "traversal-or-noncanonical-segment" };
@@ -370,7 +371,9 @@ export function parseOpenHandsManagedWriteOutput(
   stdout: string,
   worktreeRoot: string,
 ): OpenHandsManagedWriteParseResult {
-  const cleanOutput = stdout.replace(/\u001b\[[0-?]*[ -/]*[@-~]/g, "");
+  const escape = String.fromCharCode(27);
+  const ansiPattern = new RegExp(`${escape}\\[[0-?]*[ -/]*[@-~]`, "g");
+  const cleanOutput = stdout.replace(ansiPattern, "");
   const candidates = extractJsonObjects(cleanOutput);
   const candidate = candidates
     .filter((value) => /"changes"\s*:/.test(value))

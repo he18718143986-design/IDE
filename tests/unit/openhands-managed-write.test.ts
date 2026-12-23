@@ -337,8 +337,7 @@ describe("T changes are preflighted and applied through Gateway", () => {
         .getAuditLog()
         .some(
           (entry) =>
-            entry.tool === "stagent_write_file" &&
-            entry.outcome === "SUCCESS",
+            entry.tool === "stagent_write_file" && entry.outcome === "SUCCESS",
         ),
     ).toBe(true);
   });
