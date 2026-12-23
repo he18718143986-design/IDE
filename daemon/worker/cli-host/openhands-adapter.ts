@@ -310,8 +310,7 @@ function validateManagedWritePath(
   if (
     segments.length === 0 ||
     segments.some(
-      (segment) =>
-        segment.length === 0 || segment === "." || segment === "..",
+      (segment) => segment.length === 0 || segment === "." || segment === "..",
     )
   ) {
     return { ok: false, reason: "traversal-or-noncanonical-segment" };
