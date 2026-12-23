@@ -285,7 +285,9 @@ export class OpenHandsSandboxAdapter implements CodingWorkerAdapter {
     if (this.opts.modelGateway?.enabled === true) {
       const bridgePort = this.modelGatewayBridgePort;
       if (bridgePort === undefined) {
-        throw new Error("OpenHands MODEL_GATEWAY bridge port was not initialized");
+        throw new Error(
+          "OpenHands MODEL_GATEWAY bridge port was not initialized",
+        );
       }
       // python -c starts the relay in the container, then runs the upstream CLI
       // in the same Python process so normal container signals/termination apply.
@@ -315,7 +317,9 @@ export class OpenHandsSandboxAdapter implements CodingWorkerAdapter {
     if (gw?.enabled === true) {
       const bridgePort = this.modelGatewayBridgePort;
       if (bridgePort === undefined) {
-        throw new Error("OpenHands MODEL_GATEWAY bridge port was not initialized");
+        throw new Error(
+          "OpenHands MODEL_GATEWAY bridge port was not initialized",
+        );
       }
       // OpenHands/LiteLLM speaks HTTP over loopback; the bootstrap relays it to
       // the mounted Unix socket before executing the unmodified upstream CLI.
