@@ -234,11 +234,7 @@ const estimateTokens = (text: string | undefined): number =>
   Math.ceil((text ?? "").length / 4);
 
 export type OpenHandsManagedWriteStatus =
-  | "accepted"
-  | "missing"
-  | "invalid-json"
-  | "invalid-shape"
-  | "invalid-path";
+  "accepted" | "missing" | "invalid-json" | "invalid-shape" | "invalid-path";
 
 export interface OpenHandsManagedWriteParseResult {
   status: OpenHandsManagedWriteStatus;
@@ -313,9 +309,8 @@ function validateManagedWritePath(
   const segments = rawPath.split("/");
   if (
     segments.length === 0 ||
-    segments.some(
-      (segment) =>
-        segment.length === 0 || segment === "." || segment === "..",
+    segments.some((segment) =>
+      segment.length === 0 || segment === "." || segment === "..",
     )
   ) {
     return { ok: false, reason: "traversal-or-noncanonical-segment" };
@@ -400,11 +395,7 @@ export function parseOpenHandsManagedWriteOutput(
     };
   }
 
-  if (
-    parsed === null ||
-    typeof parsed !== "object" ||
-    Array.isArray(parsed)
-  ) {
+  if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
     return {
       status: "invalid-shape",
       changes: [],
@@ -432,11 +423,7 @@ export function parseOpenHandsManagedWriteOutput(
   const changes: Array<{ path: string; content: string }> = [];
   const seen = new Set<string>();
   for (const item of envelope["changes"]) {
-    if (
-      item === null ||
-      typeof item !== "object" ||
-      Array.isArray(item)
-    ) {
+    if (item === null || typeof item !== "object" || Array.isArray(item)) {
       return {
         status: "invalid-shape",
         changes: [],
@@ -642,10 +629,7 @@ export class OpenHandsSandboxAdapter implements CodingWorkerAdapter {
       mountMode === "readonly_enforced" &&
       input.system_prompt.includes("STAGENT_MANAGED_WRITE_PHASE=T");
     const managedWrite = isTPhaseManagedWrite
-      ? parseOpenHandsManagedWriteOutput(
-          outcome.stdout,
-          input.worktree_root,
-        )
+      ? parseOpenHandsManagedWriteOutput(outcome.stdout, input.worktree_root)
       : undefined;
     const log = [
       `openhands: adapter=${OPENHANDS_ADAPTER_ID} kind=${this.kind}`,

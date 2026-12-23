@@ -11,18 +11,14 @@ import type {
   ContainerHostPort,
   SandboxRunOutcome,
 } from "../../daemon/worker/sandbox/container-host";
-import type {
-  AdapterTaskInput,
-} from "../../daemon/worker/worker-adapter.interface";
+import type { AdapterTaskInput } from "../../daemon/worker/worker-adapter.interface";
 import { applyTPhaseManagedChanges } from "../../daemon/pipeline/orchestrator";
 import {
   ScopedWorktreeGateway,
   type PhaseOverlay,
 } from "../../daemon/mcp/gateway";
 import { buildTPhaseOverlay } from "../../daemon/pipeline/two-phase";
-import {
-  runTwoPhaseConstruction,
-} from "../../daemon/pipeline/two-phase-runner";
+import { runTwoPhaseConstruction } from "../../daemon/pipeline/two-phase-runner";
 
 const worktrees: string[] = [];
 
@@ -73,10 +69,7 @@ function makeContract(
   });
 }
 
-function makeTask(
-  root: string,
-  phase: "t" | "i",
-): AdapterTaskInput {
+function makeTask(root: string, phase: "t" | "i"): AdapterTaskInput {
   return {
     contract: makeContract(),
     contract_revision: 1,
@@ -149,9 +142,9 @@ describe("OpenHands T-phase managed write output", () => {
     expect(result.log).toContain(
       "openhands: managed_write_output status=accepted count=1",
     );
-    expect(
-      fs.existsSync(path.join(root, payload.changes[0]!.path)),
-    ).toBe(false);
+    expect(fs.existsSync(path.join(root, payload.changes[0]!.path))).toBe(
+      false,
+    );
   });
 
   it("distinguishes missing from malformed changes JSON", async () => {
@@ -160,10 +153,7 @@ describe("OpenHands T-phase managed write output", () => {
       "OpenHands completed without a structured result.",
       root,
     );
-    const malformed = parseOpenHandsManagedWriteOutput(
-      '{"changes": [',
-      root,
-    );
+    const malformed = parseOpenHandsManagedWriteOutput('{"changes": [', root);
 
     expect(missing).toMatchObject({ status: "missing", changes: [] });
     expect(malformed).toMatchObject({
@@ -343,10 +333,13 @@ describe("T changes are preflighted and applied through Gateway", () => {
     );
     expect(gateway.getModifiedFiles()).toContain(testPath);
     expect(
-      gateway.getAuditLog().some(
-        (entry) =>
-          entry.tool === "stagent_write_file" && entry.outcome === "SUCCESS",
-      ),
+      gateway
+        .getAuditLog()
+        .some(
+          (entry) =>
+            entry.tool === "stagent_write_file" &&
+            entry.outcome === "SUCCESS",
+        ),
     ).toBe(true);
   });
 
@@ -432,65 +425,62 @@ describe("T changes are preflighted and applied through Gateway", () => {
 });
 
 describe("T-phase managed writes are visible to I-phase verification", () => {
-  it(
-    "writes through the real Gateway in T and reads the file in I",
-    async () => {
-      const repoRoot = makeWorktree();
-      const contract = makeContract();
-      const testPath = "tests/stagent/ACC-I-VISIBLE.test.ts";
-      const contents = "export const tPhaseArtifact = 'available-to-i';\n";
-      let iReadContents: string | undefined;
+  it("writes through the real Gateway in T and reads the file in I", async () => {
+    const repoRoot = makeWorktree();
+    const contract = makeContract();
+    const testPath = "tests/stagent/ACC-I-VISIBLE.test.ts";
+    const contents = "export const tPhaseArtifact = 'available-to-i';\n";
+    let iReadContents: string | undefined;
 
-      const result = await runTwoPhaseConstruction(
-        {
-          contract,
-          repoRoot,
-          buildGateway: (overlay) =>
-            new ScopedWorktreeGateway(repoRoot, contract, {
-              phaseOverlay: overlay,
-            }),
-          commitRedSha: async () => "red-sha",
+    const result = await runTwoPhaseConstruction(
+      {
+        contract,
+        repoRoot,
+        buildGateway: (overlay) =>
+          new ScopedWorktreeGateway(repoRoot, contract, {
+            phaseOverlay: overlay,
+          }),
+        commitRedSha: async () => "red-sha",
+      },
+      {
+        obligations: [
+          { acceptance_id: "ACC-1", test_path: testPath, level: "unit" },
+        ],
+        runT: async (gateway) => {
+          await applyTPhaseManagedChanges(
+            gateway,
+            [{ path: testPath, content: contents }],
+            [testPath],
+          );
         },
-        {
-          obligations: [
-            { acceptance_id: "ACC-1", test_path: testPath, level: "unit" },
-          ],
-          runT: async (gateway) => {
-            await applyTPhaseManagedChanges(
-              gateway,
-              [{ path: testPath, content: contents }],
-              [testPath],
-            );
-          },
-          runI: async () => {
-            iReadContents = fs.readFileSync(
-              path.join(repoRoot, testPath),
-              "utf8",
-            );
-          },
-          readObligationReport: (phase) =>
-            phase === "t"
-              ? {
-                  schema: "stagent-obligation-report-v1",
-                  test_count: 1,
-                  assertion_failures: 1,
-                  collection_or_compile_errors: 0,
-                }
-              : {
-                  schema: "stagent-obligation-report-v1",
-                  test_count: 1,
-                  assertion_failures: 0,
-                  collection_or_compile_errors: 0,
-                },
+        runI: async () => {
+          iReadContents = fs.readFileSync(
+            path.join(repoRoot, testPath),
+            "utf8",
+          );
         },
-      );
+        readObligationReport: (phase) =>
+          phase === "t"
+            ? {
+                schema: "stagent-obligation-report-v1",
+                test_count: 1,
+                assertion_failures: 1,
+                collection_or_compile_errors: 0,
+              }
+            : {
+                schema: "stagent-obligation-report-v1",
+                test_count: 1,
+                assertion_failures: 0,
+                collection_or_compile_errors: 0,
+              },
+      },
+    );
 
-      expect(result.can_merge).toBe(true);
-      expect(result.t_attempts).toBe(1);
-      expect(result.i_attempts).toBe(1);
-      expect(iReadContents).toBe(contents);
-    },
-  );
+    expect(result.can_merge).toBe(true);
+    expect(result.t_attempts).toBe(1);
+    expect(result.i_attempts).toBe(1);
+    expect(iReadContents).toBe(contents);
+  });
 });
 
 describe("two-phase runner retries failed T attempts", () => {

@@ -222,9 +222,7 @@ export async function runTwoPhaseConstruction(
         await hooks.runT(gateway, extras);
       } catch (error) {
         const errorCode =
-          typeof error === "object" &&
-          error !== null &&
-          "code" in error
+          typeof error === "object" && error !== null && "code" in error
             ? (error as { code?: unknown }).code
             : undefined;
         if (errorCode !== "T_PHASE_MANAGED_WRITE_FAILED") throw error;
