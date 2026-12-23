@@ -14,6 +14,12 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { ContainerHostPort } from "../../daemon/worker/sandbox/container-host";
 import type { AdapterTaskInput } from "../../daemon/worker/worker-adapter.interface";
 import {
+  createContractDraft,
+  softwareContractSchema,
+  type SoftwareContract,
+} from "../../src/lib/contract.schema";
+import { OPENHANDS_WORKER_ADAPTER_ID } from "../../daemon/worker/default-worker-registry";
+import {
   OPENHANDS_GATEWAY_BRIDGE_PYTHON,
   OpenHandsSandboxAdapter,
 } from "../../daemon/worker/cli-host/openhands-adapter";
@@ -36,11 +42,32 @@ function makeHost(): ContainerHostPort {
 }
 
 function makeTask(): AdapterTaskInput {
+  const draft = createContractDraft({
+    title: "OpenHands gateway bridge test",
+    description: "Validate the model gateway Unix socket bridge",
+    acceptanceCriteria: ["The bridge preserves adapter gateway configuration"],
+    writablePaths: ["src/**"],
+    workerSpec: {
+      adapter_id: OPENHANDS_WORKER_ADAPTER_ID,
+      control_mode: "SANDBOX_ENFORCED",
+    },
+  });
+  const contract: SoftwareContract = softwareContractSchema.parse({
+    ...draft,
+    lifecycle_state: "EXECUTING",
+    approval: {
+      status: "APPROVED",
+      approved_by: "gateway-bridge-test",
+      approved_at: new Date().toISOString(),
+    },
+  });
   return {
+    contract,
+    contract_revision: contract.contract_revision,
     worktree_root: os.tmpdir(),
     system_prompt: "bridge test prompt",
     exposed_tools: [],
-  } as AdapterTaskInput;
+  };
 }
 
 async function reserveLoopbackPort(): Promise<number> {

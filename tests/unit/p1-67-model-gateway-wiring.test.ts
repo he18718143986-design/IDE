@@ -595,7 +595,7 @@ describe("TASK-P1.67 Worker container MODEL_GATEWAY default wiring", () => {
       worktreeRoot,
       argv: ["true"],
       networkPolicy: "DENY",
-      env: input.env,
+      ...(input.env === undefined ? {} : { env: input.env }),
     });
     expect(preserved.env?.["LLM_BASE_URL"]).toBe(bridgeUrl);
     const fallback = applyGatewayEnv({
@@ -613,7 +613,7 @@ describe("TASK-P1.67 Worker container MODEL_GATEWAY default wiring", () => {
         worktreeRoot,
         argv: ["true"],
         networkPolicy: "DENY",
-        env: input.env,
+        ...(input.env === undefined ? {} : { env: input.env }),
       },
       "p167-wired-worker",
     );
