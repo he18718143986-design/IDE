@@ -545,7 +545,11 @@ export class DockerContainerHost implements ContainerHostPort {
     const socketEnvKey = gw.socketEnvKey ?? MODEL_GATEWAY_SOCKET_ENV_KEY;
     const env: Record<string, string> = { ...(input.env ?? {}) };
     env[socketEnvKey] = containerSocket;
-    if (gw.llmBaseUrl !== undefined && gw.llmBaseUrl.length > 0) {
+    if (
+      gw.llmBaseUrl !== undefined &&
+      gw.llmBaseUrl.length > 0 &&
+      env["LLM_BASE_URL"] === undefined
+    ) {
       env["LLM_BASE_URL"] = gw.llmBaseUrl;
     }
     return { ...input, env };
