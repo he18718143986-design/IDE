@@ -4184,7 +4184,7 @@ governance:
     - docs/governance/execution-authorization.md
     - docs/governance/project-continuity.md
     - docs/specs/task-card-standard.md
-    - docs/specs/development-tasks.md#1.1
+    - docs/specs/development-tasks.md#11-研发任务与规范-10-路线映射表-v162完成状态与新增待办分离
   depends_on:
     - { id: TASK-GOV-001, kind: hard }
   code_facts:
