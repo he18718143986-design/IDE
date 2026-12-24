@@ -180,7 +180,7 @@ No old authorization, Attempt, Candidate, Evidence, Preview, TrialDecision or Hu
 
 Every runnable application requires a real application trial before merge. The trial must identify the Project and Part, Contract and Attempt, approved base, candidate commit, candidate tree/build identity, associated Evidence, isolated Preview instance/session/environment/image/runtime, user identity, decision timestamp and explicit decision.
 
-The Preview must show the actual candidate-specific application. A generic page, placeholder, unrelated service, stale Preview or merely reachable preview server does not satisfy the requirement. The trial and TrialDecision must persist and be bound to the exact candidate and applicable Evidence. Required and Optional acceptance criteria must remain distinguishable. Any candidate change invalidates the old candidate-specific trial decision.
+The Preview must show the actual candidate-specific application. A generic page, placeholder, unrelated service, stale Preview or merely reachable preview server does not satisfy the requirement. The trial and TrialDecision must persist and be bound to the exact candidate and applicable Evidence. All acceptance criteria are required by default. A criterion may be Optional only when that status was explicitly established and preserved in the user-confirmed frozen Scheme; the UI cannot independently downgrade a Required criterion. Required criteria must be explicitly reviewed, an unreviewed Required criterion is not PASS, and a rejected Required criterion prevents merge. An explicitly Optional criterion may be recorded as NOT_REVIEWED. Any candidate change invalidates the old candidate-specific trial decision.
 
 For a genuinely inherently non-runnable deliverable, the user may explicitly choose MERGE_WITHOUT_TRYING. This is a durable, auditable exception—not a workaround for a failed or unavailable preview.
 
@@ -205,14 +205,17 @@ Projects legitimately lacking automated checks must have a durable human-accepta
 
 Human acceptance is an additional acceptance mechanism, not an override mechanism.
 
-A NO_RUNNER classification is permitted only when the project genuinely has no applicable automated runner/check foundation after the required inspection. A single missing script is not sufficient to establish NO_RUNNER. The implementation must distinguish:
+A NO_RUNNER classification is permitted only when the project genuinely has no applicable automated runner/check foundation after the required inspection. A single missing script is not sufficient to establish NO_RUNNER. A project qualifies for the ordinary D5 path only when: (1) no applicable project-level automated verification commands are configured or discoverable; (2) no usable applicable automated runner is available; (3) no mandatory automated acceptance criterion is silently omitted; (4) the user explicitly confirms that the applicable criteria can be evaluated through human review; (5) the project does not violate the existing Large/manual-only test-foundation requirement; and (6) all mandatory security, execution-isolation, scope, budget and other machine-enforced safety gates pass. A missing test script alone does not establish NO_RUNNER.
 
-- TEST_SCRIPT_MISSING
-- TEST_FOUNDATION_REQUIRED
-- TEST_FAILED
-- TEST_BLOCKED
+The implementation must distinguish:
 
-The auto, playtest and both modes must retain their distinct meanings. A Large manual-only project must establish the required test foundation first; it must not use human acceptance to bypass that prerequisite. W9 is a conditional NO_RUNNER path, not a mandatory human-acceptance step for every Part.
+- NO_RUNNER — no configured or discoverable applicable automated checks; human acceptance may proceed subject to all mandatory gates.
+- TEST_SCRIPT_MISSING — a runner exists but its test script is missing; this is not automatically NO_RUNNER.
+- FAILED — a configured automated test or typecheck failed; human acceptance cannot unblock it.
+- BLOCKED — verification infrastructure, Docker, required image, security or isolation prerequisites are unavailable or blocked; human acceptance cannot unblock it.
+- TEST_FOUNDATION_REQUIRED — a Large project lacks the required automated test foundation; human acceptance cannot bypass it.
+
+The existing Scheme acceptance modes retain their distinct meanings: auto requires machine verification; playtest permits explicit human review; both requires both machine verification and human review. If a criterion genuinely cannot be automated, its classification must be explicitly reviewed and confirmed by the user before the Scheme is frozen. The Supervisor or AI must not silently convert auto or both to playtest because a runner is unavailable. A Large manual-only project must establish the required test foundation first. W9 is a conditional NO_RUNNER path, not a mandatory human-acceptance step for every Part.
 
 A HumanAcceptance record must persist and bind the complete applicable identity: Project and requirement, Frozen Scheme and ProjectPlan identity/revision/digest, Part, Contract and revision, Attempt, candidate commit/tree, Evidence, TrialDecision where applicable, user identity, timestamp, reviewed criteria, NO_RUNNER reason, and explicit acknowledgement that the result is not machine-verified.
 

@@ -21,17 +21,17 @@ authoritative evidence records.
 4. [Decision records](./decision-records.md) — confirmed durable
    governance principles and boundaries between acceptance domains.
 5. [Acceptance status](./acceptance-status.md) — commit-bound snapshots;
-   always resolve the current \`main\` HEAD and verify external state before use.
+   always resolve the current `main` HEAD and verify external state before use.
 6. [Frontend UX audit registry](./audit-registry/frontend-ux-audit.md) —
    source-review findings, runtime audit requirements, and UX acceptance gates.
 
 ## Authority and maintenance rules
 
-- \`docs/adr/\` contains accepted architectural decisions.
-- \`docs/specs/\` defines current system behavior and constraints.
+- `docs/adr/` contains accepted architectural decisions.
+- `docs/specs/` defines current system behavior and constraints.
 - Active task cards define authorized implementation scope.
 - Evidence and acceptance records establish verified results.
-- \`docs/ledger/decision-backlog.md\` remains authoritative for open
+- `docs/ledger/decision-backlog.md` remains authoritative for open
   governance exceptions and unresolved debt.
 - The Stagent Architecture Governance Baseline records approved product
   direction and target architecture; it does not establish that the
