@@ -115,7 +115,9 @@ The frozen Scheme must contain explicit, user-confirmed independent business del
 
 The approved Contract hard budget is a strict execution ceiling. Model-generated estimates, confidence values or planning suggestions cannot authorize execution beyond that hard budget; an over-budget plan or execution must stop rather than self-authorize an exception. Decomposition must represent genuine independently acceptable business outcomes: artificial Part splitting by file, directory, module count, line count or other implementation-size proxy is prohibited. If legitimate business decomposition and independently acceptable outcomes cannot be demonstrated, stop planning and request clarification or refinement rather than manufacturing Parts.
 
-`ContractStub.stub_id` is the durable Part identity and must preserve historical lineage through Part reordering, splitting, merging, cancellation and abort. A split or merge must retain explicit lineage links to the predecessor identities; it must not silently recycle or rewrite an existing `stub_id`. Part execution order is governed by explicit DAG predecessor edges in the frozen plan; array position or display order is not a dependency and cannot substitute for an explicit edge. Delivery remains strictly sequential for the initial release. If a predecessor Part is Aborted, all subsequent dependent Parts remain non-executable until the plan is explicitly replanned and reapproved with valid dependency and identity records.
+The normative decomposition-size check is defined by [`docs/specs/project-decomposition.md`](../specs/project-decomposition.md) §3 D-1: each ContractStub's `size_estimate` must be within the default contract-budget thresholds of files ≤ 10, diff_lines ≤ 2,000 and minutes ≤ 30 (the `budget_limits` defaults in `src/lib/contract.schema.ts`). These `size_estimate` values are estimates; they do not themselves establish the actual Contract budget or authorize execution. The actual Contract budget is determined by `ScopePlan`. If `ScopePlan` construction finds that the Part exceeds D-1, the Daemon refuses signing and requires that stub to be decomposed again, returning `E_PLAN_STUB_TOO_LARGE`, as specified in §3. The estimate check and the actual `ScopePlan` budget check must not be conflated.
+
+`ContractStub.stub_id` is the durable Part identity and must preserve historical lineage through Part reordering, splitting, merging, cancellation and abort. A split or merge must retain explicit lineage links to the predecessor identities; it must not silently recycle or rewrite an existing `stub_id`. Ordinary `PlanPatch` operations are restricted to `planned` stubs: a Part with `status === "signed"` or `status === "merged"` is read-only and must not be silently split, merged, removed, or otherwise reinterpreted through an ordinary PlanPatch. Such operations are discarded and return `E_PLAN_STUB_LOCKED`, consistent with [`docs/specs/project-decomposition.md`](../specs/project-decomposition.md) §4. This protection applies to the Part and its historical identity; it does not permit a patch to evade the lock by changing its representation or lineage. Part execution order is governed by explicit DAG predecessor edges in the frozen plan; array position or display order is not a dependency and cannot substitute for an explicit edge. Delivery remains strictly sequential for the initial release. If a predecessor Part is Aborted, all subsequent dependent Parts remain non-executable until the plan is explicitly replanned and reapproved with valid dependency and identity records.
 
 Parallel execution and arbitrary dependency graphs are deferred from the initial release. Sequential delivery is not deferred.
 
@@ -316,7 +318,7 @@ All 13 invariants are adopted or adopted with refinement. Their IDs, original me
 | I-09 | Reload and restart preserve progress without duplicates | Adopted |
 | I-10 | Merge operations must be safely recoverable | Adopted with refinement |
 | I-11 | Part state has one authoritative owner | Adopted |
-| I-12 | Every blocked or terminal state has an understandable next action | Adopted |
+| I-12 | Every blocked or terminal state has a documented, user-understandable next action, or explicitly states why no action is available | Adopted |
 | I-13 | Every new requirement has its own identifiable plan and lifecycle | Adopted with refinement |
 
 ### 5.1 Authoritative records and enforcement
@@ -599,7 +601,7 @@ The historical report also identified conflicts involving decomposition, Git tar
 - W1–W9 remain remediation workstreams, not authorized implementation work.
 - No task registration, architecture approval, design status, test existence or document existence may be represented as runtime capability or release acceptance.
 - Preserve ADR-0001 through ADR-0019, historical acceptance records and commit-bound snapshots. Do not rewrite historical snapshots to appear current.
-- A blocked or terminal state must expose an understandable next action; it must not be made green by changing its label.
+- Every blocked or terminal state must have a documented, user-understandable next action, or explicitly state why no action is available; it must not be made green by changing its label.
 
 ## 12. Scope and change control
 
