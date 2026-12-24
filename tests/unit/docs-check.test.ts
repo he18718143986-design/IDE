@@ -267,6 +267,11 @@ describe("链接与锚点", () => {
 });
 
 describe("卡的就绪字段与 Schema", () => {
+  it("accepts governance task identifiers such as TASK-GOV-002", () => {
+    write("docs/specs/cards.md", cardDoc(baseCard({ id: "TASK-GOV-002" })));
+    expect(messages(run(), "card-schema")).toEqual([]);
+  });
+
   it("缺就绪字段、id 不是任务卡号都报 error", () => {
     write(
       "docs/specs/cards.md",

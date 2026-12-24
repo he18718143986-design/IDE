@@ -18,7 +18,7 @@ It records an approved target, not a claim that the target has been implemented.
 The release remains **BLOCKED** until the complete sequential multi-Part user journey has passed on a real supported Apple Silicon Mac with real Docker, persistent lifecycle records, real Git operations, independently proven execution and preview isolation, and recoverable delivery.
 
 This document does not:
-- Modify or supersede ADR-0001 through ADR-0019.
+- Edit ADR-0001 through ADR-0019 or independently amend, replace, or supersede an accepted ADR. Any required ADR change must follow the separate ADR process and preserve the original decision history.
 - Claim that any W1–W9 workstream has been implemented or accepted.
 - Authorize source-code, schema, runtime, CI, workflow, Docker or product implementation work.
 - Authorize changes outside the two files explicitly scoped by TASK-GOV-002.
@@ -52,7 +52,7 @@ D2 and D6 remain approved in the historical architecture baseline:
 - D2 — Apple Silicon macOS is the only supported initial-release platform.
 - D6 — Application preview must be isolated; automatic host execution is not permitted.
 
-**D1 identity ruling:** the stable identity of a Part is **ContractStub.stub_id**. This explicit Product Owner decision takes precedence over the earlier historical baseline suggestion to introduce a separate part_id. References to the Part identity in approval and delivery records must resolve to ContractStub.stub_id; this does not create a second Part identity.
+**Part identity mapping — technical architecture mapping, not a separate Product Owner decision:** D1 approves genuine sequential multi-Part delivery; it does not separately prescribe a schema field for Part identity. This baseline adopts `ContractStub.stub_id` as the canonical Part identity for the initial-release architecture because the existing accepted model already treats Contract as the independently approvable delivery unit (ADR-0015), and `docs/specs/project-decomposition.md` defines `ContractStub.stub_id` as the stub identifier, uses stub IDs for dependency edges, and links a signed stub to its `contract_id`. This mapping reuses the existing ProjectPlan / Milestone / ContractStub model and avoids creating a parallel Part identity or execution lifecycle. It is an architectural mapping derived from existing repository design, not a claim that the Product Owner separately approved the literal field name `stub_id`. Any later decision to introduce a distinct `part_id` must be supported by a demonstrated need and a separately reviewed ADR; it must not silently create competing identities.
 
 The Product Owner conversation is an external decision source. No repository path, PR, commit SHA or attachment identifier is invented for it.
 
@@ -113,6 +113,12 @@ The planner must not equate the number of Modules with the number of Parts. Infr
 
 The frozen Scheme must contain explicit, user-confirmed independent business delivery groups. Each group must identify a stable group identity, business outcome, associated goals and Modules where applicable, independently verifiable acceptance criteria, dependencies, traceability to the original requirement, and frozen Scheme revision and provenance.
 
+The approved Contract hard budget is a strict execution ceiling. Model-generated estimates, confidence values or planning suggestions cannot authorize execution beyond that hard budget; an over-budget plan or execution must stop rather than self-authorize an exception. Decomposition must represent genuine independently acceptable business outcomes: artificial Part splitting by file, directory, module count, line count or other implementation-size proxy is prohibited. If legitimate business decomposition and independently acceptable outcomes cannot be demonstrated, stop planning and request clarification or refinement rather than manufacturing Parts.
+
+The normative decomposition-size check is defined by [`docs/specs/project-decomposition.md`](../specs/project-decomposition.md) §3 D-1: each ContractStub's `size_estimate` must be within the default contract-budget thresholds of files ≤ 10, diff_lines ≤ 2,000 and minutes ≤ 30 (the `budget_limits` defaults in `src/lib/contract.schema.ts`). These `size_estimate` values are estimates; they do not themselves establish the actual Contract budget or authorize execution. The actual Contract budget is determined by `ScopePlan`. If `ScopePlan` construction finds that the Part exceeds D-1, the Daemon refuses signing and requires that stub to be decomposed again, returning `E_PLAN_STUB_TOO_LARGE`, as specified in §3. The estimate check and the actual `ScopePlan` budget check must not be conflated.
+
+`ContractStub.stub_id` is the durable Part identity and must preserve historical lineage through Part reordering, splitting, merging, cancellation and abort. A split or merge must retain explicit lineage links to the predecessor identities; it must not silently recycle or rewrite an existing `stub_id`. Ordinary `PlanPatch` operations are restricted to `planned` stubs: a Part with `status === "signed"` or `status === "merged"` is read-only and must not be silently split, merged, removed, or otherwise reinterpreted through an ordinary PlanPatch. Such operations are discarded and return `E_PLAN_STUB_LOCKED`, consistent with [`docs/specs/project-decomposition.md`](../specs/project-decomposition.md) §4. This protection applies to the Part and its historical identity; it does not permit a patch to evade the lock by changing its representation or lineage. Part execution order is governed by explicit DAG predecessor edges in the frozen plan; array position or display order is not a dependency and cannot substitute for an explicit edge. Delivery remains strictly sequential for the initial release. If a predecessor Part is Aborted, all subsequent dependent Parts remain non-executable until the plan is explicitly replanned and reapproved with valid dependency and identity records.
+
 Parallel execution and arbitrary dependency graphs are deferred from the initial release. Sequential delivery is not deferred.
 
 ### D2 — Initial supported environment
@@ -149,6 +155,8 @@ Every Part approval binds the complete immutable delivery identity. The approval
 - Worker configuration digest.
 - Execution configuration digest.
 
+The `execution_configuration_digest` must be computed over, and therefore identify, the complete effective execution configuration, including at minimum: control mode; Worker adapter and version; effective permissions; network policy; verification commands; hard and effective budget limits; and runtime/image identity (including the selected image/version or immutable digest as applicable). A digest that omits any of these dimensions is not a complete execution-configuration identity. Changes to any covered value change the digest and require the applicable authorization recheck under this approved identity contract.
+
 The checked-out branch name alone is insufficient. Branch name and base commit SHA are independent authorization dimensions. The approved base SHA remains authoritative throughout execution and verification. The merge target is the approved branch, not whichever branch happens to be checked out when a merge is requested. The system must never silently substitute a branch or commit.
 
 #### D3.1 Branch-name-only change
@@ -182,7 +190,7 @@ Every runnable application requires a real application trial before merge. The t
 
 The Preview must show the actual candidate-specific application. A generic page, placeholder, unrelated service, stale Preview or merely reachable preview server does not satisfy the requirement. The trial and TrialDecision must persist and be bound to the exact candidate and applicable Evidence. All acceptance criteria are required by default. A criterion may be Optional only when that status was explicitly established and preserved in the user-confirmed frozen Scheme; the UI cannot independently downgrade a Required criterion. Required criteria must be explicitly reviewed, an unreviewed Required criterion is not PASS, and a rejected Required criterion prevents merge. An explicitly Optional criterion may be recorded as NOT_REVIEWED. Any candidate change invalidates the old candidate-specific trial decision.
 
-For a genuinely inherently non-runnable deliverable, the user may explicitly choose MERGE_WITHOUT_TRYING. This is a durable, auditable exception—not a workaround for a failed or unavailable preview.
+For a genuinely inherently non-runnable deliverable, the user may explicitly choose MERGE_WITHOUT_TRYING. This is a durable, auditable exception—not a workaround for a failed or unavailable preview. The persisted exception decision must include the objective reason the deliverable is inherently non-runnable, the exact candidate identity (including candidate commit and tree/build identity), the deciding user identity, decision timestamp and explicit `MERGE_WITHOUT_TRYING` decision. The reason must describe the deliverable's intrinsic non-runnability, not infrastructure availability or a failed build; the exception remains candidate-specific and auditable.
 
 | Situation | Required treatment |
 | --- | --- |
@@ -217,7 +225,9 @@ The implementation must distinguish:
 
 The existing Scheme acceptance modes retain their distinct meanings: auto requires machine verification; playtest permits explicit human review; both requires both machine verification and human review. If a criterion genuinely cannot be automated, its classification must be explicitly reviewed and confirmed by the user before the Scheme is frozen. The Supervisor or AI must not silently convert auto or both to playtest because a runner is unavailable. A Large manual-only project must establish the required test foundation first. W9 is a conditional NO_RUNNER path, not a mandatory human-acceptance step for every Part.
 
-A HumanAcceptance record must persist a unique HumanAcceptance ID and bind the complete applicable CandidateDeliveryIdentity: Project and requirement identity; Frozen Scheme identity and revision; ProjectPlan identity and revision; Part identity (ContractStub.stub_id); Contract identity and revision; ExecutionAttempt identity; approved base branch and base SHA; candidate commit and tree digest; associated Evidence records; associated TrialDecision where applicable; user identity; acceptance timestamp; reviewed acceptance criteria and individual review results; NO_RUNNER qualification reason; and explicit acknowledgement that the outcome was not machine-verified. It must reference the exact CandidateDeliveryIdentity and cannot authorize another Part or candidate.
+A HumanAcceptance record must persist a unique HumanAcceptance ID and bind the complete applicable CandidateDeliveryIdentity: Project and requirement identity; Frozen Scheme identity and revision; ProjectPlan identity and revision; Part identity (ContractStub.stub_id); Contract identity and revision; ExecutionAttempt identity; approved base branch and base SHA; candidate commit and tree digest; associated Evidence records; associated TrialDecision where applicable; user identity; acceptance timestamp; reviewed acceptance criteria and individual review results; NO_RUNNER qualification reason; the applicable Preview session identity and Preview environment identity; and explicit acknowledgement that the outcome was not machine-verified. Where a Preview/trial is applicable, the HumanAcceptance must bind the exact Preview session and environment used to review that candidate, not merely a Preview service or generic environment. It must reference the exact CandidateDeliveryIdentity and cannot authorize another Part or candidate.
+
+D5 is an approved product requirement for an auditable human-acceptance path in eligible NO_RUNNER cases. This baseline does not itself amend or supersede ADR-0005. The existing machine-verification authority and the rule that human acceptance cannot override configured failures or safety BLOCKED conditions remain in force. If implementation reveals a direct normative conflict with ADR-0005, resolve it through a separately reviewed ADR amendment or narrowly scoped superseding ADR before implementation; preserve ADR-0005 and its historical record.
 
 Human acceptance cannot override:
 - Configured automated tests that fail.
@@ -308,7 +318,7 @@ All 13 invariants are adopted or adopted with refinement. Their IDs, original me
 | I-09 | Reload and restart preserve progress without duplicates | Adopted |
 | I-10 | Merge operations must be safely recoverable | Adopted with refinement |
 | I-11 | Part state has one authoritative owner | Adopted |
-| I-12 | Every blocked or terminal state has an understandable next action | Adopted |
+| I-12 | Every blocked or terminal state has a documented, user-understandable next action, or explicitly states why no action is available | Adopted |
 | I-13 | Every new requirement has its own identifiable plan and lifecycle | Adopted with refinement |
 
 ### 5.1 Authoritative records and enforcement
@@ -326,7 +336,7 @@ All 13 invariants are adopted or adopted with refinement. Their IDs, original me
 | I-09 | Idempotency and persistent state | Daemon API and startup recovery | Return existing task |
 | I-10 | MergeTransaction | Merger and startup recovery | Resume or safely compensate |
 | I-11 | Contract and Part identity | Central status projection | Repair inconsistent projection |
-| I-12 | Block reason and allowed actions | Lifecycle state machine | Provide recovery action |
+| I-12 | Block reason and allowed actions | Lifecycle state machine | Provide an actionable next step, or explicitly explain why no action is available. |
 | I-13 | Requirement identity | Planner and project store | Reject accidental plan reuse |
 
 ### 5.2 Required refinements
@@ -466,12 +476,12 @@ W7a and W7b are separate workstreams and must remain separate.
 - W4 requires W3 and W5.
 - W6 requires W2 and W5.
 - W5 requires W7a, W3 and W2: **W7a + W3 + W2 → W5**.
-- W8a depends on W1 and W5.
-- W8b depends on the isolated Preview foundation (W8a) and candidate/evidence identity.
-- W9 depends on W5 and W8.
+- W8a depends on W1.
+- W8b depends on W5 and W8a, and binds the candidate/Evidence identity to the isolated Preview foundation.
+- W9 depends on W5 and W8b.
 - W7b is the final integration stage and depends on the preceding lifecycle guarantees.
 
-The dependency edges remain binding even when a workstream is grouped into a stage below. In particular, W8a's stated W5 prerequisite must not be silently erased by its stage grouping; W8a acceptance is gated by satisfaction of its declared prerequisites.
+The dependency edges remain binding even when a workstream is grouped into a stage below. The six-stage grouping does not create an implicit W8a → W5 dependency: W8a is a Stage 2 Preview-runtime foundation depending on W1; W5 is Stage 3 and depends on W7a, W3 and W2; W8b is Stage 4 and requires both W5 and W8a; W9 is Stage 5 and requires W5 and W8b.
 
 ### 8.2 Six-stage sequence — preserve this order
 
@@ -582,6 +592,39 @@ The historical report also identified conflicts involving decomposition, Git tar
 
 **Current governance disposition:** Product direction approved; target architecture adopted; implementation completeness not demonstrated; release BLOCKED.
 
+## 10.1 Known specification conflicts and separately scoped governance follow-ups
+
+The target architecture above does not silently rewrite existing specifications. The following conflicts were verified against the current repository specification sources used for this review. They remain open until the relevant specification-alignment task is separately authorized, implemented as documentation, independently reviewed, and merged.
+
+### D2 — Initial platform support matrix conflict
+
+**Current source:** `docs/specs/system-architecture.md` §0.3, “v0.1 功能边界与支持矩阵”.
+
+The current matrix lists macOS Darwin arm64/x64 and Linux Ubuntu x64 as Tier 1, and Windows 11 x64 as Tier 2 compatibility support. This is broader than the approved D2 initial-release support decision: Apple Silicon macOS only.
+
+**Required follow-up:** Prepare a separate governance/specification-alignment task to revise the support matrix and related platform wording so it distinguishes:
+- the only initially supported and release-validated platform: Apple Silicon macOS;
+- platforms or architectures that may remain technically compatible but are not supported for the initial release;
+- unsupported or unvalidated environments, which must fail with actionable BLOCKED behavior and no host-execution fallback.
+
+Do not delete unrelated compatibility code or claim support based solely on an image architecture. Real Apple Silicon macOS plus Docker end-to-end acceptance remains mandatory.
+
+**Status:** Conflict recorded; follow-up task proposed but **NOT REGISTERED / NOT AUTHORIZED**. Candidate document scope includes `docs/specs/system-architecture.md` §0.3 and only directly related platform/setup references identified during that separately authorized task.
+
+### D6 — Application Preview isolation conflict
+
+**Current source:** `docs/specs/verification-strategy.md` §7, “真实预览（V4 的前提，TASK-L.5）”.
+
+The current specification starts the Worktree application using `daemon/worker/cli-host/process-host.ts::spawnManaged` in the host process environment. That is a host-based preview execution path, not the approved isolated application-preview boundary.
+
+**Required follow-up:** Prepare a separate governance/specification-alignment task to define the Preview boundary independently from Worker execution and verification. At minimum, align the applicable Preview requirements with D6: isolated runtime, candidate-specific Preview identity, no automatic host execution, fail-closed behavior when isolation is unavailable, and explicit proof of the Preview environment. Identify any consequential Supervisor and Runtime/Safety references during that task; do not silently rewrite them here.
+
+W8a (isolated Preview runtime) and W8b (candidate-specific trial identity and decision persistence) remain implementation workstreams. This documentation follow-up defines the normative specification and does not implement either workstream.
+
+**Status:** Conflict recorded; follow-up task proposed but **NOT REGISTERED / NOT AUTHORIZED**. Candidate document scope begins with `docs/specs/verification-strategy.md` §7 and the directly governing Preview instructions in Supervisor / Runtime-Safety specifications, subject to exact source verification when the follow-up task is registered.
+
+These D2 and D6 specification-alignment follow-ups are outside TASK-GOV-002's two-file writable scope. They must receive separate task identities, exact writable paths, acceptance criteria and explicit authorization. Until the conflicting specifications are formally aligned and the corresponding runtime acceptance passes, the release remains BLOCKED.
+
 ## 11. Governance and authorization safeguards
 
 - TASK-GOV-001 remains COMPLETED and historical. Preserve PR #776, PR #777 and P-563.
@@ -591,13 +634,20 @@ The historical report also identified conflicts involving decomposition, Git tar
 - W1–W9 remain remediation workstreams, not authorized implementation work.
 - No task registration, architecture approval, design status, test existence or document existence may be represented as runtime capability or release acceptance.
 - Preserve ADR-0001 through ADR-0019, historical acceptance records and commit-bound snapshots. Do not rewrite historical snapshots to appear current.
-- A blocked or terminal state must expose an understandable next action; it must not be made green by changing its label.
+- Every blocked or terminal state must have a documented, user-understandable next action, or explicitly state why no action is available; it must not be made green by changing its label.
 
 ## 12. Scope and change control
 
-TASK-GOV-002 documentation scope is limited to:
+TASK-GOV-002's authorized governance-documentation scope is limited to exactly these two paths:
 
-1. Create docs/governance/stagent-architecture-governance-baseline.md.
-2. Modify docs/governance/README.md to index this document.
+1. `docs/governance/stagent-architecture-governance-baseline.md` — the target architecture and governance baseline.
+2. `docs/governance/README.md` — the navigation entry for that baseline.
 
-No other repository path is in scope for this documentation construction. Any expansion requires separate explicit authorization. This document is a governance baseline; subsequent changes to specifications, ADRs, task cards, source code, schemas, runtime, CI/workflows, Docker workloads or release evidence must be separately scoped and authorized.
+The original `scope.writable_paths` in the TASK-GOV-002 task card must remain exactly these two paths. This PR also carries separately authorized work, which must not be represented as an expansion of TASK-GOV-002:
+
+| PR file(s) | Separate scope and authority | Boundary |
+| --- | --- | --- |
+| `docs/specs/development-tasks-active.md`, `docs/specs/development-tasks-index.md`, `docs/specs/development-tasks.md` | Product-owner-authorized TASK-GOV-002 / PR #801 status, scope and authorization-record synchronization in the current closeout instruction | Administrative task-record synchronization only; does not add these paths to TASK-GOV-002's `writable_paths` or alter its acceptance scope. |
+| `scripts/docs-check/checks.ts`, `tests/unit/docs-check.test.ts` | Separate previously requested PR #801 Docs Check CI correction | The task-ID parser compatibility fix and its regression test are not TASK-GOV-002 governance-document deliverables. They must be reviewed as a separate CI-fix scope within this PR. |
+
+No other repository path is in scope for TASK-GOV-002 documentation construction. D2 and D6 specification-alignment work described in §10.1 is proposed follow-up work only; it is not included in this PR and has not been registered or authorized. Any further expansion requires separate explicit authorization. Subsequent changes to specifications, ADRs, task cards beyond the expressly authorized status synchronization, source code, schemas, runtime, CI/workflows beyond the separately authorized Docs Check correction, Docker workloads or release evidence must be separately scoped and authorized.

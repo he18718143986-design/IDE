@@ -4103,19 +4103,36 @@ governance:
 
 <a id="task-gov-002"></a>
 
-#### 【Task GOV-002】Stagent Architecture Governance Baseline（架构治理基线）`[NEW_TASK]`
+#### 【Task GOV-002】Stagent Architecture Governance Baseline（架构治理基线）`[IN_PROGRESS]`
 
-> **登记状态：REGISTERED — DOCUMENTATION EXECUTION NOT YET AUTHORIZED**
+> **当前状态：IN_PROGRESS — PR #801 OPEN; FINAL REVIEW PENDING**
 >
 > **任务类型**：Governance and documentation only。
 >
-> **登记基线**：`he18718143986-design/IDE` · `main` · `d287a3fc13dd2eb0e9b80902c12b85775f4bbe1e`。后续执行前须重新解析 main HEAD，并按 D3 规则确认授权绑定的目标。
+> **登记基线**：`he18718143986-design/IDE` · `main` · `d287a3fc13dd2eb0e9b80902c12b85775f4bbe1e`。PR #801 的 base 仍须在最终审查时重新核对。
 >
-> 本次仅完成任务登记。治理文档施工、独立文档复核、PR 创建、PR 审批、PR 合并及 W1–W9 的任何实施，均须分别取得明确授权。
+> **当前授权记录（2026-12-25）**：Product Owner 已明确授权沿现有 PR #801 完成本文列明的状态、范围、来源和 D2/D6 冲突记录修订。该授权不包含 PR Review/Approval 或 Merge；两者仍须分别取得后续明确授权。W1–W9 实施未获授权。
+>
+> **PR #801 当前事实**：
+> - State: **OPEN**; base: `main`; head branch: `docs/task-gov-002-baseline-corrections`。
+> - PR 已存在；本卡仅记录当前 PR 状态，不据 PR 存在推断或追认其创建授权。
+> - 既有 CI run `51654086920` attempt 3 在旧 head `c06b5f7e09c2cebbb7bc9b1551051cdf28df00e7` 上为 **SUCCESS**；本次后续提交必须重新取得其自身完整 CI 结果。
+> - 历史独立内容审查曾在 `9c811ffcda3418c3ed7f57e85343fa5f668609ce` 上通过；该结果是历史记录，不代表本次后续修改后的最终 head 已复审。
+> - Mainline integration: **NOT MERGED**。
+> - PR approval: **AWAITING SEPARATE EXPLICIT AUTHORIZATION**。
+> - PR merge: **AWAITING SEPARATE EXPLICIT AUTHORIZATION**。
+>
+> **TASK-GOV-002 与 PR 其他文件的边界**：
+> - TASK-GOV-002 的 `scope.writable_paths` 始终且仅为 `docs/governance/stagent-architecture-governance-baseline.md` 与 `docs/governance/README.md`。
+> - `development-tasks-active.md`、`development-tasks-index.md`、`development-tasks.md` 的本次状态/授权同步，是本次 Product Owner closeout 指令单独授权的行政记录维护；不扩大 TASK-GOV-002 的 writable paths。
+> - `scripts/docs-check/checks.ts` 与 `tests/unit/docs-check.test.ts` 是此前单独请求的 PR #801 Docs Check CI 修复范围，不属于 TASK-GOV-002 治理文档交付物。
+> - D2 平台矩阵和 D6 Preview 规范冲突已登记为 §10.1 的独立后续任务提案；未纳入本 PR 的两个授权文档路径，尚未注册或授权。
+>
+> **原始登记状态（历史）**：REGISTERED — DOCUMENTATION EXECUTION NOT YET AUTHORIZED。历史登记状态保留，不作为当前状态。
 
 ```yaml task-card
 id: TASK-GOV-002
-status: NEW_TASK
+status: IN_PROGRESS
 contract:
   intent:
     title: Stagent Architecture Governance Baseline
@@ -4134,7 +4151,7 @@ contract:
     - { id: GOV2-P7, check: playtest, text: "W9 是条件性 NO_RUNNER HumanAcceptance 路径；不要求每个 Part 执行人工验收。" }
     - { id: GOV2-P8, check: playtest, text: "三项独立安全边界分别表达和验收，不折叠、不相互替代。" }
     - { id: GOV2-P9, check: playtest, text: "TASK-GOV-001 COMPLETED、PR #776/#777、P-563、ADR-0001 至 ADR-0019、历史验收记录与 commit-bound snapshots 均保留原状。" }
-    - { id: GOV2-P10, check: playtest, text: "交付仅限治理文档；不包含产品代码、Schema、runtime、CI/workflow、Docker workload 或 W1–W9 实施。" }
+    - { id: GOV2-P10, check: playtest, text: "TASK-GOV-002 的治理文档交付仅限其两个 writable_paths；PR #801 中任务记录同步与 Docs Check CI 修复均须按独立授权记录，不得视为扩大 TASK-GOV-002 范围。" }
     - { id: GOV2-P11, check: playtest, text: "治理文档施工、独立复核、PR 创建/审批/合并及 W1–W9 实施分别要求独立明确授权。" }
   scheme_item_ids: []
   scope:
@@ -4149,14 +4166,16 @@ contract:
       - docs/adr/**
   verification:
     commands: []
-    manual_only: true
+    manual_confirmation:
+      reason_required: true
+      capture_evidence: [actor, confirmed_at, reason]
 design:
   approach: >-
     仅将已批准决策、不变式原始分类、canonical G1 矩阵、九个工作流、
     六阶段顺序、依赖图、独立安全边界和历史保护要求整理为可追溯治理文档。
     不重开产品决策，不将文档状态投射为运行时能力或验收结果。
   touches:
-    - { path: docs/governance/stagent-architecture-governance-baseline.md, change: create, why: "承载批准的架构治理基线", symbols: [] }
+    - { path: docs/governance/stagent-architecture-governance-baseline.md, change: modify, why: "在已存在的治理基线文档上完善批准决策、来源、冲突与授权边界", symbols: [] }
     - { path: docs/governance/README.md, change: modify, why: "增加治理基线文档导航", symbols: [] }
   interfaces: []
   test_plan: []
@@ -4166,12 +4185,12 @@ governance:
     - docs/governance/execution-authorization.md
     - docs/governance/project-continuity.md
     - docs/specs/task-card-standard.md
-    - docs/specs/development-tasks.md#1.1
+    - docs/specs/development-tasks.md#11-研发任务与规范-10-路线映射表-v162完成状态与新增待办分离
   depends_on:
     - { id: TASK-GOV-001, kind: hard }
   code_facts:
-    - { ref: "docs/governance/decision-records.md::DEC-GOV-002", note: "设计认可、任务创建与审查通过均不自动授权后续执行、提交或合并。" }
-    - { ref: "docs/governance/execution-authorization.md::2.2", note: "授权按操作分别授予；任务卡创建不等于任务执行授权。" }
+    - { ref: "src/lib/contract-card.ts::contractCardSchema", note: "任务卡必须符合合同卡 Schema；verification 仅接受 commands 与 manual_confirmation，不接受 manual_only。" }
+    - { ref: "src/lib/contract.schema.ts::manualConfirmationSpecSchema", note: "无自动验证命令时，人工确认必须记录 actor、confirmed_at 和 reason。" }
   non_goals:
     - "不修改产品源代码、Schema、Daemon/runtime、测试实现、CI/workflow 或 Docker workload。"
     - "不实施 W1–W9；不创建产品实现 PR；不批准或合并 PR。"
@@ -4258,13 +4277,9 @@ governance:
 - TASK-GOV-001 保持 COMPLETED；PR #776/#777 与 P-563 仅为历史交付证据。
 - ADR-0001 至 ADR-0019、历史验收记录与 commit-bound snapshots 保留原始内容、基线、结论和历史属性。
 
-**授权边界**
+**当前状态与授权边界**
 
-本卡仍为 `NEW_TASK`；本次登记显示状态为：
-
-`REGISTERED — DOCUMENTATION EXECUTION NOT YET AUTHORIZED`
-
-治理文档施工、独立复核、PR 创建、PR 审批、PR 合并及 W1–W9 实施均须另行明确授权。
+本卡状态保持 `IN_PROGRESS`。PR #801 已存在且仍为 OPEN，当前未合入 `main`。历史 CI 与独立内容审查结果仅适用于各自记录的旧 Commit；本次修订后的最新 PR head 必须重新完成 CI 并接受最终独立复核。PR Approval 和 PR Merge 均等待后续单独明确授权；W1–W9 实施仍未获授权。任务保持 active，**不得标记为 `COMPLETED`**。原始 `scope.writable_paths` 继续严格限定为上述两个治理文档，不因本次另行授权的任务记录同步或 CI 修复而扩展。
 
 ---
 

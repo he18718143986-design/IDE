@@ -28,7 +28,7 @@ export interface Finding {
 export const CARD_FENCE_INFO = CONTRACT_CARD_FENCE_INFO;
 
 /** docs/ 里的卡用任务卡号当合同号。 */
-const TASK_ID = /^TASK-[A-Z0-9]+(\.[0-9a-z-]+)*$/;
+const TASK_ID = /^TASK-[A-Z0-9]+(?:-[A-Z0-9]+)*(?:\.[0-9a-z-]+)*$/;
 
 /** 读仓库文件的唯一入口；测试里换成临时目录。 */
 export class Repo {
