@@ -113,6 +113,10 @@ The planner must not equate the number of Modules with the number of Parts. Infr
 
 The frozen Scheme must contain explicit, user-confirmed independent business delivery groups. Each group must identify a stable group identity, business outcome, associated goals and Modules where applicable, independently verifiable acceptance criteria, dependencies, traceability to the original requirement, and frozen Scheme revision and provenance.
 
+The approved Contract hard budget is a strict execution ceiling. Model-generated estimates, confidence values or planning suggestions cannot authorize execution beyond that hard budget; an over-budget plan or execution must stop rather than self-authorize an exception. Decomposition must represent genuine independently acceptable business outcomes: artificial Part splitting by file, directory, module count, line count or other implementation-size proxy is prohibited. If legitimate business decomposition and independently acceptable outcomes cannot be demonstrated, stop planning and request clarification or refinement rather than manufacturing Parts.
+
+`ContractStub.stub_id` is the durable Part identity and must preserve historical lineage through Part reordering, splitting, merging, cancellation and abort. A split or merge must retain explicit lineage links to the predecessor identities; it must not silently recycle or rewrite an existing `stub_id`. Part execution order is governed by explicit DAG predecessor edges in the frozen plan; array position or display order is not a dependency and cannot substitute for an explicit edge. Delivery remains strictly sequential for the initial release. If a predecessor Part is Aborted, all subsequent dependent Parts remain non-executable until the plan is explicitly replanned and reapproved with valid dependency and identity records.
+
 Parallel execution and arbitrary dependency graphs are deferred from the initial release. Sequential delivery is not deferred.
 
 ### D2 — Initial supported environment
@@ -149,6 +153,8 @@ Every Part approval binds the complete immutable delivery identity. The approval
 - Worker configuration digest.
 - Execution configuration digest.
 
+The `execution_configuration_digest` must be computed over, and therefore identify, the complete effective execution configuration, including at minimum: control mode; Worker adapter and version; effective permissions; network policy; verification commands; hard and effective budget limits; and runtime/image identity (including the selected image/version or immutable digest as applicable). A digest that omits any of these dimensions is not a complete execution-configuration identity. Changes to any covered value change the digest and require the applicable authorization recheck under this approved identity contract.
+
 The checked-out branch name alone is insufficient. Branch name and base commit SHA are independent authorization dimensions. The approved base SHA remains authoritative throughout execution and verification. The merge target is the approved branch, not whichever branch happens to be checked out when a merge is requested. The system must never silently substitute a branch or commit.
 
 #### D3.1 Branch-name-only change
@@ -182,7 +188,7 @@ Every runnable application requires a real application trial before merge. The t
 
 The Preview must show the actual candidate-specific application. A generic page, placeholder, unrelated service, stale Preview or merely reachable preview server does not satisfy the requirement. The trial and TrialDecision must persist and be bound to the exact candidate and applicable Evidence. All acceptance criteria are required by default. A criterion may be Optional only when that status was explicitly established and preserved in the user-confirmed frozen Scheme; the UI cannot independently downgrade a Required criterion. Required criteria must be explicitly reviewed, an unreviewed Required criterion is not PASS, and a rejected Required criterion prevents merge. An explicitly Optional criterion may be recorded as NOT_REVIEWED. Any candidate change invalidates the old candidate-specific trial decision.
 
-For a genuinely inherently non-runnable deliverable, the user may explicitly choose MERGE_WITHOUT_TRYING. This is a durable, auditable exception—not a workaround for a failed or unavailable preview.
+For a genuinely inherently non-runnable deliverable, the user may explicitly choose MERGE_WITHOUT_TRYING. This is a durable, auditable exception—not a workaround for a failed or unavailable preview. The persisted exception decision must include the objective reason the deliverable is inherently non-runnable, the exact candidate identity (including candidate commit and tree/build identity), the deciding user identity, decision timestamp and explicit `MERGE_WITHOUT_TRYING` decision. The reason must describe the deliverable's intrinsic non-runnability, not infrastructure availability or a failed build; the exception remains candidate-specific and auditable.
 
 | Situation | Required treatment |
 | --- | --- |
@@ -217,7 +223,9 @@ The implementation must distinguish:
 
 The existing Scheme acceptance modes retain their distinct meanings: auto requires machine verification; playtest permits explicit human review; both requires both machine verification and human review. If a criterion genuinely cannot be automated, its classification must be explicitly reviewed and confirmed by the user before the Scheme is frozen. The Supervisor or AI must not silently convert auto or both to playtest because a runner is unavailable. A Large manual-only project must establish the required test foundation first. W9 is a conditional NO_RUNNER path, not a mandatory human-acceptance step for every Part.
 
-A HumanAcceptance record must persist a unique HumanAcceptance ID and bind the complete applicable CandidateDeliveryIdentity: Project and requirement identity; Frozen Scheme identity and revision; ProjectPlan identity and revision; Part identity (ContractStub.stub_id); Contract identity and revision; ExecutionAttempt identity; approved base branch and base SHA; candidate commit and tree digest; associated Evidence records; associated TrialDecision where applicable; user identity; acceptance timestamp; reviewed acceptance criteria and individual review results; NO_RUNNER qualification reason; and explicit acknowledgement that the outcome was not machine-verified. It must reference the exact CandidateDeliveryIdentity and cannot authorize another Part or candidate.
+A HumanAcceptance record must persist a unique HumanAcceptance ID and bind the complete applicable CandidateDeliveryIdentity: Project and requirement identity; Frozen Scheme identity and revision; ProjectPlan identity and revision; Part identity (ContractStub.stub_id); Contract identity and revision; ExecutionAttempt identity; approved base branch and base SHA; candidate commit and tree digest; associated Evidence records; associated TrialDecision where applicable; user identity; acceptance timestamp; reviewed acceptance criteria and individual review results; NO_RUNNER qualification reason; the applicable Preview session identity and Preview environment identity; and explicit acknowledgement that the outcome was not machine-verified. Where a Preview/trial is applicable, the HumanAcceptance must bind the exact Preview session and environment used to review that candidate, not merely a Preview service or generic environment. It must reference the exact CandidateDeliveryIdentity and cannot authorize another Part or candidate.
+
+D5 records the limited Refinement/Superseding relationship to ADR-0005: this approved D5 decision refines and, only to the extent of any direct conflict on the D5 human-acceptance/NO_RUNNER requirements, supersedes the applicable earlier ADR-0005 treatment. It does not generally replace or reopen ADR-0005, nor alter unrelated ADR-0005 decisions. ADR-0005 remains in force except for that explicitly bounded D5 refinement/supersession; the relationship must be represented as such rather than as an unrestricted replacement.
 
 Human acceptance cannot override:
 - Configured automated tests that fail.
@@ -466,12 +474,12 @@ W7a and W7b are separate workstreams and must remain separate.
 - W4 requires W3 and W5.
 - W6 requires W2 and W5.
 - W5 requires W7a, W3 and W2: **W7a + W3 + W2 → W5**.
-- W8a depends on W1 and W5.
-- W8b depends on the isolated Preview foundation (W8a) and candidate/evidence identity.
-- W9 depends on W5 and W8.
+- W8a depends on W1.
+- W8b depends on W5 and W8a, and binds the candidate/Evidence identity to the isolated Preview foundation.
+- W9 depends on W5 and W8b.
 - W7b is the final integration stage and depends on the preceding lifecycle guarantees.
 
-The dependency edges remain binding even when a workstream is grouped into a stage below. In particular, W8a's stated W5 prerequisite must not be silently erased by its stage grouping; W8a acceptance is gated by satisfaction of its declared prerequisites.
+The dependency edges remain binding even when a workstream is grouped into a stage below. The six-stage grouping does not create an implicit W8a → W5 dependency: W8a is a Stage 2 Preview-runtime foundation depending on W1; W5 is Stage 3 and depends on W7a, W3 and W2; W8b is Stage 4 and requires both W5 and W8a; W9 is Stage 5 and requires W5 and W8b.
 
 ### 8.2 Six-stage sequence — preserve this order
 
