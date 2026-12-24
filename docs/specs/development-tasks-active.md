@@ -4165,7 +4165,9 @@ contract:
       - docs/adr/**
   verification:
     commands: []
-    manual_only: true
+    manual_confirmation:
+      reason_required: true
+      capture_evidence: [actor, confirmed_at, reason]
 design:
   approach: >-
     仅将已批准决策、不变式原始分类、canonical G1 矩阵、九个工作流、
@@ -4186,8 +4188,8 @@ governance:
   depends_on:
     - { id: TASK-GOV-001, kind: hard }
   code_facts:
-    - { ref: "docs/governance/decision-records.md::DEC-GOV-002", note: "设计认可、任务创建与审查通过均不自动授权后续执行、提交或合并。" }
-    - { ref: "docs/governance/execution-authorization.md::2.2", note: "授权按操作分别授予；任务卡创建不等于任务执行授权。" }
+    - { ref: "src/lib/contract-card.ts::contractCardSchema", note: "任务卡必须符合合同卡 Schema；verification 仅接受 commands 与 manual_confirmation，不接受 manual_only。" }
+    - { ref: "src/lib/contract.schema.ts::manualConfirmationSpecSchema", note: "无自动验证命令时，人工确认必须记录 actor、confirmed_at 和 reason。" }
   non_goals:
     - "不修改产品源代码、Schema、Daemon/runtime、测试实现、CI/workflow 或 Docker workload。"
     - "不实施 W1–W9；不创建产品实现 PR；不批准或合并 PR。"
