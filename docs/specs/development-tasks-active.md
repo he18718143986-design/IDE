@@ -4103,24 +4103,25 @@ governance:
 
 <a id="task-gov-002"></a>
 
-#### 【Task GOV-002】Stagent Architecture Governance Baseline（架构治理基线）`[IN_PROGRESS]`
+#### 【Task GOV-002】Stagent Architecture Governance Baseline（架构治理基线）`[COMPLETED]`
 
-> **当前状态：IN_PROGRESS — PR #801 OPEN; FINAL REVIEW PENDING**
+> **当前状态：COMPLETED — PR #801 MERGED; POST-MERGE CI SUCCESS; MANUAL CONFIRMATION RECORDED**
 >
 > **任务类型**：Governance and documentation only。
 >
-> **登记基线**：`he18718143986-design/IDE` · `main` · `d287a3fc13dd2eb0e9b80902c12b85775f4bbe1e`。PR #801 的 base 仍须在最终审查时重新核对。
+> **交付基线**：`he18718143986-design/IDE` · `main` · merge commit `b87befc140cd36cd21fcb393c2b85598c25195e0`。TASK-GOV-002 的治理文档交付由 PR #801 合入；合并后的 main CI 已成功。
 >
-> **当前授权记录（2026-12-25）**：Product Owner 已明确授权沿现有 PR #801 完成本文列明的状态、范围、来源和 D2/D6 冲突记录修订。该授权不包含 PR Review/Approval 或 Merge；两者仍须分别取得后续明确授权。W1–W9 实施未获授权。
+> **PR #801 合并与验证事实**：
+> - State: **CLOSED / MERGED**; base: `main`; head branch: `docs/task-gov-002-baseline-corrections`。
+> - Merged at: `2026-12-24T20:36:19Z`。
+> - Merge commit / current main HEAD: `b87befc140cd36cd21fcb393c2b85598c25195e0`。
+> - PR-head CI Run `51661625105`: **SUCCESS, 13/13 jobs**。
+> - Post-merge main CI Run `51662788019`: **SUCCESS, 13/13 jobs**, completed `2026-12-24T20:42:43Z`。
+> - PR description 已更新为合并事实、最终 CI 结果和未完成的独立后续事项。
+> - PR approval/merge 的历史授权与执行已由 Product Owner 合并 PR #801；本记录不推定新的 PR 或后续任务授权。
 >
-> **PR #801 当前事实**：
-> - State: **OPEN**; base: `main`; head branch: `docs/task-gov-002-baseline-corrections`。
-> - PR 已存在；本卡仅记录当前 PR 状态，不据 PR 存在推断或追认其创建授权。
-> - 既有 CI run `51654086920` attempt 3 在旧 head `c06b5f7e09c2cebbb7bc9b1551051cdf28df00e7` 上为 **SUCCESS**；本次后续提交必须重新取得其自身完整 CI 结果。
-> - 历史独立内容审查曾在 `9c811ffcda3418c3ed7f57e85343fa5f668609ce` 上通过；该结果是历史记录，不代表本次后续修改后的最终 head 已复审。
-> - Mainline integration: **NOT MERGED**。
-> - PR approval: **AWAITING SEPARATE EXPLICIT AUTHORIZATION**。
-> - PR merge: **AWAITING SEPARATE EXPLICIT AUTHORIZATION**。
+> **人工确认**：actor、confirmed_at 和 reason 已记录在本卡末尾的 Manual confirmation evidence 区块。
+
 >
 > **TASK-GOV-002 与 PR 其他文件的边界**：
 > - TASK-GOV-002 的 `scope.writable_paths` 始终且仅为 `docs/governance/stagent-architecture-governance-baseline.md` 与 `docs/governance/README.md`。
@@ -4132,7 +4133,7 @@ governance:
 
 ```yaml task-card
 id: TASK-GOV-002
-status: IN_PROGRESS
+status: COMPLETED
 contract:
   intent:
     title: Stagent Architecture Governance Baseline
@@ -4214,6 +4215,7 @@ governance:
     demo_origin: unchanged
     illumination: unchanged
     gateway_write_scope: unchanged
+  delivered: { pr: 801, commit: b87befc140cd36cd21fcb393c2b85598c25195e0 }
 ```
 
 ## 权威外部来源与 Product Owner 决策溯源
@@ -4221,7 +4223,9 @@ governance:
 以下来源是本任务的权威产品决策依据，不属于 GitHub 仓库文件，因此不列入 YAML `governance.spec_refs`，也不虚构仓库路径、PR 或 commit SHA。
 
 1. **历史架构基线附件**：`Stagent Architecture Decision & Remediation Baseline`；审查日期：2026-12-24；对话附件身份：`file_00000000a00091fdbc62349478c63818`（Files 引用 `turn1file2`）；原始附件大小：60,335 bytes；SHA-256：`6c4f83d763ec8d7263f1490484ee30d471f84b1cce35ee1444a39ab7e497f422`。该附件是 D2、D6、I-01–I-13 原始语义与分类、G → G1 canonical G1-01–G1-17 的历史权威来源。
-2. **Product Owner 决策记录**：用户在本对话于 2026-12-24 明确作出的正式决策。D1、D3、D4、D5 均为 APPROVED；D1 的唯一 Part 身份为 `ContractStub.stub_id`。该明确授权优先于历史 Baseline 中较早的 `part_id` 建议。此项为对话中的用户授权记录，不伪造附件 ID、仓库路径或 commit SHA。
+2. **Product Owner 决策记录**：用户在本对话中明确接受并批准 D1–D6 六项产品决策。D1 批准首发支持真正的顺序多-Part 交付及每个 Part 独立审批/交付；D1 没有单独指定 Part 身份字段名称，也没有单独批准字面字段 `stub_id`。
+   
+   **Part 身份技术映射来源**：治理基线采用 `ContractStub.stub_id` 作为现有 ProjectPlan / ContractStub 模型中的稳定映射，依据 ADR-0015 的 Contract-as-unit-of-delivery 设计及 `docs/specs/project-decomposition.md` 对 ContractStub、stub ID、依赖边和 signed-stub-to-contract 关联的定义。该映射是沿用现有架构的技术决定，不得归因于 PO 对字段名的单独批准。历史架构基线附件曾提出 `part_id` 方案；该建议作为历史来源保留，不构成当前单独批准的 schema 决策。此项为对话中的产品决策和仓库技术来源记录，不虚构附件 ID、仓库路径或 commit SHA。
 3. **来源职责边界**：仓库中的 `docs/governance/decision-records.md` 是 TASK-GOV-001 的治理原则文档，不是 D1–D6 Product Owner Decision Record。YAML `spec_refs` 仅列真实存在的仓库文档；上述外部来源在本节单独登记。
 
 **D1–D6 已批准决策**
@@ -4279,7 +4283,15 @@ governance:
 
 **当前状态与授权边界**
 
-本卡状态保持 `IN_PROGRESS`。PR #801 已存在且仍为 OPEN，当前未合入 `main`。历史 CI 与独立内容审查结果仅适用于各自记录的旧 Commit；本次修订后的最新 PR head 必须重新完成 CI 并接受最终独立复核。PR Approval 和 PR Merge 均等待后续单独明确授权；W1–W9 实施仍未获授权。任务保持 active，**不得标记为 `COMPLETED`**。原始 `scope.writable_paths` 继续严格限定为上述两个治理文档，不因本次另行授权的任务记录同步或 CI 修复而扩展。
+本卡状态为 `COMPLETED`，交付由 PR #801（merge commit `b87befc140cd36cd21fcb393c2b85598c25195e0`）证明。PR-head CI Run `51661625105` 与合并后 main CI Run `51662788019` 均为 SUCCESS，13/13 jobs 通过；后者针对 main HEAD `b87befc140cd36cd21fcb393c2b85598c25195e0`。人工确认的 actor、时间和理由已在下方记录。TASK-GOV-002 的原始两个 writable_paths 未改变；D2/D6 规范冲突仅登记为独立后续提案，仍未注册/授权/实施；W1–W9 实施与产品 Release acceptance 不属于本卡，也未获授权。不得将本卡 COMPLETED 解释为产品发布就绪。
+
+
+**Manual confirmation evidence**
+
+- **actor:** Product Owner (explicit statement and instruction in this conversation; no GitHub account identity is inferred).
+- **confirmed_at:** `2026-12-25T04:49:00+08:00`
+- **reason:** The Product Owner stated that PR #801 had been merged and explicitly requested this strict Merge Closeout. This confirms acceptance of the governance-baseline documentation delivery for TASK-GOV-002 and authorizes recording its completion based on the merged PR and successful post-merge CI. It does **not** confirm a real application trial, Apple Silicon/Docker product acceptance, D2/D6 specification alignment, W1–W9 implementation, or Stagent release readiness.
+- **evidence:** [PR #801](https://github.com/he18718143986-design/IDE/pull/801), merge commit `b87befc140cd36cd21fcb393c2b85598c25195e0`, [post-merge CI Run 51662788019](https://github.com/he18718143986-design/IDE/actions/runs/51662788019) (SUCCESS, 13/13 jobs).
 
 ---
 
