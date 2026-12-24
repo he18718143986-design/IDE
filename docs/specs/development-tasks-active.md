@@ -4139,7 +4139,8 @@ contract:
   scheme_item_ids: []
   scope:
     writable_paths:
-      - docs/governance/**
+      - docs/governance/stagent-architecture-governance-baseline.md
+      - docs/governance/README.md
     readonly_paths:
       - src/**
       - daemon/**
@@ -4162,7 +4163,6 @@ design:
 governance:
   spec_refs:
     - docs/governance/README.md
-    - docs/governance/decision-records.md
     - docs/governance/execution-authorization.md
     - docs/governance/project-continuity.md
     - docs/specs/task-card-standard.md
@@ -4196,6 +4196,14 @@ governance:
     illumination: unchanged
     gateway_write_scope: unchanged
 ```
+
+## 权威外部来源与 Product Owner 决策溯源
+
+以下来源是本任务的权威产品决策依据，不属于 GitHub 仓库文件，因此不列入 YAML `governance.spec_refs`，也不虚构仓库路径、PR 或 commit SHA。
+
+1. **历史架构基线附件**：`Stagent Architecture Decision & Remediation Baseline`；审查日期：2026-12-24；对话附件身份：`file_00000000a00091fdbc62349478c63818`（Files 引用 `turn1file2`）；原始附件大小：60,335 bytes；SHA-256：`6c4f83d763ec8d7263f1490484ee30d471f84b1cce35ee1444a39ab7e497f422`。该附件是 D2、D6、I-01–I-13 原始语义与分类、G → G1 canonical G1-01–G1-17 的历史权威来源。
+2. **Product Owner 决策记录**：用户在本对话于 2026-12-24 明确作出的正式决策。D1、D3、D4、D5 均为 APPROVED；D1 的唯一 Part 身份为 `ContractStub.stub_id`。该明确授权优先于历史 Baseline 中较早的 `part_id` 建议。此项为对话中的用户授权记录，不伪造附件 ID、仓库路径或 commit SHA。
+3. **来源职责边界**：仓库中的 `docs/governance/decision-records.md` 是 TASK-GOV-001 的治理原则文档，不是 D1–D6 Product Owner Decision Record。YAML `spec_refs` 仅列真实存在的仓库文档；上述外部来源在本节单独登记。
 
 **D1–D6 已批准决策**
 
