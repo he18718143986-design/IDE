@@ -336,7 +336,7 @@ All 13 invariants are adopted or adopted with refinement. Their IDs, original me
 | I-09 | Idempotency and persistent state | Daemon API and startup recovery | Return existing task |
 | I-10 | MergeTransaction | Merger and startup recovery | Resume or safely compensate |
 | I-11 | Contract and Part identity | Central status projection | Repair inconsistent projection |
-| I-12 | Block reason and allowed actions | Lifecycle state machine | Provide recovery action |
+| I-12 | Block reason and allowed actions | Lifecycle state machine | Provide an actionable next step, or explicitly explain why no action is available. |
 | I-13 | Requirement identity | Planner and project store | Reject accidental plan reuse |
 
 ### 5.2 Required refinements
