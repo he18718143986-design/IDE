@@ -4099,3 +4099,164 @@ governance:
     gateway_write_scope: unchanged
 ```
 
+### 3.4gb Stagent Architecture Governance Baseline（TASK-GOV-002）
+
+<a id="task-gov-002"></a>
+
+#### 【Task GOV-002】Stagent Architecture Governance Baseline（架构治理基线）`[NEW_TASK]`
+
+> **登记状态：REGISTERED — DOCUMENTATION EXECUTION NOT YET AUTHORIZED**
+>
+> **任务类型**：Governance and documentation only。
+>
+> **登记基线**：`he18718143986-design/IDE` · `main` · `d287a3fc13dd2eb0e9b80902c12b85775f4bbe1e`。后续执行前须重新解析 main HEAD，并按 D3 规则确认授权绑定的目标。
+>
+> 本次仅完成任务登记。治理文档施工、独立文档复核、PR 创建、PR 审批、PR 合并及 W1–W9 的任何实施，均须分别取得明确授权。
+
+```yaml task-card
+id: TASK-GOV-002
+status: NEW_TASK
+contract:
+  intent:
+    title: Stagent Architecture Governance Baseline
+    description: >-
+      建立 Stagent 多 Part 规划与顺序交付的架构治理基线，完整保留已批准的
+      D1–D6、I-01–I-13 原始分类、canonical G1-01–G1-17、W1–W9 及其依赖。
+      本任务仅为治理与文档工作，不是产品功能或运行时实现。
+    risk_level: HIGH
+  acceptance:
+    - { id: GOV2-P1, check: playtest, text: "D1–D6 六项已批准决策完整准确，不重新解释或重审。" }
+    - { id: GOV2-P2, check: playtest, text: "I-01–I-13 的原始文本、分类和关系完整保留，不重命名、不重分类、不合并。" }
+    - { id: GOV2-P3, check: playtest, text: "G1-01–G1-17 canonical 验收矩阵完整保留；来源链为 accepted Architecture Decision & Remediation Baseline → G → G1，不另造替代矩阵。" }
+    - { id: GOV2-P4, check: playtest, text: "W1–W9 全部登记；W7a 与 W7b 分离，且六阶段顺序不变。" }
+    - { id: GOV2-P5, check: playtest, text: "依赖图包含 W7a precedes W2/W5/W6/W8b/W9、W4 requires W3、W6 requires W2，以及 W7a + W3 + W2 → W5；W7b 为最终集成阶段。" }
+    - { id: GOV2-P6, check: playtest, text: "D3 分别定义 Branch-name-only change 与 Base-SHA advancement，不混为同一种失效规则。" }
+    - { id: GOV2-P7, check: playtest, text: "W9 是条件性 NO_RUNNER HumanAcceptance 路径；不要求每个 Part 执行人工验收。" }
+    - { id: GOV2-P8, check: playtest, text: "三项独立安全边界分别表达和验收，不折叠、不相互替代。" }
+    - { id: GOV2-P9, check: playtest, text: "TASK-GOV-001 COMPLETED、PR #776/#777、P-563、ADR-0001 至 ADR-0019、历史验收记录与 commit-bound snapshots 均保留原状。" }
+    - { id: GOV2-P10, check: playtest, text: "交付仅限治理文档；不包含产品代码、Schema、runtime、CI/workflow、Docker workload 或 W1–W9 实施。" }
+    - { id: GOV2-P11, check: playtest, text: "治理文档施工、独立复核、PR 创建/审批/合并及 W1–W9 实施分别要求独立明确授权。" }
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - docs/governance/**
+    readonly_paths:
+      - src/**
+      - daemon/**
+      - tests/**
+      - .github/**
+      - docs/adr/**
+  verification:
+    commands: []
+    manual_only: true
+design:
+  approach: >-
+    仅将已批准决策、不变式原始分类、canonical G1 矩阵、九个工作流、
+    六阶段顺序、依赖图、独立安全边界和历史保护要求整理为可追溯治理文档。
+    不重开产品决策，不将文档状态投射为运行时能力或验收结果。
+  touches:
+    - { path: docs/governance/stagent-architecture-governance-baseline.md, change: create, why: "承载批准的架构治理基线", symbols: [] }
+    - { path: docs/governance/README.md, change: modify, why: "增加治理基线文档导航", symbols: [] }
+  interfaces: []
+  test_plan: []
+governance:
+  spec_refs:
+    - docs/governance/README.md
+    - docs/governance/decision-records.md
+    - docs/governance/execution-authorization.md
+    - docs/governance/project-continuity.md
+    - docs/specs/task-card-standard.md
+    - docs/specs/development-tasks.md#1.1
+  depends_on:
+    - { id: TASK-GOV-001, kind: hard }
+  code_facts:
+    - { ref: "docs/governance/decision-records.md::DEC-GOV-002", note: "设计认可、任务创建与审查通过均不自动授权后续执行、提交或合并。" }
+    - { ref: "docs/governance/execution-authorization.md::2.2", note: "授权按操作分别授予；任务卡创建不等于任务执行授权。" }
+  non_goals:
+    - "不修改产品源代码、Schema、Daemon/runtime、测试实现、CI/workflow 或 Docker workload。"
+    - "不实施 W1–W9；不创建产品实现 PR；不批准或合并 PR。"
+    - "不修改 ADR-0001 至 ADR-0019；只保留其历史状态、引用与约束。"
+    - "不重开 D1–D6，不重分类 I-01–I-13，不替换 canonical G1-01–G1-17。"
+    - "不把 HumanAcceptance 变成每个 Part 的强制步骤；正常自动化检查继续遵循机器验证规则。"
+  fail:
+    - "仅 Branch 名称变化被自动要求完整 Replay，或被错误等同于 Base SHA 前移。"
+    - "Base SHA 前移后沿用旧授权、Attempt、Candidate、Evidence、Preview 或适用的 TrialDecision/HumanAcceptance。"
+    - "W9 被描述为所有 Part 的必经步骤，或 W5 未依赖 W2。"
+    - "已批准不变式被重分类、G1 条目被省略、历史记录或 TASK-GOV-001 状态被改写。"
+  adr_revisions: []
+  defaults:
+    - "Branch-name-only change：旧目标授权失效；新 Branch 目标须重新明确授权，并重新核验 delivery identity 与适用验收记录；本身不自动要求新 Attempt、Candidate、verification Evidence 或 Preview。"
+    - "Base-SHA advancement：旧授权及依赖旧基线的 candidate-specific acceptance records 对新 Base 失效；必须完整 Replay，包括 renewed approval、新 execution Attempt、新 Candidate、新 verification Evidence、新 candidate-specific Preview，以及适用的新 TrialDecision/HumanAcceptance。"
+    - "W9 仅对符合 NO_RUNNER 条件的项目执行 HumanAcceptance。"
+  open_questions: []
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+**D1–D6 已批准决策**
+
+- D1：多 Part 规划和顺序交付。
+- D2：Apple Silicon macOS 首发支持。
+- D3：完整 Git 身份绑定，Branch 名称与 Base SHA 是独立授权维度。
+- D4：真实候选应用试玩。
+- D5：NO_RUNNER 人工验收。
+- D6：Preview 隔离。
+
+**D3 两种失效规则**
+
+1. **Branch-name-only change**：目标 Branch 名称变化而已批准 Base commit SHA 不变时，旧目标授权失效；新 Branch 目标须重新取得明确授权，并重新核验 delivery identity 与适用验收记录。该变化本身不自动要求新 execution Attempt、Candidate、verification Evidence 或 Preview。
+2. **Base-SHA advancement**：已批准 Base commit SHA 前移时，旧授权及依赖该基线的 candidate-specific acceptance records 对新 Base 失效；必须完整 Replay，包括 renewed approval、新 execution Attempt、新 Candidate、新 verification Evidence、新 candidate-specific Preview，以及适用的新 TrialDecision / HumanAcceptance。
+
+**W1–W9 工作流**
+
+| 工作流 | 已批准职责 |
+| --- | --- |
+| W1 | Supported environment and setup validation（首版必需） |
+| W2 | Server-owned task creation and approval（首版必需） |
+| W3 | Immutable Git base identity（首版必需） |
+| W4 | Recoverable merge operations；依赖 W3；包含 already-published merge recovery（首版必需） |
+| W5 | Persistent execution attempts and Evidence provenance（首版必需） |
+| W6 | One authoritative owner of Part state；依赖 server-owned task lifecycle（首版必需） |
+| W7a | Planning foundations and stable Part identity：deterministic decomposition、frozen-plan restoration、authoritative Part identity（首版必需） |
+| W7b | Sequential lifecycle integration：连接真实 multi-Part planning、Contract creation、Part completion 与 next-Part eligibility（首版必需；最终集成阶段） |
+| W8a | Isolated preview runtime（独立 Preview 安全边界；首版必需） |
+| W8b | Candidate-specific trial identity and decision persistence（首版必需） |
+| W9 | NO_RUNNER HumanAcceptance 条件路径（需建设能力；仅符合 NO_RUNNER 条件的项目适用） |
+
+**六阶段顺序（不得重排）**
+
+1. Foundation：W1 + W3 + W7a
+2. Server lifecycle：W2 + W8a
+3. Execution/evidence：W5
+4. Merge/candidate trial：W4 + W8b
+5. Authoritative Part state/human acceptance：W6 + W9
+6. Final lifecycle integration：W7b
+
+**依赖关系**
+
+- W7a precedes W2 / W5 / W6 / W8b / W9。
+- W4 requires W3；W6 requires W2。
+- **W7a + W3 + W2 → W5**：W2 创建并批准服务端 Contract；W5 的 execution Attempt 必须绑定已创建且已批准的 Contract，并持久化 Attempt 与 Evidence provenance。
+- W7b 为最终集成阶段，连接完整的顺序 multi-Part 生命周期。
+
+**治理边界与历史保护**
+
+- I-01–I-13 保留批准文本、原始分类和关联关系；G1-01–G1-17 保留 canonical 来源链 accepted Architecture Decision & Remediation Baseline → G → G1。
+- 三项独立安全边界分别描述、分别验收。
+- TASK-GOV-001 保持 COMPLETED；PR #776/#777 与 P-563 仅为历史交付证据。
+- ADR-0001 至 ADR-0019、历史验收记录与 commit-bound snapshots 保留原始内容、基线、结论和历史属性。
+
+**授权边界**
+
+本卡仍为 `NEW_TASK`；本次登记显示状态为：
+
+`REGISTERED — DOCUMENTATION EXECUTION NOT YET AUTHORIZED`
+
+治理文档施工、独立复核、PR 创建、PR 审批、PR 合并及 W1–W9 实施均须另行明确授权。
+
+---
+
