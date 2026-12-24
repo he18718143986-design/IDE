@@ -4295,3 +4295,278 @@ governance:
 
 ---
 
+### 3.4gc D2 / D6 与 Project Decomposition 治理规范对齐（独立登记 · 2026-12-25）
+
+<a id="task-gov-003"></a>
+
+#### 【Task GOV-003】D2 Platform Support Alignment [NEW_TASK]
+
+> **登记状态：NEW_TASK。** 本卡仅登记未来文档任务，不授权修改目标文档或实施。
+
+```yaml task-card
+id: TASK-GOV-003
+status: NEW_TASK
+contract:
+  intent:
+    title: D2 Platform Support Alignment
+    description: >-
+      统一首发平台支持声明，将 Apple Silicon macOS 明确为唯一受支持的初始发布平台，
+      区分 CI 兼容性验证与产品支持承诺；不得虚构系统、Docker 版本或镜像摘要。
+    risk_level: MEDIUM
+  acceptance:
+    - { id: GOV3-P1, check: playtest, text: "README.md 与 system-architecture.md 一致声明 Apple Silicon macOS 为唯一受支持的初始发布平台。" }
+    - { id: GOV3-P2, check: playtest, text: "Linux / Windows CI 兼容性与产品支持 / 产品验收明确区分。" }
+    - { id: GOV3-P3, check: playtest, text: "不编造最低 macOS、Docker Desktop / Engine 版本或 Verification image digest；未验证配置明确标为未验证。" }
+    - { id: GOV3-P4, check: playtest, text: "只有实际支持机器证据可支持环境已验证的声明；无证据时不声称真实 Daemon-to-Docker 端到端验证成功。" }
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - README.md
+      - docs/specs/system-architecture.md
+    readonly_paths:
+      - .github/workflows/**
+      - docs/adr/**
+      - docs/governance/stagent-architecture-governance-baseline.md
+      - docs/specs/task-card-standard.md
+  verification:
+    commands: []
+    manual_confirmation:
+      reason_required: true
+      capture_evidence: [actor, confirmed_at, reason]
+design:
+  approach: >-
+    仅对齐 README.md 与 system-architecture.md 中的 D2 平台决策，将产品支持边界与 CI
+    runner / compatibility matrix 分开。实际环境记录必须来自真实验证，并包括硬件与架构、
+    sw_vers 产品版本和 build、Docker Desktop / Engine 版本、最终 Verification image
+    精确引用及不可变 digest / ID、真实 Daemon-to-Docker 成功执行证据。缺失时明确标注
+    未验证，不推断版本、digest 或成功结论。
+  touches:
+    - { path: README.md, change: modify, why: "对外声明首发支持平台并区分 CI 兼容性", symbols: [] }
+    - { path: docs/specs/system-architecture.md, change: modify, why: "修正产品平台支持矩阵及其 CI 兼容性说明", symbols: [] }
+  interfaces: []
+  test_plan: []
+governance:
+  spec_refs:
+    - docs/specs/system-architecture.md
+    - docs/specs/task-card-standard.md
+    - docs/specs/development-tasks.md
+  depends_on: []
+  code_facts:
+    - { ref: "docs/specs/system-architecture.md:228", note: "现有平台矩阵列出 macOS Darwin arm64/x64 与 Linux Ubuntu x64；需区分 CI 兼容性与批准的初始产品支持范围。" }
+  non_goals:
+    - "未来唯一 writable_paths 为 README.md 与 docs/specs/system-architecture.md；不修改 CI、Dockerfile、镜像构建、setup script、平台代码或测试。"
+    - "不推测最低 macOS / Docker 版本，不虚构 Verification image digest / ID。"
+    - "不删除 Linux / Windows 兼容性代码，不将 CI 通过视为产品支持。"
+    - "不修改 ADR、治理基线或其他规格。"
+    - "本次登记不授权未来文档修改、实现、分支、提交、PR、审批、合并、产品验收或发布。"
+    - "不注册或实施 W1–W9。"
+  fail:
+    - "将 Linux / Windows CI 通过描述为产品受支持或已完成产品验收。"
+    - "无实测证据时写入最低版本、镜像 digest / ID 或端到端成功结论。"
+    - "修改任一非 writable_paths 路径或扩大文档范围。"
+    - "把任务登记状态解释为文档修改或实现已获授权。"
+  adr_revisions: []
+  defaults:
+    - "初始发布唯一受支持平台为 Apple Silicon macOS；其他平台 CI 兼容性不构成产品支持承诺。"
+    - "没有可核验的实测环境数据时写明尚未验证，不推断版本或镜像身份。"
+  open_questions: []
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+- **授权边界**：登记不授权 README.md 或 system-architecture.md 修改；未来文档工作须另行明确授权。
+
+<a id="task-gov-004"></a>
+
+#### 【Task GOV-004】D6 Isolated Preview Specification Alignment [NEW_TASK]
+
+> **登记状态：NEW_TASK。** 本卡只登记 verification-strategy.md §7 的未来规范任务，不授权规范修改或 Preview 实现。
+
+```yaml task-card
+id: TASK-GOV-004
+status: NEW_TASK
+contract:
+  intent:
+    title: D6 Isolated Preview Specification Alignment
+    description: >-
+      修正真实应用 Preview 规范，使候选应用只在专用隔离 Preview 边界内运行；隔离
+      runtime、image 或证明缺失时 fail-closed 为 BLOCKED，不得回退宿主机进程。明确
+      Preview 网络、文件系统、清理、candidate-specific identity 与独立 evidence，
+      并保持 Worker、Verification、Preview 三条安全边界彼此独立。
+    risk_level: HIGH
+  acceptance:
+    - { id: GOV4-P1, check: playtest, text: "唯一未来 writable_path 为 docs/specs/verification-strategy.md，修改仅限 §7。" }
+    - { id: GOV4-P2, check: playtest, text: "真实应用只在专用隔离 Preview 边界执行；runtime / image / isolation proof 缺失时 BLOCKED，禁止宿主机 spawnManaged fallback。" }
+    - { id: GOV4-P3, check: playtest, text: "明确 Preview 网络 / 文件系统策略、候选身份绑定、失败处理、资源清理和 Preview 独立 evidence。" }
+    - { id: GOV4-P4, check: playtest, text: "Worker、Verification、Preview 的安全边界分别保留，不折叠权限或证据。" }
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - docs/specs/verification-strategy.md
+    readonly_paths:
+      - docs/specs/delivery-lifecycle.md
+      - docs/specs/evidence-and-acceptance-criteria.md
+      - docs/specs/runtime-contract-and-safety.md
+      - docs/specs/supervisor.md
+      - docs/specs/system-architecture.md
+      - docs/specs/task-card-standard.md
+      - docs/adr/**
+  verification:
+    commands: []
+    manual_confirmation:
+      reason_required: true
+      capture_evidence: [actor, confirmed_at, reason]
+design:
+  approach: >-
+    仅修订 §7 的宿主进程执行规范，将其替换为专用隔离 Preview execution boundary。
+    应用、运行时身份与 Preview evidence 均绑定具体 candidate；隔离条件不可证明时拒绝
+    启动并置为 BLOCKED，不提供 host fallback。明确网络 / 文件系统策略、探活、超时、
+    失败处理及资源清理；通过只读交叉引用维持 Worker、Verification、Preview 的不同职责。
+  touches:
+    - { path: docs/specs/verification-strategy.md, change: modify, why: "仅修订 §7 真实应用 Preview 的 execution / isolation contract", symbols: [] }
+  interfaces: []
+  test_plan: []
+governance:
+  spec_refs:
+    - docs/specs/verification-strategy.md
+    - docs/specs/supervisor.md
+    - docs/specs/runtime-contract-and-safety.md
+    - docs/specs/system-architecture.md
+    - docs/specs/evidence-and-acceptance-criteria.md
+    - docs/specs/delivery-lifecycle.md
+    - docs/specs/task-card-standard.md
+  depends_on: []
+  code_facts:
+    - { ref: "docs/specs/verification-strategy.md:206", note: "现行 §7 第 3 步要求通过 process-host::spawnManaged 启动长驻宿主进程；与 D6 专用隔离 Preview 边界相冲突。" }
+  non_goals:
+    - "唯一 writable_path 为 docs/specs/verification-strategy.md 的 §7；其他规格、supervisor、runtime-contract、安全策略与 ADR 均只读。"
+    - "不实现 Preview runtime / image / orchestrator，不改 Worker 或 Verification 执行实现。"
+    - "不改变 Worker / Verification 的既有边界、授权、Evidence 或 can_merge 语义。"
+    - "不提供宿主机 fallback；不得 fail-open 或以未经验证的隔离替代 BLOCKED。"
+    - "不修改源码、测试、CI、Docker、任务注册文件或产品配置。"
+    - "本次登记不授权未来规范修改、Preview 实现、PR、审批、合并、产品验收或发布。"
+    - "不注册或实施 W1–W9。"
+  fail:
+    - "仍允许真实应用通过宿主机 spawnManaged 执行，或隔离不可用时回退宿主机。"
+    - "Preview 与 Worker / Verification 的权限、网络、文件系统或证据边界被折叠。"
+    - "未绑定具体 candidate 的 Preview / evidence 被用作候选验收证据。"
+    - "隔离证明缺失时仍运行而非 BLOCKED。"
+    - "修改 docs/specs/verification-strategy.md §7 以外的路径。"
+  adr_revisions: []
+  defaults:
+    - "Preview 是独立 application execution boundary；Worker 与 Verification 保持各自独立边界。"
+    - "无法证明专用隔离 runtime / image / policy 时 fail-closed 为 BLOCKED，不允许 host fallback。"
+  open_questions: []
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+- **授权边界**：登记不授权修改 verification-strategy.md，也不授权 Preview runtime 实现。
+
+<a id="task-gov-005"></a>
+
+#### 【Task GOV-005】Project Decomposition Historical Implementation Status Correction [NEW_TASK]
+
+> **登记状态：NEW_TASK。** 本卡只校正历史实现状态陈述；不重开 TASK-L.7～TASK-L.10，也不授权实现。
+
+```yaml task-card
+id: TASK-GOV-005
+status: NEW_TASK
+contract:
+  intent:
+    title: Project Decomposition Historical Implementation Status Correction
+    description: >-
+      修正 project-decomposition.md 中「全库无 ProjectPlan 相关代码」的过时状态声明，
+      准确记录 TASK-L.7 至 TASK-L.10 已交付的规划模型、持久化、补丁、合同序列与地图
+      primitives，同时明确这些组件不等于完整生产级顺序 multi-Part 旅程已得到证明。
+    risk_level: MEDIUM
+  acceptance:
+    - { id: GOV5-P1, check: playtest, text: "修正「全库无 ProjectPlan 相关代码」的过时陈述，并注明实现状态核验基线。" }
+    - { id: GOV5-P2, check: playtest, text: "准确描述 ProjectPlan / ContractStub 模型与校验、plan read/write、PlanPatch、合同序列同步 / 交接原语及 ProjectMapPane 的实现边界。" }
+    - { id: GOV5-P3, check: playtest, text: "TASK-L.7、L.8、L.9、L.10 的 completed 历史记录与交付证据全部保留，不重开或改写为未完成。" }
+    - { id: GOV5-P4, check: playtest, text: "区分已存在的 primitives 与未由证据证明的完整生产顺序 multi-Part 旅程；不宣称完整生产分解、restart/resume、前序 Part merge progression 或 Part 2 handoff 已闭环。" }
+  scheme_item_ids: []
+  scope:
+    writable_paths:
+      - docs/specs/project-decomposition.md
+    readonly_paths:
+      - daemon/project/contract-sequence.ts
+      - daemon/project/plan-store.ts
+      - docs/adr/**
+      - docs/specs/development-tasks-completed.md
+      - docs/specs/task-card-standard.md
+      - src/components/project/ProjectMapPane.tsx
+      - src/lib/project/plan-patch.ts
+      - src/lib/project/plan-stub-sync.ts
+      - src/lib/project/project-plan.ts
+      - tests/integration/contract-sequence.test.ts
+      - tests/integration/project-plan-get.test.ts
+      - tests/ui/project-map-pane.test.tsx
+      - tests/unit/plan-patch.test.ts
+      - tests/unit/project-plan.test.ts
+  verification:
+    commands: []
+    manual_confirmation:
+      reason_required: true
+      capture_evidence: [actor, confirmed_at, reason]
+design:
+  approach: >-
+    依据现行源码、定向测试与 completed archive 校正 §1 状态声明；分别描述 ProjectPlan /
+    ContractStub 类型与确定性校验、ProjectPlan 文件读写、PlanPatch 纯函数、合同终态向 stub
+    状态同步及重分解请求原语、ProjectMapPane 展示面。只陈述源码和测试实际支持的部分。
+    plan read/write 的存在不单独证明完整 restart / resume 顺序交付恢复。
+  touches:
+    - { path: docs/specs/project-decomposition.md, change: modify, why: "纠正 §1 过时状态并补充已交付 primitives 与尚未证明的端到端边界", symbols: [] }
+  interfaces: []
+  test_plan: []
+governance:
+  spec_refs:
+    - docs/specs/project-decomposition.md
+    - docs/specs/development-tasks-completed.md
+    - docs/specs/task-card-standard.md
+  depends_on: []
+  code_facts:
+    - { ref: "src/lib/project/project-plan.ts::ProjectPlan", note: "TASK-L.7 已交付 ProjectPlan / ContractStub 模型；同文件 validateProjectPlan 提供确定性校验。" }
+    - { ref: "daemon/project/plan-store.ts::readPlan", note: "plan store 已提供读取与 writePlan 写入；该持久化原语不证明完整 sequential restart / resume journey。" }
+    - { ref: "src/lib/project/plan-patch.ts::applyPlanPatch", note: "TASK-L.8 已交付 PlanPatch 确定性合并函数。" }
+    - { ref: "daemon/project/contract-sequence.ts::applyContractStubTerminal", note: "TASK-L.9 已交付合同终态回填 stub 状态的 Daemon 原语；不单独证明 predecessor merge 到下一 Part 的生产闭环。" }
+    - { ref: "src/components/project/ProjectMapPane.tsx::ProjectMapPane", note: "TASK-L.10 已交付 ProjectMapPane 呈现组件；组件存在不证明完整 Part 2 handoff。" }
+  non_goals:
+    - "唯一 writable_path 为 docs/specs/project-decomposition.md；不修改源码、测试、任务归档、矩阵或其他规格。"
+    - "不重开 TASK-L.7、TASK-L.8、TASK-L.9、TASK-L.10，不改写其 completed 历史记录。"
+    - "不宣称完整生产级 sequential multi-Part delivery、durable restart / resume progression、predecessor Part merge → next-Part progression 或 Part 2 handoff 已被证明。"
+    - "不修改 ProjectPlan / ContractStub schema、算法、Daemon 接线、UI、API、测试、CI 或 ADR。"
+    - "本次登记不授权未来文档修改、代码 / 测试实现、分支、提交、PR、审批、合并、产品验收或发布。"
+    - "不注册或实施 W1–W9。"
+  fail:
+    - "保留「全库无 ProjectPlan 相关代码」作为当前事实，或否认已有 ProjectPlan / PlanPatch / sequence / map primitives。"
+    - "把持久化读写表述为已证明完整的生产 restart / resume 顺序旅程。"
+    - "将 TASK-L.7～L.10 历史完成状态改回 NEW_TASK / IN_PROGRESS 或删改交付记录。"
+    - "将 ProjectMapPane 或合同序列原语描述为已证明 Part 2 handoff / full sequential delivery 完成。"
+    - "修改 docs/specs/project-decomposition.md 以外的路径。"
+  adr_revisions: []
+  defaults:
+    - "仅陈述当前源码、测试与 completed archive 可直接支持的实现事实；证据以外的生产闭环状态标记为未证明。"
+    - "ProjectPlan 持久化读写与完整跨重启顺序交付恢复是不同验收命题。"
+  open_questions: []
+  estimate: M
+  invariants:
+    auth: unchanged
+    demo_origin: unchanged
+    illumination: unchanged
+    gateway_write_scope: unchanged
+```
+
+- **授权边界**：登记不授权修改 project-decomposition.md；不授权更改 L.7～L.10 实现、测试、状态或 ADR。
+
+---
+
+**本节共同边界**：三张卡彼此独立，governance.depends_on 均为空；状态均为 NEW_TASK。登记只建立行政任务记录，不授权未来文档工作、实现、产品验收或发布；W1–W9 不在本次登记为可执行实现任务。
