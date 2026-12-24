@@ -18,7 +18,7 @@ It records an approved target, not a claim that the target has been implemented.
 The release remains **BLOCKED** until the complete sequential multi-Part user journey has passed on a real supported Apple Silicon Mac with real Docker, persistent lifecycle records, real Git operations, independently proven execution and preview isolation, and recoverable delivery.
 
 This document does not:
-- Modify or supersede ADR-0001 through ADR-0019.
+- Edit ADR-0001 through ADR-0019 or independently amend, replace, or supersede an accepted ADR. Any required ADR change must follow the separate ADR process and preserve the original decision history.
 - Claim that any W1–W9 workstream has been implemented or accepted.
 - Authorize source-code, schema, runtime, CI, workflow, Docker or product implementation work.
 - Authorize changes outside the two files explicitly scoped by TASK-GOV-002.
@@ -52,7 +52,7 @@ D2 and D6 remain approved in the historical architecture baseline:
 - D2 — Apple Silicon macOS is the only supported initial-release platform.
 - D6 — Application preview must be isolated; automatic host execution is not permitted.
 
-**D1 identity ruling:** the stable identity of a Part is **ContractStub.stub_id**. This explicit Product Owner decision takes precedence over the earlier historical baseline suggestion to introduce a separate part_id. References to the Part identity in approval and delivery records must resolve to ContractStub.stub_id; this does not create a second Part identity.
+**Part identity mapping — technical architecture mapping, not a separate Product Owner decision:** D1 approves genuine sequential multi-Part delivery; it does not separately prescribe a schema field for Part identity. This baseline adopts `ContractStub.stub_id` as the canonical Part identity for the initial-release architecture because the existing accepted model already treats Contract as the independently approvable delivery unit (ADR-0015), and `docs/specs/project-decomposition.md` defines `ContractStub.stub_id` as the stub identifier, uses stub IDs for dependency edges, and links a signed stub to its `contract_id`. This mapping reuses the existing ProjectPlan / Milestone / ContractStub model and avoids creating a parallel Part identity or execution lifecycle. It is an architectural mapping derived from existing repository design, not a claim that the Product Owner separately approved the literal field name `stub_id`. Any later decision to introduce a distinct `part_id` must be supported by a demonstrated need and a separately reviewed ADR; it must not silently create competing identities.
 
 The Product Owner conversation is an external decision source. No repository path, PR, commit SHA or attachment identifier is invented for it.
 
@@ -227,7 +227,7 @@ The existing Scheme acceptance modes retain their distinct meanings: auto requir
 
 A HumanAcceptance record must persist a unique HumanAcceptance ID and bind the complete applicable CandidateDeliveryIdentity: Project and requirement identity; Frozen Scheme identity and revision; ProjectPlan identity and revision; Part identity (ContractStub.stub_id); Contract identity and revision; ExecutionAttempt identity; approved base branch and base SHA; candidate commit and tree digest; associated Evidence records; associated TrialDecision where applicable; user identity; acceptance timestamp; reviewed acceptance criteria and individual review results; NO_RUNNER qualification reason; the applicable Preview session identity and Preview environment identity; and explicit acknowledgement that the outcome was not machine-verified. Where a Preview/trial is applicable, the HumanAcceptance must bind the exact Preview session and environment used to review that candidate, not merely a Preview service or generic environment. It must reference the exact CandidateDeliveryIdentity and cannot authorize another Part or candidate.
 
-D5 records the limited Refinement/Superseding relationship to ADR-0005: this approved D5 decision refines and, only to the extent of any direct conflict on the D5 human-acceptance/NO_RUNNER requirements, supersedes the applicable earlier ADR-0005 treatment. It does not generally replace or reopen ADR-0005, nor alter unrelated ADR-0005 decisions. ADR-0005 remains in force except for that explicitly bounded D5 refinement/supersession; the relationship must be represented as such rather than as an unrestricted replacement.
+D5 is an approved product requirement for an auditable human-acceptance path in eligible NO_RUNNER cases. This baseline does not itself amend or supersede ADR-0005. The existing machine-verification authority and the rule that human acceptance cannot override configured failures or safety BLOCKED conditions remain in force. If implementation reveals a direct normative conflict with ADR-0005, resolve it through a separately reviewed ADR amendment or narrowly scoped superseding ADR before implementation; preserve ADR-0005 and its historical record.
 
 Human acceptance cannot override:
 - Configured automated tests that fail.
@@ -592,6 +592,39 @@ The historical report also identified conflicts involving decomposition, Git tar
 
 **Current governance disposition:** Product direction approved; target architecture adopted; implementation completeness not demonstrated; release BLOCKED.
 
+## 10.1 Known specification conflicts and separately scoped governance follow-ups
+
+The target architecture above does not silently rewrite existing specifications. The following conflicts were verified against the current repository specification sources used for this review. They remain open until the relevant specification-alignment task is separately authorized, implemented as documentation, independently reviewed, and merged.
+
+### D2 — Initial platform support matrix conflict
+
+**Current source:** `docs/specs/system-architecture.md` §0.3, “v0.1 功能边界与支持矩阵”.
+
+The current matrix lists macOS Darwin arm64/x64 and Linux Ubuntu x64 as Tier 1, and Windows 11 x64 as Tier 2 compatibility support. This is broader than the approved D2 initial-release support decision: Apple Silicon macOS only.
+
+**Required follow-up:** Prepare a separate governance/specification-alignment task to revise the support matrix and related platform wording so it distinguishes:
+- the only initially supported and release-validated platform: Apple Silicon macOS;
+- platforms or architectures that may remain technically compatible but are not supported for the initial release;
+- unsupported or unvalidated environments, which must fail with actionable BLOCKED behavior and no host-execution fallback.
+
+Do not delete unrelated compatibility code or claim support based solely on an image architecture. Real Apple Silicon macOS plus Docker end-to-end acceptance remains mandatory.
+
+**Status:** Conflict recorded; follow-up task proposed but **NOT REGISTERED / NOT AUTHORIZED**. Candidate document scope includes `docs/specs/system-architecture.md` §0.3 and only directly related platform/setup references identified during that separately authorized task.
+
+### D6 — Application Preview isolation conflict
+
+**Current source:** `docs/specs/verification-strategy.md` §7, “真实预览（V4 的前提，TASK-L.5）”.
+
+The current specification starts the Worktree application using `daemon/worker/cli-host/process-host.ts::spawnManaged` in the host process environment. That is a host-based preview execution path, not the approved isolated application-preview boundary.
+
+**Required follow-up:** Prepare a separate governance/specification-alignment task to define the Preview boundary independently from Worker execution and verification. At minimum, align the applicable Preview requirements with D6: isolated runtime, candidate-specific Preview identity, no automatic host execution, fail-closed behavior when isolation is unavailable, and explicit proof of the Preview environment. Identify any consequential Supervisor and Runtime/Safety references during that task; do not silently rewrite them here.
+
+W8a (isolated Preview runtime) and W8b (candidate-specific trial identity and decision persistence) remain implementation workstreams. This documentation follow-up defines the normative specification and does not implement either workstream.
+
+**Status:** Conflict recorded; follow-up task proposed but **NOT REGISTERED / NOT AUTHORIZED**. Candidate document scope begins with `docs/specs/verification-strategy.md` §7 and the directly governing Preview instructions in Supervisor / Runtime-Safety specifications, subject to exact source verification when the follow-up task is registered.
+
+These D2 and D6 specification-alignment follow-ups are outside TASK-GOV-002's two-file writable scope. They must receive separate task identities, exact writable paths, acceptance criteria and explicit authorization. Until the conflicting specifications are formally aligned and the corresponding runtime acceptance passes, the release remains BLOCKED.
+
 ## 11. Governance and authorization safeguards
 
 - TASK-GOV-001 remains COMPLETED and historical. Preserve PR #776, PR #777 and P-563.
@@ -605,9 +638,16 @@ The historical report also identified conflicts involving decomposition, Git tar
 
 ## 12. Scope and change control
 
-TASK-GOV-002 documentation scope is limited to:
+TASK-GOV-002's authorized governance-documentation scope is limited to exactly these two paths:
 
-1. Create docs/governance/stagent-architecture-governance-baseline.md.
-2. Modify docs/governance/README.md to index this document.
+1. `docs/governance/stagent-architecture-governance-baseline.md` — the target architecture and governance baseline.
+2. `docs/governance/README.md` — the navigation entry for that baseline.
 
-No other repository path is in scope for this documentation construction. Any expansion requires separate explicit authorization. This document is a governance baseline; subsequent changes to specifications, ADRs, task cards, source code, schemas, runtime, CI/workflows, Docker workloads or release evidence must be separately scoped and authorized.
+The original `scope.writable_paths` in the TASK-GOV-002 task card must remain exactly these two paths. This PR also carries separately authorized work, which must not be represented as an expansion of TASK-GOV-002:
+
+| PR file(s) | Separate scope and authority | Boundary |
+| --- | --- | --- |
+| `docs/specs/development-tasks-active.md`, `docs/specs/development-tasks-index.md`, `docs/specs/development-tasks.md` | Product-owner-authorized TASK-GOV-002 / PR #801 status, scope and authorization-record synchronization in the current closeout instruction | Administrative task-record synchronization only; does not add these paths to TASK-GOV-002's `writable_paths` or alter its acceptance scope. |
+| `scripts/docs-check/checks.ts`, `tests/unit/docs-check.test.ts` | Separate previously requested PR #801 Docs Check CI correction | The task-ID parser compatibility fix and its regression test are not TASK-GOV-002 governance-document deliverables. They must be reviewed as a separate CI-fix scope within this PR. |
+
+No other repository path is in scope for TASK-GOV-002 documentation construction. D2 and D6 specification-alignment work described in §10.1 is proposed follow-up work only; it is not included in this PR and has not been registered or authorized. Any further expansion requires separate explicit authorization. Subsequent changes to specifications, ADRs, task cards beyond the expressly authorized status synchronization, source code, schemas, runtime, CI/workflows beyond the separately authorized Docs Check correction, Docker workloads or release evidence must be separately scoped and authorized.
