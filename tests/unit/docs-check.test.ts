@@ -268,10 +268,7 @@ describe("链接与锚点", () => {
 
 describe("卡的就绪字段与 Schema", () => {
   it("accepts governance task identifiers such as TASK-GOV-002", () => {
-    write(
-      "docs/specs/cards.md",
-      cardDoc(baseCard({ id: "TASK-GOV-002" })),
-    );
+    write("docs/specs/cards.md", cardDoc(baseCard({ id: "TASK-GOV-002" })));
     expect(messages(run(), "card-schema")).toEqual([]);
   });
 
