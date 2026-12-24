@@ -12,10 +12,12 @@ authoritative evidence records.
    repository authority hierarchy, strategic workstreams, and handoff checks.
 2. [Stagent Architecture Governance Baseline](./stagent-architecture-governance-baseline.md) —
    approved D1–D6 product decisions, I-01–I-13 invariants, sequential
-   multi-Part lifecycle and decomposition constraints (including authoritative D-1 budget checks and signed/merged Part PlanPatch protections), identity-bound
+   multi-Part lifecycle and decomposition constraints, identity-bound
    execution and acceptance, W1–W9 dependencies, and canonical
-   G1-01–G1-17 release acceptance matrix. This is an approved target
-   architecture, not evidence of implementation or release readiness.
+   G1-01–G1-17 release acceptance matrix. Known D2 platform-matrix and
+   D6 Preview-spec conflicts are recorded as separately scoped follow-ups.
+   This is an approved target architecture, not implementation or release
+   readiness evidence.
 3. [Execution authorization](./execution-authorization.md) — default
    read-only posture, operation-specific authorization, scope limits,
    and stop conditions.
