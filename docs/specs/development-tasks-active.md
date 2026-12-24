@@ -4111,7 +4111,7 @@ governance:
 >
 > **登记基线**：`he18718143986-design/IDE` · `main` · `d287a3fc13dd2eb0e9b80902c12b85775f4bbe1e`。后续执行前须重新解析 main HEAD，并按 D3 规则确认授权绑定的目标。
 >
-> 本次仅完成任务登记。治理文档施工、独立文档复核、PR 创建、PR 审批、PR 合并及 W1–W9 的任何实施，均须分别取得明确授权。
+> 任务登记阶段仅完成登记；其后治理文档施工已根据单独授权交付，最终内容已通过独立只读内容审查。PR 创建、PR 审批、PR 合并及 W1–W9 实施仍须分别取得明确授权。
 
 > **原始登记状态（历史）**：REGISTERED — DOCUMENTATION EXECUTION NOT YET AUTHORIZED。
 >
