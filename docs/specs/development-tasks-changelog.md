@@ -1,3 +1,15 @@
+## P-565 · 2026-12-25 · TASK-GOV-003 / TASK-GOV-004 / TASK-GOV-005 独立治理任务登记
+
+- **授权证据**：Product Owner 在本轮明确授权消息（标题「Stagent — Authorized Governance Task Registration」）中，授权恰好三张独立治理任务的正式登记准备、一个专用分支、一个 commit 与一个 PR；明确禁止 PR 审批 / 合并及任何未来目标文档修改或实现。
+- **实际登记操作日期与基线**：2026-12-25；从本次操作前核验的 main HEAD 3c3788d332bb016191a0b4bb46c6759bc722edca 建立登记分支。该基线与本轮授权指定的 registration baseline 一致。
+- **编号核验**：操作前在最新 main 的 active、index、matrix、completed 与 changelog 中核对，TASK-GOV-003、TASK-GOV-004、TASK-GOV-005 均未使用；changelog 最新事件为 P-564，P-565 未使用；matrix 最新版本历史项为 416，417 未使用；active section 3.4gc 未使用。故分配本组三个 Task ID、P-565、版本项 417 与 section 3.4gc。
+- **独立登记内容**：
+  - TASK-GOV-003 — D2 Platform Support Alignment；初始状态 NEW_TASK；未来 writable_paths 仅 README.md、docs/specs/system-architecture.md。
+  - TASK-GOV-004 — D6 Isolated Preview Specification Alignment；初始状态 NEW_TASK；未来 writable_path 仅 docs/specs/verification-strategy.md，且仅 §7。
+  - TASK-GOV-005 — Project Decomposition Historical Implementation Status Correction；初始状态 NEW_TASK；未来 writable_path 仅 docs/specs/project-decomposition.md。
+- **行政登记 mutation scope（恰好四个文件）**：docs/specs/development-tasks-active.md、docs/specs/development-tasks-index.md、docs/specs/development-tasks.md、docs/specs/development-tasks-changelog.md。它们是本次注册记录同步路径，不属于三张卡各自未来的 writable_paths。
+- **状态与授权边界**：三张卡均为 NEW_TASK；均无依赖、无 owner / assignee、无 delivered 字段、无虚构 PR 或 merge commit。任务登记不授权目标文档修改、代码或测试实现、W1–W9 实施、产品验收、发布、PR approval 或 merge；上述事项均需各自独立明确授权。本条不表示未来文档任务已执行或完成。
+
 ## P-564 · 2026-12-20 · DEC-GOV-009 验收快照按需生成策略确认与落地
 
 - **确认与授权**：Tina 于 2026-12-20 审阅并确认 DEC-GOV-009；明确授权仅修改 `docs/governance/decision-records.md`、`docs/governance/acceptance-status.md`、`docs/specs/development-tasks-changelog.md`，单一 commit + Draft PR，不含合并授权。
