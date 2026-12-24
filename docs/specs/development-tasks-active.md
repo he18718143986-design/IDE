@@ -4103,9 +4103,9 @@ governance:
 
 <a id="task-gov-002"></a>
 
-#### 【Task GOV-002】Stagent Architecture Governance Baseline（架构治理基线）`[NEW_TASK]`
+#### 【Task GOV-002】Stagent Architecture Governance Baseline（架构治理基线）`[IN_PROGRESS]`
 
-> **登记状态：REGISTERED — DOCUMENTATION EXECUTION NOT YET AUTHORIZED**
+> **当前状态：DOCUMENTATION CONTENT ACCEPTED — AWAITING PR AUTHORIZATION**
 >
 > **任务类型**：Governance and documentation only。
 >
@@ -4113,9 +4113,25 @@ governance:
 >
 > 本次仅完成任务登记。治理文档施工、独立文档复核、PR 创建、PR 审批、PR 合并及 W1–W9 的任何实施，均须分别取得明确授权。
 
+> **原始登记状态（历史）**：REGISTERED — DOCUMENTATION EXECUTION NOT YET AUTHORIZED。
+>
+> **交付与独立审查记录（2026-12-25）**：授权的治理文档施工已交付；最终文档内容已通过独立只读内容审查。审查对象为本卡所列治理基线及治理 README，位于专用文档分支。
+>
+> - Documentation branch: `docs/task-gov-002-baseline-corrections`
+> - Final reviewed commit: `9c811ffcda3418c3ed7f57e85343fa5f668609ce`
+> - Independent content review: **PASSED**
+> - Mainline integration: **NOT MERGED**
+> - PR status: **NOT CREATED**
+> - PR creation authorization: **NOT GRANTED**
+> - PR approval authorization: **NOT GRANTED**
+> - PR merge authorization: **NOT GRANTED**
+> - W1–W9 implementation: **NOT AUTHORIZED**
+>
+> 此状态仅接受治理文档内容及其独立审查结果；不表示已集成到 main，也不表示任务已达到 COMPLETED。
+
 ```yaml task-card
 id: TASK-GOV-002
-status: NEW_TASK
+status: IN_PROGRESS
 contract:
   intent:
     title: Stagent Architecture Governance Baseline
@@ -4258,13 +4274,13 @@ governance:
 - TASK-GOV-001 保持 COMPLETED；PR #776/#777 与 P-563 仅为历史交付证据。
 - ADR-0001 至 ADR-0019、历史验收记录与 commit-bound snapshots 保留原始内容、基线、结论和历史属性。
 
-**授权边界**
+**当前状态与授权边界**
 
-本卡仍为 `NEW_TASK`；本次登记显示状态为：
+本卡状态为 `IN_PROGRESS`，当前交付状态为：
 
-`REGISTERED — DOCUMENTATION EXECUTION NOT YET AUTHORIZED`
+`DOCUMENTATION CONTENT ACCEPTED — AWAITING PR AUTHORIZATION`
 
-治理文档施工、独立复核、PR 创建、PR 审批、PR 合并及 W1–W9 实施均须另行明确授权。
+治理文档内容已交付并通过独立只读审查，但尚未合入 `main`，且尚未创建 PR。PR 创建、PR 审批和 PR 合并均未获授权；W1–W9 实施仍未获授权。任务保持 active，**不得标记为 `COMPLETED`**。原始 `scope.writable_paths` 继续严格限定为上述两个治理文档，不因本次独立授权的任务记录同步而扩展。
 
 ---
 
