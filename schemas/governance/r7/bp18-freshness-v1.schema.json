@@ -91,7 +91,7 @@
           "source_identity_fingerprint",
           "source_identity_attestation_ref",
           "source_contract_ref",
-          "source_contract_class"
+          "source_contract_classes"
         ],
         "properties": {
           "source_id": {
@@ -209,14 +209,19 @@
             "type": "string",
             "minLength": 1
           },
-          "source_contract_class": {
-            "enum": [
-              "APPEND_ONLY_GOVERNANCE_REGISTER",
-              "IDENTITY_AND_SIGNING_CREDENTIAL_STATUS",
-              "ACCOUNT_CONTROL_AND_SECURITY_STATUS",
-              "ANCHOR_PROVIDER_AND_TRANSPARENCY_LOG_STATUS",
-              "SIGNED_DISCLOSURES_AND_CHALLENGE_CHANNELS"
-            ]
+          "source_contract_classes": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "APPEND_ONLY_GOVERNANCE_REGISTER",
+                "IDENTITY_AND_SIGNING_CREDENTIAL_STATUS",
+                "ACCOUNT_CONTROL_AND_SECURITY_STATUS",
+                "ANCHOR_PROVIDER_AND_TRANSPARENCY_LOG_STATUS",
+                "SIGNED_DISCLOSURES_AND_CHALLENGE_CHANNELS"
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
           }
         }
       }

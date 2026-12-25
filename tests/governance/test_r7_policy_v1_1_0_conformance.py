@@ -18,7 +18,7 @@ def bp18():
  aa=[]
  for i,c in enumerate(cs):
   subjects=sorted(V.BP18_MINIMUM_SUBJECTS[c])
-  aa.append({'source_id':f's{i}','source_class':c,'source_identity_ref':f'provider:{c}','source_identity_fingerprint':dg(chr(110+i)),'source_identity_attestation_ref':f'source-identity-attestation:{i}','source_contract_ref':f'source-contract:{i}','source_contract_class':c,'trust_basis_ref':f'trust:{c}','query_scope':'all root subjects and minimum coverage items','query_started_at':iso(NOW-timedelta(minutes=2)),'query_completed_at':iso(NOW-timedelta(minutes=1)),'source_as_of_at':iso(NOW-timedelta(minutes=1)),'clock_uncertainty_ms':1000,'policy_max_age':V.MAX[c],'verifier_identity_ref':f'verifier:{c}','result_ref':f'r{i}','coverage':{'complete':True,'covered_subjects':subjects,'uncovered_subjects':[],'covered_requirements':sorted(V.BP18_REQUIRED_COVERAGE[c])},'response_digest':dg(chr(97+i)),'attestation_signature_ref':f'sig{i}'})
+  aa.append({'source_id':f's{i}','source_class':c,'source_identity_ref':f'provider:{c}','source_identity_fingerprint':dg(chr(110+i)),'source_identity_attestation_ref':f'source-identity-attestation:{i}','source_contract_ref':f'source-contract:{i}','source_contract_classes':[c],'trust_basis_ref':f'trust:{c}','query_scope':'all root subjects and minimum coverage items','query_started_at':iso(NOW-timedelta(minutes=2)),'query_completed_at':iso(NOW-timedelta(minutes=1)),'source_as_of_at':iso(NOW-timedelta(minutes=1)),'clock_uncertainty_ms':1000,'policy_max_age':V.MAX[c],'verifier_identity_ref':f'verifier:{c}','result_ref':f'r{i}','coverage':{'complete':True,'covered_subjects':subjects,'uncovered_subjects':[],'covered_requirements':sorted(V.BP18_REQUIRED_COVERAGE[c])},'response_digest':dg(chr(97+i)),'attestation_signature_ref':f'sig{i}'})
  return {'profile':p,'attestations':aa}
 def regpayload(seq='1',prev=None,role='FOUNDER_CLAIMANT_ASSERTION_ONLY'):
  return {'registry_id':'STAGENT-R7-POLICY-REGISTRY','registry_schema_version':'1','stream_id':'stream:claim','sequence':seq,'event_id':'123e4567-e89b-42d3-a456-426614174002','event_type':'GENESIS_CLAIM_SUBMITTED','occurred_at':iso(NOW),'policy_ref':{'policy_id':'STAGENT-R7-BOOTSTRAP-POLICY','policy_version':'1.1.0','schema_version':'2','predicate_schema_version':'2','policy_digest':dg('a')},'claim_ref':{'claim_id':'123e4567-e89b-42d3-a456-426614174000'},'content_digest':dg('b'),'previous_event_digest':prev,'signer':{'role':role,'identity_ref':'signer','key_fingerprint':dg('c')},'basis_ref':'basis:assertion'}
@@ -195,7 +195,7 @@ def n83():
 def n84():
  b=bp18();b['attestations'][1]['source_identity_ref']=b['attestations'][0]['source_identity_ref'];reject(lambda:V.check_bp18(b,iso(NOW)))
 def n85():
- b=bp18();b['attestations'][0]['source_contract_class']='SIGNED_DISCLOSURES_AND_CHALLENGE_CHANNELS';reject(lambda:V.check_bp18(b,iso(NOW)))
+ b=bp18();b['attestations'][0]['source_contract_classes']=['SIGNED_DISCLOSURES_AND_CHALLENGE_CHANNELS'];reject(lambda:V.check_bp18(b,iso(NOW)))
 
 NEG={i:globals()[f'n{i:02d}'] for i in range(1,86)}
 class TestPolicyR7Conformance(unittest.TestCase):
@@ -208,6 +208,13 @@ class TestPolicyR7Conformance(unittest.TestCase):
  def test_positive_idempotent_comment_reread(self):
   p=payload();e=envelope();o=comment(p,e);old=[{'challenge_record_id':e['challenge_record_id'],'comment_id':o['comment_id'],'payload_digest':e['challenge_payload_digest']}];self.assertEqual(V.consume(old,o,e),'IDEMPOTENT_REPEAT_READ')
  def test_positive_fresh_bp18_snapshot(self):V.check_bp18(bp18(),iso(NOW))
+ def test_positive_bp18_multi_class_contract_reuses_same_authenticated_response(self):
+  b=bp18();a0,a1=b['attestations'][0],b['attestations'][1];classes=[a0['source_class'],a1['source_class']]
+  for field in ('source_id','source_identity_ref','source_identity_fingerprint','source_identity_attestation_ref','source_contract_ref','response_digest','trust_basis_ref','query_scope','query_started_at','query_completed_at','source_as_of_at'):
+   a1[field]=a0[field]
+  a0['source_contract_classes']=classes;a1['source_contract_classes']=classes
+  V.check_bp18(b,iso(NOW))
+
  def test_positive_valid_terminal_intent(self):V.check_terminal(*terminal_bundle())
  def test_positive_registry_chain_identity(self):
   p1=regpayload();e1=rege(p1,'d');p2=regpayload('2',dg('d'));p2['event_id']='123e4567-e89b-42d3-a456-426614174003';e2=rege(p2,'e');self.assertEqual(V.check_chain([e1,e2],'stream:claim',p1['policy_ref'],p1['claim_ref']['claim_id']),dg('e'))

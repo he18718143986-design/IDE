@@ -151,17 +151,23 @@ def check_bp18(b,evaluated):
  check_schema(b,'bp18-freshness-v1.schema.json')
  p=b['profile'];first=dt(p['first_query_at']);signed=dt(p['signed_at']);now=dt(evaluated)
  if signed>=first or set(p['source_classes'])!=set(MAX):raise ValidationError('BP-18 profile not pre-signed or five families missing')
- seen=set();source_ids=set();source_identities=set();source_fingerprints=set();query_starts=[]
+ seen=set();sources={};source_identity_keys={};key_identities={};source_class_pairs=set();query_starts=[]
  for a in b['attestations']:
-  c=a['source_class'];sid=a['source_id'];seen.add(c)
-  if sid in source_ids:raise ValidationError('BP-18 source_id reused; source identity is not independent')
-  source_ids.add(sid)
+  c=a['source_class'];sid=a['source_id'];seen.add(c);query_starts.append(dt(a['query_started_at']))
   identity=a['source_identity_ref'];fingerprint=a['source_identity_fingerprint']
-  if identity in source_identities or fingerprint in source_fingerprints:raise ValidationError('BP-18 source identity/key reused across independent source attestations')
-  source_identities.add(identity);source_fingerprints.add(fingerprint)
-  if a['source_contract_class']!=c:raise ValidationError('BP-18 authenticated source contract class does not match attested source class')
+  if identity in source_identity_keys and source_identity_keys[identity]!=fingerprint:raise ValidationError('BP-18 source identity is bound to conflicting credentials')
+  if fingerprint in key_identities and key_identities[fingerprint]!=identity:raise ValidationError('BP-18 source credential is reused under a different identity')
+  source_identity_keys[identity]=fingerprint;key_identities[fingerprint]=identity
+  contract_classes=set(a['source_contract_classes'])
+  if not contract_classes or not contract_classes.issubset(set(MAX)) or c not in contract_classes:raise ValidationError('BP-18 authenticated source contract does not authorize claimed source class')
+  stable={k:a[k] for k in ('source_identity_ref','source_identity_fingerprint','source_identity_attestation_ref','source_contract_ref','source_contract_classes','response_digest','trust_basis_ref','query_scope','query_started_at','query_completed_at','source_as_of_at')}
+  if sid in sources and sources[sid]!=stable:raise ValidationError('BP-18 reused source_id does not bind the same identity, contract, response and observation')
+  sources[sid]=stable
+  pair=(sid,c)
+  if pair in source_class_pairs:raise ValidationError('BP-18 duplicate source_id/source_class attestation')
+  source_class_pairs.add(pair)
   if a['policy_max_age']!=MAX[c]:raise ValidationError('BP-18 verifier relaxed Policy max age')
-  qs,qe,asof=dt(a['query_started_at']),dt(a['query_completed_at']),dt(a['source_as_of_at']);query_starts.append(qs)
+  qs,qe,asof=dt(a['query_started_at']),dt(a['query_completed_at']),dt(a['source_as_of_at'])
   if qs<first or qs>qe or qe>now or asof>qe:raise ValidationError('BP-18 query times inconsistent')
   age=timedelta(minutes=5) if MAX[c]=='PT5M' else timedelta(hours=24)
   uncertainty=a['clock_uncertainty_ms']
@@ -300,7 +306,7 @@ def main():
  try:
   raw=(d/'Stagent_R7_Bootstrap_Policy_v1.1.0_Candidate_R2_FROZEN.json').read_bytes();p=strict_loads(raw);m=strict_loads((d/'Stagent_R7_Bootstrap_Policy_v1.1.0_Candidate_R2_Freeze_Metadata.json').read_bytes())
   verify_frozen_hash(raw,m);check_policy(p);check_candidate(m,p);plan=strict_loads((d/'Policy_Conformance_Negative_Test_Plan.json').read_bytes())
-  if len(plan['cases'])!=85 or [x['id'] for x in plan['cases']]!=[f'NEG-{i:02d}' for i in range(1,86)]:raise ValidationError('negative cases must be NEG-01..NEG-64')
+  if len(plan['cases'])!=85 or [x['id'] for x in plan['cases']]!=[f'NEG-{i:02d}' for i in range(1,86)]:raise ValidationError('negative cases must be NEG-01..NEG-85')
   print('RESULT=PASS');print('POLICY_BODY_SCHEMA=2');print('PREDICATE_SCHEMA=2');print('PREDICATES=20');print('NEGATIVE_CASES=85');print('POLICY_DIGEST=NOT_COMPUTED');print('JCS_DUAL_IMPLEMENTATION=NOT_VERIFIED');print('ED25519=NOT_VERIFIED');print('EXTERNAL_SOURCES_REGISTRY_ANCHORS=NOT_VERIFIED');return 0
  except Exception as e:print('FAIL:',e,file=sys.stderr);return 1
 if __name__=='__main__':raise SystemExit(main())
