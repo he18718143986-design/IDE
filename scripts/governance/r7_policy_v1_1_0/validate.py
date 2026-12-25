@@ -241,7 +241,7 @@ def check_fork_resolution(e,observed_heads=None,banned_identity_refs=None):
   if set(tuples)!=observed:raise ValidationError('fork resolution omits or invents competing branch head')
  preserved={x['head_digest'] for x in r['preserved_branch_refs']}
  if len({x['branch_ref'] for x in r['preserved_branch_refs']})!=len(r['preserved_branch_refs']):raise ValidationError('fork branch references must be unique')
- if preserved={h[2] for h in tuples} or any(not x['branch_ref'] for x in r['preserved_branch_refs']):raise ValidationError('fork resolution does not preserve every competing branch')
+ if preserved!={h[2] for h in tuples} or any(not x['branch_ref'] for x in r['preserved_branch_refs']):raise ValidationError('fork resolution does not preserve every competing branch')
  if len(r['consistency_proof_refs'])<2 or any(not x for x in r['consistency_proof_refs']):raise ValidationError('fork resolution lacks consistency/inclusion evidence')
  if r['canonical_head_digest'] not in preserved:raise ValidationError('canonical fork head must be one of the preserved competing heads')
  sigs=e.get('signatures',[]);identities=[s.get('signer_identity_ref') for s in sigs];keys=[s.get('key_fingerprint') for s in sigs]
@@ -286,11 +286,11 @@ def check_chain(events,expected_stream_id=None,expected_policy_ref=None,expected
  return prev
 def check_checkpoint(c,head,seq,stream_id=None,now=None,registry_id='STAGENT-R7-POLICY-REGISTRY'):
  check_schema(c,'registry-checkpoint-v1.schema.json')
+ if stream_id is None or now is None:raise ValidationError('checkpoint verification requires expected stream_id and trusted evaluation time')
  if c['registry_id']!=registry_id or c['head_digest']!=head or c['sequence']!=seq:raise ValidationError('checkpoint Registry/head/sequence mismatch')
- if stream_id is not None and c['stream_id']!=stream_id:raise ValidationError('checkpoint stream_id mismatch')
- if now is not None:
-  age=dt(now)-dt(c['timestamp'])
-  if age<timedelta(0) or age+timedelta(milliseconds=c['clock_uncertainty_ms'])>timedelta(minutes=5):raise ValidationError('checkpoint stale or clock uncertainty crosses freshness limit')
+ if c['stream_id']!=stream_id:raise ValidationError('checkpoint stream_id mismatch')
+ age=dt(now)-dt(c['timestamp'])
+ if age<timedelta(0) or age+timedelta(milliseconds=c['clock_uncertainty_ms'])>timedelta(minutes=5):raise ValidationError('checkpoint stale or clock uncertainty crosses freshness limit')
 def check_ledger(epr,ledger,privileged):
  if privileged and epr!=ledger:raise ValidationError('EPR/Ledger mismatch blocks privileged action')
 def check_bp20_state(status,receipt,recognition):
