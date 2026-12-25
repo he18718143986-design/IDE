@@ -26,7 +26,7 @@ The E0 template binds the account-control challenge to `claim_id`, `policy_diges
 - `P -> ACCTV`
 - `S -> ACCTV`
 
-The claim identifier is a preallocated identifier in the E0 contract, not a distinct node in the current 19-node graph. If claim-ID allocation is intended to be an independently scheduled artifact, that needs a separately reviewed graph-model change; this fix does not invent another node.
+The graph also requires `ACCTV -> E0`: the pre-signing E0 manifest consumes the completed account-control evidence. The claim identifier is a preallocated identifier in the E0 contract, not a distinct node in the current 19-node graph. If claim-ID allocation is intended to be an independently scheduled artifact, that needs a separately reviewed graph-model change; this fix does not invent another node.
 
 The graph also requires:
 - `FA_PAYLOAD -> FA_RECEIPT_VERIFIED`
@@ -48,13 +48,13 @@ Forbidden edges remain fixed:
 
 The single authoritative validator is `scripts/governance/validate_r7_bootstrap_dag.py`. It fixes the full direct-dependency map for all 19 nodes (all 64 edges), the forbidden-edge set and exact terminal-record relationships in code, independently of the input JSON. It rejects any missing or extra direct edge, missing or unknown node, incomplete forbidden-edge declaration, forbidden edge, malformed/duplicate dependency, duplicate JSON key, self-edge or cycle.
 
-The mutation suite contains 17 test methods. One test individually deletes each of the 64 direct edges and requires rejection. Other cases cover missing nodes, extra dependencies, missing/reduced forbidden-edge policy, forbidden edges, unknown dependencies, duplicate nodes/JSON keys and cycles.
+The mutation suite contains 18 test methods. One method individually deletes each of the 64 direct edges and requires rejection. A separate method reverses `ACCTV -> E0` into `E0 -> ACCTV` and requires rejection. Other cases cover missing nodes, extra dependencies, forbidden edges, malformed forbidden policy, unknown dependencies, duplicate nodes/JSON keys and cycles.
 
 The scripts live under the existing `scripts/**` and `tests/**` knowledge modules. No new knowledge module or change to the knowledge rules is required.
 
 ## GitHub Actions validation
 
-The `R-7 bootstrap DAG` job runs the canonical validator and mutation suite from the actual checkout. The new PR head's GitHub Actions run is the authoritative evidence for these checks and for Docs check / Knowledge check; no local result is substituted for GitHub CI.
+The `R-7 bootstrap DAG` job runs the canonical validator and mutation suite from the actual checkout. The current PR head's GitHub Actions run is the authoritative evidence for these checks and for Docs check / Knowledge check; no local result is substituted for GitHub CI.
 
 ## Remaining blockers
 
@@ -66,4 +66,4 @@ The `R-7 bootstrap DAG` job runs the canonical validator and mutation suite from
 
 ## Governance and authorization boundary
 
-This update corrects the audit DAG, validator, mutation tests, file naming and CI execution path only. It does not establish founder identity, account authority, signing-key binding, IP rights, Witness validity, anchor receipt or the governance trust root. It does not sign or submit a Genesis Declaration. It does not change GOV-003, GOV-004 or GOV-005, establish any task conversion, or authorize PR approval, merge, runtime acceptance or release.
+This update corrects the audit DAG, validator, negative tests, file naming and CI execution path only. It does not establish founder identity, account authority, signing-key binding, IP rights, Witness validity, anchor receipt or the governance trust root. It does not sign or submit a Genesis Declaration. It does not change GOV-003, GOV-004 or GOV-005, establish any task conversion, or authorize PR approval, merge, runtime acceptance or release.

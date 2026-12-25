@@ -10,7 +10,7 @@
 - `source-v1.0.0/`: immutable Policy v1.0.0 readable/canonical source pair and its historical intake log.
 - `bp20-dag/r7-bootstrap-dependency-graph.json`: canonical DAG version 2.
 - `scripts/governance/validate_r7_bootstrap_dag.py`: single authoritative DAG validator.
-- `tests/governance/test_r7_bootstrap_dag.py`: 17 test methods, including one mutation test that checks removal of all 64 direct edges individually.
+- `tests/governance/test_r7_bootstrap_dag.py`: 18 test methods, including a 64-edge deletion sweep and an explicit ACCTV/E0 reversal test.
 - `source-uploads/stagent-r7-policy-digest-and-bp20-acyclicity-audit-as-uploaded.md`: one preserved upload snapshot. Its bytes are unchanged; it records the original review state.
 - `policy-digest-bp20-acyclicity-audit.md`: current review summary and corrected DAG interpretation.
 - `upload-status.md`: current package inventory and validation boundary.
@@ -27,11 +27,11 @@ The graph has 19 required nodes and 64 direct edges. The critical account-contro
 
 This ordering follows the E0 input contract: the challenge is bound to the claim identifier, policy digest and frozen Scope Manifest digest. The graph models the policy input (`P`) and frozen Scope Manifest (`S`); the claim identifier is preallocated context, not a separate graph node in this version.
 
-The validator fixes the complete 19-node direct-dependency map, all 64 required edges, the forbidden-edge set and exact terminal-record relationships in code, independently of the input JSON. It therefore rejects deletion or insertion of any dependency edge; deleting the input's own `forbidden_dependencies` declaration cannot weaken the rule set.
+The validator fixes the complete 19-node direct-dependency map, all 64 required edges, the forbidden-edge set and exact terminal-record relationships in code, independently of the input JSON. It rejects deletion or insertion of any dependency edge; deleting the input's own `forbidden_dependencies` declaration cannot weaken the rule set.
 
 ## Validation
 
-The test suite contains 17 test methods. One test removes each of the graph's 64 direct edges independently and requires rejection. Other cases cover missing nodes, extra edges, missing/reduced forbidden-edge policy, forbidden edges, duplicate nodes, unknown dependencies, duplicate JSON keys and cycles.
+The test suite has 18 test methods. One test removes each of the graph's 64 direct edges independently and requires rejection. Another explicitly reverses the account-control challenge / pre-signing-manifest relationship (`ACCTV -> E0`) and requires rejection. Additional cases cover missing nodes, extra dependencies, forbidden edges, malformed policy, duplicate JSON keys and cycles.
 
 The dedicated `R-7 bootstrap DAG` GitHub Actions job runs the canonical validator and mutation suite from the actual checkout. Its result, tied to the PR head SHA, is authoritative; the committed files do not substitute a locally asserted CI result.
 

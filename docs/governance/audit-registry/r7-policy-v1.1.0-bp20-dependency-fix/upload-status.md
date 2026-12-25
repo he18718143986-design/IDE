@@ -11,15 +11,15 @@
 - `source-v1.0.0/Stagent_R7_Bootstrap_Policy_v1_DRAFT.canonical.json`
 - `bp20-dag/r7-bootstrap-dependency-graph.json` — DAG version 2, 19 nodes, 64 direct edges.
 - `scripts/governance/validate_r7_bootstrap_dag.py` — canonical validator.
-- `tests/governance/test_r7_bootstrap_dag.py` — 17 test methods; one exercises all 64 direct-edge deletions.
+- `tests/governance/test_r7_bootstrap_dag.py` — 18 test methods; one exercises all 64 direct-edge deletions and one tests ACCTV/E0 reversal.
 - `source-uploads/stagent-r7-policy-digest-and-bp20-acyclicity-audit-as-uploaded.md` — byte-preserved original audit upload.
 - `source-v1.0.0/policy-and-dag-validation.log` — preserved historical intake log; it records the original 62-edge graph and is not current DAG evidence.
 
 ## DAG correction and checks
 
-The canonical graph requires `P -> S` and both `P -> ACCTV` and `S -> ACCTV`. The final payload must precede its receipt verification, and verified receipt must precede state recognition.
+The canonical graph requires `P -> S`, `P -> ACCTV`, `S -> ACCTV`, and `ACCTV -> E0`. The final payload must precede its receipt verification, and verified receipt must precede state recognition.
 
-The validator independently fixes the entire 19-node / 64-edge direct-dependency map, the forbidden-edge policy and the exact BP20 terminal relationships. It rejects any deletion or insertion of a direct edge, as well as missing nodes, malformed structures, duplicate keys and cycles.
+The validator independently fixes the entire 19-node / 64-edge direct-dependency map, the forbidden-edge policy and exact BP20 terminal relationships. It rejects any deletion or insertion of a direct edge, as well as missing nodes, malformed structures, duplicate keys and cycles.
 
 ## CI and evidence boundary
 

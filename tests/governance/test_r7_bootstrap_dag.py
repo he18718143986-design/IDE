@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import importlib.util
 import json
 import subprocess
 import sys
@@ -20,6 +21,11 @@ class BootstrapDagValidatorTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.original = json.loads(GRAPH.read_text(encoding="utf-8"))
+        spec = importlib.util.spec_from_file_location("r7_dag_validator", VALIDATOR)
+        if spec is None or spec.loader is None:
+            raise RuntimeError("cannot load R-7 validator module")
+        cls.validator = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.validator)
 
     def run_candidate(self, candidate: dict) -> subprocess.CompletedProcess[str]:
         with tempfile.TemporaryDirectory(prefix="r7-dag-test-") as tmp:
@@ -62,14 +68,16 @@ class BootstrapDagValidatorTests(unittest.TestCase):
                 total_edges += 1
                 candidate = copy.deepcopy(self.original)
                 candidate["dependencies"][dependent].remove(prerequisite)
-                result = self.run_candidate(candidate)
-                self.assertNotEqual(
-                    result.returncode, 0,
-                    msg=f"removed edge {prerequisite} -> {dependent} was accepted: "
-                        + result.stdout + result.stderr,
-                )
-                self.assertIn(f"dependency mismatch for {dependent}", result.stderr)
+                with self.assertRaises(ValueError) as raised:
+                    self.validator.validate_graph(candidate)
+                self.assertIn(f"dependency mismatch for {dependent}", str(raised.exception))
         self.assertEqual(total_edges, 64)
+
+    def test_reversing_account_challenge_and_e0_order_is_rejected(self) -> None:
+        def mutate(data: dict) -> None:
+            data["dependencies"]["E0"].remove("ACCTV")
+            data["dependencies"]["ACCTV"].append("E0")
+        self.assert_rejected(mutate, "dependency mismatch for ACCTV")
 
     def test_unexpected_extra_dependency_is_rejected(self) -> None:
         def mutate(data: dict) -> None:
