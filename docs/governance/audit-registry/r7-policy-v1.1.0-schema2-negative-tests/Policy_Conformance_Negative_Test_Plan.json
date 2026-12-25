@@ -491,6 +491,126 @@
       "test_method": "test_neg_64"
     },
     {
+      "id": "NEG-65",
+      "name": "BP-18 minimum coverage item missing",
+      "mutation_or_condition": "One mandatory Policy minimum_coverage item is absent from the source-class coverage assertion.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "bp18_freshness.minimum_coverage",
+      "test_method": "test_neg_65"
+    },
+    {
+      "id": "NEG-66",
+      "name": "BP-18 source identity reused",
+      "mutation_or_condition": "The same source_id is reused across source classes to simulate independent coverage.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "bp18_freshness.source_families",
+      "test_method": "test_neg_66"
+    },
+    {
+      "id": "NEG-67",
+      "name": "BP-18 clock uncertainty crosses freshness boundary",
+      "mutation_or_condition": "Observed source age plus declared clock uncertainty exceeds the fixed Policy max age.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "bp18_freshness.time_rules",
+      "test_method": "test_neg_67"
+    },
+    {
+      "id": "NEG-68",
+      "name": "E1 nested Initial Anchor output",
+      "mutation_or_condition": "An Initial Anchor receipt is embedded in a nested E1 object.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "e1_boundary.E1_must_not_contain",
+      "test_method": "test_neg_68"
+    },
+    {
+      "id": "NEG-69",
+      "name": "E1 array embeds Final Anchor output",
+      "mutation_or_condition": "A Final Anchor payload reference appears in a nested array inside E1.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "e1_boundary.E1_must_not_contain",
+      "test_method": "test_neg_69"
+    },
+    {
+      "id": "NEG-70",
+      "name": "Registry event Policy schema tuple mismatch",
+      "mutation_or_condition": "A Registry Event declares a Policy v1.1.0/document Schema 1 combination.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "versioning_policy.compatibility_matrix",
+      "test_method": "test_neg_70"
+    },
+    {
+      "id": "NEG-71",
+      "name": "Registry chain mixes claim identity",
+      "mutation_or_condition": "Events in one stream contain different claim IDs or policy references.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "external_policy_registry.event_model; stream_id_rule",
+      "test_method": "test_neg_71"
+    },
+    {
+      "id": "NEG-72",
+      "name": "Checkpoint stream binding or freshness mismatch",
+      "mutation_or_condition": "Checkpoint stream identity differs or its timestamp plus uncertainty exceeds five minutes.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "external_policy_registry.append_only_and_checkpoints",
+      "test_method": "test_neg_72"
+    },
+    {
+      "id": "NEG-73",
+      "name": "Fork resolution repeats verifier identity",
+      "mutation_or_condition": "Both resolution signatures use the same independent verifier identity or key.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "external_policy_registry.append_only_and_checkpoints.fork_recovery",
+      "test_method": "test_neg_73"
+    },
+    {
+      "id": "NEG-74",
+      "name": "Fork resolution fails to preserve every branch",
+      "mutation_or_condition": "A competing branch head or consistency proof is omitted from the resolution record.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "external_policy_registry.append_only_and_checkpoints.fork_recovery",
+      "test_method": "test_neg_74"
+    },
+    {
+      "id": "NEG-75",
+      "name": "Terminal Intent target state mismatch",
+      "mutation_or_condition": "T names a state other than AUTHORITY_ESTABLISHED_MODEL_B_ASSUMPTION.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "terminal_dag; effective_time",
+      "test_method": "test_neg_75"
+    },
+    {
+      "id": "NEG-76",
+      "name": "Terminal Intent has placeholder or no request ID",
+      "mutation_or_condition": "T has a placeholder, missing preallocated Final Anchor request ID, or unresolved required field.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "terminal_dag",
+      "test_method": "test_neg_76"
+    },
+    {
+      "id": "NEG-77",
+      "name": "Challenge reissue fails to invalidate active predecessor",
+      "mutation_or_condition": "A reissued challenge does not list every prior active challenge for the same claim.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "account_control_challenge.issuance_and_nonce_lifecycle",
+      "test_method": "test_neg_77"
+    },
+    {
+      "id": "NEG-78",
+      "name": "Superseded challenge replay attempted",
+      "mutation_or_condition": "A challenge invalidated by reissuance is later used for account proof.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "account_control_challenge.issuance_and_nonce_lifecycle",
+      "test_method": "test_neg_78"
+    },
+    {
+      "id": "NEG-79",
+      "name": "Registry accepts mixed document/predicate schema pair",
+      "mutation_or_condition": "Registry Event policy_ref does not match exact Policy/Document/Predicate compatibility tuple.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "versioning_policy.compatibility_matrix",
+      "test_method": "test_neg_79"
+    },
+    {
       "id": "NEG-80",
       "name": "Expired account-control challenge consumed",
       "mutation_or_condition": "A challenge outside its signed issued_at/expires_at interval is presented for account-control consumption.",
