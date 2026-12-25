@@ -45,10 +45,11 @@
     },
     {
       "id": "NEG-05",
-      "name": "Policy digest mismatch",
-      "mutation_or_condition": "A policy byte changes without updating the detached digest.",
+      "name": "Frozen candidate file-byte SHA-256 mismatch (not Policy digest)",
+      "mutation_or_condition": "The frozen candidate file bytes differ from the independently recorded file-byte SHA-256. This checks file integrity only; it does not compute or verify the RFC 8785 domain-separated Policy digest.",
       "expected": "REJECT_OR_BLOCK",
-      "test_method": "test_neg_05"
+      "test_method": "test_neg_05",
+      "rule_ref": "freeze_metadata.candidate_body_file_sha256_not_policy_digest"
     },
     {
       "id": "NEG-06",
@@ -488,11 +489,59 @@
       "expected": "REJECT_OR_BLOCK",
       "rule_ref": "canonicalization_and_digests; freeze metadata",
       "test_method": "test_neg_64"
+    },
+    {
+      "id": "NEG-80",
+      "name": "Expired account-control challenge consumed",
+      "mutation_or_condition": "A challenge outside its signed issued_at/expires_at interval is presented for account-control consumption.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "account_control_challenge.issuance_and_nonce_lifecycle",
+      "test_method": "test_neg_80"
+    },
+    {
+      "id": "NEG-81",
+      "name": "Fork resolver is a disqualified participant",
+      "mutation_or_condition": "A fork-resolution signer is the claimant, Registry operator, disputed event signer or upstream evidence producer.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "external_policy_registry.append_only_and_checkpoints.fork_recovery",
+      "test_method": "test_neg_81"
+    },
+    {
+      "id": "NEG-82",
+      "name": "Fork resolution lacks complete observed-head set",
+      "mutation_or_condition": "The resolution is compared with an independently observed competing-head set and omits an observed branch.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "external_policy_registry.append_only_and_checkpoints.fork_recovery",
+      "test_method": "test_neg_82"
+    },
+    {
+      "id": "NEG-83",
+      "name": "BP-18 source identity attestation missing",
+      "mutation_or_condition": "A BP-18 attestation omits the independent identity attestation reference for its source endpoint/key.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "bp18_freshness.freshness_attestation_required_fields",
+      "test_method": "test_neg_83"
+    },
+    {
+      "id": "NEG-84",
+      "name": "BP-18 source identity or key reused",
+      "mutation_or_condition": "Two purportedly separate source attestations reuse the same source identity or credential fingerprint.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "bp18_freshness.source_families",
+      "test_method": "test_neg_84"
+    },
+    {
+      "id": "NEG-85",
+      "name": "BP-18 source contract class mismatch",
+      "mutation_or_condition": "The authenticated source contract identifies a different source class than the BP-18 attestation claims.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "bp18_freshness.source_families",
+      "test_method": "test_neg_85"
     }
   ],
   "counts": {
-    "negative_cases": 64,
+    "negative_cases": 85,
     "r1_cases": 39,
-    "r2_additions": 25
+    "r2_additions": 46
   }
 }

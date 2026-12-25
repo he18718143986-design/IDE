@@ -90,7 +90,11 @@
               "const": "STAGENT-R7-BOOTSTRAP-POLICY"
             },
             "policy_version": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "1.0.0",
+                "1.1.0"
+              ]
             },
             "schema_version": {
               "type": "string"
@@ -102,7 +106,53 @@
               "type": "string",
               "pattern": "^[0-9a-f]{64}$"
             }
-          }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "policy_version": {
+                    "const": "1.0.0"
+                  }
+                },
+                "required": [
+                  "policy_version"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "schema_version": {
+                    "const": "1"
+                  },
+                  "predicate_schema_version": {
+                    "const": "1"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "policy_version": {
+                    "const": "1.1.0"
+                  }
+                },
+                "required": [
+                  "policy_version"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "schema_version": {
+                    "const": "2"
+                  },
+                  "predicate_schema_version": {
+                    "const": "2"
+                  }
+                }
+              }
+            }
+          ]
         },
         "claim_ref": {
           "type": "object",
@@ -192,6 +242,14 @@
           "signature": {
             "type": "string",
             "pattern": "^[A-Za-z0-9_-]{86}$"
+          },
+          "signer_role": {
+            "type": "string",
+            "minLength": 1
+          },
+          "independence_attestation_ref": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }
@@ -199,6 +257,146 @@
     "authority_basis_ref": {
       "type": "string",
       "minLength": 1
+    },
+    "fork_resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resolution_id",
+        "competing_branch_heads",
+        "preserved_branch_refs",
+        "consistency_proof_refs",
+        "canonical_head_digest",
+        "independence_assessment_refs"
+      ],
+      "properties": {
+        "resolution_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "competing_branch_heads": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "stream_id",
+              "sequence",
+              "head_digest",
+              "previous_event_digest"
+            ],
+            "properties": {
+              "stream_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sequence": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$"
+              },
+              "head_digest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "previous_event_digest": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "preserved_branch_refs": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "head_digest",
+              "branch_ref"
+            ],
+            "properties": {
+              "head_digest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "branch_ref": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "consistency_proof_refs": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "canonical_head_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "independence_assessment_refs": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "event_payload": {
+            "properties": {
+              "event_type": {
+                "const": "REGISTRY_FORK_RESOLUTION"
+              }
+            },
+            "required": [
+              "event_type"
+            ]
+          }
+        },
+        "required": [
+          "event_payload"
+        ]
+      },
+      "then": {
+        "required": [
+          "fork_resolution"
+        ],
+        "properties": {
+          "signatures": {
+            "minItems": 2,
+            "maxItems": 2
+          }
+        }
+      },
+      "else": {
+        "not": {
+          "required": [
+            "fork_resolution"
+          ]
+        }
+      }
+    }
+  ]
 }

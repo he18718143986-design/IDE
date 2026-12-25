@@ -22,7 +22,7 @@ python scripts/governance/r7_policy_v1_1_0/validate.py
 python -m unittest discover -s tests/governance -p 'test_r7_policy_v1_1_0_conformance.py' -v
 ```
 
-The plan preserves R1's actual 39 JSON case records and appends 25 R2 cases. R1 prose had a 38/39 count mismatch; the machine-readable list controls. NEG-04 is aligned to the frozen domain string `STAGENT-R7-BOOTSTRAP-POLICY-V1` (a differing value is rejected). NEG-39 rejects treating a future Final Anchor receipt as a BP-18 precondition. R2's same-comment reread is idempotent; a distinct second comment with the same nonce is replay; no arbitrary API read-delay cutoff is added.
+The plan preserves R1's actual 39 JSON case records and appends 46 cumulative R2 cases. R1 prose had a 38/39 count mismatch; the machine-readable list controls. NEG-04 is aligned to the frozen domain string `STAGENT-R7-BOOTSTRAP-POLICY-V1` (a differing value is rejected). NEG-39 rejects treating a future Final Anchor receipt as a BP-18 precondition. R2's same-comment reread is idempotent; a distinct second comment with the same nonce is replay; no arbitrary API read-delay cutoff is added.
 
 ## Explicit limits
 

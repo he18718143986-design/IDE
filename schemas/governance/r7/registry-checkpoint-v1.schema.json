@@ -12,7 +12,8 @@
     "timestamp",
     "registry_service_key_fingerprint",
     "signature",
-    "external_inclusion_proof_ref"
+    "external_inclusion_proof_ref",
+    "clock_uncertainty_ms"
   ],
   "properties": {
     "registry_id": {
@@ -45,6 +46,11 @@
     "external_inclusion_proof_ref": {
       "type": "string",
       "minLength": 1
+    },
+    "clock_uncertainty_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 86400000
     }
   }
 }

@@ -85,7 +85,13 @@
           "result_ref",
           "coverage",
           "response_digest",
-          "attestation_signature_ref"
+          "attestation_signature_ref",
+          "clock_uncertainty_ms",
+          "source_identity_ref",
+          "source_identity_fingerprint",
+          "source_identity_attestation_ref",
+          "source_contract_ref",
+          "source_contract_class"
         ],
         "properties": {
           "source_id": {
@@ -144,7 +150,8 @@
             "required": [
               "complete",
               "covered_subjects",
-              "uncovered_subjects"
+              "uncovered_subjects",
+              "covered_requirements"
             ],
             "properties": {
               "complete": {
@@ -161,6 +168,15 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "covered_requirements": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1,
+                "uniqueItems": true
               }
             }
           },
@@ -171,6 +187,36 @@
           "attestation_signature_ref": {
             "type": "string",
             "minLength": 1
+          },
+          "clock_uncertainty_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 86400000
+          },
+          "source_identity_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_identity_fingerprint": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "source_identity_attestation_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_contract_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_contract_class": {
+            "enum": [
+              "APPEND_ONLY_GOVERNANCE_REGISTER",
+              "IDENTITY_AND_SIGNING_CREDENTIAL_STATUS",
+              "ACCOUNT_CONTROL_AND_SECURITY_STATUS",
+              "ANCHOR_PROVIDER_AND_TRANSPARENCY_LOG_STATUS",
+              "SIGNED_DISCLOSURES_AND_CHALLENGE_CHANNELS"
+            ]
           }
         }
       }

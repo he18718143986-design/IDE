@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stagent.invalid/schemas/r7/terminal-transition-intent-v1.schema.json",
+  "title": "R-7 immutable Terminal Transition Intent record and detached intent digest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "intent",
+    "intent_digest"
+  ],
+  "properties": {
+    "intent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claim_id",
+        "declaration_version",
+        "target_state",
+        "final_anchor_request_id",
+        "authority_effective_at_rule",
+        "unresolved_placeholders",
+        "bpr_pre20_digest",
+        "upstream_digests"
+      ],
+      "properties": {
+        "claim_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "declaration_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "target_state": {
+          "const": "AUTHORITY_ESTABLISHED_MODEL_B_ASSUMPTION"
+        },
+        "final_anchor_request_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "authority_effective_at_rule": {
+          "const": "AUTHENTICATED_FINAL_ANCHOR_RECEIPT_TIMESTAMP_AFTER_INDEPENDENT_VERIFICATION"
+        },
+        "unresolved_placeholders": {
+          "type": "array",
+          "maxItems": 0
+        },
+        "bpr_pre20_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "upstream_digests": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "policy_digest",
+            "declaration_digest",
+            "scope_manifest_digest",
+            "e0_digest",
+            "e1_digest",
+            "initial_anchor_receipt_digest"
+          ],
+          "properties": {
+            "policy_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "declaration_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "scope_manifest_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "e0_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "e1_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "initial_anchor_receipt_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        }
+      }
+    },
+    "intent_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

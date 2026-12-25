@@ -15,7 +15,8 @@
     "target_issue_id",
     "target_issue_number",
     "signature_profile_id",
-    "signature"
+    "signature",
+    "supersedes_challenge_record_ids"
   ],
   "properties": {
     "challenge_record_id": {
@@ -60,6 +61,14 @@
     "signature": {
       "type": "string",
       "pattern": "^[A-Za-z0-9_-]{86}$"
+    },
+    "supersedes_challenge_record_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+      },
+      "uniqueItems": true
     }
   }
 }
