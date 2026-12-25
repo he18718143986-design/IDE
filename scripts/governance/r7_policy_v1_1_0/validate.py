@@ -133,8 +133,8 @@ def check_challenge_consumable(envelope,now,consumed=False,revoked=False,superse
  if consumed or revoked or superseded:raise ValidationError('challenge is already consumed, revoked or superseded')
  current=dt(now)
  if not dt(envelope['issued_at'])<=current<=dt(envelope['expires_at']):raise ValidationError('challenge expired or not yet valid')
-def check_challenge_lifecycle(existing,new_payload,new_envelope,now):
- check_payload(new_payload);check_envelope(new_payload,new_envelope,new_envelope['challenge_payload_digest'])
+def check_challenge_lifecycle(existing,new_payload,new_envelope,now,expected_payload_digest):
+ check_payload(new_payload);check_envelope(new_payload,new_envelope,expected_payload_digest)
  current=dt(now);issued=dt(new_envelope['issued_at']);expires=dt(new_envelope['expires_at'])
  if not issued<=current<=expires:raise ValidationError('new challenge is not currently active')
  claim=new_payload['claim_id'];same=[x for x in existing if x.get('claim_id')==claim];ids=[x['challenge_record_id'] for x in same]
@@ -338,7 +338,7 @@ def main():
  try:
   raw=(d/'Stagent_R7_Bootstrap_Policy_v1.1.0_Candidate_R2_FROZEN.json').read_bytes();p=strict_loads(raw);m=strict_loads((d/'Stagent_R7_Bootstrap_Policy_v1.1.0_Candidate_R2_Freeze_Metadata.json').read_bytes())
   verify_frozen_hash(raw,m);check_policy(p);check_candidate(m,p);plan=strict_loads((d/'Policy_Conformance_Negative_Test_Plan.json').read_bytes())
-  if len(plan['cases'])!=95 or [x['id'] for x in plan['cases']]!=[f'NEG-{i:02d}' for i in range(1,96)]:raise ValidationError('negative cases must be NEG-01..NEG-95')
-  print('RESULT=PASS');print('POLICY_BODY_SCHEMA=2');print('PREDICATE_SCHEMA=2');print('PREDICATES=20');print('NEGATIVE_CASES=95');print('POLICY_DIGEST=NOT_COMPUTED');print('JCS_DUAL_IMPLEMENTATION=NOT_VERIFIED');print('ED25519=NOT_VERIFIED');print('EXTERNAL_SOURCES_REGISTRY_ANCHORS=NOT_VERIFIED');return 0
+  if len(plan['cases'])!=96 or [x['id'] for x in plan['cases']]!=[f'NEG-{i:02d}' for i in range(1,97)]:raise ValidationError('negative cases must be NEG-01..NEG-96')
+  print('RESULT=PASS');print('POLICY_BODY_SCHEMA=2');print('PREDICATE_SCHEMA=2');print('PREDICATES=20');print('NEGATIVE_CASES=96');print('POLICY_DIGEST=NOT_COMPUTED');print('JCS_DUAL_IMPLEMENTATION=NOT_VERIFIED');print('ED25519=NOT_VERIFIED');print('EXTERNAL_SOURCES_REGISTRY_ANCHORS=NOT_VERIFIED');return 0
  except Exception as e:print('FAIL:',e,file=sys.stderr);return 1
 if __name__=='__main__':raise SystemExit(main())

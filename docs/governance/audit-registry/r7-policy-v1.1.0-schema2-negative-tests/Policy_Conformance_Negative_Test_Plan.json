@@ -737,11 +737,19 @@
       "expected": "REJECT_OR_BLOCK",
       "rule_ref": "e1_boundary.E1_must_not_contain",
       "test_method": "test_neg_95"
+    },
+    {
+      "id": "NEG-96",
+      "name": "BP-08 challenge payload digest does not match an independent expected digest",
+      "mutation_or_condition": "The challenge lifecycle verifier receives an independently computed expected payload digest that differs from the signed issuance envelope digest.",
+      "expected": "REJECT",
+      "rule_ref": "account_control_challenge.digest; issuance_envelope.signature_binds",
+      "test_method": "test_neg_96"
     }
   ],
   "counts": {
-    "negative_cases": 95,
+    "negative_cases": 96,
     "r1_cases": 39,
-    "r2_additions": 56
+    "r2_additions": 57
   }
 }

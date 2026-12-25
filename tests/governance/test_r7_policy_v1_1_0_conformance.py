@@ -173,11 +173,11 @@ def n76():
 def n77():
  old={'claim_id':payload()['claim_id'],'policy_digest':payload()['policy_digest'],'scope_manifest_digest':payload()['scope_manifest_digest'],'github_numeric_user_id':payload()['github_numeric_user_id'],'challenge_record_id':'123e4567-e89b-42d3-a456-426614174055','expires_at':iso(NOW+timedelta(minutes=5)),'consumed':False,'revoked':False,'superseded':False,'challenge_nonce':nonce()}
  p=payload();p['challenge_nonce']=base64.urlsafe_b64encode(b'Z'*32).decode().rstrip('=');e=envelope();e['supersedes_challenge_record_ids']=[]
- reject(lambda:V.check_challenge_lifecycle([old],p,e,iso(NOW)))
+ reject(lambda:V.check_challenge_lifecycle([old],p,e,iso(NOW),dg('c')))
 def n78():
  old={'claim_id':payload()['claim_id'],'policy_digest':payload()['policy_digest'],'scope_manifest_digest':payload()['scope_manifest_digest'],'github_numeric_user_id':payload()['github_numeric_user_id'],'challenge_record_id':'123e4567-e89b-42d3-a456-426614174055','expires_at':iso(NOW+timedelta(minutes=5)),'consumed':False,'revoked':False,'superseded':False,'challenge_nonce':nonce()}
  p=payload();p['challenge_nonce']=base64.urlsafe_b64encode(b'Z'*32).decode().rstrip('=');e=envelope();e['supersedes_challenge_record_ids']=[old['challenge_record_id']]
- revoked=V.check_challenge_lifecycle([old],p,e,iso(NOW));o=comment(payload(),envelope());old_e=envelope();old_e['challenge_record_id']=old['challenge_record_id'];reject(lambda:V.consume([],o,old_e,revoked_ids=revoked),'superseded')
+ revoked=V.check_challenge_lifecycle([old],p,e,iso(NOW),dg('c'));o=comment(payload(),envelope());old_e=envelope();old_e['challenge_record_id']=old['challenge_record_id'];reject(lambda:V.consume([],o,old_e,revoked_ids=revoked),'superseded')
 def n79():
  p=regpayload();p['policy_ref']['policy_version']='1.1.0';p['policy_ref']['schema_version']='2';p['policy_ref']['predicate_schema_version']='1';reject(lambda:V.check_registry_event(p,rege(p)))
 
@@ -215,13 +215,17 @@ def n92():
 def n93():
  old={'claim_id':payload()['claim_id'],'policy_digest':payload()['policy_digest'],'scope_manifest_digest':payload()['scope_manifest_digest'],'github_numeric_user_id':payload()['github_numeric_user_id'],'challenge_record_id':'123e4567-e89b-42d3-a456-426614174055','expires_at':iso(NOW+timedelta(minutes=5)),'consumed':False,'revoked':False,'superseded':False,'challenge_nonce':nonce()}
  p=payload();p['github_numeric_user_id']='999999999';p['challenge_nonce']=base64.urlsafe_b64encode(b'Z'*32).decode().rstrip('=');e=envelope();e['supersedes_challenge_record_ids']=[old['challenge_record_id']]
- reject(lambda:V.check_challenge_lifecycle([old],p,e,iso(NOW)),'cannot change policy, scope or GitHub')
+ reject(lambda:V.check_challenge_lifecycle([old],p,e,iso(NOW),dg('c')),'cannot change policy, scope or GitHub')
 def n94():
  pre,tr,b20,final,fa=terminal_bundle();tr['intent']['upstream_digests']['scope_manifest_digest']=dg('f');reject(lambda:V.check_terminal(pre,tr,b20,final,fa))
 def n95():
  reject(lambda:V.check_e1({'frozen_at':iso(NOW-timedelta(minutes=2)),'record':{'stateRecognitionRecord':{'ref':'x'}}},{'created_at':iso(NOW)}))
 
-NEG={i:globals()[f'n{i:02d}'] for i in range(1,96)}
+def n96():
+ p=payload();e=envelope()
+ reject(lambda:V.check_challenge_lifecycle([],p,e,iso(NOW),dg('f')),'challenge payload digest mismatch')
+
+NEG={i:globals()[f'n{i:02d}'] for i in range(1,97)}
 class TestPolicyR7Conformance(unittest.TestCase):
  def test_positive_document_schema_2(self):V.check_policy(P)
  def test_positive_predicate_schema_2(self):V.check_schema(P['predicate_schema'],'predicate-schema-v2.schema.json')
@@ -249,7 +253,7 @@ class TestPolicyR7Conformance(unittest.TestCase):
  def test_positive_fork_resolution(self):
   p,e,heads=fork_envelope();V.check_registry_event(p,e,observed_heads=heads,banned_identity_refs={'claimant','registry-operator'});V.check_fork_resolution(e,heads,{'claimant','registry-operator'})
  def test_positive_challenge_reissue(self):
-  old={'claim_id':payload()['claim_id'],'policy_digest':payload()['policy_digest'],'scope_manifest_digest':payload()['scope_manifest_digest'],'github_numeric_user_id':payload()['github_numeric_user_id'],'challenge_record_id':'123e4567-e89b-42d3-a456-426614174055','expires_at':iso(NOW+timedelta(minutes=5)),'consumed':False,'revoked':False,'superseded':False,'challenge_nonce':nonce()};p=payload();p['challenge_nonce']=base64.urlsafe_b64encode(b'Z'*32).decode().rstrip('=');e=envelope();e['supersedes_challenge_record_ids']=[old['challenge_record_id']];self.assertEqual(V.check_challenge_lifecycle([old],p,e,iso(NOW)),{old['challenge_record_id']})
+  old={'claim_id':payload()['claim_id'],'policy_digest':payload()['policy_digest'],'scope_manifest_digest':payload()['scope_manifest_digest'],'github_numeric_user_id':payload()['github_numeric_user_id'],'challenge_record_id':'123e4567-e89b-42d3-a456-426614174055','expires_at':iso(NOW+timedelta(minutes=5)),'consumed':False,'revoked':False,'superseded':False,'challenge_nonce':nonce()};p=payload();p['challenge_nonce']=base64.urlsafe_b64encode(b'Z'*32).decode().rstrip('=');e=envelope();e['supersedes_challenge_record_ids']=[old['challenge_record_id']];self.assertEqual(V.check_challenge_lifecycle([old],p,e,iso(NOW),dg('c')),{old['challenge_record_id']})
  def test_positive_e1_recursive_allowlist(self):V.check_e1({'frozen_at':iso(NOW-timedelta(minutes=2)),'witness':{'attestation_ref':'witness:sig'},'evidence_refs':['identity:ref']},{'created_at':iso(NOW)})
  def test_positive_genesis_claim_is_assertion_only(self):V.check_registry_event(regpayload(),rege(regpayload()))
  def test_positive_v1_source_bytes_preserved(self):V.check_historical(ROOT)
