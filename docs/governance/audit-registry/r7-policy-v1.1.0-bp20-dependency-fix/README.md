@@ -10,35 +10,30 @@
 - `source-v1.0.0/`: immutable Policy v1.0.0 readable/canonical source pair and its historical intake log.
 - `bp20-dag/r7-bootstrap-dependency-graph.json`: canonical DAG version 2.
 - `scripts/governance/validate_r7_bootstrap_dag.py`: single authoritative DAG validator.
-- `tests/governance/test_r7_bootstrap_dag.py`: 15 mutation tests.
+- `tests/governance/test_r7_bootstrap_dag.py`: 17 test methods, including one mutation test that checks removal of all 64 direct edges individually.
 - `source-uploads/stagent-r7-policy-digest-and-bp20-acyclicity-audit-as-uploaded.md`: one preserved upload snapshot. Its bytes are unchanged; it records the original review state.
 - `policy-digest-bp20-acyclicity-audit.md`: current review summary and corrected DAG interpretation.
 - `upload-status.md`: current package inventory and validation boundary.
-- `validation-output.log`: local validator and mutation-test output for DAG version 2.
 
 The two previously stored source-upload Markdown copies were byte-identical. One canonical upload snapshot is retained; the duplicate copy is removed. The duplicate DAG JSON files and duplicate validators are consolidated into one graph and one validator.
 
 ## DAG version 2
 
-The graph has 19 required nodes and 64 edges. The critical account-control challenge dependencies are:
+The graph has 19 required nodes and 64 direct edges. The critical account-control challenge dependencies are:
 
 - `P -> ACCTV`
 - `S -> ACCTV`
 - `P -> S`
 
-This ordering follows the E0 input contract: the challenge is bound to the claim identifier, policy digest and frozen Scope Manifest digest. The graph models the policy input (`P`) and frozen Scope Manifest (`S); the claim identifier is preallocated context, not a separate graph node in this version.
+This ordering follows the E0 input contract: the challenge is bound to the claim identifier, policy digest and frozen Scope Manifest digest. The graph models the policy input (`P`) and frozen Scope Manifest (`S`); the claim identifier is preallocated context, not a separate graph node in this version.
 
-The validator keeps required nodes, required edges, forbidden edges and exact terminal-record relationships in fixed code constants, independently of the input JSON. The input graph cannot make a missing invariant pass by deleting its own `forbidden_dependencies` declaration.
+The validator fixes the complete 19-node direct-dependency map, all 64 required edges, the forbidden-edge set and exact terminal-record relationships in code, independently of the input JSON. It therefore rejects deletion or insertion of any dependency edge; deleting the input's own `forbidden_dependencies` declaration cannot weaken the rule set.
 
 ## Validation
 
-A local pre-commit harness used Python 3.13.5 and reported:
+The test suite contains 17 test methods. One test removes each of the graph's 64 direct edges independently and requires rejection. Other cases cover missing nodes, extra edges, missing/reduced forbidden-edge policy, forbidden edges, duplicate nodes, unknown dependencies, duplicate JSON keys and cycles.
 
-- Validator: PASS; 19 nodes, 64 edges; topology acyclic.
-- Mutation suite: 15 tests passed.
-- The mutation suite demonstrates rejection of removed mandatory edges, missing nodes, reduced/removed forbidden-edge policy, forbidden edges, duplicate nodes, unknown edges, duplicate JSON keys and cycles.
-
-The CI workflow now includes a dedicated `R-7 bootstrap DAG` job to repeat the validator and mutation suite from the actual checkout. GitHub Actions results for the new PR head remain the authoritative CI evidence; local results are not represented as a GitHub run.
+The dedicated `R-7 bootstrap DAG` GitHub Actions job runs the canonical validator and mutation suite from the actual checkout. Its result, tied to the PR head SHA, is authoritative; the committed files do not substitute a locally asserted CI result.
 
 ## Policy version boundary
 

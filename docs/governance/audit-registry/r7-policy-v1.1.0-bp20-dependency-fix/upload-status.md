@@ -9,32 +9,26 @@
 
 - `source-v1.0.0/Stagent_R7_Bootstrap_Policy_v1_DRAFT.json`
 - `source-v1.0.0/Stagent_R7_Bootstrap_Policy_v1_DRAFT.canonical.json`
-- `bp20-dag/r7-bootstrap-dependency-graph.json` — DAG version 2, 19 nodes, 64 edges.
+- `bp20-dag/r7-bootstrap-dependency-graph.json` — DAG version 2, 19 nodes, 64 direct edges.
 - `scripts/governance/validate_r7_bootstrap_dag.py` — canonical validator.
-- `tests/governance/test_r7_bootstrap_dag.py` — 15 positive/negative mutation tests.
+- `tests/governance/test_r7_bootstrap_dag.py` — 17 test methods; one exercises all 64 direct-edge deletions.
 - `source-uploads/stagent-r7-policy-digest-and-bp20-acyclicity-audit-as-uploaded.md` — byte-preserved original audit upload.
 - `source-v1.0.0/policy-and-dag-validation.log` — preserved historical intake log; it records the original 62-edge graph and is not current DAG evidence.
-- `validation-output.log` — current local DAG version 2 validation record.
 
 ## DAG correction and checks
 
-The canonical graph now requires `P -> S` and both `P -> ACCTV` and `S -> ACCTV`. The final payload must precede its receipt verification, and verified receipt must precede state recognition.
+The canonical graph requires `P -> S` and both `P -> ACCTV` and `S -> ACCTV`. The final payload must precede its receipt verification, and verified receipt must precede state recognition.
 
-The validator independently fixes:
-- the complete required node set;
-- the required direct dependency edges;
-- the exact forbidden-edge policy;
-- the exact BP20 result/final report relationships;
-- the final receipt and state-recognition relationships.
+The validator independently fixes the entire 19-node / 64-edge direct-dependency map, the forbidden-edge policy and the exact BP20 terminal relationships. It rejects any deletion or insertion of a direct edge, as well as missing nodes, malformed structures, duplicate keys and cycles.
 
-It also rejects duplicate JSON keys, duplicate nodes/edges, unknown nodes, self-edges, cycles and unrecognized graph versions.
+## CI and evidence boundary
 
-The local pre-commit harness passed the validator and all 15 mutation tests. A dedicated GitHub Actions job is included to repeat those checks on the actual PR head.
+GitHub Actions runs the validator and mutation suite in a dedicated `R-7 bootstrap DAG` job, alongside Docs check and Knowledge check. The CI result tied to the current PR head is authoritative. This status file does not assert that a pending workflow has passed.
 
 ## Policy version boundary
 
-The uploaded policy remains the original v1.0.0 draft. Its source files and historical intake log are preserved. No corrected Policy v1.1.0 JSON/canonical JSON pair or v1.1.0 digest is included in this package. The value recorded above is not represented here as an independently verified RFC 8785/JCS digest. No Scope Manifest or E0 digest is asserted.
+The uploaded policy remains the original v1.0.0 draft. Its source files and historical intake log are preserved. No corrected Policy v1.1.0 JSON/canonical JSON pair or v1.1.0 digest is included. The value recorded above is not represented as an independently verified RFC 8785/JCS digest. No Scope Manifest or E0 digest is asserted.
 
 ## Authorization boundary
 
-No declaration was signed or submitted. No identity, GitHub account, key, Witness or external anchor was verified or created. No trust root was established. No task status was changed. This update is limited to the DAG specification, validator, mutation tests, CI invocation and audit-package synchronization; it does not grant Genesis signing, further implementation, PR approval, merge, runtime acceptance or release authorization.
+No declaration was signed or submitted. No identity, GitHub account, key, Witness or external anchor was verified or created. No trust root was established. No task status was changed. This update is limited to the DAG specification, validator, mutation tests, CI invocation and audit-package synchronization; it does not grant Genesis signing, PR approval, merge, runtime acceptance or release authorization.
