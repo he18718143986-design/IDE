@@ -225,7 +225,12 @@ def n96():
  p=payload();e=envelope()
  reject(lambda:V.check_challenge_lifecycle([],p,e,iso(NOW),dg('f')),'challenge payload digest mismatch')
 
-NEG={i:globals()[f'n{i:02d}'] for i in range(1,97)}
+def n97():
+ reject(lambda:V.check_e1({'frozen_at':iso(NOW-timedelta(minutes=2)),'evidence':{'nested':{'initial_anchor_receipt_sha256':dg('a')}}},{'created_at':iso(NOW)}))
+def n98():
+ reject(lambda:V.check_e1({'frozen_at':iso(NOW-timedelta(minutes=2)),'record':{'state_recognition_record_sha256':dg('b')}},{'created_at':iso(NOW)}))
+
+NEG={i:globals()[f'n{i:02d}'] for i in range(1,99)}
 class TestPolicyR7Conformance(unittest.TestCase):
  def test_positive_document_schema_2(self):V.check_policy(P)
  def test_positive_predicate_schema_2(self):V.check_schema(P['predicate_schema'],'predicate-schema-v2.schema.json')

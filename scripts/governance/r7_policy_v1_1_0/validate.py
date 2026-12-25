@@ -215,16 +215,17 @@ def _walk_e1_forbidden(value,path='$'):
  def normalize(token):
   camel=re.sub(r'([a-z0-9])([A-Z])',r'\1_\2',str(token))
   return re.sub(r'[^a-z0-9]+','_',camel.lower()).strip('_')
+ def denied(token):
+  norm=normalize(token);compact=norm.replace('_','')
+  return any(norm==x or norm.startswith(x+'_') for x in forbidden) or any(compact==x or compact.startswith(x) for x in compact_forbidden)
  if isinstance(value,dict):
   for key,item in value.items():
-   norm=normalize(key);compact=norm.replace('_','')
-   if norm in forbidden or compact in compact_forbidden:raise ValidationError('E1 contains recursively forbidden output at '+path+'.'+str(key))
+   if denied(key):raise ValidationError('E1 contains recursively forbidden output at '+path+'.'+str(key))
    _walk_e1_forbidden(item,path+'.'+str(key))
  elif isinstance(value,list):
   for i,item in enumerate(value):_walk_e1_forbidden(item,f'{path}[{i}]')
  elif isinstance(value,str):
-  norm=normalize(value);compact=norm.replace('_','')
-  if norm in forbidden or compact in compact_forbidden:raise ValidationError('E1 contains forbidden node reference at '+path)
+  if denied(value):raise ValidationError('E1 contains forbidden node reference at '+path)
 def check_e1(e1,ia):
  if not isinstance(e1,dict):raise ValidationError('E1 must be an object')
  _walk_e1_forbidden(e1)
@@ -338,7 +339,7 @@ def main():
  try:
   raw=(d/'Stagent_R7_Bootstrap_Policy_v1.1.0_Candidate_R2_FROZEN.json').read_bytes();p=strict_loads(raw);m=strict_loads((d/'Stagent_R7_Bootstrap_Policy_v1.1.0_Candidate_R2_Freeze_Metadata.json').read_bytes())
   verify_frozen_hash(raw,m);check_policy(p);check_candidate(m,p);plan=strict_loads((d/'Policy_Conformance_Negative_Test_Plan.json').read_bytes())
-  if len(plan['cases'])!=96 or [x['id'] for x in plan['cases']]!=[f'NEG-{i:02d}' for i in range(1,97)]:raise ValidationError('negative cases must be NEG-01..NEG-96')
-  print('RESULT=PASS');print('POLICY_BODY_SCHEMA=2');print('PREDICATE_SCHEMA=2');print('PREDICATES=20');print('NEGATIVE_CASES=96');print('POLICY_DIGEST=NOT_COMPUTED');print('JCS_DUAL_IMPLEMENTATION=NOT_VERIFIED');print('ED25519=NOT_VERIFIED');print('EXTERNAL_SOURCES_REGISTRY_ANCHORS=NOT_VERIFIED');return 0
+  if len(plan['cases'])!=98 or [x['id'] for x in plan['cases']]!=[f'NEG-{i:02d}' for i in range(1,99)]:raise ValidationError('negative cases must be NEG-01..NEG-98')
+  print('RESULT=PASS');print('POLICY_BODY_SCHEMA=2');print('PREDICATE_SCHEMA=2');print('PREDICATES=20');print('NEGATIVE_CASES=98');print('POLICY_DIGEST=NOT_COMPUTED');print('JCS_DUAL_IMPLEMENTATION=NOT_VERIFIED');print('ED25519=NOT_VERIFIED');print('EXTERNAL_SOURCES_REGISTRY_ANCHORS=NOT_VERIFIED');return 0
  except Exception as e:print('FAIL:',e,file=sys.stderr);return 1
 if __name__=='__main__':raise SystemExit(main())

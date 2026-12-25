@@ -745,11 +745,27 @@
       "expected": "REJECT",
       "rule_ref": "account_control_challenge.digest; issuance_envelope.signature_binds",
       "test_method": "test_neg_96"
+    },
+    {
+      "id": "NEG-97",
+      "name": "E1 Initial Anchor receipt hash suffix alias",
+      "mutation_or_condition": "A nested E1 key extends the forbidden Initial Anchor receipt token with a hash/digest suffix.",
+      "expected": "REJECT",
+      "rule_ref": "e1_boundary.E1_must_not_contain",
+      "test_method": "test_neg_97"
+    },
+    {
+      "id": "NEG-98",
+      "name": "E1 State Recognition suffix alias",
+      "mutation_or_condition": "A nested E1 key extends the forbidden State Recognition record token with an additional suffix.",
+      "expected": "REJECT",
+      "rule_ref": "e1_boundary.E1_must_not_contain",
+      "test_method": "test_neg_98"
     }
   ],
   "counts": {
-    "negative_cases": 96,
+    "negative_cases": 98,
     "r1_cases": 39,
-    "r2_additions": 57
+    "r2_additions": 59
   }
 }
