@@ -134,7 +134,7 @@ def n64():
 
 def terminal_bundle():
  up={'policy_digest':dg('a'),'declaration_digest':dg('b'),'scope_manifest_digest':dg('c'),'e0_digest':dg('d'),'e1_digest':dg('e'),'initial_anchor_receipt_digest':dg('6')}
- pre={'predicate_ids':[f'BP-{i:02d}' for i in range(1,20)],'digest':dg('1'),'claim_id':'123e4567-e89b-42d3-a456-426614174000','declaration_version':1,'initial_anchor_receipt_digest':dg('6'),'upstream_digests':up}
+ pre={'predicate_ids':[f'BP-{i:02d}' for i in range(1,20)],'digest':dg('1'),'claim_id':'123e4567-e89b-42d3-a456-426614174000','declaration_version':1,'initial_anchor_receipt_digest':dg('6'),'upstream_digests':copy.deepcopy(up)}
  tr={'intent':{'claim_id':pre['claim_id'],'declaration_version':1,'target_state':V.TERMINAL_STATE,'final_anchor_request_id':'123e4567-e89b-42d3-a456-426614174099','authority_effective_at_rule':V.TERMINAL_TIME_RULE,'unresolved_placeholders':[],'bpr_pre20_digest':pre['digest'],'upstream_digests':up},'intent_digest':dg('2')}
  b20={'bpr_pre20_digest':pre['digest'],'transition_digest':tr['intent_digest'],'status':'PASS','claim_id':pre['claim_id'],'declaration_version':1,'digest':dg('3')}
  final={'bpr_pre20_digest':pre['digest'],'bp20_result_digest':b20['digest'],'predicate_ids':[f'BP-{i:02d}' for i in range(1,21)],'claim_id':pre['claim_id'],'declaration_version':1,'digest':dg('4')}
