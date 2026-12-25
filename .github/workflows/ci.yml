@@ -126,6 +126,24 @@ jobs:
       - name: Check knowledge base (docs/system)
         run: npm run check:knowledge
 
+  r7-bootstrap-dag:
+    name: R-7 bootstrap DAG
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate canonical R-7 bootstrap DAG
+        run: python scripts/governance/validate_r7_bootstrap_dag.py
+
+      - name: Run R-7 DAG negative mutation tests
+        run: python tests/governance/test_r7_bootstrap_dag.py
+
   perf-gate:
     # 性能阈值挂卡门禁（TASK-CI.2 配套）：确定性、零模型、不看人。
     # PR 触及 perf 测试里的阈值断言行（.toBeLessThan / OrEqual，含改数字）时，
