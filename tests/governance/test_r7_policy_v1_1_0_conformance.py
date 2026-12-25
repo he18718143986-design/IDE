@@ -203,9 +203,9 @@ def n86():
 def n87():
  reject(lambda:V.check_e1({'frozen_at':iso(NOW-timedelta(minutes=2)),'items':[{'terminalTransitionIntentDigest':dg('b')}]},{'created_at':iso(NOW)}))
 def n88():
- b=bp18();a=b['attestations'][0];qe=dt(a['query_completed_at']);a['source_as_of_at']=iso(qe-timedelta(milliseconds=500));reject(lambda:V.check_bp18(b,iso(NOW)),'INCONCLUSIVE')
+ b=bp18();a=b['attestations'][0];qe=V.dt(a['query_completed_at']);a['source_as_of_at']=iso(qe-timedelta(milliseconds=500));reject(lambda:V.check_bp18(b,iso(NOW)),'INCONCLUSIVE')
 def n89():
- b=bp18();b['profile']['signed_at']=iso(dt(b['profile']['first_query_at'])-timedelta(milliseconds=500));reject(lambda:V.check_bp18(b,iso(NOW)),'INCONCLUSIVE')
+ b=bp18();b['profile']['signed_at']=iso(V.dt(b['profile']['first_query_at'])-timedelta(milliseconds=500));reject(lambda:V.check_bp18(b,iso(NOW)),'INCONCLUSIVE')
 def n90():
  b=bp18();b['attestations'][0]['query_completed_at']=iso(NOW-timedelta(milliseconds=500));reject(lambda:V.check_bp18(b,iso(NOW)),'INCONCLUSIVE')
 def n91():
