@@ -4,7 +4,7 @@
 **Document Schema / Predicate Schema:** `2 / 2`  
 **DAG schema:** `2`, independent and inherited from PR #804  
 **Registry Event Schema:** `1`, independent  
-**Negative tests:** `NEG-01`.. `NEG-85`
+**Negative tests:** `NEG-01`.. `NEG-95`
 
 ## Frozen candidate integrity
 
@@ -22,7 +22,7 @@ python scripts/governance/r7_policy_v1_1_0/validate.py
 python -m unittest discover -s tests/governance -p 'test_r7_policy_v1_1_0_conformance.py' -v
 ```
 
-The plan preserves R1's 39 JSON case records and adds 46 R2 cases; the cumulative conformance plan contains 85 executable negative cases and 18 positive cases. R1 prose had a 38/39 count mismatch; the machine-readable list controls. NEG-04 is aligned to the frozen domain string `STAGENT-R7-BOOTSTRAP-POLICY-V1` (a differing value is rejected). NEG-39 rejects treating a future Final Anchor receipt as a BP-18 precondition. R2's same-comment reread is idempotent; a distinct second comment with the same nonce is replay; reissue invalidates all prior active challenges for the claim. BP-18 permits one authenticated source response to cover multiple classes only when its verified source contract explicitly names those classes and identity, key, response digest and observation are identical.
+The plan preserves R1's 39 JSON case records and adds 56 R2 cases; the cumulative conformance plan contains 95 executable negative cases and 18 positive cases. R1 prose had a 38/39 count mismatch; the machine-readable list controls. NEG-04 is aligned to the frozen domain string `STAGENT-R7-BOOTSTRAP-POLICY-V1` (a differing value is rejected). NEG-39 rejects treating a future Final Anchor receipt as a BP-18 precondition. R2's same-comment reread is idempotent; a distinct second comment with the same nonce is replay; reissue invalidates all prior active challenges for the claim. BP-18 permits one authenticated source response to cover multiple classes only when its verified source contract explicitly names those classes and identity, key, response digest and observation are identical.
 
 ## Explicit limits
 

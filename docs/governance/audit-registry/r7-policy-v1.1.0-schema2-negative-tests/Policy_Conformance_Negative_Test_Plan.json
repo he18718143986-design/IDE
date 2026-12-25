@@ -657,11 +657,91 @@
       "expected": "REJECT_OR_BLOCK",
       "rule_ref": "bp18_freshness.source_families",
       "test_method": "test_neg_85"
+    },
+    {
+      "id": "NEG-86",
+      "name": "E1 nested camelCase Initial Anchor receipt digest",
+      "mutation_or_condition": "A camelCase Initial Anchor receipt digest appears in a nested E1 object.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "e1_boundary.E1_must_not_contain",
+      "test_method": "test_neg_86"
+    },
+    {
+      "id": "NEG-87",
+      "name": "E1 nested Terminal Transition Intent digest",
+      "mutation_or_condition": "A camelCase Terminal Transition Intent digest appears inside an E1 array entry.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "e1_boundary.E1_must_not_contain",
+      "test_method": "test_neg_87"
+    },
+    {
+      "id": "NEG-88",
+      "name": "BP-18 source/query ordering within clock uncertainty",
+      "mutation_or_condition": "The source snapshot timestamp is too close to query completion to establish an unambiguous chronology.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "bp18_freshness.time_rules",
+      "test_method": "test_neg_88"
+    },
+    {
+      "id": "NEG-89",
+      "name": "BP-18 profile signature ordering within clock uncertainty",
+      "mutation_or_condition": "The signed freshness profile timestamp is too close to the first source query timestamp.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "bp18_freshness.profile_must_be_committed_before_first_source_query",
+      "test_method": "test_neg_89"
+    },
+    {
+      "id": "NEG-90",
+      "name": "BP-18 query completion within evaluation clock uncertainty",
+      "mutation_or_condition": "Query completion is too close to BP-18 evaluation time to establish a valid chronology.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "bp18_freshness.time_rules",
+      "test_method": "test_neg_90"
+    },
+    {
+      "id": "NEG-91",
+      "name": "Registry chain missing independently established context",
+      "mutation_or_condition": "A stream chain is checked without independently supplied expected stream, policy and claim bindings.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "external_policy_registry.event_model.stream_id_rule",
+      "test_method": "test_neg_91"
+    },
+    {
+      "id": "NEG-92",
+      "name": "Registry chain stream differs from expected stream",
+      "mutation_or_condition": "The chain's stream ID does not match the independently established expected stream ID.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "external_policy_registry.event_model.stream_id_rule",
+      "test_method": "test_neg_92"
+    },
+    {
+      "id": "NEG-93",
+      "name": "BP-08 challenge reissue changes claim-bound account or policy scope",
+      "mutation_or_condition": "A new challenge reuses the same claim ID while changing the bound GitHub account, Policy digest or Scope Manifest digest.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "account_control_challenge.issuance_and_nonce_lifecycle",
+      "test_method": "test_neg_93"
+    },
+    {
+      "id": "NEG-94",
+      "name": "BP-20 Terminal Intent upstream digest differs from BPR_PRE20",
+      "mutation_or_condition": "The Terminal Intent carries an upstream digest set that differs from the exact set frozen into BPR_PRE20.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "terminal_dag; BPR_PRE20/T digest binding",
+      "test_method": "test_neg_94"
+    },
+    {
+      "id": "NEG-95",
+      "name": "E1 nested State Recognition record alias",
+      "mutation_or_condition": "A camelCase State Recognition record is embedded in a nested E1 object.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "e1_boundary.E1_must_not_contain",
+      "test_method": "test_neg_95"
     }
   ],
   "counts": {
-    "negative_cases": 85,
+    "negative_cases": 95,
     "r1_cases": 39,
-    "r2_additions": 46
+    "r2_additions": 56
   }
 }
