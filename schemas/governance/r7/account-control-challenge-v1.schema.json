@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stagent.invalid/schemas/r7/account-control-challenge-v1.schema.json",
+  "title": "R-7 BP-08 exact five-field challenge payload",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "claim_id",
+    "policy_digest",
+    "scope_manifest_digest",
+    "github_numeric_user_id",
+    "challenge_nonce"
+  ],
+  "properties": {
+    "claim_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "policy_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "scope_manifest_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "github_numeric_user_id": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "challenge_nonce": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{43}$"
+    }
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stagent.invalid/schemas/r7/predicate-schema-v2.schema.json",
+  "title": "R-7 Predicate Schema 2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_id",
+    "schema_version",
+    "predicates",
+    "acceptance_conditions",
+    "aggregate_rule",
+    "final_anchor_is_a_separate_post_report_establishment_gate"
+  ],
+  "properties": {
+    "schema_id": {
+      "const": "STAGENT-R7-BOOTSTRAP-PREDICATES"
+    },
+    "schema_version": {
+      "const": "2"
+    },
+    "predicates": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "BP-01_MODEL_B_SELECTION_RECORDED",
+          "BP-02_POLICY_V1_ADOPTED_BY_GENESIS_DECLARATION",
+          "BP-03_DECLARATION_COMPLETE_AND_CANONICAL",
+          "BP-04_CONSTITUTIVE_ASSUMPTION_AND_BOUNDS_EXPLICIT",
+          "BP-05_NATURAL_PERSON_IDENTITY_VERIFIED",
+          "BP-06_DECLARANT_SIGNER_IDENTITY_MATCH_VERIFIED",
+          "BP-07_GITHUB_NUMERIC_ACCOUNT_ID_MATCHED",
+          "BP-08_FRESH_GITHUB_ACCOUNT_CONTROL_VERIFIED",
+          "BP-09_SIGNING_CREDENTIAL_BOUND_TO_VERIFIED_PERSON",
+          "BP-10_DECLARATION_SIGNATURE_VALID",
+          "BP-11_WITNESS_IDENTITY_AND_CREDENTIAL_OR_FACTUAL_BASIS_VERIFIED",
+          "BP-12_WITNESS_INDEPENDENCE_AND_CONFLICTS_ASSESSED",
+          "BP-13_INITIAL_GENESIS_ANCHOR_VERIFIED",
+          "BP-14_SCOPE_MANIFEST_COMPLETE_AND_DIGEST_BOUND",
+          "BP-15_EACH_INCLUDED_RESOURCE_HAS_CONTROL_RIGHTS_AND_AUTHORITY_EVIDENCE",
+          "BP-16_THIRD_PARTY_CONTRIBUTOR_EMPLOYER_CUSTOMER_AND_ORG_RIGHTS_EXCLUDED_OR_PROVEN",
+          "BP-17_ALL_PACKAGE_DIGESTS_AND_VERSIONS_CONSISTENT",
+          "BP-18_NO_UNRESOLVED_ROOT_DISPUTE_REVOCATION_OR_COMPROMISE",
+          "BP-19_ROLE_MAPPING_EFFECTIVE_TIME_AND_NO_IMPLIED_AUTHORITY_VALIDATED",
+          "BP-20_TERMINAL_TRANSITION_INTENT_COMPLETE_AND_READY_FOR_FINAL_ANCHOR"
+        ]
+      },
+      "minItems": 20,
+      "maxItems": 20,
+      "uniqueItems": true
+    },
+    "acceptance_conditions": {
+      "type": "object",
+      "properties": {
+        "BP-01_MODEL_B_SELECTION_RECORDED": {
+          "type": "string",
+          "minLength": 1
+        },
+        "BP-02_POLICY_V1_ADOPTED_BY_GENESIS_DECLARATION": {
+          "type": "string",
+          "minLength": 1
+        },
+        "BP-03_DECLARATION_COMPLETE_AND_CANONICAL": {
+          "type": "string",
+          "minLength": 1
+        },
+        "BP-04_CONSTITUTIVE_ASSUMPTION_AND_BOUNDS_EXPLICIT": {
+          "type": "string",
+          "minLength": 1
+        },
+        "BP-05_NATURAL_PERSON_IDENTITY_VERIFIED": {
+          "type": "string",
+          "minLength": 1
+        },
+        "BP-06_DECLARANT_SIGNER_IDENTITY_MATCH_VERIFIED": {
+          "type": "string",
+          "minLength": 1
+        },
+        "BP-07_GITHUB_NUMERIC_ACCOUNT_ID_MATCHED": {
+          "type": "string",
+          "minLength": 1
+        },
+        "BP-08_FRESH_GITHUB_ACCOUNT_CONTROL_VERIFIED": {
+          "type": "string",
+          "minLength": 1
+        },
+        "BP-09_SIGNING_CREDENTIAL_BOUND_TO_VERIFIED_PERSON": {
+          "type": "string",
+          "minLength": 1
+        },
+        "BP-10_DECLARATION_SIGNATURE_VALID": {
+          "type": "string",
+          "minLength": 1
+        },
+        "BP-11_WITNESS_IDENTITY_AND_CREDENTIAL_OR_FACTUAL_BASIS_VERIFIED": {
+          "type": "string",
+          "minLength": 1
+        },
+        "BP-12_WITNESS_INDEPENDENCE_AND_CONFLICTS_ASSESSED": {
+          "type": "string",
+          "minLength": 1
+        },
+        "BP-13_INITIAL_GENESIS_ANCHOR_VERIFIED": {
+          "type": "string",
+          "minLength": 1
+        },
+        "BP-14_SCOPE_MANIFEST_COMPLETE_AND_DIGEST_BOUND": {
+          "type": "string",
+          "minLength": 1
+        },
+        "BP-15_EACH_INCLUDED_RESOURCE_HAS_CONTROL_RIGHTS_AND_AUTHORITY_EVIDENCE": {
+          "type": "string",
+          "minLength": 1
+        },
+        "BP-16_THIRD_PARTY_CONTRIBUTOR_EMPLOYER_CUSTOMER_AND_ORG_RIGHTS_EXCLUDED_OR_PROVEN": {
+          "type": "string",
+          "minLength": 1
+        },
+        "BP-17_ALL_PACKAGE_DIGESTS_AND_VERSIONS_CONSISTENT": {
+          "type": "string",
+          "minLength": 1
+        },
+        "BP-18_NO_UNRESOLVED_ROOT_DISPUTE_REVOCATION_OR_COMPROMISE": {
+          "type": "string",
+          "minLength": 1
+        },
+        "BP-19_ROLE_MAPPING_EFFECTIVE_TIME_AND_NO_IMPLIED_AUTHORITY_VALIDATED": {
+          "type": "string",
+          "minLength": 1
+        },
+        "BP-20_TERMINAL_TRANSITION_INTENT_COMPLETE_AND_READY_FOR_FINAL_ANCHOR": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "BP-01_MODEL_B_SELECTION_RECORDED",
+        "BP-02_POLICY_V1_ADOPTED_BY_GENESIS_DECLARATION",
+        "BP-03_DECLARATION_COMPLETE_AND_CANONICAL",
+        "BP-04_CONSTITUTIVE_ASSUMPTION_AND_BOUNDS_EXPLICIT",
+        "BP-05_NATURAL_PERSON_IDENTITY_VERIFIED",
+        "BP-06_DECLARANT_SIGNER_IDENTITY_MATCH_VERIFIED",
+        "BP-07_GITHUB_NUMERIC_ACCOUNT_ID_MATCHED",
+        "BP-08_FRESH_GITHUB_ACCOUNT_CONTROL_VERIFIED",
+        "BP-09_SIGNING_CREDENTIAL_BOUND_TO_VERIFIED_PERSON",
+        "BP-10_DECLARATION_SIGNATURE_VALID",
+        "BP-11_WITNESS_IDENTITY_AND_CREDENTIAL_OR_FACTUAL_BASIS_VERIFIED",
+        "BP-12_WITNESS_INDEPENDENCE_AND_CONFLICTS_ASSESSED",
+        "BP-13_INITIAL_GENESIS_ANCHOR_VERIFIED",
+        "BP-14_SCOPE_MANIFEST_COMPLETE_AND_DIGEST_BOUND",
+        "BP-15_EACH_INCLUDED_RESOURCE_HAS_CONTROL_RIGHTS_AND_AUTHORITY_EVIDENCE",
+        "BP-16_THIRD_PARTY_CONTRIBUTOR_EMPLOYER_CUSTOMER_AND_ORG_RIGHTS_EXCLUDED_OR_PROVEN",
+        "BP-17_ALL_PACKAGE_DIGESTS_AND_VERSIONS_CONSISTENT",
+        "BP-18_NO_UNRESOLVED_ROOT_DISPUTE_REVOCATION_OR_COMPROMISE",
+        "BP-19_ROLE_MAPPING_EFFECTIVE_TIME_AND_NO_IMPLIED_AUTHORITY_VALIDATED",
+        "BP-20_TERMINAL_TRANSITION_INTENT_COMPLETE_AND_READY_FOR_FINAL_ANCHOR"
+      ],
+      "additionalProperties": false,
+      "minProperties": 20,
+      "maxProperties": 20
+    },
+    "aggregate_rule": {
+      "const": "Every BP-01 through BP-20 must PASS for the same claim ID, declaration version, exact Policy 1.1.0 digest, Scope Manifest digest and evidence-manifest digest. INCONCLUSIVE, missing, stale, invalid, conflicting or unverifiable evidence is not PASS and blocks establishment. No verifier or Registry operator may waive a predicate."
+    },
+    "final_anchor_is_a_separate_post_report_establishment_gate": {
+      "const": true
+    }
+  }
+}

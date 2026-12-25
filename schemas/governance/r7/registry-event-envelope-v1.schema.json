@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stagent.invalid/schemas/r7/registry-event-envelope-v1.schema.json",
+  "title": "Detached R-7 Registry event envelope v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_payload",
+    "event_digest",
+    "signatures"
+  ],
+  "properties": {
+    "event_payload": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://stagent.invalid/schemas/r7/registry-event-payload-v1.schema.json",
+      "title": "Immutable actor-signed R-7 Registry event payload v1",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "registry_id",
+        "registry_schema_version",
+        "stream_id",
+        "sequence",
+        "event_id",
+        "event_type",
+        "occurred_at",
+        "policy_ref",
+        "claim_ref",
+        "content_digest",
+        "previous_event_digest",
+        "signer",
+        "basis_ref"
+      ],
+      "properties": {
+        "registry_id": {
+          "const": "STAGENT-R7-POLICY-REGISTRY"
+        },
+        "registry_schema_version": {
+          "const": "1"
+        },
+        "stream_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sequence": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        "event_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "event_type": {
+          "enum": [
+            "GENESIS_CLAIM_SUBMITTED",
+            "POLICY_ADOPTED_PENDING_ACTIVATION",
+            "INITIAL_GENESIS_ANCHOR_VERIFIED",
+            "BPR_PRE20_RECORDED",
+            "TERMINAL_TRANSITION_INTENT_RECORDED",
+            "BP20_RESULT_RECORDED",
+            "BPR_FINAL_RECORDED",
+            "FINAL_ESTABLISHMENT_ANCHOR_VERIFIED",
+            "AUTHORITY_STATE_RECOGNITION_ATTESTED",
+            "DISPUTE_REPORT_RECEIVED",
+            "DISPUTE_CONFIRMED",
+            "AUTHORITY_REVOKED",
+            "AUTHORITY_SUPERSEDED",
+            "POLICY_SUPERSEDED",
+            "KEY_ROTATED",
+            "KEY_REVOKED",
+            "REGISTRY_FORK_RESOLUTION"
+          ]
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "policy_ref": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "policy_id",
+            "policy_version",
+            "schema_version",
+            "predicate_schema_version",
+            "policy_digest"
+          ],
+          "properties": {
+            "policy_id": {
+              "const": "STAGENT-R7-BOOTSTRAP-POLICY"
+            },
+            "policy_version": {
+              "type": "string"
+            },
+            "schema_version": {
+              "type": "string"
+            },
+            "predicate_schema_version": {
+              "type": "string"
+            },
+            "policy_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "claim_ref": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "claim_id"
+          ],
+          "properties": {
+            "claim_id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        },
+        "content_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "previous_event_digest": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "signer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "role",
+            "identity_ref",
+            "key_fingerprint"
+          ],
+          "properties": {
+            "role": {
+              "type": "string",
+              "minLength": 1
+            },
+            "identity_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "key_fingerprint": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "basis_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "event_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "signatures": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "signer_identity_ref",
+          "key_fingerprint",
+          "signature_profile_id",
+          "signature"
+        ],
+        "properties": {
+          "signer_identity_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "key_fingerprint": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "signature_profile_id": {
+            "const": "STAGENT-R7-ED25519-JCS-SIGNATURE-V1"
+          },
+          "signature": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{86}$"
+          }
+        }
+      }
+    },
+    "authority_basis_ref": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

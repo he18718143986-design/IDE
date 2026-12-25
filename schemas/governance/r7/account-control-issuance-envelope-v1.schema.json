@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stagent.invalid/schemas/r7/account-control-issuance-envelope-v1.schema.json",
+  "title": "BP-08 signed issuance envelope; separate from exact five-field payload",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "challenge_record_id",
+    "challenge_payload_digest",
+    "issued_at",
+    "expires_at",
+    "issuer_identity_ref",
+    "issuer_key_fingerprint",
+    "target_repository_id",
+    "target_issue_id",
+    "target_issue_number",
+    "signature_profile_id",
+    "signature"
+  ],
+  "properties": {
+    "challenge_record_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "challenge_payload_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "issued_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "issuer_identity_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "issuer_key_fingerprint": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "target_repository_id": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "target_issue_id": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "target_issue_number": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "signature_profile_id": {
+      "const": "STAGENT-R7-ED25519-JCS-SIGNATURE-V1"
+    },
+    "signature": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{86}$"
+    }
+  }
+}

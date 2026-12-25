@@ -1,0 +1,871 @@
+{
+  "policy_id": "STAGENT-R7-BOOTSTRAP-POLICY",
+  "policy_version": "1.1.0",
+  "schema_version": "2",
+  "project": {
+    "name": "Stagent",
+    "repository": "he18718143986-design/IDE",
+    "repository_id": "1439783319",
+    "scope_manifest_required": true
+  },
+  "bootstrap": {
+    "selected_model": "MODEL_B_FOUNDER_GOVERNED_GENESIS",
+    "authority_basis": "BOUNDED_FOUNDER_SELF_ESTABLISHMENT_ASSUMPTION",
+    "genesis_declaration_is_constitutive_instrument": true,
+    "prior_product_owner_required": false,
+    "prior_governance_authority_required": false,
+    "external_appointment_claimed": false,
+    "founder_claimant_has_no_authority_before_establishment": true,
+    "first_declaration_adopts_exact_policy_digest": true,
+    "policy_adoption_occurs_through_founder_genesis_declaration_signature": true,
+    "policy_adoption_rule": "The first Founder Genesis Declaration is the constitutive adoption instrument. The claimant signs a declaration payload binding the exact policy_id, policy_version, document schema_id/schema_version, predicate_schema schema_id/schema_version, policy_digest, Scope Manifest digest, and pre-signing evidence-manifest digest. No pre-existing Product Owner or separate prior policy approver is required. The Founder Claimant has no effective authority before the complete establishment gate is satisfied.",
+    "policy_activation_rule": "Policy 1.1.0 is adopted-but-pending only after a valid Founder Genesis Declaration signature adopts the exact Policy 1.1.0 digest. It becomes operational only after BP-01 through BP-20 pass, the Initial Genesis Anchor receipt is independently verified, the Final Establishment Anchor receipt is independently verified, and the terminal state transition is recognized. No earlier event or Registry status grants effective authority."
+  },
+  "roles": {
+    "stagent_project_governance_principal": "initial human principal established under this policy",
+    "stagent_product_owner": "durable governance representation of the same Stagent project principal",
+    "runtime_user_authority": "separate principal binding for each runtime project; no automatic equivalence",
+    "supervisor": "proposal and interpretation only; zero execution authority",
+    "daemon": "authoritative deterministic lifecycle owner; does not make product decisions in place of User Authority",
+    "witness": "attests only to specified observed or independently verified facts; no appointment or approval authority",
+    "identity_verifier": "verifies natural-person identity only; cannot grant project authority",
+    "account_verifier": "verifies GitHub account ID and fresh account control only; cannot grant project authority",
+    "credential_verifier": "verifies signing-key control and signature validity only; cannot grant project authority",
+    "scope_reviewer": "reviews resource control, rights, authority and exclusions; cannot create rights",
+    "bootstrap_predicate_verifier": "checks fixed predicates and evidence; cannot appoint, waive predicates, or create authority",
+    "anchor_provider": "attests digest/time/inclusion only; cannot establish truth, identity, ownership, or authority",
+    "registry_operator": "Operates Registry availability, append-only storage, replication and checkpoints only; cannot create, approve, alter or adjudicate Stagent governance authority.",
+    "registry_writer": "Submits already-signed event envelopes byte-for-byte and retrieves receipts only; cannot sign, modify, authorize or change derived governance status.",
+    "event_signer": "Signs only an assertion, attestation or governance decision within an independently verified and explicitly referenced authority basis; signature does not expand the signer's authority.",
+    "registry_state_verifier": "Deterministically verifies event signatures, authority-basis references, predecessor digests, checkpoints, anchors and state derivation; cannot appoint, waive predicates or create authority.",
+    "independent_dispute_verifier": "Verifies dispute or compromise evidence under fixed source, coverage and independence rules; may attest verified facts and trigger only the policy-defined suspension path; cannot appoint, grant authority or waive predicates."
+  },
+  "constitution": {
+    "assumption": "The Founder Claimant constitutes the initial bounded internal governance authority for the identified Stagent project through the signed Founder Genesis Declaration. This is a self-establishment assumption, not an externally proven appointment.",
+    "bounded_scope": "Only governance decisions for Stagent and only resources/actions individually identified in a versioned Project Governance Scope Manifest with separate evidence of operational control, relevant rights, and authority.",
+    "no_legal_ownership_created": true,
+    "no_third_party_rights_overridden": true,
+    "no_contributor_rights_changed_without_agreement_or_consent": true,
+    "no_employer_customer_or_organization_assets_without_separate_authority": true,
+    "repository_admin_or_commit_history_is_not_proof_of_ip_ownership_or_founder_status": true,
+    "unknown_or_disputed_resources_are_excluded_or_suspended": true
+  },
+  "required_genesis_package": [
+    "canonical Founder Genesis Declaration",
+    "canonical Project Governance Scope Manifest",
+    "canonical Bootstrap Policy 1.1.0 with Document Schema 2 and Predicate Schema 2",
+    "MODEL_B_SELECTION_RECORD, created and integrity-bound before E0 freeze",
+    "pre-signing evidence-reference manifest containing references and digests, not raw sensitive identity material",
+    "post-signing evidence-reference manifest containing Witness, E1 and Initial Anchor evidence references",
+    "identity verifier attestation",
+    "GitHub numeric account-ID observation and the exact five-field account-control challenge, signed issuance envelope and verified issue-comment evidence",
+    "signing-credential binding attestation and declaration signature",
+    "independent Witness attestation and conflict disclosure",
+    "Initial Genesis Anchor payload, external receipt and separate receipt-verification event",
+    "External Policy Registry submission receipt and verifiable governance event/checkpoint references",
+    "completed Bootstrap Predicate Verification report with BP-01 through BP-20 evidence references",
+    "terminal state-transition intent record",
+    "Final Establishment Anchor payload, external receipt and separate receipt-verification event",
+    "post-receipt authority state-recognition attestation"
+  ],
+  "identity_and_credential_rules": {
+    "natural_person_identity_must_be_independently_verified": true,
+    "github_numeric_user_id_is_canonical_account_identifier": true,
+    "account_control_requires_fresh_single_use_challenge": true,
+    "login_display_name_avatar_email_repository_owner_and_commit_author_strings_are_not_identity_proof": true,
+    "signing_credential_must_be_bound_to_verified_person_by_independent_attestation": true,
+    "private_keys_tokens_passwords_and_recovery_secrets_must_not_be_stored_in_repository_or_package": true,
+    "github_account_control_proof_surface_is_fixed": "GitHub REST issue-comment resource on a verifier-designated issue in a repository not controlled by the claimant or Stagent source-repository administrators.",
+    "github_account_control_requires_exact_actor_id_and_unmodified_comment": true,
+    "challenge_reissue_may_reuse_claim_id_only_with_new_nonce_and_new_signed_envelope": true,
+    "challenge_reissue_invalidates_prior_active_challenge_for_same_claim": true,
+    "challenge_event_alone_does_not_verify_natural_person_identity_or_project_authority": true
+  },
+  "service_engagement": {
+    "claimant_may_engage_independent_evidence_services": true,
+    "engagement_is_not_governance_appointment": true,
+    "service_credibility_must_derive_from_independently_verifiable_identity_credentials_or_factual_basis": true,
+    "non_contingent_compensation_and_material_relationship_disclosure_required": true,
+    "claimant_cannot_be_identity_verifier_witness_or_final_predicate_verifier": true,
+    "witness_cannot_verify_own_independence_or_final_predicate_set": true,
+    "no_verifier_may_appoint_founder_grant_authority_or_waive_mandatory_predicates": true,
+    "claimant_cannot_be_account_control_verifier": true,
+    "claimant_cannot_be_signing_credential_verifier": true,
+    "claimant_cannot_be_scope_rights_reviewer_for_any_included_resource": true,
+    "final_predicate_verifier_must_not_be_any_upstream_evidence_producer": true,
+    "each_service_must_disclose_identity_credentials_scope_method_limits_and_material_conflicts": true,
+    "fees_must_not_be_contingent_on_any_predicate_passing_or_authority_establishment": true
+  },
+  "witness_rules": {
+    "claimant_may_engage_witness": true,
+    "witness_identity_independently_verified": true,
+    "credential_provenance_or_first_hand_factual_basis_verified": true,
+    "witness_controls_own_attestation_credential": true,
+    "material_financial_organizational_and_personal_relationships_disclosed": true,
+    "attestation_binds_exact_declaration_digest_claim_id_and_version": true,
+    "attestation_scope_limited_to_observed_or_independently_checked_facts": true,
+    "witness_does_not_appoint_or_authorize_founder": true
+  },
+  "scope_rules": {
+    "manifest_is_deny_by_default_allow_list": true,
+    "each_included_resource_requires_separate_control_rights_and_authority_evidence": true,
+    "repository_administration_is_operational_control_only": true,
+    "source_code_authorship_and_ip_ownership_require_separate_evidence": true,
+    "contributor_and_third_party_rights_are_preserved": true,
+    "employer_customer_and_organizational_resources_are_excluded_without_separate_authority": true,
+    "manifest_expansion_requires_new_version_digest_review_and_anchor": true,
+    "scope_rights_review_must_be_independent_of_claimant": true,
+    "each_resource_entry_must_identify_control_basis_rights_basis_and_authority_basis_separately": true,
+    "internal_governance_domain_does_not_bind_nonconsenting_contributors_or_third_parties": true,
+    "repository_presence_or_administration_does_not_imply_content_rights": true
+  },
+  "predicate_schema": {
+    "schema_id": "STAGENT-R7-BOOTSTRAP-PREDICATES",
+    "schema_version": "2",
+    "predicates": [
+      "BP-01_MODEL_B_SELECTION_RECORDED",
+      "BP-02_POLICY_V1_ADOPTED_BY_GENESIS_DECLARATION",
+      "BP-03_DECLARATION_COMPLETE_AND_CANONICAL",
+      "BP-04_CONSTITUTIVE_ASSUMPTION_AND_BOUNDS_EXPLICIT",
+      "BP-05_NATURAL_PERSON_IDENTITY_VERIFIED",
+      "BP-06_DECLARANT_SIGNER_IDENTITY_MATCH_VERIFIED",
+      "BP-07_GITHUB_NUMERIC_ACCOUNT_ID_MATCHED",
+      "BP-08_FRESH_GITHUB_ACCOUNT_CONTROL_VERIFIED",
+      "BP-09_SIGNING_CREDENTIAL_BOUND_TO_VERIFIED_PERSON",
+      "BP-10_DECLARATION_SIGNATURE_VALID",
+      "BP-11_WITNESS_IDENTITY_AND_CREDENTIAL_OR_FACTUAL_BASIS_VERIFIED",
+      "BP-12_WITNESS_INDEPENDENCE_AND_CONFLICTS_ASSESSED",
+      "BP-13_INITIAL_GENESIS_ANCHOR_VERIFIED",
+      "BP-14_SCOPE_MANIFEST_COMPLETE_AND_DIGEST_BOUND",
+      "BP-15_EACH_INCLUDED_RESOURCE_HAS_CONTROL_RIGHTS_AND_AUTHORITY_EVIDENCE",
+      "BP-16_THIRD_PARTY_CONTRIBUTOR_EMPLOYER_CUSTOMER_AND_ORG_RIGHTS_EXCLUDED_OR_PROVEN",
+      "BP-17_ALL_PACKAGE_DIGESTS_AND_VERSIONS_CONSISTENT",
+      "BP-18_NO_UNRESOLVED_ROOT_DISPUTE_REVOCATION_OR_COMPROMISE",
+      "BP-19_ROLE_MAPPING_EFFECTIVE_TIME_AND_NO_IMPLIED_AUTHORITY_VALIDATED",
+      "BP-20_TERMINAL_TRANSITION_INTENT_COMPLETE_AND_READY_FOR_FINAL_ANCHOR"
+    ],
+    "acceptance_conditions": {
+      "BP-01_MODEL_B_SELECTION_RECORDED": "A separate MODEL_B_SELECTION_RECORD exists before E0 freeze, records the user's explicit selection of MODEL_B_FOUNDER_GOVERNED_GENESIS, and its exact digest is bound into E0. The record proves model selection only; it is not identity evidence, a Genesis Declaration or authority.",
+      "BP-02_POLICY_V1_ADOPTED_BY_GENESIS_DECLARATION": "The signed Genesis Declaration names the exact policy_id, policy_version, document schema_id/schema_version, predicate schema_id/schema_version and policy_digest for Policy 1.1.0. Its constitutive clause adopts that exact policy. No prior Product Owner or separate governing-authority approval is required. Adoption remains pending activation until all establishment gates and Final Anchor receipt verification pass.",
+      "BP-03_DECLARATION_COMPLETE_AND_CANONICAL": "All mandatory declaration fields are present; the exact bytes are canonicalized under the declared versioned JCS profile; duplicate keys and ambiguous encodings are rejected; claim ID and declaration version are unique.",
+      "BP-04_CONSTITUTIVE_ASSUMPTION_AND_BOUNDS_EXPLICIT": "The signed declaration explicitly states the bounded founder self-establishment assumption, that no external appointment is claimed, that claimant authority is not effective before establishment, and the precise project and rights exclusions.",
+      "BP-05_NATURAL_PERSON_IDENTITY_VERIFIED": "An independent qualified identity verifier attests that the signer is the identified natural person under its documented procedure; raw identity documents are not placed in public artifacts.",
+      "BP-06_DECLARANT_SIGNER_IDENTITY_MATCH_VERIFIED": "The identity verifier and credential verifier bind the Genesis Declaration signer to the same verified subject reference; no name/login-only inference is permitted.",
+      "BP-07_GITHUB_NUMERIC_ACCOUNT_ID_MATCHED": "The claimed immutable numeric GitHub user ID matches an authenticated API observation for the nominated account; mutable login is informational only.",
+      "BP-08_FRESH_GITHUB_ACCOUNT_CONTROL_VERIFIED": "A fresh single-use challenge uses exactly five JSON string fields: claim_id, policy_digest, scope_manifest_digest, github_numeric_user_id and challenge_nonce; no extra/duplicate keys are allowed. The nonce is 32 OS-CSPRNG bytes encoded as canonical unpadded Base64url. A verifier-signed issuance envelope binds the challenge digest, 15-minute validity interval and verifier-controlled issue target. The claimant posts the exact challenge digest comment on that issue. An independent verifier retrieves the official GitHub REST issue-comment object and verifies comment id, exact body, user.id, created_at within the signed validity interval, updated_at equal to created_at, and one-time nonce consumption. The same claim_id may be reused only for a newly issued nonce; reissuance invalidates the previous unconsumed challenge. Declaration digest, D_digest and E0_digest are forbidden challenge inputs.",
+      "BP-09_SIGNING_CREDENTIAL_BOUND_TO_VERIFIED_PERSON": "An independent credential verifier verifies proof of possession of the declaration signing key and binds its public-key fingerprint to the same verified identity subject; no private key is disclosed.",
+      "BP-10_DECLARATION_SIGNATURE_VALID": "The signature cryptographically verifies over the exact canonical declaration payload and all required digests; signature algorithm, key fingerprint, and signed bytes match the policy.",
+      "BP-11_WITNESS_IDENTITY_AND_CREDENTIAL_OR_FACTUAL_BASIS_VERIFIED": "The Witness identity is independently verified; claimed credential provenance is checked with the issuer, or the factual observation basis is documented; the Witness controls the attestation key.",
+      "BP-12_WITNESS_INDEPENDENCE_AND_CONFLICTS_ASSESSED": "A separate reviewer assesses signed disclosures of financial, family, employment, ownership, control, dependency, litigation and other material relationships; unresolved disqualifying conflict means FAIL or BLOCKED.",
+      "BP-13_INITIAL_GENESIS_ANCHOR_VERIFIED": "An independently retrievable external receipt validates the exact Initial Genesis Anchor payload digest, service/log identity, timestamp or inclusion proof, and all bound component digests.",
+      "BP-14_SCOPE_MANIFEST_COMPLETE_AND_DIGEST_BOUND": "The canonical Project Governance Scope Manifest is complete, versioned, signed by reference through the Genesis Declaration, and its digest matches all package references.",
+      "BP-15_EACH_INCLUDED_RESOURCE_HAS_CONTROL_RIGHTS_AND_AUTHORITY_EVIDENCE": "Every INCLUDED resource independently passes three tests: operational control for the operation, relevant rights/permission, and authority to make the specified governance decision; unknown facts do not pass.",
+      "BP-16_THIRD_PARTY_CONTRIBUTOR_EMPLOYER_CUSTOMER_AND_ORG_RIGHTS_EXCLUDED_OR_PROVEN": "All third-party, contributor, employer, customer and organizational resources are excluded unless resource-specific applicable authority, agreement, license, assignment or consent evidence is independently verified.",
+      "BP-17_ALL_PACKAGE_DIGESTS_AND_VERSIONS_CONSISTENT": "Policy, declaration, scope manifest, pre-signing evidence manifest, post-signing evidence manifest, signature, Witness attestation and Initial Anchor all reference the same claim, version and exact digest graph without circular references.",
+      "BP-18_NO_UNRESOLVED_ROOT_DISPUTE_REVOCATION_OR_COMPROMISE": "The verifier evaluates all five Policy-defined source families under the freshness profile committed before the first query: append-only governance register, identity/signing-credential status, account-control/security status, anchor-provider/transparency-log status, and signed disclosures/challenge channels. Maximum source ages are fixed in Policy at PT5M for the first four families and PT24H for signed disclosures, with explicit fresh reaffirmation. Every result binds source identity, trust basis, query scope and times, source_as_of time, coverage, result digest and verifier signature. Missing, inaccessible, stale, incomplete, or time-uncertain evidence is INCONCLUSIVE and blocks BP-18; it is never treated as absence of dispute. The conclusion is bounded to the named source families and coverage, not a universal proof that no unknown dispute exists. Confirmed root-level dispute suspends authority; localized resource disputes isolate the affected scope.",
+      "BP-19_ROLE_MAPPING_EFFECTIVE_TIME_AND_NO_IMPLIED_AUTHORITY_VALIDATED": "The Stagent project governance principal and Stagent PO map to the same human subject; runtime User Authority remains project-specific; Supervisor has zero execution authority; Daemon remains lifecycle owner; no implementation, merge, runtime acceptance or release authority is inferred.",
+      "BP-20_TERMINAL_TRANSITION_INTENT_COMPLETE_AND_READY_FOR_FINAL_ANCHOR": "The final transition-intent record names the exact target state, references the completed BPR digest and Initial Anchor receipt, contains no unresolved placeholders, and is ready to be included in the Final Establishment Anchor. BP-20 does not assert that the Final Anchor already exists; final-anchor verification is a separate mandatory terminal gate."
+    },
+    "aggregate_rule": "Every BP-01 through BP-20 must PASS for the same claim ID, declaration version, exact Policy 1.1.0 digest, Scope Manifest digest and evidence-manifest digest. INCONCLUSIVE, missing, stale, invalid, conflicting or unverifiable evidence is not PASS and blocks establishment. No verifier or Registry operator may waive a predicate.",
+    "final_anchor_is_a_separate_post_report_establishment_gate": true
+  },
+  "canonicalization_and_digests": {
+    "canonicalization": "RFC8785_JSON_CANONICALIZATION_SCHEME",
+    "encoding": "UTF-8",
+    "hash": "SHA-256",
+    "policy_digest_domain": "STAGENT-R7-BOOTSTRAP-POLICY-V1",
+    "declaration_digest_domain": "STAGENT-R7-FOUNDER-GENESIS-DECLARATION-V1",
+    "scope_manifest_digest_domain": "STAGENT-R7-PROJECT-SCOPE-MANIFEST-V1",
+    "evidence_manifest_digest_domain": "STAGENT-R7-GENESIS-EVIDENCE-MANIFEST-V1",
+    "initial_anchor_digest_domain": "STAGENT-R7-INITIAL-GENESIS-ANCHOR-V1",
+    "final_anchor_digest_domain": "STAGENT-R7-FINAL-ESTABLISHMENT-ANCHOR-V1",
+    "digest_formula": "lowercase-hex SHA-256(UTF8('STAGENT-R7-BOOTSTRAP-POLICY-V1') || 0x00 || RFC8785_JCS(policy_object_without_digest_field))",
+    "policy_digest_excludes_its_own_digest_field": true,
+    "declaration_contains_exact_policy_id_version_and_digest": true,
+    "policy_does_not_contain_declaration_digest_or_anchor_receipt": true,
+    "no_recursive_digest_or_receipt_reference": true,
+    "signature_profile": {
+      "profile_id": "STAGENT-R7-ED25519-JCS-SIGNATURE-V1",
+      "signature_algorithm": "Ed25519",
+      "public_key_encoding": "RAW_32_BYTES_BASE64URL_WITHOUT_PADDING",
+      "signature_encoding": "RAW_64_BYTES_BASE64URL_WITHOUT_PADDING",
+      "key_fingerprint": "lowercase-hex SHA-256(raw 32-byte public key)",
+      "signature_input": "UTF8(domain) || 0x00 || RFC8785_JCS(exact_immutable_payload_without_signature_or_digest_fields)",
+      "detached_signature": true,
+      "unknown_algorithm_or_downgrade": "REJECT"
+    }
+  },
+  "initial_genesis_anchor": {
+    "must_bind": [
+      "exact frozen Policy 1.1.0 document bytes and Policy digest",
+      "exact signed Founder Genesis Declaration bytes and signature",
+      "exact Scope Manifest canonical bytes and digest",
+      "MODEL_B_SELECTION_RECORD digest",
+      "pre-signing evidence-reference manifest and each included evidence digest",
+      "BP-08 challenge payload digest, signed issuance-envelope digest and verified GitHub comment evidence reference",
+      "post-signing evidence-reference manifest including Witness attestation and E1 digest",
+      "claim ID and declaration version"
+    ],
+    "must_not_include_raw_identity_documents_or_private_credentials": true,
+    "must_be_independently_retrievable": true,
+    "receipt_not_in_anchored_payload": true,
+    "administrative_trust_domain": "Must be controlled independently of the source repository's owner and administrators; source-repository administrators must not control the sole anchor account, key, or retention system.",
+    "receipt_verification": "A separate verifier retrieves the receipt through an independent channel and verifies service identity, exact digest, timestamp/inclusion proof, and retrieval integrity.",
+    "e1_is_frozen_before_initial_anchor_payload": true
+  },
+  "final_establishment_anchor": {
+    "must_bind": [
+      "completed BPR_FINAL and digest",
+      "exact terminal state-transition intent record and digest",
+      "all referenced Policy, Declaration, Scope, Selection Record, E0/E1, evidence, BP-08 and Initial Anchor digests",
+      "target terminal state AUTHORITY_ESTABLISHED_MODEL_B_ASSUMPTION"
+    ],
+    "must_be_independently_retrievable": true,
+    "terminal_state_not_effective_until_receipt_verified": true,
+    "receipt_not_in_anchored_payload": true,
+    "terminal_transition_record_anchor_rule": "The immutable terminal transition intent names the target state and a preallocated final-anchor request ID, and states that authority_effective_at is the authenticated final-anchor timestamp after receipt verification. The final anchor binds this exact record digest and the completed BPR digest. The verified receipt is stored as a separate verification event to avoid self-referential hashing.",
+    "administrative_trust_domain": "Must be controlled independently of the source repository's owner and administrators and independently retrievable after the source repository becomes unavailable.",
+    "receipt_verification": "A separate verifier retrieves the receipt independently and confirms that it binds the exact completed BPR digest, terminal transition record digest, and upstream package digests.",
+    "post_receipt_state_record": "After receipt verification, append a separate state-recognition event that references the immutable terminal transition record and final receipt digest. This event is not included in the anchor payload and cannot alter the anchored record."
+  },
+  "state_model": [
+    "MODEL_B_SELECTED",
+    "GENESIS_PACKAGE_READY_FOR_HUMAN_SIGNING",
+    "FOUNDER_CLAIMANT_UNVERIFIED",
+    "GENESIS_DECLARATION_SIGNED",
+    "POLICY_1_1_0_ADOPTED_PENDING_ACTIVATION",
+    "VERIFICATION_IN_PROGRESS",
+    "BLOCKED",
+    "INITIAL_GENESIS_ANCHOR_VERIFIED",
+    "BOOTSTRAP_PREDICATES_VERIFIED",
+    "FINAL_ESTABLISHMENT_ANCHOR_VERIFIED",
+    "AUTHORITY_ESTABLISHED_MODEL_B_ASSUMPTION",
+    "AUTHORITY_DISPUTED_OR_SUSPENDED",
+    "AUTHORITY_REVOKED_OR_SUPERSEDED"
+  ],
+  "effective_time": {
+    "declaration_submission_or_signature_does_not_make_authority_effective": true,
+    "effective_only_after_all_predicates_pass_and_final_anchor_receipt_is_verified": true,
+    "authority_effective_at": "Authenticated timestamp in the valid Final Establishment Anchor receipt; state recognition is recorded only after independent receipt verification. No retroactive effect.",
+    "no_retroactive_effect": true
+  },
+  "failure_rules": {
+    "fail_closed": true,
+    "missing_or_unverifiable_predicate_is_not_pass": true,
+    "conflicting_evidence_blocks_or_suspends_affected_scope": true,
+    "root_level_dispute_suspends_all_governance_authority": true,
+    "resource_specific_rights_dispute_excludes_or_suspends_only_affected_resource_and_operations": true,
+    "no_verifier_or_witness_may_waive_predicates": true,
+    "failed_attempts_and_corrections_are_append_only": true,
+    "missing_or_stale_bp18_source_blocks_establishment": true,
+    "registry_fork_or_checkpoint_equivocation_blocks_privileged_actions": true,
+    "unverified_dispute_report_alone_does_not_change_derived_authority_status": true,
+    "confirmed_root_level_dispute_suspends_all_governance_authority": true,
+    "registry_or_ledger_state_conflict_blocks_new_privileged_actions": true,
+    "registry_outage_or_stale_checkpoint_blocks_new_privileged_actions": true,
+    "no_manual_registry_status_override": true
+  },
+  "amendment_and_supersession": {
+    "before_establishment": "Any material correction to the frozen Policy 1.1.0 body requires a new immutable candidate release, a new Genesis package/signature and new Initial Genesis Anchor; prior attempts remain historical and cannot be silently overwritten.",
+    "after_establishment": "Policy changes require an explicit decision by the currently established authority within scope, a new policy version and digest, a supersession record, independent verification, and applicable external anchoring before the new version becomes effective.",
+    "no_in_place_mutation": true,
+    "no_retroactive_loosening_of_failed_predicates": true,
+    "policy_body_frozen_before_genesis_declaration_signature": true,
+    "initial_policy_adoption": "The first Founder Genesis Declaration adopts the exact Policy 1.1.0 policy_id, release identifier, document schema pair and digest as part of the same signed constitutive package. No prior Product Owner or authority is required."
+  },
+  "no_implied_authorization": {
+    "does_not_change_task_status": true,
+    "does_not_authorize_implementation": true,
+    "does_not_authorize_repository_mutation": true,
+    "does_not_authorize_branch_or_pr_creation": true,
+    "does_not_authorize_pr_approval_or_merge": true,
+    "does_not_create_runtime_evidence_or_acceptance": true,
+    "does_not_authorize_product_release": true,
+    "does_not_establish_runtime_user_authority": true,
+    "does_not_bind_contributors_or_third_parties_without_applicable_authority_agreement_or_consent": true
+  },
+  "retention_and_audit": {
+    "append_only_history": true,
+    "preserve_prior_declarations_policies_verifier_reports_anchors_disputes_and_revocations": true,
+    "retain_only_minimal_identity_evidence_references_in_public_records": true,
+    "never_store_private_keys_tokens_passwords_or_recovery_secrets": true,
+    "preserve_registry_submission_receipts_events_checkpoints_forks_and_resolution_records": true,
+    "preserve_challenge_issuance_envelopes_consumption_records_and_verification_results": true,
+    "preserve_bp18_query_profiles_source_responses_and_signed_freshness_attestations": true
+  },
+  "schema_id": "STAGENT-R7-BOOTSTRAP-POLICY",
+  "versioning_policy": {
+    "policy_version_semantics": "GOVERNANCE_RELEASE_IDENTIFIER_NOT_SEMVER",
+    "policy_version_format": "Three dot-separated non-negative integer components used as an immutable ordered release identifier; component changes carry no implicit backward-compatibility promise.",
+    "compatibility_authority": "Compatibility is determined only by exact schema_id/schema_version and predicate_schema.schema_id/schema_version pairs; policy_version is an exact release identifier, not a schema-compatibility substitute.",
+    "exact_version_match_required": true,
+    "unknown_or_missing_version_rejected": true,
+    "compatibility_matrix": [
+      {
+        "policy_id": "STAGENT-R7-BOOTSTRAP-POLICY",
+        "policy_version": "1.0.0",
+        "schema_id": "STAGENT-R7-BOOTSTRAP-POLICY",
+        "schema_version": "1",
+        "predicate_schema_id": "STAGENT-R7-BOOTSTRAP-PREDICATES",
+        "predicate_schema_version": "1",
+        "handling": "HISTORICAL_IMMUTABLE_EXACT_PAIR_ONLY"
+      },
+      {
+        "policy_id": "STAGENT-R7-BOOTSTRAP-POLICY",
+        "policy_version": "1.1.0",
+        "schema_id": "STAGENT-R7-BOOTSTRAP-POLICY",
+        "schema_version": "2",
+        "predicate_schema_id": "STAGENT-R7-BOOTSTRAP-PREDICATES",
+        "predicate_schema_version": "2",
+        "handling": "CANDIDATE_R2_EXACT_PAIR_ONLY"
+      }
+    ],
+    "mixed_schema_pairs": "REJECT_WITH_UNSUPPORTED_SCHEMA_COMBINATION",
+    "dag_schema": {
+      "schema_id": "STAGENT-R7-BOOTSTRAP-DAG",
+      "schema_version": "2",
+      "versioned_independently": true
+    },
+    "registry_event_schema": {
+      "schema_id": "STAGENT-R7-POLICY-REGISTRY-EVENT",
+      "schema_version": "1",
+      "versioned_independently": true
+    },
+    "no_silent_historical_migration": true,
+    "historical_migration_requires_new_signed_attestation_and_original_digest_preservation": true,
+    "policy_version_ordering": "Compare the three numeric components as an integer tuple; do not apply SemVer precedence or compatibility rules."
+  },
+  "account_control_challenge": {
+    "contract_id": "STAGENT-R7-ACCOUNT-CONTROL-CHALLENGE",
+    "contract_version": "1",
+    "payload": {
+      "schema_id": "STAGENT-R7-ACCOUNT-CONTROL-CHALLENGE-PAYLOAD",
+      "schema_version": "1",
+      "required_fields": [
+        "claim_id",
+        "policy_digest",
+        "scope_manifest_digest",
+        "github_numeric_user_id",
+        "challenge_nonce"
+      ],
+      "additional_properties_allowed": false,
+      "all_fields_required": true,
+      "all_field_json_types": "string",
+      "duplicate_json_keys_allowed": false,
+      "encoding": "UTF-8_NO_BOM",
+      "canonicalization": "RFC8785_JCS",
+      "field_contracts": {
+        "claim_id": {
+          "json_type": "string",
+          "format": "LOWERCASE_CANONICAL_UUID_V4",
+          "scope_of_uniqueness": "ONE_CLAIM_ID_PER_GENESIS_CLAIM; THE SAME CLAIM_ID MAY BE USED FOR A REISSUED CHALLENGE",
+          "reject": [
+            "uppercase",
+            "non-UUIDv4",
+            "non-canonical hyphenation",
+            "empty"
+          ]
+        },
+        "policy_digest": {
+          "json_type": "string",
+          "format": "EXACTLY_64_LOWERCASE_HEX_CHARACTERS",
+          "prefix_allowed": false
+        },
+        "scope_manifest_digest": {
+          "json_type": "string",
+          "format": "EXACTLY_64_LOWERCASE_HEX_CHARACTERS",
+          "prefix_allowed": false
+        },
+        "github_numeric_user_id": {
+          "json_type": "string",
+          "format": "CANONICAL_POSITIVE_DECIMAL_STRING",
+          "regular_expression": "^[1-9][0-9]*$",
+          "leading_zero_allowed": false,
+          "JSON_number_allowed": false
+        },
+        "challenge_nonce": {
+          "json_type": "string",
+          "random_source": "OPERATING_SYSTEM_CSPRNG",
+          "random_bytes_exact": 32,
+          "encoding": "BASE64URL_WITHOUT_PADDING",
+          "encoded_length_characters": 43,
+          "canonical_reencode_must_equal_input": true
+        }
+      },
+      "forbidden_fields_and_inputs": [
+        "declaration_digest",
+        "D_digest",
+        "E0_digest",
+        "Git commit SHA",
+        "GitHub login",
+        "display name",
+        "email"
+      ],
+      "digest": {
+        "domain": "STAGENT-R7-ACCOUNT-CONTROL-CHALLENGE-V1",
+        "hash": "SHA-256",
+        "formula": "lowercase-hex SHA-256(UTF8(domain) || 0x00 || RFC8785_JCS(exact_five_field_payload))",
+        "self_reference": false
+      }
+    },
+    "issuance_and_nonce_lifecycle": {
+      "nonce_generated_by": "OPERATING_SYSTEM_CSPRNG",
+      "nonce_random_bytes": 32,
+      "ttl": "PT15M",
+      "ttl_starts_at": "SIGNED_ISSUED_AT",
+      "expires_at_formula": "issued_at + PT15M",
+      "one_active_challenge_per_claim": true,
+      "same_claim_id_reissue_allowed": true,
+      "reissue_requires_new_nonce_and_new_envelope": true,
+      "reissue_invalidates_previous_unconsumed_challenge_for_same_claim": true,
+      "single_successful_event_consumption": true,
+      "idempotent_repeat_read_of_same_comment_id_and_same_digest": true,
+      "second_distinct_comment_for_same_nonce": "REJECT_AS_REPLAY",
+      "expired_or_consumed_or_revoked_challenge": "REJECT_AND_REQUIRE_NEW_CHALLENGE",
+      "event_created_at_must_be_within_issued_and_expires_interval": true,
+      "claim_id_is_unique_per_genesis_claim_not_per_challenge_attempt": true,
+      "verification_read_deadline": "No separate fixed API read-delay cutoff is imposed. The immutable GitHub comment created_at must be within the signed challenge interval; the verifier records its observation time and rejects any edited, deleted or non-retrievable comment."
+    },
+    "issuance_envelope": {
+      "separate_from_five_field_payload": true,
+      "required_fields": [
+        "challenge_record_id",
+        "challenge_payload_digest",
+        "issued_at",
+        "expires_at",
+        "issuer_identity_ref",
+        "issuer_key_fingerprint",
+        "target_repository_id",
+        "target_issue_id",
+        "target_issue_number",
+        "signature_profile_id",
+        "signature"
+      ],
+      "signature_binds": [
+        "challenge_payload_digest",
+        "issued_at",
+        "expires_at",
+        "issuer_identity_ref",
+        "issuer_key_fingerprint",
+        "target_repository_id",
+        "target_issue_id",
+        "target_issue_number"
+      ],
+      "issued_at_and_expires_at_signed": true,
+      "envelope_digest_domain": "STAGENT-R7-ACCOUNT-CONTROL-ISSUANCE-V1",
+      "no_unsigned_time_fields_may_control_validity": true
+    },
+    "github_proof_surface": {
+      "provider": "GitHub",
+      "allowed_surface": "REST_ISSUE_COMMENT_ONLY",
+      "allowed_action": "COMMENT_CREATED",
+      "target": "A predesignated issue in a verifier-controlled repository that is not controlled by the claimant or Stagent source-repository administrators; target repository and issue identifiers are bound by the signed issuance envelope.",
+      "exact_comment_body_template": "STAGENT-R7-ACCTV/1 <challenge_payload_digest>",
+      "comment_body_match": "EXACT_UTF8_STRING_WITH_NO_EXTRA_TEXT_OR_WHITESPACE",
+      "author_numeric_id_field": "user.id",
+      "stable_event_identifier_field": "id",
+      "creation_time_field": "created_at",
+      "modification_time_field": "updated_at",
+      "required_modification_check": "updated_at MUST EQUAL created_at; any edit invalidates the evidence.",
+      "required_retrieval": "Independent Account Verifier directly retrieves the designated issue comment and issue/repository identifiers through the official GitHub REST API over TLS and records the raw response digest and observation time; UI screenshots and webhook delivery alone are not evidence.",
+      "required_observations": [
+        "repository numeric ID and issue numeric ID match the signed issuance envelope",
+        "comment id is stable and independently retrievable",
+        "comment body exactly equals the required template after substituting the challenge payload digest",
+        "comment user.id, canonically rendered as decimal text, equals github_numeric_user_id",
+        "comment created_at is within [issued_at, expires_at]",
+        "comment updated_at equals created_at",
+        "comment has not been deleted and the API response is independently retrievable",
+        "challenge nonce is unconsumed and not superseded by reissuance"
+      ],
+      "unsupported_event_surfaces": "All other GitHub event or webhook surfaces are rejected unless a future Policy version explicitly adds them.",
+      "timestamp_rule": "The comment created_at must fall within the signed [issued_at, expires_at] interval. updated_at must equal created_at. If the source or verifier clock uncertainty could change the interval result, evidence is INCONCLUSIVE."
+    },
+    "verifier_separation": {
+      "account_verifier_must_be_independent_of_claimant": true,
+      "claimant_cannot_be_account_verifier": true,
+      "account_verifier_cannot_be_final_predicate_verifier": true,
+      "account_verifier_cannot_be_registry_writer_or_registry_operator_for_the_same_claim": true,
+      "account_control_proves_account_control_only": true,
+      "account_control_does_not_prove_natural_person_identity_or_project_authority": true
+    },
+    "dag_dependency": [
+      "P + S",
+      "ACCTV",
+      "E0",
+      "D"
+    ],
+    "dag_rule": "ACCTV depends only on claim_id, policy_digest, scope_manifest_digest, github_numeric_user_id and challenge_nonce. It must not depend on declaration_digest, D_digest or E0_digest. E0 freezes after ACCTV is verified; D follows E0."
+  },
+  "bp18_freshness": {
+    "predicate_id": "BP-18_NO_UNRESOLVED_ROOT_DISPUTE_REVOCATION_OR_COMPROMISE",
+    "freshness_profile_id": "STAGENT-R7-BP18-FRESHNESS-PROFILE-V1",
+    "profile_must_be_committed_before_first_source_query": true,
+    "verifier_may_tighten_but_never_relax_policy_max_age": true,
+    "source_families": [
+      {
+        "source_class": "APPEND_ONLY_GOVERNANCE_REGISTER",
+        "max_age": "PT5M",
+        "minimum_coverage": "Current registry stream head, sequence, digest, all newer dispute/revocation/suspension events, and checkpoint consistency."
+      },
+      {
+        "source_class": "IDENTITY_AND_SIGNING_CREDENTIAL_STATUS",
+        "max_age": "PT5M",
+        "minimum_coverage": "Identity verifier attestation status and declaration-signing key validity, revocation, compromise and replacement status."
+      },
+      {
+        "source_class": "ACCOUNT_CONTROL_AND_SECURITY_STATUS",
+        "max_age": "PT5M",
+        "minimum_coverage": "Claimant account identifier consistency and all available authoritative account-security, suspension, recovery or compromise signals relevant to the verified account."
+      },
+      {
+        "source_class": "ANCHOR_PROVIDER_AND_TRANSPARENCY_LOG_STATUS",
+        "max_age": "PT5M",
+        "minimum_coverage": "Provider/log identity, signing-key status, latest checkpoint, availability, inclusion and consistency status, and any compromise/revocation signals."
+      },
+      {
+        "source_class": "SIGNED_DISCLOSURES_AND_CHALLENGE_CHANNELS",
+        "max_age": "PT24H",
+        "minimum_coverage": "Current signed disclosures and explicit reaffirmations by Founder Claimant, Witness, identity/credential/account verifiers and other material evidence producers regarding root-level disputes, conflicts, revocation or compromise."
+      }
+    ],
+    "freshness_attestation_required_fields": [
+      "source_id",
+      "source_class",
+      "trust_basis_ref",
+      "query_scope",
+      "query_started_at",
+      "query_completed_at",
+      "source_as_of_at",
+      "policy_max_age",
+      "verifier_identity_ref",
+      "result_ref",
+      "coverage",
+      "response_digest",
+      "attestation_signature_ref"
+    ],
+    "time_rules": [
+      "All timestamps use RFC3339 UTC and are normalized before comparison.",
+      "query_started_at <= query_completed_at <= BP18_evaluated_at.",
+      "source_as_of_at <= query_completed_at.",
+      "BP18_evaluated_at - source_as_of_at <= the fixed Policy max_age for that source_class.",
+      "A source clock or query-time uncertainty that could cross a validity boundary makes the result INCONCLUSIVE.",
+      "The query plan, source list, coverage and max-age profile must be signed before the first query; post-query profile creation is rejected."
+    ],
+    "mandatory_coverage": "All five source families must be represented. One response may satisfy more than one family only when its authenticated source contract and explicit coverage independently meet each family requirement.",
+    "signed_disclosures_rule": "Each required person must provide a signed disclosure or explicit signed reaffirmation no more than PT24H before BP-18 evaluation; silence or a missing response is not a no-dispute result.",
+    "missing_stale_inaccessible_or_incomplete_source": "INCONCLUSIVE_AND_BP18_BLOCKED; NEVER_PASS",
+    "verified_root_level_dispute_or_compromise": "FAIL_OR_SUSPEND_AUTHORITY_AS_REQUIRED_BY_FAILURE_RULES",
+    "proof_boundary": "BP-18 establishes only that no unresolved root-level dispute, revocation or compromise was found within the five named source families, their documented coverage and the fixed freshness windows. It does not prove that no unknown dispute exists in every possible channel.",
+    "localized_resource_dispute": "Exclude or suspend only the affected resource and operations unless the evidence demonstrates root-level impact."
+  },
+  "external_policy_registry": {
+    "registry_id": "STAGENT-R7-POLICY-REGISTRY",
+    "registry_schema_id": "STAGENT-R7-POLICY-REGISTRY-EVENT",
+    "registry_schema_version": "1",
+    "purpose": "Canonical append-only record and publication mechanism for governance events whose meaning is already supported by valid signatures, authority-basis references, independent evidence and required external anchors.",
+    "authority_boundary": {
+      "registry_existence_or_writability_creates_authority": false,
+      "registry_operator_is_governance_authority": false,
+      "registry_writer_is_governance_signer": false,
+      "registry_receipt_proves_content_truth_or_authority": false,
+      "derived_status_must_follow_valid_event_chain_and_evidence": true,
+      "no_manual_active_or_authority_established_switch": true
+    },
+    "bootstrap": {
+      "namespace_creation_has_governance_effect": false,
+      "preexisting_product_owner_required": false,
+      "preexisting_governance_writer_required": false,
+      "untrusted_submission_allowed": true,
+      "submission_receipt_event": "SUBMISSION_RECEIVED",
+      "submission_receipt_semantics": "Registry service attests only that exact bytes were received at a recorded time; this transport receipt is not a governance event and grants no status.",
+      "genesis_claim_event": "GENESIS_CLAIM_SUBMITTED",
+      "genesis_claim_signer_role": "FOUNDER_CLAIMANT_ASSERTION_ONLY",
+      "genesis_claim_semantics": "A signed assertion under the bounded Model B constitutive assumption; it is not pre-existing authority and remains UNVERIFIED_CANDIDATE until every establishment gate is verified.",
+      "no_pre_authorized_writer_loop": true
+    },
+    "event_model": {
+      "event_payload_is_immutable": true,
+      "event_signature_is_detached_from_event_payload": true,
+      "event_payload_required_fields": [
+        "registry_id",
+        "registry_schema_version",
+        "stream_id",
+        "sequence",
+        "event_id",
+        "event_type",
+        "occurred_at",
+        "policy_ref",
+        "claim_ref",
+        "content_digest",
+        "previous_event_digest",
+        "signer",
+        "basis_ref"
+      ],
+      "sequence_format": "CANONICAL_POSITIVE_DECIMAL_STRING",
+      "event_id_format": "LOWERCASE_CANONICAL_UUID_V4",
+      "previous_event_digest_rule": "64 lowercase hexadecimal characters; null only for the first event in a stream.",
+      "event_payload_canonicalization": "RFC8785_JCS_UTF8_NO_BOM",
+      "event_digest_domain": "STAGENT-R7-POLICY-REGISTRY-EVENT-V1",
+      "event_digest_formula": "lowercase-hex SHA-256(UTF8(domain) || 0x00 || JCS(immutable_event_payload_without_digest_or_signature))",
+      "event_signature_profile_id": "STAGENT-R7-ED25519-JCS-SIGNATURE-V1",
+      "signature_input": "UTF8(event_signature_domain) || 0x00 || RFC8785_JCS(immutable_event_payload_without_digest_or_signature)",
+      "event_and_authority_basis_must_be_retrievable": true,
+      "backdating_to_create_or_extend_authority": false,
+      "event_payload_excludes": [
+        "registry_received_at",
+        "Registry service receipt",
+        "event_digest",
+        "detached signatures"
+      ],
+      "event_signature_domain": "STAGENT-R7-POLICY-REGISTRY-EVENT-SIGNATURE-V1",
+      "event_envelope_shape": {
+        "event_payload": "Immutable actor-signed payload with the exact required fields above.",
+        "event_digest": "Computed from the immutable event_payload; not included in event_payload.",
+        "signatures": "One or more detached signatures over the domain-separated JCS event_payload; fork resolution requires two independent signatures."
+      },
+      "registry_receipt": {
+        "separate_from_actor_signed_event": true,
+        "required_fields": [
+          "event_digest",
+          "received_at",
+          "registry_service_key_fingerprint",
+          "service_signature",
+          "checkpoint_ref",
+          "inclusion_proof_ref"
+        ],
+        "received_at_semantics": "Registry service receipt time only; it is not event occurrence time, authority effective time or proof of content truth.",
+        "service_receipt_must_not_mutate_signed_event_payload": true
+      },
+      "event_sequence_rule": "sequence is a canonical positive decimal string within the claim-specific stream; the first event uses 1 and previous_event_digest is null. Concurrent distinct events claiming the same next sequence or predecessor are a conflict and must not be resolved by last-write-wins.",
+      "stream_id_rule": "One independent stream per policy_id + claim_id; no cross-claim sequence reuse.",
+      "basis_ref_rule": "basis_ref is required for every event and identifies the evidence/assertion basis. authority_basis_ref is additionally required only for event types that exercise an already-established governance authority.",
+      "event_types_by_signer_class": {
+        "claimant_assertion_only": [
+          "GENESIS_CLAIM_SUBMITTED"
+        ],
+        "third_party_reporter_assertion_only": [
+          "DISPUTE_REPORT_RECEIVED"
+        ],
+        "independent_verifier_attestation": [
+          "POLICY_ADOPTED_PENDING_ACTIVATION",
+          "INITIAL_GENESIS_ANCHOR_VERIFIED",
+          "BPR_PRE20_RECORDED",
+          "TERMINAL_TRANSITION_INTENT_RECORDED",
+          "BP20_RESULT_RECORDED",
+          "BPR_FINAL_RECORDED",
+          "FINAL_ESTABLISHMENT_ANCHOR_VERIFIED",
+          "AUTHORITY_STATE_RECOGNITION_ATTESTED",
+          "DISPUTE_CONFIRMED"
+        ],
+        "established_authority_decision": [
+          "AUTHORITY_REVOKED",
+          "AUTHORITY_SUPERSEDED",
+          "POLICY_SUPERSEDED"
+        ],
+        "credential_issuer_or_independent_verifier": [
+          "KEY_ROTATED",
+          "KEY_REVOKED"
+        ],
+        "dual_independent_verifier_resolution": [
+          "REGISTRY_FORK_RESOLUTION"
+        ]
+      }
+    },
+    "event_types": [
+      "GENESIS_CLAIM_SUBMITTED",
+      "POLICY_ADOPTED_PENDING_ACTIVATION",
+      "INITIAL_GENESIS_ANCHOR_VERIFIED",
+      "BPR_PRE20_RECORDED",
+      "TERMINAL_TRANSITION_INTENT_RECORDED",
+      "BP20_RESULT_RECORDED",
+      "BPR_FINAL_RECORDED",
+      "FINAL_ESTABLISHMENT_ANCHOR_VERIFIED",
+      "AUTHORITY_STATE_RECOGNITION_ATTESTED",
+      "DISPUTE_REPORT_RECEIVED",
+      "DISPUTE_CONFIRMED",
+      "AUTHORITY_REVOKED",
+      "AUTHORITY_SUPERSEDED",
+      "POLICY_SUPERSEDED",
+      "KEY_ROTATED",
+      "KEY_REVOKED",
+      "REGISTRY_FORK_RESOLUTION"
+    ],
+    "authority_basis_rules": {
+      "basis_ref_required_for_every_event": true,
+      "authority_basis_ref_required_for": [
+        "AUTHORITY_REVOKED",
+        "AUTHORITY_SUPERSEDED",
+        "POLICY_SUPERSEDED"
+      ],
+      "genesis_claim_is_constitutive_assertion_not_prior_authority": true,
+      "genesis_claim_basis_ref": "MODEL_B_CONSTITUTIVE_BASIS: exact Policy 1.1.0 digest + Model B selection record + signed Genesis Declaration references; this is not an existing appointment or authority grant.",
+      "dispute_report_basis_ref": "Reporter-supplied source/evidence references only; reporter signature is an assertion and carries no authority.",
+      "independent_verifier_attestation_basis_ref": "Exact evidence, verification method, source identities, coverage and result digests.",
+      "event_signer_role_and_scope_must_match_event_type_and_basis": true,
+      "writer_or_operator_permission_never_satisfies_authority_basis": true
+    },
+    "derived_states": {
+      "UNVERIFIED_CANDIDATE": "Only an untrusted submission or signed Genesis Claim has been recorded; no effective authority.",
+      "ADOPTED_PENDING_ACTIVATION": "The exact Policy digest is adopted by a valid signed Founder Genesis Declaration; still no effective authority.",
+      "VERIFICATION_IN_PROGRESS": "Evidence verification is underway; no effective authority.",
+      "BLOCKED": "A mandatory predicate, source, signature, checkpoint or anchor is missing, stale, conflicting or unverifiable; no new privileged action.",
+      "ESTABLISHED_WITHIN_MANIFEST_SCOPE": "All BP-01 through BP-20, Initial Anchor, Final Anchor, receipt verification, terminal transition and independent state recognition are valid; authority remains limited to the exact Manifest scope.",
+      "SUSPENDED": "A root-level dispute or compromise is confirmed under this Policy; all affected governance authority is frozen.",
+      "REVOKED": "A policy-defined revocation condition is independently verified and recorded.",
+      "SUPERSEDED": "A valid successor policy/authority chain has been independently verified and externally anchored; prior history remains intact.",
+      "QUARANTINED": "Registry fork, equivocation, rollback, signature-chain failure or checkpoint inconsistency detected; privileged actions are blocked."
+    },
+    "state_transition_rules": {
+      "adopted_pending_activation_requires": [
+        "valid Genesis Declaration signature",
+        "exact policy_id/version/schema pair/digest match"
+      ],
+      "established_within_manifest_scope_requires": [
+        "all BP-01 through BP-20 PASS",
+        "Initial Anchor receipt independently verified",
+        "Final Anchor receipt independently verified",
+        "terminal intent validated",
+        "state recognition attested"
+      ],
+      "state_recognition_attestation_creates_authority": false,
+      "unverified_dispute_report_changes_derived_authority_status": false,
+      "confirmed_root_level_dispute_changes_status_to": "SUSPENDED",
+      "localized_resource_dispute_changes_only_affected_scope": true,
+      "state_is_computed_not_mutated": true
+    },
+    "dispute_handling": {
+      "DISPUTE_REPORT_RECEIVED": "Append and preserve the report as unverified evidence; it does not by itself alter derived authority status.",
+      "DISPUTE_CONFIRMED": "Requires an independent dispute-verifier attestation, source references, documented coverage, verification method and signed evidence digest.",
+      "root_level_confirmed_dispute": "Derive SUSPENDED and block new privileged governance actions.",
+      "unverified_or_unsubstantiated_report": "Do not derive SUSPENDED solely from the report; mark the report pending verification.",
+      "first_party_compromise_notice": "A signed compromise notice from the claimant or the affected key holder is a first-party security signal. It causes immediate fail-closed suspension pending independent confirmation; it does not by itself prove the final facts."
+    },
+    "append_only_and_checkpoints": {
+      "event_stream_chain": "Each stream is ordered by sequence and previous_event_digest; any change, deletion, reordering, truncation or fork is detectable.",
+      "signed_checkpoint_required": true,
+      "checkpoint_required_fields": [
+        "registry_id",
+        "stream_id",
+        "sequence",
+        "head_digest",
+        "timestamp",
+        "registry_service_key_fingerprint",
+        "signature",
+        "external_inclusion_proof_ref"
+      ],
+      "independent_checkpoint_publication": "Every accepted checkpoint must be independently retrievable from the Registry and at least one external transparency log or mirror in a different administrative trust domain from the Registry operator and claimant.",
+      "consistency_proofs_required": true,
+      "same_event_id_different_digest": "QUARANTINED",
+      "same_sequence_conflicting_heads": "QUARANTINED",
+      "missing_predecessor_digest": "QUARANTINED",
+      "checkpoint_rollback_or_equivocation": "QUARANTINED",
+      "last_write_wins_allowed": false,
+      "fork_recovery": "Only a REGISTRY_FORK_RESOLUTION event that references every competing branch head, preserves every branch, contains consistency/inclusion evidence, and carries two independent verifier signatures may restore a canonical head. The verifiers must not be the Registry operator, claimant, disputed event signers or upstream evidence producers. No branch may be erased, hidden or silently selected.",
+      "registry_unavailable_or_latest_checkpoint_stale": "BLOCK_NEW_PRIVILEGED_GOVERNANCE_ACTIONS; cached status may be displayed as historical only.",
+      "latest_checkpoint_max_age": "PT5M",
+      "checkpoint_stale_after": "PT5M",
+      "fork_resolution_signature_requirement": "REGISTRY_FORK_RESOLUTION must contain two detached signatures from independent verifiers, each over the same immutable resolution payload; each signature is checked against a separate verified identity/key reference."
+    },
+    "role_separation": {
+      "event_signer": "Signs only a decision or attestation within the signer's verified authority basis.",
+      "registry_writer": "Submits already-signed event bytes unchanged and retrieves receipts; cannot sign or mutate events.",
+      "registry_operator": "Maintains service, append-only storage, backup and availability; cannot alter history or decide governance disputes.",
+      "predicate_verifier": "Checks predicates and evidence; cannot appoint Founder, grant authority or waive a predicate.",
+      "witness": "Attests only to observed or independently verified facts; cannot appoint Founder or verify own independence.",
+      "anchor_provider": "Attests digest existence/time/inclusion only; cannot establish content truth, identity, ownership or authority.",
+      "independent_dispute_verifier": "Verifies dispute evidence; cannot appoint, grant authority or waive predicates."
+    },
+    "r7_ledger_boundary": {
+      "external_policy_registry_role": "Canonical append-only governance event history and externally verifiable checkpoint publication; it records supported decisions but does not create them.",
+      "r7_ledger_role": "Downstream operational projection, cache, index and verification-result store; not a second independently mutable source of Policy authority.",
+      "ledger_may_originate_governance_status": false,
+      "daemon_remains_authoritative_lifecycle_owner_for_stagent_product": true,
+      "daemon_must_not_substitute_for_user_product_decisions": true,
+      "epr_ledger_disagreement": "DERIVE_CONFLICTED_AND_BLOCK_NEW_PRIVILEGED_ACTIONS; no timestamp-based or last-write-wins selection.",
+      "registry_does_not_take_over_runtime_lifecycle": true
+    }
+  },
+  "model_selection_record": {
+    "record_id": "MODEL_B_SELECTION_RECORD",
+    "required_before_E0_freeze": true,
+    "required_fields": [
+      "selection_record_id",
+      "selected_model",
+      "decision_source_ref",
+      "decision_timestamp",
+      "decision_timezone",
+      "exact_statement_digest",
+      "record_created_at",
+      "verifier_or_integrity_reference",
+      "integrity_digest"
+    ],
+    "selected_model": "MODEL_B_FOUNDER_GOVERNED_GENESIS",
+    "evidentiary_meaning": "Records the user's explicit model selection only; it is not identity verification, a Founder Genesis Declaration, or proof of authority.",
+    "E0_must_reference_exact_record_digest": true
+  },
+  "e1_boundary": {
+    "required_sequence": [
+      "WITNESS",
+      "E1_FREEZE",
+      "IA_PAYLOAD",
+      "IA_RECEIPT_VERIFIED",
+      "BPR_PRE20"
+    ],
+    "E1_may_contain": [
+      "signed Founder Genesis Declaration",
+      "Witness attestation",
+      "Witness independence/conflict disclosure",
+      "other evidence and proof references already existing at E1 freeze"
+    ],
+    "E1_must_not_contain": [
+      "IA_PAYLOAD",
+      "Initial Anchor receipt",
+      "Anchor receipt timestamp",
+      "Anchor inclusion proof",
+      "IA_RECEIPT_VERIFIED",
+      "BPR_PRE20",
+      "T",
+      "BP20_RESULT",
+      "BPR_FINAL",
+      "Final Anchor payload or receipt",
+      "state recognition"
+    ],
+    "no_retroactive_writeback": true,
+    "Initial_Anchor_receipt_must_be_separately_verified_and_referenced_by_BPR_PRE20": true
+  },
+  "terminal_dag": {
+    "dag_schema_id": "STAGENT-R7-BOOTSTRAP-DAG",
+    "dag_schema_version": "2",
+    "reference_topology": [
+      "BPR_PRE20",
+      "T",
+      "BP20_RESULT",
+      "BPR_FINAL",
+      "FA_PAYLOAD",
+      "FA_RECEIPT_VERIFIED",
+      "STATE_RECOGNITION"
+    ],
+    "BPR_PRE20_contains": "BP-01 through BP-19 only",
+    "T_references": [
+      "BPR_PRE20"
+    ],
+    "T_must_not_reference": [
+      "BPR_FINAL"
+    ],
+    "BP20_RESULT_checks": [
+      "BPR_PRE20",
+      "T"
+    ],
+    "BPR_FINAL_contains": "BP-01 through BP-20 results",
+    "Final_Anchor_payload_binds": [
+      "BPR_FINAL",
+      "T",
+      "all_upstream_package_digests"
+    ],
+    "receipt_is_inside_own_payload": false,
+    "state_recognition_after_independent_receipt_verification": true,
+    "BP20_semantics": "Checks terminal-intent completeness and acyclicity only; does not assert that the Final Anchor already exists.",
+    "reference_graph": "User-provided PR #804 DAG v2 audit reference: 19 nodes / 64 edges; this Policy reference does not assert a new GitHub check or CI result."
+  }
+}

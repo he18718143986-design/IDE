@@ -1,0 +1,2 @@
+# Test-only Draft 2020-12 JSON Schema validation dependency.
+jsonschema==4.23.0

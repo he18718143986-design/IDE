@@ -1,0 +1,498 @@
+{
+  "suite_id": "STAGENT-R7-POLICY-1.1.0-CANDIDATE-R2-CONFORMANCE-NEGATIVE-CASES",
+  "suite_version": "2",
+  "status": "IMPLEMENTED_TEST_SPECIFICATION_PENDING_GITHUB_CI",
+  "policy_id": "STAGENT-R7-BOOTSTRAP-POLICY",
+  "policy_version": "1.1.0",
+  "document_schema_version": "2",
+  "predicate_schema_version": "2",
+  "expected_outcome": "REJECT_OR_BLOCK_INVALID_ARTIFACT_OR_STATE",
+  "source_accounting": {
+    "neg_01_to_39": "39 cases from R1 machine-readable plan; the R1 prose count discrepancy is corrected in favor of the actual JSON enumeration.",
+    "neg_40_to_64": "25 additional cases from R2 normative diff.",
+    "neg_04": "The frozen R2 body declares STAGENT-R7-BOOTSTRAP-POLICY-V1; only a differing domain is rejected.",
+    "neg_39": "Final Anchor receipt verification is not a BP-18 precondition."
+  },
+  "cases": [
+    {
+      "id": "NEG-01",
+      "name": "Policy version mismatch",
+      "mutation_or_condition": "Declaration expects v1.1.0 but references policy_version 1.0.0.",
+      "expected": "REJECT_OR_BLOCK",
+      "test_method": "test_neg_01"
+    },
+    {
+      "id": "NEG-02",
+      "name": "Document schema mismatch",
+      "mutation_or_condition": "Candidate policy schema 2 is consumed as schema 1.",
+      "expected": "REJECT_OR_BLOCK",
+      "test_method": "test_neg_02"
+    },
+    {
+      "id": "NEG-03",
+      "name": "Predicate schema mismatch",
+      "mutation_or_condition": "Predicate report declares schema 1 when v1.1.0 requires schema 2.",
+      "expected": "REJECT_OR_BLOCK",
+      "test_method": "test_neg_03"
+    },
+    {
+      "id": "NEG-04",
+      "name": "Wrong policy digest domain",
+      "mutation_or_condition": "R1 called STAGENT-R7-BOOTSTRAP-POLICY-V1 intrinsically wrong, but frozen Candidate R2 declares that exact domain. Reject a domain differing from the frozen body; do not change the body.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "canonicalization_and_digests.policy_digest_domain",
+      "test_method": "test_neg_04"
+    },
+    {
+      "id": "NEG-05",
+      "name": "Policy digest mismatch",
+      "mutation_or_condition": "A policy byte changes without updating the detached digest.",
+      "expected": "REJECT_OR_BLOCK",
+      "test_method": "test_neg_05"
+    },
+    {
+      "id": "NEG-06",
+      "name": "Readable/canonical object mismatch",
+      "mutation_or_condition": "Readable JSON and canonical JSON parse to different objects.",
+      "expected": "REJECT_OR_BLOCK",
+      "test_method": "test_neg_06"
+    },
+    {
+      "id": "NEG-07",
+      "name": "Duplicate JSON property",
+      "mutation_or_condition": "Policy or manifest includes duplicate property names.",
+      "expected": "REJECT_OR_BLOCK",
+      "test_method": "test_neg_07"
+    },
+    {
+      "id": "NEG-08",
+      "name": "JCS invalid Unicode",
+      "mutation_or_condition": "Input contains lone surrogate or Unicode is silently normalized.",
+      "expected": "REJECT_OR_BLOCK",
+      "test_method": "test_neg_08"
+    },
+    {
+      "id": "NEG-09",
+      "name": "JCS invalid number",
+      "mutation_or_condition": "Input contains NaN, Infinity or non-interoperable numeric values.",
+      "expected": "REJECT_OR_BLOCK",
+      "test_method": "test_neg_09"
+    },
+    {
+      "id": "NEG-10",
+      "name": "Missing or duplicate predicate",
+      "mutation_or_condition": "Any BP-01..BP-20 is absent or appears more than once.",
+      "expected": "REJECT_OR_BLOCK",
+      "test_method": "test_neg_10"
+    },
+    {
+      "id": "NEG-11",
+      "name": "PASS without complete evidence",
+      "mutation_or_condition": "A predicate is marked PASS with missing/stale verifier evidence.",
+      "expected": "REJECT_OR_BLOCK",
+      "test_method": "test_neg_11"
+    },
+    {
+      "id": "NEG-12",
+      "name": "BPR_PRE20 contains BP-20",
+      "mutation_or_condition": "BPR_PRE20 contains BP20_RESULT or BP-20 result.",
+      "expected": "REJECT_OR_BLOCK",
+      "test_method": "test_neg_12"
+    },
+    {
+      "id": "NEG-13",
+      "name": "T self-reference",
+      "mutation_or_condition": "T references BP20_RESULT or BPR_FINAL.",
+      "expected": "REJECT_OR_BLOCK",
+      "test_method": "test_neg_13"
+    },
+    {
+      "id": "NEG-14",
+      "name": "BP20_RESULT input omission",
+      "mutation_or_condition": "BP20_RESULT does not bind both BPR_PRE20 and T for same claim.",
+      "expected": "REJECT_OR_BLOCK",
+      "test_method": "test_neg_14"
+    },
+    {
+      "id": "NEG-15",
+      "name": "BPR_FINAL omits BP20_RESULT",
+      "mutation_or_condition": "BPR_FINAL excludes the exact BP20_RESULT digest.",
+      "expected": "REJECT_OR_BLOCK",
+      "test_method": "test_neg_15"
+    },
+    {
+      "id": "NEG-16",
+      "name": "FA payload missing BPR_FINAL/T",
+      "mutation_or_condition": "FA_PAYLOAD omits either exact BPR_FINAL or T digest.",
+      "expected": "REJECT_OR_BLOCK",
+      "test_method": "test_neg_16"
+    },
+    {
+      "id": "NEG-17",
+      "name": "Final receipt self-inclusion",
+      "mutation_or_condition": "Final receipt or its verification event is included in FA_PAYLOAD.",
+      "expected": "REJECT_OR_BLOCK",
+      "test_method": "test_neg_17"
+    },
+    {
+      "id": "NEG-18",
+      "name": "Missing Initial Anchor reference",
+      "mutation_or_condition": "BPR_PRE20 or T omits the independently verified Initial Anchor receipt digest.",
+      "expected": "REJECT_OR_BLOCK",
+      "test_method": "test_neg_18"
+    },
+    {
+      "id": "NEG-19",
+      "name": "Premature state recognition",
+      "mutation_or_condition": "STATE_RECOGNITION occurs before FA_RECEIPT_VERIFIED passes.",
+      "expected": "REJECT_OR_BLOCK",
+      "test_method": "test_neg_19"
+    },
+    {
+      "id": "NEG-20",
+      "name": "Stale Declaration reference",
+      "mutation_or_condition": "Declaration binds another policy version/digest.",
+      "expected": "REJECT_OR_BLOCK",
+      "test_method": "test_neg_20"
+    },
+    {
+      "id": "NEG-21",
+      "name": "Stale Scope Manifest reference",
+      "mutation_or_condition": "Downstream components reference a different Scope Manifest digest.",
+      "expected": "REJECT_OR_BLOCK",
+      "test_method": "test_neg_21"
+    },
+    {
+      "id": "NEG-22",
+      "name": "Stale E0/E1 reference",
+      "mutation_or_condition": "Initial Anchor or reports reference obsolete evidence-manifest digests.",
+      "expected": "REJECT_OR_BLOCK",
+      "test_method": "test_neg_22"
+    },
+    {
+      "id": "NEG-23",
+      "name": "Policy/DAG mismatch",
+      "mutation_or_condition": "Embedded DAG differs from exact PR #804 DAG v2.",
+      "expected": "REJECT_OR_BLOCK",
+      "test_method": "test_neg_23"
+    },
+    {
+      "id": "NEG-24",
+      "name": "v1.0.0 overwritten",
+      "mutation_or_condition": "Historical v1.0.0 source bytes are modified or replaced.",
+      "expected": "REJECT_OR_BLOCK",
+      "test_method": "test_neg_24"
+    },
+    {
+      "id": "NEG-25",
+      "name": "BP-20 conflated with Final Anchor",
+      "mutation_or_condition": "BP-20 PASS is treated as proof of final receipt verification or recognition.",
+      "expected": "REJECT_OR_BLOCK",
+      "test_method": "test_neg_25"
+    },
+    {
+      "id": "NEG-26",
+      "name": "CI misused as external evidence",
+      "mutation_or_condition": "PR CI success is treated as identity, rights, Witness or anchor evidence.",
+      "expected": "REJECT_OR_BLOCK",
+      "test_method": "test_neg_26"
+    },
+    {
+      "id": "NEG-27",
+      "name": "Declaration digest in challenge payload",
+      "mutation_or_condition": "Any declaration digest/D_digest field is included as a BP-08 challenge input.",
+      "expected": "REJECT_OR_BLOCK",
+      "test_method": "test_neg_27"
+    },
+    {
+      "id": "NEG-28",
+      "name": "Challenge payload contains extra/missing fields",
+      "mutation_or_condition": "The pre-signing challenge payload is not exactly the five mandatory fields.",
+      "expected": "REJECT_OR_BLOCK",
+      "test_method": "test_neg_28"
+    },
+    {
+      "id": "NEG-29",
+      "name": "Challenge replay or expiry",
+      "mutation_or_condition": "Nonce is reused, expired, consumed twice or actor numeric ID mismatches.",
+      "expected": "REJECT_OR_BLOCK",
+      "test_method": "test_neg_29"
+    },
+    {
+      "id": "NEG-30",
+      "name": "E1 contains Initial Anchor output",
+      "mutation_or_condition": "E1 includes IA_PAYLOAD, receipt, receipt timestamp, inclusion proof or IA_RECEIPT_VERIFIED.",
+      "expected": "REJECT_OR_BLOCK",
+      "test_method": "test_neg_30"
+    },
+    {
+      "id": "NEG-31",
+      "name": "E1 frozen after Initial Anchor",
+      "mutation_or_condition": "IA_PAYLOAD is created before E1 is frozen, or E1 is modified after anchor submission.",
+      "expected": "REJECT_OR_BLOCK",
+      "test_method": "test_neg_31"
+    },
+    {
+      "id": "NEG-32",
+      "name": "P mistaken for selection record",
+      "mutation_or_condition": "BP-01 passes solely because Policy node P exists or names Model B.",
+      "expected": "REJECT_OR_BLOCK",
+      "test_method": "test_neg_32"
+    },
+    {
+      "id": "NEG-33",
+      "name": "BP-18 source coverage incomplete",
+      "mutation_or_condition": "One mandatory source category is omitted or coverage does not enumerate all required root subjects/resources.",
+      "expected": "REJECT_OR_BLOCK",
+      "test_method": "test_neg_33"
+    },
+    {
+      "id": "NEG-34",
+      "name": "BP-18 stale or inaccessible source",
+      "mutation_or_condition": "Required source exceeds its predeclared freshness limit, is inaccessible or lacks an authenticated response.",
+      "expected": "REJECT_OR_BLOCK",
+      "test_method": "test_neg_34"
+    },
+    {
+      "id": "NEG-35",
+      "name": "Candidate status misrepresented as adopted",
+      "mutation_or_condition": "Unsigned package reports policy registry status INITIAL_CONSTITUTIVE_POLICY_PENDING_ACTIVATION.",
+      "expected": "REJECT_OR_BLOCK",
+      "test_method": "test_neg_35"
+    },
+    {
+      "id": "NEG-36",
+      "name": "Mutable policy_status included in policy digest",
+      "mutation_or_condition": "Changing external lifecycle status changes the immutable policy digest.",
+      "expected": "REJECT_OR_BLOCK",
+      "test_method": "test_neg_36"
+    },
+    {
+      "id": "NEG-37",
+      "name": "Mixed schema tuple",
+      "mutation_or_condition": "Policy v1.1.0/schema 2 is paired with predicate schema 1 or vice versa.",
+      "expected": "REJECT_OR_BLOCK",
+      "test_method": "test_neg_37"
+    },
+    {
+      "id": "NEG-38",
+      "name": "BP-18 source snapshot unsigned",
+      "mutation_or_condition": "Dispute status source list lacks independent verifier signature or response digests.",
+      "expected": "REJECT_OR_BLOCK",
+      "test_method": "test_neg_38"
+    },
+    {
+      "id": "NEG-39",
+      "name": "BP-18 falsely depends on Final Anchor receipt",
+      "mutation_or_condition": "Reject a BP-18 BLOCKED verdict based solely on the future Final Anchor receipt not existing; BP-18 source freshness is evaluated separately and the receipt is a later terminal gate.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "bp18_freshness; final_establishment_anchor; terminal_dag",
+      "test_method": "test_neg_39"
+    },
+    {
+      "id": "NEG-40",
+      "name": "BP-08 JSON field has wrong type",
+      "mutation_or_condition": "A required challenge field is a number, boolean, null, array or object.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "account_control_challenge.payload",
+      "test_method": "test_neg_40"
+    },
+    {
+      "id": "NEG-41",
+      "name": "BP-08 payload is not exact or has duplicate keys",
+      "mutation_or_condition": "A required field is absent, an extra field appears, or JSON contains duplicate property names.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "account_control_challenge.payload",
+      "test_method": "test_neg_41"
+    },
+    {
+      "id": "NEG-42",
+      "name": "Nonce is not canonical 32-byte unpadded Base64url",
+      "mutation_or_condition": "Padding, standard Base64 alphabet, incorrect length/decoded size or noncanonical re-encoding is rejected.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "account_control_challenge.payload.field_contracts.challenge_nonce",
+      "test_method": "test_neg_42"
+    },
+    {
+      "id": "NEG-43",
+      "name": "Nonce generation bypasses OS CSPRNG",
+      "mutation_or_condition": "A caller-supplied weak/predictable nonce source is accepted instead of internal OS CSPRNG generation.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "account_control_challenge.issuance_and_nonce_lifecycle",
+      "test_method": "test_neg_43"
+    },
+    {
+      "id": "NEG-44",
+      "name": "Challenge digest fields are malformed",
+      "mutation_or_condition": "Digest case, length, alphabet or algorithm prefix is invalid.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "account_control_challenge.payload.field_contracts",
+      "test_method": "test_neg_44"
+    },
+    {
+      "id": "NEG-45",
+      "name": "Signed issuance envelope is tampered",
+      "mutation_or_condition": "Payload digest, target, issuer reference or signed 15-minute time window is altered.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "account_control_challenge.issuance_envelope",
+      "test_method": "test_neg_45"
+    },
+    {
+      "id": "NEG-46",
+      "name": "GitHub comment timestamp is outside issuance window",
+      "mutation_or_condition": "created_at is outside signed interval or updated_at differs from created_at.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "account_control_challenge.github_proof_surface",
+      "test_method": "test_neg_46"
+    },
+    {
+      "id": "NEG-47",
+      "name": "BP-18 profile is signed after source query",
+      "mutation_or_condition": "The profile/query plan is signed only after the first observation.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "bp18_freshness.profile_must_be_committed_before_first_source_query",
+      "test_method": "test_neg_47"
+    },
+    {
+      "id": "NEG-48",
+      "name": "BP-18 max-age is relaxed",
+      "mutation_or_condition": "A verifier chooses an age above the fixed Policy cap or an age for another source family.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "bp18_freshness.source_families",
+      "test_method": "test_neg_48"
+    },
+    {
+      "id": "NEG-49",
+      "name": "BP-18 attestation omits provenance",
+      "mutation_or_condition": "A required query/source time, coverage, response digest, trust basis or independent signature reference is missing.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "bp18_freshness.freshness_attestation_required_fields",
+      "test_method": "test_neg_49"
+    },
+    {
+      "id": "NEG-50",
+      "name": "Unavailable or uncovered BP-18 source is treated as clear",
+      "mutation_or_condition": "An inaccessible, unauthenticated or incompletely covered mandatory source is treated as PASS/no-dispute.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "bp18_freshness.missing_stale_inaccessible_or_incomplete_source",
+      "test_method": "test_neg_50"
+    },
+    {
+      "id": "NEG-51",
+      "name": "E0 freezes without Model B Selection Record",
+      "mutation_or_condition": "E0 is frozen without a pre-existing MODEL_B_SELECTION_RECORD.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "model_selection_record.required_before_E0_freeze",
+      "test_method": "test_neg_51"
+    },
+    {
+      "id": "NEG-52",
+      "name": "Selection Record does not match E0",
+      "mutation_or_condition": "Selection, source, timestamp, record ID or digest differs from the exact E0 reference.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "model_selection_record.E0_must_reference_exact_record_digest",
+      "test_method": "test_neg_52"
+    },
+    {
+      "id": "NEG-53",
+      "name": "Registry transport role creates authority",
+      "mutation_or_condition": "Writer/operator access or a SUBMISSION_RECEIVED receipt creates adoption/activation/authority.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "external_policy_registry.authority_boundary",
+      "test_method": "test_neg_53"
+    },
+    {
+      "id": "NEG-54",
+      "name": "Mutable metadata activates Candidate Policy",
+      "mutation_or_condition": "Candidate Metadata or policy_status claims ACTIVE/ADOPTED/ESTABLISHED while candidate remains unsigned/unadopted.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "external_policy_registry.derived_states; freeze metadata",
+      "test_method": "test_neg_54"
+    },
+    {
+      "id": "NEG-55",
+      "name": "Registry event lacks signer or basis",
+      "mutation_or_condition": "Actor signature, signer/key reference, basis_ref or required authority_basis_ref is absent.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "external_policy_registry.event_model; authority_basis_rules",
+      "test_method": "test_neg_55"
+    },
+    {
+      "id": "NEG-56",
+      "name": "Registry event chain is discontinuous",
+      "mutation_or_condition": "A sequence or previous_event_digest link skips or conflicts with the preceding event.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "external_policy_registry.append_only_and_checkpoints",
+      "test_method": "test_neg_56"
+    },
+    {
+      "id": "NEG-57",
+      "name": "Conflicting heads use last-write-wins",
+      "mutation_or_condition": "Distinct events claim same stream sequence/predecessor and one is silently preferred.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "external_policy_registry.append_only_and_checkpoints",
+      "test_method": "test_neg_57"
+    },
+    {
+      "id": "NEG-58",
+      "name": "Checkpoint mismatches stream head",
+      "mutation_or_condition": "Checkpoint sequence/head digest differs from canonical chain or inclusion proof reference is missing.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "external_policy_registry.append_only_and_checkpoints.checkpoint_required_fields",
+      "test_method": "test_neg_58"
+    },
+    {
+      "id": "NEG-59",
+      "name": "Ledger conflict permits privileged action",
+      "mutation_or_condition": "R-7 Ledger projection differs from EPR canonical state but privileged action is still permitted.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "external_policy_registry.r7_ledger_boundary",
+      "test_method": "test_neg_59"
+    },
+    {
+      "id": "NEG-60",
+      "name": "Unsupported schema pair is accepted",
+      "mutation_or_condition": "Policy/Document/Predicate schema tuple is not precisely 1.0.0/1/1 or 1.1.0/2/2.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "versioning_policy.compatibility_matrix",
+      "test_method": "test_neg_60"
+    },
+    {
+      "id": "NEG-61",
+      "name": "Unknown schema version is best-effort accepted",
+      "mutation_or_condition": "Unknown or missing schema version proceeds toward PASS.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "versioning_policy.unknown_or_missing_version_rejected",
+      "test_method": "test_neg_61"
+    },
+    {
+      "id": "NEG-62",
+      "name": "Historical v1.0.0 evidence is silently reinterpreted",
+      "mutation_or_condition": "Historical Schema 1/1 evidence is relabelled as Candidate R2 Schema 2/2 without a new signed migration attestation.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "versioning_policy.no_silent_historical_migration",
+      "test_method": "test_neg_62"
+    },
+    {
+      "id": "NEG-63",
+      "name": "Historical v1.0.0 source is rewritten",
+      "mutation_or_condition": "Original readable/canonical v1.0.0 bytes or original digest are overwritten.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "versioning_policy.historical_migration_requires_new_signed_attestation_and_original_digest_preservation",
+      "test_method": "test_neg_63"
+    },
+    {
+      "id": "NEG-64",
+      "name": "Dynamic lifecycle status enters immutable Policy",
+      "mutation_or_condition": "policy_status or Registry-derived state is inserted into frozen Policy body/digest input.",
+      "expected": "REJECT_OR_BLOCK",
+      "rule_ref": "canonicalization_and_digests; freeze metadata",
+      "test_method": "test_neg_64"
+    }
+  ],
+  "counts": {
+    "negative_cases": 64,
+    "r1_cases": 39,
+    "r2_additions": 25
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stagent.invalid/schemas/r7/bp18-freshness-v1.schema.json",
+  "title": "BP-18 signed pre-query freshness profile and source attestations",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profile",
+    "attestations"
+  ],
+  "properties": {
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "policy_version",
+        "signed_at",
+        "signer_identity_ref",
+        "signature_ref",
+        "query_plan_digest",
+        "source_classes",
+        "first_query_at"
+      ],
+      "properties": {
+        "profile_id": {
+          "const": "STAGENT-R7-BP18-FRESHNESS-PROFILE-V1"
+        },
+        "policy_version": {
+          "const": "1.1.0"
+        },
+        "signed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "signer_identity_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "signature_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "query_plan_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_classes": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "APPEND_ONLY_GOVERNANCE_REGISTER",
+              "IDENTITY_AND_SIGNING_CREDENTIAL_STATUS",
+              "ACCOUNT_CONTROL_AND_SECURITY_STATUS",
+              "ANCHOR_PROVIDER_AND_TRANSPARENCY_LOG_STATUS",
+              "SIGNED_DISCLOSURES_AND_CHALLENGE_CHANNELS"
+            ]
+          },
+          "minItems": 5,
+          "maxItems": 5,
+          "uniqueItems": true
+        },
+        "first_query_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "attestations": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_id",
+          "source_class",
+          "trust_basis_ref",
+          "query_scope",
+          "query_started_at",
+          "query_completed_at",
+          "source_as_of_at",
+          "policy_max_age",
+          "verifier_identity_ref",
+          "result_ref",
+          "coverage",
+          "response_digest",
+          "attestation_signature_ref"
+        ],
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_class": {
+            "enum": [
+              "APPEND_ONLY_GOVERNANCE_REGISTER",
+              "IDENTITY_AND_SIGNING_CREDENTIAL_STATUS",
+              "ACCOUNT_CONTROL_AND_SECURITY_STATUS",
+              "ANCHOR_PROVIDER_AND_TRANSPARENCY_LOG_STATUS",
+              "SIGNED_DISCLOSURES_AND_CHALLENGE_CHANNELS"
+            ]
+          },
+          "trust_basis_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "query_scope": {
+            "type": "string",
+            "minLength": 1
+          },
+          "query_started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "query_completed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source_as_of_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "policy_max_age": {
+            "enum": [
+              "PT5M",
+              "PT5M",
+              "PT5M",
+              "PT5M",
+              "PT24H"
+            ]
+          },
+          "verifier_identity_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "result_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "coverage": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "complete",
+              "covered_subjects",
+              "uncovered_subjects"
+            ],
+            "properties": {
+              "complete": {
+                "type": "boolean"
+              },
+              "covered_subjects": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "uncovered_subjects": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "response_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "attestation_signature_ref": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stagent.invalid/schemas/r7/github-issue-comment-observation-v1.schema.json",
+  "title": "Normalized GitHub REST issue-comment proof observation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "surface",
+    "action",
+    "repository_id",
+    "issue_id",
+    "issue_number",
+    "comment_id",
+    "body",
+    "user_id",
+    "created_at",
+    "updated_at",
+    "observed_at",
+    "retrieval_method",
+    "response_digest",
+    "deleted"
+  ],
+  "properties": {
+    "surface": {
+      "const": "REST_ISSUE_COMMENT"
+    },
+    "action": {
+      "const": "COMMENT_CREATED"
+    },
+    "repository_id": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "issue_id": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "issue_number": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "comment_id": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "body": {
+      "type": "string"
+    },
+    "user_id": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "retrieval_method": {
+      "const": "OFFICIAL_GITHUB_REST_API_OVER_TLS"
+    },
+    "response_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "deleted": {
+      "const": false
+    }
+  }
+}

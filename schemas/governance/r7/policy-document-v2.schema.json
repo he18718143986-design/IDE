@@ -1,0 +1,2446 @@
+{
+  "type": "object",
+  "properties": {
+    "policy_id": {
+      "const": "STAGENT-R7-BOOTSTRAP-POLICY"
+    },
+    "policy_version": {
+      "const": "1.1.0"
+    },
+    "schema_version": {
+      "const": "2"
+    },
+    "project": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "repository": {
+          "type": "string"
+        },
+        "repository_id": {
+          "type": "string"
+        },
+        "scope_manifest_required": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "repository",
+        "repository_id",
+        "scope_manifest_required"
+      ],
+      "additionalProperties": false
+    },
+    "bootstrap": {
+      "type": "object",
+      "properties": {
+        "selected_model": {
+          "type": "string"
+        },
+        "authority_basis": {
+          "type": "string"
+        },
+        "genesis_declaration_is_constitutive_instrument": {
+          "type": "boolean"
+        },
+        "prior_product_owner_required": {
+          "type": "boolean"
+        },
+        "prior_governance_authority_required": {
+          "type": "boolean"
+        },
+        "external_appointment_claimed": {
+          "type": "boolean"
+        },
+        "founder_claimant_has_no_authority_before_establishment": {
+          "type": "boolean"
+        },
+        "first_declaration_adopts_exact_policy_digest": {
+          "type": "boolean"
+        },
+        "policy_adoption_occurs_through_founder_genesis_declaration_signature": {
+          "type": "boolean"
+        },
+        "policy_adoption_rule": {
+          "type": "string"
+        },
+        "policy_activation_rule": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "selected_model",
+        "authority_basis",
+        "genesis_declaration_is_constitutive_instrument",
+        "prior_product_owner_required",
+        "prior_governance_authority_required",
+        "external_appointment_claimed",
+        "founder_claimant_has_no_authority_before_establishment",
+        "first_declaration_adopts_exact_policy_digest",
+        "policy_adoption_occurs_through_founder_genesis_declaration_signature",
+        "policy_adoption_rule",
+        "policy_activation_rule"
+      ],
+      "additionalProperties": false
+    },
+    "roles": {
+      "type": "object",
+      "properties": {
+        "stagent_project_governance_principal": {
+          "type": "string"
+        },
+        "stagent_product_owner": {
+          "type": "string"
+        },
+        "runtime_user_authority": {
+          "type": "string"
+        },
+        "supervisor": {
+          "type": "string"
+        },
+        "daemon": {
+          "type": "string"
+        },
+        "witness": {
+          "type": "string"
+        },
+        "identity_verifier": {
+          "type": "string"
+        },
+        "account_verifier": {
+          "type": "string"
+        },
+        "credential_verifier": {
+          "type": "string"
+        },
+        "scope_reviewer": {
+          "type": "string"
+        },
+        "bootstrap_predicate_verifier": {
+          "type": "string"
+        },
+        "anchor_provider": {
+          "type": "string"
+        },
+        "registry_operator": {
+          "type": "string"
+        },
+        "registry_writer": {
+          "type": "string"
+        },
+        "event_signer": {
+          "type": "string"
+        },
+        "registry_state_verifier": {
+          "type": "string"
+        },
+        "independent_dispute_verifier": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "stagent_project_governance_principal",
+        "stagent_product_owner",
+        "runtime_user_authority",
+        "supervisor",
+        "daemon",
+        "witness",
+        "identity_verifier",
+        "account_verifier",
+        "credential_verifier",
+        "scope_reviewer",
+        "bootstrap_predicate_verifier",
+        "anchor_provider",
+        "registry_operator",
+        "registry_writer",
+        "event_signer",
+        "registry_state_verifier",
+        "independent_dispute_verifier"
+      ],
+      "additionalProperties": false
+    },
+    "constitution": {
+      "type": "object",
+      "properties": {
+        "assumption": {
+          "type": "string"
+        },
+        "bounded_scope": {
+          "type": "string"
+        },
+        "no_legal_ownership_created": {
+          "type": "boolean"
+        },
+        "no_third_party_rights_overridden": {
+          "type": "boolean"
+        },
+        "no_contributor_rights_changed_without_agreement_or_consent": {
+          "type": "boolean"
+        },
+        "no_employer_customer_or_organization_assets_without_separate_authority": {
+          "type": "boolean"
+        },
+        "repository_admin_or_commit_history_is_not_proof_of_ip_ownership_or_founder_status": {
+          "type": "boolean"
+        },
+        "unknown_or_disputed_resources_are_excluded_or_suspended": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "assumption",
+        "bounded_scope",
+        "no_legal_ownership_created",
+        "no_third_party_rights_overridden",
+        "no_contributor_rights_changed_without_agreement_or_consent",
+        "no_employer_customer_or_organization_assets_without_separate_authority",
+        "repository_admin_or_commit_history_is_not_proof_of_ip_ownership_or_founder_status",
+        "unknown_or_disputed_resources_are_excluded_or_suspended"
+      ],
+      "additionalProperties": false
+    },
+    "required_genesis_package": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "identity_and_credential_rules": {
+      "type": "object",
+      "properties": {
+        "natural_person_identity_must_be_independently_verified": {
+          "type": "boolean"
+        },
+        "github_numeric_user_id_is_canonical_account_identifier": {
+          "type": "boolean"
+        },
+        "account_control_requires_fresh_single_use_challenge": {
+          "type": "boolean"
+        },
+        "login_display_name_avatar_email_repository_owner_and_commit_author_strings_are_not_identity_proof": {
+          "type": "boolean"
+        },
+        "signing_credential_must_be_bound_to_verified_person_by_independent_attestation": {
+          "type": "boolean"
+        },
+        "private_keys_tokens_passwords_and_recovery_secrets_must_not_be_stored_in_repository_or_package": {
+          "type": "boolean"
+        },
+        "github_account_control_proof_surface_is_fixed": {
+          "type": "string"
+        },
+        "github_account_control_requires_exact_actor_id_and_unmodified_comment": {
+          "type": "boolean"
+        },
+        "challenge_reissue_may_reuse_claim_id_only_with_new_nonce_and_new_signed_envelope": {
+          "type": "boolean"
+        },
+        "challenge_reissue_invalidates_prior_active_challenge_for_same_claim": {
+          "type": "boolean"
+        },
+        "challenge_event_alone_does_not_verify_natural_person_identity_or_project_authority": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "natural_person_identity_must_be_independently_verified",
+        "github_numeric_user_id_is_canonical_account_identifier",
+        "account_control_requires_fresh_single_use_challenge",
+        "login_display_name_avatar_email_repository_owner_and_commit_author_strings_are_not_identity_proof",
+        "signing_credential_must_be_bound_to_verified_person_by_independent_attestation",
+        "private_keys_tokens_passwords_and_recovery_secrets_must_not_be_stored_in_repository_or_package",
+        "github_account_control_proof_surface_is_fixed",
+        "github_account_control_requires_exact_actor_id_and_unmodified_comment",
+        "challenge_reissue_may_reuse_claim_id_only_with_new_nonce_and_new_signed_envelope",
+        "challenge_reissue_invalidates_prior_active_challenge_for_same_claim",
+        "challenge_event_alone_does_not_verify_natural_person_identity_or_project_authority"
+      ],
+      "additionalProperties": false
+    },
+    "service_engagement": {
+      "type": "object",
+      "properties": {
+        "claimant_may_engage_independent_evidence_services": {
+          "type": "boolean"
+        },
+        "engagement_is_not_governance_appointment": {
+          "type": "boolean"
+        },
+        "service_credibility_must_derive_from_independently_verifiable_identity_credentials_or_factual_basis": {
+          "type": "boolean"
+        },
+        "non_contingent_compensation_and_material_relationship_disclosure_required": {
+          "type": "boolean"
+        },
+        "claimant_cannot_be_identity_verifier_witness_or_final_predicate_verifier": {
+          "type": "boolean"
+        },
+        "witness_cannot_verify_own_independence_or_final_predicate_set": {
+          "type": "boolean"
+        },
+        "no_verifier_may_appoint_founder_grant_authority_or_waive_mandatory_predicates": {
+          "type": "boolean"
+        },
+        "claimant_cannot_be_account_control_verifier": {
+          "type": "boolean"
+        },
+        "claimant_cannot_be_signing_credential_verifier": {
+          "type": "boolean"
+        },
+        "claimant_cannot_be_scope_rights_reviewer_for_any_included_resource": {
+          "type": "boolean"
+        },
+        "final_predicate_verifier_must_not_be_any_upstream_evidence_producer": {
+          "type": "boolean"
+        },
+        "each_service_must_disclose_identity_credentials_scope_method_limits_and_material_conflicts": {
+          "type": "boolean"
+        },
+        "fees_must_not_be_contingent_on_any_predicate_passing_or_authority_establishment": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "claimant_may_engage_independent_evidence_services",
+        "engagement_is_not_governance_appointment",
+        "service_credibility_must_derive_from_independently_verifiable_identity_credentials_or_factual_basis",
+        "non_contingent_compensation_and_material_relationship_disclosure_required",
+        "claimant_cannot_be_identity_verifier_witness_or_final_predicate_verifier",
+        "witness_cannot_verify_own_independence_or_final_predicate_set",
+        "no_verifier_may_appoint_founder_grant_authority_or_waive_mandatory_predicates",
+        "claimant_cannot_be_account_control_verifier",
+        "claimant_cannot_be_signing_credential_verifier",
+        "claimant_cannot_be_scope_rights_reviewer_for_any_included_resource",
+        "final_predicate_verifier_must_not_be_any_upstream_evidence_producer",
+        "each_service_must_disclose_identity_credentials_scope_method_limits_and_material_conflicts",
+        "fees_must_not_be_contingent_on_any_predicate_passing_or_authority_establishment"
+      ],
+      "additionalProperties": false
+    },
+    "witness_rules": {
+      "type": "object",
+      "properties": {
+        "claimant_may_engage_witness": {
+          "type": "boolean"
+        },
+        "witness_identity_independently_verified": {
+          "type": "boolean"
+        },
+        "credential_provenance_or_first_hand_factual_basis_verified": {
+          "type": "boolean"
+        },
+        "witness_controls_own_attestation_credential": {
+          "type": "boolean"
+        },
+        "material_financial_organizational_and_personal_relationships_disclosed": {
+          "type": "boolean"
+        },
+        "attestation_binds_exact_declaration_digest_claim_id_and_version": {
+          "type": "boolean"
+        },
+        "attestation_scope_limited_to_observed_or_independently_checked_facts": {
+          "type": "boolean"
+        },
+        "witness_does_not_appoint_or_authorize_founder": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "claimant_may_engage_witness",
+        "witness_identity_independently_verified",
+        "credential_provenance_or_first_hand_factual_basis_verified",
+        "witness_controls_own_attestation_credential",
+        "material_financial_organizational_and_personal_relationships_disclosed",
+        "attestation_binds_exact_declaration_digest_claim_id_and_version",
+        "attestation_scope_limited_to_observed_or_independently_checked_facts",
+        "witness_does_not_appoint_or_authorize_founder"
+      ],
+      "additionalProperties": false
+    },
+    "scope_rules": {
+      "type": "object",
+      "properties": {
+        "manifest_is_deny_by_default_allow_list": {
+          "type": "boolean"
+        },
+        "each_included_resource_requires_separate_control_rights_and_authority_evidence": {
+          "type": "boolean"
+        },
+        "repository_administration_is_operational_control_only": {
+          "type": "boolean"
+        },
+        "source_code_authorship_and_ip_ownership_require_separate_evidence": {
+          "type": "boolean"
+        },
+        "contributor_and_third_party_rights_are_preserved": {
+          "type": "boolean"
+        },
+        "employer_customer_and_organizational_resources_are_excluded_without_separate_authority": {
+          "type": "boolean"
+        },
+        "manifest_expansion_requires_new_version_digest_review_and_anchor": {
+          "type": "boolean"
+        },
+        "scope_rights_review_must_be_independent_of_claimant": {
+          "type": "boolean"
+        },
+        "each_resource_entry_must_identify_control_basis_rights_basis_and_authority_basis_separately": {
+          "type": "boolean"
+        },
+        "internal_governance_domain_does_not_bind_nonconsenting_contributors_or_third_parties": {
+          "type": "boolean"
+        },
+        "repository_presence_or_administration_does_not_imply_content_rights": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "manifest_is_deny_by_default_allow_list",
+        "each_included_resource_requires_separate_control_rights_and_authority_evidence",
+        "repository_administration_is_operational_control_only",
+        "source_code_authorship_and_ip_ownership_require_separate_evidence",
+        "contributor_and_third_party_rights_are_preserved",
+        "employer_customer_and_organizational_resources_are_excluded_without_separate_authority",
+        "manifest_expansion_requires_new_version_digest_review_and_anchor",
+        "scope_rights_review_must_be_independent_of_claimant",
+        "each_resource_entry_must_identify_control_basis_rights_basis_and_authority_basis_separately",
+        "internal_governance_domain_does_not_bind_nonconsenting_contributors_or_third_parties",
+        "repository_presence_or_administration_does_not_imply_content_rights"
+      ],
+      "additionalProperties": false
+    },
+    "predicate_schema": {
+      "type": "object",
+      "properties": {
+        "schema_id": {
+          "const": "STAGENT-R7-BOOTSTRAP-PREDICATES"
+        },
+        "schema_version": {
+          "const": "2"
+        },
+        "predicates": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "BP-01_MODEL_B_SELECTION_RECORDED",
+              "BP-02_POLICY_V1_ADOPTED_BY_GENESIS_DECLARATION",
+              "BP-03_DECLARATION_COMPLETE_AND_CANONICAL",
+              "BP-04_CONSTITUTIVE_ASSUMPTION_AND_BOUNDS_EXPLICIT",
+              "BP-05_NATURAL_PERSON_IDENTITY_VERIFIED",
+              "BP-06_DECLARANT_SIGNER_IDENTITY_MATCH_VERIFIED",
+              "BP-07_GITHUB_NUMERIC_ACCOUNT_ID_MATCHED",
+              "BP-08_FRESH_GITHUB_ACCOUNT_CONTROL_VERIFIED",
+              "BP-09_SIGNING_CREDENTIAL_BOUND_TO_VERIFIED_PERSON",
+              "BP-10_DECLARATION_SIGNATURE_VALID",
+              "BP-11_WITNESS_IDENTITY_AND_CREDENTIAL_OR_FACTUAL_BASIS_VERIFIED",
+              "BP-12_WITNESS_INDEPENDENCE_AND_CONFLICTS_ASSESSED",
+              "BP-13_INITIAL_GENESIS_ANCHOR_VERIFIED",
+              "BP-14_SCOPE_MANIFEST_COMPLETE_AND_DIGEST_BOUND",
+              "BP-15_EACH_INCLUDED_RESOURCE_HAS_CONTROL_RIGHTS_AND_AUTHORITY_EVIDENCE",
+              "BP-16_THIRD_PARTY_CONTRIBUTOR_EMPLOYER_CUSTOMER_AND_ORG_RIGHTS_EXCLUDED_OR_PROVEN",
+              "BP-17_ALL_PACKAGE_DIGESTS_AND_VERSIONS_CONSISTENT",
+              "BP-18_NO_UNRESOLVED_ROOT_DISPUTE_REVOCATION_OR_COMPROMISE",
+              "BP-19_ROLE_MAPPING_EFFECTIVE_TIME_AND_NO_IMPLIED_AUTHORITY_VALIDATED",
+              "BP-20_TERMINAL_TRANSITION_INTENT_COMPLETE_AND_READY_FOR_FINAL_ANCHOR"
+            ]
+          },
+          "minItems": 20,
+          "maxItems": 20,
+          "uniqueItems": true
+        },
+        "acceptance_conditions": {
+          "type": "object",
+          "properties": {
+            "BP-01_MODEL_B_SELECTION_RECORDED": {
+              "type": "string",
+              "minLength": 1
+            },
+            "BP-02_POLICY_V1_ADOPTED_BY_GENESIS_DECLARATION": {
+              "type": "string",
+              "minLength": 1
+            },
+            "BP-03_DECLARATION_COMPLETE_AND_CANONICAL": {
+              "type": "string",
+              "minLength": 1
+            },
+            "BP-04_CONSTITUTIVE_ASSUMPTION_AND_BOUNDS_EXPLICIT": {
+              "type": "string",
+              "minLength": 1
+            },
+            "BP-05_NATURAL_PERSON_IDENTITY_VERIFIED": {
+              "type": "string",
+              "minLength": 1
+            },
+            "BP-06_DECLARANT_SIGNER_IDENTITY_MATCH_VERIFIED": {
+              "type": "string",
+              "minLength": 1
+            },
+            "BP-07_GITHUB_NUMERIC_ACCOUNT_ID_MATCHED": {
+              "type": "string",
+              "minLength": 1
+            },
+            "BP-08_FRESH_GITHUB_ACCOUNT_CONTROL_VERIFIED": {
+              "type": "string",
+              "minLength": 1
+            },
+            "BP-09_SIGNING_CREDENTIAL_BOUND_TO_VERIFIED_PERSON": {
+              "type": "string",
+              "minLength": 1
+            },
+            "BP-10_DECLARATION_SIGNATURE_VALID": {
+              "type": "string",
+              "minLength": 1
+            },
+            "BP-11_WITNESS_IDENTITY_AND_CREDENTIAL_OR_FACTUAL_BASIS_VERIFIED": {
+              "type": "string",
+              "minLength": 1
+            },
+            "BP-12_WITNESS_INDEPENDENCE_AND_CONFLICTS_ASSESSED": {
+              "type": "string",
+              "minLength": 1
+            },
+            "BP-13_INITIAL_GENESIS_ANCHOR_VERIFIED": {
+              "type": "string",
+              "minLength": 1
+            },
+            "BP-14_SCOPE_MANIFEST_COMPLETE_AND_DIGEST_BOUND": {
+              "type": "string",
+              "minLength": 1
+            },
+            "BP-15_EACH_INCLUDED_RESOURCE_HAS_CONTROL_RIGHTS_AND_AUTHORITY_EVIDENCE": {
+              "type": "string",
+              "minLength": 1
+            },
+            "BP-16_THIRD_PARTY_CONTRIBUTOR_EMPLOYER_CUSTOMER_AND_ORG_RIGHTS_EXCLUDED_OR_PROVEN": {
+              "type": "string",
+              "minLength": 1
+            },
+            "BP-17_ALL_PACKAGE_DIGESTS_AND_VERSIONS_CONSISTENT": {
+              "type": "string",
+              "minLength": 1
+            },
+            "BP-18_NO_UNRESOLVED_ROOT_DISPUTE_REVOCATION_OR_COMPROMISE": {
+              "type": "string",
+              "minLength": 1
+            },
+            "BP-19_ROLE_MAPPING_EFFECTIVE_TIME_AND_NO_IMPLIED_AUTHORITY_VALIDATED": {
+              "type": "string",
+              "minLength": 1
+            },
+            "BP-20_TERMINAL_TRANSITION_INTENT_COMPLETE_AND_READY_FOR_FINAL_ANCHOR": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "BP-01_MODEL_B_SELECTION_RECORDED",
+            "BP-02_POLICY_V1_ADOPTED_BY_GENESIS_DECLARATION",
+            "BP-03_DECLARATION_COMPLETE_AND_CANONICAL",
+            "BP-04_CONSTITUTIVE_ASSUMPTION_AND_BOUNDS_EXPLICIT",
+            "BP-05_NATURAL_PERSON_IDENTITY_VERIFIED",
+            "BP-06_DECLARANT_SIGNER_IDENTITY_MATCH_VERIFIED",
+            "BP-07_GITHUB_NUMERIC_ACCOUNT_ID_MATCHED",
+            "BP-08_FRESH_GITHUB_ACCOUNT_CONTROL_VERIFIED",
+            "BP-09_SIGNING_CREDENTIAL_BOUND_TO_VERIFIED_PERSON",
+            "BP-10_DECLARATION_SIGNATURE_VALID",
+            "BP-11_WITNESS_IDENTITY_AND_CREDENTIAL_OR_FACTUAL_BASIS_VERIFIED",
+            "BP-12_WITNESS_INDEPENDENCE_AND_CONFLICTS_ASSESSED",
+            "BP-13_INITIAL_GENESIS_ANCHOR_VERIFIED",
+            "BP-14_SCOPE_MANIFEST_COMPLETE_AND_DIGEST_BOUND",
+            "BP-15_EACH_INCLUDED_RESOURCE_HAS_CONTROL_RIGHTS_AND_AUTHORITY_EVIDENCE",
+            "BP-16_THIRD_PARTY_CONTRIBUTOR_EMPLOYER_CUSTOMER_AND_ORG_RIGHTS_EXCLUDED_OR_PROVEN",
+            "BP-17_ALL_PACKAGE_DIGESTS_AND_VERSIONS_CONSISTENT",
+            "BP-18_NO_UNRESOLVED_ROOT_DISPUTE_REVOCATION_OR_COMPROMISE",
+            "BP-19_ROLE_MAPPING_EFFECTIVE_TIME_AND_NO_IMPLIED_AUTHORITY_VALIDATED",
+            "BP-20_TERMINAL_TRANSITION_INTENT_COMPLETE_AND_READY_FOR_FINAL_ANCHOR"
+          ],
+          "additionalProperties": false,
+          "minProperties": 20,
+          "maxProperties": 20
+        },
+        "aggregate_rule": {
+          "type": "string"
+        },
+        "final_anchor_is_a_separate_post_report_establishment_gate": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "schema_id",
+        "schema_version",
+        "predicates",
+        "acceptance_conditions",
+        "aggregate_rule",
+        "final_anchor_is_a_separate_post_report_establishment_gate"
+      ],
+      "additionalProperties": false
+    },
+    "canonicalization_and_digests": {
+      "type": "object",
+      "properties": {
+        "canonicalization": {
+          "type": "string"
+        },
+        "encoding": {
+          "type": "string"
+        },
+        "hash": {
+          "type": "string"
+        },
+        "policy_digest_domain": {
+          "type": "string"
+        },
+        "declaration_digest_domain": {
+          "type": "string"
+        },
+        "scope_manifest_digest_domain": {
+          "type": "string"
+        },
+        "evidence_manifest_digest_domain": {
+          "type": "string"
+        },
+        "initial_anchor_digest_domain": {
+          "type": "string"
+        },
+        "final_anchor_digest_domain": {
+          "type": "string"
+        },
+        "digest_formula": {
+          "type": "string"
+        },
+        "policy_digest_excludes_its_own_digest_field": {
+          "type": "boolean"
+        },
+        "declaration_contains_exact_policy_id_version_and_digest": {
+          "type": "boolean"
+        },
+        "policy_does_not_contain_declaration_digest_or_anchor_receipt": {
+          "type": "boolean"
+        },
+        "no_recursive_digest_or_receipt_reference": {
+          "type": "boolean"
+        },
+        "signature_profile": {
+          "type": "object",
+          "properties": {
+            "profile_id": {
+              "type": "string"
+            },
+            "signature_algorithm": {
+              "type": "string"
+            },
+            "public_key_encoding": {
+              "type": "string"
+            },
+            "signature_encoding": {
+              "type": "string"
+            },
+            "key_fingerprint": {
+              "type": "string"
+            },
+            "signature_input": {
+              "type": "string"
+            },
+            "detached_signature": {
+              "type": "boolean"
+            },
+            "unknown_algorithm_or_downgrade": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "profile_id",
+            "signature_algorithm",
+            "public_key_encoding",
+            "signature_encoding",
+            "key_fingerprint",
+            "signature_input",
+            "detached_signature",
+            "unknown_algorithm_or_downgrade"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "canonicalization",
+        "encoding",
+        "hash",
+        "policy_digest_domain",
+        "declaration_digest_domain",
+        "scope_manifest_digest_domain",
+        "evidence_manifest_digest_domain",
+        "initial_anchor_digest_domain",
+        "final_anchor_digest_domain",
+        "digest_formula",
+        "policy_digest_excludes_its_own_digest_field",
+        "declaration_contains_exact_policy_id_version_and_digest",
+        "policy_does_not_contain_declaration_digest_or_anchor_receipt",
+        "no_recursive_digest_or_receipt_reference",
+        "signature_profile"
+      ],
+      "additionalProperties": false
+    },
+    "initial_genesis_anchor": {
+      "type": "object",
+      "properties": {
+        "must_bind": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "must_not_include_raw_identity_documents_or_private_credentials": {
+          "type": "boolean"
+        },
+        "must_be_independently_retrievable": {
+          "type": "boolean"
+        },
+        "receipt_not_in_anchored_payload": {
+          "type": "boolean"
+        },
+        "administrative_trust_domain": {
+          "type": "string"
+        },
+        "receipt_verification": {
+          "type": "string"
+        },
+        "e1_is_frozen_before_initial_anchor_payload": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "must_bind",
+        "must_not_include_raw_identity_documents_or_private_credentials",
+        "must_be_independently_retrievable",
+        "receipt_not_in_anchored_payload",
+        "administrative_trust_domain",
+        "receipt_verification",
+        "e1_is_frozen_before_initial_anchor_payload"
+      ],
+      "additionalProperties": false
+    },
+    "final_establishment_anchor": {
+      "type": "object",
+      "properties": {
+        "must_bind": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "must_be_independently_retrievable": {
+          "type": "boolean"
+        },
+        "terminal_state_not_effective_until_receipt_verified": {
+          "type": "boolean"
+        },
+        "receipt_not_in_anchored_payload": {
+          "type": "boolean"
+        },
+        "terminal_transition_record_anchor_rule": {
+          "type": "string"
+        },
+        "administrative_trust_domain": {
+          "type": "string"
+        },
+        "receipt_verification": {
+          "type": "string"
+        },
+        "post_receipt_state_record": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "must_bind",
+        "must_be_independently_retrievable",
+        "terminal_state_not_effective_until_receipt_verified",
+        "receipt_not_in_anchored_payload",
+        "terminal_transition_record_anchor_rule",
+        "administrative_trust_domain",
+        "receipt_verification",
+        "post_receipt_state_record"
+      ],
+      "additionalProperties": false
+    },
+    "state_model": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "effective_time": {
+      "type": "object",
+      "properties": {
+        "declaration_submission_or_signature_does_not_make_authority_effective": {
+          "type": "boolean"
+        },
+        "effective_only_after_all_predicates_pass_and_final_anchor_receipt_is_verified": {
+          "type": "boolean"
+        },
+        "authority_effective_at": {
+          "type": "string"
+        },
+        "no_retroactive_effect": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "declaration_submission_or_signature_does_not_make_authority_effective",
+        "effective_only_after_all_predicates_pass_and_final_anchor_receipt_is_verified",
+        "authority_effective_at",
+        "no_retroactive_effect"
+      ],
+      "additionalProperties": false
+    },
+    "failure_rules": {
+      "type": "object",
+      "properties": {
+        "fail_closed": {
+          "type": "boolean"
+        },
+        "missing_or_unverifiable_predicate_is_not_pass": {
+          "type": "boolean"
+        },
+        "conflicting_evidence_blocks_or_suspends_affected_scope": {
+          "type": "boolean"
+        },
+        "root_level_dispute_suspends_all_governance_authority": {
+          "type": "boolean"
+        },
+        "resource_specific_rights_dispute_excludes_or_suspends_only_affected_resource_and_operations": {
+          "type": "boolean"
+        },
+        "no_verifier_or_witness_may_waive_predicates": {
+          "type": "boolean"
+        },
+        "failed_attempts_and_corrections_are_append_only": {
+          "type": "boolean"
+        },
+        "missing_or_stale_bp18_source_blocks_establishment": {
+          "type": "boolean"
+        },
+        "registry_fork_or_checkpoint_equivocation_blocks_privileged_actions": {
+          "type": "boolean"
+        },
+        "unverified_dispute_report_alone_does_not_change_derived_authority_status": {
+          "type": "boolean"
+        },
+        "confirmed_root_level_dispute_suspends_all_governance_authority": {
+          "type": "boolean"
+        },
+        "registry_or_ledger_state_conflict_blocks_new_privileged_actions": {
+          "type": "boolean"
+        },
+        "registry_outage_or_stale_checkpoint_blocks_new_privileged_actions": {
+          "type": "boolean"
+        },
+        "no_manual_registry_status_override": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "fail_closed",
+        "missing_or_unverifiable_predicate_is_not_pass",
+        "conflicting_evidence_blocks_or_suspends_affected_scope",
+        "root_level_dispute_suspends_all_governance_authority",
+        "resource_specific_rights_dispute_excludes_or_suspends_only_affected_resource_and_operations",
+        "no_verifier_or_witness_may_waive_predicates",
+        "failed_attempts_and_corrections_are_append_only",
+        "missing_or_stale_bp18_source_blocks_establishment",
+        "registry_fork_or_checkpoint_equivocation_blocks_privileged_actions",
+        "unverified_dispute_report_alone_does_not_change_derived_authority_status",
+        "confirmed_root_level_dispute_suspends_all_governance_authority",
+        "registry_or_ledger_state_conflict_blocks_new_privileged_actions",
+        "registry_outage_or_stale_checkpoint_blocks_new_privileged_actions",
+        "no_manual_registry_status_override"
+      ],
+      "additionalProperties": false
+    },
+    "amendment_and_supersession": {
+      "type": "object",
+      "properties": {
+        "before_establishment": {
+          "type": "string"
+        },
+        "after_establishment": {
+          "type": "string"
+        },
+        "no_in_place_mutation": {
+          "type": "boolean"
+        },
+        "no_retroactive_loosening_of_failed_predicates": {
+          "type": "boolean"
+        },
+        "policy_body_frozen_before_genesis_declaration_signature": {
+          "type": "boolean"
+        },
+        "initial_policy_adoption": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "before_establishment",
+        "after_establishment",
+        "no_in_place_mutation",
+        "no_retroactive_loosening_of_failed_predicates",
+        "policy_body_frozen_before_genesis_declaration_signature",
+        "initial_policy_adoption"
+      ],
+      "additionalProperties": false
+    },
+    "no_implied_authorization": {
+      "type": "object",
+      "properties": {
+        "does_not_change_task_status": {
+          "type": "boolean"
+        },
+        "does_not_authorize_implementation": {
+          "type": "boolean"
+        },
+        "does_not_authorize_repository_mutation": {
+          "type": "boolean"
+        },
+        "does_not_authorize_branch_or_pr_creation": {
+          "type": "boolean"
+        },
+        "does_not_authorize_pr_approval_or_merge": {
+          "type": "boolean"
+        },
+        "does_not_create_runtime_evidence_or_acceptance": {
+          "type": "boolean"
+        },
+        "does_not_authorize_product_release": {
+          "type": "boolean"
+        },
+        "does_not_establish_runtime_user_authority": {
+          "type": "boolean"
+        },
+        "does_not_bind_contributors_or_third_parties_without_applicable_authority_agreement_or_consent": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "does_not_change_task_status",
+        "does_not_authorize_implementation",
+        "does_not_authorize_repository_mutation",
+        "does_not_authorize_branch_or_pr_creation",
+        "does_not_authorize_pr_approval_or_merge",
+        "does_not_create_runtime_evidence_or_acceptance",
+        "does_not_authorize_product_release",
+        "does_not_establish_runtime_user_authority",
+        "does_not_bind_contributors_or_third_parties_without_applicable_authority_agreement_or_consent"
+      ],
+      "additionalProperties": false
+    },
+    "retention_and_audit": {
+      "type": "object",
+      "properties": {
+        "append_only_history": {
+          "type": "boolean"
+        },
+        "preserve_prior_declarations_policies_verifier_reports_anchors_disputes_and_revocations": {
+          "type": "boolean"
+        },
+        "retain_only_minimal_identity_evidence_references_in_public_records": {
+          "type": "boolean"
+        },
+        "never_store_private_keys_tokens_passwords_or_recovery_secrets": {
+          "type": "boolean"
+        },
+        "preserve_registry_submission_receipts_events_checkpoints_forks_and_resolution_records": {
+          "type": "boolean"
+        },
+        "preserve_challenge_issuance_envelopes_consumption_records_and_verification_results": {
+          "type": "boolean"
+        },
+        "preserve_bp18_query_profiles_source_responses_and_signed_freshness_attestations": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "append_only_history",
+        "preserve_prior_declarations_policies_verifier_reports_anchors_disputes_and_revocations",
+        "retain_only_minimal_identity_evidence_references_in_public_records",
+        "never_store_private_keys_tokens_passwords_or_recovery_secrets",
+        "preserve_registry_submission_receipts_events_checkpoints_forks_and_resolution_records",
+        "preserve_challenge_issuance_envelopes_consumption_records_and_verification_results",
+        "preserve_bp18_query_profiles_source_responses_and_signed_freshness_attestations"
+      ],
+      "additionalProperties": false
+    },
+    "schema_id": {
+      "const": "STAGENT-R7-BOOTSTRAP-POLICY"
+    },
+    "versioning_policy": {
+      "type": "object",
+      "properties": {
+        "policy_version_semantics": {
+          "type": "string"
+        },
+        "policy_version_format": {
+          "type": "string"
+        },
+        "compatibility_authority": {
+          "type": "string"
+        },
+        "exact_version_match_required": {
+          "type": "boolean"
+        },
+        "unknown_or_missing_version_rejected": {
+          "type": "boolean"
+        },
+        "compatibility_matrix": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "policy_id": {
+                "type": "string"
+              },
+              "policy_version": {
+                "type": "string"
+              },
+              "schema_id": {
+                "type": "string"
+              },
+              "schema_version": {
+                "type": "string"
+              },
+              "predicate_schema_id": {
+                "type": "string"
+              },
+              "predicate_schema_version": {
+                "type": "string"
+              },
+              "handling": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "policy_id",
+              "policy_version",
+              "schema_id",
+              "schema_version",
+              "predicate_schema_id",
+              "predicate_schema_version",
+              "handling"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "mixed_schema_pairs": {
+          "type": "string"
+        },
+        "dag_schema": {
+          "type": "object",
+          "properties": {
+            "schema_id": {
+              "type": "string"
+            },
+            "schema_version": {
+              "type": "string"
+            },
+            "versioned_independently": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "schema_id",
+            "schema_version",
+            "versioned_independently"
+          ],
+          "additionalProperties": false
+        },
+        "registry_event_schema": {
+          "type": "object",
+          "properties": {
+            "schema_id": {
+              "type": "string"
+            },
+            "schema_version": {
+              "type": "string"
+            },
+            "versioned_independently": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "schema_id",
+            "schema_version",
+            "versioned_independently"
+          ],
+          "additionalProperties": false
+        },
+        "no_silent_historical_migration": {
+          "type": "boolean"
+        },
+        "historical_migration_requires_new_signed_attestation_and_original_digest_preservation": {
+          "type": "boolean"
+        },
+        "policy_version_ordering": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "policy_version_semantics",
+        "policy_version_format",
+        "compatibility_authority",
+        "exact_version_match_required",
+        "unknown_or_missing_version_rejected",
+        "compatibility_matrix",
+        "mixed_schema_pairs",
+        "dag_schema",
+        "registry_event_schema",
+        "no_silent_historical_migration",
+        "historical_migration_requires_new_signed_attestation_and_original_digest_preservation",
+        "policy_version_ordering"
+      ],
+      "additionalProperties": false
+    },
+    "account_control_challenge": {
+      "type": "object",
+      "properties": {
+        "contract_id": {
+          "type": "string"
+        },
+        "contract_version": {
+          "type": "string"
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "schema_id": {
+              "type": "string"
+            },
+            "schema_version": {
+              "type": "string"
+            },
+            "required_fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "additional_properties_allowed": {
+              "type": "boolean"
+            },
+            "all_fields_required": {
+              "type": "boolean"
+            },
+            "all_field_json_types": {
+              "type": "string"
+            },
+            "duplicate_json_keys_allowed": {
+              "type": "boolean"
+            },
+            "encoding": {
+              "type": "string"
+            },
+            "canonicalization": {
+              "type": "string"
+            },
+            "field_contracts": {
+              "type": "object",
+              "properties": {
+                "claim_id": {
+                  "type": "object",
+                  "properties": {
+                    "json_type": {
+                      "type": "string"
+                    },
+                    "format": {
+                      "type": "string"
+                    },
+                    "scope_of_uniqueness": {
+                      "type": "string"
+                    },
+                    "reject": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "json_type",
+                    "format",
+                    "scope_of_uniqueness",
+                    "reject"
+                  ],
+                  "additionalProperties": false
+                },
+                "policy_digest": {
+                  "type": "object",
+                  "properties": {
+                    "json_type": {
+                      "type": "string"
+                    },
+                    "format": {
+                      "type": "string"
+                    },
+                    "prefix_allowed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "json_type",
+                    "format",
+                    "prefix_allowed"
+                  ],
+                  "additionalProperties": false
+                },
+                "scope_manifest_digest": {
+                  "type": "object",
+                  "properties": {
+                    "json_type": {
+                      "type": "string"
+                    },
+                    "format": {
+                      "type": "string"
+                    },
+                    "prefix_allowed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "json_type",
+                    "format",
+                    "prefix_allowed"
+                  ],
+                  "additionalProperties": false
+                },
+                "github_numeric_user_id": {
+                  "type": "object",
+                  "properties": {
+                    "json_type": {
+                      "type": "string"
+                    },
+                    "format": {
+                      "type": "string"
+                    },
+                    "regular_expression": {
+                      "type": "string"
+                    },
+                    "leading_zero_allowed": {
+                      "type": "boolean"
+                    },
+                    "JSON_number_allowed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "json_type",
+                    "format",
+                    "regular_expression",
+                    "leading_zero_allowed",
+                    "JSON_number_allowed"
+                  ],
+                  "additionalProperties": false
+                },
+                "challenge_nonce": {
+                  "type": "object",
+                  "properties": {
+                    "json_type": {
+                      "type": "string"
+                    },
+                    "random_source": {
+                      "type": "string"
+                    },
+                    "random_bytes_exact": {
+                      "type": "integer"
+                    },
+                    "encoding": {
+                      "type": "string"
+                    },
+                    "encoded_length_characters": {
+                      "type": "integer"
+                    },
+                    "canonical_reencode_must_equal_input": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "json_type",
+                    "random_source",
+                    "random_bytes_exact",
+                    "encoding",
+                    "encoded_length_characters",
+                    "canonical_reencode_must_equal_input"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "claim_id",
+                "policy_digest",
+                "scope_manifest_digest",
+                "github_numeric_user_id",
+                "challenge_nonce"
+              ],
+              "additionalProperties": false
+            },
+            "forbidden_fields_and_inputs": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "digest": {
+              "type": "object",
+              "properties": {
+                "domain": {
+                  "type": "string"
+                },
+                "hash": {
+                  "type": "string"
+                },
+                "formula": {
+                  "type": "string"
+                },
+                "self_reference": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "domain",
+                "hash",
+                "formula",
+                "self_reference"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "schema_id",
+            "schema_version",
+            "required_fields",
+            "additional_properties_allowed",
+            "all_fields_required",
+            "all_field_json_types",
+            "duplicate_json_keys_allowed",
+            "encoding",
+            "canonicalization",
+            "field_contracts",
+            "forbidden_fields_and_inputs",
+            "digest"
+          ],
+          "additionalProperties": false
+        },
+        "issuance_and_nonce_lifecycle": {
+          "type": "object",
+          "properties": {
+            "nonce_generated_by": {
+              "type": "string"
+            },
+            "nonce_random_bytes": {
+              "type": "integer"
+            },
+            "ttl": {
+              "type": "string"
+            },
+            "ttl_starts_at": {
+              "type": "string"
+            },
+            "expires_at_formula": {
+              "type": "string"
+            },
+            "one_active_challenge_per_claim": {
+              "type": "boolean"
+            },
+            "same_claim_id_reissue_allowed": {
+              "type": "boolean"
+            },
+            "reissue_requires_new_nonce_and_new_envelope": {
+              "type": "boolean"
+            },
+            "reissue_invalidates_previous_unconsumed_challenge_for_same_claim": {
+              "type": "boolean"
+            },
+            "single_successful_event_consumption": {
+              "type": "boolean"
+            },
+            "idempotent_repeat_read_of_same_comment_id_and_same_digest": {
+              "type": "boolean"
+            },
+            "second_distinct_comment_for_same_nonce": {
+              "type": "string"
+            },
+            "expired_or_consumed_or_revoked_challenge": {
+              "type": "string"
+            },
+            "event_created_at_must_be_within_issued_and_expires_interval": {
+              "type": "boolean"
+            },
+            "claim_id_is_unique_per_genesis_claim_not_per_challenge_attempt": {
+              "type": "boolean"
+            },
+            "verification_read_deadline": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "nonce_generated_by",
+            "nonce_random_bytes",
+            "ttl",
+            "ttl_starts_at",
+            "expires_at_formula",
+            "one_active_challenge_per_claim",
+            "same_claim_id_reissue_allowed",
+            "reissue_requires_new_nonce_and_new_envelope",
+            "reissue_invalidates_previous_unconsumed_challenge_for_same_claim",
+            "single_successful_event_consumption",
+            "idempotent_repeat_read_of_same_comment_id_and_same_digest",
+            "second_distinct_comment_for_same_nonce",
+            "expired_or_consumed_or_revoked_challenge",
+            "event_created_at_must_be_within_issued_and_expires_interval",
+            "claim_id_is_unique_per_genesis_claim_not_per_challenge_attempt",
+            "verification_read_deadline"
+          ],
+          "additionalProperties": false
+        },
+        "issuance_envelope": {
+          "type": "object",
+          "properties": {
+            "separate_from_five_field_payload": {
+              "type": "boolean"
+            },
+            "required_fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "signature_binds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "issued_at_and_expires_at_signed": {
+              "type": "boolean"
+            },
+            "envelope_digest_domain": {
+              "type": "string"
+            },
+            "no_unsigned_time_fields_may_control_validity": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "separate_from_five_field_payload",
+            "required_fields",
+            "signature_binds",
+            "issued_at_and_expires_at_signed",
+            "envelope_digest_domain",
+            "no_unsigned_time_fields_may_control_validity"
+          ],
+          "additionalProperties": false
+        },
+        "github_proof_surface": {
+          "type": "object",
+          "properties": {
+            "provider": {
+              "type": "string"
+            },
+            "allowed_surface": {
+              "type": "string"
+            },
+            "allowed_action": {
+              "type": "string"
+            },
+            "target": {
+              "type": "string"
+            },
+            "exact_comment_body_template": {
+              "type": "string"
+            },
+            "comment_body_match": {
+              "type": "string"
+            },
+            "author_numeric_id_field": {
+              "type": "string"
+            },
+            "stable_event_identifier_field": {
+              "type": "string"
+            },
+            "creation_time_field": {
+              "type": "string"
+            },
+            "modification_time_field": {
+              "type": "string"
+            },
+            "required_modification_check": {
+              "type": "string"
+            },
+            "required_retrieval": {
+              "type": "string"
+            },
+            "required_observations": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "unsupported_event_surfaces": {
+              "type": "string"
+            },
+            "timestamp_rule": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "provider",
+            "allowed_surface",
+            "allowed_action",
+            "target",
+            "exact_comment_body_template",
+            "comment_body_match",
+            "author_numeric_id_field",
+            "stable_event_identifier_field",
+            "creation_time_field",
+            "modification_time_field",
+            "required_modification_check",
+            "required_retrieval",
+            "required_observations",
+            "unsupported_event_surfaces",
+            "timestamp_rule"
+          ],
+          "additionalProperties": false
+        },
+        "verifier_separation": {
+          "type": "object",
+          "properties": {
+            "account_verifier_must_be_independent_of_claimant": {
+              "type": "boolean"
+            },
+            "claimant_cannot_be_account_verifier": {
+              "type": "boolean"
+            },
+            "account_verifier_cannot_be_final_predicate_verifier": {
+              "type": "boolean"
+            },
+            "account_verifier_cannot_be_registry_writer_or_registry_operator_for_the_same_claim": {
+              "type": "boolean"
+            },
+            "account_control_proves_account_control_only": {
+              "type": "boolean"
+            },
+            "account_control_does_not_prove_natural_person_identity_or_project_authority": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "account_verifier_must_be_independent_of_claimant",
+            "claimant_cannot_be_account_verifier",
+            "account_verifier_cannot_be_final_predicate_verifier",
+            "account_verifier_cannot_be_registry_writer_or_registry_operator_for_the_same_claim",
+            "account_control_proves_account_control_only",
+            "account_control_does_not_prove_natural_person_identity_or_project_authority"
+          ],
+          "additionalProperties": false
+        },
+        "dag_dependency": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "dag_rule": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "contract_id",
+        "contract_version",
+        "payload",
+        "issuance_and_nonce_lifecycle",
+        "issuance_envelope",
+        "github_proof_surface",
+        "verifier_separation",
+        "dag_dependency",
+        "dag_rule"
+      ],
+      "additionalProperties": false
+    },
+    "bp18_freshness": {
+      "type": "object",
+      "properties": {
+        "predicate_id": {
+          "type": "string"
+        },
+        "freshness_profile_id": {
+          "type": "string"
+        },
+        "profile_must_be_committed_before_first_source_query": {
+          "type": "boolean"
+        },
+        "verifier_may_tighten_but_never_relax_policy_max_age": {
+          "type": "boolean"
+        },
+        "source_families": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "source_class": {
+                "type": "string"
+              },
+              "max_age": {
+                "type": "string"
+              },
+              "minimum_coverage": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "source_class",
+              "max_age",
+              "minimum_coverage"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "freshness_attestation_required_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "time_rules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "mandatory_coverage": {
+          "type": "string"
+        },
+        "signed_disclosures_rule": {
+          "type": "string"
+        },
+        "missing_stale_inaccessible_or_incomplete_source": {
+          "type": "string"
+        },
+        "verified_root_level_dispute_or_compromise": {
+          "type": "string"
+        },
+        "proof_boundary": {
+          "type": "string"
+        },
+        "localized_resource_dispute": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "predicate_id",
+        "freshness_profile_id",
+        "profile_must_be_committed_before_first_source_query",
+        "verifier_may_tighten_but_never_relax_policy_max_age",
+        "source_families",
+        "freshness_attestation_required_fields",
+        "time_rules",
+        "mandatory_coverage",
+        "signed_disclosures_rule",
+        "missing_stale_inaccessible_or_incomplete_source",
+        "verified_root_level_dispute_or_compromise",
+        "proof_boundary",
+        "localized_resource_dispute"
+      ],
+      "additionalProperties": false
+    },
+    "external_policy_registry": {
+      "type": "object",
+      "properties": {
+        "registry_id": {
+          "type": "string"
+        },
+        "registry_schema_id": {
+          "type": "string"
+        },
+        "registry_schema_version": {
+          "type": "string"
+        },
+        "purpose": {
+          "type": "string"
+        },
+        "authority_boundary": {
+          "type": "object",
+          "properties": {
+            "registry_existence_or_writability_creates_authority": {
+              "type": "boolean"
+            },
+            "registry_operator_is_governance_authority": {
+              "type": "boolean"
+            },
+            "registry_writer_is_governance_signer": {
+              "type": "boolean"
+            },
+            "registry_receipt_proves_content_truth_or_authority": {
+              "type": "boolean"
+            },
+            "derived_status_must_follow_valid_event_chain_and_evidence": {
+              "type": "boolean"
+            },
+            "no_manual_active_or_authority_established_switch": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "registry_existence_or_writability_creates_authority",
+            "registry_operator_is_governance_authority",
+            "registry_writer_is_governance_signer",
+            "registry_receipt_proves_content_truth_or_authority",
+            "derived_status_must_follow_valid_event_chain_and_evidence",
+            "no_manual_active_or_authority_established_switch"
+          ],
+          "additionalProperties": false
+        },
+        "bootstrap": {
+          "type": "object",
+          "properties": {
+            "namespace_creation_has_governance_effect": {
+              "type": "boolean"
+            },
+            "preexisting_product_owner_required": {
+              "type": "boolean"
+            },
+            "preexisting_governance_writer_required": {
+              "type": "boolean"
+            },
+            "untrusted_submission_allowed": {
+              "type": "boolean"
+            },
+            "submission_receipt_event": {
+              "type": "string"
+            },
+            "submission_receipt_semantics": {
+              "type": "string"
+            },
+            "genesis_claim_event": {
+              "type": "string"
+            },
+            "genesis_claim_signer_role": {
+              "type": "string"
+            },
+            "genesis_claim_semantics": {
+              "type": "string"
+            },
+            "no_pre_authorized_writer_loop": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "namespace_creation_has_governance_effect",
+            "preexisting_product_owner_required",
+            "preexisting_governance_writer_required",
+            "untrusted_submission_allowed",
+            "submission_receipt_event",
+            "submission_receipt_semantics",
+            "genesis_claim_event",
+            "genesis_claim_signer_role",
+            "genesis_claim_semantics",
+            "no_pre_authorized_writer_loop"
+          ],
+          "additionalProperties": false
+        },
+        "event_model": {
+          "type": "object",
+          "properties": {
+            "event_payload_is_immutable": {
+              "type": "boolean"
+            },
+            "event_signature_is_detached_from_event_payload": {
+              "type": "boolean"
+            },
+            "event_payload_required_fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "sequence_format": {
+              "type": "string"
+            },
+            "event_id_format": {
+              "type": "string"
+            },
+            "previous_event_digest_rule": {
+              "type": "string"
+            },
+            "event_payload_canonicalization": {
+              "type": "string"
+            },
+            "event_digest_domain": {
+              "type": "string"
+            },
+            "event_digest_formula": {
+              "type": "string"
+            },
+            "event_signature_profile_id": {
+              "type": "string"
+            },
+            "signature_input": {
+              "type": "string"
+            },
+            "event_and_authority_basis_must_be_retrievable": {
+              "type": "boolean"
+            },
+            "backdating_to_create_or_extend_authority": {
+              "type": "boolean"
+            },
+            "event_payload_excludes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "event_signature_domain": {
+              "type": "string"
+            },
+            "event_envelope_shape": {
+              "type": "object",
+              "properties": {
+                "event_payload": {
+                  "type": "string"
+                },
+                "event_digest": {
+                  "type": "string"
+                },
+                "signatures": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "event_payload",
+                "event_digest",
+                "signatures"
+              ],
+              "additionalProperties": false
+            },
+            "registry_receipt": {
+              "type": "object",
+              "properties": {
+                "separate_from_actor_signed_event": {
+                  "type": "boolean"
+                },
+                "required_fields": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "received_at_semantics": {
+                  "type": "string"
+                },
+                "service_receipt_must_not_mutate_signed_event_payload": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "separate_from_actor_signed_event",
+                "required_fields",
+                "received_at_semantics",
+                "service_receipt_must_not_mutate_signed_event_payload"
+              ],
+              "additionalProperties": false
+            },
+            "event_sequence_rule": {
+              "type": "string"
+            },
+            "stream_id_rule": {
+              "type": "string"
+            },
+            "basis_ref_rule": {
+              "type": "string"
+            },
+            "event_types_by_signer_class": {
+              "type": "object",
+              "properties": {
+                "claimant_assertion_only": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "third_party_reporter_assertion_only": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "independent_verifier_attestation": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "established_authority_decision": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "credential_issuer_or_independent_verifier": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "dual_independent_verifier_resolution": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "claimant_assertion_only",
+                "third_party_reporter_assertion_only",
+                "independent_verifier_attestation",
+                "established_authority_decision",
+                "credential_issuer_or_independent_verifier",
+                "dual_independent_verifier_resolution"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "event_payload_is_immutable",
+            "event_signature_is_detached_from_event_payload",
+            "event_payload_required_fields",
+            "sequence_format",
+            "event_id_format",
+            "previous_event_digest_rule",
+            "event_payload_canonicalization",
+            "event_digest_domain",
+            "event_digest_formula",
+            "event_signature_profile_id",
+            "signature_input",
+            "event_and_authority_basis_must_be_retrievable",
+            "backdating_to_create_or_extend_authority",
+            "event_payload_excludes",
+            "event_signature_domain",
+            "event_envelope_shape",
+            "registry_receipt",
+            "event_sequence_rule",
+            "stream_id_rule",
+            "basis_ref_rule",
+            "event_types_by_signer_class"
+          ],
+          "additionalProperties": false
+        },
+        "event_types": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "authority_basis_rules": {
+          "type": "object",
+          "properties": {
+            "basis_ref_required_for_every_event": {
+              "type": "boolean"
+            },
+            "authority_basis_ref_required_for": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "genesis_claim_is_constitutive_assertion_not_prior_authority": {
+              "type": "boolean"
+            },
+            "genesis_claim_basis_ref": {
+              "type": "string"
+            },
+            "dispute_report_basis_ref": {
+              "type": "string"
+            },
+            "independent_verifier_attestation_basis_ref": {
+              "type": "string"
+            },
+            "event_signer_role_and_scope_must_match_event_type_and_basis": {
+              "type": "boolean"
+            },
+            "writer_or_operator_permission_never_satisfies_authority_basis": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "basis_ref_required_for_every_event",
+            "authority_basis_ref_required_for",
+            "genesis_claim_is_constitutive_assertion_not_prior_authority",
+            "genesis_claim_basis_ref",
+            "dispute_report_basis_ref",
+            "independent_verifier_attestation_basis_ref",
+            "event_signer_role_and_scope_must_match_event_type_and_basis",
+            "writer_or_operator_permission_never_satisfies_authority_basis"
+          ],
+          "additionalProperties": false
+        },
+        "derived_states": {
+          "type": "object",
+          "properties": {
+            "UNVERIFIED_CANDIDATE": {
+              "type": "string"
+            },
+            "ADOPTED_PENDING_ACTIVATION": {
+              "type": "string"
+            },
+            "VERIFICATION_IN_PROGRESS": {
+              "type": "string"
+            },
+            "BLOCKED": {
+              "type": "string"
+            },
+            "ESTABLISHED_WITHIN_MANIFEST_SCOPE": {
+              "type": "string"
+            },
+            "SUSPENDED": {
+              "type": "string"
+            },
+            "REVOKED": {
+              "type": "string"
+            },
+            "SUPERSEDED": {
+              "type": "string"
+            },
+            "QUARANTINED": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "UNVERIFIED_CANDIDATE",
+            "ADOPTED_PENDING_ACTIVATION",
+            "VERIFICATION_IN_PROGRESS",
+            "BLOCKED",
+            "ESTABLISHED_WITHIN_MANIFEST_SCOPE",
+            "SUSPENDED",
+            "REVOKED",
+            "SUPERSEDED",
+            "QUARANTINED"
+          ],
+          "additionalProperties": false
+        },
+        "state_transition_rules": {
+          "type": "object",
+          "properties": {
+            "adopted_pending_activation_requires": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "established_within_manifest_scope_requires": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "state_recognition_attestation_creates_authority": {
+              "type": "boolean"
+            },
+            "unverified_dispute_report_changes_derived_authority_status": {
+              "type": "boolean"
+            },
+            "confirmed_root_level_dispute_changes_status_to": {
+              "type": "string"
+            },
+            "localized_resource_dispute_changes_only_affected_scope": {
+              "type": "boolean"
+            },
+            "state_is_computed_not_mutated": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "adopted_pending_activation_requires",
+            "established_within_manifest_scope_requires",
+            "state_recognition_attestation_creates_authority",
+            "unverified_dispute_report_changes_derived_authority_status",
+            "confirmed_root_level_dispute_changes_status_to",
+            "localized_resource_dispute_changes_only_affected_scope",
+            "state_is_computed_not_mutated"
+          ],
+          "additionalProperties": false
+        },
+        "dispute_handling": {
+          "type": "object",
+          "properties": {
+            "DISPUTE_REPORT_RECEIVED": {
+              "type": "string"
+            },
+            "DISPUTE_CONFIRMED": {
+              "type": "string"
+            },
+            "root_level_confirmed_dispute": {
+              "type": "string"
+            },
+            "unverified_or_unsubstantiated_report": {
+              "type": "string"
+            },
+            "first_party_compromise_notice": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "DISPUTE_REPORT_RECEIVED",
+            "DISPUTE_CONFIRMED",
+            "root_level_confirmed_dispute",
+            "unverified_or_unsubstantiated_report",
+            "first_party_compromise_notice"
+          ],
+          "additionalProperties": false
+        },
+        "append_only_and_checkpoints": {
+          "type": "object",
+          "properties": {
+            "event_stream_chain": {
+              "type": "string"
+            },
+            "signed_checkpoint_required": {
+              "type": "boolean"
+            },
+            "checkpoint_required_fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "independent_checkpoint_publication": {
+              "type": "string"
+            },
+            "consistency_proofs_required": {
+              "type": "boolean"
+            },
+            "same_event_id_different_digest": {
+              "type": "string"
+            },
+            "same_sequence_conflicting_heads": {
+              "type": "string"
+            },
+            "missing_predecessor_digest": {
+              "type": "string"
+            },
+            "checkpoint_rollback_or_equivocation": {
+              "type": "string"
+            },
+            "last_write_wins_allowed": {
+              "type": "boolean"
+            },
+            "fork_recovery": {
+              "type": "string"
+            },
+            "registry_unavailable_or_latest_checkpoint_stale": {
+              "type": "string"
+            },
+            "latest_checkpoint_max_age": {
+              "type": "string"
+            },
+            "checkpoint_stale_after": {
+              "type": "string"
+            },
+            "fork_resolution_signature_requirement": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "event_stream_chain",
+            "signed_checkpoint_required",
+            "checkpoint_required_fields",
+            "independent_checkpoint_publication",
+            "consistency_proofs_required",
+            "same_event_id_different_digest",
+            "same_sequence_conflicting_heads",
+            "missing_predecessor_digest",
+            "checkpoint_rollback_or_equivocation",
+            "last_write_wins_allowed",
+            "fork_recovery",
+            "registry_unavailable_or_latest_checkpoint_stale",
+            "latest_checkpoint_max_age",
+            "checkpoint_stale_after",
+            "fork_resolution_signature_requirement"
+          ],
+          "additionalProperties": false
+        },
+        "role_separation": {
+          "type": "object",
+          "properties": {
+            "event_signer": {
+              "type": "string"
+            },
+            "registry_writer": {
+              "type": "string"
+            },
+            "registry_operator": {
+              "type": "string"
+            },
+            "predicate_verifier": {
+              "type": "string"
+            },
+            "witness": {
+              "type": "string"
+            },
+            "anchor_provider": {
+              "type": "string"
+            },
+            "independent_dispute_verifier": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "event_signer",
+            "registry_writer",
+            "registry_operator",
+            "predicate_verifier",
+            "witness",
+            "anchor_provider",
+            "independent_dispute_verifier"
+          ],
+          "additionalProperties": false
+        },
+        "r7_ledger_boundary": {
+          "type": "object",
+          "properties": {
+            "external_policy_registry_role": {
+              "type": "string"
+            },
+            "r7_ledger_role": {
+              "type": "string"
+            },
+            "ledger_may_originate_governance_status": {
+              "type": "boolean"
+            },
+            "daemon_remains_authoritative_lifecycle_owner_for_stagent_product": {
+              "type": "boolean"
+            },
+            "daemon_must_not_substitute_for_user_product_decisions": {
+              "type": "boolean"
+            },
+            "epr_ledger_disagreement": {
+              "type": "string"
+            },
+            "registry_does_not_take_over_runtime_lifecycle": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "external_policy_registry_role",
+            "r7_ledger_role",
+            "ledger_may_originate_governance_status",
+            "daemon_remains_authoritative_lifecycle_owner_for_stagent_product",
+            "daemon_must_not_substitute_for_user_product_decisions",
+            "epr_ledger_disagreement",
+            "registry_does_not_take_over_runtime_lifecycle"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "registry_id",
+        "registry_schema_id",
+        "registry_schema_version",
+        "purpose",
+        "authority_boundary",
+        "bootstrap",
+        "event_model",
+        "event_types",
+        "authority_basis_rules",
+        "derived_states",
+        "state_transition_rules",
+        "dispute_handling",
+        "append_only_and_checkpoints",
+        "role_separation",
+        "r7_ledger_boundary"
+      ],
+      "additionalProperties": false
+    },
+    "model_selection_record": {
+      "type": "object",
+      "properties": {
+        "record_id": {
+          "type": "string"
+        },
+        "required_before_E0_freeze": {
+          "type": "boolean"
+        },
+        "required_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "selected_model": {
+          "type": "string"
+        },
+        "evidentiary_meaning": {
+          "type": "string"
+        },
+        "E0_must_reference_exact_record_digest": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "record_id",
+        "required_before_E0_freeze",
+        "required_fields",
+        "selected_model",
+        "evidentiary_meaning",
+        "E0_must_reference_exact_record_digest"
+      ],
+      "additionalProperties": false
+    },
+    "e1_boundary": {
+      "type": "object",
+      "properties": {
+        "required_sequence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "E1_may_contain": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "E1_must_not_contain": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "no_retroactive_writeback": {
+          "type": "boolean"
+        },
+        "Initial_Anchor_receipt_must_be_separately_verified_and_referenced_by_BPR_PRE20": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "required_sequence",
+        "E1_may_contain",
+        "E1_must_not_contain",
+        "no_retroactive_writeback",
+        "Initial_Anchor_receipt_must_be_separately_verified_and_referenced_by_BPR_PRE20"
+      ],
+      "additionalProperties": false
+    },
+    "terminal_dag": {
+      "type": "object",
+      "properties": {
+        "dag_schema_id": {
+          "type": "string"
+        },
+        "dag_schema_version": {
+          "type": "string"
+        },
+        "reference_topology": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "BPR_PRE20_contains": {
+          "type": "string"
+        },
+        "T_references": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "T_must_not_reference": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "BP20_RESULT_checks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "BPR_FINAL_contains": {
+          "type": "string"
+        },
+        "Final_Anchor_payload_binds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "receipt_is_inside_own_payload": {
+          "type": "boolean"
+        },
+        "state_recognition_after_independent_receipt_verification": {
+          "type": "boolean"
+        },
+        "BP20_semantics": {
+          "type": "string"
+        },
+        "reference_graph": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "dag_schema_id",
+        "dag_schema_version",
+        "reference_topology",
+        "BPR_PRE20_contains",
+        "T_references",
+        "T_must_not_reference",
+        "BP20_RESULT_checks",
+        "BPR_FINAL_contains",
+        "Final_Anchor_payload_binds",
+        "receipt_is_inside_own_payload",
+        "state_recognition_after_independent_receipt_verification",
+        "BP20_semantics",
+        "reference_graph"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "policy_id",
+    "policy_version",
+    "schema_version",
+    "project",
+    "bootstrap",
+    "roles",
+    "constitution",
+    "required_genesis_package",
+    "identity_and_credential_rules",
+    "service_engagement",
+    "witness_rules",
+    "scope_rules",
+    "predicate_schema",
+    "canonicalization_and_digests",
+    "initial_genesis_anchor",
+    "final_establishment_anchor",
+    "state_model",
+    "effective_time",
+    "failure_rules",
+    "amendment_and_supersession",
+    "no_implied_authorization",
+    "retention_and_audit",
+    "schema_id",
+    "versioning_policy",
+    "account_control_challenge",
+    "bp18_freshness",
+    "external_policy_registry",
+    "model_selection_record",
+    "e1_boundary",
+    "terminal_dag"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stagent.invalid/schemas/r7/policy-document-v2.schema.json",
+  "title": "Stagent R-7 Bootstrap Policy 1.1.0 — Document Schema 2",
+  "description": "Strict closed-object shape for the frozen Candidate R2 body; no approval, signature, adoption, digest or activation is implied."
+}

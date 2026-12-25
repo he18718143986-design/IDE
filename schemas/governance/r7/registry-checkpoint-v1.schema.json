@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stagent.invalid/schemas/r7/registry-checkpoint-v1.schema.json",
+  "title": "Registry checkpoint v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "registry_id",
+    "stream_id",
+    "sequence",
+    "head_digest",
+    "timestamp",
+    "registry_service_key_fingerprint",
+    "signature",
+    "external_inclusion_proof_ref"
+  ],
+  "properties": {
+    "registry_id": {
+      "const": "STAGENT-R7-POLICY-REGISTRY"
+    },
+    "stream_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sequence": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "head_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "registry_service_key_fingerprint": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "signature": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{86}$"
+    },
+    "external_inclusion_proof_ref": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

@@ -1,0 +1,43 @@
+name: R-7 Policy 1.1.0 Schema 2/2 Conformance
+
+on:
+  push:
+    branches: [governance/r7-policy-v1.1.0-schema2-conformance]
+    paths:
+      - "schemas/governance/r7/**"
+      - "scripts/governance/r7_policy_v1_1_0/**"
+      - "tests/governance/test_r7_policy_v1_1_0_conformance.py"
+      - "tests/fixtures/governance/r7-policy-v1.1.0/**"
+      - "docs/governance/audit-registry/r7-policy-v1.1.0-schema2-negative-tests/**"
+      - "requirements-r7-schema.txt"
+      - ".github/workflows/r7-policy-v1.1.0-conformance.yml"
+  pull_request:
+    paths:
+      - "schemas/governance/r7/**"
+      - "scripts/governance/r7_policy_v1_1_0/**"
+      - "tests/governance/test_r7_policy_v1_1_0_conformance.py"
+      - "tests/fixtures/governance/r7-policy-v1.1.0/**"
+      - "docs/governance/audit-registry/r7-policy-v1.1.0-schema2-negative-tests/**"
+      - "requirements-r7-schema.txt"
+      - ".github/workflows/r7-policy-v1.1.0-conformance.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  policy-conformance:
+    name: Schema 2/2 and NEG-01..NEG-64
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install schema validator
+        run: python -m pip install -r requirements-r7-schema.txt
+      - name: Validate frozen Policy Schema 2/2
+        run: python scripts/governance/r7_policy_v1_1_0/validate.py
+      - name: Execute 64 negative and 10 positive cases
+        run: python -m unittest discover -s tests/governance -p 'test_r7_policy_v1_1_0_conformance.py' -v
