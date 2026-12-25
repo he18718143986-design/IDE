@@ -1,17 +1,37 @@
-# R-7 Policy v1.1.0 / BP-20 Review Upload Status
+# R-7 Policy / BP-20 Review Upload Status
 
-Review branch: `review/r7-policy-v1.1.0-bp20-dependency-fix`
-Base `main` commit confirmed immediately before branch creation: `c51306868ce04f9d15413201c727c05c6ad40372`.
+**Review branch:** `review/r7-policy-v1.1.0-bp20-dependency-fix`  
+**Branch base:** `c51306868ce04f9d15413201c727c05c6ad40372`  
+**Source Policy version actually uploaded:** `1.0.0`  
+**Verified v1.0.0 domain-separated SHA-256:** `369a3e384189d16b7ceed10647617c7c1ce0e621aaaa02feee298cfb19468e5d`
 
-## Uploaded review artifacts
+## Uploaded source files
 
-- `r7-bootstrap-dependency-graph.json` — dependency graph for the bootstrap package and BP-20 terminal transition.
-- `validate-r7-bootstrap-dag.py` — Python standard-library-only DAG and BP-20 invariant validator.
-- `validation-output.log` — captured output from executing the validator.
-- `policy-digest-bp20-acyclicity-audit.md` — audit report and corrected dependency model.
+- `source-v1.0.0/Stagent_R7_Bootstrap_Policy_v1_DRAFT.json`
+- `source-v1.0.0/Stagent_R7_Bootstrap_Policy_v1_DRAFT.canonical.json`
+- `bp20-dag/Stagent_R7_Bootstrap_Dependency_Graph.json`
+- `bp20-dag/Stagent_R7_Acyclicity_Validation.py`
+- `source-uploads/Stagent_R7_Policy_Digest_and_BP20_Acyclicity_Audit_as-uploaded.md`
 
-## Policy JSON files not uploaded
+The directory `README.md` documents the organization. `source-v1.0.0/policy-and-dag-validation.log` records the actual local verification results.
 
-`Stagent_R7_Bootstrap_Policy_v1.1.0_DRAFT.json` and its `.canonical.json` counterpart were not available among the supplied files in this execution. They are intentionally not fabricated from templates. The supplied expected value `369a3e384189d16e15413201c727c05c6ad40372` is 40 hexadecimal characters and therefore is not a valid SHA-256 digest (64 hexadecimal characters). No RFC 8785/JCS digest is asserted for the absent policy bytes.
+## Verification
 
-The policy-readable and canonical JSON files must be supplied and validated before policy digest, Genesis Declaration, Scope Manifest, and downstream E0 bindings can be considered final. Uploading the available audit materials does not establish trust, identity, rights, witness validity, anchor receipts, Product Owner authority, or operational permission.
+- Readable/canonical JSON parsed object equality: PASS.
+- Duplicate-key check: PASS.
+- Canonical byte comparison using Node.js v22.16.0 ECMAScript serialization and default UTF-16 property ordering: PASS for the uploaded ASCII-only policy object (no numeric JSON nodes).
+- Canonical byte length: 20,411.
+- Policy v1.0.0 digest: `369a3e384189d16b7ceed10647617c7c1ce0e621aaaa02feee298cfb19468e5d`.
+- DAG validator: `EXIT_CODE=0`, `RESULT=ACYCLIC`, 19 nodes, 62 edges.
+
+The previously supplied 40-character value `369a3e384189d16e15413201c727c05c6ad40372` is not a SHA-256 digest. The earlier `f9d650...` value is not accepted as the verified v1.0.0 digest.
+
+## Version boundary
+
+The uploaded policy files are the original v1.0.0 draft and are preserved unchanged. They contain the previous BP-20 wording. This commit does **not** claim to contain the corrected Policy v1.1.0 candidate JSON pair. A substantive BP-20 amendment must be a separate v1.1.0 candidate with its own canonical bytes and version-specific digest; it must not overwrite source v1.0.0.
+
+No Scope Manifest digest or E0 digest has been computed because the final evidence-bearing artifacts are not populated/frozen.
+
+## Authorization
+
+No declaration was signed or submitted. No identity, GitHub account, key, witness or external anchor was verified or created. No trust root was established. No task status was changed. No implementation, task conversion, PR approval, merge, runtime acceptance or release authorization is granted.
