@@ -1,44 +1,49 @@
-# Stagent R-7 Review Package — Uploaded Sources
+# Stagent R-7 Review Package — Uploaded Sources and DAG Validation
 
 **Repository:** `he18718143986-design/IDE`  
 **Branch:** `review/r7-policy-v1.1.0-bp20-dependency-fix`  
 **Base main SHA at branch creation:** `c51306868ce04f9d15413201c727c05c6ad40372`  
-**Current source policy version uploaded:** `1.0.0` (draft; preserved as supplied)
+**Policy source actually uploaded:** v1.0.0 draft; preserved unchanged
 
-## Directory map
+## Authoritative files
 
-### `source-v1.0.0/`
-- `Stagent_R7_Bootstrap_Policy_v1_DRAFT.json`
-- `Stagent_R7_Bootstrap_Policy_v1_DRAFT.canonical.json`
+- `source-v1.0.0/`: immutable Policy v1.0.0 readable/canonical source pair and its historical intake log.
+- `bp20-dag/r7-bootstrap-dependency-graph.json`: canonical DAG version 2.
+- `scripts/governance/validate_r7_bootstrap_dag.py`: single authoritative DAG validator.
+- `tests/governance/test_r7_bootstrap_dag.py`: 15 mutation tests.
+- `source-uploads/stagent-r7-policy-digest-and-bp20-acyclicity-audit-as-uploaded.md`: one preserved upload snapshot. Its bytes are unchanged; it records the original review state.
+- `policy-digest-bp20-acyclicity-audit.md`: current review summary and corrected DAG interpretation.
+- `upload-status.md`: current package inventory and validation boundary.
+- `validation-output.log`: local validator and mutation-test output for DAG version 2.
 
-These are the supplied Policy v1.0.0 source pair. Do not edit these files in place.
+The two previously stored source-upload Markdown copies were byte-identical. One canonical upload snapshot is retained; the duplicate copy is removed. The duplicate DAG JSON files and duplicate validators are consolidated into one graph and one validator.
 
-### `bp20-dag/`
-- `Stagent_R7_Bootstrap_Dependency_Graph.json`
-- `Stagent_R7_Acyclicity_Validation.py`
+## DAG version 2
 
-The Python validator expects the graph file beside it in this directory.
+The graph has 19 required nodes and 64 edges. The critical account-control challenge dependencies are:
 
-### `source-uploads/`
-- `Stagent_R7_Policy_Digest_and_BP20_Acyclicity_Audit_as-uploaded.md`
+- `P -> ACCTV`
+- `S -> ACCTV`
+- `P -> S`
 
-This is the supplied audit, preserved as an upload snapshot. Its historical statements are not silently rewritten; consult the verification note below for the current file checks.
+This ordering follows the E0 input contract: the challenge is bound to the claim identifier, policy digest and frozen Scope Manifest digest. The graph models the policy input (`P`) and frozen Scope Manifest (`S); the claim identifier is preallocated context, not a separate graph node in this version.
 
-## Verification note
+The validator keeps required nodes, required edges, forbidden edges and exact terminal-record relationships in fixed code constants, independently of the input JSON. The input graph cannot make a missing invariant pass by deleting its own `forbidden_dependencies` declaration.
 
-- Parsed JSON object equality: PASS.
-- Duplicate JSON key check: PASS.
-- Canonical bytes compared using Node.js v22.16.0 ECMAScript serialization and default UTF-16 property ordering: PASS for the uploaded ASCII-only policy object (no numeric JSON nodes).
-- Canonical byte length: `20411`.
-- Policy v1.0.0 domain-separated SHA-256: `369a3e384189d16b7ceed10647617c7c1ce0e621aaaa02feee298cfb19468e5d`.
-- BP-20 dependency graph: `ACYCLIC`, 19 nodes, 62 edges.
+## Validation
 
-The previously circulated 40-character string `369a3e384189d16e15413201c727c05c6ad40372` is not a SHA-256 digest. The old `f9d650...` reference is not used as the verified v1.0.0 digest.
+A local pre-commit harness used Python 3.13.5 and reported:
 
-## Version boundary
+- Validator: PASS; 19 nodes, 64 edges; topology acyclic.
+- Mutation suite: 15 tests passed.
+- The mutation suite demonstrates rejection of removed mandatory edges, missing nodes, reduced/removed forbidden-edge policy, forbidden edges, duplicate nodes, unknown edges, duplicate JSON keys and cycles.
 
-The supplied policy is v1.0.0 and contains the previous BP-20 wording. Any substantive BP-20 correction belongs in a separate v1.1.0 candidate with its own content, canonical bytes, version-specific digest and review. No v1.1.0 policy files are represented as uploaded by this source-only package.
+The CI workflow now includes a dedicated `R-7 bootstrap DAG` job to repeat the validator and mutation suite from the actual checkout. GitHub Actions results for the new PR head remain the authoritative CI evidence; local results are not represented as a GitHub run.
+
+## Policy version boundary
+
+The supplied policy source pair is v1.0.0 and contains the earlier BP-20 wording. The original source files and their historical intake log are not edited. This package does **not** contain a corrected Policy v1.1.0 JSON/canonical JSON pair and does not claim a v1.1.0 digest. The v1.0.0 digest/canonicalization record remains separately qualified in the current review summary; it is not transferred to a future policy version.
 
 ## Governance boundary
 
-This package does not establish identity, account control, signing-key binding, rights, witness validity, either external anchor, or the governance trust root. It does not authorize signing, implementation, task conversion, PR approval, merge, runtime acceptance or release. GOV-003, GOV-004 and GOV-005 remain unchanged.
+This package does not establish natural-person identity, account control, signing-key binding, rights, Witness validity, either external anchor, or the governance trust root. It does not authorize Genesis signing, task conversion, further implementation, PR approval, merge, runtime acceptance or release. GOV-003, GOV-004 and GOV-005 remain unchanged.

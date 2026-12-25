@@ -1,38 +1,97 @@
-# Stagent R-7 Policy Digest and BP-20 Acyclicity Review
+# Stagent R-7 Policy Digest and BP-20 DAG Integrity Review
 
 **Review branch:** `review/r7-policy-v1.1.0-bp20-dependency-fix`  
 **Repository:** `he18718143986-design/IDE`  
-**Base:** `main` at `c51306868ce04f9d15413201c727c05c6ad40372` (re-read immediately before branch creation)  
-**Model:** B — Founder-Governed Genesis with bounded self-establishment assumption (selected; not re-opened)  
-**Disposition:** `BLOCKED_ON_DESIGN_REMEDIATION_AND_EXTERNAL_EVIDENCE`
+**Base:** `main` at `c51306868ce04f9d15413201c727c05c6ad40372`  
+**Model:** B — Founder-Governed Genesis with bounded self-establishment assumption (selected; not reopened)  
+**Disposition:** `BLOCKED_ON_POLICY_V1.1.0_ARTIFACT_AND_EXTERNAL_EVIDENCE`
 
-## Digest integrity
+## Policy artifact and digest boundary
 
-The exact readable and canonical Policy v1.1.0 JSON inputs were not present in the supplied execution files and were not found in the repository's indexed `main` tree. Consequently, parse-tree equality, canonical-byte equality, and an RFC 8785/JCS digest cannot be asserted. The supplied value `369a3e384189d16e15413201c727c05c6ad40372` contains 40 hexadecimal characters, not the 64 required for SHA-256. The historical 64-character value `f9d650adf6dc6ecf41767353244ae3e2bae381efbf4c2a5af201ad9f6e98bf79` is not accepted as a verified digest. A prior standard-library JSON serialization hash is also not accepted as proof of JCS conformance.
+The committed source pair remains the original Policy v1.0.0 draft under `source-v1.0.0/`. Those files and their historical intake log are preserved unchanged.
 
-Policy v1.0.0 must remain immutable. The proposed v1.1.0 candidate must be built from the exact reviewed policy object and exact canonical bytes, with a version-specific domain separator. The readable and canonical files, Genesis Declaration, Scope Manifest, and E0 must all bind the same finalized policy version and digest. No placeholder policy JSON or digest has been published by this review branch.
+This package does not contain the corrected Policy v1.1.0 readable JSON and canonical JSON pair. Therefore no v1.1.0 parse-tree equality, canonical-byte equality or version-specific digest is asserted.
 
-## BP-20 dependency correction
+The 40-character value `369a3e384189d16e15413201c727c05c6ad40372` is not a SHA-256 digest. The 64-character value recorded in the original intake is retained as a historical reported value, but this DAG remediation does not claim to have independently established RFC 8785/JCS conformance for it. The prior standard-library JSON serialization candidate is not promoted to a JCS-verified digest.
 
-The acyclic order is:
+Policy v1.0.0 remains immutable. A future v1.1.0 candidate requires its own exact policy bytes, a pinned RFC 8785/JCS implementation, duplicate-key rejection, canonical byte comparison, domain-separated digest and independent reproduction. No Policy v1.1.0 artifact or digest is fabricated here.
 
-`P -> IDV -> ACCTV -> S -> KEYBIND -> E0 -> D -> SIG -> WITNESS -> E1 -> IA_PAYLOAD -> IA_RECEIPT_VERIFIED -> BPR_PRE20 -> T -> BP20_RESULT -> BPR_FINAL -> FA_PAYLOAD -> FA_RECEIPT_VERIFIED -> STATE_RECOGNITION`
+## BP-20 and bootstrap DAG correction
 
-The graph contains 19 nodes and 62 dependency edges. `BPR-PRE-20` freezes BP-01 through BP-19. Immutable terminal intent `T` references the exact `BPR-PRE-20` digest and upstream inputs, but never `BPR-FINAL`. `BP20_RESULT` validates exactly `BPR-PRE-20` and `T`. `BPR-FINAL` aggregates BP-01 through BP-20 and references `BPR-PRE-20`, `T`, and `BP20_RESULT`. The Final Establishment Anchor binds `BPR-FINAL`, `T`, and upstream digests. The final receipt is verified outside its own payload; state recognition is a separate append-only event.
+The canonical graph is `bp20-dag/r7-bootstrap-dependency-graph.json`, version 2. It contains 19 required nodes and 64 edges.
 
-Forbidden edges include `BPR-FINAL -> T`, `FA_RECEIPT_VERIFIED -> FA_PAYLOAD`, and `STATE_RECOGNITION -> FA_PAYLOAD`. The validator checks acyclicity, unknown/self/duplicate edges, these forbidden edges, and the BP-20-specific reference rules.
+The E0 template binds the account-control challenge to `claim_id`, `policy_digest` and `scope_manifest_digest`. Therefore the account-control challenge cannot precede the policy input and frozen Scope Manifest. The corrected direct dependencies are:
 
-## Validation result
+- `P -> S`
+- `P -> ACCTV`
+- `S -> ACCTV`
 
-The checked-in Python validator uses only the Python standard library. Captured local execution result: `EXIT_CODE=0`, `RESULT=ACYCLIC`, `NODE_COUNT=19`, `EDGE_COUNT=62`. See `validation-output.log`.
+The claim identifier is a preallocated identifier in the E0 contract, not a distinct node in the current 19-node graph. If claim-ID allocation is intended to be an independently scheduled artifact, that needs a separately reviewed graph-model change; this fix does not invent another node.
 
-## Governance and authority boundaries
+The graph also requires:
+- `FA_PAYLOAD -> FA_RECEIPT_VERIFIED`
+- `FA_RECEIPT_VERIFIED -> STATE_RECOGNITION`
 
-This is a design and artifact-integrity review only. The Supervisor has no execution authority; the Daemon remains lifecycle owner, not product decision-maker; Product Owner governance representation does not replace project-specific Runtime User Authority. No IP ownership, founder identity, account authority, third-party rights, witness validity, anchor receipt, Product Owner authority, task status, implementation permission, or release authorization is established by these files. Unknown/disputed resources remain excluded by default. No automatic implementation, PR, merge, acceptance, or release permission follows.
+The BP-20 chain remains:
+- `BPR_PRE20` and `T` feed `BP20_RESULT`;
+- `BPR_PRE20`, `T` and `BP20_RESULT` feed `BPR_FINAL`;
+- `BPR_FINAL` and `T` feed `FA_PAYLOAD`;
+- the receipt is verified outside its own payload;
+- state recognition follows verified receipt.
 
-## Required blockers
+Forbidden edges remain fixed:
+- `BPR_FINAL -> T`
+- `FA_RECEIPT_VERIFIED -> FA_PAYLOAD`
+- `STATE_RECOGNITION -> FA_PAYLOAD`
 
-1. Supply the exact Policy v1.1.0 readable JSON and its canonical JSON bytes.
-2. Verify parse-tree equality, byte-for-byte canonical equality with an identified RFC 8785/JCS implementation, and compute the domain-separated SHA-256 digest from the exact bytes.
-3. Regenerate and cross-check Genesis Declaration, Scope Manifest, and all downstream digests including E0 against that single finalized policy digest.
-4. Complete the separately required external identity, account-control, key-binding, rights, witness, and anchor evidence; keep authority unestablished until every mandatory predicate is met.
+## Validator and negative-test design
+
+The single authoritative validator is `scripts/governance/validate_r7_bootstrap_dag.py`. Required nodes, required direct edges, forbidden edges and exact terminal-record relationships are fixed in code and are not read from the input graph. The validator rejects missing or unknown nodes, missing mandatory edges, incomplete forbidden-edge declarations, forbidden edges, malformed/duplicate dependencies, duplicate JSON keys, self-edges, cycles and unsupported graph versions.
+
+The mutation tests are in `tests/governance/test_r7_bootstrap_dag.py`. The 15 cases include:
+1. Valid canonical graph.
+2. Missing required node.
+3. Missing `P -> S`.
+4. Missing `S -> ACCTV`.
+5. Missing `P -> ACCTV`.
+6. Missing `FA_PAYLOAD -> FA_RECEIPT_VERIFIED`.
+7. Missing `FA_RECEIPT_VERIFIED -> STATE_RECOGNITION`.
+8. Missing forbidden-dependency policy.
+9. Reduced forbidden-dependency policy.
+10. Forbidden `BPR_FINAL -> T`.
+11. Missing `BPR_PRE20 -> T`.
+12. Duplicate node.
+13. Unknown dependency.
+14. Cycle.
+15. Duplicate JSON key.
+
+The scripts are placed under the existing `scripts/**` and `tests/**` knowledge modules. No new knowledge module or change to the knowledge rules is needed. The original Python files under the audit-documents directory were removed from that unregistered source location.
+
+## Local validation record
+
+A temporary repository-shaped harness built from the graph, validator and mutation-test contents used Python 3.13.5:
+
+```text
+RESULT=PASS
+TOPOLOGY=ACYCLIC
+NODE_COUNT=19
+EDGE_COUNT=64
+REQUIRED_EDGE_COUNT=15
+FORBIDDEN_EDGE_RULE_COUNT=3
+MUTATION_TESTS=15
+MUTATION_TEST_EXIT=0
+```
+
+The CI workflow includes a dedicated `R-7 bootstrap DAG` job to repeat the validator and mutation suite in the actual GitHub checkout. The GitHub Actions run for the new PR head is the authoritative CI record and must be checked separately; local execution is not presented as CI success.
+
+## Remaining blockers
+
+1. Provide and review the exact Policy v1.1.0 readable JSON and canonical JSON.
+2. Independently verify RFC 8785/JCS bytes and the version-specific domain-separated digest.
+3. Freeze the final Scope Manifest and E0 and reconcile every downstream reference against the same policy digest.
+4. Complete external identity, account-control, signing-key, rights, Witness and anchor evidence.
+5. Independently review the new PR head and its complete GitHub Actions result.
+
+## Governance and authorization boundary
+
+This update corrects the audit DAG, validator, negative tests, file naming and CI execution path only. It does not establish founder identity, account authority, signing-key binding, IP rights, Witness validity, anchor receipt or the governance trust root. It does not sign or submit a Genesis Declaration. It does not change GOV-003, GOV-004 or GOV-005, establish any task conversion, or authorize further implementation, PR approval, merge, runtime acceptance or release.
