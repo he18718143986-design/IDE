@@ -18,7 +18,7 @@ def bp18():
  aa=[]
  for i,c in enumerate(cs):
   subjects=sorted(V.BP18_MINIMUM_SUBJECTS[c])
-  aa.append({'source_id':f's{i}','source_class':c,'source_identity_ref':f'provider:{c}','source_identity_fingerprint':dg(chr(110+i)),'source_identity_attestation_ref':f'source-identity-attestation:{i}','source_contract_ref':f'source-contract:{i}','source_contract_classes':[c],'trust_basis_ref':f'trust:{c}','query_scope':'all root subjects and minimum coverage items','query_started_at':iso(NOW-timedelta(minutes=2)),'query_completed_at':iso(NOW-timedelta(minutes=1)),'source_as_of_at':iso(NOW-timedelta(minutes=1)),'clock_uncertainty_ms':1000,'policy_max_age':V.MAX[c],'verifier_identity_ref':f'verifier:{c}','result_ref':f'r{i}','coverage':{'complete':True,'covered_subjects':subjects,'uncovered_subjects':[],'covered_requirements':sorted(V.BP18_REQUIRED_COVERAGE[c])},'response_digest':dg(chr(97+i)),'attestation_signature_ref':f'sig{i}'})
+  aa.append({'source_id':f's{i}','source_class':c,'source_identity_ref':f'provider:{c}','source_identity_fingerprint':dg(chr(97+i)),'source_identity_attestation_ref':f'source-identity-attestation:{i}','source_contract_ref':f'source-contract:{i}','source_contract_classes':[c],'trust_basis_ref':f'trust:{c}','query_scope':'all root subjects and minimum coverage items','query_started_at':iso(NOW-timedelta(minutes=2)),'query_completed_at':iso(NOW-timedelta(minutes=1)),'source_as_of_at':iso(NOW-timedelta(minutes=1)),'clock_uncertainty_ms':1000,'policy_max_age':V.MAX[c],'verifier_identity_ref':f'verifier:{c}','result_ref':f'r{i}','coverage':{'complete':True,'covered_subjects':subjects,'uncovered_subjects':[],'covered_requirements':sorted(V.BP18_REQUIRED_COVERAGE[c])},'response_digest':dg(chr(97+i)),'attestation_signature_ref':f'sig{i}'})
  return {'profile':p,'attestations':aa}
 def regpayload(seq='1',prev=None,role='FOUNDER_CLAIMANT_ASSERTION_ONLY'):
  return {'registry_id':'STAGENT-R7-POLICY-REGISTRY','registry_schema_version':'1','stream_id':'stream:claim','sequence':seq,'event_id':'123e4567-e89b-42d3-a456-426614174002','event_type':'GENESIS_CLAIM_SUBMITTED','occurred_at':iso(NOW),'policy_ref':{'policy_id':'STAGENT-R7-BOOTSTRAP-POLICY','policy_version':'1.1.0','schema_version':'2','predicate_schema_version':'2','policy_digest':dg('a')},'claim_ref':{'claim_id':'123e4567-e89b-42d3-a456-426614174000'},'content_digest':dg('b'),'previous_event_digest':prev,'signer':{'role':role,'identity_ref':'signer','key_fingerprint':dg('c')},'basis_ref':'basis:assertion'}
@@ -138,13 +138,13 @@ def terminal_bundle():
  tr={'intent':{'claim_id':pre['claim_id'],'declaration_version':1,'target_state':V.TERMINAL_STATE,'final_anchor_request_id':'123e4567-e89b-42d3-a456-426614174099','authority_effective_at_rule':V.TERMINAL_TIME_RULE,'unresolved_placeholders':[],'bpr_pre20_digest':pre['digest'],'upstream_digests':up},'intent_digest':dg('2')}
  b20={'bpr_pre20_digest':pre['digest'],'transition_digest':tr['intent_digest'],'status':'PASS','claim_id':pre['claim_id'],'declaration_version':1,'digest':dg('3')}
  final={'bpr_pre20_digest':pre['digest'],'bp20_result_digest':b20['digest'],'predicate_ids':[f'BP-{i:02d}' for i in range(1,21)],'digest':dg('4')}
- fa={'bpr_final_digest':final['digest'],'transition_digest':tr['intent_digest'],'final_anchor_request_id':tr['final_anchor_request_id'],'upstream_digests':up}
+ fa={'bpr_final_digest':final['digest'],'transition_digest':tr['intent_digest'],'final_anchor_request_id':tr['intent']['final_anchor_request_id'],'upstream_digests':up}
  return pre,tr,b20,final,fa
 def fork_envelope():
  p=regpayload(role='DUAL_INDEPENDENT_VERIFIER_RESOLUTION');p['event_type']='REGISTRY_FORK_RESOLUTION'
  heads=[{'stream_id':'stream:claim','sequence':'2','head_digest':dg('d'),'previous_event_digest':dg('c')},{'stream_id':'stream:claim','sequence':'2','head_digest':dg('e'),'previous_event_digest':dg('c')}]
  refs=[{'head_digest':h['head_digest'],'branch_ref':f'branch:{i}'} for i,h in enumerate(heads)]
- sigs=[{'signer_identity_ref':f'verifier:{i}','key_fingerprint':dg(chr(102+i)),'signer_role':'INDEPENDENT_VERIFIER_ATTESTATION','independence_attestation_ref':f'independence:{i}','signature_profile_id':'STAGENT-R7-ED25519-JCS-SIGNATURE-V1','signature':base64.urlsafe_b64encode(bytes([i])*64).decode().rstrip('=')} for i in range(2)]
+ sigs=[{'signer_identity_ref':f'verifier:{i}','key_fingerprint':dg(chr(101+i)),'signer_role':'INDEPENDENT_VERIFIER_ATTESTATION','independence_attestation_ref':f'independence:{i}','signature_profile_id':'STAGENT-R7-ED25519-JCS-SIGNATURE-V1','signature':base64.urlsafe_b64encode(bytes([i])*64).decode().rstrip('=')} for i in range(2)]
  fr={'resolution_id':'123e4567-e89b-42d3-a456-426614174098','competing_branch_heads':heads,'preserved_branch_refs':refs,'consistency_proof_refs':['proof:one','proof:two'],'canonical_head_digest':dg('d'),'independence_assessment_refs':['independence:0','independence:1']}
  return p,rege(p,'f',sigs,fr),heads
 def n65():
