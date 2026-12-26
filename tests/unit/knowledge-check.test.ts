@@ -334,7 +334,6 @@ describe("TASK-L.12 TD-10：docs/system/** 不计入文件预算", () => {
   });
 });
 
-
 describe("TASK-L.12 KB-1 historical candidate archive boundary", () => {
   let root: string;
 
@@ -346,7 +345,7 @@ describe("TASK-L.12 KB-1 historical candidate archive boundary", () => {
     safeRmSync(root);
   });
 
-  it("excludes archived candidate source while still rejecting uncovered active source", () => {
+  it("ignores candidate snapshots but enforces active source coverage", () => {
     writeModulesYaml(root, [baseModule()]);
     fs.writeFileSync(
       path.join(root, "docs", "system", "changelog.md"),
