@@ -18,7 +18,9 @@ export function classifyChangedPaths(paths) {
     };
   }
 
-  const normalized = paths.map((value) => String(value).replaceAll("\\", "/"));
+  const normalized = paths.map((value) =>
+    String(value).replaceAll("\\", "/"),
+  );
   const hasCandidateArchive = normalized.some((file) =>
     file.startsWith("governance/r7/candidates/"),
   );
@@ -68,7 +70,12 @@ function main() {
     try {
       const output = execFileSync(
         "git",
-        ["diff", "--name-only", "-z", `${process.env.BASE_SHA}...${process.env.HEAD_SHA}`],
+        [
+          "diff",
+          "--name-only",
+          "-z",
+          `${process.env.BASE_SHA}...${process.env.HEAD_SHA}`,
+        ],
         { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
       );
       const paths = output.split("\0").filter(Boolean);
@@ -90,6 +97,9 @@ function main() {
   console.log(`decision: code=${value} (${result.reason})`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(resolve(process.argv[1])).href
+) {
   main();
 }
