@@ -43,6 +43,12 @@ export interface CheckKnowledgeResult {
 }
 
 const DOCS_SYSTEM_GLOB = "docs/system/**";
+const CANDIDATE_ARCHIVE_PREFIX = "governance/r7/candidates/";
+
+/** Historical candidate snapshots are immutable artifacts, not active source. */
+function isCandidateArchivePath(filePath: string): boolean {
+  return normalizePath(filePath).startsWith(CANDIDATE_ARCHIVE_PREFIX);
+}
 
 const SOURCE_FILE_RE = /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs|py|go|rs)$/;
 
@@ -210,8 +216,15 @@ export function checkKnowledge(
   const filesForKb1: string[] = input.allSourceFiles
     ? walkSourceFiles(worktreeDir)
         .map((abs) => normalizePath(path.relative(worktreeDir, abs)))
-        .filter((p) => p.length > 0 && !p.startsWith(".."))
-    : changedFiles(worktreeDir, input.baseSha, input.candidateSha);
+        .filter(
+          (p) =>
+            p.length > 0 &&
+            !p.startsWith("..") &&
+            !isCandidateArchivePath(p),
+        )
+    : changedFiles(worktreeDir, input.baseSha, input.candidateSha).filter(
+        (p) => !isCandidateArchivePath(p),
+      );
 
   for (const file of filesForKb1) {
     if (isDocsSystemPath(file)) continue;
@@ -319,7 +332,7 @@ function escapeRegExp(s: string): string {
 
 /** Worker 指令「你会被这样检查」追加摘要（verification-strategy §8 第 3 项） */
 export const KNOWLEDGE_CHECK_RULE_SUMMARIES: readonly string[] = [
-  "KB-1：本次改动的每个文件（排除 docs/system/**）须被 modules.yaml 某模块 paths 覆盖",
+  "KB-1：活动源码/改动文件（排除 docs/system/** 与 governance/r7/candidates/** 历史候选归档）须被 modules.yaml 某模块 paths 覆盖",
   "KB-2：docs/system/changelog.md 须有以本合同号开头的条目",
   "KB-3：DesignNote decisions_add 每项须对应 decisions/ 下新文件",
   "KB-4：modules.yaml 通过 Schema 校验且 depends_on 无环",
