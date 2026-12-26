@@ -350,7 +350,7 @@ describe("TASK-L.12 KB-1 historical candidate archive boundary", () => {
     writeModulesYaml(root, [baseModule()]);
     fs.writeFileSync(
       path.join(root, "docs", "system", "changelog.md"),
-      "## repo-knowledge-baseline\\n- baseline\\n",
+      "## repo-knowledge-baseline\n- baseline\n",
     );
 
     const archiveDir = path.join(
@@ -364,17 +364,17 @@ describe("TASK-L.12 KB-1 historical candidate archive boundary", () => {
     fs.mkdirSync(archiveDir, { recursive: true });
     fs.writeFileSync(
       path.join(archiveDir, "historical-validator.mjs"),
-      "export const historical = true;\\n",
+      "export const historical = true;\n",
     );
     fs.writeFileSync(
       path.join(archiveDir, "historical-validator.py"),
-      "historical = True\\n",
+      "historical = True\n",
     );
 
     fs.mkdirSync(path.join(root, "daemon"), { recursive: true });
     fs.writeFileSync(
       path.join(root, "daemon", "unmapped.ts"),
-      "export const active = true;\\n",
+      "export const active = true;\n",
     );
 
     git(root, ["add", "-A"]);
