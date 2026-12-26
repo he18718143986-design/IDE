@@ -1,0 +1,120 @@
+{
+  "title": "E1 Post-Signing Evidence Manifest Schema 2",
+  "type": "object",
+  "required": [
+    "record_type",
+    "document_schema_version",
+    "policy_version",
+    "claim_id",
+    "manifest_id",
+    "manifest_version",
+    "policy_ref",
+    "scope_manifest_ref",
+    "e0_ref",
+    "declaration_ref",
+    "signature_ref",
+    "witness_attestation_ref",
+    "witness_conflict_disclosure_ref",
+    "frozen_at",
+    "manifest_digest",
+    "included_artifact_types",
+    "prohibited_fields",
+    "predicate_schema_version",
+    "signed_bytes_digest",
+    "signature_digest"
+  ],
+  "properties": {
+    "record_type": {
+      "const": "E1_POST_SIGNING_EVIDENCE_MANIFEST"
+    },
+    "document_schema_version": {
+      "const": "2"
+    },
+    "policy_version": {
+      "const": "1.1.0"
+    },
+    "claim_id": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "manifest_id": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "manifest_version": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "policy_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "scope_manifest_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "e0_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "declaration_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "signature_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "witness_attestation_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "witness_conflict_disclosure_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "frozen_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "manifest_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "included_artifact_types": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      },
+      "const": [
+        "POLICY",
+        "SCOPE_MANIFEST",
+        "E0",
+        "DECLARATION",
+        "SIGNATURE",
+        "WITNESS_ATTESTATION",
+        "WITNESS_CONFLICT_DISCLOSURE"
+      ]
+    },
+    "prohibited_fields": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "const": [
+        "initial_anchor_payload",
+        "initial_anchor_receipt",
+        "initial_anchor_timestamp",
+        "initial_anchor_inclusion_proof",
+        "initial_anchor_verification_event",
+        "bpr_pre20",
+        "terminal_transition_intent",
+        "bpr_final",
+        "final_anchor_payload",
+        "final_anchor_receipt"
+      ]
+    },
+    "predicate_schema_version": {
+      "const": "2"
+    },
+    "signed_bytes_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "signature_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.stagent.invalid/r7/1.1.0/e1-post-signing-evidence-manifest.schema.json"
+}

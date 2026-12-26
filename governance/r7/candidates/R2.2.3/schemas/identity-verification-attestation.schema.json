@@ -1,0 +1,60 @@
+{
+  "title": "Natural-Person Identity Verification Attestation Schema 2",
+  "type": "object",
+  "required": [
+    "record_type",
+    "document_schema_version",
+    "policy_version",
+    "subject_ref",
+    "verifier_identity_ref",
+    "verification_policy_ref",
+    "verification_method",
+    "jurisdiction",
+    "verified_at",
+    "result",
+    "attestation_digest"
+  ],
+  "properties": {
+    "record_type": {
+      "const": "NATURAL_PERSON_IDENTITY_VERIFICATION_ATTESTATION"
+    },
+    "document_schema_version": {
+      "const": "2"
+    },
+    "policy_version": {
+      "const": "1.1.0"
+    },
+    "subject_ref": {
+      "$ref": "common.schema.json#/$defs/subject_ref"
+    },
+    "verifier_identity_ref": {
+      "$ref": "common.schema.json#/$defs/subject_ref"
+    },
+    "verification_policy_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "verification_method": {
+      "type": "string",
+      "minLength": 1
+    },
+    "jurisdiction": {
+      "type": "string",
+      "minLength": 1
+    },
+    "verified_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "result": {
+      "const": "PASS"
+    },
+    "attestation_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "raw_identity_material_in_package": {
+      "const": false
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.stagent.invalid/r7/1.1.0/identity-verification-attestation.schema.json"
+}

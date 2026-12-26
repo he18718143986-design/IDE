@@ -1,0 +1,2011 @@
+{
+  "document_type": "STAGENT_R7_DAG_TO_POLICY_ARTIFACT_CONTRACT_CROSSWALK",
+  "document_schema_version": "2",
+  "policy_id": "STAGENT-R7-BOOTSTRAP-POLICY",
+  "candidate_policy_version": "1.1.0",
+  "candidate": "Policy v1.1.0 Candidate R2.2.3",
+  "upstream_reference": {
+    "repository": "he18718143986-design/IDE",
+    "pr_number": "804",
+    "pr_head_sha": "a0dfb46419c17d3a5e8646c22896c7282ba7b87a",
+    "dag_path": "docs/governance/audit-registry/r7-policy-v1.1.0-bp20-dependency-fix/bp20-dag/r7-bootstrap-dependency-graph.json",
+    "dag_blob_sha": "be70578bb7b89b965e867e96db664eda9f7e9631",
+    "dag_schema": "STAGENT-R7-BOOTSTRAP-DAG",
+    "dag_version": "2",
+    "node_count": "19",
+    "direct_edge_count": "64"
+  },
+  "edge_semantics": "A -> B means B MUST contain an exact digest-bound reference to A's immutable output and required fields. It is a direct artifact input/commitment contract, not merely a recommended chronological sequence.",
+  "evidence_classes": {
+    "INHERITED_V1_0_AND_REFINED": "The source policy v1.0.0 already establishes the governing predicate or evidence responsibility; R2 makes the artifact reference exact.",
+    "NEW_R2_NORMATIVE_CONTRACT": "The older v1.0.0 text did not fully define this direct edge; Candidate R2 explicitly adds it as a new binding requirement."
+  },
+  "edges": [
+    {
+      "edge_id": "R7E-001",
+      "from": "P",
+      "to": "S",
+      "producer_artifact": "Policy v1.1.0 Candidate R2.2.3 canonical artifact",
+      "consumer_artifact": "Canonical Project Governance Scope Manifest",
+      "consumer_required_fields": [
+        "policy_ref.digest",
+        "policy_version",
+        "document_schema_version",
+        "predicate_schema_version"
+      ],
+      "necessity": "The manifest must be authored against one frozen policy/schema combination; otherwise its allow-list and validation rules are ambiguous.",
+      "normative_source_and_evidence_class": "R2 Section5.2 Project Scope Manifest Contract; inherited v1.0.0 scope_rules.",
+      "negative_test_id": "NEG-EDGE-001",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/project-scope-manifest.schema.json",
+      "producer_schema_files": [
+        "policy/Policy-v1.1.0-Candidate-R2.2.3.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "policy_digest",
+        "consumer_digest_field_path": "policy_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "POLICY_DOMAIN_SEPARATED_CANONICAL_BYTES",
+        "producer_schema_file": "policy/Policy-v1.1.0-Candidate-R2.2.3.json",
+        "producer_field_is_computed": true
+      }
+    },
+    {
+      "edge_id": "R7E-002",
+      "from": "P",
+      "to": "ACCTV",
+      "producer_artifact": "Policy v1.1.0 Candidate R2.2.3 canonical artifact",
+      "consumer_artifact": "GitHub Account-Control Verification Attestation",
+      "consumer_required_fields": [
+        "challenge.payload.policy_digest",
+        "challenge_profile",
+        "challenge_digest_domain"
+      ],
+      "necessity": "The account challenge must commit to the exact selected policy and challenge profile before it is issued.",
+      "normative_source_and_evidence_class": "R2 Section6.1 Account-Control Challenge Contract; BP-08. This is a new explicit R2 contract; v1.0.0 BP-08 did not specify this exact binding.",
+      "negative_test_id": "NEG-EDGE-002",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/account-control-verification-attestation.schema.json",
+      "producer_schema_files": [
+        "policy/Policy-v1.1.0-Candidate-R2.2.3.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "policy_digest",
+        "consumer_digest_field_path": "challenge.payload.policy_digest",
+        "binding_mode": "EXACT_POLICY_OR_SCOPE_DIGEST_PROJECTION",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "POLICY_DOMAIN_SEPARATED_CANONICAL_BYTES",
+        "producer_schema_file": "policy/Policy-v1.1.0-Candidate-R2.2.3.json",
+        "producer_field_is_computed": true
+      }
+    },
+    {
+      "edge_id": "R7E-003",
+      "from": "S",
+      "to": "ACCTV",
+      "producer_artifact": "Canonical Project Governance Scope Manifest",
+      "consumer_artifact": "GitHub Account-Control Verification Attestation",
+      "consumer_required_fields": [
+        "challenge.payload.scope_manifest_digest"
+      ],
+      "necessity": "The challenge must be bound to the exact frozen scope manifest so a different scope cannot be substituted after account proof.",
+      "normative_source_and_evidence_class": "R2 Section6.1 Account-Control Challenge Contract; BP-08. This formalizes the dependency rationale documented by PR #804.",
+      "negative_test_id": "NEG-EDGE-003",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "NEW_R2_NORMATIVE_CONTRACT",
+      "consumer_schema_file": "schemas/account-control-verification-attestation.schema.json",
+      "producer_schema_files": [
+        "schemas/project-scope-manifest.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "manifest_digest",
+        "consumer_digest_field_path": "challenge.payload.scope_manifest_digest",
+        "binding_mode": "EXACT_POLICY_OR_SCOPE_DIGEST_PROJECTION",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/project-scope-manifest.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-004",
+      "from": "IDV",
+      "to": "KEYBIND",
+      "producer_artifact": "Independent Natural-Person Identity Verification Attestation",
+      "consumer_artifact": "Signing-Credential-to-Identity Binding Attestation",
+      "consumer_required_fields": [
+        "identity_subject_ref",
+        "identity_attestation_ref.digest"
+      ],
+      "necessity": "A signing key is bound to the same independently verified natural-person subject, not merely to a GitHub login.",
+      "normative_source_and_evidence_class": "v1.0.0 BP-05/BP-06/BP-09; R2 Section6.2 Credential Binding.",
+      "negative_test_id": "NEG-EDGE-004",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/signing-key-binding-attestation.schema.json",
+      "producer_schema_files": [
+        "schemas/identity-verification-attestation.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "attestation_digest",
+        "consumer_digest_field_path": "identity_attestation_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/identity-verification-attestation.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-005",
+      "from": "P",
+      "to": "E0",
+      "producer_artifact": "Policy v1.1.0 Candidate R2.2.3 canonical artifact",
+      "consumer_artifact": "Pre-Signing Evidence Manifest",
+      "consumer_required_fields": [
+        "policy_ref.artifact_id",
+        "policy_ref.digest",
+        "policy_version",
+        "document_schema_version",
+        "predicate_schema_version"
+      ],
+      "necessity": "E0 freezes the exact governing policy and version/schema tuple consumed by every subsequent artifact.",
+      "normative_source_and_evidence_class": "R2 Section6.3 E0 Contract; BP-02/BP-17. Direct digest binding is normative in R2.",
+      "negative_test_id": "NEG-EDGE-005",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "NEW_R2_NORMATIVE_CONTRACT",
+      "consumer_schema_file": "schemas/e0-pre-signing-evidence-manifest.schema.json",
+      "producer_schema_files": [
+        "policy/Policy-v1.1.0-Candidate-R2.2.3.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "policy_digest",
+        "consumer_digest_field_path": "policy_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "POLICY_DOMAIN_SEPARATED_CANONICAL_BYTES",
+        "producer_schema_file": "policy/Policy-v1.1.0-Candidate-R2.2.3.json",
+        "producer_field_is_computed": true
+      }
+    },
+    {
+      "edge_id": "R7E-006",
+      "from": "S",
+      "to": "E0",
+      "producer_artifact": "Canonical Project Governance Scope Manifest",
+      "consumer_artifact": "Pre-Signing Evidence Manifest",
+      "consumer_required_fields": [
+        "scope_manifest_ref.artifact_id",
+        "scope_manifest_ref.digest",
+        "scope_manifest_version"
+      ],
+      "necessity": "E0 identifies the exact deny-by-default scope under which the claimant's declaration is evaluated.",
+      "normative_source_and_evidence_class": "v1.0.0 scope_rules; BP-14/BP-15; R2 Section6.3.",
+      "negative_test_id": "NEG-EDGE-006",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/e0-pre-signing-evidence-manifest.schema.json",
+      "producer_schema_files": [
+        "schemas/project-scope-manifest.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "manifest_digest",
+        "consumer_digest_field_path": "scope_manifest_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/project-scope-manifest.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-007",
+      "from": "IDV",
+      "to": "E0",
+      "producer_artifact": "Independent Natural-Person Identity Verification Attestation",
+      "consumer_artifact": "Pre-Signing Evidence Manifest",
+      "consumer_required_fields": [
+        "identity_verification_ref.artifact_id",
+        "identity_verification_ref.digest",
+        "identity_subject_ref"
+      ],
+      "necessity": "E0 carries the pre-signing identity evidence reference required for BP-05 and signer continuity.",
+      "normative_source_and_evidence_class": "v1.0.0 BP-05/BP-06; R2 Section6.3.",
+      "negative_test_id": "NEG-EDGE-007",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/e0-pre-signing-evidence-manifest.schema.json",
+      "producer_schema_files": [
+        "schemas/identity-verification-attestation.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "attestation_digest",
+        "consumer_digest_field_path": "identity_verification_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/identity-verification-attestation.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-008",
+      "from": "ACCTV",
+      "to": "E0",
+      "producer_artifact": "GitHub Account-Control Verification Attestation",
+      "consumer_artifact": "Pre-Signing Evidence Manifest",
+      "consumer_required_fields": [
+        "account_control_verification_ref.artifact_id",
+        "account_control_verification_ref.digest",
+        "account_control_challenge_digest",
+        "observed_actor_numeric_id",
+        "account_control_verified_at"
+      ],
+      "necessity": "E0 cannot freeze until the fresh, single-use challenge has been observed and verified.",
+      "normative_source_and_evidence_class": "PR #804 README E0 rationale; R2 Section6.3 and BP-08. This is an explicit R2 artifact contract.",
+      "negative_test_id": "NEG-EDGE-008",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "NEW_R2_NORMATIVE_CONTRACT",
+      "consumer_schema_file": "schemas/e0-pre-signing-evidence-manifest.schema.json",
+      "producer_schema_files": [
+        "schemas/account-control-verification-attestation.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "attestation_digest",
+        "consumer_digest_field_path": "account_control_verification_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/account-control-verification-attestation.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-009",
+      "from": "KEYBIND",
+      "to": "E0",
+      "producer_artifact": "Signing-Credential-to-Identity Binding Attestation",
+      "consumer_artifact": "Pre-Signing Evidence Manifest",
+      "consumer_required_fields": [
+        "signing_key_binding_ref.digest",
+        "public_key_fingerprint",
+        "credential_status_ref.digest"
+      ],
+      "necessity": "E0 commits the independent key-to-person binding that the declaration signature will later rely on.",
+      "normative_source_and_evidence_class": "v1.0.0 BP-09; R2 Section6.3.",
+      "negative_test_id": "NEG-EDGE-009",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/e0-pre-signing-evidence-manifest.schema.json",
+      "producer_schema_files": [
+        "schemas/signing-key-binding-attestation.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "attestation_digest",
+        "consumer_digest_field_path": "signing_key_binding_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/signing-key-binding-attestation.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-010",
+      "from": "P",
+      "to": "D",
+      "producer_artifact": "Policy v1.1.0 Candidate R2.2.3 canonical artifact",
+      "consumer_artifact": "Founder Genesis Declaration",
+      "consumer_required_fields": [
+        "bootstrap_policy_ref.artifact_id",
+        "bootstrap_policy_ref.digest",
+        "policy_version",
+        "document_schema_version",
+        "predicate_schema_version"
+      ],
+      "necessity": "The constitutive declaration adopts the exact Policy v1.1.0 Candidate R2.2.3 digest and schema pair.",
+      "normative_source_and_evidence_class": "v1.0.0 BP-02/adoption rule; R2 Section4.2 Declaration Contract.",
+      "negative_test_id": "NEG-EDGE-010",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/founder-genesis-declaration.schema.json",
+      "producer_schema_files": [
+        "policy/Policy-v1.1.0-Candidate-R2.2.3.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "policy_digest",
+        "consumer_digest_field_path": "bootstrap_policy_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "POLICY_DOMAIN_SEPARATED_CANONICAL_BYTES",
+        "producer_schema_file": "policy/Policy-v1.1.0-Candidate-R2.2.3.json",
+        "producer_field_is_computed": true
+      }
+    },
+    {
+      "edge_id": "R7E-011",
+      "from": "S",
+      "to": "D",
+      "producer_artifact": "Canonical Project Governance Scope Manifest",
+      "consumer_artifact": "Founder Genesis Declaration",
+      "consumer_required_fields": [
+        "scope_manifest_ref.artifact_id",
+        "scope_manifest_ref.digest",
+        "scope_manifest_version"
+      ],
+      "necessity": "The declaration must commit to the exact scope allow-list, not a mutable path or later manifest.",
+      "normative_source_and_evidence_class": "v1.0.0 BP-14 and scope_rules; R2 Section4.2.",
+      "negative_test_id": "NEG-EDGE-011",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/founder-genesis-declaration.schema.json",
+      "producer_schema_files": [
+        "schemas/project-scope-manifest.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "manifest_digest",
+        "consumer_digest_field_path": "scope_manifest_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/project-scope-manifest.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-012",
+      "from": "E0",
+      "to": "D",
+      "producer_artifact": "Pre-Signing Evidence Manifest",
+      "consumer_artifact": "Founder Genesis Declaration",
+      "consumer_required_fields": [
+        "e0_ref.artifact_id",
+        "e0_ref.digest",
+        "e0_manifest_version"
+      ],
+      "necessity": "The declaration binds the pre-signing evidence snapshot that contains selection, identity, account-control and key-binding records.",
+      "normative_source_and_evidence_class": "R2 Section4.2; BP-17. This is an explicit R2 declaration binding.",
+      "negative_test_id": "NEG-EDGE-012",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "NEW_R2_NORMATIVE_CONTRACT",
+      "consumer_schema_file": "schemas/founder-genesis-declaration.schema.json",
+      "producer_schema_files": [
+        "schemas/e0-pre-signing-evidence-manifest.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "manifest_digest",
+        "consumer_digest_field_path": "e0_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/e0-pre-signing-evidence-manifest.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-013",
+      "from": "D",
+      "to": "SIG",
+      "producer_artifact": "Founder Genesis Declaration",
+      "consumer_artifact": "Detached Genesis Declaration Signature",
+      "consumer_required_fields": [
+        "declaration_id",
+        "declaration_version",
+        "signed_bytes_digest"
+      ],
+      "necessity": "The detached signature must cover the exact canonical declaration bytes and identify its immutable version.",
+      "normative_source_and_evidence_class": "v1.0.0 BP-03/BP-10; R2 Section4.3 Signature Contract.",
+      "negative_test_id": "NEG-EDGE-013",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/detached-declaration-signature.schema.json",
+      "producer_schema_files": [
+        "schemas/founder-genesis-declaration.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "sha256(canonical_bytes(D))",
+        "consumer_digest_field_path": "signed_bytes_digest",
+        "binding_mode": "DERIVED_CANONICAL_SOURCE_BYTES_SHA256",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "CANONICAL_BYTES_SHA256",
+        "producer_schema_file": "schemas/founder-genesis-declaration.schema.json",
+        "producer_field_is_computed": true
+      }
+    },
+    {
+      "edge_id": "R7E-014",
+      "from": "KEYBIND",
+      "to": "SIG",
+      "producer_artifact": "Signing-Credential-to-Identity Binding Attestation",
+      "consumer_artifact": "Detached Genesis Declaration Signature",
+      "consumer_required_fields": [
+        "public_key_fingerprint",
+        "signer_subject_ref",
+        "credential_binding_ref.digest"
+      ],
+      "necessity": "Signature verification must use the key independently bound to the same identity subject.",
+      "normative_source_and_evidence_class": "v1.0.0 BP-06/BP-09/BP-10; R2 Section4.3.",
+      "negative_test_id": "NEG-EDGE-014",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/detached-declaration-signature.schema.json",
+      "producer_schema_files": [
+        "schemas/signing-key-binding-attestation.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "attestation_digest",
+        "consumer_digest_field_path": "credential_binding_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/signing-key-binding-attestation.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-015",
+      "from": "D",
+      "to": "WITNESS",
+      "producer_artifact": "Founder Genesis Declaration",
+      "consumer_artifact": "Independent Witness Attestation and Conflict Disclosure",
+      "consumer_required_fields": [
+        "declaration_ref.digest",
+        "claim_id",
+        "observed_declaration_version"
+      ],
+      "necessity": "The witness attests to the specific declaration, not merely a general signing ceremony or claimant.",
+      "normative_source_and_evidence_class": "v1.0.0 witness_rules; R2 Section6.4.",
+      "negative_test_id": "NEG-EDGE-015",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/witness-attestation.schema.json;schemas/witness-conflict-disclosure.schema.json",
+      "producer_schema_files": [
+        "schemas/founder-genesis-declaration.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "declaration_digest",
+        "consumer_digest_field_path": "declaration_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/founder-genesis-declaration.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-016",
+      "from": "SIG",
+      "to": "WITNESS",
+      "producer_artifact": "Detached Genesis Declaration Signature",
+      "consumer_artifact": "Independent Witness Attestation and Conflict Disclosure",
+      "consumer_required_fields": [
+        "signature_ref.digest",
+        "signature_verification_ref.digest"
+      ],
+      "necessity": "The witness statement covers the signed declaration envelope actually presented/observed; it cannot attest to a pre-signature draft.",
+      "normative_source_and_evidence_class": "R2 Section6.4 Witness Contract. New direct dependency formalized for signed-act provenance.",
+      "negative_test_id": "NEG-EDGE-016",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "NEW_R2_NORMATIVE_CONTRACT",
+      "consumer_schema_file": "schemas/witness-attestation.schema.json;schemas/witness-conflict-disclosure.schema.json",
+      "producer_schema_files": [
+        "schemas/detached-declaration-signature.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "signature_digest",
+        "consumer_digest_field_path": "signature_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/detached-declaration-signature.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-017",
+      "from": "P",
+      "to": "E1",
+      "producer_artifact": "Policy v1.1.0 Candidate R2.2.3 canonical artifact",
+      "consumer_artifact": "Post-Signing Evidence Manifest",
+      "consumer_required_fields": [
+        "policy_ref.digest",
+        "predicate_schema_version"
+      ],
+      "necessity": "Post-signing evidence is interpreted under the same immutable policy/schema versions as the signed declaration.",
+      "normative_source_and_evidence_class": "v1.0.0 BP-17; R2 Section6.5.",
+      "negative_test_id": "NEG-EDGE-017",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/e1-post-signing-evidence-manifest.schema.json",
+      "producer_schema_files": [
+        "policy/Policy-v1.1.0-Candidate-R2.2.3.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "policy_digest",
+        "consumer_digest_field_path": "policy_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "POLICY_DOMAIN_SEPARATED_CANONICAL_BYTES",
+        "producer_schema_file": "policy/Policy-v1.1.0-Candidate-R2.2.3.json",
+        "producer_field_is_computed": true
+      }
+    },
+    {
+      "edge_id": "R7E-018",
+      "from": "S",
+      "to": "E1",
+      "producer_artifact": "Canonical Project Governance Scope Manifest",
+      "consumer_artifact": "Post-Signing Evidence Manifest",
+      "consumer_required_fields": [
+        "scope_manifest_ref.digest"
+      ],
+      "necessity": "The post-signing manifest must remain bound to the same scope signed by the claimant.",
+      "normative_source_and_evidence_class": "v1.0.0 BP-14/BP-17; R2 Section6.5.",
+      "negative_test_id": "NEG-EDGE-018",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/e1-post-signing-evidence-manifest.schema.json",
+      "producer_schema_files": [
+        "schemas/project-scope-manifest.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "manifest_digest",
+        "consumer_digest_field_path": "scope_manifest_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/project-scope-manifest.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-019",
+      "from": "E0",
+      "to": "E1",
+      "producer_artifact": "Pre-Signing Evidence Manifest",
+      "consumer_artifact": "Post-Signing Evidence Manifest",
+      "consumer_required_fields": [
+        "e0_ref.digest"
+      ],
+      "necessity": "E1 links to the pre-signing snapshot without rewriting or expanding it.",
+      "normative_source_and_evidence_class": "R2 Section6.5; BP-17. New explicit evidence-chain contract.",
+      "negative_test_id": "NEG-EDGE-019",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "NEW_R2_NORMATIVE_CONTRACT",
+      "consumer_schema_file": "schemas/e1-post-signing-evidence-manifest.schema.json",
+      "producer_schema_files": [
+        "schemas/e0-pre-signing-evidence-manifest.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "manifest_digest",
+        "consumer_digest_field_path": "e0_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/e0-pre-signing-evidence-manifest.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-020",
+      "from": "D",
+      "to": "E1",
+      "producer_artifact": "Founder Genesis Declaration",
+      "consumer_artifact": "Post-Signing Evidence Manifest",
+      "consumer_required_fields": [
+        "declaration_ref.digest"
+      ],
+      "necessity": "E1 records the exact declaration version that the post-signing witness observed.",
+      "normative_source_and_evidence_class": "v1.0.0 BP-17; R2 Section6.5.",
+      "negative_test_id": "NEG-EDGE-020",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/e1-post-signing-evidence-manifest.schema.json",
+      "producer_schema_files": [
+        "schemas/founder-genesis-declaration.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "declaration_digest",
+        "consumer_digest_field_path": "declaration_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/founder-genesis-declaration.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-021",
+      "from": "SIG",
+      "to": "E1",
+      "producer_artifact": "Detached Genesis Declaration Signature",
+      "consumer_artifact": "Post-Signing Evidence Manifest",
+      "consumer_required_fields": [
+        "signature_ref.digest",
+        "signed_bytes_digest",
+        "signature_digest"
+      ],
+      "necessity": "E1 links the signature object and signed bytes to the observed declaration.",
+      "normative_source_and_evidence_class": "v1.0.0 BP-10/BP-17; R2 Section6.5.",
+      "negative_test_id": "NEG-EDGE-021",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/e1-post-signing-evidence-manifest.schema.json",
+      "producer_schema_files": [
+        "schemas/detached-declaration-signature.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "signature_digest",
+        "consumer_digest_field_path": "signature_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/detached-declaration-signature.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-022",
+      "from": "WITNESS",
+      "to": "E1",
+      "producer_artifact": "Independent Witness Attestation and Conflict Disclosure",
+      "consumer_artifact": "Post-Signing Evidence Manifest",
+      "consumer_required_fields": [
+        "witness_attestation_ref.digest",
+        "witness_conflict_disclosure_ref.digest"
+      ],
+      "necessity": "E1 freezes witness attestation and conflict-review evidence before the Initial Anchor payload is formed.",
+      "normative_source_and_evidence_class": "v1.0.0 BP-11/BP-12; R2 Section6.5. E1 explicitly excludes all Initial Anchor outputs.",
+      "negative_test_id": "NEG-EDGE-022",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/e1-post-signing-evidence-manifest.schema.json",
+      "producer_schema_files": [
+        "schemas/witness-attestation.schema.json",
+        "schemas/witness-conflict-disclosure.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "attestation_digest",
+        "consumer_digest_field_path": "witness_attestation_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "additional_bindings": [
+          {
+            "producer_digest_field": "disclosure_digest",
+            "consumer_digest_field_path": "witness_conflict_disclosure_ref.digest",
+            "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+            "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+            "producer_node": "WITNESS",
+            "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+            "producer_schema_file": "schemas/witness-conflict-disclosure.schema.json",
+            "producer_field_is_computed": false,
+            "producer_relation": "DIRECT_PRODUCER_OUTPUT"
+          }
+        ],
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/witness-attestation.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-023",
+      "from": "P",
+      "to": "IA_PAYLOAD",
+      "producer_artifact": "Policy v1.1.0 Candidate R2.2.3 canonical artifact",
+      "consumer_artifact": "Initial Genesis Anchor Payload",
+      "consumer_required_fields": [
+        "policy_ref.digest",
+        "policy_canonical_bytes_digest"
+      ],
+      "necessity": "The Initial Anchor payload must bind the precise policy bytes/digest used for adoption.",
+      "normative_source_and_evidence_class": "v1.0.0 initial_genesis_anchor.must_bind; R2 Section7.1.",
+      "negative_test_id": "NEG-EDGE-023",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/initial-anchor-payload.schema.json",
+      "producer_schema_files": [
+        "policy/Policy-v1.1.0-Candidate-R2.2.3.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "policy_digest",
+        "consumer_digest_field_path": "policy_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "POLICY_DOMAIN_SEPARATED_CANONICAL_BYTES",
+        "producer_schema_file": "policy/Policy-v1.1.0-Candidate-R2.2.3.json",
+        "producer_field_is_computed": true
+      }
+    },
+    {
+      "edge_id": "R7E-024",
+      "from": "S",
+      "to": "IA_PAYLOAD",
+      "producer_artifact": "Canonical Project Governance Scope Manifest",
+      "consumer_artifact": "Initial Genesis Anchor Payload",
+      "consumer_required_fields": [
+        "scope_manifest_ref.digest",
+        "scope_canonical_bytes_digest"
+      ],
+      "necessity": "The Initial Anchor must bind the scope manifest bytes, not only an identifier.",
+      "normative_source_and_evidence_class": "v1.0.0 initial_genesis_anchor.must_bind; R2 Section7.1.",
+      "negative_test_id": "NEG-EDGE-024",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/initial-anchor-payload.schema.json",
+      "producer_schema_files": [
+        "schemas/project-scope-manifest.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "manifest_digest",
+        "consumer_digest_field_path": "scope_manifest_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/project-scope-manifest.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-025",
+      "from": "E0",
+      "to": "IA_PAYLOAD",
+      "producer_artifact": "Pre-Signing Evidence Manifest",
+      "consumer_artifact": "Initial Genesis Anchor Payload",
+      "consumer_required_fields": [
+        "e0_ref.digest",
+        "e0_component_digest_set"
+      ],
+      "necessity": "The Initial Anchor preserves the exact pre-signing evidence snapshot and its component references.",
+      "normative_source_and_evidence_class": "v1.0.0 initial_genesis_anchor.must_bind; R2 Section7.1.",
+      "negative_test_id": "NEG-EDGE-025",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/initial-anchor-payload.schema.json",
+      "producer_schema_files": [
+        "schemas/e0-pre-signing-evidence-manifest.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "manifest_digest",
+        "consumer_digest_field_path": "e0_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/e0-pre-signing-evidence-manifest.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-026",
+      "from": "D",
+      "to": "IA_PAYLOAD",
+      "producer_artifact": "Founder Genesis Declaration",
+      "consumer_artifact": "Initial Genesis Anchor Payload",
+      "consumer_required_fields": [
+        "declaration_ref.digest",
+        "declaration_bytes_digest"
+      ],
+      "necessity": "The Initial Anchor binds exact declaration content.",
+      "normative_source_and_evidence_class": "v1.0.0 initial_genesis_anchor.must_bind; R2 Section7.1.",
+      "negative_test_id": "NEG-EDGE-026",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/initial-anchor-payload.schema.json",
+      "producer_schema_files": [
+        "schemas/founder-genesis-declaration.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "declaration_digest",
+        "consumer_digest_field_path": "declaration_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/founder-genesis-declaration.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-027",
+      "from": "SIG",
+      "to": "IA_PAYLOAD",
+      "producer_artifact": "Detached Genesis Declaration Signature",
+      "consumer_artifact": "Initial Genesis Anchor Payload",
+      "consumer_required_fields": [
+        "signature_ref.digest",
+        "signature_digest",
+        "signed_bytes_digest"
+      ],
+      "necessity": "The Initial Anchor binds the actual signature and signed bytes.",
+      "normative_source_and_evidence_class": "v1.0.0 initial_genesis_anchor.must_bind; R2 Section7.1.",
+      "negative_test_id": "NEG-EDGE-027",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/initial-anchor-payload.schema.json",
+      "producer_schema_files": [
+        "schemas/detached-declaration-signature.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "signature_digest",
+        "consumer_digest_field_path": "signature_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/detached-declaration-signature.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-028",
+      "from": "E1",
+      "to": "IA_PAYLOAD",
+      "producer_artifact": "Post-Signing Evidence Manifest",
+      "consumer_artifact": "Initial Genesis Anchor Payload",
+      "consumer_required_fields": [
+        "e1_ref.digest",
+        "e1_component_digest_set"
+      ],
+      "necessity": "E1 must be frozen before IA_PAYLOAD and contains only already-produced post-signing evidence.",
+      "normative_source_and_evidence_class": "R2 Section6.5 and Section7.1; resolves the prior E1/Initial Anchor recursion ambiguity.",
+      "negative_test_id": "NEG-EDGE-028",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "NEW_R2_NORMATIVE_CONTRACT",
+      "consumer_schema_file": "schemas/initial-anchor-payload.schema.json",
+      "producer_schema_files": [
+        "schemas/e1-post-signing-evidence-manifest.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "manifest_digest",
+        "consumer_digest_field_path": "e1_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/e1-post-signing-evidence-manifest.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-029",
+      "from": "IA_PAYLOAD",
+      "to": "IA_RECEIPT_VERIFIED",
+      "producer_artifact": "Initial Genesis Anchor Payload",
+      "consumer_artifact": "Initial Genesis Anchor Receipt Verification Event",
+      "consumer_required_fields": [
+        "payload_digest",
+        "request_id",
+        "receipt_reference"
+      ],
+      "necessity": "A receipt verification is meaningful only for the exact payload submitted under the identified request.",
+      "normative_source_and_evidence_class": "v1.0.0 BP-13 and initial_genesis_anchor.receipt_verification; R2 Section7.2.",
+      "negative_test_id": "NEG-EDGE-029",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/anchor-receipt-verification.schema.json",
+      "producer_schema_files": [
+        "schemas/initial-anchor-payload.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "payload_digest",
+        "consumer_digest_field_path": "payload_digest",
+        "binding_mode": "EXACT_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "CANONICAL_BYTES_SHA256",
+        "producer_schema_file": "schemas/initial-anchor-payload.schema.json",
+        "producer_field_is_computed": true
+      }
+    },
+    {
+      "edge_id": "R7E-030",
+      "from": "P",
+      "to": "BPR_PRE20",
+      "producer_artifact": "Policy v1.1.0 Candidate R2.2.3 canonical artifact",
+      "consumer_artifact": "Bootstrap Predicate Report for BP-01 through BP-19",
+      "consumer_required_fields": [
+        "policy_ref.digest",
+        "predicate_schema_version",
+        "graph_version"
+      ],
+      "necessity": "BP-01 through BP-19 are evaluated only against the exact policy, predicate schema and DAG contract version.",
+      "normative_source_and_evidence_class": "v1.0.0 BP-01 through BP-19 aggregate_rule; R2 Section8.1.",
+      "negative_test_id": "NEG-EDGE-030",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/bpr-pre20.schema.json",
+      "producer_schema_files": [
+        "policy/Policy-v1.1.0-Candidate-R2.2.3.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "policy_digest",
+        "consumer_digest_field_path": "policy_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "POLICY_DOMAIN_SEPARATED_CANONICAL_BYTES",
+        "producer_schema_file": "policy/Policy-v1.1.0-Candidate-R2.2.3.json",
+        "producer_field_is_computed": true
+      }
+    },
+    {
+      "edge_id": "R7E-031",
+      "from": "S",
+      "to": "BPR_PRE20",
+      "producer_artifact": "Canonical Project Governance Scope Manifest",
+      "consumer_artifact": "Bootstrap Predicate Report for BP-01 through BP-19",
+      "consumer_required_fields": [
+        "scope_manifest_ref.digest",
+        "resource_disposition_digest"
+      ],
+      "necessity": "The pre-BP20 report evaluates scope completeness, included resource rights and exclusions.",
+      "normative_source_and_evidence_class": "v1.0.0 BP-14/BP-15/BP-16; R2 Section8.1.",
+      "negative_test_id": "NEG-EDGE-031",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/bpr-pre20.schema.json",
+      "producer_schema_files": [
+        "schemas/project-scope-manifest.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "manifest_digest",
+        "consumer_digest_field_path": "scope_manifest_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/project-scope-manifest.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-032",
+      "from": "E0",
+      "to": "BPR_PRE20",
+      "producer_artifact": "Pre-Signing Evidence Manifest",
+      "consumer_artifact": "Bootstrap Predicate Report for BP-01 through BP-19",
+      "consumer_required_fields": [
+        "e0_ref.digest",
+        "selection_record_ref.digest",
+        "idv_ref.digest",
+        "acctv_ref.digest",
+        "keybind_ref.digest"
+      ],
+      "necessity": "The report evaluates pre-signing identity, account and credential predicates against the frozen evidence set.",
+      "normative_source_and_evidence_class": "v1.0.0 BP-01/BP-05 through BP-09; R2 Section8.1.",
+      "negative_test_id": "NEG-EDGE-032",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/bpr-pre20.schema.json",
+      "producer_schema_files": [
+        "schemas/e0-pre-signing-evidence-manifest.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "manifest_digest",
+        "consumer_digest_field_path": "e0_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/e0-pre-signing-evidence-manifest.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-033",
+      "from": "D",
+      "to": "BPR_PRE20",
+      "producer_artifact": "Founder Genesis Declaration",
+      "consumer_artifact": "Bootstrap Predicate Report for BP-01 through BP-19",
+      "consumer_required_fields": [
+        "declaration_ref.digest",
+        "declaration_version"
+      ],
+      "necessity": "The report evaluates declaration completeness, model assumption, scope binding and canonical bytes.",
+      "normative_source_and_evidence_class": "v1.0.0 BP-02 through BP-04/BP-14; R2 Section8.1.",
+      "negative_test_id": "NEG-EDGE-033",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/bpr-pre20.schema.json",
+      "producer_schema_files": [
+        "schemas/founder-genesis-declaration.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "declaration_digest",
+        "consumer_digest_field_path": "declaration_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/founder-genesis-declaration.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-034",
+      "from": "SIG",
+      "to": "BPR_PRE20",
+      "producer_artifact": "Detached Genesis Declaration Signature",
+      "consumer_artifact": "Bootstrap Predicate Report for BP-01 through BP-19",
+      "consumer_required_fields": [
+        "signature_ref.digest",
+        "signature_verification_ref.digest"
+      ],
+      "necessity": "BP-10 cannot pass without the exact signature verification record.",
+      "normative_source_and_evidence_class": "v1.0.0 BP-10; R2 Section8.1.",
+      "negative_test_id": "NEG-EDGE-034",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/bpr-pre20.schema.json",
+      "producer_schema_files": [
+        "schemas/detached-declaration-signature.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "signature_digest",
+        "consumer_digest_field_path": "signature_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/detached-declaration-signature.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-035",
+      "from": "E1",
+      "to": "BPR_PRE20",
+      "producer_artifact": "Post-Signing Evidence Manifest",
+      "consumer_artifact": "Bootstrap Predicate Report for BP-01 through BP-19",
+      "consumer_required_fields": [
+        "e1_ref.digest",
+        "witness_attestation_ref.digest",
+        "witness_conflict_disclosure_ref.digest"
+      ],
+      "necessity": "BP-11/BP-12 and evidence-chain consistency depend on the frozen witness evidence.",
+      "normative_source_and_evidence_class": "v1.0.0 BP-11/BP-12/BP-17; R2 Section8.1.",
+      "negative_test_id": "NEG-EDGE-035",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/bpr-pre20.schema.json",
+      "producer_schema_files": [
+        "schemas/e1-post-signing-evidence-manifest.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "manifest_digest",
+        "consumer_digest_field_path": "e1_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "additional_bindings": [
+          {
+            "producer_digest_field": "disclosure_digest",
+            "consumer_digest_field_path": "witness_conflict_disclosure_ref.digest",
+            "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+            "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+            "producer_node": "WITNESS",
+            "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+            "producer_schema_file": "schemas/witness-conflict-disclosure.schema.json",
+            "producer_field_is_computed": false,
+            "producer_relation": "REFERENCED_COMPONENT_OF_PRODUCER_OUTPUT"
+          }
+        ],
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/e1-post-signing-evidence-manifest.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-036",
+      "from": "IA_RECEIPT_VERIFIED",
+      "to": "BPR_PRE20",
+      "producer_artifact": "Initial Genesis Anchor Receipt Verification Event",
+      "consumer_artifact": "Bootstrap Predicate Report for BP-01 through BP-19",
+      "consumer_required_fields": [
+        "initial_anchor_verification_ref.digest",
+        "receipt_verification_result"
+      ],
+      "necessity": "BP-13 is one of BP-01..BP-19 and requires a verified Initial Anchor receipt.",
+      "normative_source_and_evidence_class": "v1.0.0 BP-13; R2 Section8.1.",
+      "negative_test_id": "NEG-EDGE-036",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/bpr-pre20.schema.json",
+      "producer_schema_files": [
+        "schemas/anchor-receipt-verification.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "verification_event_digest",
+        "consumer_digest_field_path": "initial_anchor_verification_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/anchor-receipt-verification.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-037",
+      "from": "P",
+      "to": "T",
+      "producer_artifact": "Policy v1.1.0 Candidate R2.2.3 canonical artifact",
+      "consumer_artifact": "Terminal Transition Intent",
+      "consumer_required_fields": [
+        "policy_ref.digest",
+        "policy_version",
+        "target_state"
+      ],
+      "necessity": "Terminal intent is policy-version-specific and cannot be replayed under a different policy or target state.",
+      "normative_source_and_evidence_class": "R2 Section8.2 Terminal Intent Contract; BP-20.",
+      "negative_test_id": "NEG-EDGE-037",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "NEW_R2_NORMATIVE_CONTRACT",
+      "consumer_schema_file": "schemas/terminal-transition-intent.schema.json",
+      "producer_schema_files": [
+        "policy/Policy-v1.1.0-Candidate-R2.2.3.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "policy_digest",
+        "consumer_digest_field_path": "policy_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "POLICY_DOMAIN_SEPARATED_CANONICAL_BYTES",
+        "producer_schema_file": "policy/Policy-v1.1.0-Candidate-R2.2.3.json",
+        "producer_field_is_computed": true
+      }
+    },
+    {
+      "edge_id": "R7E-038",
+      "from": "S",
+      "to": "T",
+      "producer_artifact": "Canonical Project Governance Scope Manifest",
+      "consumer_artifact": "Terminal Transition Intent",
+      "consumer_required_fields": [
+        "scope_manifest_ref.digest",
+        "scope_review_result_ref.digest"
+      ],
+      "necessity": "Terminal intent records the exact scope whose rights/dispute status was evaluated.",
+      "normative_source_and_evidence_class": "R2 Section8.2; BP-20 and BP-18.",
+      "negative_test_id": "NEG-EDGE-038",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "NEW_R2_NORMATIVE_CONTRACT",
+      "consumer_schema_file": "schemas/terminal-transition-intent.schema.json",
+      "producer_schema_files": [
+        "schemas/project-scope-manifest.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "manifest_digest",
+        "consumer_digest_field_path": "scope_manifest_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/project-scope-manifest.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-039",
+      "from": "E0",
+      "to": "T",
+      "producer_artifact": "Pre-Signing Evidence Manifest",
+      "consumer_artifact": "Terminal Transition Intent",
+      "consumer_required_fields": [
+        "e0_ref.digest"
+      ],
+      "necessity": "The terminal intent commits to the exact pre-signing evidence base underlying the claim.",
+      "normative_source_and_evidence_class": "R2 Section8.2; BP-17.",
+      "negative_test_id": "NEG-EDGE-039",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "NEW_R2_NORMATIVE_CONTRACT",
+      "consumer_schema_file": "schemas/terminal-transition-intent.schema.json",
+      "producer_schema_files": [
+        "schemas/e0-pre-signing-evidence-manifest.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "manifest_digest",
+        "consumer_digest_field_path": "e0_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/e0-pre-signing-evidence-manifest.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-040",
+      "from": "D",
+      "to": "T",
+      "producer_artifact": "Founder Genesis Declaration",
+      "consumer_artifact": "Terminal Transition Intent",
+      "consumer_required_fields": [
+        "declaration_ref.digest"
+      ],
+      "necessity": "The terminal intent identifies the exact constitutive declaration being recognized.",
+      "normative_source_and_evidence_class": "R2 Section8.2; BP-20.",
+      "negative_test_id": "NEG-EDGE-040",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "NEW_R2_NORMATIVE_CONTRACT",
+      "consumer_schema_file": "schemas/terminal-transition-intent.schema.json",
+      "producer_schema_files": [
+        "schemas/founder-genesis-declaration.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "declaration_digest",
+        "consumer_digest_field_path": "declaration_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/founder-genesis-declaration.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-041",
+      "from": "SIG",
+      "to": "T",
+      "producer_artifact": "Detached Genesis Declaration Signature",
+      "consumer_artifact": "Terminal Transition Intent",
+      "consumer_required_fields": [
+        "signature_ref.digest"
+      ],
+      "necessity": "The terminal intent identifies the exact signature envelope whose validity was checked.",
+      "normative_source_and_evidence_class": "R2 Section8.2; BP-10/BP-20.",
+      "negative_test_id": "NEG-EDGE-041",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "NEW_R2_NORMATIVE_CONTRACT",
+      "consumer_schema_file": "schemas/terminal-transition-intent.schema.json",
+      "producer_schema_files": [
+        "schemas/detached-declaration-signature.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "signature_digest",
+        "consumer_digest_field_path": "signature_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/detached-declaration-signature.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-042",
+      "from": "E1",
+      "to": "T",
+      "producer_artifact": "Post-Signing Evidence Manifest",
+      "consumer_artifact": "Terminal Transition Intent",
+      "consumer_required_fields": [
+        "e1_ref.digest"
+      ],
+      "necessity": "The terminal intent commits to the post-signing witness package without importing future anchor outputs.",
+      "normative_source_and_evidence_class": "R2 Section8.2; BP-17.",
+      "negative_test_id": "NEG-EDGE-042",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "NEW_R2_NORMATIVE_CONTRACT",
+      "consumer_schema_file": "schemas/terminal-transition-intent.schema.json",
+      "producer_schema_files": [
+        "schemas/e1-post-signing-evidence-manifest.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "manifest_digest",
+        "consumer_digest_field_path": "e1_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/e1-post-signing-evidence-manifest.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-043",
+      "from": "IA_RECEIPT_VERIFIED",
+      "to": "T",
+      "producer_artifact": "Initial Genesis Anchor Receipt Verification Event",
+      "consumer_artifact": "Terminal Transition Intent",
+      "consumer_required_fields": [
+        "initial_anchor_verification_ref.digest"
+      ],
+      "necessity": "Terminal intent cannot target establishment unless the Initial Anchor has already been independently verified.",
+      "normative_source_and_evidence_class": "v1.0.0 BP-13 and final_anchor rule; R2 Section8.2.",
+      "negative_test_id": "NEG-EDGE-043",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/terminal-transition-intent.schema.json",
+      "producer_schema_files": [
+        "schemas/anchor-receipt-verification.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "verification_event_digest",
+        "consumer_digest_field_path": "initial_anchor_verification_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/anchor-receipt-verification.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-044",
+      "from": "BPR_PRE20",
+      "to": "T",
+      "producer_artifact": "Bootstrap Predicate Report for BP-01 through BP-19",
+      "consumer_artifact": "Terminal Transition Intent",
+      "consumer_required_fields": [
+        "bpr_pre20_ref.digest",
+        "included_predicate_range"
+      ],
+      "necessity": "The Terminal Intent must reference the immutable report that contains exactly BP-01 through BP-19, avoiding self-reference to BP-20 or the final report.",
+      "normative_source_and_evidence_class": "R2 Section8.2; corrects BP-20 circularity in prior draft.",
+      "negative_test_id": "NEG-EDGE-044",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "NEW_R2_NORMATIVE_CONTRACT",
+      "consumer_schema_file": "schemas/terminal-transition-intent.schema.json",
+      "producer_schema_files": [
+        "schemas/bpr-pre20.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "report_digest",
+        "consumer_digest_field_path": "bpr_pre20_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/bpr-pre20.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-045",
+      "from": "BPR_PRE20",
+      "to": "BP20_RESULT",
+      "producer_artifact": "Bootstrap Predicate Report for BP-01 through BP-19",
+      "consumer_artifact": "BP-20 Predicate Result",
+      "consumer_required_fields": [
+        "bpr_pre20_digest",
+        "bp01_to_bp19_result_digest"
+      ],
+      "necessity": "BP-20 evaluates the exact pre-report and verifies that BP-01..BP-19 are complete and passing.",
+      "normative_source_and_evidence_class": "R2 Section8.3 BP-20 Result Contract.",
+      "negative_test_id": "NEG-EDGE-045",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "NEW_R2_NORMATIVE_CONTRACT",
+      "consumer_schema_file": "schemas/bp20-result.schema.json",
+      "producer_schema_files": [
+        "schemas/bpr-pre20.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "report_digest",
+        "consumer_digest_field_path": "bpr_pre20_digest",
+        "binding_mode": "EXACT_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/bpr-pre20.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-046",
+      "from": "T",
+      "to": "BP20_RESULT",
+      "producer_artifact": "Terminal Transition Intent",
+      "consumer_artifact": "BP-20 Predicate Result",
+      "consumer_required_fields": [
+        "terminal_intent_digest",
+        "target_state",
+        "final_anchor_request_id"
+      ],
+      "necessity": "BP-20 validates exact target state, digest graph, non-recursive inputs and preallocated anchor request.",
+      "normative_source_and_evidence_class": "R2 Section8.3 BP-20 Result Contract.",
+      "negative_test_id": "NEG-EDGE-046",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "NEW_R2_NORMATIVE_CONTRACT",
+      "consumer_schema_file": "schemas/bp20-result.schema.json",
+      "producer_schema_files": [
+        "schemas/terminal-transition-intent.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "intent_digest",
+        "consumer_digest_field_path": "terminal_intent_digest",
+        "binding_mode": "EXACT_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/terminal-transition-intent.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-047",
+      "from": "BPR_PRE20",
+      "to": "BPR_FINAL",
+      "producer_artifact": "Bootstrap Predicate Report for BP-01 through BP-19",
+      "consumer_artifact": "Final Bootstrap Predicate Report for BP-01 through BP-20",
+      "consumer_required_fields": [
+        "bpr_pre20_ref.digest",
+        "bp01_to_bp19_results_digest"
+      ],
+      "necessity": "The final report reuses the immutable pre-report rather than rewriting its earlier evidence.",
+      "normative_source_and_evidence_class": "R2 Section8.4 BPR Final Contract.",
+      "negative_test_id": "NEG-EDGE-047",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "NEW_R2_NORMATIVE_CONTRACT",
+      "consumer_schema_file": "schemas/bpr-final.schema.json",
+      "producer_schema_files": [
+        "schemas/bpr-pre20.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "report_digest",
+        "consumer_digest_field_path": "bpr_pre20_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/bpr-pre20.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-048",
+      "from": "T",
+      "to": "BPR_FINAL",
+      "producer_artifact": "Terminal Transition Intent",
+      "consumer_artifact": "Final Bootstrap Predicate Report for BP-01 through BP-20",
+      "consumer_required_fields": [
+        "terminal_intent_ref.digest"
+      ],
+      "necessity": "The final report records the exact transition intent evaluated by BP-20.",
+      "normative_source_and_evidence_class": "R2 Section8.4; BP-20.",
+      "negative_test_id": "NEG-EDGE-048",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "NEW_R2_NORMATIVE_CONTRACT",
+      "consumer_schema_file": "schemas/bpr-final.schema.json",
+      "producer_schema_files": [
+        "schemas/terminal-transition-intent.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "intent_digest",
+        "consumer_digest_field_path": "terminal_intent_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/terminal-transition-intent.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-049",
+      "from": "BP20_RESULT",
+      "to": "BPR_FINAL",
+      "producer_artifact": "BP-20 Predicate Result",
+      "consumer_artifact": "Final Bootstrap Predicate Report for BP-01 through BP-20",
+      "consumer_required_fields": [
+        "bp20_result_ref.digest",
+        "bp20_status"
+      ],
+      "necessity": "BPR_FINAL is the first report that may include BP-20, and must include the result produced from PRE20+T.",
+      "normative_source_and_evidence_class": "R2 Section8.4; BP-20.",
+      "negative_test_id": "NEG-EDGE-049",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "NEW_R2_NORMATIVE_CONTRACT",
+      "consumer_schema_file": "schemas/bpr-final.schema.json",
+      "producer_schema_files": [
+        "schemas/bp20-result.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "result_digest",
+        "consumer_digest_field_path": "bp20_result_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/bp20-result.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-050",
+      "from": "P",
+      "to": "FA_PAYLOAD",
+      "producer_artifact": "Policy v1.1.0 Candidate R2.2.3 canonical artifact",
+      "consumer_artifact": "Final Establishment Anchor Payload",
+      "consumer_required_fields": [
+        "policy_ref.digest",
+        "policy_canonical_bytes_digest"
+      ],
+      "necessity": "The Final Anchor must bind the exact adopted policy again, independently of transitive references.",
+      "normative_source_and_evidence_class": "v1.0.0 final_establishment_anchor.must_bind all referenced policy; R2 Section9.1.",
+      "negative_test_id": "NEG-EDGE-050",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/final-anchor-payload.schema.json",
+      "producer_schema_files": [
+        "policy/Policy-v1.1.0-Candidate-R2.2.3.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "policy_digest",
+        "consumer_digest_field_path": "policy_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "POLICY_DOMAIN_SEPARATED_CANONICAL_BYTES",
+        "producer_schema_file": "policy/Policy-v1.1.0-Candidate-R2.2.3.json",
+        "producer_field_is_computed": true
+      }
+    },
+    {
+      "edge_id": "R7E-051",
+      "from": "S",
+      "to": "FA_PAYLOAD",
+      "producer_artifact": "Canonical Project Governance Scope Manifest",
+      "consumer_artifact": "Final Establishment Anchor Payload",
+      "consumer_required_fields": [
+        "scope_manifest_ref.digest"
+      ],
+      "necessity": "The Final Anchor binds the scope actually established, permitting later independent recovery.",
+      "normative_source_and_evidence_class": "v1.0.0 final_establishment_anchor.must_bind all referenced scope; R2 Section9.1.",
+      "negative_test_id": "NEG-EDGE-051",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/final-anchor-payload.schema.json",
+      "producer_schema_files": [
+        "schemas/project-scope-manifest.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "manifest_digest",
+        "consumer_digest_field_path": "scope_manifest_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/project-scope-manifest.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-052",
+      "from": "E0",
+      "to": "FA_PAYLOAD",
+      "producer_artifact": "Pre-Signing Evidence Manifest",
+      "consumer_artifact": "Final Establishment Anchor Payload",
+      "consumer_required_fields": [
+        "e0_ref.digest"
+      ],
+      "necessity": "The Final Anchor directly commits the pre-signing evidence manifest used in the authority claim.",
+      "normative_source_and_evidence_class": "v1.0.0 final_establishment_anchor.must_bind all referenced pre-signing evidence; R2 Section9.1.",
+      "negative_test_id": "NEG-EDGE-052",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/final-anchor-payload.schema.json",
+      "producer_schema_files": [
+        "schemas/e0-pre-signing-evidence-manifest.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "manifest_digest",
+        "consumer_digest_field_path": "e0_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/e0-pre-signing-evidence-manifest.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-053",
+      "from": "D",
+      "to": "FA_PAYLOAD",
+      "producer_artifact": "Founder Genesis Declaration",
+      "consumer_artifact": "Final Establishment Anchor Payload",
+      "consumer_required_fields": [
+        "declaration_ref.digest"
+      ],
+      "necessity": "The Final Anchor commits the exact constitutive act, not just the reports which summarize it.",
+      "normative_source_and_evidence_class": "v1.0.0 final_establishment_anchor.must_bind all referenced declaration; R2 Section9.1.",
+      "negative_test_id": "NEG-EDGE-053",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/final-anchor-payload.schema.json",
+      "producer_schema_files": [
+        "schemas/founder-genesis-declaration.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "declaration_digest",
+        "consumer_digest_field_path": "declaration_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/founder-genesis-declaration.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-054",
+      "from": "SIG",
+      "to": "FA_PAYLOAD",
+      "producer_artifact": "Detached Genesis Declaration Signature",
+      "consumer_artifact": "Final Establishment Anchor Payload",
+      "consumer_required_fields": [
+        "signature_ref.digest"
+      ],
+      "necessity": "The Final Anchor commits the actual declaration signature and proof chain.",
+      "normative_source_and_evidence_class": "v1.0.0 final_establishment_anchor.must_bind all referenced signature; R2 Section9.1.",
+      "negative_test_id": "NEG-EDGE-054",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/final-anchor-payload.schema.json",
+      "producer_schema_files": [
+        "schemas/detached-declaration-signature.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "signature_digest",
+        "consumer_digest_field_path": "signature_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/detached-declaration-signature.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-055",
+      "from": "E1",
+      "to": "FA_PAYLOAD",
+      "producer_artifact": "Post-Signing Evidence Manifest",
+      "consumer_artifact": "Final Establishment Anchor Payload",
+      "consumer_required_fields": [
+        "e1_ref.digest"
+      ],
+      "necessity": "The Final Anchor preserves the exact post-signing/witness evidence manifest.",
+      "normative_source_and_evidence_class": "v1.0.0 final_establishment_anchor.must_bind all referenced post-signing evidence; R2 Section9.1.",
+      "negative_test_id": "NEG-EDGE-055",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/final-anchor-payload.schema.json",
+      "producer_schema_files": [
+        "schemas/e1-post-signing-evidence-manifest.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "manifest_digest",
+        "consumer_digest_field_path": "e1_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/e1-post-signing-evidence-manifest.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-056",
+      "from": "IA_RECEIPT_VERIFIED",
+      "to": "FA_PAYLOAD",
+      "producer_artifact": "Initial Genesis Anchor Receipt Verification Event",
+      "consumer_artifact": "Final Establishment Anchor Payload",
+      "consumer_required_fields": [
+        "initial_anchor_verification_ref.digest",
+        "initial_anchor_receipt_digest"
+      ],
+      "necessity": "The Final Anchor must bind the verified Initial Anchor result and its receipt digest.",
+      "normative_source_and_evidence_class": "v1.0.0 final_establishment_anchor.must_bind Initial Anchor; R2 Section9.1.",
+      "negative_test_id": "NEG-EDGE-056",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/final-anchor-payload.schema.json",
+      "producer_schema_files": [
+        "schemas/anchor-receipt-verification.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "verification_event_digest",
+        "consumer_digest_field_path": "initial_anchor_verification_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/anchor-receipt-verification.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-057",
+      "from": "BPR_PRE20",
+      "to": "FA_PAYLOAD",
+      "producer_artifact": "Bootstrap Predicate Report for BP-01 through BP-19",
+      "consumer_artifact": "Final Establishment Anchor Payload",
+      "consumer_required_fields": [
+        "bpr_pre20_ref.digest"
+      ],
+      "necessity": "The final payload includes the immutable source report as a provenance component, even though BPR_FINAL aggregates it.",
+      "normative_source_and_evidence_class": "R2 Section9.1 direct component digest crosswalk; intentional flattening for portable audit.",
+      "negative_test_id": "NEG-EDGE-057",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "NEW_R2_NORMATIVE_CONTRACT",
+      "consumer_schema_file": "schemas/final-anchor-payload.schema.json",
+      "producer_schema_files": [
+        "schemas/bpr-pre20.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "report_digest",
+        "consumer_digest_field_path": "bpr_pre20_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/bpr-pre20.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-058",
+      "from": "T",
+      "to": "FA_PAYLOAD",
+      "producer_artifact": "Terminal Transition Intent",
+      "consumer_artifact": "Final Establishment Anchor Payload",
+      "consumer_required_fields": [
+        "terminal_intent_ref.digest"
+      ],
+      "necessity": "The Final Anchor directly binds the exact terminal intent required to set target state/effective-time semantics.",
+      "normative_source_and_evidence_class": "v1.0.0 final_establishment_anchor.must_bind terminal intent; R2 Section9.1.",
+      "negative_test_id": "NEG-EDGE-058",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/final-anchor-payload.schema.json",
+      "producer_schema_files": [
+        "schemas/terminal-transition-intent.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "intent_digest",
+        "consumer_digest_field_path": "terminal_intent_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/terminal-transition-intent.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-059",
+      "from": "BP20_RESULT",
+      "to": "FA_PAYLOAD",
+      "producer_artifact": "BP-20 Predicate Result",
+      "consumer_artifact": "Final Establishment Anchor Payload",
+      "consumer_required_fields": [
+        "bp20_result_ref.digest"
+      ],
+      "necessity": "The Final Anchor directly commits the computed BP-20 result rather than relying only on the aggregate report.",
+      "normative_source_and_evidence_class": "R2 Section9.1 direct component digest crosswalk; intentional flattening for portable audit.",
+      "negative_test_id": "NEG-EDGE-059",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "NEW_R2_NORMATIVE_CONTRACT",
+      "consumer_schema_file": "schemas/final-anchor-payload.schema.json",
+      "producer_schema_files": [
+        "schemas/bp20-result.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "result_digest",
+        "consumer_digest_field_path": "bp20_result_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/bp20-result.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-060",
+      "from": "BPR_FINAL",
+      "to": "FA_PAYLOAD",
+      "producer_artifact": "Final Bootstrap Predicate Report for BP-01 through BP-20",
+      "consumer_artifact": "Final Establishment Anchor Payload",
+      "consumer_required_fields": [
+        "bpr_final_ref.digest",
+        "bpr_final_digest"
+      ],
+      "necessity": "The Final Anchor binds the completed twenty-predicate report.",
+      "normative_source_and_evidence_class": "v1.0.0 final_establishment_anchor.must_bind completed BPR; R2 Section9.1.",
+      "negative_test_id": "NEG-EDGE-060",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/final-anchor-payload.schema.json",
+      "producer_schema_files": [
+        "schemas/bpr-final.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "report_digest",
+        "consumer_digest_field_path": "bpr_final_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/bpr-final.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-061",
+      "from": "FA_PAYLOAD",
+      "to": "FA_RECEIPT_VERIFIED",
+      "producer_artifact": "Final Establishment Anchor Payload",
+      "consumer_artifact": "Final Establishment Anchor Receipt Verification Event",
+      "consumer_required_fields": [
+        "payload_digest",
+        "request_id",
+        "receipt_reference"
+      ],
+      "necessity": "Receipt verification must validate the exact final payload digest and request identity.",
+      "normative_source_and_evidence_class": "v1.0.0 final_establishment_anchor.receipt_verification; R2 Section9.2.",
+      "negative_test_id": "NEG-EDGE-061",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/anchor-receipt-verification.schema.json",
+      "producer_schema_files": [
+        "schemas/final-anchor-payload.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "payload_digest",
+        "consumer_digest_field_path": "payload_digest",
+        "binding_mode": "EXACT_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "CANONICAL_BYTES_SHA256",
+        "producer_schema_file": "schemas/final-anchor-payload.schema.json",
+        "producer_field_is_computed": true
+      }
+    },
+    {
+      "edge_id": "R7E-062",
+      "from": "FA_RECEIPT_VERIFIED",
+      "to": "STATE_RECOGNITION",
+      "producer_artifact": "Final Establishment Anchor Receipt Verification Event",
+      "consumer_artifact": "Terminal State Recognition Event",
+      "consumer_required_fields": [
+        "final_anchor_verification_ref.digest",
+        "final_receipt_digest",
+        "authenticated_anchor_timestamp"
+      ],
+      "necessity": "The terminal recognition event is forbidden until the exact final receipt has been independently verified.",
+      "normative_source_and_evidence_class": "v1.0.0 final_establishment_anchor.terminal_state_not_effective_until_receipt_verified; R2 Section9.3.",
+      "negative_test_id": "NEG-EDGE-062",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/state-recognition.schema.json",
+      "producer_schema_files": [
+        "schemas/anchor-receipt-verification.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "verification_event_digest",
+        "consumer_digest_field_path": "final_anchor_verification_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/anchor-receipt-verification.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-063",
+      "from": "BPR_FINAL",
+      "to": "STATE_RECOGNITION",
+      "producer_artifact": "Final Bootstrap Predicate Report for BP-01 through BP-20",
+      "consumer_artifact": "Terminal State Recognition Event",
+      "consumer_required_fields": [
+        "bpr_final_ref.digest",
+        "aggregate_status"
+      ],
+      "necessity": "Recognition independently confirms the exact final report is still the report bound into the verified final anchor.",
+      "normative_source_and_evidence_class": "R2 Section9.3 State Recognition Contract; direct cross-check, not a source of authority.",
+      "negative_test_id": "NEG-EDGE-063",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "NEW_R2_NORMATIVE_CONTRACT",
+      "consumer_schema_file": "schemas/state-recognition.schema.json",
+      "producer_schema_files": [
+        "schemas/bpr-final.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "report_digest",
+        "consumer_digest_field_path": "bpr_final_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/bpr-final.schema.json",
+        "producer_field_is_computed": false
+      }
+    },
+    {
+      "edge_id": "R7E-064",
+      "from": "T",
+      "to": "STATE_RECOGNITION",
+      "producer_artifact": "Terminal Transition Intent",
+      "consumer_artifact": "Terminal State Recognition Event",
+      "consumer_required_fields": [
+        "terminal_intent_ref.digest",
+        "target_state",
+        "final_anchor_request_id"
+      ],
+      "necessity": "Recognition verifies the target state and request ID match the terminal intent that was anchored.",
+      "normative_source_and_evidence_class": "v1.0.0 final_establishment_anchor.terminal_transition_record_anchor_rule; R2 Section9.3.",
+      "negative_test_id": "NEG-EDGE-064",
+      "acceptance_rule": "Reject the consumer artifact if the producer reference, exact version, or digest-bound required fields are missing or do not match.",
+      "evidence_class": "INHERITED_V1_0_AND_REFINED",
+      "consumer_schema_file": "schemas/state-recognition.schema.json",
+      "producer_schema_files": [
+        "schemas/terminal-transition-intent.schema.json"
+      ],
+      "producer_binding_contract": {
+        "producer_digest_field": "intent_digest",
+        "consumer_digest_field_path": "terminal_intent_ref.digest",
+        "binding_mode": "ARTIFACT_REFERENCE_DIGEST_EQUALITY",
+        "comparison": "EXACT_LOWERCASE_SHA256_EQUALITY",
+        "claim_and_version_correlation_required": true,
+        "producer_digest_source": "SCHEMA_REQUIRED_DIGEST_FIELD",
+        "producer_schema_file": "schemas/terminal-transition-intent.schema.json",
+        "producer_field_is_computed": false
+      }
+    }
+  ],
+  "forbidden_edges": [
+    {
+      "from": "BPR_FINAL",
+      "to": "T",
+      "rule": "The dependent must not reference a later artifact which itself incorporates the dependent or creates a backward digest dependency.",
+      "negative_test_id": "NEG-FORBIDDEN-001"
+    },
+    {
+      "from": "FA_RECEIPT_VERIFIED",
+      "to": "FA_PAYLOAD",
+      "rule": "The dependent must not reference a later artifact which itself incorporates the dependent or creates a backward digest dependency.",
+      "negative_test_id": "NEG-FORBIDDEN-002"
+    },
+    {
+      "from": "STATE_RECOGNITION",
+      "to": "FA_PAYLOAD",
+      "rule": "The dependent must not reference a later artifact which itself incorporates the dependent or creates a backward digest dependency.",
+      "negative_test_id": "NEG-FORBIDDEN-003"
+    }
+  ],
+  "candidate_policy_digest": "6f334cafb1dabdebaee32d181eb8951c7a4738792eb7f684c55fd1b282152da6",
+  "candidate_policy_canonical_sha256": "0624b9bce0c50a4299cdbd92a319d115ad9c302a02b7cfa1dc64bee31240b2a3",
+  "field_contract_revision": "CONSUMER_SCHEMA_ALIGNED_R2_2_3",
+  "acctv_contract_note": "ACCTV is the signed verification-result attestation output. The challenge input record and challenge lifecycle events are separate artifacts. The verification attestation embeds the exact challenge payload, links the challenge record, and binds the authenticated GitHub actor event."
+}

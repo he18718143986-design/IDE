@@ -1,0 +1,112 @@
+{
+  "title": "Final Establishment Anchor Payload Schema 2",
+  "type": "object",
+  "required": [
+    "record_type",
+    "document_schema_version",
+    "policy_version",
+    "claim_id",
+    "declaration_version",
+    "policy_ref",
+    "scope_manifest_ref",
+    "e0_ref",
+    "declaration_ref",
+    "signature_ref",
+    "e1_ref",
+    "initial_anchor_verification_ref",
+    "bpr_pre20_ref",
+    "terminal_intent_ref",
+    "bp20_result_ref",
+    "bpr_final_ref",
+    "target_state",
+    "final_anchor_request_id",
+    "payload_digest_input_rule",
+    "policy_canonical_bytes_digest",
+    "initial_anchor_receipt_digest",
+    "bpr_final_digest"
+  ],
+  "properties": {
+    "record_type": {
+      "const": "FINAL_ESTABLISHMENT_ANCHOR_PAYLOAD"
+    },
+    "document_schema_version": {
+      "const": "2"
+    },
+    "policy_version": {
+      "const": "1.1.0"
+    },
+    "claim_id": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "declaration_version": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "policy_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "scope_manifest_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "e0_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "declaration_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "signature_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "e1_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "initial_anchor_verification_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "bpr_pre20_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "terminal_intent_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "bp20_result_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "bpr_final_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "target_state": {
+      "const": "AUTHORITY_ESTABLISHED_MODEL_B_ASSUMPTION"
+    },
+    "final_anchor_request_id": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "payload_digest_input_rule": {
+      "const": "HASH_CANONICAL_PAYLOAD_WITHOUT_FINAL_RECEIPT_OR_STATE_RECOGNITION_EVENT"
+    },
+    "prohibited_fields": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "const": [
+        "final_anchor_receipt",
+        "final_anchor_receipt_digest",
+        "state_recognition_event",
+        "authority_effective_at_actual_value"
+      ]
+    },
+    "policy_canonical_bytes_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "initial_anchor_receipt_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "bpr_final_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.stagent.invalid/r7/1.1.0/final-anchor-payload.schema.json"
+}

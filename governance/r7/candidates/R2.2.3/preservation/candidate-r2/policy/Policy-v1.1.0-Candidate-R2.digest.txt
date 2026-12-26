@@ -1,0 +1,15 @@
+Policy ID: STAGENT-R7-BOOTSTRAP-POLICY
+Candidate: R2
+Policy version: 1.1.0
+Document Schema: 2
+Predicate Schema: 2
+Status: DRAFT_UNSIGNED_UNADOPTED
+Digest algorithm: SHA-256
+Canonicalization: RFC 8785 JCS under the constrained Policy JSON profile stated in the immutable policy.
+Digest domain: STAGENT-R7-BOOTSTRAP-POLICY-V1.1.0
+Formula: lowercase-hex(SHA-256(UTF8("STAGENT-R7-BOOTSTRAP-POLICY-V1.1.0") || 0x00 || canonical_policy_bytes))
+Canonical byte length: 83356
+Canonical file SHA-256: ed095c0d55b42393b70f181d88f6a71a316ea14b1f3c8d5df937f3c5c7e02d12
+Domain-separated Policy digest: 5487aaec9403bd84c155f7ad9e0f7636b0c81f163755376569c6475f98f9cf66
+Cross-implementation result: Python 3.13.5 and Node.js v22.16.0 produced byte-identical canonical output and identical digest.
+General-purpose JCS certification: NOT CLAIMED; the cross-check is scoped to the policy's restricted ASCII/no-numeric-value profile.

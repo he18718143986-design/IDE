@@ -1,0 +1,601 @@
+{
+  "title": "Policy Registry Append-Only Event Schema 2",
+  "type": "object",
+  "required": [
+    "record_type",
+    "document_schema_version",
+    "event_id",
+    "event_type",
+    "project_id",
+    "governance_domain_id",
+    "policy_id",
+    "policy_version",
+    "document_schema_version_binding",
+    "predicate_schema_version_binding",
+    "stream_id",
+    "stream_sequence",
+    "previous_event_digest",
+    "occurred_at",
+    "recorded_at",
+    "source_instrument_refs",
+    "derived_state_after_event",
+    "writer_identity_ref",
+    "writer_credential_ref",
+    "write_authorization_ref",
+    "event_digest",
+    "writer_signature_ref",
+    "writer_is_governance_authority",
+    "append_only"
+  ],
+  "properties": {
+    "record_type": {
+      "const": "POLICY_REGISTRY_EVENT"
+    },
+    "document_schema_version": {
+      "const": "2"
+    },
+    "event_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "POLICY_CANDIDATE_REGISTERED",
+        "POLICY_ADOPTION_RECORDED",
+        "POLICY_ACTIVATED",
+        "POLICY_SUSPENDED",
+        "POLICY_REVOKED",
+        "POLICY_SUPERSEDED",
+        "STREAM_FORK_DETECTED",
+        "STREAM_FORK_RECOVERY_PROPOSED",
+        "STREAM_FORK_RECOVERY_ACCEPTED"
+      ]
+    },
+    "project_id": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "governance_domain_id": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "policy_id": {
+      "const": "STAGENT-R7-BOOTSTRAP-POLICY"
+    },
+    "policy_version": {
+      "type": "string",
+      "enum": [
+        "1.0.0",
+        "1.1.0"
+      ]
+    },
+    "document_schema_version_binding": {
+      "type": "string",
+      "enum": [
+        "1",
+        "2"
+      ]
+    },
+    "predicate_schema_version_binding": {
+      "type": "string",
+      "enum": [
+        "1",
+        "2"
+      ]
+    },
+    "stream_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "stream_sequence": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "previous_event_digest": {
+      "oneOf": [
+        {
+          "$ref": "common.schema.json#/$defs/sha256"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "occurred_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "recorded_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "source_instrument_refs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/artifact_ref"
+      }
+    },
+    "derived_state_after_event": {
+      "type": "string",
+      "enum": [
+        "CANDIDATE_RECORDED",
+        "ADOPTED_PENDING_ACTIVATION",
+        "ACTIVE",
+        "SUSPENDED",
+        "REVOKED",
+        "SUPERSEDED",
+        "FORKED"
+      ]
+    },
+    "writer_identity_ref": {
+      "$ref": "common.schema.json#/$defs/subject_ref"
+    },
+    "writer_credential_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "write_authorization_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "event_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "writer_signature_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "writer_is_governance_authority": {
+      "const": false
+    },
+    "append_only": {
+      "const": true
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.stagent.invalid/r7/1.1.0/policy-registry-event.schema.json",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "policy_version": {
+            "const": "1.0.0"
+          }
+        },
+        "required": [
+          "policy_version"
+        ]
+      },
+      "then": {
+        "properties": {
+          "document_schema_version_binding": {
+            "const": "1"
+          },
+          "predicate_schema_version_binding": {
+            "const": "1"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "policy_version": {
+            "const": "1.1.0"
+          }
+        },
+        "required": [
+          "policy_version"
+        ]
+      },
+      "then": {
+        "properties": {
+          "document_schema_version_binding": {
+            "const": "2"
+          },
+          "predicate_schema_version_binding": {
+            "const": "2"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "stream_sequence": {
+            "const": "1"
+          }
+        },
+        "required": [
+          "stream_sequence"
+        ]
+      },
+      "then": {
+        "properties": {
+          "previous_event_digest": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "previous_event_digest": {
+            "$ref": "common.schema.json#/$defs/sha256"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "POLICY_CANDIDATE_REGISTERED"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "source_instrument_refs": {
+            "allOf": [
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "artifact_type": {
+                      "const": "POLICY_CANONICAL_ARTIFACT"
+                    }
+                  },
+                  "required": [
+                    "artifact_type"
+                  ]
+                },
+                "minContains": 1
+              }
+            ]
+          },
+          "derived_state_after_event": {
+            "const": "CANDIDATE_RECORDED"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "POLICY_ADOPTION_RECORDED"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "source_instrument_refs": {
+            "allOf": [
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "artifact_type": {
+                      "const": "POLICY_CANONICAL_ARTIFACT"
+                    }
+                  },
+                  "required": [
+                    "artifact_type"
+                  ]
+                },
+                "minContains": 1
+              },
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "artifact_type": {
+                      "const": "SIGNED_GENESIS_DECLARATION"
+                    }
+                  },
+                  "required": [
+                    "artifact_type"
+                  ]
+                },
+                "minContains": 1
+              }
+            ]
+          },
+          "derived_state_after_event": {
+            "const": "ADOPTED_PENDING_ACTIVATION"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "POLICY_ACTIVATED"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "source_instrument_refs": {
+            "allOf": [
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "artifact_type": {
+                      "const": "SIGNED_GENESIS_DECLARATION"
+                    }
+                  },
+                  "required": [
+                    "artifact_type"
+                  ]
+                },
+                "minContains": 1
+              },
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "artifact_type": {
+                      "const": "BPR_FINAL"
+                    }
+                  },
+                  "required": [
+                    "artifact_type"
+                  ]
+                },
+                "minContains": 1
+              },
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "artifact_type": {
+                      "const": "FINAL_ANCHOR_RECEIPT_VERIFICATION_EVENT"
+                    }
+                  },
+                  "required": [
+                    "artifact_type"
+                  ]
+                },
+                "minContains": 1
+              }
+            ]
+          },
+          "derived_state_after_event": {
+            "const": "ACTIVE"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "POLICY_SUSPENDED"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "source_instrument_refs": {
+            "allOf": [
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "artifact_type": {
+                      "const": "SIGNED_SUSPENSION_DECISION"
+                    }
+                  },
+                  "required": [
+                    "artifact_type"
+                  ]
+                },
+                "minContains": 1
+              }
+            ]
+          },
+          "derived_state_after_event": {
+            "const": "SUSPENDED"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "POLICY_REVOKED"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "source_instrument_refs": {
+            "allOf": [
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "artifact_type": {
+                      "const": "SIGNED_REVOCATION_INSTRUMENT"
+                    }
+                  },
+                  "required": [
+                    "artifact_type"
+                  ]
+                },
+                "minContains": 1
+              }
+            ]
+          },
+          "derived_state_after_event": {
+            "const": "REVOKED"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "POLICY_SUPERSEDED"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "source_instrument_refs": {
+            "allOf": [
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "artifact_type": {
+                      "const": "SIGNED_SUPERSESSION_INSTRUMENT"
+                    }
+                  },
+                  "required": [
+                    "artifact_type"
+                  ]
+                },
+                "minContains": 1
+              }
+            ]
+          },
+          "derived_state_after_event": {
+            "const": "SUPERSEDED"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "STREAM_FORK_DETECTED"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "source_instrument_refs": {
+            "allOf": [
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "artifact_type": {
+                      "const": "FORK_DETECTION_RECORD"
+                    }
+                  },
+                  "required": [
+                    "artifact_type"
+                  ]
+                },
+                "minContains": 1
+              }
+            ]
+          },
+          "derived_state_after_event": {
+            "const": "FORKED"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "STREAM_FORK_RECOVERY_PROPOSED"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "source_instrument_refs": {
+            "allOf": [
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "artifact_type": {
+                      "const": "FORK_RECOVERY_PROPOSAL"
+                    }
+                  },
+                  "required": [
+                    "artifact_type"
+                  ]
+                },
+                "minContains": 1
+              }
+            ]
+          },
+          "derived_state_after_event": {
+            "const": "FORKED"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "STREAM_FORK_RECOVERY_ACCEPTED"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "source_instrument_refs": {
+            "allOf": [
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "artifact_type": {
+                      "const": "POLICY_REGISTRY_FORK_RECOVERY"
+                    }
+                  },
+                  "required": [
+                    "artifact_type"
+                  ]
+                },
+                "minContains": 1
+              }
+            ]
+          },
+          "derived_state_after_event": {
+            "const": "ACTIVE"
+          }
+        }
+      }
+    }
+  ]
+}

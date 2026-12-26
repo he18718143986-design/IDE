@@ -1,0 +1,115 @@
+{
+  "candidate": "R2.1",
+  "package_readiness": "LOCAL_NORMATIVE_AND_CONTRACT_VALIDATION_PASS__DRAFT_UNSIGNED_UNADOPTED",
+  "policy": {
+    "policy_id": "STAGENT-R7-BOOTSTRAP-POLICY",
+    "version": "1.1.0",
+    "document_schema": "2",
+    "predicate_schema": "2",
+    "digest": "91cbf243e6215638be8601860662f2f22893bd49b7abcdd38e0f76a93193d585",
+    "canonical_bytes": 122077,
+    "canonical_file_sha256": "ac1e12e6e78d4a4778cbe46e7bc604d76d1ef68de75d362b99627f2934b5d8a6",
+    "policy_json_sha256": "fccf66f862608513615cb56d4369d3b8a4cf4c6162d1210e96d3d8a2566895cd"
+  },
+  "upstream_graph": {
+    "source": "PR #804 DAG v2 via read-only source lock",
+    "nodes": 19,
+    "required_direct_edges": 64,
+    "forbidden_edges": 3,
+    "acyclic": true
+  },
+  "crosswalk_schema_contract": {
+    "result": "PASS",
+    "edges": 64,
+    "consumer_field_assertions": 143,
+    "paths_present": 143,
+    "required_paths_pass": 143,
+    "type_contracts_pass": 143,
+    "primary_producer_bindings": 64,
+    "additional_component_bindings": 2,
+    "total_producer_digest_bindings": 66,
+    "digest_source_counts": {
+      "POLICY_DOMAIN_SEPARATED_CANONICAL_BYTES": 9,
+      "SCHEMA_REQUIRED_DIGEST_FIELD": 54,
+      "CANONICAL_BYTES_SHA256": 3
+    },
+    "exact_policy_crosswalk_edge_contract_equality": true
+  },
+  "account_control_artifact_boundary": {
+    "challenge_input_schema": "schemas/account-control-challenge.schema.json",
+    "verification_output_schema": "schemas/account-control-verification-attestation.schema.json",
+    "append_only_lifecycle_schema": "schemas/account-control-challenge-lifecycle-event.schema.json",
+    "challenge_profile": "STAGENT-R7-ACCOUNT-CONTROL-CHALLENGE-V2",
+    "challenge_profile_and_digest_domain_match_policy": true,
+    "verification_output_is_separate": true
+  },
+  "schemas": {
+    "json_schema_documents": 28,
+    "schema_version_matrix_artifacts": 1,
+    "total_schema_artifacts": 29,
+    "draft_2020_12_meta_validation": "PASS",
+    "local_ref_resolution": "PASS",
+    "version_pairing": "1.0.0=>1/1 HISTORICAL_ONLY;1.1.0=>2/2 CANDIDATE_R2_1"
+  },
+  "negative_tests": {
+    "inherited_cases": 157,
+    "executed": 157,
+    "passed": 157,
+    "failed": 0,
+    "result": "PASS",
+    "dispositions": {
+      "REJECTED": 138,
+      "INCONCLUSIVE": 8,
+      "STALE": 5,
+      "INCOMPLETE": 1,
+      "SUSPENDED": 2,
+      "RESOURCE_EXCLUDED": 1,
+      "FORKED": 1,
+      "BLOCKED": 1
+    },
+    "spec_sha256": "12705be4a0346129e274dd426ea9c03ba041a634ebeec67c5ebbd13e13b87839"
+  },
+  "crosswalk_contract_unittests": {
+    "executed": 565,
+    "passed": 565,
+    "failed": 0,
+    "result": "PASS"
+  },
+  "structural_unittests": {
+    "executed": 7,
+    "passed": 7,
+    "failed": 0,
+    "result": "PASS"
+  },
+  "combined_unittests": {
+    "command": "python3 -m unittest discover -s tests -v",
+    "executed": 729,
+    "passed": 729,
+    "failed": 0,
+    "result": "PASS"
+  },
+  "independent_negative_result_audit": "PASS",
+  "package_validator": "PASS",
+  "canonicalization": {
+    "python": "Python 3.13.5",
+    "node": "Node.js v22.16.0",
+    "python_node_byte_identical": true,
+    "both_match_canonical_file": true,
+    "general_purpose_jcs_library_certification": "NOT_CLAIMED",
+    "python_output": "IMPLEMENTATION=Python 3.13.5 json (strict pairs hook; numeric-free ASCII profile)\nINPUT_BYTES=147384\nCANONICAL_BYTES=122077\nCANONICAL_FILE_BYTES=122077\nCANONICAL_BYTE_EXACT_MATCH=True\nCANONICAL_FILE_SHA256=ac1e12e6e78d4a4778cbe46e7bc604d76d1ef68de75d362b99627f2934b5d8a6\nPOLICY_DOMAIN=STAGENT-R7-BOOTSTRAP-POLICY-V1.1.0\nPOLICY_DIGEST=91cbf243e6215638be8601860662f2f22893bd49b7abcdd38e0f76a93193d585",
+    "node_output": "IMPLEMENTATION=Node.js v22.16.0 duplicate-rejecting recursive parser + ECMAScript JSON.stringify\nINPUT_BYTES=147384\nCANONICAL_BYTES=122077\nCANONICAL_FILE_BYTES=122077\nCANONICAL_BYTE_EXACT_MATCH=true\nCANONICAL_FILE_SHA256=ac1e12e6e78d4a4778cbe46e7bc604d76d1ef68de75d362b99627f2934b5d8a6\nPOLICY_DOMAIN=STAGENT-R7-BOOTSTRAP-POLICY-V1.1.0\nPOLICY_DIGEST=91cbf243e6215638be8601860662f2f22893bd49b7abcdd38e0f76a93193d585"
+  },
+  "preservation": {
+    "candidate_r2_zip_sha256": "f366679cc12d74bb161944c6bc7c5fdb798143ed157dd7a08a291492e792a4ff",
+    "v1_0_0_readable_sha256": "1ad0b69204aa587d5a087848ba4d3da04d47633178e2bbea70cbe73cee464370",
+    "v1_0_0_canonical_sha256": "b147543a8dea0cfb86a524222643c6694341a43f296f9bfe6d238f0e0906e8c3",
+    "all_byte_exact": true
+  },
+  "limitations": [
+    "All testing was local against Candidate R2.1 files and synthetic fixtures; not GitHub Actions CI or production integration tests.",
+    "No live identity, GitHub account-control event, signing-key custody, resource-rights evidence, independent Witness, deployed Policy Registry or external Anchor receipt was verified.",
+    "Candidate R2.1 remains unsigned and unadopted; Model B trust root is not established.",
+    "No GitHub file/branch/commit/PR/review/approval/merge or task-status mutation occurred.",
+    "No implementation, PR, merge, runtime acceptance, downstream-decision or release authorization is granted."
+  ]
+}

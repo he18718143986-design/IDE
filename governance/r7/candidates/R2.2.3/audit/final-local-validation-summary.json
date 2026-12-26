@@ -1,0 +1,56 @@
+{
+  "candidate": "R2.2.3",
+  "policy_version": "1.1.0",
+  "schema_pair": "2/2",
+  "policy_digest": "6f334cafb1dabdebaee32d181eb8951c7a4738792eb7f684c55fd1b282152da6",
+  "canonical_bytes": 125030,
+  "canonical_file_sha256": "0624b9bce0c50a4299cdbd92a319d115ad9c302a02b7cfa1dc64bee31240b2a3",
+  "digest_formula_domain_matches": true,
+  "python_node_canonical_bytes_identical": true,
+  "dag": {
+    "nodes": 19,
+    "edges": 64,
+    "forbidden_edges": 3,
+    "acyclic": true
+  },
+  "crosswalk": {
+    "edges": 64,
+    "consumer_field_paths": 143,
+    "paths_required_and_typed": true,
+    "result": "PASS"
+  },
+  "schema": {
+    "documents": 28,
+    "meta_schema_valid": 28,
+    "local_refs": 374,
+    "local_refs_resolved": 374,
+    "result": "PASS"
+  },
+  "negative_tests": {
+    "specified": 185,
+    "executed": 185,
+    "passed": 185,
+    "failed": 0,
+    "result": "PASS",
+    "independent_audit": "PASS"
+  },
+  "unit_tests": {
+    "suite_count": 798,
+    "result": "PASS"
+  },
+  "focused_tests": {
+    "terminal_fork_recovery": 17,
+    "bpr_aggregate": 4,
+    "anchor_receipt": 3,
+    "crosswalk_field_contract": 565
+  },
+  "preserved_parent_r2_2_zip_sha256": "d1aa5a6dc29876fbc741a30ecb2f4c129f173db54843cdd60521c495497d7343",
+  "preserved_parent_r2_1_zip_sha256": "61218cdfd9f49dd1fa8b640da48d4a25d0925b1d255d2f060c2ceac5e023ff28",
+  "jcs_scope": "PASS_FOR_DECLARED_CONSTRAINED_PRINTABLE_ASCII_NO_NUMBER_PROFILE; no general-purpose RFC 8785 library certification claimed",
+  "freeze_review": "PASS_FOR_HUMAN_FREEZE_DECISION",
+  "policy_frozen": false,
+  "policy_adopted": false,
+  "trust_root_established": false,
+  "implementation_authorized": false,
+  "github_mutation": "NONE"
+}

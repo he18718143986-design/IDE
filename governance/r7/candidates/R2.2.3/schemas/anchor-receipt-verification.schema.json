@@ -1,0 +1,109 @@
+{
+  "title": "External Anchor Receipt Verification Event Schema 2",
+  "type": "object",
+  "required": [
+    "record_type",
+    "document_schema_version",
+    "policy_version",
+    "anchor_kind",
+    "request_id",
+    "payload_digest",
+    "provider_identity",
+    "provider_trust_basis",
+    "receipt_reference",
+    "authenticated_timestamp",
+    "verification_method",
+    "verification_result",
+    "verified_at",
+    "verifier_subject_ref",
+    "verification_event_digest",
+    "independent_retrieval",
+    "retrieval_channel_ref",
+    "provider_administrative_domain",
+    "source_repository_administrative_domain"
+  ],
+  "properties": {
+    "record_type": {
+      "const": "ANCHOR_RECEIPT_VERIFICATION_EVENT"
+    },
+    "document_schema_version": {
+      "const": "2"
+    },
+    "policy_version": {
+      "const": "1.1.0"
+    },
+    "anchor_kind": {
+      "type": "string",
+      "enum": [
+        "INITIAL_GENESIS",
+        "FINAL_ESTABLISHMENT"
+      ]
+    },
+    "request_id": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "payload_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "provider_identity": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "provider_trust_basis": {
+      "type": "string",
+      "minLength": 1
+    },
+    "receipt_reference": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "authenticated_timestamp": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "verification_method": {
+      "type": "string",
+      "minLength": 1
+    },
+    "verification_result": {
+      "const": "PASS"
+    },
+    "verified_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "verifier_subject_ref": {
+      "$ref": "common.schema.json#/$defs/subject_ref"
+    },
+    "verification_event_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "independent_retrieval": {
+      "const": true
+    },
+    "retrieval_channel_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "provider_administrative_domain": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_repository_administrative_domain": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.stagent.invalid/r7/1.1.0/anchor-receipt-verification.schema.json",
+  "allOf": [
+    {
+      "not": {
+        "properties": {
+          "provider_administrative_domain": {
+            "const": "SAME_AS_SOURCE_REPOSITORY_ADMIN_DOMAIN"
+          }
+        },
+        "required": [
+          "provider_administrative_domain"
+        ]
+      }
+    }
+  ]
+}

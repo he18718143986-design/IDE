@@ -1,0 +1,25 @@
+{
+  "policy_id": "STAGENT-R7-BOOTSTRAP-POLICY",
+  "policy_version": "1.1.0",
+  "candidate": "R2.2.3",
+  "document_schema_version": "2",
+  "predicate_schema_version": "2",
+  "canonical_bytes": 125030,
+  "canonical_file_sha256": "0624b9bce0c50a4299cdbd92a319d115ad9c302a02b7cfa1dc64bee31240b2a3",
+  "policy_digest_domain": "STAGENT-R7-BOOTSTRAP-POLICY-V1.1.0",
+  "domain_separated_policy_digest": "6f334cafb1dabdebaee32d181eb8951c7a4738792eb7f684c55fd1b282152da6",
+  "python_implementation": "Python 3.13.5 json (strict duplicate-key hook; constrained printable ASCII/no-number profile)",
+  "node_implementation": "Node.js v22.16.0 recursive key-sort + JSON.stringify (duplicate-rejecting parser; constrained printable ASCII/no-number profile)",
+  "python_node_bytes_equal": true,
+  "profile_constraints": {
+    "all_keys_printable_ascii": true,
+    "all_strings_printable_ascii": true,
+    "json_number_nodes_forbidden": true,
+    "duplicate_keys_rejected": true,
+    "bom_forbidden": true,
+    "invalid_utf8_rejected": true,
+    "array_order_preserved": true
+  },
+  "general_purpose_rfc8785_implementation_certification": "NOT_CLAIMED",
+  "result": "PASS_FOR_DECLARED_CONSTRAINED_CANONICALIZATION_PROFILE"
+}

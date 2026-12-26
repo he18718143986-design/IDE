@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.stagent.invalid/r7/1.1.0/account-control-verification-attestation.schema.json",
+  "title": "GitHub Account-Control Verification Attestation Schema 2",
+  "type": "object",
+  "required": [
+    "record_type",
+    "document_schema_version",
+    "policy_version",
+    "claim_id",
+    "challenge_ref",
+    "challenge",
+    "challenge_profile",
+    "challenge_digest_domain",
+    "challenge_digest",
+    "github_numeric_user_id",
+    "observed_actor_numeric_id",
+    "github_authenticated_event_ref",
+    "verification_result",
+    "verified_at",
+    "verifier_subject_ref",
+    "verifier_signature_ref",
+    "attestation_digest"
+  ],
+  "properties": {
+    "record_type": {
+      "const": "ACCOUNT_CONTROL_VERIFICATION_ATTESTATION"
+    },
+    "document_schema_version": {
+      "const": "2"
+    },
+    "policy_version": {
+      "const": "1.1.0"
+    },
+    "claim_id": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "challenge_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "challenge": {
+      "type": "object",
+      "required": [
+        "challenge_id",
+        "payload",
+        "challenge_digest",
+        "issued_at",
+        "expires_at"
+      ],
+      "properties": {
+        "challenge_id": {
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "claim_id",
+            "policy_digest",
+            "scope_manifest_digest",
+            "github_numeric_user_id",
+            "challenge_nonce"
+          ],
+          "properties": {
+            "claim_id": {
+              "$ref": "common.schema.json#/$defs/identifier"
+            },
+            "policy_digest": {
+              "$ref": "common.schema.json#/$defs/sha256"
+            },
+            "scope_manifest_digest": {
+              "$ref": "common.schema.json#/$defs/sha256"
+            },
+            "github_numeric_user_id": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)$"
+            },
+            "challenge_nonce": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{43}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "challenge_digest": {
+          "$ref": "common.schema.json#/$defs/sha256"
+        },
+        "issued_at": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        },
+        "expires_at": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        }
+      },
+      "additionalProperties": false
+    },
+    "challenge_profile": {
+      "const": "STAGENT-R7-ACCOUNT-CONTROL-CHALLENGE-V2"
+    },
+    "challenge_digest_domain": {
+      "const": "STAGENT-R7-ACCOUNT-CONTROL-CHALLENGE-V2"
+    },
+    "challenge_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "github_numeric_user_id": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "observed_actor_numeric_id": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "github_authenticated_event_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "verification_result": {
+      "const": "PASS"
+    },
+    "verified_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "verifier_subject_ref": {
+      "$ref": "common.schema.json#/$defs/subject_ref"
+    },
+    "verifier_signature_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "attestation_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "challenge_single_use": {
+      "const": true
+    },
+    "challenge_unexpired_at_use": {
+      "const": true
+    },
+    "nonce_unreplayed": {
+      "const": true
+    },
+    "actor_id_match": {
+      "const": true
+    }
+  },
+  "additionalProperties": false
+}
