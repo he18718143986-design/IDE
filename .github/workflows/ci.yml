@@ -147,6 +147,7 @@ jobs:
           echo "candidate_source_sha=$actual" >> "$GITHUB_OUTPUT"
 
       - name: Validate candidate JSON and multipart archive integrity
+        id: archive-validation
         working-directory: verifier
         env:
           CANDIDATE_ARCHIVE_ROOT: ../candidate-source/governance/r7/candidates/R2.2.5/distribution
@@ -157,7 +158,7 @@ jobs:
         shell: bash
         env:
           CANDIDATE_SOURCE_SHA: 12f075be44200dba942164047848cbb2ecddda25
-          VERIFY_OUTCOME: ${{ steps.verify.outcome }}
+          VERIFY_OUTCOME: ${{ steps.archive-validation.outcome }}
         run: |
           mkdir -p verifier/audit
           node -e '
