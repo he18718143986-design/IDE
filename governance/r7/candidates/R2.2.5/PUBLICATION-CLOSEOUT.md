@@ -56,7 +56,7 @@ Remote Policy Identity file Git Blob SHA: `34acd19f340ce25ba7b5e08d7f6f2705e3911
 
 **R2.2.5**
 - Canonical bytes: `129991`
-- Canonical SHA-256: `9e505779f93804141b291bab?9e505779f93804141b291de43a70b4c8b7bb2b0bf808711a090d3fac5d0c41fb`
+- Canonical SHA-256: `9e505779f93804141b291de43a70b4c8b7bb2b0bf808711a090d3fac5d0c41fb`
 - Domain-separated Policy Digest: `7de7f1ee6731c199ed9b85b625e57f6f242414503abc771228ca219ddbb2e1c0`
 - Status: `DRAFT_UNSIGNED_UNADOPTED_NOT_FROZEN`
 
