@@ -92,7 +92,10 @@ function main() {
 
   const value = String(result.code);
   if (process.env.GITHUB_OUTPUT) {
-    appendFileSync(process.env.GITHUB_OUTPUT, `code=${value}\n`);
+    appendFileSync(
+      process.env.GITHUB_OUTPUT,
+      `code=${value}\\ncandidate_archive=${String(result.candidateArchive)}\\n`,
+    );
   }
   console.log(`decision: code=${value} (${result.reason})`);
 }
