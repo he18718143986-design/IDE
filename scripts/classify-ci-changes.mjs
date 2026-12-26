@@ -90,18 +90,18 @@ function main() {
     }
   }
 
-  const value = String(result.code);
   if (process.env.GITHUB_OUTPUT) {
     appendFileSync(
       process.env.GITHUB_OUTPUT,
       [
-        `code=${value}`,
+        `code=${String(result.code)}`,
         `candidate_archive=${String(result.candidateArchive)}`,
         "",
       ].join(String.fromCharCode(10)),
     );
   }
-  console.log(`decision: code=${value} (${result.reason})`);
+
+  console.log(`decision: code=${String(result.code)} (${result.reason})`);
 }
 
 if (
