@@ -110,17 +110,77 @@ jobs:
         run: npm run check:knowledge
 
   candidate-archive-integrity:
-    name: Candidate archive integrity
+    name: Candidate archive integrity (pinned source)
+    # Always run independently of the PR's changed-file classification.
+    # The source candidate is immutable and is never read from a moving branch.
     needs: [changes]
-    if: ${{ always() && needs.changes.result == 'success' && needs.changes.outputs.candidate_archive == 'true' }}
+    if: ${{ always() && needs.changes.result == 'success' }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout PR #808 verifier code
+        uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          path: verifier
+
+      - name: Checkout immutable PR #806 candidate source
+        uses: actions/checkout@v4
+        with:
+          repository: he18718143986-design/IDE
+          ref: 12f075be44200dba942164047848cbb2ecddda25
+          path: candidate-source
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify pinned source identity
+        shell: bash
+        run: |
+          actual="$(git -C candidate-source rev-parse HEAD)"
+          expected="12f075be44200dba942164047848cbb2ecddda25"
+          test "$actual" = "$expected"
+          echo "candidate_source_sha=$actual" >> "$GITHUB_OUTPUT"
 
       - name: Validate candidate JSON and multipart archive integrity
+        working-directory: verifier
+        env:
+          CANDIDATE_ARCHIVE_ROOT: ../candidate-source/governance/r7/candidates/R2.2.5/distribution
         run: node scripts/verify-candidate-archives.mjs
+
+      - name: Write machine-readable pinned-source audit record
+        if: always()
+        shell: bash
+        env:
+          CANDIDATE_SOURCE_SHA: 12f075be44200dba942164047848cbb2ecddda25
+          VERIFY_OUTCOME: ${{ steps.verify.outcome }}
+        run: |
+          mkdir -p verifier/audit
+          node -e '
+            const fs = require("node:fs");
+            const record = {
+              audit_version: 1,
+              candidate_source: {
+                repository: "he18718143986-design/IDE",
+                commit: process.env.CANDIDATE_SOURCE_SHA,
+                ref_kind: "immutable_commit"
+              },
+              archive_integrity_step: process.env.VERIFY_OUTCOME || "not_run",
+              generated_at: new Date().toISOString()
+            };
+            fs.writeFileSync("verifier/audit/candidate-archive-audit.json", JSON.stringify(record, null, 2) + "\\n");
+          '
+
+      - name: Upload machine-readable audit record
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidate-archive-audit
+          path: verifier/audit/candidate-archive-audit.json
+          if-no-files-found: error
   perf-gate:
     # 性能阈值挂卡门禁（TASK-CI.2 配套）：确定性、零模型、不看人。
     # PR 触及 perf 测试里的阈值断言行（.toBeLessThan / OrEqual，含改数字）时，
