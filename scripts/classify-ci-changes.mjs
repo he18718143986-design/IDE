@@ -94,7 +94,11 @@ function main() {
   if (process.env.GITHUB_OUTPUT) {
     appendFileSync(
       process.env.GITHUB_OUTPUT,
-      `code=${value}\\ncandidate_archive=${String(result.candidateArchive)}\\n`,
+      [
+        `code=${value}`,
+        `candidate_archive=${String(result.candidateArchive)}`,
+        "",
+      ].join(String.fromCharCode(10)),
     );
   }
   console.log(`decision: code=${value} (${result.reason})`);
