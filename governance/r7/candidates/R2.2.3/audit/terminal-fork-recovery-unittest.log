@@ -1,0 +1,24 @@
+/mnt/data/r2_2_working/work/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.3/tests/test_terminal_fork_recovery_contracts.py:8: DeprecationWarning: jsonschema.RefResolver is deprecated as of v4.18.0, in favor of the https://github.com/python-jsonschema/referencing library, which provides more compliant referencing behavior as well as more flexible APIs for customization. A future release will remove RefResolver. Please file a feature request (on referencing) if you are missing an API for the kind of customization you need.
+  from jsonschema import Draft202012Validator, FormatChecker, RefResolver
+test_duplicate_competing_tip_digest_rejected_semantically (__main__.ForkRecoverySchemaValidMutationTests.test_duplicate_competing_tip_digest_rejected_semantically) ... ok
+test_false_no_silent_tip_selection_rejected (__main__.ForkRecoverySchemaValidMutationTests.test_false_no_silent_tip_selection_rejected) ... ok
+test_missing_history_rewritten_rejected (__main__.ForkRecoverySchemaValidMutationTests.test_missing_history_rewritten_rejected) ... ok
+test_missing_no_silent_tip_selection_rejected (__main__.ForkRecoverySchemaValidMutationTests.test_missing_no_silent_tip_selection_rejected) ... ok
+test_positive_fork_recovery_baseline_is_schema_and_semantic_valid (__main__.ForkRecoverySchemaValidMutationTests.test_positive_fork_recovery_baseline_is_schema_and_semantic_valid) ... ok
+test_true_history_rewritten_rejected (__main__.ForkRecoverySchemaValidMutationTests.test_true_history_rewritten_rejected) ... ok
+test_missing_authority_source_rejected (__main__.RegistrySnapshotAuthoritySourceMutationTests.test_missing_authority_source_rejected) ... ok
+test_positive_registry_snapshot_baseline_is_schema_valid (__main__.RegistrySnapshotAuthoritySourceMutationTests.test_positive_registry_snapshot_baseline_is_schema_valid) ... ok
+test_registry_snapshot_cannot_claim_authority_source (__main__.RegistrySnapshotAuthoritySourceMutationTests.test_registry_snapshot_cannot_claim_authority_source) ... ok
+test_contains_placeholders_true_rejected (__main__.TerminalIntentSchemaValidMutationTests.test_contains_placeholders_true_rejected) ... ok
+test_forbidden_forward_artifact_hidden_in_reference_rejected (__main__.TerminalIntentSchemaValidMutationTests.test_forbidden_forward_artifact_hidden_in_reference_rejected) ... ok
+test_missing_contains_placeholders_rejected (__main__.TerminalIntentSchemaValidMutationTests.test_missing_contains_placeholders_rejected) ... ok
+test_missing_included_predicate_range_rejected (__main__.TerminalIntentSchemaValidMutationTests.test_missing_included_predicate_range_rejected) ... ok
+test_missing_prohibited_refs_rejected (__main__.TerminalIntentSchemaValidMutationTests.test_missing_prohibited_refs_rejected) ... ok
+test_missing_scope_review_result_ref_rejected (__main__.TerminalIntentSchemaValidMutationTests.test_missing_scope_review_result_ref_rejected) ... ok
+test_placeholder_in_allowed_reference_rejected_semantically (__main__.TerminalIntentSchemaValidMutationTests.test_placeholder_in_allowed_reference_rejected_semantically) ... ok
+test_positive_terminal_intent_baseline_is_schema_and_semantic_valid (__main__.TerminalIntentSchemaValidMutationTests.test_positive_terminal_intent_baseline_is_schema_and_semantic_valid) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.178s
+
+OK
