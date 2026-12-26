@@ -5,7 +5,7 @@
 **Parent candidate:** R2.2.4
 **Policy version / Schema pair:** 1.1.0 / 2 / 2
 
-This is the reviewable source-traceability delta on top of the preserved R2.2.3 snapshot in PR #805. It does not duplicate or rewrite R2.2.3 historical files. The complete Candidate R2.2.5 archive is supplied separately as a verified ZIP.
+This is the reviewable source-traceability delta on top of the preserved R2.2.3 snapshot in PR #805. It does not duplicate or rewrite R2.2.3 historical files. The complete Candidate R2.2.5 archive is stored inside this candidate directory under `distribution/` as fourteen ordered binary parts. Reconstruct and verify the original ZIP by running `distribution/reassemble.sh`; the part manifest, exact byte count, and original SHA-256 are recorded in `distribution/ARCHIVE-PARTS.json`.
 
 ## Candidate identity
 
