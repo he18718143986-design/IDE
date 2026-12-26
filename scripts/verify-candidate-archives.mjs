@@ -111,7 +111,10 @@ function verifyArchive(manifestPath) {
       `Part escapes archive directory: ${part.filename}`,
     );
     const partStat = lstatSync(partPath);
-    assert(partStat.isFile() && !partStat.isSymbolicLink(), `Part is not a regular file: ${part.filename}`);
+    assert(
+      partStat.isFile() && !partStat.isSymbolicLink(),
+      `Part is not a regular file: ${part.filename}`,
+    );
     const bytes = readFileSync(partPath);
     assert(
       bytes.length === part.size_bytes,
@@ -202,8 +205,14 @@ function verifyArchive(manifestPath) {
         `Unsafe package path: ${row.relativePath}`,
       );
       const archivePath = prefix + row.relativePath;
-      assert(names.includes(archivePath), `Missing package file: ${archivePath}`);
-      assert(!packagePaths.has(archivePath), `Duplicate package path: ${archivePath}`);
+      assert(
+        names.includes(archivePath),
+        `Missing package file: ${archivePath}`,
+      );
+      assert(
+        !packagePaths.has(archivePath),
+        `Duplicate package path: ${archivePath}`,
+      );
       packagePaths.add(archivePath);
       const fileBytes = execFileSync("unzip", ["-p", zipPath, archivePath], {
         encoding: "buffer",
