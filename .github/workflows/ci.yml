@@ -50,6 +50,7 @@ jobs:
       contents: read
     outputs:
       code: ${{ steps.classify.outputs.code }}
+      candidate_archive: ${{ steps.classify.outputs.candidate_archive }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -108,6 +109,18 @@ jobs:
       - name: Check knowledge base (docs/system)
         run: npm run check:knowledge
 
+  candidate-archive-integrity:
+    name: Candidate archive integrity
+    needs: [changes]
+    if: ${{ always() && needs.changes.result == 'success' && needs.changes.outputs.candidate_archive == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate candidate JSON and multipart archive integrity
+        run: node scripts/verify-candidate-archives.mjs
   perf-gate:
     # 性能阈值挂卡门禁（TASK-CI.2 配套）：确定性、零模型、不看人。
     # PR 触及 perf 测试里的阈值断言行（.toBeLessThan / OrEqual，含改数字）时，
