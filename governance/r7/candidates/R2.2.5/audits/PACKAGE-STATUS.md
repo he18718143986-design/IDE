@@ -22,3 +22,7 @@
 ## Scope and limits
 
 R2.2.5 corrects source provenance, source locks, candidate labels and digest-bound metadata for seven Crosswalk edges. No intended Registry/Fork Recovery semantic or DAG-topology changes. Local checks do not establish identity, account control, key custody, rights, Witness independence, external Registry or Anchor validity. The Policy is not frozen, adopted or signed; no implementation authorization exists.
+
+## GitHub branch distribution
+
+The complete original Candidate R2.2.5 ZIP is stored in this branch under `distribution/archive-parts/` as 14 ordered binary parts. Reconstruct it with `distribution/reassemble.sh`; the script verifies the original ZIP SHA-256 `16d478faf1f2bdcaccecf66e3e08d086ce9e27529d6cee0135ef70b2aeafa82a` and runs `unzip -t`. The manifest records the part order, byte sizes, and Git blob IDs. This archive contains the full candidate package and its preserved parent materials.
