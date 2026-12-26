@@ -1,0 +1,96 @@
+{
+  "report_type": "STAGENT_R7_R2_2_5_SOURCE_TRACEABILITY_REVIEW",
+  "candidate": "R2.2.5",
+  "parent_candidate": "R2.2.4",
+  "parent_archive_sha256": "d02b70d75d0f280a5225b5f985e7e6ac40ba56e63e830ec7b694d57d35d6dda9",
+  "policy_version": "1.1.0",
+  "schema_pair": "2/2",
+  "candidate_policy_digest": "7de7f1ee6731c199ed9b85b625e57f6f242414503abc771228ca219ddbb2e1c0",
+  "candidate_policy_canonical_sha256": "9e505779f93804141b291de43a70b4c8b7bb2b0bf808711a090d3fac5d0c41fb",
+  "canonical_bytes": 129991,
+  "corrected_edges": [
+    "R7E-001",
+    "R7E-008",
+    "R7E-010",
+    "R7E-011",
+    "R7E-012",
+    "R7E-013",
+    "R7E-014"
+  ],
+  "source_lock_version": "2",
+  "locked_source_count": 3,
+  "policy_edge_contracts_and_crosswalk_records_equal": true,
+  "dag_topology_changed": false,
+  "policy_frozen": false,
+  "policy_adopted": false,
+  "trust_root_established": false,
+  "implementation_authorized": false,
+  "disposition": "PASS_LOCAL_SOURCE_IDENTITY_TRACEABILITY_PARENT_INHERITANCE_AND_INDEPENDENT_REVIEW",
+  "limits": [
+    "R2.2/v1.0.0 source files are locked by hashes and paths; PR #804 README is locked by exact commit/path/Git blob SHA as contextual rationale only.",
+    "Selected R2.2.4 parent ZIP is byte-preserved and locked; its separate audit disposition is PASS_FOR_SEPARATE_NORMATIVE_FREEZE_DECISION, not a freeze/adoption.",
+    "The alternate R2.2.4 archive is preserved byte-for-byte as superseded and is not silently mixed into this lineage.",
+    "The local candidate archive, internal manifest, parent manifests, inherited Registry/Fork Recovery contracts and local test evidence are documented in this package.",
+    "GitHub publication is not self-attested from inside the archive; the detached repository-side PUBLICATION-CLOSEOUT.md is the authoritative publication record.",
+    "No live Registry, human identity, key custody, legal rights, Witness, external supersession signature or Anchor is verified."
+  ],
+  "unit_tests": {
+    "executed": 828,
+    "passed": 828,
+    "failed": 0,
+    "result": "PASS"
+  },
+  "negative_tests": {
+    "specified": 197,
+    "executed": 197,
+    "passed": 197,
+    "failed": 0,
+    "result": "PASS"
+  },
+  "schema": {
+    "documents": 28,
+    "meta_schema_valid": 28,
+    "local_refs": 382,
+    "local_refs_resolved": 382,
+    "result": "PASS"
+  },
+  "crosswalk": {
+    "edges": 64,
+    "consumer_field_paths": 143,
+    "all_present_required_typed": true,
+    "result": "PASS"
+  },
+  "dag": {
+    "nodes": 19,
+    "required_edges": 64,
+    "forbidden_edges": 3,
+    "acyclic": true,
+    "result": "PASS"
+  },
+  "structural_validation": "PASS_LOCAL_STRUCTURAL_GATES_ONLY",
+  "registry_semantics_changed_from_previous_r2_2_5_build": true,
+  "registry_contract_matches_selected_r2_2_4_parent": true,
+  "fork_recovery_semantics_changed_from_previous_r2_2_5_build": true,
+  "fork_recovery_contract_matches_selected_r2_2_4_parent": true,
+  "focused_registry_fork_recovery_terminal_tests": {
+    "executed": 35,
+    "passed": 35,
+    "failed": 0,
+    "result": "PASS"
+  },
+  "parent_lineage_resolution_record": "audits/R2.2.4-PARENT-LINEAGE-RESOLUTION.json",
+  "publication_evidence": {
+    "attestation_location": "repository-side PUBLICATION-CLOSEOUT.md (outside the self-contained candidate ZIP)",
+    "archive_self_attestation": false,
+    "required_bindings": [
+      "publishing commit SHA and parent",
+      "remote branch ref",
+      "final ZIP SHA-256 and size",
+      "ARCHIVE-PARTS.json Git Blob SHA",
+      "all fourteen remote part Git Blob SHA-1 and sizes",
+      "ZIP sidecar content",
+      "PR #804 and #805 state"
+    ],
+    "note": "This package intentionally does not assert the GitHub commit that contains itself; the detached closeout record is authoritative for publication state."
+  }
+}

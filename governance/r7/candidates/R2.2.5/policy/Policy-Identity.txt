@@ -1,0 +1,13 @@
+Policy: STAGENT-R7-BOOTSTRAP-POLICY
+Policy version: 1.1.0
+Candidate: R2.2.5
+Document Schema version: 2
+Predicate Schema version: 2
+Canonicalization: RFC 8785 JCS constrained printable-ASCII/no-number profile
+Canonical bytes: 129991
+Canonical file SHA-256: 9e505779f93804141b291de43a70b4c8b7bb2b0bf808711a090d3fac5d0c41fb
+Digest domain: STAGENT-R7-BOOTSTRAP-POLICY-V1.1.0
+Domain-separated Policy digest: 7de7f1ee6731c199ed9b85b625e57f6f242414503abc771228ca219ddbb2e1c0
+Status: DRAFT_UNSIGNED_UNADOPTED_NOT_FROZEN
+Trust root: NOT_ESTABLISHED
+Implementation authorization: NONE

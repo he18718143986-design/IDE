@@ -1,0 +1,70 @@
+{
+  "document_type": "STAGENT_R7_CANDIDATE_TRACEABILITY_DELTA",
+  "candidate_revision": "R2.2.5",
+  "parent_revision": "R2.2.4",
+  "parent_archive_sha256": "d02b70d75d0f280a5225b5f985e7e6ac40ba56e63e830ec7b694d57d35d6dda9",
+  "candidate_policy_digest": "7de7f1ee6731c199ed9b85b625e57f6f242414503abc771228ca219ddbb2e1c0",
+  "candidate_policy_canonical_sha256": "9e505779f93804141b291de43a70b4c8b7bb2b0bf808711a090d3fac5d0c41fb",
+  "canonical_bytes": 129991,
+  "changes": [
+    {
+      "edge_id": "R7E-001",
+      "r2_2_4_source_text": "R2 Section5.2 Project Scope Manifest Contract; inherited v1.0.0 scope_rules.",
+      "r2_2_5_source_text": "Candidate R2.2 source \"Section 2.1 Bounded scope\" (SRC-R2.2-POLICY); inherited v1.0.0 \"scope_rules.manifest_is_deny_by_default_allow_list\" and \"scope_rules.manifest_expansion_requires_new_version_digest_review_and_anchor\" (SRC-V1.0.0-POLICY; JSON Pointers recorded in the source lock)."
+    },
+    {
+      "edge_id": "R7E-008",
+      "r2_2_4_source_text": "PR #804 README E0 rationale; R2 Section6.3 and BP-08. This is an explicit R2 artifact contract.",
+      "r2_2_5_source_text": "Candidate R2.2 \"Section 6.3 E0 - Pre-Signing Evidence Manifest\" and v1.0.0 \"BP-08_FRESH_GITHUB_ACCOUNT_CONTROL_VERIFIED\" (SRC-R2.2-POLICY; SRC-V1.0.0-POLICY). PR #804 README lines 22-28 (SRC-PR804-README) is contextual DAG-dependency rationale only, not a Policy normative source. This direct ACCTV-to-E0 artifact binding is an explicit R2 contract."
+    },
+    {
+      "edge_id": "R7E-010",
+      "r2_2_4_source_text": "v1.0.0 BP-02/adoption rule; R2 Section4.2 Declaration Contract.",
+      "r2_2_5_source_text": "v1.0.0 \"BP-02_POLICY_V1_ADOPTED_BY_GENESIS_DECLARATION\" (SRC-V1.0.0-POLICY); Candidate R2.2 \"Section 6.4 D and SIG\" (SRC-R2.2-POLICY)."
+    },
+    {
+      "edge_id": "R7E-011",
+      "r2_2_4_source_text": "v1.0.0 BP-14 and scope_rules; R2 Section4.2.",
+      "r2_2_5_source_text": "Candidate R2.2 \"Sections 2.1 Bounded scope and 6.4 D and SIG\" (SRC-R2.2-POLICY); inherited v1.0.0 \"scope_rules.manifest_is_deny_by_default_allow_list\", \"scope_rules.manifest_expansion_requires_new_version_digest_review_and_anchor\", and \"BP-14_SCOPE_MANIFEST_COMPLETE_AND_DIGEST_BOUND\" (SRC-V1.0.0-POLICY; JSON Pointers recorded in the source lock)."
+    },
+    {
+      "edge_id": "R7E-012",
+      "r2_2_4_source_text": "R2 Section4.2; BP-17. This is an explicit R2 declaration binding.",
+      "r2_2_5_source_text": "Candidate R2.2 \"Sections 6.3 E0 - Pre-Signing Evidence Manifest and 6.4 D and SIG\" (SRC-R2.2-POLICY); v1.0.0 \"BP-17_ALL_PACKAGE_DIGESTS_AND_VERSIONS_CONSISTENT\" (SRC-V1.0.0-POLICY; JSON Pointer recorded in the source lock)."
+    },
+    {
+      "edge_id": "R7E-013",
+      "r2_2_4_source_text": "v1.0.0 BP-03/BP-10; R2 Section4.3 Signature Contract.",
+      "r2_2_5_source_text": "v1.0.0 \"BP-03_DECLARATION_COMPLETE_AND_CANONICAL\" and \"BP-10_DECLARATION_SIGNATURE_VALID\" (SRC-V1.0.0-POLICY); Candidate R2.2 \"Section 6.4 D and SIG\" (SRC-R2.2-POLICY)."
+    },
+    {
+      "edge_id": "R7E-014",
+      "r2_2_4_source_text": "v1.0.0 BP-06/BP-09/BP-10; R2 Section4.3.",
+      "r2_2_5_source_text": "Candidate R2.2 \"Sections 6.2 Identity and signing credential and 6.4 D and SIG\" (SRC-R2.2-POLICY); v1.0.0 \"BP-06_DECLARANT_SIGNER_IDENTITY_MATCH_VERIFIED\", \"BP-09_SIGNING_CREDENTIAL_BOUND_TO_VERIFIED_PERSON\", and \"BP-10_DECLARATION_SIGNATURE_VALID\" (SRC-V1.0.0-POLICY; JSON Pointers recorded in the source lock)."
+    }
+  ],
+  "source_lock_path": "crosswalk/upstream-source-lock.json",
+  "source_ids": [
+    "SRC-PR804-README",
+    "SRC-R2.2-POLICY",
+    "SRC-V1.0.0-POLICY"
+  ],
+  "scope": "R2.2.5 rebases Registry and Fork Recovery on the authoritative R2.2.4 archive and retains seven source-traceability corrections; the normative contract and distribution are regenerated, not hash-swapped.",
+  "invariants": {
+    "dag_nodes": 19,
+    "dag_edges": 64,
+    "forbidden_edges": 3,
+    "crosswalk_edges": 64,
+    "consumer_field_paths": 143,
+    "schema_documents": 28,
+    "local_refs": 382,
+    "negative_tests": 197,
+    "unit_tests": 828
+  },
+  "authorization": {
+    "policy_frozen": false,
+    "policy_adopted": false,
+    "trust_root_established": false,
+    "implementation_authorized": false
+  }
+}
