@@ -4,6 +4,7 @@ import {
   readFileSync,
   readdirSync,
   rmSync,
+  lstatSync,
   statSync,
   writeFileSync,
 } from "node:fs";
@@ -57,6 +58,12 @@ function verifyArchive(manifestPath) {
     `Part count does not match manifest: ${manifestPath}`,
   );
   assert(
+    typeof manifest.archive_filename === "string" &&
+      path.basename(manifest.archive_filename) === manifest.archive_filename &&
+      manifest.archive_filename.endsWith(".zip"),
+    `Unsafe archive_filename: ${manifest.archive_filename}`,
+  );
+  assert(
     Number.isSafeInteger(manifest.archive_size_bytes) &&
       manifest.archive_size_bytes > 0,
     `Invalid archive_size_bytes: ${manifestPath}`,
@@ -104,6 +111,8 @@ function verifyArchive(manifestPath) {
       partPath.startsWith(directory + path.sep),
       `Part escapes archive directory: ${part.filename}`,
     );
+    const partStat = lstatSync(partPath);
+    assert(partStat.isFile() && !partStat.isSymbolicLink(), `Part is not a regular file: ${part.filename}`);
     const bytes = readFileSync(partPath);
     assert(
       bytes.length === part.size_bytes,
