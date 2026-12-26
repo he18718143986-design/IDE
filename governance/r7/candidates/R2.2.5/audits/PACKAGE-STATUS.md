@@ -30,7 +30,7 @@ instrument and independent signature verification.
 - R2.2.5 retains seven source-traceability edge corrections: R7E-001, R7E-008,
 and R7E-010 through R7E-014.
 
-## Local verification results
+## Reproduced local verification
 
 - Schema Draft 2020-12 meta-validation: 28/28 PASS.
 - Local `$ref` resolution: 382/382 PASS.
@@ -39,25 +39,21 @@ and R7E-010 through R7E-014.
 - Full unit tests: 828/828 PASS.
 - Focused Registry/Fork Recovery/Terminal Intent tests: 35/35 PASS.
 - Structural and source-traceability validators: PASS (local structural gates only).
-- Python and Node canonicalizers: byte-identical 129,991-byte canonical Policy.
+- Python and Node canonicalizers: byte-identical 129991-byte canonical Policy.
 
 These are local tests and static-source checks. They do not verify live Registry
 operations, external supersession instruments/signatures, human identity, account
 control, key custody, legal rights, Witness independence or external Anchors.
 
-## Independent final read-only review and publication gate
+## Publication evidence boundary
 
-The regenerated candidate ZIP was freshly extracted and independently rechecked:
-
-- Candidate internal SHA-256 manifest: 151/151 payload files verified, no extra or missing files.
-- Selected R2.2.4 parent archive and internal manifest: exact SHA-256 and 140/140 files verified.
-- Superseded R2.2.4 alternate archive and internal manifest: exact SHA-256 and 121/121 files verified.
-- Parent Policy Registry/Fork Recovery objects match exactly; Fork Recovery Schema and validator are byte-identical to the selected parent; Registry identity-validator AST matches.
-- Candidate ZIP and fourteen-part distribution reconstruction: SHA-256 and all Git Blob SHA-1 values verified.
-- Schema 28/28, local refs 382/382, Crosswalk 64/64 edges and 143/143 paths, negative conformance 197/197, focused tests 35/35, full unit tests 828/828.
-- Python and Node canonicalizers agree on 129,991 canonical bytes and the Candidate Policy Digest recorded above.
-
-The final independent report accompanies the ZIP and GitHub refresh bundle. GitHub publication is still pending: the remote branch remains at `8c5526ff5b35a53a8c67e16cf4b01c8e441f7aad`, and its current archive distribution still names the previous ZIP SHA-256 `16d478faf1f2bdcaccecf66e3e08d086ce9e27529d6cee0135ef70b2aeafa82a`. Until the updated metadata and fourteen binary parts are committed and independently re-fetched from GitHub, stacked-PR readiness is not established.
+This file is part of the self-contained candidate archive. It therefore does not
+assert the GitHub commit SHA or remote branch state that contains this very archive.
+That publication fact is intentionally maintained outside the ZIP in the
+repository-side `PUBLICATION-CLOSEOUT.md`. The external closeout record binds the
+publishing commit, branch HEAD, final ZIP SHA-256, sidecar, archive-parts manifest,
+and all fourteen remote Git Blob SHA-1 values. A reader must use that record, not
+infer remote publication from this package's local validation results.
 
 ## Lifecycle boundary
 

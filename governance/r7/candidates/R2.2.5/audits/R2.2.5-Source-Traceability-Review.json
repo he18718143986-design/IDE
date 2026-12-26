@@ -25,13 +25,13 @@
   "policy_adopted": false,
   "trust_root_established": false,
   "implementation_authorized": false,
-  "disposition": "PASS_LOCAL_SOURCE_IDENTITY_TRACEABILITY_PARENT_INHERITANCE_AND_INDEPENDENT_FINAL_READ_ONLY_REVIEW; GITHUB_PUBLICATION_PENDING",
+  "disposition": "PASS_LOCAL_SOURCE_IDENTITY_TRACEABILITY_PARENT_INHERITANCE_AND_INDEPENDENT_REVIEW",
   "limits": [
     "R2.2/v1.0.0 source files are locked by hashes and paths; PR #804 README is locked by exact commit/path/Git blob SHA as contextual rationale only.",
     "Selected R2.2.4 parent ZIP is byte-preserved and locked; its separate audit disposition is PASS_FOR_SEPARATE_NORMATIVE_FREEZE_DECISION, not a freeze/adoption.",
     "The alternate R2.2.4 archive is preserved byte-for-byte as superseded and is not silently mixed into this lineage.",
-    "Final local R2.2.5 archive was freshly extracted and independently rechecked, including manifests, parent lineage, inherited Registry/Fork Recovery contracts, source lock, 14-part reconstruction, and all reported test suites.",
-    "The GitHub branch still contains the previous archive distribution (ZIP SHA-256 16d478faf1f2bdcaccecf66e3e08d086ce9e27529d6cee0135ef70b2aeafa82a) at branch head 8c5526ff5b35a53a8c67e16cf4b01c8e441f7aad; synchronization and post-publication re-fetch remain pending.",
+    "The local candidate archive, internal manifest, parent manifests, inherited Registry/Fork Recovery contracts and local test evidence are documented in this package.",
+    "GitHub publication is not self-attested from inside the archive; the detached repository-side PUBLICATION-CLOSEOUT.md is the authoritative publication record.",
     "No live Registry, human identity, key custody, legal rights, Witness, external supersession signature or Anchor is verified."
   ],
   "unit_tests": {
@@ -78,5 +78,19 @@
     "failed": 0,
     "result": "PASS"
   },
-  "parent_lineage_resolution_record": "audits/R2.2.4-PARENT-LINEAGE-RESOLUTION.json"
+  "parent_lineage_resolution_record": "audits/R2.2.4-PARENT-LINEAGE-RESOLUTION.json",
+  "publication_evidence": {
+    "attestation_location": "repository-side PUBLICATION-CLOSEOUT.md (outside the self-contained candidate ZIP)",
+    "archive_self_attestation": false,
+    "required_bindings": [
+      "publishing commit SHA and parent",
+      "remote branch ref",
+      "final ZIP SHA-256 and size",
+      "ARCHIVE-PARTS.json Git Blob SHA",
+      "all fourteen remote part Git Blob SHA-1 and sizes",
+      "ZIP sidecar content",
+      "PR #804 and #805 state"
+    ],
+    "note": "This package intentionally does not assert the GitHub commit that contains itself; the detached closeout record is authoritative for publication state."
+  }
 }
