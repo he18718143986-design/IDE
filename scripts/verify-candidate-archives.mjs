@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 const root = path.resolve("governance/r7/candidates");
@@ -10,15 +10,19 @@ function walk(directory, jsonFiles = [], manifests = []) {
     if (entry.isDirectory()) {
       walk(absolute, jsonFiles, manifests);
     } else if (entry.isFile()) {
-      if (entry.name.endsWith(".json")) jsonFiles.push(absolute);
-      if (entry.name === "ARCHIVE-PARTS.json") manifests.push(absolute);
+      if (entry.name.endsWith(".json")) {
+        jsonFiles.push(absolute);
+      }
+      if (entry.name === "ARCHIVE-PARTS.json") {
+        manifests.push(absolute);
+      }
     }
   }
   return { jsonFiles, manifests };
 }
 
 try {
-  if (!statSync(root).isDirectory()) {
+  if (!existsSync(root)) {
     throw new Error("Candidate archive root is not a directory.");
   }
 
@@ -30,10 +34,13 @@ try {
   for (const manifest of manifests) {
     const directory = path.dirname(manifest);
     const reassemble = path.join(directory, "reassemble.sh");
-    if (!statSync(reassemble).isFile()) {
+    if (!existsSync(reassemble)) {
       throw new Error(`Archive manifest has no reassemble.sh: ${manifest}`);
     }
-    execFileSync("sh", [reassemble], { cwd: directory, stdio: "inherit" });
+    execFileSync("sh", [reassemble], {
+      cwd: directory,
+      stdio: "inherit",
+    });
   }
 
   console.log(
