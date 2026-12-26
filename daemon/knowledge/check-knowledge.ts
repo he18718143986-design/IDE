@@ -216,7 +216,12 @@ export function checkKnowledge(
   const filesForKb1: string[] = input.allSourceFiles
     ? walkSourceFiles(worktreeDir)
         .map((abs) => normalizePath(path.relative(worktreeDir, abs)))
-        .filter((p) => p.length > 0 && !p.startsWith("..") && !isCandidateArchivePath(p))
+        .filter(
+          (p) =>
+            p.length > 0 &&
+            !p.startsWith("..") &&
+            !isCandidateArchivePath(p),
+        )
     : changedFiles(worktreeDir, input.baseSha, input.candidateSha).filter(
         (p) => !isCandidateArchivePath(p),
       );
