@@ -218,9 +218,7 @@ export function checkKnowledge(
         .map((abs) => normalizePath(path.relative(worktreeDir, abs)))
         .filter(
           (p) =>
-            p.length > 0 &&
-            !p.startsWith("..") &&
-            !isCandidateArchivePath(p),
+            p.length > 0 && !p.startsWith("..") && !isCandidateArchivePath(p),
         )
     : changedFiles(worktreeDir, input.baseSha, input.candidateSha).filter(
         (p) => !isCandidateArchivePath(p),
