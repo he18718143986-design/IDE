@@ -54,5 +54,14 @@
     "policy_adopted": false,
     "trust_root_established": false,
     "implementation_authorized": false
+  },
+  "github_distribution": {
+    "branch": "r7/candidate-r2.2.5-normative-traceability",
+    "archive_manifest": "distribution/ARCHIVE-PARTS.json",
+    "reassembly_script": "distribution/reassemble.sh",
+    "part_directory": "distribution/archive-parts/",
+    "part_count": 14,
+    "archive_size_bytes": 7148994,
+    "archive_sha256": "16d478faf1f2bdcaccecf66e3e08d086ce9e27529d6cee0135ef70b2aeafa82a"
   }
 }
