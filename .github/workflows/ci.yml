@@ -138,6 +138,7 @@ jobs:
           node-version: 22
 
       - name: Verify pinned source identity
+        id: verify
         shell: bash
         run: |
           actual="$(git -C candidate-source rev-parse HEAD)"
@@ -169,6 +170,15 @@ jobs:
                 ref_kind: "immutable_commit"
               },
               archive_integrity_step: process.env.VERIFY_OUTCOME || "not_run",
+              json_schema_draft_2020_12: "not_implemented",
+              local_ref_validation: "not_implemented",
+              negative_tests: {
+                tampered_part: "not_implemented",
+                reordered_parts: "not_implemented",
+                deleted_file: "not_implemented",
+                modified_json_field: "not_implemented",
+                broken_local_ref: "not_implemented"
+              },
               generated_at: new Date().toISOString()
             };
             fs.writeFileSync("verifier/audit/candidate-archive-audit.json", JSON.stringify(record, null, 2) + "\\n");
