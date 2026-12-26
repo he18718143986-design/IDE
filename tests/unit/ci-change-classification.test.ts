@@ -5,6 +5,7 @@ describe("CI changed-path classification", () => {
   it("keeps docs-only changes out of active code checks", () => {
     expect(classifyChangedPaths(["docs/specs/guide.md"])).toMatchObject({
       code: false,
+      candidateArchive: false,
       category: "docs-only",
     });
   });
@@ -15,7 +16,7 @@ describe("CI changed-path classification", () => {
         "governance/r7/candidates/R2.2.5/policy.json",
         "governance/r7/candidates/R2.2.5/tools/validate.mjs",
       ]),
-    ).toMatchObject({ code: false, category: "candidate-archive-only" });
+    ).toMatchObject({ code: false, candidateArchive: true, category: "candidate-archive-only" });
   });
 
   it("allows docs and candidate archive changes without classifying them as source", () => {
@@ -24,7 +25,7 @@ describe("CI changed-path classification", () => {
         "docs/specs/policy.md",
         "governance/r7/candidates/R2.2.5/policy.json",
       ]),
-    ).toMatchObject({ code: false, category: "docs-and-candidate-archive-only" });
+    ).toMatchObject({ code: false, candidateArchive: true, category: "docs-and-candidate-archive-only" });
   });
 
   it("still runs code checks for mixed active-source and archive changes", () => {
@@ -33,7 +34,7 @@ describe("CI changed-path classification", () => {
         "src/lib/active.ts",
         "governance/r7/candidates/R2.2.5/policy.json",
       ]),
-    ).toMatchObject({ code: true, category: "code" });
+    ).toMatchObject({ code: true, candidateArchive: true, category: "code" });
   });
 
   it("fails safe for unknown paths and empty diffs", () => {
