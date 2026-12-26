@@ -1,0 +1,80 @@
+{
+  "artifact": "Candidate R2.2.5 original ZIP, stored as ordered binary Git blobs",
+  "archive_filename": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5.zip",
+  "archive_size_bytes": 7148994,
+  "archive_sha256": "16d478faf1f2bdcaccecf66e3e08d086ce9e27529d6cee0135ef70b2aeafa82a",
+  "source_zip_integrity": "verified locally against all 151 entries in PACKAGE-SHA256SUMS.txt",
+  "reconstruction": "Run ./reassemble.sh from this distribution directory. It concatenates part-001 through part-014 in lexical order, verifies the full archive SHA-256, then runs unzip -t.",
+  "parts": [
+    {
+      "filename": "archive-parts/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5.zip.part-001",
+      "size_bytes": 513000,
+      "git_blob_sha": "201e1367274153958de22ceba066fb33f096045b"
+    },
+    {
+      "filename": "archive-parts/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5.zip.part-002",
+      "size_bytes": 513000,
+      "git_blob_sha": "761569d226187109537276d39b751872c058120c"
+    },
+    {
+      "filename": "archive-parts/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5.zip.part-003",
+      "size_bytes": 513000,
+      "git_blob_sha": "b4bf0e2ccb2f00ef4e0e7152fdc014598c0f545a"
+    },
+    {
+      "filename": "archive-parts/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5.zip.part-004",
+      "size_bytes": 513000,
+      "git_blob_sha": "8dc6c314dfd99a343dc6faed2fb480b0fc281008"
+    },
+    {
+      "filename": "archive-parts/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5.zip.part-005",
+      "size_bytes": 513000,
+      "git_blob_sha": "7ff99555e1a828fdbdc94f832b083fe8dfb83748"
+    },
+    {
+      "filename": "archive-parts/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5.zip.part-006",
+      "size_bytes": 513000,
+      "git_blob_sha": "4276d229f0a7be8213c618dc8eb2d05d7738c402"
+    },
+    {
+      "filename": "archive-parts/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5.zip.part-007",
+      "size_bytes": 513000,
+      "git_blob_sha": "40b2a039ec9e052db40299312eb51f7c4482ab26"
+    },
+    {
+      "filename": "archive-parts/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5.zip.part-008",
+      "size_bytes": 513000,
+      "git_blob_sha": "9c71a26186d7863108c28c58df361c3cd8d87577"
+    },
+    {
+      "filename": "archive-parts/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5.zip.part-009",
+      "size_bytes": 513000,
+      "git_blob_sha": "66aa003ad4f0d81da11cbfba9a4c4fc5f508e3ad"
+    },
+    {
+      "filename": "archive-parts/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5.zip.part-010",
+      "size_bytes": 513000,
+      "git_blob_sha": "c3dd336aef2b8289b88a16f3e85f14b167a2d3a3"
+    },
+    {
+      "filename": "archive-parts/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5.zip.part-011",
+      "size_bytes": 513000,
+      "git_blob_sha": "593bbfb844e3e66b35d1315d6254f542ee4e8529"
+    },
+    {
+      "filename": "archive-parts/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5.zip.part-012",
+      "size_bytes": 513000,
+      "git_blob_sha": "53a5e5e2b0b53513c01effbbbfe76c023864a033"
+    },
+    {
+      "filename": "archive-parts/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5.zip.part-013",
+      "size_bytes": 513000,
+      "git_blob_sha": "26e49eb98c08ce230f6c1d2839f11b4a6dbda573"
+    },
+    {
+      "filename": "archive-parts/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5.zip.part-014",
+      "size_bytes": 479994,
+      "git_blob_sha": "fdd571be3c241e2490dc0a511813fa5c27c2960f"
+    }
+  ]
+}
