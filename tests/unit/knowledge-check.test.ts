@@ -333,3 +333,74 @@ describe("TASK-L.12 TD-10：docs/system/** 不计入文件预算", () => {
     expect(srcWrite2.error?.code).toBe("BUDGET_EXCEEDED");
   });
 });
+
+
+describe("TASK-L.12 KB-1 historical candidate archive boundary", () => {
+  let root: string;
+
+  beforeEach(() => {
+    root = initRepo();
+  });
+
+  afterEach(() => {
+    safeRmSync(root);
+  });
+
+  it("excludes archived candidate source while still rejecting uncovered active source", () => {
+    writeModulesYaml(root, [baseModule()]);
+    fs.writeFileSync(
+      path.join(root, "docs", "system", "changelog.md"),
+      "## repo-knowledge-baseline\\n- baseline\\n",
+    );
+
+    const archiveDir = path.join(
+      root,
+      "governance",
+      "r7",
+      "candidates",
+      "R2.2.3",
+      "tools",
+    );
+    fs.mkdirSync(archiveDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(archiveDir, "historical-validator.mjs"),
+      "export const historical = true;\\n",
+    );
+    fs.writeFileSync(
+      path.join(archiveDir, "historical-validator.py"),
+      "historical = True\\n",
+    );
+
+    fs.mkdirSync(path.join(root, "daemon"), { recursive: true });
+    fs.writeFileSync(
+      path.join(root, "daemon", "unmapped.ts"),
+      "export const active = true;\\n",
+    );
+
+    git(root, ["add", "-A"]);
+    git(root, ["commit", "-m", "archive plus uncovered active source"]);
+    const candidateSha = git(root, ["rev-parse", "HEAD"]).trim();
+
+    const result = checkKnowledge({
+      worktreeDir: root,
+      baseSha: candidateSha,
+      candidateSha,
+      contractId: "repo-knowledge-baseline",
+      allSourceFiles: true,
+    });
+
+    expect(
+      result.failures.some(
+        (failure) =>
+          failure.rule === "KB-1" &&
+          failure.target.startsWith("governance/r7/candidates/"),
+      ),
+    ).toBe(false);
+    expect(
+      result.failures.some(
+        (failure) =>
+          failure.rule === "KB-1" && failure.target === "daemon/unmapped.ts",
+      ),
+    ).toBe(true);
+  });
+});
