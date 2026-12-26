@@ -132,7 +132,7 @@ def main():
                 req(
                     not item.is_absolute()
                     and ".." not in item.parts
-                    and "\\\\" not in name,
+                    and "\\" not in name,
                     "unsafe ZIP path",
                 )
 
