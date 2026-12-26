@@ -110,9 +110,7 @@ jobs:
         run: npm run check:knowledge
 
   candidate-archive-integrity:
-    name: Candidate archive integrity (pinned source)
-    # Always run independently of the PR's changed-file classification.
-    # The source candidate is immutable and is never read from a moving branch.
+    name: Candidate archive + Draft 2020-12 conformance
     needs: [changes]
     if: ${{ always() && needs.changes.result == 'success' }}
     runs-on: ubuntu-latest
@@ -137,14 +135,16 @@ jobs:
         with:
           node-version: 22
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: Verify pinned source identity
-        id: verify
         shell: bash
         run: |
           actual="$(git -C candidate-source rev-parse HEAD)"
           expected="12f075be44200dba942164047848cbb2ecddda25"
           test "$actual" = "$expected"
-          echo "candidate_source_sha=$actual" >> "$GITHUB_OUTPUT"
 
       - name: Validate candidate JSON and multipart archive integrity
         id: archive-validation
@@ -153,37 +153,26 @@ jobs:
           CANDIDATE_ARCHIVE_ROOT: ../candidate-source/governance/r7/candidates/R2.2.5/distribution
         run: node scripts/verify-candidate-archives.mjs
 
-      - name: Write machine-readable pinned-source audit record
-        if: always()
-        shell: bash
+      - name: Install pinned JSON Schema validator
+        run: python -m pip install jsonschema==4.23.0 referencing==0.35.1
+
+      - name: Validate Draft 2020-12 schemas, local refs, instances, and negative cases
+        id: schema-validation
+        working-directory: verifier
         env:
-          CANDIDATE_SOURCE_SHA: 12f075be44200dba942164047848cbb2ecddda25
-          VERIFY_OUTCOME: ${{ steps.archive-validation.outcome }}
+          CANDIDATE_ARCHIVE_ROOT: ../candidate-source/governance/r7/candidates/R2.2.5/distribution
+          CANDIDATE_AUDIT_PATH: audit/candidate-archive-audit.json
+        run: python scripts/verify-candidate-schema-and-negative-tests.py
+
+      - name: Ensure machine-readable audit exists on failure
+        if: always()
+        working-directory: verifier
+        shell: bash
         run: |
-          mkdir -p verifier/audit
-          node -e '
-            const fs = require("node:fs");
-            const record = {
-              audit_version: 1,
-              candidate_source: {
-                repository: "he18718143986-design/IDE",
-                commit: process.env.CANDIDATE_SOURCE_SHA,
-                ref_kind: "immutable_commit"
-              },
-              archive_integrity_step: process.env.VERIFY_OUTCOME || "not_run",
-              json_schema_draft_2020_12: "not_implemented",
-              local_ref_validation: "not_implemented",
-              negative_tests: {
-                tampered_part: "not_implemented",
-                reordered_parts: "not_implemented",
-                deleted_file: "not_implemented",
-                modified_json_field: "not_implemented",
-                broken_local_ref: "not_implemented"
-              },
-              generated_at: new Date().toISOString()
-            };
-            fs.writeFileSync("verifier/audit/candidate-archive-audit.json", JSON.stringify(record, null, 2) + "\n");
-          '
+          mkdir -p audit
+          if [ ! -f audit/candidate-archive-audit.json ]; then
+            printf '%s\\n' '{"audit_version":2,"candidate_source":{"repository":"he18718143986-design/IDE","commit":"12f075be44200dba942164047848cbb2ecddda25","ref_kind":"immutable_commit"},"result":"FAIL","error":"validation did not produce a completed audit"}' > audit/candidate-archive-audit.json
+          fi
 
       - name: Upload machine-readable audit record
         if: always()
