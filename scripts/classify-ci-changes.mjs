@@ -10,10 +10,18 @@ import { pathToFileURL } from "node:url";
  */
 export function classifyChangedPaths(paths) {
   if (!Array.isArray(paths) || paths.length === 0) {
-    return { code: true, category: "fail-safe", reason: "empty diff; fail-safe full run" };
+    return {
+      code: true,
+      candidateArchive: false,
+      category: "fail-safe",
+      reason: "empty diff; fail-safe full run",
+    };
   }
 
   const normalized = paths.map((value) => String(value).replaceAll("\\", "/"));
+  const hasCandidateArchive = normalized.some((file) =>
+    file.startsWith("governance/r7/candidates/"),
+  );
   const codePaths = normalized.filter(
     (file) =>
       !file.startsWith("docs/") &&
@@ -23,15 +31,13 @@ export function classifyChangedPaths(paths) {
   if (codePaths.length > 0) {
     return {
       code: true,
+      candidateArchive: hasCandidateArchive,
       category: "code",
       reason: `${codePaths.length} active/unknown path(s)`,
     };
   }
 
   const hasDocs = normalized.some((file) => file.startsWith("docs/"));
-  const hasCandidateArchive = normalized.some((file) =>
-    file.startsWith("governance/r7/candidates/"),
-  );
   const category =
     hasDocs && hasCandidateArchive
       ? "docs-and-candidate-archive-only"
@@ -39,7 +45,12 @@ export function classifyChangedPaths(paths) {
         ? "candidate-archive-only"
         : "docs-only";
 
-  return { code: false, category, reason: category };
+  return {
+    code: false,
+    candidateArchive: hasCandidateArchive,
+    category,
+    reason: category,
+  };
 }
 
 function main() {
@@ -47,7 +58,12 @@ function main() {
   let result;
 
   if (event !== "pull_request") {
-    result = { code: true, category: "code", reason: "non-PR event; always full run" };
+    result = {
+      code: true,
+      candidateArchive: false,
+      category: "code",
+      reason: "non-PR event; always full run",
+    };
   } else {
     try {
       const output = execFileSync(
@@ -58,7 +74,12 @@ function main() {
       const paths = output.split("\0").filter(Boolean);
       result = classifyChangedPaths(paths);
     } catch {
-      result = { code: true, category: "fail-safe", reason: "diff failed; fail-safe full run" };
+      result = {
+        code: true,
+        candidateArchive: false,
+        category: "fail-safe",
+        reason: "diff failed; fail-safe full run",
+      };
     }
   }
 
