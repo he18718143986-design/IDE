@@ -33,7 +33,7 @@ def sha(data):
 
 
 def blob(data):
-    return hashlib.sha1(b"blob " + str(len(data)).encode() + b"\\0" + data).hexdigest()
+    return hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
 
 
 def walkrefs(value):
@@ -376,7 +376,7 @@ def main():
             }
             AUDIT.parent.mkdir(parents=True, exist_ok=True)
             AUDIT.write_text(
-                json.dumps(audit, indent=2, sort_keys=True) + "\\n"
+                json.dumps(audit, indent=2, sort_keys=True) + "\n"
             )
             print(json.dumps(audit, indent=2, sort_keys=True))
 
@@ -397,7 +397,7 @@ if __name__ == "__main__":
         }
         try:
             AUDIT.parent.mkdir(parents=True, exist_ok=True)
-            AUDIT.write_text(json.dumps(failure, indent=2) + "\\n")
+            AUDIT.write_text(json.dumps(failure, indent=2) + "\n")
         except Exception:
             pass
         print(json.dumps(failure, indent=2), file=sys.stderr)
