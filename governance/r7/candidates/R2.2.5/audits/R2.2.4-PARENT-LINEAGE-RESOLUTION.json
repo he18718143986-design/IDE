@@ -1,0 +1,55 @@
+{
+  "record_type": "STAGENT_R7_R2_2_4_PARENT_LINEAGE_RESOLUTION",
+  "decision_scope": "Select the single normative R2.2.4 parent for R2.2.5 regeneration only; not a Policy freeze, adoption, signature, trust-root or implementation authorization.",
+  "selected_parent": {
+    "candidate": "R2.2.4",
+    "archive_sha256": "d02b70d75d0f280a5225b5f985e7e6ac40ba56e63e830ec7b694d57d35d6dda9",
+    "archive_size_bytes": 3879175,
+    "policy_canonical_bytes": 128548,
+    "policy_canonical_sha256": "fc550f4847cf4f0f3f54b243d2845c6227e266d09adfb3fb2a03de2d79019d74",
+    "policy_digest_domain": "STAGENT-R7-BOOTSTRAP-POLICY-V1.1.0",
+    "policy_digest": "e33b4700ddba1460da9fcc68082d772a1f5be71da40e24f9e0ede7e32cb2d892",
+    "independent_review": "PASS_FOR_SEPARATE_NORMATIVE_FREEZE_DECISION",
+    "preserved_at": "preservation/candidate-r2.2.4/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.4.zip"
+  },
+  "superseded_alternate": {
+    "candidate_label": "R2.2.4 alternate; preserved, not authoritative for R2.2.5",
+    "archive_sha256": "1b026ea782476d243537fe5c27134e5c53b7b45bc458a158590f1af53257cdea",
+    "archive_size_bytes": 3804599,
+    "policy_canonical_bytes": 127300,
+    "policy_canonical_sha256": "76f3af2c238419f1fa191bab8ddf30e79f3e60513bc57326ab976577af26ccd1",
+    "policy_digest_domain": "STAGENT-R7-BOOTSTRAP-POLICY-V1.1.0",
+    "policy_digest": "50e4ec71468540bc1514e7411ad9f0192ebb6a7943e7614f1cf2d1e2ae4ea954",
+    "independent_review": "PENDING",
+    "preserved_at": "preservation/candidate-r2.2.4-alternate/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.4.zip"
+  },
+  "selection_basis": [
+    "The selected archive contains an independent re-extraction/adversarial review with a PASS_FOR_SEPARATE_NORMATIVE_FREEZE_DECISION disposition, and its README and Package Status consistently state that disposition.",
+    "The superseded variant Package Status states independent normative freeze review PENDING and does not include an independent-review PASS disposition.",
+    "The selected archive has the stronger fail-closed Registry identity contract: both identity maps are mandatory inputs and persist across batches; a second Stream ID for one Stream Key returns FORKED and freezes the stream key.",
+    "The selected archive has explicit typed evidence references, mode-specific branches, mode-specific forbidden fields and stream identity constraints for all three Fork Recovery modes.",
+    "Both archives were intact and internally self-consistent; this decision is based on review disposition and normative contract strength, not archive timestamps or test counts alone."
+  ],
+  "mandatory_inheritance": {
+    "registry": [
+      "Both stream_id->Stream Key and Stream Key->stream_id indexes are mandatory inputs to every validation/append operation.",
+      "Both index directions persist across Registry pages/batches; deriving the reverse map from only the current batch is insufficient.",
+      "A second Stream ID for one Stream Key is FORKED; freeze the Stream Key and block authority-changing transitions until independently verified mode-specific recovery."
+    ],
+    "fork_recovery": [
+      "authority_phase is required and exactly bound to the selected recovery mode.",
+      "UNIQUE_CRYPTOGRAPHIC_RECONSTRUCTION requires unique_chain_proof_ref and preserves original stream_id; excludes all other mode-specific evidence.",
+      "NEW_GENESIS_REQUIRED requires conflicting_claims_evidence_ref and new_genesis_declaration_ref; it must create a new stream_id and excludes other mode-specific evidence.",
+      "AUTHORIZED_POST_ESTABLISHMENT_SUPERSESSION requires established, non-disputed current authority; current authority record/status verification/current stream snapshot/signed supersession instrument/signature verification; it must create a new stream_id and excludes pre-establishment evidence.",
+      "Every mode starts from a Schema-valid positive baseline before one-field negative mutation."
+    ]
+  },
+  "lifecycle_boundary": {
+    "policy_frozen": false,
+    "policy_adopted": false,
+    "signed": false,
+    "trust_root_established": false,
+    "implementation_authorized": false,
+    "github_pr_creation_or_merge_authorized": false
+  }
+}

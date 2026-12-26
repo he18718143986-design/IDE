@@ -2,12 +2,12 @@
   "report_type": "STAGENT_R7_R2_2_5_SOURCE_TRACEABILITY_REVIEW",
   "candidate": "R2.2.5",
   "parent_candidate": "R2.2.4",
-  "parent_archive_sha256": "1b026ea782476d243537fe5c27134e5c53b7b45bc458a158590f1af53257cdea",
+  "parent_archive_sha256": "d02b70d75d0f280a5225b5f985e7e6ac40ba56e63e830ec7b694d57d35d6dda9",
   "policy_version": "1.1.0",
   "schema_pair": "2/2",
-  "canonical_bytes": 128743,
-  "candidate_policy_canonical_sha256": "b9538c41d4fa741c07b7487f4a1943e76171d012ceb37c7a5ba2fc077bd06df8",
-  "candidate_policy_digest": "a73d3486fda4b0f7d31b8d864c3737757a0ecab303cf41c6e167ab27b8b62e1e",
+  "candidate_policy_digest": "7de7f1ee6731c199ed9b85b625e57f6f242414503abc771228ca219ddbb2e1c0",
+  "candidate_policy_canonical_sha256": "9e505779f93804141b291de43a70b4c8b7bb2b0bf808711a090d3fac5d0c41fb",
+  "canonical_bytes": 129991,
   "corrected_edges": [
     "R7E-001",
     "R7E-008",
@@ -18,20 +18,65 @@
     "R7E-014"
   ],
   "source_lock_version": "2",
-  "source_count": 4,
-  "verification": {
-    "canonicalization": "PASS - Python and Node exact byte match under the constrained profile",
-    "source_lock": "PASS",
-    "dag": "19 nodes / 64 edges / 3 forbidden / acyclic",
-    "crosswalk": "64 edges / 143 consumer fields",
-    "schemas": "28/28 meta-schema / 381/381 refs",
-    "negative_tests": "192/192 PASS",
-    "unit_tests": "817/817 PASS",
-    "independent_reextract": "152 ZIP members / 151 manifest entries verified"
-  },
-  "disposition": "PASS_LOCAL_CHECKS_INDEPENDENT_NORMATIVE_REVIEW_PENDING",
+  "locked_source_count": 3,
+  "policy_edge_contracts_and_crosswalk_records_equal": true,
+  "dag_topology_changed": false,
   "policy_frozen": false,
   "policy_adopted": false,
   "trust_root_established": false,
-  "implementation_authorized": false
+  "implementation_authorized": false,
+  "disposition": "PASS_LOCAL_SOURCE_IDENTITY_TRACEABILITY_PARENT_INHERITANCE_AND_INDEPENDENT_FINAL_READ_ONLY_REVIEW; GITHUB_PUBLICATION_PENDING",
+  "limits": [
+    "R2.2/v1.0.0 source files are locked by hashes and paths; PR #804 README is locked by exact commit/path/Git blob SHA as contextual rationale only.",
+    "Selected R2.2.4 parent ZIP is byte-preserved and locked; its separate audit disposition is PASS_FOR_SEPARATE_NORMATIVE_FREEZE_DECISION, not a freeze/adoption.",
+    "The alternate R2.2.4 archive is preserved byte-for-byte as superseded and is not silently mixed into this lineage.",
+    "Final local R2.2.5 archive was freshly extracted and independently rechecked, including manifests, parent lineage, inherited Registry/Fork Recovery contracts, source lock, 14-part reconstruction, and all reported test suites.",
+    "The GitHub branch still contains the previous archive distribution (ZIP SHA-256 16d478faf1f2bdcaccecf66e3e08d086ce9e27529d6cee0135ef70b2aeafa82a) at branch head 8c5526ff5b35a53a8c67e16cf4b01c8e441f7aad; synchronization and post-publication re-fetch remain pending.",
+    "No live Registry, human identity, key custody, legal rights, Witness, external supersession signature or Anchor is verified."
+  ],
+  "unit_tests": {
+    "executed": 828,
+    "passed": 828,
+    "failed": 0,
+    "result": "PASS"
+  },
+  "negative_tests": {
+    "specified": 197,
+    "executed": 197,
+    "passed": 197,
+    "failed": 0,
+    "result": "PASS"
+  },
+  "schema": {
+    "documents": 28,
+    "meta_schema_valid": 28,
+    "local_refs": 382,
+    "local_refs_resolved": 382,
+    "result": "PASS"
+  },
+  "crosswalk": {
+    "edges": 64,
+    "consumer_field_paths": 143,
+    "all_present_required_typed": true,
+    "result": "PASS"
+  },
+  "dag": {
+    "nodes": 19,
+    "required_edges": 64,
+    "forbidden_edges": 3,
+    "acyclic": true,
+    "result": "PASS"
+  },
+  "structural_validation": "PASS_LOCAL_STRUCTURAL_GATES_ONLY",
+  "registry_semantics_changed_from_previous_r2_2_5_build": true,
+  "registry_contract_matches_selected_r2_2_4_parent": true,
+  "fork_recovery_semantics_changed_from_previous_r2_2_5_build": true,
+  "fork_recovery_contract_matches_selected_r2_2_4_parent": true,
+  "focused_registry_fork_recovery_terminal_tests": {
+    "executed": 35,
+    "passed": 35,
+    "failed": 0,
+    "result": "PASS"
+  },
+  "parent_lineage_resolution_record": "audits/R2.2.4-PARENT-LINEAGE-RESOLUTION.json"
 }

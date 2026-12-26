@@ -3,11 +3,22 @@
   "candidate_revision": "R2.2.5",
   "baseline_candidate": {
     "revision": "R2.2.4",
-    "selected_archive_sha256": "1b026ea782476d243537fe5c27134e5c53b7b45bc458a158590f1af53257cdea",
-    "policy_canonical_sha256": "76f3af2c238419f1fa191bab8ddf30e79f3e60513bc57326ab976577af26ccd1",
+    "selected_archive_sha256": "d02b70d75d0f280a5225b5f985e7e6ac40ba56e63e830ec7b694d57d35d6dda9",
+    "policy_canonical_sha256": "fc550f4847cf4f0f3f54b243d2845c6227e266d09adfb3fb2a03de2d79019d74",
     "policy_digest_domain": "STAGENT-R7-BOOTSTRAP-POLICY-V1.1.0",
-    "policy_digest": "50e4ec71468540bc1514e7411ad9f0192ebb6a7943e7614f1cf2d1e2ae4ea954",
-    "canonical_bytes": 127300
+    "policy_digest": "e33b4700ddba1460da9fcc68082d772a1f5be71da40e24f9e0ede7e32cb2d892",
+    "canonical_bytes": 128548
+  },
+  "lineage_resolution": {
+    "selected_parent_archive_sha256": "d02b70d75d0f280a5225b5f985e7e6ac40ba56e63e830ec7b694d57d35d6dda9",
+    "superseded_alternate_archive_sha256": "1b026ea782476d243537fe5c27134e5c53b7b45bc458a158590f1af53257cdea",
+    "resolution_record": "audits/R2.2.4-PARENT-LINEAGE-RESOLUTION.json",
+    "decision_basis": "Independent normative review PASS for separate freeze decision and strict fail-closed Registry/Fork Recovery contracts; alternate is preserved unchanged and not silently merged.",
+    "inherited_strict_contracts": [
+      "Mandatory persistent bidirectional Registry identity maps supplied for every validation/append operation.",
+      "A second stream_id for one Stream Key returns FORKED, freezes the key, and blocks authority-changing transitions.",
+      "Fork Recovery uses phase-bound mode-specific typed evidence, mutually exclusive mode fields, and strict stream-ID constraints."
+    ]
   },
   "sources": [
     {
@@ -24,13 +35,13 @@
       "source_id": "SRC-PR804-README",
       "kind": "GITHUB_FILE",
       "repository": "he18718143986-design/IDE",
-      "pull_request": 804,
+      "pull_request": "804",
       "retrieved_from_commit": "a0dfb46419c17d3a5e8646c22896c7282ba7b87a",
       "path": "docs/governance/audit-registry/r7-policy-v1.1.0-bp20-dependency-fix/README.md",
       "git_blob_sha": "6eb1d4433dae5870667ab5dfdbb1eb0906fb9269",
       "relevant_lines": {
-        "start": 22,
-        "end": 28
+        "start": "22",
+        "end": "28"
       },
       "referenced_by_edges": [
         "R7E-008"
@@ -56,7 +67,7 @@
       "section_map": {
         "2.1": "Bounded scope",
         "6.2": "Identity and signing credential",
-        "6.3": "E0 - Pre-Signing Evidence Manifest",
+        "6.3": "E0 — Pre-Signing Evidence Manifest",
         "6.4": "D and SIG"
       },
       "authority_role": "NORMATIVE_SOURCE_FOR_EXPLICIT_R2_CONTRACTS"
@@ -109,5 +120,5 @@
       "authority_role": "INHERITED_NORMATIVE_POLICY_SOURCE"
     }
   ],
-  "note": "The PR #804 README is context only. It is not promoted to a normative Policy source. The DAG JSON is locked separately as topology source."
+  "note": "The DAG JSON remains the topology source. PR #804 README lines 22-28 remain contextual rationale only. The R2.2.4 parent identity is resolved by the lineage record; the superseded alternate is preserved byte-for-byte and its stricter/specific differences were explicitly reviewed. This is not Policy freeze/adoption."
 }

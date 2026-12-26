@@ -1,32 +1,45 @@
-# Candidate R2.2.5 - Source Traceability Revision
+# Stagent R-7 — Policy v1.1.0 Candidate R2.2.5
 
-**Branch:** `r7/candidate-r2.2.5-normative-traceability`  
-**Parent commit:** `f4b11dbef807e1e9183f915842c17f1bed7596c1`  
-**Parent candidate:** R2.2.4
-**Policy version / Schema pair:** 1.1.0 / 2 / 2
+**Candidate revision:** `R2.2.5`  
+**Parent:** Candidate `R2.2.4` (preserved byte-for-byte)  
+**Policy version:** `1.1.0`  
+**Document Schema / Predicate Schema:** `2 / 2`  
+**Candidate status:** `DRAFT_UNSIGNED_UNADOPTED_NOT_FROZEN`  
+**Trust root:** `NOT_ESTABLISHED`  
+**Implementation authorization:** `NONE`
 
-This is the reviewable source-traceability delta on top of the preserved R2.2.3 snapshot in PR #805. It does not duplicate or rewrite R2.2.3 historical files. The complete Candidate R2.2.5 archive is stored inside this candidate directory under `distribution/` as fourteen ordered binary parts. Reconstruct and verify the original ZIP by running `distribution/reassemble.sh`; the part manifest, exact byte count, and original SHA-256 are recorded in `distribution/ARCHIVE-PARTS.json`.
+## Scope of this child
 
-## Candidate identity
+R2.2.5 is regenerated from the authoritative R2.2.4 archive selected in `audits/R2.2.4-PARENT-LINEAGE-RESOLUTION.md`. It inherits the mandatory persistent bidirectional Registry identity indexes, the `FORKED`/freeze collision disposition, and the strict phase-bound typed/mutually-exclusive Fork Recovery modes. It also retains the R2.2.5 source-traceability corrections for R7E-001, R7E-008, and R7E-010 through R7E-014.
 
-- Selected R2.2.4 parent archive SHA-256: `1b026ea782476d243537fe5c27134e5c53b7b45bc458a158590f1af53257cdea`
-- Parent Policy canonical SHA-256: `76f3af2c238419f1fa191bab8ddf30e79f3e60513bc57326ab976577af26ccd1`
-- Parent Policy digest: `50e4ec71468540bc1514e7411ad9f0192ebb6a7943e7614f1cf2d1e2ae4ea954`
-- R2.2.5 canonical bytes: `128743`
-- R2.2.5 canonical SHA-256: `b9538c41d4fa741c07b7487f4a1943e76171d012ceb37c7a5ba2fc077bd06df8`
-- R2.2.5 Policy digest: `a73d3486fda4b0f7d31b8d864c3737757a0ecab303cf41c6e167ab27b8b62e1e`
-- R2.2.5 ZIP SHA-256: `16d478faf1f2bdcaccecf66e3e08d086ce9e27529d6cee0135ef70b2aeafa82a`
+### Corrected Crosswalk sources
 
-## Scope
+- `R7E-001`: cites R2.2 `§2.1 Bounded scope` and v1.0.0 `scope_rules` by exact JSON Pointer; it no longer misidentifies R2.2 `§5.2` as a Project Scope Manifest section.
+- `R7E-008`: cites R2.2 `§6.3 E0` and v1.0.0 `BP-08`. PR #804 README lines 22–28 is separately locked as contextual dependency rationale only, not as normative Policy text.
+- `R7E-010`: cites v1.0.0 `BP-02` and R2.2 `§6.4 D and SIG`.
+- `R7E-011`: cites R2.2 `§2.1` and `§6.4`, and v1.0.0 Scope Manifest rules / `BP-14`.
+- `R7E-012`: cites R2.2 `§6.3` and `§6.4`, and v1.0.0 `BP-17`.
+- `R7E-013`: cites v1.0.0 `BP-03` / `BP-10` and R2.2 `§6.4`.
+- `R7E-014`: cites R2.2 `§6.2` / `§6.4` and v1.0.0 `BP-06` / `BP-09` / `BP-10`.
 
-Correct source references for R7E-001, R7E-008, and R7E-010 through R7E-014 in the Policy `artifact_contracts.edge_contracts` and corresponding Crosswalk entries. Add immutable source identities for the PR #804 DAG and README, preserved R2.2 Policy source and v1.0.0 source JSON. The PR #804 README is explicitly contextual rationale only, not normative Policy authority.
+The corrected text is mirrored in both `policy/Policy-v1.1.0-Candidate-R2.2.5.json` (`artifact_contracts.edge_contracts`) and `crosswalk/DAG-to-Policy-Artifact-Contract-Crosswalk.json`, and in the readable Crosswalk Markdown. The source lock binds the R2.2 Policy member to its preserved archive hash, v1.0.0 readable/canonical JSON hashes and JSON Pointers, the PR #804 DAG blob, and the PR #804 README Git blob at the exact head commit.
 
-The correction changes canonical Policy bytes and therefore its digest. It does not intentionally change Registry or Fork Recovery semantics, DAG topology, Schema 2 behavior, or the 192-case negative-test inventory.
+## Candidate lineage and integrity
 
-## Local verification
+The authoritative Candidate R2.2.4 baseline archive is preserved under `preservation/candidate-r2.2.4/` with SHA-256 `d02b70d75d0f280a5225b5f985e7e6ac40ba56e63e830ec7b694d57d35d6dda9`. The superseded alternate R2.2.4 archive is preserved separately under `preservation/candidate-r2.2.4-alternate/` with SHA-256 `1b026ea782476d243537fe5c27134e5c53b7b45bc458a158590f1af53257cdea`. The selected parent's canonical Policy bytes, file SHA-256 and Policy digest are recorded in the source lock. Its independent review was `PASS_FOR_SEPARATE_NORMATIVE_FREEZE_DECISION`; this is not a freeze or adoption decision.
 
-817/817 unit tests, 192/192 negative cases, 28/28 Schema meta-validation, 381/381 local references, 64/64 DAG edges and 143/143 Crosswalk consumer-field assertions passed. Python and Node canonicalizers produced identical bytes. The 152-member candidate ZIP was independently re-extracted and its 151-entry package checksum manifest was verified.
+R2.2.5 recomputes its own Policy canonical bytes, canonical SHA-256 and domain-separated digest after the corrected edge source references and candidate labels are incorporated. See `policy/Policy-v1.1.0-Candidate-R2.2.5.digest.txt`. The Policy digest is distinct from the package ZIP SHA-256.
 
-## Governance boundary
+## Package contents
 
-Candidate R2.2.5 remains `DRAFT_UNSIGNED_UNADOPTED_NOT_FROZEN`. No trust root is established, no Genesis Declaration is signed, and no implementation authorization is granted. This commit creates no PR and does not approve or merge PR #805 or PR #804.
+- `policy/` — R2.2.5 Policy JSON, canonical JSON, digest manifest and readable Policy.
+- `crosswalk/` — DAG v2, corrected 64-edge Crosswalk and immutable upstream-source lock.
+- `schemas/`, `tools/`, `tests/` — strict Registry/Fork Recovery Schema 2 contracts and validators inherited from the selected parent, plus candidate-specific paths/metadata and the expanded 197-case negative suite.
+- `audits/` — inherited R2.2.4 evidence retained as historical records (rerun outputs are kept under `history-r2.2.4/`), plus the R2.2.5 source-traceability review.
+- `preservation/` — authoritative R2.2.4 parent, superseded alternate R2.2.4 variant, and earlier historical packages retained byte-for-byte.
+
+## Validation boundary
+
+The source review verifies local source-document identities and section / JSON Pointer references. It does not verify the real external supersession signature, live Registry, human identity, GitHub account control, key custody, legal rights, Witness independence, or external Anchor services. The PR #804 README is contextual rationale, not an authority source.
+
+No Policy freeze, adoption, Genesis signing, trust-root establishment, implementation authorization, external Registry operation, external anchoring, runtime acceptance or release is conferred by this candidate or its local tests.

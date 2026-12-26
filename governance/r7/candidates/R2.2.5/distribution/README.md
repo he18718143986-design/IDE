@@ -1,15 +1,13 @@
-# Candidate R2.2.5 distribution archive
+# Candidate R2.2.5 regenerated distribution archive
 
-The complete, original Candidate R2.2.5 ZIP is preserved as fourteen ordered binary parts in `archive-parts/`. The parts are byte ranges of the original ZIP, not a recompressed or modified package.
+This distribution contains the regenerated Candidate R2.2.5 ZIP as fourteen ordered binary parts. The parts are contiguous byte ranges from the ZIP.
 
-- Original ZIP size: **7,148,994 bytes**
-- Original ZIP SHA-256: `16d478faf1f2bdcaccecf66e3e08d086ce9e27529d6cee0135ef70b2aeafa82a`
-- The package's internal `PACKAGE-SHA256SUMS.txt` manifest was verified locally: 151/151 listed files matched.
+- ZIP size: **10,643,009 bytes**
+- ZIP SHA-256: `40ae2ec3c7fa7e281b05d7c65b160c960d909abefe00cc2d3f72a4c6c9fa1812`
+- Parts: **14**; maximum part size: **760,215 bytes**
+- Internal package checksum manifest: 151/151 payload files listed.
+- Git Blob SHA-1 values are computed from exact fragment bytes using `blob <length>\0`.
 
-From this directory run:
+Run `./reassemble.sh` to reconstruct `Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5.zip`, verify its SHA-256 and run `unzip -t`.
 
-```sh
-./reassemble.sh
-```
-
-The script concatenates the binary parts in order, verifies the original ZIP SHA-256, and runs `unzip -t`. The reconstructed ZIP contains the complete R2.2.5 candidate package, including Policy, canonical bytes, digest, Crosswalk, schemas, tools, tests, audit records, upstream source locks, and immutable preservation materials. The ZIP itself remains the authoritative byte-preserving package; no files inside it have been normalized during this ingestion.
+Authoritative parent R2.2.4 ZIP SHA-256: `d02b70d75d0f280a5225b5f985e7e6ac40ba56e63e830ec7b694d57d35d6dda9`. Superseded alternate SHA-256: `1b026ea782476d243537fe5c27134e5c53b7b45bc458a158590f1af53257cdea`. This package is not frozen or adopted.
