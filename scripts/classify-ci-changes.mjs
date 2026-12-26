@@ -18,9 +18,7 @@ export function classifyChangedPaths(paths) {
     };
   }
 
-  const normalized = paths.map((value) =>
-    String(value).replaceAll("\\", "/"),
-  );
+  const normalized = paths.map((value) => String(value).replaceAll("\\", "/"));
   const hasCandidateArchive = normalized.some((file) =>
     file.startsWith("governance/r7/candidates/"),
   );
