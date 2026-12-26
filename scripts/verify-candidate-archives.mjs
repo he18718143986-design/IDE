@@ -158,7 +158,10 @@ function verifyArchive(manifestPath) {
       .split(/\r?\n/)
       .filter(Boolean);
     const uniqueNames = new Set(names);
-    assert(uniqueNames.size === names.length, "ZIP contains duplicate entry names.");
+    assert(
+      uniqueNames.size === names.length,
+      "ZIP contains duplicate entry names.",
+    );
     for (const name of names) {
       assert(
         !name.startsWith("/") &&
@@ -238,7 +241,10 @@ function verifyArchive(manifestPath) {
 }
 
 try {
-  assert(lstatSync(root).isDirectory(), "Candidate archive root is not a directory.");
+  assert(
+    lstatSync(root).isDirectory(),
+    "Candidate archive root is not a directory.",
+  );
   const { jsonFiles, manifests } = walk(root);
   for (const file of jsonFiles) JSON.parse(readFileSync(file, "utf8"));
   for (const manifest of manifests) verifyArchive(manifest);
