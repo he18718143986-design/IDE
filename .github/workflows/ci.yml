@@ -182,7 +182,7 @@ jobs:
               },
               generated_at: new Date().toISOString()
             };
-            fs.writeFileSync("verifier/audit/candidate-archive-audit.json", JSON.stringify(record, null, 2) + "\\n");
+            fs.writeFileSync("verifier/audit/candidate-archive-audit.json", JSON.stringify(record, null, 2) + "\n");
           '
 
       - name: Upload machine-readable audit record
