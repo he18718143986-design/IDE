@@ -112,7 +112,7 @@ def main():
                 raise ValueError("no guaranteed-invalid field mutation across mapped instances")
             def brokenref():
                 n,s=next((n,s) for n,s in schemas.items() if any(walkrefs(s)))
-                bad=copy.deepcopy(s)
+                altered=copy.deepcopy(schemas); bad=copy.deepcopy(s); altered[n]=bad
                 def mutate(x):
                     if isinstance(x,dict):
                         if "$ref" in x: x["$ref"]="missing-candidate-schema.json#/definitions/nope"; return True
@@ -120,9 +120,12 @@ def main():
                     if isinstance(x,list): return any(mutate(v) for v in x)
                     return False
                 req(mutate(bad),"no ref to mutate")
-                for ref in walkrefs(bad):
-                    u=urljoin(bases[n],ref).split("#",1)[0]; req(u in aliases,"broken ref rejected")
-                    reg.resolver(bases[n]).lookup(ref)
+                badreg,bases2,aliases2=build_registry(altered)
+                for sn,sch in altered.items():
+                    for ref in walkrefs(sch):
+                        resolved=urljoin(bases2[sn],ref).split("#",1)[0]
+                        req(resolved in aliases2,"broken local $ref rejected")
+                        badreg.resolver(bases2[sn]).lookup(ref)
             tests=[reject("tampered_part",tamper),reject("reordered_parts",reorder),reject("deleted_part",delete),
                    reject("modified_json_field",modify),reject("broken_local_ref",brokenref)]
             audit={"audit_version":2,"candidate_source":{"repository":"he18718143986-design/IDE","commit":SOURCE_SHA,"ref_kind":"immutable_commit"},
