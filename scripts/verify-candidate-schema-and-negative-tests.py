@@ -98,12 +98,18 @@ def main():
             def delete():
                 altered=copy.deepcopy(m); altered["parts"].pop(); rebuild(altered)
             def modify():
-                obj,s,v=instances[0]; bad=copy.deepcopy(obj)
-                for k in s.get("required",[]):
-                    if k in bad:
-                        del bad[k]
-                        if list(v.iter_errors(bad)): v.validate(bad)
-                raise ValueError("no guaranteed-invalid required-field mutation")
+                for obj,s,v in instances:
+                    bad=copy.deepcopy(obj)
+                    for k in s.get("required",[]):
+                        if k in bad:
+                            trial=copy.deepcopy(bad); del trial[k]
+                            if list(v.iter_errors(trial)): v.validate(trial)
+                    for k,prop in s.get("properties",{}).items():
+                        if k in bad and isinstance(prop,dict):
+                            for value in (None,{},[],"__invalid_type__",-987654321):
+                                trial=copy.deepcopy(bad); trial[k]=value
+                                if list(v.iter_errors(trial)): v.validate(trial)
+                raise ValueError("no guaranteed-invalid field mutation across mapped instances")
             def brokenref():
                 n,s=next((n,s) for n,s in schemas.items() if any(walkrefs(s)))
                 bad=copy.deepcopy(s)
