@@ -5,7 +5,6 @@ import {
   readdirSync,
   rmSync,
   lstatSync,
-  statSync,
   writeFileSync,
 } from "node:fs";
 import os from "node:os";
@@ -155,6 +154,16 @@ function verifyArchive(manifestPath) {
     })
       .split(/\r?\n/)
       .filter(Boolean);
+    const uniqueNames = new Set(names);
+    assert(uniqueNames.size === names.length, "ZIP contains duplicate entry names.");
+    for (const name of names) {
+      assert(
+        !name.startsWith("/") &&
+          !name.split("/").includes("..") &&
+          !name.includes("\\"),
+        `Unsafe ZIP entry path: ${name}`,
+      );
+    }
     const checksumFiles = names.filter((name) =>
       name.endsWith("/PACKAGE-SHA256SUMS.txt"),
     );
@@ -205,13 +214,22 @@ function verifyArchive(manifestPath) {
         `Package SHA-256 mismatch: ${archivePath}`,
       );
     }
+    const actualPayload = new Set(
+      names.filter((name) => name.startsWith(prefix) && !name.endsWith("/")),
+    );
+    actualPayload.delete(checksumFiles[0]);
+    assert(
+      actualPayload.size === packagePaths.size &&
+        [...actualPayload].every((name) => packagePaths.has(name)),
+      "ZIP payload inventory does not exactly match PACKAGE-SHA256SUMS.txt.",
+    );
   } finally {
     rmSync(tempDir, { recursive: true, force: true });
   }
 }
 
 try {
-  assert(statSync(root).isDirectory(), "Candidate archive root is not a directory.");
+  assert(lstatSync(root).isDirectory(), "Candidate archive root is not a directory.");
   const { jsonFiles, manifests } = walk(root);
   for (const file of jsonFiles) JSON.parse(readFileSync(file, "utf8"));
   for (const manifest of manifests) verifyArchive(manifest);
