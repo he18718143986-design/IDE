@@ -1,145 +1,404 @@
-import copy, hashlib, json, os, pathlib, sys, tempfile, zipfile
+import copy
+import hashlib
+import json
+import os
+import pathlib
+import sys
+import tempfile
+import zipfile
 from urllib.parse import urljoin, urlsplit
+
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
+from referencing.exceptions import Unresolvable
 from referencing.jsonschema import DRAFT202012
 
-SOURCE_SHA="12f075be44200dba942164047848cbb2ecddda25"
-ROOT=pathlib.Path(os.environ["CANDIDATE_ARCHIVE_ROOT"]).resolve()
-AUDIT=pathlib.Path(os.environ.get("CANDIDATE_AUDIT_PATH","candidate-archive-audit.json"))
-EXPECTED_SHA="271f645fd3c40af13788554fb700fd121fe3fedcd2579b2c765d7f53098eaf8c"
-def req(x,m):
-    if not x: raise ValueError(m)
-def sha(b): return hashlib.sha256(b).hexdigest()
-def blob(b): return hashlib.sha1(b"blob "+str(len(b)).encode()+b"\0"+b).hexdigest()
-def walkrefs(x):
-    if isinstance(x,dict):
-        if "$ref" in x: yield x["$ref"]
-        for v in x.values(): yield from walkrefs(v)
-    elif isinstance(x,list):
-        for v in x: yield from walkrefs(v)
-def rebuild(m):
-    req(m["part_count"]==14 and len(m["parts"])==14,"part count mismatch")
-    chunks=[]
-    for i,p in enumerate(m["parts"],1):
-        req(pathlib.PurePosixPath(p["filename"]).name.endswith(f".part-{i:03d}"),"part order mismatch")
-        f=(ROOT/p["filename"]).resolve(); req(f.is_relative_to(ROOT),"part path escape")
-        b=f.read_bytes(); req(len(b)==p["size_bytes"] and blob(b)==p["git_blob_sha"],"part size/blob digest mismatch")
-        chunks.append(b)
-    archive=b"".join(chunks)
-    req(len(archive)==10746746 and sha(archive)==EXPECTED_SHA==m["archive_sha256"],"archive size/SHA-256 mismatch")
+SOURCE_SHA = "12f075be44200dba942164047848cbb2ecddda25"
+ROOT = pathlib.Path(os.environ["CANDIDATE_ARCHIVE_ROOT"]).resolve()
+AUDIT = pathlib.Path(os.environ.get("CANDIDATE_AUDIT_PATH", "candidate-archive-audit.json"))
+EXPECTED_SHA = "271f645fd3c40af13788554fb700fd121fe3fedcd2579b2c765d7f53098eaf8c"
+
+
+class CandidateValidationError(Exception):
+    """A deliberate rejection produced by a candidate-integrity assertion."""
+
+
+def req(condition, message):
+    if not condition:
+        raise CandidateValidationError(message)
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def blob(data):
+    return hashlib.sha1(b"blob " + str(len(data)).encode() + b"\\0" + data).hexdigest()
+
+
+def walkrefs(value):
+    if isinstance(value, dict):
+        if "$ref" in value:
+            yield value["$ref"]
+        for child in value.values():
+            yield from walkrefs(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from walkrefs(child)
+
+
+def verify_part_bytes(part, data):
+    req(len(data) == part["size_bytes"], "part byte count mismatch")
+    req(blob(data) == part["git_blob_sha"], "Git blob SHA-1 mismatch")
+
+
+def rebuild(manifest):
+    req(
+        manifest["part_count"] == 14 and len(manifest["parts"]) == 14,
+        "part count mismatch",
+    )
+    chunks = []
+    for index, part in enumerate(manifest["parts"], 1):
+        req(
+            pathlib.PurePosixPath(part["filename"]).name.endswith(f".part-{index:03d}"),
+            "part order mismatch",
+        )
+        file_path = (ROOT / part["filename"]).resolve()
+        req(file_path.is_relative_to(ROOT), "part path escape")
+        data = file_path.read_bytes()
+        verify_part_bytes(part, data)
+        chunks.append(data)
+    archive = b"".join(chunks)
+    req(
+        len(archive) == 10746746 and sha(archive) == EXPECTED_SHA == manifest["archive_sha256"],
+        "archive size/SHA-256 mismatch",
+    )
     return archive
-def reject(label,fn):
-    try: fn()
-    except Exception as e: return {"name":label,"result":"PASS","rejected_by":type(e).__name__}
-    raise ValueError("negative test accepted: "+label)
+
+
+def build_registry(schemas):
+    registry = Registry()
+    bases = {}
+    aliases = set()
+    for name, schema in schemas.items():
+        Draft202012Validator.check_schema(schema)
+        file_uri = "https://candidate.invalid/" + name
+        canonical = (
+            urljoin(file_uri, schema["$id"])
+            if isinstance(schema.get("$id"), str)
+            else file_uri
+        )
+        resource = Resource.from_contents(
+            schema, default_specification=DRAFT202012
+        )
+        for uri in {file_uri, canonical}:
+            req(uri not in aliases, "duplicate schema URI")
+            aliases.add(uri)
+            registry = registry.with_resource(uri, resource)
+        bases[name] = canonical
+    return registry, bases, aliases
+
+
+def expect_rejection(label, function):
+    try:
+        function()
+    except CandidateValidationError as error:
+        return {
+            "name": label,
+            "result": "PASS",
+            "rejected_by": "candidate-integrity assertion",
+            "reason": str(error),
+        }
+    raise AssertionError(f"negative test was accepted: {label}")
+
+
 def main():
-    m=json.loads((ROOT/"ARCHIVE-PARTS.json").read_text())
-    archive=rebuild(m); req(m["package_payload_file_count"]==164,"payload count declaration mismatch")
-    with tempfile.TemporaryDirectory(prefix="r7-candidate-audit-") as td:
-        zp=pathlib.Path(td)/m["archive_filename"]; zp.write_bytes(archive)
-        with zipfile.ZipFile(zp) as z:
-            req(z.testzip() is None,"ZIP CRC failure")
-            names=z.namelist(); req(len(names)==len(set(names)),"duplicate ZIP entries")
-            for n in names:
-                p=pathlib.PurePosixPath(n); req(not p.is_absolute() and ".." not in p.parts and "\\" not in n,"unsafe ZIP path")
-            sums=[n for n in names if n.endswith("/PACKAGE-SHA256SUMS.txt")]
-            req(len(sums)==1,"expected one package checksum manifest")
-            sn=sums[0]; prefix=sn.rsplit("/",1)[0]+"/"; rows={}
-            for line in z.read(sn).decode().splitlines():
-                digest,rel=line.split("  ",1); req(rel not in rows,"duplicate checksum path"); rows[rel]=digest
-            actual={n[len(prefix):] for n in names if n.startswith(prefix) and not n.endswith("/") and n!=sn}
-            req(len(rows)==164 and actual==set(rows),"164-file inventory mismatch")
-            for rel,digest in rows.items(): req(sha(z.read(prefix+rel))==digest,"payload digest mismatch: "+rel)
-            docs={n:json.loads(z.read(n)) for n in names if n.endswith(".json") and not n.endswith("/")}
-            schemas={n:o for n,o in docs.items() if n.endswith(".schema.json") and isinstance(o,dict)}
-            req(bool(schemas),"no JSON Schema documents in candidate archive")
-            reg=Registry(); bases={}; aliases=set()
-            for n,s in schemas.items():
-                Draft202012Validator.check_schema(s)
-                fileuri="https://candidate.invalid/"+n
-                canonical=urljoin(fileuri,s.get("$id","")) if isinstance(s.get("$id"),str) else fileuri
-                resource=Resource.from_contents(s,default_specification=DRAFT202012)
-                for u in {fileuri,canonical}:
-                    req(u not in aliases,"duplicate schema URI"); aliases.add(u); reg=reg.with_resource(u,resource)
-                bases[n]=canonical
-            refcount=0
-            for n,s in schemas.items():
-                for ref in walkrefs(s):
-                    resolved=urljoin(bases[n],ref).split("#",1)[0]
-                    req(resolved in aliases,"unresolved/out-of-package local $ref: "+str(ref))
-                    reg.resolver(bases[n]).lookup(ref); refcount+=1
-            instances=[]
-            for n,obj in docs.items():
-                if n in schemas or not isinstance(obj,dict): continue
-                declared=obj.get("$schema")
-                match=None
-                if isinstance(declared,str):
-                    target=urljoin("https://candidate.invalid/"+n,declared)
-                    match=next(((sn,s) for sn,s in schemas.items() if target in (bases[sn],"https://candidate.invalid/"+sn)),None)
+    manifest = json.loads((ROOT / "ARCHIVE-PARTS.json").read_text())
+    archive = rebuild(manifest)
+    req(
+        manifest["package_payload_file_count"] == 164,
+        "payload count declaration mismatch",
+    )
+
+    with tempfile.TemporaryDirectory(prefix="r7-candidate-audit-") as temp_dir:
+        zip_path = pathlib.Path(temp_dir) / manifest["archive_filename"]
+        zip_path.write_bytes(archive)
+        with zipfile.ZipFile(zip_path) as package:
+            req(package.testzip() is None, "ZIP CRC failure")
+            names = package.namelist()
+            req(len(names) == len(set(names)), "duplicate ZIP entries")
+            for name in names:
+                item = pathlib.PurePosixPath(name)
+                req(
+                    not item.is_absolute()
+                    and ".." not in item.parts
+                    and "\\\\" not in name,
+                    "unsafe ZIP path",
+                )
+
+            checksum_files = [
+                name for name in names
+                if name.endswith("/PACKAGE-SHA256SUMS.txt")
+            ]
+            req(
+                len(checksum_files) == 1,
+                "expected one package checksum manifest",
+            )
+            checksum_name = checksum_files[0]
+            prefix = checksum_name.rsplit("/", 1)[0] + "/"
+            rows = {}
+            for line in package.read(checksum_name).decode().splitlines():
+                digest, relative_path = line.split("  ", 1)
+                req(relative_path not in rows, "duplicate checksum path")
+                rows[relative_path] = digest
+
+            actual = {
+                name[len(prefix):]
+                for name in names
+                if name.startswith(prefix)
+                and not name.endswith("/")
+                and name != checksum_name
+            }
+            req(
+                len(rows) == 164 and actual == set(rows),
+                "164-file inventory mismatch",
+            )
+            for relative_path, digest in rows.items():
+                req(
+                    sha(package.read(prefix + relative_path)) == digest,
+                    "payload digest mismatch: " + relative_path,
+                )
+
+            documents = {
+                name: json.loads(package.read(name))
+                for name in names
+                if name.endswith(".json") and not name.endswith("/")
+            }
+            schemas = {
+                name: obj
+                for name, obj in documents.items()
+                if name.endswith(".schema.json") and isinstance(obj, dict)
+            }
+            req(bool(schemas), "no JSON Schema documents in candidate archive")
+            registry, bases, aliases = build_registry(schemas)
+
+            ref_count = 0
+            for name, schema in schemas.items():
+                for reference in walkrefs(schema):
+                    resolved = urljoin(bases[name], reference).split("#", 1)[0]
+                    req(
+                        resolved in aliases,
+                        "unresolved/out-of-package local $ref: " + str(reference),
+                    )
+                    registry.resolver(bases[name]).lookup(reference)
+                    ref_count += 1
+
+            instances = []
+            for name, obj in documents.items():
+                if name in schemas or not isinstance(obj, dict):
+                    continue
+                declared = obj.get("$schema")
+                match = None
+                if isinstance(declared, str):
+                    target = urljoin(
+                        "https://candidate.invalid/" + name, declared
+                    )
+                    match = next(
+                        (
+                            (schema_name, schema)
+                            for schema_name, schema in schemas.items()
+                            if target in (
+                                bases[schema_name],
+                                "https://candidate.invalid/" + schema_name,
+                            )
+                        ),
+                        None,
+                    )
                     if match is None:
-                        basename=pathlib.PurePosixPath(urlsplit(declared).path).name
-                        matches=[(sn,s) for sn,s in schemas.items() if pathlib.PurePosixPath(sn).name==basename]
-                        if len(matches)==1: match=matches[0]
-                # Also recognize deterministic same-stem schema/instance pairs.
+                        basename = pathlib.PurePosixPath(
+                            urlsplit(declared).path
+                        ).name
+                        matches = [
+                            (schema_name, schema)
+                            for schema_name, schema in schemas.items()
+                            if pathlib.PurePosixPath(schema_name).name == basename
+                        ]
+                        if len(matches) == 1:
+                            match = matches[0]
                 if match is None:
-                    stem=pathlib.PurePosixPath(n).stem
-                    matches=[(sn,s) for sn,s in schemas.items() if pathlib.PurePosixPath(sn).stem in (stem, stem+".schema")]
-                    if len(matches)==1: match=matches[0]
-                if match is None: continue
-                sn,s=match; v=Draft202012Validator(s,registry=reg); v.validate(obj); instances.append((obj,s,v))
-            req(bool(instances),"no instances with explicit in-package $schema declarations")
+                    stem = pathlib.PurePosixPath(name).stem
+                    matches = [
+                        (schema_name, schema)
+                        for schema_name, schema in schemas.items()
+                        if pathlib.PurePosixPath(schema_name).stem
+                        in (stem, stem + ".schema")
+                    ]
+                    if len(matches) == 1:
+                        match = matches[0]
+                if match is None:
+                    continue
+                schema_name, schema = match
+                validator = Draft202012Validator(schema, registry=registry)
+                validator.validate(obj)
+                instances.append((obj, schema, validator))
+
+            req(
+                bool(instances),
+                "no instances with explicit in-package $schema declarations",
+            )
+
             def tamper():
-                b=bytearray((ROOT/m["parts"][0]["filename"]).read_bytes()); b[0]^=1
-                req(blob(bytes(b))==m["parts"][0]["git_blob_sha"],"tampered part was not rejected")
+                data = bytearray(
+                    (ROOT / manifest["parts"][0]["filename"]).read_bytes()
+                )
+                data[0] ^= 1
+                verify_part_bytes(manifest["parts"][0], bytes(data))
+
             def reorder():
-                altered=copy.deepcopy(m); altered["parts"][0],altered["parts"][1]=altered["parts"][1],altered["parts"][0]
+                altered = copy.deepcopy(manifest)
+                altered["parts"][0], altered["parts"][1] = (
+                    altered["parts"][1],
+                    altered["parts"][0],
+                )
                 rebuild(altered)
+
             def delete():
-                altered=copy.deepcopy(m); altered["parts"].pop(); rebuild(altered)
+                altered = copy.deepcopy(manifest)
+                altered["parts"].pop()
+                rebuild(altered)
+
             def modify():
-                for obj,s,v in instances:
-                    bad=copy.deepcopy(obj)
-                    for k in s.get("required",[]):
-                        if k in bad:
-                            trial=copy.deepcopy(bad); del trial[k]
-                            if list(v.iter_errors(trial)): v.validate(trial)
-                    for k,prop in s.get("properties",{}).items():
-                        if k in bad and isinstance(prop,dict):
-                            for value in (None,{},[],"__invalid_type__",-987654321):
-                                trial=copy.deepcopy(bad); trial[k]=value
-                                if list(v.iter_errors(trial)): v.validate(trial)
-                raise ValueError("no guaranteed-invalid field mutation across mapped instances")
-            def brokenref():
-                n,s=next((n,s) for n,s in schemas.items() if any(walkrefs(s)))
-                altered=copy.deepcopy(schemas); bad=copy.deepcopy(s); altered[n]=bad
-                def mutate(x):
-                    if isinstance(x,dict):
-                        if "$ref" in x: x["$ref"]="missing-candidate-schema.json#/definitions/nope"; return True
-                        return any(mutate(v) for v in x.values())
-                    if isinstance(x,list): return any(mutate(v) for v in x)
+                for instance, schema, validator in instances:
+                    for key in schema.get("required", []):
+                        if key in instance:
+                            mutated = copy.deepcopy(instance)
+                            del mutated[key]
+                            errors = list(validator.iter_errors(mutated))
+                            if errors:
+                                raise CandidateValidationError(
+                                    f"Draft 2020-12 rejected missing required field {key!r}"
+                                )
+                    for key, property_schema in schema.get("properties", {}).items():
+                        if key not in instance or not isinstance(property_schema, dict):
+                            continue
+                        for invalid_value in (
+                            None, {}, [], "__invalid_type__", -987654321
+                        ):
+                            mutated = copy.deepcopy(instance)
+                            mutated[key] = invalid_value
+                            errors = list(validator.iter_errors(mutated))
+                            if errors:
+                                raise CandidateValidationError(
+                                    f"Draft 2020-12 rejected invalid value for field {key!r}"
+                                )
+                raise AssertionError(
+                    "no candidate JSON field mutation was rejected by its mapped schema"
+                )
+
+            def broken_ref():
+                schema_name, original = next(
+                    (name, schema)
+                    for name, schema in schemas.items()
+                    if any(walkrefs(schema))
+                )
+                altered = copy.deepcopy(schemas)
+                mutated_schema = copy.deepcopy(original)
+                altered[schema_name] = mutated_schema
+
+                def mutate(value):
+                    if isinstance(value, dict):
+                        if "$ref" in value:
+                            value["$ref"] = (
+                                "https://candidate.invalid/"
+                                "missing-candidate-schema.json#/definitions/nope"
+                            )
+                            return True
+                        for child in value.values():
+                            if mutate(child):
+                                return True
+                    elif isinstance(value, list):
+                        for child in value:
+                            if mutate(child):
+                                return True
                     return False
-                req(mutate(bad),"no ref to mutate")
-                badreg,bases2,aliases2=build_registry(altered)
-                for sn,sch in altered.items():
-                    for ref in walkrefs(sch):
-                        resolved=urljoin(bases2[sn],ref).split("#",1)[0]
-                        req(resolved in aliases2,"broken local $ref rejected")
-                        badreg.resolver(bases2[sn]).lookup(ref)
-            tests=[reject("tampered_part",tamper),reject("reordered_parts",reorder),reject("deleted_part",delete),
-                   reject("modified_json_field",modify),reject("broken_local_ref",brokenref)]
-            audit={"audit_version":2,"candidate_source":{"repository":"he18718143986-design/IDE","commit":SOURCE_SHA,"ref_kind":"immutable_commit"},
-                   "archive":{"sha256":sha(archive),"size_bytes":len(archive),"parts":14,"payload_files":len(rows),"payload_sha256_entries_verified":len(rows),"zip_crc":"PASS"},
-                   "json_schema":{"dialect":"Draft 2020-12","validator":"jsonschema==4.23.0 Draft202012Validator","schemas_checked":len(schemas),
-                                  "instances_validated":len(instances),"local_refs_resolved":refcount},
-                   "negative_tests":tests,"result":"PASS"}
-            AUDIT.parent.mkdir(parents=True,exist_ok=True); AUDIT.write_text(json.dumps(audit,indent=2,sort_keys=True)+"\n")
-            print(json.dumps(audit,indent=2,sort_keys=True))
-if __name__=="__main__":
-    try: main()
-    except Exception as e:
-        out={"audit_version":2,"candidate_source":{"repository":"he18718143986-design/IDE","commit":SOURCE_SHA,"ref_kind":"immutable_commit"},
-             "result":"FAIL","error":f"{type(e).__name__}: {e}"}
-        try: AUDIT.parent.mkdir(parents=True,exist_ok=True); AUDIT.write_text(json.dumps(out,indent=2)+"\n")
-        except Exception: pass
-        print(json.dumps(out,indent=2),file=sys.stderr); sys.exit(1)
+
+                req(mutate(mutated_schema), "no $ref available to mutate")
+                bad_registry, bad_bases, _ = build_registry(altered)
+                broken_reference = next(
+                    reference
+                    for reference in walkrefs(mutated_schema)
+                    if "missing-candidate-schema.json" in reference
+                )
+                try:
+                    bad_registry.resolver(bad_bases[schema_name]).lookup(
+                        broken_reference
+                    )
+                except Unresolvable as error:
+                    raise CandidateValidationError(
+                        f"referencing rejected broken local $ref: {error}"
+                    ) from error
+                raise AssertionError(
+                    "registry unexpectedly resolved deliberately broken local $ref"
+                )
+
+            negative_tests = [
+                expect_rejection("tampered_part", tamper),
+                expect_rejection("reordered_parts", reorder),
+                expect_rejection("deleted_part", delete),
+                expect_rejection("modified_json_field", modify),
+                expect_rejection("broken_local_ref", broken_ref),
+            ]
+
+            audit = {
+                "audit_version": 2,
+                "candidate_source": {
+                    "repository": "he18718143986-design/IDE",
+                    "commit": SOURCE_SHA,
+                    "ref_kind": "immutable_commit",
+                },
+                "archive": {
+                    "sha256": sha(archive),
+                    "size_bytes": len(archive),
+                    "parts": 14,
+                    "payload_files": len(rows),
+                    "payload_sha256_entries_verified": len(rows),
+                    "zip_crc": "PASS",
+                },
+                "json_schema": {
+                    "dialect": "Draft 2020-12",
+                    "validator": "jsonschema==4.23.0 Draft202012Validator",
+                    "schemas_checked": len(schemas),
+                    "instances_validated": len(instances),
+                    "local_refs_resolved": ref_count,
+                },
+                "negative_tests": negative_tests,
+                "result": "PASS",
+            }
+            AUDIT.parent.mkdir(parents=True, exist_ok=True)
+            AUDIT.write_text(
+                json.dumps(audit, indent=2, sort_keys=True) + "\\n"
+            )
+            print(json.dumps(audit, indent=2, sort_keys=True))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as error:
+        failure = {
+            "audit_version": 2,
+            "candidate_source": {
+                "repository": "he18718143986-design/IDE",
+                "commit": SOURCE_SHA,
+                "ref_kind": "immutable_commit",
+            },
+            "result": "FAIL",
+            "error": f"{type(error).__name__}: {error}",
+        }
+        try:
+            AUDIT.parent.mkdir(parents=True, exist_ok=True)
+            AUDIT.write_text(json.dumps(failure, indent=2) + "\\n")
+        except Exception:
+            pass
+        print(json.dumps(failure, indent=2), file=sys.stderr)
+        sys.exit(1)
