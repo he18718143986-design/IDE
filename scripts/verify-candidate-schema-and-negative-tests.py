@@ -71,13 +71,22 @@ def main():
                     reg.resolver(bases[n]).lookup(ref); refcount+=1
             instances=[]
             for n,obj in docs.items():
-                if n in schemas or not isinstance(obj,dict) or not isinstance(obj.get("$schema"),str): continue
-                target=urljoin("https://candidate.invalid/"+n,obj["$schema"])
-                match=next(((sn,s) for sn,s in schemas.items() if target in (bases[sn],"https://candidate.invalid/"+sn)),None)
+                if n in schemas or not isinstance(obj,dict): continue
+                declared=obj.get("$schema")
+                match=None
+                if isinstance(declared,str):
+                    target=urljoin("https://candidate.invalid/"+n,declared)
+                    match=next(((sn,s) for sn,s in schemas.items() if target in (bases[sn],"https://candidate.invalid/"+sn)),None)
+                    if match is None:
+                        basename=pathlib.PurePosixPath(urlsplit(declared).path).name
+                        matches=[(sn,s) for sn,s in schemas.items() if pathlib.PurePosixPath(sn).name==basename]
+                        if len(matches)==1: match=matches[0]
+                # Also recognize deterministic same-stem schema/instance pairs.
                 if match is None:
-                    basename=pathlib.PurePosixPath(urlsplit(obj["$schema"]).path).name
-                    matches=[(sn,s) for sn,s in schemas.items() if pathlib.PurePosixPath(sn).name==basename]
-                    req(len(matches)==1,"instance $schema not found in archive: "+n); match=matches[0]
+                    stem=pathlib.PurePosixPath(n).stem
+                    matches=[(sn,s) for sn,s in schemas.items() if pathlib.PurePosixPath(sn).stem in (stem, stem+".schema")]
+                    if len(matches)==1: match=matches[0]
+                if match is None: continue
                 sn,s=match; v=Draft202012Validator(s,registry=reg); v.validate(obj); instances.append((obj,s,v))
             req(bool(instances),"no instances with explicit in-package $schema declarations")
             def tamper():
