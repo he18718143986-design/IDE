@@ -144,14 +144,26 @@ function verifyArchive(manifestPath) {
   );
 
   const tempDir = mkdtempSync(path.join(os.tmpdir(), "candidate-archive-"));
+  // unzip -p may emit an individual payload larger than Node's 1 MiB default.
+  // Bound captured output by the declared archive size plus modest headroom.
+  const unzip = (args, options = {}) => {
+    try {
+      return execFileSync("unzip", args, {
+        maxBuffer: manifest.archive_size_bytes + 1024 * 1024,
+        ...options,
+      });
+    } catch (error) {
+      throw new Error(`unzip ${args[0]} failed: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+    }
+  };
   try {
     const zipPath = path.join(tempDir, manifest.archive_filename);
     writeFileSync(zipPath, archive, { flag: "wx" });
 
     // Invoke only the system unzip binary with fixed arguments. Never execute
     // candidate-provided shell scripts, Python, or other archive contents.
-    execFileSync("unzip", ["-tq", zipPath], { stdio: "pipe" });
-    const names = execFileSync("unzip", ["-Z1", zipPath], {
+    unzip(["-tq", zipPath], { stdio: "pipe" });
+    const names = unzip(["-Z1", zipPath], {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
     })
@@ -178,8 +190,7 @@ function verifyArchive(manifestPath) {
       `Expected exactly one PACKAGE-SHA256SUMS.txt, found ${checksumFiles.length}`,
     );
 
-    const checksumText = execFileSync(
-      "unzip",
+    const checksumText = unzip(
       ["-p", zipPath, checksumFiles[0]],
       { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
     );
@@ -217,7 +228,7 @@ function verifyArchive(manifestPath) {
         `Duplicate package path: ${archivePath}`,
       );
       packagePaths.add(archivePath);
-      const fileBytes = execFileSync("unzip", ["-p", zipPath, archivePath], {
+      const fileBytes = unzip(["-p", zipPath, archivePath], {
         encoding: "buffer",
         stdio: ["ignore", "pipe", "pipe"],
       });
