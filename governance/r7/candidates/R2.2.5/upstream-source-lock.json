@@ -1,0 +1,113 @@
+{
+  "source_lock_version": "2",
+  "candidate_revision": "R2.2.5",
+  "baseline_candidate": {
+    "revision": "R2.2.4",
+    "selected_archive_sha256": "1b026ea782476d243537fe5c27134e5c53b7b45bc458a158590f1af53257cdea",
+    "policy_canonical_sha256": "76f3af2c238419f1fa191bab8ddf30e79f3e60513bc57326ab976577af26ccd1",
+    "policy_digest_domain": "STAGENT-R7-BOOTSTRAP-POLICY-V1.1.0",
+    "policy_digest": "50e4ec71468540bc1514e7411ad9f0192ebb6a7943e7614f1cf2d1e2ae4ea954",
+    "canonical_bytes": 127300
+  },
+  "sources": [
+    {
+      "source_id": "SRC-PR804-DAG",
+      "kind": "GITHUB_FILE",
+      "repository": "he18718143986-design/IDE",
+      "pull_request": 804,
+      "retrieved_from_commit": "a0dfb46419c17d3a5e8646c22896c7282ba7b87a",
+      "path": "docs/governance/audit-registry/r7-policy-v1.1.0-bp20-dependency-fix/bp20-dag/r7-bootstrap-dependency-graph.json",
+      "git_blob_sha": "be70578bb7b89b965e867e96db664eda9f7e9631",
+      "authority_role": "UPSTREAM_DAG_TOPOLOGY_SOURCE"
+    },
+    {
+      "source_id": "SRC-PR804-README",
+      "kind": "GITHUB_FILE",
+      "repository": "he18718143986-design/IDE",
+      "pull_request": 804,
+      "retrieved_from_commit": "a0dfb46419c17d3a5e8646c22896c7282ba7b87a",
+      "path": "docs/governance/audit-registry/r7-policy-v1.1.0-bp20-dependency-fix/README.md",
+      "git_blob_sha": "6eb1d4433dae5870667ab5dfdbb1eb0906fb9269",
+      "relevant_lines": {
+        "start": 22,
+        "end": 28
+      },
+      "referenced_by_edges": [
+        "R7E-008"
+      ],
+      "authority_role": "CONTEXTUAL_DEPENDENCY_RATIONALE_ONLY_NOT_NORMATIVE_POLICY_SOURCE"
+    },
+    {
+      "source_id": "SRC-R2.2-POLICY",
+      "kind": "PRESERVED_ARCHIVE_MEMBER",
+      "archive_path": "preservation/candidate-r2.2/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.zip",
+      "archive_sha256": "d1aa5a6dc29876fbc741a30ecb2f4c129f173db54843cdd60521c495497d7343",
+      "member_path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2/policy/Policy-v1.1.0-Candidate-R2.2.md",
+      "member_sha256": "96087d4c66c292f3b1e077bb195946d95866a3b8e29ca7c64c22c68a16d9f745",
+      "referenced_by_edges": [
+        "R7E-001",
+        "R7E-008",
+        "R7E-010",
+        "R7E-011",
+        "R7E-012",
+        "R7E-013",
+        "R7E-014"
+      ],
+      "section_map": {
+        "2.1": "Bounded scope",
+        "6.2": "Identity and signing credential",
+        "6.3": "E0 - Pre-Signing Evidence Manifest",
+        "6.4": "D and SIG"
+      },
+      "authority_role": "NORMATIVE_SOURCE_FOR_EXPLICIT_R2_CONTRACTS"
+    },
+    {
+      "source_id": "SRC-V1.0.0-POLICY",
+      "kind": "PRESERVED_FILE",
+      "path": "preservation/v1.0.0/Stagent_R7_Bootstrap_Policy_v1_DRAFT.json",
+      "content_sha256": "1ad0b69204aa587d5a087848ba4d3da04d47633178e2bbea70cbe73cee464370",
+      "canonical_path": "preservation/v1.0.0/Stagent_R7_Bootstrap_Policy_v1_DRAFT.canonical.json",
+      "canonical_sha256": "b147543a8dea0cfb86a524222643c6694341a43f296f9bfe6d238f0e0906e8c3",
+      "referenced_by_edges": [
+        "R7E-001",
+        "R7E-008",
+        "R7E-010",
+        "R7E-011",
+        "R7E-012",
+        "R7E-013",
+        "R7E-014"
+      ],
+      "json_pointers": {
+        "R7E-001": [
+          "/scope_rules/manifest_is_deny_by_default_allow_list",
+          "/scope_rules/manifest_expansion_requires_new_version_digest_review_and_anchor"
+        ],
+        "R7E-008": [
+          "/predicate_schema/acceptance_conditions/BP-08_FRESH_GITHUB_ACCOUNT_CONTROL_VERIFIED"
+        ],
+        "R7E-010": [
+          "/predicate_schema/acceptance_conditions/BP-02_POLICY_V1_ADOPTED_BY_GENESIS_DECLARATION"
+        ],
+        "R7E-011": [
+          "/scope_rules/manifest_is_deny_by_default_allow_list",
+          "/scope_rules/manifest_expansion_requires_new_version_digest_review_and_anchor",
+          "/predicate_schema/acceptance_conditions/BP-14_SCOPE_MANIFEST_COMPLETE_AND_DIGEST_BOUND"
+        ],
+        "R7E-012": [
+          "/predicate_schema/acceptance_conditions/BP-17_ALL_PACKAGE_DIGESTS_AND_VERSIONS_CONSISTENT"
+        ],
+        "R7E-013": [
+          "/predicate_schema/acceptance_conditions/BP-03_DECLARATION_COMPLETE_AND_CANONICAL",
+          "/predicate_schema/acceptance_conditions/BP-10_DECLARATION_SIGNATURE_VALID"
+        ],
+        "R7E-014": [
+          "/predicate_schema/acceptance_conditions/BP-06_DECLARANT_SIGNER_IDENTITY_MATCH_VERIFIED",
+          "/predicate_schema/acceptance_conditions/BP-09_SIGNING_CREDENTIAL_BOUND_TO_VERIFIED_PERSON",
+          "/predicate_schema/acceptance_conditions/BP-10_DECLARATION_SIGNATURE_VALID"
+        ]
+      },
+      "authority_role": "INHERITED_NORMATIVE_POLICY_SOURCE"
+    }
+  ],
+  "note": "The PR #804 README is context only. It is not promoted to a normative Policy source. The DAG JSON is locked separately as topology source."
+}

@@ -1,0 +1,58 @@
+{
+  "document_type": "STAGENT_R7_CANDIDATE_TRACEABILITY_DELTA",
+  "candidate_revision": "R2.2.5",
+  "parent_revision": "R2.2.4",
+  "parent_archive_sha256": "1b026ea782476d243537fe5c27134e5c53b7b45bc458a158590f1af53257cdea",
+  "parent_policy_digest": "50e4ec71468540bc1514e7411ad9f0192ebb6a7943e7614f1cf2d1e2ae4ea954",
+  "candidate_policy_digest": "a73d3486fda4b0f7d31b8d864c3737757a0ecab303cf41c6e167ab27b8b62e1e",
+  "candidate_policy_canonical_sha256": "b9538c41d4fa741c07b7487f4a1943e76171d012ceb37c7a5ba2fc077bd06df8",
+  "canonical_bytes": 128743,
+  "package_zip_sha256": "16d478faf1f2bdcaccecf66e3e08d086ce9e27529d6cee0135ef70b2aeafa82a",
+  "source_lock_file": "upstream-source-lock.json",
+  "changes": {
+    "R7E-001": {
+      "previous": "R2 Section 5.2 Project Scope Manifest Contract; inherited v1.0.0 scope_rules.",
+      "corrected": "Candidate R2.2 Section 2.1 Bounded scope; inherited v1.0.0 scope_rules.manifest_is_deny_by_default_allow_list and scope_rules.manifest_expansion_requires_new_version_digest_review_and_anchor. Exact JSON Pointers are recorded in the source lock."
+    },
+    "R7E-008": {
+      "previous": "PR #804 README E0 rationale; R2 Section 6.3 and BP-08.",
+      "corrected": "Candidate R2.2 Section 6.3 E0 - Pre-Signing Evidence Manifest and v1.0.0 BP-08_FRESH_GITHUB_ACCOUNT_CONTROL_VERIFIED. PR #804 README lines 22-28 is locked as contextual DAG rationale only, not normative Policy source. This direct ACCTV-to-E0 binding is an explicit R2 contract."
+    },
+    "R7E-010": {
+      "previous": "v1.0.0 BP-02/adoption rule; R2 Section 4.2 Declaration Contract.",
+      "corrected": "v1.0.0 BP-02_POLICY_V1_ADOPTED_BY_GENESIS_DECLARATION and Candidate R2.2 Section 6.4 D and SIG."
+    },
+    "R7E-011": {
+      "previous": "v1.0.0 BP-14 and scope_rules; R2 Section 4.2.",
+      "corrected": "Candidate R2.2 Sections 2.1 Bounded scope and 6.4 D and SIG; inherited v1.0.0 deny-by-default scope rules and BP-14_SCOPE_MANIFEST_COMPLETE_AND_DIGEST_BOUND. Exact JSON Pointers are recorded in the source lock."
+    },
+    "R7E-012": {
+      "previous": "R2 Section 4.2; BP-17.",
+      "corrected": "Candidate R2.2 Sections 6.3 E0 - Pre-Signing Evidence Manifest and 6.4 D and SIG; v1.0.0 BP-17_ALL_PACKAGE_DIGESTS_AND_VERSIONS_CONSISTENT."
+    },
+    "R7E-013": {
+      "previous": "v1.0.0 BP-03/BP-10; R2 Section 4.3 Signature Contract.",
+      "corrected": "v1.0.0 BP-03_DECLARATION_COMPLETE_AND_CANONICAL and BP-10_DECLARATION_SIGNATURE_VALID; Candidate R2.2 Section 6.4 D and SIG."
+    },
+    "R7E-014": {
+      "previous": "v1.0.0 BP-06/BP-09/BP-10; R2 Section 4.3.",
+      "corrected": "Candidate R2.2 Sections 6.2 Identity and signing credential and 6.4 D and SIG; v1.0.0 BP-06_DECLARANT_SIGNER_IDENTITY_MATCH_VERIFIED, BP-09_SIGNING_CREDENTIAL_BOUND_TO_VERIFIED_PERSON, and BP-10_DECLARATION_SIGNATURE_VALID. Exact JSON Pointers are recorded in the source lock."
+    }
+  },
+  "intended_unchanged": {
+    "dag_nodes": 19,
+    "dag_edges": 64,
+    "forbidden_edges": 3,
+    "crosswalk_consumer_fields": 143,
+    "schema_count": 28,
+    "local_refs": 381,
+    "negative_tests": 192,
+    "unit_tests": 817
+  },
+  "authorization": {
+    "policy_frozen": false,
+    "policy_adopted": false,
+    "trust_root_established": false,
+    "implementation_authorized": false
+  }
+}
