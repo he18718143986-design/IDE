@@ -1,0 +1,60 @@
+{
+  "title": "Signing Key Binding Attestation Schema 2",
+  "type": "object",
+  "required": [
+    "record_type",
+    "document_schema_version",
+    "policy_version",
+    "identity_subject_ref",
+    "public_key_fingerprint",
+    "proof_of_possession_ref",
+    "challenge_ref",
+    "verifier_subject_ref",
+    "verified_at",
+    "credential_status_ref",
+    "attestation_digest",
+    "identity_attestation_ref"
+  ],
+  "properties": {
+    "record_type": {
+      "const": "SIGNING_KEY_BINDING_ATTESTATION"
+    },
+    "document_schema_version": {
+      "const": "2"
+    },
+    "policy_version": {
+      "const": "1.1.0"
+    },
+    "identity_subject_ref": {
+      "$ref": "common.schema.json#/$defs/subject_ref"
+    },
+    "public_key_fingerprint": {
+      "type": "string",
+      "pattern": "^[A-Fa-f0-9:]{32,128}$"
+    },
+    "proof_of_possession_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "challenge_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "verifier_subject_ref": {
+      "$ref": "common.schema.json#/$defs/subject_ref"
+    },
+    "verified_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "credential_status_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "attestation_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "identity_attestation_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.stagent.invalid/r7/1.1.0/signing-key-binding-attestation.schema.json"
+}

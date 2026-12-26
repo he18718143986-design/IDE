@@ -1,0 +1,137 @@
+{
+  "title": "Terminal Transition Intent Schema 2",
+  "type": "object",
+  "required": [
+    "record_type",
+    "document_schema_version",
+    "policy_version",
+    "predicate_schema_version",
+    "claim_id",
+    "declaration_version",
+    "policy_digest",
+    "scope_manifest_digest",
+    "e0_digest",
+    "e1_digest",
+    "declaration_digest",
+    "signature_digest",
+    "initial_anchor_verification_ref",
+    "bpr_pre20_ref",
+    "target_state",
+    "final_anchor_request_id",
+    "authority_effective_at_rule",
+    "created_at",
+    "intent_digest",
+    "policy_ref",
+    "scope_manifest_ref",
+    "e0_ref",
+    "declaration_ref",
+    "signature_ref",
+    "e1_ref",
+    "scope_review_result_ref",
+    "included_predicate_range",
+    "prohibited_refs",
+    "contains_placeholders"
+  ],
+  "properties": {
+    "record_type": {
+      "const": "TERMINAL_TRANSITION_INTENT"
+    },
+    "document_schema_version": {
+      "const": "2"
+    },
+    "policy_version": {
+      "const": "1.1.0"
+    },
+    "predicate_schema_version": {
+      "const": "2"
+    },
+    "claim_id": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "declaration_version": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "policy_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "scope_manifest_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "e0_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "e1_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "declaration_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "signature_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "initial_anchor_verification_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "bpr_pre20_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "target_state": {
+      "const": "AUTHORITY_ESTABLISHED_MODEL_B_ASSUMPTION"
+    },
+    "final_anchor_request_id": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "authority_effective_at_rule": {
+      "const": "AUTHENTICATED_FINAL_ANCHOR_RECEIPT_TIMESTAMP_AFTER_INDEPENDENT_RECEIPT_VERIFICATION"
+    },
+    "created_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "intent_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "prohibited_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "const": [
+        "BPR_FINAL",
+        "BP20_RESULT",
+        "FINAL_ANCHOR_RECEIPT",
+        "STATE_RECOGNITION_EVENT"
+      ]
+    },
+    "contains_placeholders": {
+      "const": false
+    },
+    "policy_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "scope_manifest_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "e0_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "declaration_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "signature_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "e1_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "scope_review_result_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "included_predicate_range": {
+      "const": "BP-01..BP-19"
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.stagent.invalid/r7/1.1.0/terminal-transition-intent.schema.json"
+}

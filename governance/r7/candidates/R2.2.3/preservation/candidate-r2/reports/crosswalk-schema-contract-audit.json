@@ -1,0 +1,2516 @@
+{
+  "audit_id": "R7-R2-CROSSWALK-SCHEMA-FIELD-AUDIT",
+  "candidate": "Policy v1.1.0 Candidate R2",
+  "policy_digest": "5487aaec9403bd84c155f7ad9e0f7636b0c81f163755376569c6475f98f9cf66",
+  "source_digests": {
+    "crosswalk_file_sha256": "675c7deefc7c385312e953765e494548818042585788172372357c482fed5878",
+    "policy_file_sha256": "b6a8e85cd5aa968ed72dfa16d4a9d85967f445af3e5b06fc81bf6a905baac713",
+    "schema_catalog_file_sha256": "b6a8e85cd5aa968ed72dfa16d4a9d85967f445af3e5b06fc81bf6a905baac713",
+    "schema_files_sha256": {
+      "account-control-challenge-lifecycle-event.schema.json": "6c772592ca420b45a6031f9457666d6bd95726462374d8aba08d037a9ed1299c",
+      "account-control-challenge.schema.json": "345dac40a2ff8e4b548f4aa2ed9155e79d6c16325e5aacfda883cf396fa8f9bd",
+      "anchor-receipt-verification.schema.json": "d6ec1ee6ec0bdf243b99024781ec880463dcef3d81f178468c08bf989964143b",
+      "bp18-source-query.schema.json": "f5c9e752fde723b5135d0b8924d240966b59f0d679da5e2e3c787620f078ab92",
+      "bp20-result.schema.json": "b55b9ce9c33dcec19030bb08985b66a62b367e488a23bf15ac9d8d89fe2dc141",
+      "bpr-final.schema.json": "ba601722c8c335f3ca800835ff5c4255eb5914c5ff80d75b16f3644a4700d668",
+      "bpr-pre20.schema.json": "597c0db6d7ef98625f637fe917b356ed53e3ac22d9b845a86472de871bdfed21",
+      "common.schema.json": "abb1c269ae7b4f21ec11cdef747929986f171fe707cea2341e769bf7ae4c0c0d",
+      "detached-declaration-signature.schema.json": "c5c721616c4c7461791b792b2ca21eb6463dab622691dfdbd62678c5ecc483e8",
+      "document-envelope.schema.json": "7e6100a0f342f8bf6a04215eef90512b64390eb2199c9a909153b86de42c6b5f",
+      "e0-pre-signing-evidence-manifest.schema.json": "a329e3eb2958737b80588f648ef8db465cb6540db8727a187db91227bbee2f67",
+      "e1-post-signing-evidence-manifest.schema.json": "98604a63abadb8cc1ec7d34b87614820bb3a64cce0db97fa0619f3617adcb84d",
+      "final-anchor-payload.schema.json": "a1a5fb5b1c44df7c14e62e70ced2b5ecc3e5451df75aa493f9b42b2ce4cbb027",
+      "fork-recovery.schema.json": "347225078d554e7ecb8b21f5c4d2814f6b96e7007756466e84565feca3cedf8e",
+      "founder-genesis-declaration.schema.json": "0ef135d38ecd694c791692fae5b581999fc27bd440c979fe8cd6e102ce75b093",
+      "identity-verification-attestation.schema.json": "2de628c4f3ecabb4be2610e25dc21d39adff8605510dcff75ba56b192dc15045",
+      "initial-anchor-payload.schema.json": "5a43ea00741621bc117e27710f8725e6da67c86ee333cae423cf24d253179b8d",
+      "model-b-selection-record.schema.json": "07cc3d2e4d078e09166525626c847445b29589e6f17b94a2a0e105ac0a4f1886",
+      "policy-registry-event.schema.json": "1ddb1cded0fe3d9cbdf26d646651c994a73f3b0d646b5d04552c91e65f8183e9",
+      "policy-registry-record.schema.json": "d0db4344c57610f60d455aba7f57940f342da7667f6097d20a4241a62807e168",
+      "predicate-schema-2.schema.json": "c559c1015e1b3db95a4ff506a0c7180ddc4e4f53d15b621a61e8b8d8cc295abd",
+      "project-scope-manifest.schema.json": "fc49171da004fa191b87f0da7a4c417b77e2209f2875a708c3d846fcdb50738e",
+      "schema-version-matrix.json": "4e6d4bc62a1a8ca397931579adf567564094e0681375c1b3ec4ebd0ef435e6f7",
+      "signing-key-binding-attestation.schema.json": "88604a84a02ca23b789b4649c62352fc6bb86e49d0cbf085760a06ddcfd95c20",
+      "state-recognition.schema.json": "11d8c917f658249c98b8f82f37aef060d4d8a36e4df708eeb95aea223ed7bc5b",
+      "terminal-transition-intent.schema.json": "ffe17a128aa618c94917a42f8438f0700f0689480db3ca86639da05c205f123a",
+      "witness-attestation.schema.json": "b84efc8fe690f3cb1189561537a4c784b7541ebb6f2c304d14f68d804d1e9892",
+      "witness-conflict-disclosure.schema.json": "a2289578940f623c440c2fe28c57bd0e5439177eb5e0d7099b75bce41cc373a0"
+    }
+  },
+  "crosswalk_edge_count": 64,
+  "consumer_field_assertion_count": 140,
+  "field_paths_present": 42,
+  "field_paths_missing": 98,
+  "affected_edge_count": 49,
+  "affected_edge_ids": [
+    "R7E-001",
+    "R7E-002",
+    "R7E-003",
+    "R7E-004",
+    "R7E-005",
+    "R7E-006",
+    "R7E-007",
+    "R7E-008",
+    "R7E-009",
+    "R7E-010",
+    "R7E-011",
+    "R7E-012",
+    "R7E-013",
+    "R7E-014",
+    "R7E-015",
+    "R7E-016",
+    "R7E-017",
+    "R7E-019",
+    "R7E-020",
+    "R7E-021",
+    "R7E-022",
+    "R7E-023",
+    "R7E-024",
+    "R7E-025",
+    "R7E-026",
+    "R7E-027",
+    "R7E-028",
+    "R7E-029",
+    "R7E-030",
+    "R7E-031",
+    "R7E-032",
+    "R7E-034",
+    "R7E-035",
+    "R7E-036",
+    "R7E-037",
+    "R7E-038",
+    "R7E-043",
+    "R7E-044",
+    "R7E-045",
+    "R7E-046",
+    "R7E-047",
+    "R7E-049",
+    "R7E-050",
+    "R7E-056",
+    "R7E-060",
+    "R7E-061",
+    "R7E-062",
+    "R7E-063",
+    "R7E-064"
+  ],
+  "unbound_consumer_artifacts": [],
+  "edge_summary": [
+    {
+      "edge_id": "R7E-001",
+      "from": "P",
+      "to": "S",
+      "field_assertions": 4,
+      "present": 1,
+      "missing": 3,
+      "missing_fields": [
+        "policy_ref.policy_digest",
+        "policy_ref.policy_version",
+        "predicate_schema_version"
+      ],
+      "consumer_artifact": "Canonical Project Governance Scope Manifest"
+    },
+    {
+      "edge_id": "R7E-002",
+      "from": "P",
+      "to": "ACCTV",
+      "field_assertions": 3,
+      "present": 0,
+      "missing": 3,
+      "missing_fields": [
+        "challenge.payload.policy_digest",
+        "challenge_profile",
+        "challenge_digest_domain"
+      ],
+      "consumer_artifact": "GitHub Account-Control Verification Attestation"
+    },
+    {
+      "edge_id": "R7E-003",
+      "from": "S",
+      "to": "ACCTV",
+      "field_assertions": 1,
+      "present": 0,
+      "missing": 1,
+      "missing_fields": [
+        "challenge.payload.scope_manifest_digest"
+      ],
+      "consumer_artifact": "GitHub Account-Control Verification Attestation"
+    },
+    {
+      "edge_id": "R7E-004",
+      "from": "IDV",
+      "to": "KEYBIND",
+      "field_assertions": 2,
+      "present": 0,
+      "missing": 2,
+      "missing_fields": [
+        "key_binding.identity_subject_ref",
+        "key_binding.identity_attestation_digest"
+      ],
+      "consumer_artifact": "Signing-Credential-to-Identity Binding Attestation"
+    },
+    {
+      "edge_id": "R7E-005",
+      "from": "P",
+      "to": "E0",
+      "field_assertions": 4,
+      "present": 0,
+      "missing": 4,
+      "missing_fields": [
+        "policy_ref.policy_id",
+        "policy_ref.policy_version",
+        "policy_ref.policy_digest",
+        "schema_versions"
+      ],
+      "consumer_artifact": "Pre-Signing Evidence Manifest"
+    },
+    {
+      "edge_id": "R7E-006",
+      "from": "S",
+      "to": "E0",
+      "field_assertions": 3,
+      "present": 1,
+      "missing": 2,
+      "missing_fields": [
+        "scope_manifest_ref.manifest_id",
+        "scope_manifest_ref.version"
+      ],
+      "consumer_artifact": "Pre-Signing Evidence Manifest"
+    },
+    {
+      "edge_id": "R7E-007",
+      "from": "IDV",
+      "to": "E0",
+      "field_assertions": 3,
+      "present": 0,
+      "missing": 3,
+      "missing_fields": [
+        "identity_attestation_ref",
+        "identity_subject_ref",
+        "evidence_digest"
+      ],
+      "consumer_artifact": "Pre-Signing Evidence Manifest"
+    },
+    {
+      "edge_id": "R7E-008",
+      "from": "ACCTV",
+      "to": "E0",
+      "field_assertions": 4,
+      "present": 0,
+      "missing": 4,
+      "missing_fields": [
+        "account_control_attestation_ref",
+        "challenge_digest",
+        "observed_actor_numeric_id",
+        "verified_at"
+      ],
+      "consumer_artifact": "Pre-Signing Evidence Manifest"
+    },
+    {
+      "edge_id": "R7E-009",
+      "from": "KEYBIND",
+      "to": "E0",
+      "field_assertions": 3,
+      "present": 0,
+      "missing": 3,
+      "missing_fields": [
+        "signing_key_binding_attestation_ref",
+        "public_key_fingerprint",
+        "credential_status_ref"
+      ],
+      "consumer_artifact": "Pre-Signing Evidence Manifest"
+    },
+    {
+      "edge_id": "R7E-010",
+      "from": "P",
+      "to": "D",
+      "field_assertions": 5,
+      "present": 0,
+      "missing": 5,
+      "missing_fields": [
+        "bootstrap_policy.policy_id",
+        "bootstrap_policy.policy_version",
+        "bootstrap_policy.document_schema_version",
+        "bootstrap_policy.predicate_schema_version",
+        "bootstrap_policy.policy_digest"
+      ],
+      "consumer_artifact": "Founder Genesis Declaration"
+    },
+    {
+      "edge_id": "R7E-011",
+      "from": "S",
+      "to": "D",
+      "field_assertions": 3,
+      "present": 0,
+      "missing": 3,
+      "missing_fields": [
+        "scope_manifest.manifest_id",
+        "scope_manifest.version",
+        "scope_manifest.digest"
+      ],
+      "consumer_artifact": "Founder Genesis Declaration"
+    },
+    {
+      "edge_id": "R7E-012",
+      "from": "E0",
+      "to": "D",
+      "field_assertions": 2,
+      "present": 0,
+      "missing": 2,
+      "missing_fields": [
+        "pre_signing_evidence_manifest.manifest_id",
+        "pre_signing_evidence_manifest.digest"
+      ],
+      "consumer_artifact": "Founder Genesis Declaration"
+    },
+    {
+      "edge_id": "R7E-013",
+      "from": "D",
+      "to": "SIG",
+      "field_assertions": 4,
+      "present": 1,
+      "missing": 3,
+      "missing_fields": [
+        "signed_object.declaration_id",
+        "signed_object.declaration_version",
+        "signed_object.canonical_payload_digest"
+      ],
+      "consumer_artifact": "Detached Genesis Declaration Signature"
+    },
+    {
+      "edge_id": "R7E-014",
+      "from": "KEYBIND",
+      "to": "SIG",
+      "field_assertions": 3,
+      "present": 0,
+      "missing": 3,
+      "missing_fields": [
+        "signature.public_key_fingerprint",
+        "signature.signer_subject_ref",
+        "signature.credential_binding_digest"
+      ],
+      "consumer_artifact": "Detached Genesis Declaration Signature"
+    },
+    {
+      "edge_id": "R7E-015",
+      "from": "D",
+      "to": "WITNESS",
+      "field_assertions": 3,
+      "present": 1,
+      "missing": 2,
+      "missing_fields": [
+        "witness_attestation.observed_declaration_digest",
+        "declaration_version"
+      ],
+      "consumer_artifact": "Independent Witness Attestation and Conflict Disclosure"
+    },
+    {
+      "edge_id": "R7E-016",
+      "from": "SIG",
+      "to": "WITNESS",
+      "field_assertions": 2,
+      "present": 0,
+      "missing": 2,
+      "missing_fields": [
+        "witness_attestation.observed_signature_digest",
+        "signature_verification_ref"
+      ],
+      "consumer_artifact": "Independent Witness Attestation and Conflict Disclosure"
+    },
+    {
+      "edge_id": "R7E-017",
+      "from": "P",
+      "to": "E1",
+      "field_assertions": 3,
+      "present": 1,
+      "missing": 2,
+      "missing_fields": [
+        "policy_ref.policy_digest",
+        "predicate_schema_version"
+      ],
+      "consumer_artifact": "Post-Signing Evidence Manifest"
+    },
+    {
+      "edge_id": "R7E-018",
+      "from": "S",
+      "to": "E1",
+      "field_assertions": 1,
+      "present": 1,
+      "missing": 0,
+      "missing_fields": [],
+      "consumer_artifact": "Post-Signing Evidence Manifest"
+    },
+    {
+      "edge_id": "R7E-019",
+      "from": "E0",
+      "to": "E1",
+      "field_assertions": 1,
+      "present": 0,
+      "missing": 1,
+      "missing_fields": [
+        "pre_signing_manifest_ref.digest"
+      ],
+      "consumer_artifact": "Post-Signing Evidence Manifest"
+    },
+    {
+      "edge_id": "R7E-020",
+      "from": "D",
+      "to": "E1",
+      "field_assertions": 1,
+      "present": 0,
+      "missing": 1,
+      "missing_fields": [
+        "declaration_ref.canonical_payload_digest"
+      ],
+      "consumer_artifact": "Post-Signing Evidence Manifest"
+    },
+    {
+      "edge_id": "R7E-021",
+      "from": "SIG",
+      "to": "E1",
+      "field_assertions": 2,
+      "present": 0,
+      "missing": 2,
+      "missing_fields": [
+        "signature_ref.signed_bytes_digest",
+        "signature_ref.signature_digest"
+      ],
+      "consumer_artifact": "Post-Signing Evidence Manifest"
+    },
+    {
+      "edge_id": "R7E-022",
+      "from": "WITNESS",
+      "to": "E1",
+      "field_assertions": 2,
+      "present": 1,
+      "missing": 1,
+      "missing_fields": [
+        "witness_independence_disclosure_ref.digest"
+      ],
+      "consumer_artifact": "Post-Signing Evidence Manifest"
+    },
+    {
+      "edge_id": "R7E-023",
+      "from": "P",
+      "to": "IA_PAYLOAD",
+      "field_assertions": 2,
+      "present": 0,
+      "missing": 2,
+      "missing_fields": [
+        "policy_ref.policy_digest",
+        "policy_canonical_bytes_digest"
+      ],
+      "consumer_artifact": "Initial Genesis Anchor Payload"
+    },
+    {
+      "edge_id": "R7E-024",
+      "from": "S",
+      "to": "IA_PAYLOAD",
+      "field_assertions": 2,
+      "present": 1,
+      "missing": 1,
+      "missing_fields": [
+        "scope_canonical_bytes_digest"
+      ],
+      "consumer_artifact": "Initial Genesis Anchor Payload"
+    },
+    {
+      "edge_id": "R7E-025",
+      "from": "E0",
+      "to": "IA_PAYLOAD",
+      "field_assertions": 2,
+      "present": 1,
+      "missing": 1,
+      "missing_fields": [
+        "e0_component_digest_set"
+      ],
+      "consumer_artifact": "Initial Genesis Anchor Payload"
+    },
+    {
+      "edge_id": "R7E-026",
+      "from": "D",
+      "to": "IA_PAYLOAD",
+      "field_assertions": 2,
+      "present": 0,
+      "missing": 2,
+      "missing_fields": [
+        "declaration_ref.canonical_payload_digest",
+        "declaration_bytes_digest"
+      ],
+      "consumer_artifact": "Initial Genesis Anchor Payload"
+    },
+    {
+      "edge_id": "R7E-027",
+      "from": "SIG",
+      "to": "IA_PAYLOAD",
+      "field_assertions": 2,
+      "present": 0,
+      "missing": 2,
+      "missing_fields": [
+        "signature_ref.signature_digest",
+        "signature_ref.signed_bytes_digest"
+      ],
+      "consumer_artifact": "Initial Genesis Anchor Payload"
+    },
+    {
+      "edge_id": "R7E-028",
+      "from": "E1",
+      "to": "IA_PAYLOAD",
+      "field_assertions": 2,
+      "present": 1,
+      "missing": 1,
+      "missing_fields": [
+        "e1_component_digest_set"
+      ],
+      "consumer_artifact": "Initial Genesis Anchor Payload"
+    },
+    {
+      "edge_id": "R7E-029",
+      "from": "IA_PAYLOAD",
+      "to": "IA_RECEIPT_VERIFIED",
+      "field_assertions": 3,
+      "present": 0,
+      "missing": 3,
+      "missing_fields": [
+        "anchor_payload_digest",
+        "anchor_request_id",
+        "provider_receipt_ref"
+      ],
+      "consumer_artifact": "Initial Genesis Anchor Receipt Verification Event"
+    },
+    {
+      "edge_id": "R7E-030",
+      "from": "P",
+      "to": "BPR_PRE20",
+      "field_assertions": 3,
+      "present": 1,
+      "missing": 2,
+      "missing_fields": [
+        "policy_ref.policy_digest",
+        "graph_version"
+      ],
+      "consumer_artifact": "Bootstrap Predicate Report for BP-01 through BP-19"
+    },
+    {
+      "edge_id": "R7E-031",
+      "from": "S",
+      "to": "BPR_PRE20",
+      "field_assertions": 2,
+      "present": 1,
+      "missing": 1,
+      "missing_fields": [
+        "resource_disposition_digest"
+      ],
+      "consumer_artifact": "Bootstrap Predicate Report for BP-01 through BP-19"
+    },
+    {
+      "edge_id": "R7E-032",
+      "from": "E0",
+      "to": "BPR_PRE20",
+      "field_assertions": 5,
+      "present": 1,
+      "missing": 4,
+      "missing_fields": [
+        "selection_record_ref",
+        "idv_ref",
+        "acctv_ref",
+        "keybind_ref"
+      ],
+      "consumer_artifact": "Bootstrap Predicate Report for BP-01 through BP-19"
+    },
+    {
+      "edge_id": "R7E-033",
+      "from": "D",
+      "to": "BPR_PRE20",
+      "field_assertions": 2,
+      "present": 2,
+      "missing": 0,
+      "missing_fields": [],
+      "consumer_artifact": "Bootstrap Predicate Report for BP-01 through BP-19"
+    },
+    {
+      "edge_id": "R7E-034",
+      "from": "SIG",
+      "to": "BPR_PRE20",
+      "field_assertions": 2,
+      "present": 1,
+      "missing": 1,
+      "missing_fields": [
+        "signature_verification_ref"
+      ],
+      "consumer_artifact": "Bootstrap Predicate Report for BP-01 through BP-19"
+    },
+    {
+      "edge_id": "R7E-035",
+      "from": "E1",
+      "to": "BPR_PRE20",
+      "field_assertions": 3,
+      "present": 1,
+      "missing": 2,
+      "missing_fields": [
+        "witness_ref",
+        "independence_disclosure_ref"
+      ],
+      "consumer_artifact": "Bootstrap Predicate Report for BP-01 through BP-19"
+    },
+    {
+      "edge_id": "R7E-036",
+      "from": "IA_RECEIPT_VERIFIED",
+      "to": "BPR_PRE20",
+      "field_assertions": 2,
+      "present": 0,
+      "missing": 2,
+      "missing_fields": [
+        "initial_anchor_verification_event_ref.digest",
+        "receipt_verification_result"
+      ],
+      "consumer_artifact": "Bootstrap Predicate Report for BP-01 through BP-19"
+    },
+    {
+      "edge_id": "R7E-037",
+      "from": "P",
+      "to": "T",
+      "field_assertions": 3,
+      "present": 2,
+      "missing": 1,
+      "missing_fields": [
+        "policy_ref.policy_digest"
+      ],
+      "consumer_artifact": "Terminal Transition Intent"
+    },
+    {
+      "edge_id": "R7E-038",
+      "from": "S",
+      "to": "T",
+      "field_assertions": 2,
+      "present": 1,
+      "missing": 1,
+      "missing_fields": [
+        "scope_review_result_ref"
+      ],
+      "consumer_artifact": "Terminal Transition Intent"
+    },
+    {
+      "edge_id": "R7E-039",
+      "from": "E0",
+      "to": "T",
+      "field_assertions": 1,
+      "present": 1,
+      "missing": 0,
+      "missing_fields": [],
+      "consumer_artifact": "Terminal Transition Intent"
+    },
+    {
+      "edge_id": "R7E-040",
+      "from": "D",
+      "to": "T",
+      "field_assertions": 1,
+      "present": 1,
+      "missing": 0,
+      "missing_fields": [],
+      "consumer_artifact": "Terminal Transition Intent"
+    },
+    {
+      "edge_id": "R7E-041",
+      "from": "SIG",
+      "to": "T",
+      "field_assertions": 1,
+      "present": 1,
+      "missing": 0,
+      "missing_fields": [],
+      "consumer_artifact": "Terminal Transition Intent"
+    },
+    {
+      "edge_id": "R7E-042",
+      "from": "E1",
+      "to": "T",
+      "field_assertions": 1,
+      "present": 1,
+      "missing": 0,
+      "missing_fields": [],
+      "consumer_artifact": "Terminal Transition Intent"
+    },
+    {
+      "edge_id": "R7E-043",
+      "from": "IA_RECEIPT_VERIFIED",
+      "to": "T",
+      "field_assertions": 1,
+      "present": 0,
+      "missing": 1,
+      "missing_fields": [
+        "initial_anchor_verification_event_ref.digest"
+      ],
+      "consumer_artifact": "Terminal Transition Intent"
+    },
+    {
+      "edge_id": "R7E-044",
+      "from": "BPR_PRE20",
+      "to": "T",
+      "field_assertions": 2,
+      "present": 1,
+      "missing": 1,
+      "missing_fields": [
+        "included_predicate_range"
+      ],
+      "consumer_artifact": "Terminal Transition Intent"
+    },
+    {
+      "edge_id": "R7E-045",
+      "from": "BPR_PRE20",
+      "to": "BP20_RESULT",
+      "field_assertions": 2,
+      "present": 1,
+      "missing": 1,
+      "missing_fields": [
+        "bp01_to_bp19_result_digest"
+      ],
+      "consumer_artifact": "BP-20 Predicate Result"
+    },
+    {
+      "edge_id": "R7E-046",
+      "from": "T",
+      "to": "BP20_RESULT",
+      "field_assertions": 3,
+      "present": 1,
+      "missing": 2,
+      "missing_fields": [
+        "target_state",
+        "final_anchor_request_id"
+      ],
+      "consumer_artifact": "BP-20 Predicate Result"
+    },
+    {
+      "edge_id": "R7E-047",
+      "from": "BPR_PRE20",
+      "to": "BPR_FINAL",
+      "field_assertions": 2,
+      "present": 1,
+      "missing": 1,
+      "missing_fields": [
+        "bp01_to_bp19_results"
+      ],
+      "consumer_artifact": "Final Bootstrap Predicate Report for BP-01 through BP-20"
+    },
+    {
+      "edge_id": "R7E-048",
+      "from": "T",
+      "to": "BPR_FINAL",
+      "field_assertions": 1,
+      "present": 1,
+      "missing": 0,
+      "missing_fields": [],
+      "consumer_artifact": "Final Bootstrap Predicate Report for BP-01 through BP-20"
+    },
+    {
+      "edge_id": "R7E-049",
+      "from": "BP20_RESULT",
+      "to": "BPR_FINAL",
+      "field_assertions": 2,
+      "present": 1,
+      "missing": 1,
+      "missing_fields": [
+        "bp20_status"
+      ],
+      "consumer_artifact": "Final Bootstrap Predicate Report for BP-01 through BP-20"
+    },
+    {
+      "edge_id": "R7E-050",
+      "from": "P",
+      "to": "FA_PAYLOAD",
+      "field_assertions": 2,
+      "present": 0,
+      "missing": 2,
+      "missing_fields": [
+        "policy_ref.policy_digest",
+        "policy_canonical_bytes_digest"
+      ],
+      "consumer_artifact": "Final Establishment Anchor Payload"
+    },
+    {
+      "edge_id": "R7E-051",
+      "from": "S",
+      "to": "FA_PAYLOAD",
+      "field_assertions": 1,
+      "present": 1,
+      "missing": 0,
+      "missing_fields": [],
+      "consumer_artifact": "Final Establishment Anchor Payload"
+    },
+    {
+      "edge_id": "R7E-052",
+      "from": "E0",
+      "to": "FA_PAYLOAD",
+      "field_assertions": 1,
+      "present": 1,
+      "missing": 0,
+      "missing_fields": [],
+      "consumer_artifact": "Final Establishment Anchor Payload"
+    },
+    {
+      "edge_id": "R7E-053",
+      "from": "D",
+      "to": "FA_PAYLOAD",
+      "field_assertions": 1,
+      "present": 1,
+      "missing": 0,
+      "missing_fields": [],
+      "consumer_artifact": "Final Establishment Anchor Payload"
+    },
+    {
+      "edge_id": "R7E-054",
+      "from": "SIG",
+      "to": "FA_PAYLOAD",
+      "field_assertions": 1,
+      "present": 1,
+      "missing": 0,
+      "missing_fields": [],
+      "consumer_artifact": "Final Establishment Anchor Payload"
+    },
+    {
+      "edge_id": "R7E-055",
+      "from": "E1",
+      "to": "FA_PAYLOAD",
+      "field_assertions": 1,
+      "present": 1,
+      "missing": 0,
+      "missing_fields": [],
+      "consumer_artifact": "Final Establishment Anchor Payload"
+    },
+    {
+      "edge_id": "R7E-056",
+      "from": "IA_RECEIPT_VERIFIED",
+      "to": "FA_PAYLOAD",
+      "field_assertions": 2,
+      "present": 0,
+      "missing": 2,
+      "missing_fields": [
+        "initial_anchor_verification_event_ref.digest",
+        "initial_anchor_receipt_digest"
+      ],
+      "consumer_artifact": "Final Establishment Anchor Payload"
+    },
+    {
+      "edge_id": "R7E-057",
+      "from": "BPR_PRE20",
+      "to": "FA_PAYLOAD",
+      "field_assertions": 1,
+      "present": 1,
+      "missing": 0,
+      "missing_fields": [],
+      "consumer_artifact": "Final Establishment Anchor Payload"
+    },
+    {
+      "edge_id": "R7E-058",
+      "from": "T",
+      "to": "FA_PAYLOAD",
+      "field_assertions": 1,
+      "present": 1,
+      "missing": 0,
+      "missing_fields": [],
+      "consumer_artifact": "Final Establishment Anchor Payload"
+    },
+    {
+      "edge_id": "R7E-059",
+      "from": "BP20_RESULT",
+      "to": "FA_PAYLOAD",
+      "field_assertions": 1,
+      "present": 1,
+      "missing": 0,
+      "missing_fields": [],
+      "consumer_artifact": "Final Establishment Anchor Payload"
+    },
+    {
+      "edge_id": "R7E-060",
+      "from": "BPR_FINAL",
+      "to": "FA_PAYLOAD",
+      "field_assertions": 2,
+      "present": 1,
+      "missing": 1,
+      "missing_fields": [
+        "bpr_final_digest"
+      ],
+      "consumer_artifact": "Final Establishment Anchor Payload"
+    },
+    {
+      "edge_id": "R7E-061",
+      "from": "FA_PAYLOAD",
+      "to": "FA_RECEIPT_VERIFIED",
+      "field_assertions": 3,
+      "present": 0,
+      "missing": 3,
+      "missing_fields": [
+        "final_anchor_payload_digest",
+        "final_anchor_request_id",
+        "provider_receipt_ref"
+      ],
+      "consumer_artifact": "Final Establishment Anchor Receipt Verification Event"
+    },
+    {
+      "edge_id": "R7E-062",
+      "from": "FA_RECEIPT_VERIFIED",
+      "to": "STATE_RECOGNITION",
+      "field_assertions": 3,
+      "present": 0,
+      "missing": 3,
+      "missing_fields": [
+        "final_anchor_verification_event_ref.digest",
+        "final_receipt_digest",
+        "authenticated_anchor_timestamp"
+      ],
+      "consumer_artifact": "Terminal State Recognition Event"
+    },
+    {
+      "edge_id": "R7E-063",
+      "from": "BPR_FINAL",
+      "to": "STATE_RECOGNITION",
+      "field_assertions": 2,
+      "present": 1,
+      "missing": 1,
+      "missing_fields": [
+        "aggregate_result"
+      ],
+      "consumer_artifact": "Terminal State Recognition Event"
+    },
+    {
+      "edge_id": "R7E-064",
+      "from": "T",
+      "to": "STATE_RECOGNITION",
+      "field_assertions": 3,
+      "present": 2,
+      "missing": 1,
+      "missing_fields": [
+        "final_anchor_request_id"
+      ],
+      "consumer_artifact": "Terminal State Recognition Event"
+    }
+  ],
+  "account_control_schema_gap": {
+    "consumer_artifact": "GitHub Account-Control Verification Attestation",
+    "dedicated_schema_present": false,
+    "available_related_schemas": [
+      "account-control-challenge.schema.json",
+      "account-control-challenge-lifecycle-event.schema.json"
+    ],
+    "finding": "Neither available schema represents the exact verification-attestation artifact named by the Crosswalk. A dedicated record contract or an explicit node/output mapping is required."
+  },
+  "method": "Exact dotted-path property existence check against consumer schemas, resolving local common.schema.json $ref definitions. This does not yet prove requiredness, type compatibility, semantic equality, or that an artifact reference digest is the right producer output.",
+  "findings": [
+    {
+      "edge_id": "R7E-001",
+      "from": "P",
+      "to": "S",
+      "consumer_artifact": "Canonical Project Governance Scope Manifest",
+      "field_path": "policy_ref.policy_digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "project-scope-manifest.schema.json",
+          "exists": false,
+          "resolved_path": "policy_ref",
+          "reason": "missing property `policy_digest` under unnamed schema object"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-001",
+      "from": "P",
+      "to": "S",
+      "consumer_artifact": "Canonical Project Governance Scope Manifest",
+      "field_path": "policy_ref.policy_version",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "project-scope-manifest.schema.json",
+          "exists": false,
+          "resolved_path": "policy_ref",
+          "reason": "missing property `policy_version` under unnamed schema object"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-001",
+      "from": "P",
+      "to": "S",
+      "consumer_artifact": "Canonical Project Governance Scope Manifest",
+      "field_path": "predicate_schema_version",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "project-scope-manifest.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `predicate_schema_version` under Project Governance Scope Manifest Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-002",
+      "from": "P",
+      "to": "ACCTV",
+      "consumer_artifact": "GitHub Account-Control Verification Attestation",
+      "field_path": "challenge.payload.policy_digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "account-control-challenge.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `challenge` under GitHub Account-Control Challenge Schema 2"
+        },
+        {
+          "schema_file": "account-control-challenge-lifecycle-event.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `challenge` under Account-Control Challenge Lifecycle Event Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-002",
+      "from": "P",
+      "to": "ACCTV",
+      "consumer_artifact": "GitHub Account-Control Verification Attestation",
+      "field_path": "challenge_profile",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "account-control-challenge.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `challenge_profile` under GitHub Account-Control Challenge Schema 2"
+        },
+        {
+          "schema_file": "account-control-challenge-lifecycle-event.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `challenge_profile` under Account-Control Challenge Lifecycle Event Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-002",
+      "from": "P",
+      "to": "ACCTV",
+      "consumer_artifact": "GitHub Account-Control Verification Attestation",
+      "field_path": "challenge_digest_domain",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "account-control-challenge.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `challenge_digest_domain` under GitHub Account-Control Challenge Schema 2"
+        },
+        {
+          "schema_file": "account-control-challenge-lifecycle-event.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `challenge_digest_domain` under Account-Control Challenge Lifecycle Event Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-003",
+      "from": "S",
+      "to": "ACCTV",
+      "consumer_artifact": "GitHub Account-Control Verification Attestation",
+      "field_path": "challenge.payload.scope_manifest_digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "account-control-challenge.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `challenge` under GitHub Account-Control Challenge Schema 2"
+        },
+        {
+          "schema_file": "account-control-challenge-lifecycle-event.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `challenge` under Account-Control Challenge Lifecycle Event Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-004",
+      "from": "IDV",
+      "to": "KEYBIND",
+      "consumer_artifact": "Signing-Credential-to-Identity Binding Attestation",
+      "field_path": "key_binding.identity_subject_ref",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "signing-key-binding-attestation.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `key_binding` under Signing Key Binding Attestation Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-004",
+      "from": "IDV",
+      "to": "KEYBIND",
+      "consumer_artifact": "Signing-Credential-to-Identity Binding Attestation",
+      "field_path": "key_binding.identity_attestation_digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "signing-key-binding-attestation.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `key_binding` under Signing Key Binding Attestation Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-005",
+      "from": "P",
+      "to": "E0",
+      "consumer_artifact": "Pre-Signing Evidence Manifest",
+      "field_path": "policy_ref.policy_id",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "e0-pre-signing-evidence-manifest.schema.json",
+          "exists": false,
+          "resolved_path": "policy_ref",
+          "reason": "missing property `policy_id` under unnamed schema object"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-005",
+      "from": "P",
+      "to": "E0",
+      "consumer_artifact": "Pre-Signing Evidence Manifest",
+      "field_path": "policy_ref.policy_version",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "e0-pre-signing-evidence-manifest.schema.json",
+          "exists": false,
+          "resolved_path": "policy_ref",
+          "reason": "missing property `policy_version` under unnamed schema object"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-005",
+      "from": "P",
+      "to": "E0",
+      "consumer_artifact": "Pre-Signing Evidence Manifest",
+      "field_path": "policy_ref.policy_digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "e0-pre-signing-evidence-manifest.schema.json",
+          "exists": false,
+          "resolved_path": "policy_ref",
+          "reason": "missing property `policy_digest` under unnamed schema object"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-005",
+      "from": "P",
+      "to": "E0",
+      "consumer_artifact": "Pre-Signing Evidence Manifest",
+      "field_path": "schema_versions",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "e0-pre-signing-evidence-manifest.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `schema_versions` under E0 Pre-Signing Evidence Manifest Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-006",
+      "from": "S",
+      "to": "E0",
+      "consumer_artifact": "Pre-Signing Evidence Manifest",
+      "field_path": "scope_manifest_ref.manifest_id",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "e0-pre-signing-evidence-manifest.schema.json",
+          "exists": false,
+          "resolved_path": "scope_manifest_ref",
+          "reason": "missing property `manifest_id` under unnamed schema object"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-006",
+      "from": "S",
+      "to": "E0",
+      "consumer_artifact": "Pre-Signing Evidence Manifest",
+      "field_path": "scope_manifest_ref.version",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "e0-pre-signing-evidence-manifest.schema.json",
+          "exists": false,
+          "resolved_path": "scope_manifest_ref",
+          "reason": "missing property `version` under unnamed schema object"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-007",
+      "from": "IDV",
+      "to": "E0",
+      "consumer_artifact": "Pre-Signing Evidence Manifest",
+      "field_path": "identity_attestation_ref",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "e0-pre-signing-evidence-manifest.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `identity_attestation_ref` under E0 Pre-Signing Evidence Manifest Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-007",
+      "from": "IDV",
+      "to": "E0",
+      "consumer_artifact": "Pre-Signing Evidence Manifest",
+      "field_path": "identity_subject_ref",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "e0-pre-signing-evidence-manifest.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `identity_subject_ref` under E0 Pre-Signing Evidence Manifest Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-007",
+      "from": "IDV",
+      "to": "E0",
+      "consumer_artifact": "Pre-Signing Evidence Manifest",
+      "field_path": "evidence_digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "e0-pre-signing-evidence-manifest.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `evidence_digest` under E0 Pre-Signing Evidence Manifest Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-008",
+      "from": "ACCTV",
+      "to": "E0",
+      "consumer_artifact": "Pre-Signing Evidence Manifest",
+      "field_path": "account_control_attestation_ref",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "e0-pre-signing-evidence-manifest.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `account_control_attestation_ref` under E0 Pre-Signing Evidence Manifest Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-008",
+      "from": "ACCTV",
+      "to": "E0",
+      "consumer_artifact": "Pre-Signing Evidence Manifest",
+      "field_path": "challenge_digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "e0-pre-signing-evidence-manifest.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `challenge_digest` under E0 Pre-Signing Evidence Manifest Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-008",
+      "from": "ACCTV",
+      "to": "E0",
+      "consumer_artifact": "Pre-Signing Evidence Manifest",
+      "field_path": "observed_actor_numeric_id",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "e0-pre-signing-evidence-manifest.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `observed_actor_numeric_id` under E0 Pre-Signing Evidence Manifest Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-008",
+      "from": "ACCTV",
+      "to": "E0",
+      "consumer_artifact": "Pre-Signing Evidence Manifest",
+      "field_path": "verified_at",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "e0-pre-signing-evidence-manifest.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `verified_at` under E0 Pre-Signing Evidence Manifest Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-009",
+      "from": "KEYBIND",
+      "to": "E0",
+      "consumer_artifact": "Pre-Signing Evidence Manifest",
+      "field_path": "signing_key_binding_attestation_ref",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "e0-pre-signing-evidence-manifest.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `signing_key_binding_attestation_ref` under E0 Pre-Signing Evidence Manifest Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-009",
+      "from": "KEYBIND",
+      "to": "E0",
+      "consumer_artifact": "Pre-Signing Evidence Manifest",
+      "field_path": "public_key_fingerprint",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "e0-pre-signing-evidence-manifest.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `public_key_fingerprint` under E0 Pre-Signing Evidence Manifest Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-009",
+      "from": "KEYBIND",
+      "to": "E0",
+      "consumer_artifact": "Pre-Signing Evidence Manifest",
+      "field_path": "credential_status_ref",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "e0-pre-signing-evidence-manifest.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `credential_status_ref` under E0 Pre-Signing Evidence Manifest Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-010",
+      "from": "P",
+      "to": "D",
+      "consumer_artifact": "Founder Genesis Declaration",
+      "field_path": "bootstrap_policy.policy_id",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "founder-genesis-declaration.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `bootstrap_policy` under Founder Genesis Declaration Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-010",
+      "from": "P",
+      "to": "D",
+      "consumer_artifact": "Founder Genesis Declaration",
+      "field_path": "bootstrap_policy.policy_version",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "founder-genesis-declaration.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `bootstrap_policy` under Founder Genesis Declaration Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-010",
+      "from": "P",
+      "to": "D",
+      "consumer_artifact": "Founder Genesis Declaration",
+      "field_path": "bootstrap_policy.document_schema_version",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "founder-genesis-declaration.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `bootstrap_policy` under Founder Genesis Declaration Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-010",
+      "from": "P",
+      "to": "D",
+      "consumer_artifact": "Founder Genesis Declaration",
+      "field_path": "bootstrap_policy.predicate_schema_version",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "founder-genesis-declaration.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `bootstrap_policy` under Founder Genesis Declaration Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-010",
+      "from": "P",
+      "to": "D",
+      "consumer_artifact": "Founder Genesis Declaration",
+      "field_path": "bootstrap_policy.policy_digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "founder-genesis-declaration.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `bootstrap_policy` under Founder Genesis Declaration Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-011",
+      "from": "S",
+      "to": "D",
+      "consumer_artifact": "Founder Genesis Declaration",
+      "field_path": "scope_manifest.manifest_id",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "founder-genesis-declaration.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `scope_manifest` under Founder Genesis Declaration Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-011",
+      "from": "S",
+      "to": "D",
+      "consumer_artifact": "Founder Genesis Declaration",
+      "field_path": "scope_manifest.version",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "founder-genesis-declaration.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `scope_manifest` under Founder Genesis Declaration Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-011",
+      "from": "S",
+      "to": "D",
+      "consumer_artifact": "Founder Genesis Declaration",
+      "field_path": "scope_manifest.digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "founder-genesis-declaration.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `scope_manifest` under Founder Genesis Declaration Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-012",
+      "from": "E0",
+      "to": "D",
+      "consumer_artifact": "Founder Genesis Declaration",
+      "field_path": "pre_signing_evidence_manifest.manifest_id",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "founder-genesis-declaration.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `pre_signing_evidence_manifest` under Founder Genesis Declaration Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-012",
+      "from": "E0",
+      "to": "D",
+      "consumer_artifact": "Founder Genesis Declaration",
+      "field_path": "pre_signing_evidence_manifest.digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "founder-genesis-declaration.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `pre_signing_evidence_manifest` under Founder Genesis Declaration Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-013",
+      "from": "D",
+      "to": "SIG",
+      "consumer_artifact": "Detached Genesis Declaration Signature",
+      "field_path": "signed_object.declaration_id",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "detached-declaration-signature.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `signed_object` under Detached Declaration Signature Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-013",
+      "from": "D",
+      "to": "SIG",
+      "consumer_artifact": "Detached Genesis Declaration Signature",
+      "field_path": "signed_object.declaration_version",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "detached-declaration-signature.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `signed_object` under Detached Declaration Signature Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-013",
+      "from": "D",
+      "to": "SIG",
+      "consumer_artifact": "Detached Genesis Declaration Signature",
+      "field_path": "signed_object.canonical_payload_digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "detached-declaration-signature.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `signed_object` under Detached Declaration Signature Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-014",
+      "from": "KEYBIND",
+      "to": "SIG",
+      "consumer_artifact": "Detached Genesis Declaration Signature",
+      "field_path": "signature.public_key_fingerprint",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "detached-declaration-signature.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `signature` under Detached Declaration Signature Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-014",
+      "from": "KEYBIND",
+      "to": "SIG",
+      "consumer_artifact": "Detached Genesis Declaration Signature",
+      "field_path": "signature.signer_subject_ref",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "detached-declaration-signature.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `signature` under Detached Declaration Signature Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-014",
+      "from": "KEYBIND",
+      "to": "SIG",
+      "consumer_artifact": "Detached Genesis Declaration Signature",
+      "field_path": "signature.credential_binding_digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "detached-declaration-signature.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `signature` under Detached Declaration Signature Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-015",
+      "from": "D",
+      "to": "WITNESS",
+      "consumer_artifact": "Independent Witness Attestation and Conflict Disclosure",
+      "field_path": "witness_attestation.observed_declaration_digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "witness-attestation.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `witness_attestation` under Witness Attestation Schema 2"
+        },
+        {
+          "schema_file": "witness-conflict-disclosure.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `witness_attestation` under Witness Conflict-of-Interest Disclosure Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-015",
+      "from": "D",
+      "to": "WITNESS",
+      "consumer_artifact": "Independent Witness Attestation and Conflict Disclosure",
+      "field_path": "declaration_version",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "witness-attestation.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `declaration_version` under Witness Attestation Schema 2"
+        },
+        {
+          "schema_file": "witness-conflict-disclosure.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `declaration_version` under Witness Conflict-of-Interest Disclosure Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-016",
+      "from": "SIG",
+      "to": "WITNESS",
+      "consumer_artifact": "Independent Witness Attestation and Conflict Disclosure",
+      "field_path": "witness_attestation.observed_signature_digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "witness-attestation.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `witness_attestation` under Witness Attestation Schema 2"
+        },
+        {
+          "schema_file": "witness-conflict-disclosure.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `witness_attestation` under Witness Conflict-of-Interest Disclosure Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-016",
+      "from": "SIG",
+      "to": "WITNESS",
+      "consumer_artifact": "Independent Witness Attestation and Conflict Disclosure",
+      "field_path": "signature_verification_ref",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "witness-attestation.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `signature_verification_ref` under Witness Attestation Schema 2"
+        },
+        {
+          "schema_file": "witness-conflict-disclosure.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `signature_verification_ref` under Witness Conflict-of-Interest Disclosure Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-017",
+      "from": "P",
+      "to": "E1",
+      "consumer_artifact": "Post-Signing Evidence Manifest",
+      "field_path": "policy_ref.policy_digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "e1-post-signing-evidence-manifest.schema.json",
+          "exists": false,
+          "resolved_path": "policy_ref",
+          "reason": "missing property `policy_digest` under unnamed schema object"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-017",
+      "from": "P",
+      "to": "E1",
+      "consumer_artifact": "Post-Signing Evidence Manifest",
+      "field_path": "predicate_schema_version",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "e1-post-signing-evidence-manifest.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `predicate_schema_version` under E1 Post-Signing Evidence Manifest Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-019",
+      "from": "E0",
+      "to": "E1",
+      "consumer_artifact": "Post-Signing Evidence Manifest",
+      "field_path": "pre_signing_manifest_ref.digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "e1-post-signing-evidence-manifest.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `pre_signing_manifest_ref` under E1 Post-Signing Evidence Manifest Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-020",
+      "from": "D",
+      "to": "E1",
+      "consumer_artifact": "Post-Signing Evidence Manifest",
+      "field_path": "declaration_ref.canonical_payload_digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "e1-post-signing-evidence-manifest.schema.json",
+          "exists": false,
+          "resolved_path": "declaration_ref",
+          "reason": "missing property `canonical_payload_digest` under unnamed schema object"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-021",
+      "from": "SIG",
+      "to": "E1",
+      "consumer_artifact": "Post-Signing Evidence Manifest",
+      "field_path": "signature_ref.signed_bytes_digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "e1-post-signing-evidence-manifest.schema.json",
+          "exists": false,
+          "resolved_path": "signature_ref",
+          "reason": "missing property `signed_bytes_digest` under unnamed schema object"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-021",
+      "from": "SIG",
+      "to": "E1",
+      "consumer_artifact": "Post-Signing Evidence Manifest",
+      "field_path": "signature_ref.signature_digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "e1-post-signing-evidence-manifest.schema.json",
+          "exists": false,
+          "resolved_path": "signature_ref",
+          "reason": "missing property `signature_digest` under unnamed schema object"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-022",
+      "from": "WITNESS",
+      "to": "E1",
+      "consumer_artifact": "Post-Signing Evidence Manifest",
+      "field_path": "witness_independence_disclosure_ref.digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "e1-post-signing-evidence-manifest.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `witness_independence_disclosure_ref` under E1 Post-Signing Evidence Manifest Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-023",
+      "from": "P",
+      "to": "IA_PAYLOAD",
+      "consumer_artifact": "Initial Genesis Anchor Payload",
+      "field_path": "policy_ref.policy_digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "initial-anchor-payload.schema.json",
+          "exists": false,
+          "resolved_path": "policy_ref",
+          "reason": "missing property `policy_digest` under unnamed schema object"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-023",
+      "from": "P",
+      "to": "IA_PAYLOAD",
+      "consumer_artifact": "Initial Genesis Anchor Payload",
+      "field_path": "policy_canonical_bytes_digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "initial-anchor-payload.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `policy_canonical_bytes_digest` under Initial Genesis Anchor Payload Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-024",
+      "from": "S",
+      "to": "IA_PAYLOAD",
+      "consumer_artifact": "Initial Genesis Anchor Payload",
+      "field_path": "scope_canonical_bytes_digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "initial-anchor-payload.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `scope_canonical_bytes_digest` under Initial Genesis Anchor Payload Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-025",
+      "from": "E0",
+      "to": "IA_PAYLOAD",
+      "consumer_artifact": "Initial Genesis Anchor Payload",
+      "field_path": "e0_component_digest_set",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "initial-anchor-payload.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `e0_component_digest_set` under Initial Genesis Anchor Payload Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-026",
+      "from": "D",
+      "to": "IA_PAYLOAD",
+      "consumer_artifact": "Initial Genesis Anchor Payload",
+      "field_path": "declaration_ref.canonical_payload_digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "initial-anchor-payload.schema.json",
+          "exists": false,
+          "resolved_path": "declaration_ref",
+          "reason": "missing property `canonical_payload_digest` under unnamed schema object"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-026",
+      "from": "D",
+      "to": "IA_PAYLOAD",
+      "consumer_artifact": "Initial Genesis Anchor Payload",
+      "field_path": "declaration_bytes_digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "initial-anchor-payload.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `declaration_bytes_digest` under Initial Genesis Anchor Payload Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-027",
+      "from": "SIG",
+      "to": "IA_PAYLOAD",
+      "consumer_artifact": "Initial Genesis Anchor Payload",
+      "field_path": "signature_ref.signature_digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "initial-anchor-payload.schema.json",
+          "exists": false,
+          "resolved_path": "signature_ref",
+          "reason": "missing property `signature_digest` under unnamed schema object"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-027",
+      "from": "SIG",
+      "to": "IA_PAYLOAD",
+      "consumer_artifact": "Initial Genesis Anchor Payload",
+      "field_path": "signature_ref.signed_bytes_digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "initial-anchor-payload.schema.json",
+          "exists": false,
+          "resolved_path": "signature_ref",
+          "reason": "missing property `signed_bytes_digest` under unnamed schema object"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-028",
+      "from": "E1",
+      "to": "IA_PAYLOAD",
+      "consumer_artifact": "Initial Genesis Anchor Payload",
+      "field_path": "e1_component_digest_set",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "initial-anchor-payload.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `e1_component_digest_set` under Initial Genesis Anchor Payload Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-029",
+      "from": "IA_PAYLOAD",
+      "to": "IA_RECEIPT_VERIFIED",
+      "consumer_artifact": "Initial Genesis Anchor Receipt Verification Event",
+      "field_path": "anchor_payload_digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "anchor-receipt-verification.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `anchor_payload_digest` under External Anchor Receipt Verification Event Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-029",
+      "from": "IA_PAYLOAD",
+      "to": "IA_RECEIPT_VERIFIED",
+      "consumer_artifact": "Initial Genesis Anchor Receipt Verification Event",
+      "field_path": "anchor_request_id",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "anchor-receipt-verification.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `anchor_request_id` under External Anchor Receipt Verification Event Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-029",
+      "from": "IA_PAYLOAD",
+      "to": "IA_RECEIPT_VERIFIED",
+      "consumer_artifact": "Initial Genesis Anchor Receipt Verification Event",
+      "field_path": "provider_receipt_ref",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "anchor-receipt-verification.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `provider_receipt_ref` under External Anchor Receipt Verification Event Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-030",
+      "from": "P",
+      "to": "BPR_PRE20",
+      "consumer_artifact": "Bootstrap Predicate Report for BP-01 through BP-19",
+      "field_path": "policy_ref.policy_digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "bpr-pre20.schema.json",
+          "exists": false,
+          "resolved_path": "policy_ref",
+          "reason": "missing property `policy_digest` under unnamed schema object"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-030",
+      "from": "P",
+      "to": "BPR_PRE20",
+      "consumer_artifact": "Bootstrap Predicate Report for BP-01 through BP-19",
+      "field_path": "graph_version",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "bpr-pre20.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `graph_version` under BPR_PRE20 Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-031",
+      "from": "S",
+      "to": "BPR_PRE20",
+      "consumer_artifact": "Bootstrap Predicate Report for BP-01 through BP-19",
+      "field_path": "resource_disposition_digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "bpr-pre20.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `resource_disposition_digest` under BPR_PRE20 Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-032",
+      "from": "E0",
+      "to": "BPR_PRE20",
+      "consumer_artifact": "Bootstrap Predicate Report for BP-01 through BP-19",
+      "field_path": "selection_record_ref",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "bpr-pre20.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `selection_record_ref` under BPR_PRE20 Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-032",
+      "from": "E0",
+      "to": "BPR_PRE20",
+      "consumer_artifact": "Bootstrap Predicate Report for BP-01 through BP-19",
+      "field_path": "idv_ref",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "bpr-pre20.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `idv_ref` under BPR_PRE20 Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-032",
+      "from": "E0",
+      "to": "BPR_PRE20",
+      "consumer_artifact": "Bootstrap Predicate Report for BP-01 through BP-19",
+      "field_path": "acctv_ref",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "bpr-pre20.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `acctv_ref` under BPR_PRE20 Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-032",
+      "from": "E0",
+      "to": "BPR_PRE20",
+      "consumer_artifact": "Bootstrap Predicate Report for BP-01 through BP-19",
+      "field_path": "keybind_ref",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "bpr-pre20.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `keybind_ref` under BPR_PRE20 Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-034",
+      "from": "SIG",
+      "to": "BPR_PRE20",
+      "consumer_artifact": "Bootstrap Predicate Report for BP-01 through BP-19",
+      "field_path": "signature_verification_ref",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "bpr-pre20.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `signature_verification_ref` under BPR_PRE20 Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-035",
+      "from": "E1",
+      "to": "BPR_PRE20",
+      "consumer_artifact": "Bootstrap Predicate Report for BP-01 through BP-19",
+      "field_path": "witness_ref",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "bpr-pre20.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `witness_ref` under BPR_PRE20 Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-035",
+      "from": "E1",
+      "to": "BPR_PRE20",
+      "consumer_artifact": "Bootstrap Predicate Report for BP-01 through BP-19",
+      "field_path": "independence_disclosure_ref",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "bpr-pre20.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `independence_disclosure_ref` under BPR_PRE20 Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-036",
+      "from": "IA_RECEIPT_VERIFIED",
+      "to": "BPR_PRE20",
+      "consumer_artifact": "Bootstrap Predicate Report for BP-01 through BP-19",
+      "field_path": "initial_anchor_verification_event_ref.digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "bpr-pre20.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `initial_anchor_verification_event_ref` under BPR_PRE20 Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-036",
+      "from": "IA_RECEIPT_VERIFIED",
+      "to": "BPR_PRE20",
+      "consumer_artifact": "Bootstrap Predicate Report for BP-01 through BP-19",
+      "field_path": "receipt_verification_result",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "bpr-pre20.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `receipt_verification_result` under BPR_PRE20 Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-037",
+      "from": "P",
+      "to": "T",
+      "consumer_artifact": "Terminal Transition Intent",
+      "field_path": "policy_ref.policy_digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "terminal-transition-intent.schema.json",
+          "exists": false,
+          "resolved_path": "policy_ref",
+          "reason": "missing property `policy_digest` under unnamed schema object"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-038",
+      "from": "S",
+      "to": "T",
+      "consumer_artifact": "Terminal Transition Intent",
+      "field_path": "scope_review_result_ref",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "terminal-transition-intent.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `scope_review_result_ref` under Terminal Transition Intent Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-043",
+      "from": "IA_RECEIPT_VERIFIED",
+      "to": "T",
+      "consumer_artifact": "Terminal Transition Intent",
+      "field_path": "initial_anchor_verification_event_ref.digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "terminal-transition-intent.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `initial_anchor_verification_event_ref` under Terminal Transition Intent Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-044",
+      "from": "BPR_PRE20",
+      "to": "T",
+      "consumer_artifact": "Terminal Transition Intent",
+      "field_path": "included_predicate_range",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "terminal-transition-intent.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `included_predicate_range` under Terminal Transition Intent Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-045",
+      "from": "BPR_PRE20",
+      "to": "BP20_RESULT",
+      "consumer_artifact": "BP-20 Predicate Result",
+      "field_path": "bp01_to_bp19_result_digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "bp20-result.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `bp01_to_bp19_result_digest` under BP20_RESULT Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-046",
+      "from": "T",
+      "to": "BP20_RESULT",
+      "consumer_artifact": "BP-20 Predicate Result",
+      "field_path": "target_state",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "bp20-result.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `target_state` under BP20_RESULT Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-046",
+      "from": "T",
+      "to": "BP20_RESULT",
+      "consumer_artifact": "BP-20 Predicate Result",
+      "field_path": "final_anchor_request_id",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "bp20-result.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `final_anchor_request_id` under BP20_RESULT Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-047",
+      "from": "BPR_PRE20",
+      "to": "BPR_FINAL",
+      "consumer_artifact": "Final Bootstrap Predicate Report for BP-01 through BP-20",
+      "field_path": "bp01_to_bp19_results",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "bpr-final.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `bp01_to_bp19_results` under BPR_FINAL Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-049",
+      "from": "BP20_RESULT",
+      "to": "BPR_FINAL",
+      "consumer_artifact": "Final Bootstrap Predicate Report for BP-01 through BP-20",
+      "field_path": "bp20_status",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "bpr-final.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `bp20_status` under BPR_FINAL Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-050",
+      "from": "P",
+      "to": "FA_PAYLOAD",
+      "consumer_artifact": "Final Establishment Anchor Payload",
+      "field_path": "policy_ref.policy_digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "final-anchor-payload.schema.json",
+          "exists": false,
+          "resolved_path": "policy_ref",
+          "reason": "missing property `policy_digest` under unnamed schema object"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-050",
+      "from": "P",
+      "to": "FA_PAYLOAD",
+      "consumer_artifact": "Final Establishment Anchor Payload",
+      "field_path": "policy_canonical_bytes_digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "final-anchor-payload.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `policy_canonical_bytes_digest` under Final Establishment Anchor Payload Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-056",
+      "from": "IA_RECEIPT_VERIFIED",
+      "to": "FA_PAYLOAD",
+      "consumer_artifact": "Final Establishment Anchor Payload",
+      "field_path": "initial_anchor_verification_event_ref.digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "final-anchor-payload.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `initial_anchor_verification_event_ref` under Final Establishment Anchor Payload Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-056",
+      "from": "IA_RECEIPT_VERIFIED",
+      "to": "FA_PAYLOAD",
+      "consumer_artifact": "Final Establishment Anchor Payload",
+      "field_path": "initial_anchor_receipt_digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "final-anchor-payload.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `initial_anchor_receipt_digest` under Final Establishment Anchor Payload Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-060",
+      "from": "BPR_FINAL",
+      "to": "FA_PAYLOAD",
+      "consumer_artifact": "Final Establishment Anchor Payload",
+      "field_path": "bpr_final_digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "final-anchor-payload.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `bpr_final_digest` under Final Establishment Anchor Payload Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-061",
+      "from": "FA_PAYLOAD",
+      "to": "FA_RECEIPT_VERIFIED",
+      "consumer_artifact": "Final Establishment Anchor Receipt Verification Event",
+      "field_path": "final_anchor_payload_digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "anchor-receipt-verification.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `final_anchor_payload_digest` under External Anchor Receipt Verification Event Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-061",
+      "from": "FA_PAYLOAD",
+      "to": "FA_RECEIPT_VERIFIED",
+      "consumer_artifact": "Final Establishment Anchor Receipt Verification Event",
+      "field_path": "final_anchor_request_id",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "anchor-receipt-verification.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `final_anchor_request_id` under External Anchor Receipt Verification Event Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-061",
+      "from": "FA_PAYLOAD",
+      "to": "FA_RECEIPT_VERIFIED",
+      "consumer_artifact": "Final Establishment Anchor Receipt Verification Event",
+      "field_path": "provider_receipt_ref",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "anchor-receipt-verification.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `provider_receipt_ref` under External Anchor Receipt Verification Event Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-062",
+      "from": "FA_RECEIPT_VERIFIED",
+      "to": "STATE_RECOGNITION",
+      "consumer_artifact": "Terminal State Recognition Event",
+      "field_path": "final_anchor_verification_event_ref.digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "state-recognition.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `final_anchor_verification_event_ref` under State Recognition Event Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-062",
+      "from": "FA_RECEIPT_VERIFIED",
+      "to": "STATE_RECOGNITION",
+      "consumer_artifact": "Terminal State Recognition Event",
+      "field_path": "final_receipt_digest",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "state-recognition.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `final_receipt_digest` under State Recognition Event Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-062",
+      "from": "FA_RECEIPT_VERIFIED",
+      "to": "STATE_RECOGNITION",
+      "consumer_artifact": "Terminal State Recognition Event",
+      "field_path": "authenticated_anchor_timestamp",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "state-recognition.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `authenticated_anchor_timestamp` under State Recognition Event Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-063",
+      "from": "BPR_FINAL",
+      "to": "STATE_RECOGNITION",
+      "consumer_artifact": "Terminal State Recognition Event",
+      "field_path": "aggregate_result",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "state-recognition.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `aggregate_result` under State Recognition Event Schema 2"
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-064",
+      "from": "T",
+      "to": "STATE_RECOGNITION",
+      "consumer_artifact": "Terminal State Recognition Event",
+      "field_path": "final_anchor_request_id",
+      "result": "MISSING_FROM_CONSUMER_SCHEMA",
+      "schema_checks": [
+        {
+          "schema_file": "state-recognition.schema.json",
+          "exists": false,
+          "resolved_path": "",
+          "reason": "missing property `final_anchor_request_id` under State Recognition Event Schema 2"
+        }
+      ]
+    }
+  ],
+  "result": "BLOCKED_ON_CROSSWALK_SCHEMA_FIELD_MISMATCH",
+  "recommendation": "Do not freeze/sign/adopt Candidate R2 until every consumer_required_fields path is reconciled with its assigned consumer schema, requiredness/types are checked, and missing artifact schemas are supplied or the Crosswalk's consumer contract is corrected."
+}

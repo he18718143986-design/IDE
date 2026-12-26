@@ -1,0 +1,161 @@
+{
+  "title": "Project Governance Scope Manifest Schema 2",
+  "type": "object",
+  "required": [
+    "record_type",
+    "document_schema_version",
+    "policy_version",
+    "claim_id",
+    "manifest_id",
+    "manifest_version",
+    "policy_ref",
+    "project_id",
+    "default",
+    "governance_domain",
+    "resources",
+    "excluded_resources",
+    "created_at",
+    "manifest_digest",
+    "predicate_schema_version"
+  ],
+  "properties": {
+    "record_type": {
+      "const": "PROJECT_GOVERNANCE_SCOPE_MANIFEST"
+    },
+    "document_schema_version": {
+      "const": "2"
+    },
+    "policy_version": {
+      "const": "1.1.0"
+    },
+    "claim_id": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "manifest_id": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "manifest_version": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "policy_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "project_id": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "default": {
+      "const": "DENY"
+    },
+    "governance_domain": {
+      "title": "Internal Stagent governance domain",
+      "type": "object",
+      "required": [
+        "permitted_internal_decisions",
+        "does_not_bind_nonconsenting_third_parties"
+      ],
+      "properties": {
+        "permitted_internal_decisions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "does_not_bind_nonconsenting_third_parties": {
+          "const": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "resources": {
+      "type": "array",
+      "items": {
+        "title": "Resource scope entry",
+        "type": "object",
+        "required": [
+          "resource_id",
+          "resource_type",
+          "canonical_identifier",
+          "control_basis_ref",
+          "rights_basis_ref",
+          "authority_basis_ref",
+          "permitted_operations",
+          "dispute_status",
+          "inclusion_status"
+        ],
+        "properties": {
+          "resource_id": {
+            "$ref": "common.schema.json#/$defs/identifier"
+          },
+          "resource_type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "canonical_identifier": {
+            "type": "string",
+            "minLength": 1
+          },
+          "control_basis_ref": {
+            "$ref": "common.schema.json#/$defs/artifact_ref"
+          },
+          "rights_basis_ref": {
+            "$ref": "common.schema.json#/$defs/artifact_ref"
+          },
+          "authority_basis_ref": {
+            "$ref": "common.schema.json#/$defs/artifact_ref"
+          },
+          "permitted_operations": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "dispute_status": {
+            "type": "string",
+            "enum": [
+              "NONE",
+              "OPEN",
+              "UNKNOWN"
+            ]
+          },
+          "inclusion_status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "INCLUDED",
+              "EXCLUDED",
+              "DISPUTED"
+            ]
+          },
+          "resource_evidence_digest": {
+            "$ref": "common.schema.json#/$defs/sha256"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "excluded_resources": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "created_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "manifest_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "supersedes_manifest_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "predicate_schema_version": {
+      "const": "2"
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.stagent.invalid/r7/1.1.0/project-scope-manifest.schema.json"
+}

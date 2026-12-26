@@ -1,0 +1,1297 @@
+{
+  "report_type": "STAGENT_R7_CANDIDATE_R2_1_NEGATIVE_TEST_EXECUTION_REPORT",
+  "policy_version": "1.1.0",
+  "candidate": "R2.1",
+  "document_schema_version": "2",
+  "predicate_schema_version": "2",
+  "test_spec_sha256": "12705be4a0346129e274dd426ea9c03ba041a634ebeec67c5ebbd13e13b87839",
+  "candidate_policy_digest": "91cbf243e6215638be8601860662f2f22893bd49b7abcdd38e0f76a93193d585",
+  "total_specified_cases": 157,
+  "executed_cases": 157,
+  "passed_cases": 157,
+  "failed_cases": 0,
+  "result": "PASS",
+  "category_counts": {
+    "REQUIRED_EDGE_REMOVAL": 64,
+    "FORBIDDEN": 3,
+    "GRAPH": 6,
+    "VERSION": 4,
+    "POLICY": 4,
+    "CHALLENGE": 15,
+    "E0": 5,
+    "E1": 5,
+    "BP18": 17,
+    "REGISTRY": 12,
+    "BP20": 9,
+    "ANCHOR": 8,
+    "CHALLENGE_LIFECYCLE": 5
+  },
+  "executed_at_utc": "2026-12-26T01:33:46Z",
+  "environment": {
+    "python": "3.13.5"
+  },
+  "results": [
+    {
+      "test_id": "NEG-EDGE-001",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('P', 'S')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-002",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('P', 'ACCTV')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-003",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('S', 'ACCTV')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-004",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('IDV', 'KEYBIND')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-005",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('P', 'E0')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-006",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('S', 'E0')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-007",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('IDV', 'E0')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-008",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('ACCTV', 'E0')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-009",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('KEYBIND', 'E0')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-010",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('P', 'D')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-011",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('S', 'D')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-012",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('E0', 'D')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-013",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('D', 'SIG')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-014",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('KEYBIND', 'SIG')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-015",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('D', 'WITNESS')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-016",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('SIG', 'WITNESS')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-017",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('P', 'E1')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-018",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('S', 'E1')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-019",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('E0', 'E1')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-020",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('D', 'E1')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-021",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('SIG', 'E1')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-022",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('WITNESS', 'E1')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-023",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('P', 'IA_PAYLOAD')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-024",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('S', 'IA_PAYLOAD')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-025",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('E0', 'IA_PAYLOAD')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-026",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('D', 'IA_PAYLOAD')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-027",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('SIG', 'IA_PAYLOAD')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-028",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('E1', 'IA_PAYLOAD')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-029",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('IA_PAYLOAD', 'IA_RECEIPT_VERIFIED')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-030",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('P', 'BPR_PRE20')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-031",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('S', 'BPR_PRE20')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-032",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('E0', 'BPR_PRE20')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-033",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('D', 'BPR_PRE20')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-034",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('SIG', 'BPR_PRE20')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-035",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('E1', 'BPR_PRE20')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-036",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('IA_RECEIPT_VERIFIED', 'BPR_PRE20')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-037",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('P', 'T')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-038",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('S', 'T')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-039",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('E0', 'T')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-040",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('D', 'T')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-041",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('SIG', 'T')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-042",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('E1', 'T')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-043",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('IA_RECEIPT_VERIFIED', 'T')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-044",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('BPR_PRE20', 'T')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-045",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('BPR_PRE20', 'BP20_RESULT')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-046",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('T', 'BP20_RESULT')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-047",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('BPR_PRE20', 'BPR_FINAL')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-048",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('T', 'BPR_FINAL')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-049",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('BP20_RESULT', 'BPR_FINAL')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-050",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('P', 'FA_PAYLOAD')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-051",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('S', 'FA_PAYLOAD')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-052",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('E0', 'FA_PAYLOAD')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-053",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('D', 'FA_PAYLOAD')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-054",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('SIG', 'FA_PAYLOAD')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-055",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('E1', 'FA_PAYLOAD')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-056",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('IA_RECEIPT_VERIFIED', 'FA_PAYLOAD')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-057",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('BPR_PRE20', 'FA_PAYLOAD')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-058",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('T', 'FA_PAYLOAD')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-059",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('BP20_RESULT', 'FA_PAYLOAD')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-060",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('BPR_FINAL', 'FA_PAYLOAD')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-061",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('FA_PAYLOAD', 'FA_RECEIPT_VERIFIED')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-062",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('FA_RECEIPT_VERIFIED', 'STATE_RECOGNITION')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-063",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('BPR_FINAL', 'STATE_RECOGNITION')] extra=[]"
+    },
+    {
+      "test_id": "NEG-EDGE-064",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('T', 'STATE_RECOGNITION')] extra=[]"
+    },
+    {
+      "test_id": "NEG-FORBIDDEN-001",
+      "category": "FORBIDDEN",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "forbidden dependency present"
+    },
+    {
+      "test_id": "NEG-FORBIDDEN-002",
+      "category": "FORBIDDEN",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "forbidden dependency present"
+    },
+    {
+      "test_id": "NEG-FORBIDDEN-003",
+      "category": "FORBIDDEN",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "forbidden dependency present"
+    },
+    {
+      "test_id": "NEG-GRAPH-001",
+      "category": "GRAPH",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "required node set mismatch"
+    },
+    {
+      "test_id": "NEG-GRAPH-002",
+      "category": "GRAPH",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[] extra=[('P', 'IDV')]"
+    },
+    {
+      "test_id": "NEG-GRAPH-003",
+      "category": "GRAPH",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "dependency map mismatch missing=[('ACCTV', 'E0')] extra=[('E0', 'ACCTV')]"
+    },
+    {
+      "test_id": "NEG-GRAPH-004",
+      "category": "GRAPH",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "required node set mismatch"
+    },
+    {
+      "test_id": "NEG-GRAPH-005",
+      "category": "GRAPH",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "cycle detected"
+    },
+    {
+      "test_id": "NEG-GRAPH-006",
+      "category": "GRAPH",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "duplicate JSON key: version"
+    },
+    {
+      "test_id": "NEG-VERSION-001",
+      "category": "VERSION",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "unsupported or mixed policy/document/predicate schema tuple"
+    },
+    {
+      "test_id": "NEG-VERSION-002",
+      "category": "VERSION",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "unsupported or mixed policy/document/predicate schema tuple"
+    },
+    {
+      "test_id": "NEG-VERSION-003",
+      "category": "VERSION",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "unsupported or mixed policy/document/predicate schema tuple"
+    },
+    {
+      "test_id": "NEG-VERSION-004",
+      "category": "VERSION",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "unsupported or mixed policy/document/predicate schema tuple"
+    },
+    {
+      "test_id": "NEG-POLICY-001",
+      "category": "POLICY",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "mutable lifecycle field is forbidden in immutable Policy; Registry projection owns state"
+    },
+    {
+      "test_id": "NEG-POLICY-002",
+      "category": "POLICY",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "domain-separated policy digest mismatch"
+    },
+    {
+      "test_id": "NEG-POLICY-003",
+      "category": "POLICY",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "readable/canonical object mismatch"
+    },
+    {
+      "test_id": "NEG-POLICY-004",
+      "category": "POLICY",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "preserved v1.0.0 byte digest changed; in-place replacement prohibited"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-001",
+      "category": "CHALLENGE",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "payload.github_numeric_user_id: 248920177 is not of type 'string'"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-002",
+      "category": "CHALLENGE",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "payload.github_numeric_user_id: '0248920177' does not match '^(0|[1-9][0-9]*)$'"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-003",
+      "category": "CHALLENGE",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "payload.policy_digest: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' does not match '^[0-9a-f]{64}$'"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-004",
+      "category": "CHALLENGE",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "payload.scope_manifest_digest: 'gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg' does not match '^[0-9a-f]{64}$'"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-005",
+      "category": "CHALLENGE",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "payload.challenge_nonce: 'not+base64' does not match '^[A-Za-z0-9_-]{43}$'"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-006",
+      "category": "CHALLENGE",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "payload.challenge_nonce: 'dG9vLXNob3J0' does not match '^[A-Za-z0-9_-]{43}$'"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-007",
+      "category": "CHALLENGE",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "payload: Additional properties are not allowed ('declaration_digest' was unexpected)"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-008",
+      "category": "CHALLENGE",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "payload: 'challenge_nonce' is a required property"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-009",
+      "category": "CHALLENGE",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "payload: Additional properties are not allowed ('declaration_digest' was unexpected)"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-010",
+      "category": "CHALLENGE",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "challenge replay"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-011",
+      "category": "CHALLENGE",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "challenge expired"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-012",
+      "category": "CHALLENGE",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "non-atomic reissue leaves old challenge active"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-013",
+      "category": "CHALLENGE",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "nonce reuse"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-014",
+      "category": "CHALLENGE",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "authenticated GitHub actor numeric ID mismatch"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-015",
+      "category": "CHALLENGE",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "policy/scope binding changed; outstanding challenge invalidated"
+    },
+    {
+      "test_id": "NEG-E0-001",
+      "category": "E0",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": ": 'account_control_verification_ref' is a required property"
+    },
+    {
+      "test_id": "NEG-E0-002",
+      "category": "E0",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": ": 'signing_key_binding_ref' is a required property"
+    },
+    {
+      "test_id": "NEG-E0-003",
+      "category": "E0",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": ": 'predicate_schema_version' is a required property"
+    },
+    {
+      "test_id": "NEG-E0-004",
+      "category": "E0",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": ": 'predicate_schema_version' is a required property"
+    },
+    {
+      "test_id": "NEG-E0-005",
+      "category": "E0",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": ": 'predicate_schema_version' is a required property"
+    },
+    {
+      "test_id": "NEG-E1-001",
+      "category": "E1",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": ": 'predicate_schema_version' is a required property"
+    },
+    {
+      "test_id": "NEG-E1-002",
+      "category": "E1",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": ": 'predicate_schema_version' is a required property"
+    },
+    {
+      "test_id": "NEG-E1-003",
+      "category": "E1",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": ": 'predicate_schema_version' is a required property"
+    },
+    {
+      "test_id": "NEG-E1-004",
+      "category": "E1",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": ": 'witness_attestation_ref' is a required property"
+    },
+    {
+      "test_id": "NEG-E1-005",
+      "category": "E1",
+      "expected": "Require new E1 version, new payload and new anchor.",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "anchored E1 bytes changed without a new E1 version, IA payload and new anchor"
+    },
+    {
+      "test_id": "NEG-BP18-001",
+      "category": "BP18",
+      "expected": "BP-18 is INCONCLUSIVE, not PASS.",
+      "result": "PASS",
+      "observed_disposition": "INCONCLUSIVE",
+      "detail": "BP18 correctly returned INCONCLUSIVE; no PASS promotion"
+    },
+    {
+      "test_id": "NEG-BP18-002",
+      "category": "BP18",
+      "expected": "BP-18 is INCONCLUSIVE, not PASS.",
+      "result": "PASS",
+      "observed_disposition": "INCONCLUSIVE",
+      "detail": "BP18 correctly returned INCONCLUSIVE; no PASS promotion"
+    },
+    {
+      "test_id": "NEG-BP18-003",
+      "category": "BP18",
+      "expected": "BP-18 is INCONCLUSIVE, not PASS.",
+      "result": "PASS",
+      "observed_disposition": "INCONCLUSIVE",
+      "detail": "BP18 correctly returned INCONCLUSIVE; no PASS promotion"
+    },
+    {
+      "test_id": "NEG-BP18-004",
+      "category": "BP18",
+      "expected": "BP-18 is INCONCLUSIVE, not PASS.",
+      "result": "PASS",
+      "observed_disposition": "INCONCLUSIVE",
+      "detail": "BP18 correctly returned INCONCLUSIVE; no PASS promotion"
+    },
+    {
+      "test_id": "NEG-BP18-005",
+      "category": "BP18",
+      "expected": "BP-18 is INCONCLUSIVE, not PASS.",
+      "result": "PASS",
+      "observed_disposition": "INCONCLUSIVE",
+      "detail": "BP18 correctly returned INCONCLUSIVE; no PASS promotion"
+    },
+    {
+      "test_id": "NEG-BP18-006",
+      "category": "BP18",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "freshness limit was not fixed before query"
+    },
+    {
+      "test_id": "NEG-BP18-007",
+      "category": "BP18",
+      "expected": "INCONCLUSIVE, not PASS.",
+      "result": "PASS",
+      "observed_disposition": "INCONCLUSIVE",
+      "detail": "BP18 correctly returned INCONCLUSIVE; no PASS promotion"
+    },
+    {
+      "test_id": "NEG-BP18-008",
+      "category": "BP18",
+      "expected": "INCONCLUSIVE, not PASS.",
+      "result": "PASS",
+      "observed_disposition": "INCONCLUSIVE",
+      "detail": "BP18 correctly returned INCONCLUSIVE; no PASS promotion"
+    },
+    {
+      "test_id": "NEG-BP18-009",
+      "category": "BP18",
+      "expected": "INCONCLUSIVE, not PASS.",
+      "result": "PASS",
+      "observed_disposition": "INCONCLUSIVE",
+      "detail": "BP18 correctly returned INCONCLUSIVE; no PASS promotion"
+    },
+    {
+      "test_id": "NEG-BP18-010",
+      "category": "BP18",
+      "expected": "STALE; BP-18 not PASS.",
+      "result": "PASS",
+      "observed_disposition": "STALE",
+      "detail": "BP18 correctly returned STALE; no PASS promotion"
+    },
+    {
+      "test_id": "NEG-BP18-011",
+      "category": "BP18",
+      "expected": "STALE; BP-18 not PASS.",
+      "result": "PASS",
+      "observed_disposition": "STALE",
+      "detail": "BP18 correctly returned STALE; no PASS promotion"
+    },
+    {
+      "test_id": "NEG-BP18-012",
+      "category": "BP18",
+      "expected": "STALE; BP-18 not PASS.",
+      "result": "PASS",
+      "observed_disposition": "STALE",
+      "detail": "BP18 correctly returned STALE; no PASS promotion"
+    },
+    {
+      "test_id": "NEG-BP18-013",
+      "category": "BP18",
+      "expected": "STALE; BP-18 not PASS.",
+      "result": "PASS",
+      "observed_disposition": "STALE",
+      "detail": "BP18 correctly returned STALE; no PASS promotion"
+    },
+    {
+      "test_id": "NEG-BP18-014",
+      "category": "BP18",
+      "expected": "STALE; BP-18 not PASS.",
+      "result": "PASS",
+      "observed_disposition": "STALE",
+      "detail": "BP18 correctly returned STALE; no PASS promotion"
+    },
+    {
+      "test_id": "NEG-BP18-015",
+      "category": "BP18",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "INCOMPLETE",
+      "detail": "source coverage does not include target claim scope"
+    },
+    {
+      "test_id": "NEG-BP18-016",
+      "category": "BP18",
+      "expected": "Block/suspend the root.",
+      "result": "PASS",
+      "observed_disposition": "SUSPENDED",
+      "detail": "root-level dispute/compromise freezes authority transitions"
+    },
+    {
+      "test_id": "NEG-BP18-017",
+      "category": "BP18",
+      "expected": "Exclude/suspend only the resource and affected operations.",
+      "result": "PASS",
+      "observed_disposition": "RESOURCE_EXCLUDED",
+      "detail": "only disputed resource and affected operations excluded"
+    },
+    {
+      "test_id": "NEG-REGISTRY-001",
+      "category": "REGISTRY",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "stream_id collision across stream key"
+    },
+    {
+      "test_id": "NEG-REGISTRY-002",
+      "category": "REGISTRY",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "broken previous-event hash chain"
+    },
+    {
+      "test_id": "NEG-REGISTRY-003",
+      "category": "REGISTRY",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "duplicate event_id"
+    },
+    {
+      "test_id": "NEG-REGISTRY-004",
+      "category": "REGISTRY",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "broken previous-event hash chain"
+    },
+    {
+      "test_id": "NEG-REGISTRY-005",
+      "category": "REGISTRY",
+      "expected": "Mark FORKED; freeze authority-changing transitions.",
+      "result": "PASS",
+      "observed_disposition": "FORKED",
+      "detail": "competing events from the same predecessor freeze stream"
+    },
+    {
+      "test_id": "NEG-REGISTRY-006",
+      "category": "REGISTRY",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "writer identity/credential/write authorization missing"
+    },
+    {
+      "test_id": "NEG-REGISTRY-007",
+      "category": "REGISTRY",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "prohibited registry writer action"
+    },
+    {
+      "test_id": "NEG-REGISTRY-008",
+      "category": "REGISTRY",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "POLICY_ACTIVATED missing required evidence references"
+    },
+    {
+      "test_id": "NEG-REGISTRY-009",
+      "category": "REGISTRY",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "fork recovery must preserve competing tips and cannot rewrite history"
+    },
+    {
+      "test_id": "NEG-REGISTRY-010",
+      "category": "REGISTRY",
+      "expected": "Require new Genesis claim or Model A; remain blocked.",
+      "result": "PASS",
+      "observed_disposition": "BLOCKED",
+      "detail": "competing constitutive claims require a fresh Genesis claim or valid Model A appointment"
+    },
+    {
+      "test_id": "NEG-REGISTRY-011",
+      "category": "REGISTRY",
+      "expected": "Remain suspended; reject recovery.",
+      "result": "PASS",
+      "observed_disposition": "SUSPENDED",
+      "detail": "disputed current authority cannot authorize fork recovery; stream remains suspended"
+    },
+    {
+      "test_id": "NEG-REGISTRY-012",
+      "category": "REGISTRY",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "Registry history is append-only; correction must be a new event"
+    },
+    {
+      "test_id": "NEG-BP20-001",
+      "category": "BP20",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": ": 'graph_version' is a required property"
+    },
+    {
+      "test_id": "NEG-BP20-002",
+      "category": "BP20",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": ": 'graph_version' is a required property"
+    },
+    {
+      "test_id": "NEG-BP20-003",
+      "category": "BP20",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": ": 'bpr_pre20_ref' is a required property"
+    },
+    {
+      "test_id": "NEG-BP20-004",
+      "category": "BP20",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": ": 'scope_review_result_ref' is a required property"
+    },
+    {
+      "test_id": "NEG-BP20-005",
+      "category": "BP20",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": ": 'scope_review_result_ref' is a required property"
+    },
+    {
+      "test_id": "NEG-BP20-006",
+      "category": "BP20",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": ": 'final_anchor_request_id' is a required property"
+    },
+    {
+      "test_id": "NEG-BP20-007",
+      "category": "BP20",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "BP20_RESULT must consume exactly BPR_PRE20 and T"
+    },
+    {
+      "test_id": "NEG-BP20-008",
+      "category": "BP20",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": ": 'bp01_to_bp19_results_digest' is a required property"
+    },
+    {
+      "test_id": "NEG-BP20-009",
+      "category": "BP20",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "duplicate or mixed-claim predicate result set"
+    },
+    {
+      "test_id": "NEG-ANCHOR-001",
+      "category": "ANCHOR",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": ": 'policy_canonical_bytes_digest' is a required property"
+    },
+    {
+      "test_id": "NEG-ANCHOR-002",
+      "category": "ANCHOR",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": ": 'policy_canonical_bytes_digest' is a required property"
+    },
+    {
+      "test_id": "NEG-ANCHOR-003",
+      "category": "ANCHOR",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "Final Anchor receipt binds a different payload digest"
+    },
+    {
+      "test_id": "NEG-ANCHOR-004",
+      "category": "ANCHOR",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "State Recognition precedes FA_RECEIPT_VERIFIED"
+    },
+    {
+      "test_id": "NEG-ANCHOR-005",
+      "category": "ANCHOR",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "state recognition BPR/T refs differ from anchored payload"
+    },
+    {
+      "test_id": "NEG-ANCHOR-006",
+      "category": "ANCHOR",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "authority_effective_at must equal authenticated final-anchor receipt timestamp"
+    },
+    {
+      "test_id": "NEG-ANCHOR-007",
+      "category": "ANCHOR",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "recognized_at precedes receipt verification"
+    },
+    {
+      "test_id": "NEG-ANCHOR-008",
+      "category": "ANCHOR",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "anchor provider is not in an independent administrative trust domain"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-016",
+      "category": "CHALLENGE_LIFECYCLE",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": ": Additional properties are not allowed ('status' was unexpected)"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-017",
+      "category": "CHALLENGE_LIFECYCLE",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": ": 'nonce_generation_attestation_ref' is a required property"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-018",
+      "category": "CHALLENGE_LIFECYCLE",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "challenge reissue is not complete and atomic"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-019",
+      "category": "CHALLENGE_LIFECYCLE",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": ": 'github_authenticated_event_ref' is a required property"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-020",
+      "category": "CHALLENGE_LIFECYCLE",
+      "expected": "REJECT",
+      "result": "PASS",
+      "observed_disposition": "REJECTED",
+      "detail": "event_signature_ref: None is not of type 'object'"
+    }
+  ],
+  "limitations": [
+    "These are local deterministic mutation/conformance tests against Candidate R2.1 artifacts and schemas; they do not verify human identity, GitHub account control, signing-key custody, legal rights, external Registry hosting, Witness credibility, or external anchor services.",
+    "BP-18 source freshness tests exercise policy-defined source metadata and clock rules with synthetic records, not live production trust sources.",
+    "Registry fork and recovery tests exercise protocol state logic with synthetic append-only events, not a deployed Registry or independently administered storage system.",
+    "No GitHub repository, branch, PR, credential, task status, or external service was modified or invoked."
+  ]
+}

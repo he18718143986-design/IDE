@@ -1,0 +1,18 @@
+{
+  "audit_id": "STAGENT-R7-R2.2.3-FULL-SCHEMA-INVENTORY-AND-REFERENCE-AUDIT",
+  "schema_count": 28,
+  "meta_schema_valid_count": 28,
+  "local_ref_count": 374,
+  "local_ref_resolution_pass_count": 374,
+  "unresolved_ref_count": 0,
+  "schema_catalog_exact_match": true,
+  "terminal_intent_contract": "PASS",
+  "fork_recovery_contract": "PASS",
+  "registry_snapshot_contract": "PASS",
+  "e1_pre_anchor_closed_world_contract": "PASS",
+  "bpr_success_only_contract": "PASS",
+  "registry_event_source_and_stream_contract": "PASS",
+  "schema_version_matrix": "PASS",
+  "errors": [],
+  "result": "PASS"
+}

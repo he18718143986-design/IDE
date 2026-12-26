@@ -1,0 +1,146 @@
+{
+  "title": "Account-Control Challenge Lifecycle Event Schema 2",
+  "type": "object",
+  "required": [
+    "record_type",
+    "document_schema_version",
+    "event_id",
+    "challenge_id",
+    "binding_key_digest",
+    "lifecycle_sequence",
+    "previous_event_digest",
+    "event_type",
+    "occurred_at",
+    "recorded_at",
+    "issuer_or_verifier_subject_ref",
+    "write_authorization_ref",
+    "source_event_ref",
+    "event_digest",
+    "event_signature_ref",
+    "atomic_operation_id"
+  ],
+  "properties": {
+    "record_type": {
+      "const": "ACCOUNT_CONTROL_CHALLENGE_LIFECYCLE_EVENT"
+    },
+    "document_schema_version": {
+      "const": "2"
+    },
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "challenge_id": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "binding_key_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "lifecycle_sequence": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "previous_event_digest": {
+      "oneOf": [
+        {
+          "$ref": "common.schema.json#/$defs/sha256"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "CHALLENGE_ISSUED",
+        "CHALLENGE_CONSUMED",
+        "CHALLENGE_EXPIRED",
+        "CHALLENGE_INVALIDATED",
+        "CHALLENGE_SUPERSEDED",
+        "CHALLENGE_REVOKED",
+        "CHALLENGE_REISSUED"
+      ]
+    },
+    "occurred_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "recorded_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "issuer_or_verifier_subject_ref": {
+      "$ref": "common.schema.json#/$defs/subject_ref"
+    },
+    "write_authorization_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "source_event_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "event_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "event_signature_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "state_is_derived_not_mutated": {
+      "const": true
+    },
+    "atomic_operation_id": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "invalidated_challenge_refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "common.schema.json#/$defs/artifact_ref"
+      }
+    },
+    "replacement_challenge_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "github_authenticated_event_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.stagent.invalid/r7/1.1.0/account-control-challenge-lifecycle-event.schema.json",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "CHALLENGE_REISSUED"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "invalidated_challenge_refs",
+          "replacement_challenge_ref"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "CHALLENGE_CONSUMED"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "github_authenticated_event_ref"
+        ]
+      }
+    }
+  ]
+}

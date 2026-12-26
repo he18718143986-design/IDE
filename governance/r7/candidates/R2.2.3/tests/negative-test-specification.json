@@ -1,0 +1,1557 @@
+{
+  "document_type": "STAGENT_R7_CANDIDATE_R2_NEGATIVE_TEST_SPECIFICATION",
+  "policy_version": "1.1.0",
+  "candidate": "R2.2.3",
+  "document_schema_version": "2",
+  "predicate_schema_version": "2",
+  "total_cases": 185,
+  "edge_removal_cases": "64",
+  "forbidden_edge_insertion_cases": "3",
+  "all_test_ids_unique": true,
+  "test_cases": [
+    {
+      "test_id": "NEG-EDGE-001",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge P -> S from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for S.",
+      "crosswalk_edge_id": "R7E-001",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-002",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge P -> ACCTV from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for ACCTV.",
+      "crosswalk_edge_id": "R7E-002",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-003",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge S -> ACCTV from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for ACCTV.",
+      "crosswalk_edge_id": "R7E-003",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-004",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge IDV -> KEYBIND from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for KEYBIND.",
+      "crosswalk_edge_id": "R7E-004",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-005",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge P -> E0 from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for E0.",
+      "crosswalk_edge_id": "R7E-005",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-006",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge S -> E0 from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for E0.",
+      "crosswalk_edge_id": "R7E-006",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-007",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge IDV -> E0 from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for E0.",
+      "crosswalk_edge_id": "R7E-007",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-008",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge ACCTV -> E0 from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for E0.",
+      "crosswalk_edge_id": "R7E-008",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-009",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge KEYBIND -> E0 from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for E0.",
+      "crosswalk_edge_id": "R7E-009",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-010",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge P -> D from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for D.",
+      "crosswalk_edge_id": "R7E-010",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-011",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge S -> D from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for D.",
+      "crosswalk_edge_id": "R7E-011",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-012",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge E0 -> D from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for D.",
+      "crosswalk_edge_id": "R7E-012",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-013",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge D -> SIG from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for SIG.",
+      "crosswalk_edge_id": "R7E-013",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-014",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge KEYBIND -> SIG from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for SIG.",
+      "crosswalk_edge_id": "R7E-014",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-015",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge D -> WITNESS from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for WITNESS.",
+      "crosswalk_edge_id": "R7E-015",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-016",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge SIG -> WITNESS from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for WITNESS.",
+      "crosswalk_edge_id": "R7E-016",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-017",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge P -> E1 from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for E1.",
+      "crosswalk_edge_id": "R7E-017",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-018",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge S -> E1 from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for E1.",
+      "crosswalk_edge_id": "R7E-018",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-019",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge E0 -> E1 from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for E1.",
+      "crosswalk_edge_id": "R7E-019",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-020",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge D -> E1 from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for E1.",
+      "crosswalk_edge_id": "R7E-020",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-021",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge SIG -> E1 from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for E1.",
+      "crosswalk_edge_id": "R7E-021",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-022",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge WITNESS -> E1 from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for E1.",
+      "crosswalk_edge_id": "R7E-022",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-023",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge P -> IA_PAYLOAD from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for IA_PAYLOAD.",
+      "crosswalk_edge_id": "R7E-023",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-024",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge S -> IA_PAYLOAD from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for IA_PAYLOAD.",
+      "crosswalk_edge_id": "R7E-024",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-025",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge E0 -> IA_PAYLOAD from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for IA_PAYLOAD.",
+      "crosswalk_edge_id": "R7E-025",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-026",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge D -> IA_PAYLOAD from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for IA_PAYLOAD.",
+      "crosswalk_edge_id": "R7E-026",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-027",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge SIG -> IA_PAYLOAD from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for IA_PAYLOAD.",
+      "crosswalk_edge_id": "R7E-027",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-028",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge E1 -> IA_PAYLOAD from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for IA_PAYLOAD.",
+      "crosswalk_edge_id": "R7E-028",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-029",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge IA_PAYLOAD -> IA_RECEIPT_VERIFIED from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for IA_RECEIPT_VERIFIED.",
+      "crosswalk_edge_id": "R7E-029",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-030",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge P -> BPR_PRE20 from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for BPR_PRE20.",
+      "crosswalk_edge_id": "R7E-030",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-031",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge S -> BPR_PRE20 from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for BPR_PRE20.",
+      "crosswalk_edge_id": "R7E-031",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-032",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge E0 -> BPR_PRE20 from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for BPR_PRE20.",
+      "crosswalk_edge_id": "R7E-032",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-033",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge D -> BPR_PRE20 from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for BPR_PRE20.",
+      "crosswalk_edge_id": "R7E-033",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-034",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge SIG -> BPR_PRE20 from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for BPR_PRE20.",
+      "crosswalk_edge_id": "R7E-034",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-035",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge E1 -> BPR_PRE20 from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for BPR_PRE20.",
+      "crosswalk_edge_id": "R7E-035",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-036",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge IA_RECEIPT_VERIFIED -> BPR_PRE20 from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for BPR_PRE20.",
+      "crosswalk_edge_id": "R7E-036",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-037",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge P -> T from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for T.",
+      "crosswalk_edge_id": "R7E-037",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-038",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge S -> T from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for T.",
+      "crosswalk_edge_id": "R7E-038",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-039",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge E0 -> T from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for T.",
+      "crosswalk_edge_id": "R7E-039",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-040",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge D -> T from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for T.",
+      "crosswalk_edge_id": "R7E-040",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-041",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge SIG -> T from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for T.",
+      "crosswalk_edge_id": "R7E-041",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-042",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge E1 -> T from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for T.",
+      "crosswalk_edge_id": "R7E-042",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-043",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge IA_RECEIPT_VERIFIED -> T from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for T.",
+      "crosswalk_edge_id": "R7E-043",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-044",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge BPR_PRE20 -> T from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for T.",
+      "crosswalk_edge_id": "R7E-044",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-045",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge BPR_PRE20 -> BP20_RESULT from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for BP20_RESULT.",
+      "crosswalk_edge_id": "R7E-045",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-046",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge T -> BP20_RESULT from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for BP20_RESULT.",
+      "crosswalk_edge_id": "R7E-046",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-047",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge BPR_PRE20 -> BPR_FINAL from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for BPR_FINAL.",
+      "crosswalk_edge_id": "R7E-047",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-048",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge T -> BPR_FINAL from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for BPR_FINAL.",
+      "crosswalk_edge_id": "R7E-048",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-049",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge BP20_RESULT -> BPR_FINAL from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for BPR_FINAL.",
+      "crosswalk_edge_id": "R7E-049",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-050",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge P -> FA_PAYLOAD from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for FA_PAYLOAD.",
+      "crosswalk_edge_id": "R7E-050",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-051",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge S -> FA_PAYLOAD from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for FA_PAYLOAD.",
+      "crosswalk_edge_id": "R7E-051",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-052",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge E0 -> FA_PAYLOAD from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for FA_PAYLOAD.",
+      "crosswalk_edge_id": "R7E-052",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-053",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge D -> FA_PAYLOAD from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for FA_PAYLOAD.",
+      "crosswalk_edge_id": "R7E-053",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-054",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge SIG -> FA_PAYLOAD from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for FA_PAYLOAD.",
+      "crosswalk_edge_id": "R7E-054",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-055",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge E1 -> FA_PAYLOAD from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for FA_PAYLOAD.",
+      "crosswalk_edge_id": "R7E-055",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-056",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge IA_RECEIPT_VERIFIED -> FA_PAYLOAD from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for FA_PAYLOAD.",
+      "crosswalk_edge_id": "R7E-056",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-057",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge BPR_PRE20 -> FA_PAYLOAD from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for FA_PAYLOAD.",
+      "crosswalk_edge_id": "R7E-057",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-058",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge T -> FA_PAYLOAD from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for FA_PAYLOAD.",
+      "crosswalk_edge_id": "R7E-058",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-059",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge BP20_RESULT -> FA_PAYLOAD from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for FA_PAYLOAD.",
+      "crosswalk_edge_id": "R7E-059",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-060",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge BPR_FINAL -> FA_PAYLOAD from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for FA_PAYLOAD.",
+      "crosswalk_edge_id": "R7E-060",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-061",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge FA_PAYLOAD -> FA_RECEIPT_VERIFIED from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for FA_RECEIPT_VERIFIED.",
+      "crosswalk_edge_id": "R7E-061",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-062",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge FA_RECEIPT_VERIFIED -> STATE_RECOGNITION from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for STATE_RECOGNITION.",
+      "crosswalk_edge_id": "R7E-062",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-063",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge BPR_FINAL -> STATE_RECOGNITION from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for STATE_RECOGNITION.",
+      "crosswalk_edge_id": "R7E-063",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-EDGE-064",
+      "category": "REQUIRED_EDGE_REMOVAL",
+      "mutation": "Remove exactly edge T -> STATE_RECOGNITION from the DAG dependency map.",
+      "expected": "REJECT",
+      "assertion": "Validator reports missing required dependency for STATE_RECOGNITION.",
+      "crosswalk_edge_id": "R7E-064",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-FORBIDDEN-001",
+      "category": "FORBIDDEN",
+      "mutation": "Insert forbidden edge BPR_FINAL -> T",
+      "expected": "REJECT",
+      "assertion": "The candidate graph must be rejected.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-FORBIDDEN-002",
+      "category": "FORBIDDEN",
+      "mutation": "Insert forbidden edge FA_RECEIPT_VERIFIED -> FA_PAYLOAD",
+      "expected": "REJECT",
+      "assertion": "The candidate graph must be rejected.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-FORBIDDEN-003",
+      "category": "FORBIDDEN",
+      "mutation": "Insert forbidden edge STATE_RECOGNITION -> FA_PAYLOAD",
+      "expected": "REJECT",
+      "assertion": "The candidate graph must be rejected.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-GRAPH-001",
+      "category": "GRAPH",
+      "mutation": "Remove one required node or add an unknown node",
+      "expected": "REJECT",
+      "assertion": "Reject exact node-set mismatch.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-GRAPH-002",
+      "category": "GRAPH",
+      "mutation": "Add an unexpected direct edge",
+      "expected": "REJECT",
+      "assertion": "Reject exact dependency-map mismatch.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-GRAPH-003",
+      "category": "GRAPH",
+      "mutation": "Reverse ACCTV -> E0 into E0 -> ACCTV",
+      "expected": "REJECT",
+      "assertion": "Reject reversed dependency order.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-GRAPH-004",
+      "category": "GRAPH",
+      "mutation": "Duplicate a node or dependency",
+      "expected": "REJECT",
+      "assertion": "Reject duplicate graph elements.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-GRAPH-005",
+      "category": "GRAPH",
+      "mutation": "Insert self-edge or a directed cycle",
+      "expected": "REJECT",
+      "assertion": "Reject the graph as cyclic.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-GRAPH-006",
+      "category": "GRAPH",
+      "mutation": "Duplicate a JSON object key",
+      "expected": "REJECT",
+      "assertion": "Reject before object construction.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-VERSION-001",
+      "category": "VERSION",
+      "mutation": "Pair Policy 1.1.0 with Document Schema 1 / Predicate Schema 2",
+      "expected": "REJECT",
+      "assertion": "Reject mixed schema combination.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-VERSION-002",
+      "category": "VERSION",
+      "mutation": "Pair Policy 1.1.0 with Document Schema 2 / Predicate Schema 1",
+      "expected": "REJECT",
+      "assertion": "Reject mixed schema combination.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-VERSION-003",
+      "category": "VERSION",
+      "mutation": "Pair Policy 1.0.0 with Document Schema 2 / Predicate Schema 2",
+      "expected": "REJECT",
+      "assertion": "Reject historical schema reinterpretation.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-VERSION-004",
+      "category": "VERSION",
+      "mutation": "Supply unknown policy or schema version",
+      "expected": "REJECT",
+      "assertion": "Reject unknown version.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-POLICY-001",
+      "category": "POLICY",
+      "mutation": "Add mutable policy_status into immutable Policy JSON",
+      "expected": "REJECT",
+      "assertion": "Reject candidate object shape; lifecycle is Registry-derived.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-POLICY-002",
+      "category": "POLICY",
+      "mutation": "Change one policy field without recomputing digest",
+      "expected": "REJECT",
+      "assertion": "Reject digest mismatch.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-POLICY-003",
+      "category": "POLICY",
+      "mutation": "Change canonical JSON but leave readable JSON unchanged",
+      "expected": "REJECT",
+      "assertion": "Reject object/byte mismatch.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-POLICY-004",
+      "category": "POLICY",
+      "mutation": "Replace preserved v1.0.0 source file in place",
+      "expected": "REJECT",
+      "assertion": "Reject preservation check.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-001",
+      "category": "CHALLENGE",
+      "mutation": "Use integer instead of string for github_numeric_user_id",
+      "expected": "REJECT",
+      "assertion": "Reject wrong JSON type.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-002",
+      "category": "CHALLENGE",
+      "mutation": "Use leading zero, plus sign, whitespace or non-ASCII digit in github_numeric_user_id",
+      "expected": "REJECT",
+      "assertion": "Reject non-canonical account ID.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-003",
+      "category": "CHALLENGE",
+      "mutation": "Use uppercase or non-hex or 63/65-character policy_digest",
+      "expected": "REJECT",
+      "assertion": "Reject digest format.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-004",
+      "category": "CHALLENGE",
+      "mutation": "Use uppercase or non-hex or 63/65-character scope_manifest_digest",
+      "expected": "REJECT",
+      "assertion": "Reject digest format.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-005",
+      "category": "CHALLENGE",
+      "mutation": "Use nonce which is not unpadded base64url",
+      "expected": "REJECT",
+      "assertion": "Reject nonce encoding.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-006",
+      "category": "CHALLENGE",
+      "mutation": "Use nonce decoding to fewer or more than 32 bytes",
+      "expected": "REJECT",
+      "assertion": "Reject nonce length / entropy profile.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-007",
+      "category": "CHALLENGE",
+      "mutation": "Add a sixth field such as declaration_digest to challenge payload",
+      "expected": "REJECT",
+      "assertion": "Reject exact payload field set.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-008",
+      "category": "CHALLENGE",
+      "mutation": "Omit one required challenge payload field",
+      "expected": "REJECT",
+      "assertion": "Reject incomplete payload.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-009",
+      "category": "CHALLENGE",
+      "mutation": "Bind challenge to D_digest or E0_digest",
+      "expected": "REJECT",
+      "assertion": "Reject circular/future artifact input.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-010",
+      "category": "CHALLENGE",
+      "mutation": "Replay a CONSUMED challenge",
+      "expected": "REJECT",
+      "assertion": "Reject replay.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-011",
+      "category": "CHALLENGE",
+      "mutation": "Submit an expired challenge",
+      "expected": "REJECT",
+      "assertion": "Reject expiry.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-012",
+      "category": "CHALLENGE",
+      "mutation": "Reissue challenge but leave previous challenge ISSUED",
+      "expected": "REJECT",
+      "assertion": "Reject non-atomic reissue; old challenge must be invalidated.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-013",
+      "category": "CHALLENGE",
+      "mutation": "Reuse nonce or challenge_id after reissue",
+      "expected": "REJECT",
+      "assertion": "Reject reuse.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-014",
+      "category": "CHALLENGE",
+      "mutation": "GitHub authenticated actor numeric ID differs from claimed numeric ID",
+      "expected": "REJECT",
+      "assertion": "Reject actor mismatch.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-015",
+      "category": "CHALLENGE",
+      "mutation": "Policy or Scope digest changes after challenge issuance",
+      "expected": "REJECT",
+      "assertion": "Invalidate outstanding challenge; require reissue.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-E0-001",
+      "category": "E0",
+      "mutation": "Create E0 before ACCTV result is available",
+      "expected": "REJECT",
+      "assertion": "Reject missing upstream input.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-E0-002",
+      "category": "E0",
+      "mutation": "Create E0 before KEYBIND exists",
+      "expected": "REJECT",
+      "assertion": "Reject missing upstream input.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-E0-003",
+      "category": "E0",
+      "mutation": "Add D, SIG or WITNESS to E0",
+      "expected": "REJECT",
+      "assertion": "Reject post-signing artifact in pre-signing manifest.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-E0-004",
+      "category": "E0",
+      "mutation": "Add Initial Anchor payload or receipt to E0",
+      "expected": "REJECT",
+      "assertion": "Reject anchor recursion/future artifact.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-E0-005",
+      "category": "E0",
+      "mutation": "E0 contains a different claim_id or policy/scope digest than its components",
+      "expected": "REJECT",
+      "assertion": "Reject cross-claim/component mismatch.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-E1-001",
+      "category": "E1",
+      "mutation": "Add IA_PAYLOAD to E1",
+      "expected": "REJECT",
+      "assertion": "Reject Initial Anchor payload in E1.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-E1-002",
+      "category": "E1",
+      "mutation": "Add Initial Anchor receipt or receipt digest to E1",
+      "expected": "REJECT",
+      "assertion": "Reject receipt in E1.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-E1-003",
+      "category": "E1",
+      "mutation": "Add timestamp/inclusion proof/IA_RECEIPT_VERIFIED to E1",
+      "expected": "REJECT",
+      "assertion": "Reject Initial Anchor outputs in E1.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-E1-004",
+      "category": "E1",
+      "mutation": "Freeze E1 before Witness attestation or conflict disclosure exists",
+      "expected": "REJECT",
+      "assertion": "Reject incomplete post-signing manifest.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-E1-005",
+      "category": "E1",
+      "mutation": "Freeze E1 after it has been anchored or mutate E1 after IA payload creation",
+      "expected": "Require new E1 version, new payload and new anchor.",
+      "assertion": "Require new E1 version, new payload and new anchor.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-BP18-001",
+      "category": "BP18",
+      "mutation": "Omit Policy Registry source class",
+      "expected": "BP-18 is INCONCLUSIVE, not PASS.",
+      "assertion": "BP-18 is INCONCLUSIVE, not PASS.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-BP18-002",
+      "category": "BP18",
+      "mutation": "Omit identity/credential status source class",
+      "expected": "BP-18 is INCONCLUSIVE, not PASS.",
+      "assertion": "BP-18 is INCONCLUSIVE, not PASS.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-BP18-003",
+      "category": "BP18",
+      "mutation": "Omit GitHub account security source class",
+      "expected": "BP-18 is INCONCLUSIVE, not PASS.",
+      "assertion": "BP-18 is INCONCLUSIVE, not PASS.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-BP18-004",
+      "category": "BP18",
+      "mutation": "Omit anchor provider status source class",
+      "expected": "BP-18 is INCONCLUSIVE, not PASS.",
+      "assertion": "BP-18 is INCONCLUSIVE, not PASS.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-BP18-005",
+      "category": "BP18",
+      "mutation": "Omit signed dispute/challenge channel source class",
+      "expected": "BP-18 is INCONCLUSIVE, not PASS.",
+      "assertion": "BP-18 is INCONCLUSIVE, not PASS.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-BP18-006",
+      "category": "BP18",
+      "mutation": "Set freshness limit after receiving the source response",
+      "expected": "REJECT",
+      "assertion": "Reject post-hoc freshness limit.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-BP18-007",
+      "category": "BP18",
+      "mutation": "Provide query_at but no source_as_of timestamp",
+      "expected": "INCONCLUSIVE, not PASS.",
+      "assertion": "INCONCLUSIVE, not PASS.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-BP18-008",
+      "category": "BP18",
+      "mutation": "Provide source identity but no trust basis, query scope or coverage",
+      "expected": "INCONCLUSIVE, not PASS.",
+      "assertion": "INCONCLUSIVE, not PASS.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-BP18-009",
+      "category": "BP18",
+      "mutation": "Provide unsigned response or no response digest/proof",
+      "expected": "INCONCLUSIVE, not PASS.",
+      "assertion": "INCONCLUSIVE, not PASS.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-BP18-010",
+      "category": "BP18",
+      "mutation": "Policy Registry source is older than 15 minutes",
+      "expected": "STALE; BP-18 not PASS.",
+      "assertion": "STALE; BP-18 not PASS.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-BP18-011",
+      "category": "BP18",
+      "mutation": "Identity/key status source is older than 15 minutes",
+      "expected": "STALE; BP-18 not PASS.",
+      "assertion": "STALE; BP-18 not PASS.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-BP18-012",
+      "category": "BP18",
+      "mutation": "GitHub account/security source is older than 5 minutes",
+      "expected": "STALE; BP-18 not PASS.",
+      "assertion": "STALE; BP-18 not PASS.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-BP18-013",
+      "category": "BP18",
+      "mutation": "Anchor provider status source is older than 15 minutes",
+      "expected": "STALE; BP-18 not PASS.",
+      "assertion": "STALE; BP-18 not PASS.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-BP18-014",
+      "category": "BP18",
+      "mutation": "Signed dispute/challenge source is older than 15 minutes",
+      "expected": "STALE; BP-18 not PASS.",
+      "assertion": "STALE; BP-18 not PASS.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-BP18-015",
+      "category": "BP18",
+      "mutation": "Source query scope does not cover the claim/project/credential in question",
+      "expected": "REJECT",
+      "assertion": "INCOMPLETE; BP-18 not PASS.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-BP18-016",
+      "category": "BP18",
+      "mutation": "A source reports a root-level dispute, revocation or compromise",
+      "expected": "Block/suspend the root.",
+      "assertion": "Block/suspend the root.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-BP18-017",
+      "category": "BP18",
+      "mutation": "A source reports a localized resource rights dispute",
+      "expected": "Exclude/suspend only the resource and affected operations.",
+      "assertion": "Exclude/suspend only the resource and affected operations.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-REGISTRY-001",
+      "category": "REGISTRY",
+      "mutation": "Reuse a stream_id for another (project_id, governance_domain_id, policy_id) stream key",
+      "expected": "REJECT",
+      "assertion": "Reject stream identity collision.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-REGISTRY-002",
+      "category": "REGISTRY",
+      "mutation": "Record sequence 3 after sequence 1 without sequence 2",
+      "expected": "REJECT",
+      "assertion": "Reject sequence gap.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-REGISTRY-003",
+      "category": "REGISTRY",
+      "mutation": "Record two events with same event_id or sequence",
+      "expected": "REJECT",
+      "assertion": "Reject duplicate event identity/sequence.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-REGISTRY-004",
+      "category": "REGISTRY",
+      "mutation": "previous_event_digest does not match prior stream head",
+      "expected": "REJECT",
+      "assertion": "Reject broken hash chain.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-REGISTRY-005",
+      "category": "REGISTRY",
+      "mutation": "Two events extend the same stream predecessor",
+      "expected": "Mark FORKED; freeze authority-changing transitions.",
+      "assertion": "Mark FORKED; freeze authority-changing transitions.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-REGISTRY-006",
+      "category": "REGISTRY",
+      "mutation": "Registry writer omits identity, credential or write_authorization_ref",
+      "expected": "REJECT",
+      "assertion": "Reject unauthorized recorder event.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-REGISTRY-007",
+      "category": "REGISTRY",
+      "mutation": "Registry writer attempts to appoint founder, select model or waive predicate",
+      "expected": "REJECT",
+      "assertion": "Reject prohibited writer action.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-REGISTRY-008",
+      "category": "REGISTRY",
+      "mutation": "POLICY_ACTIVATED event lacks signed declaration, BPR_FINAL or Final Anchor verification refs",
+      "expected": "REJECT",
+      "assertion": "Reject event.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-REGISTRY-009",
+      "category": "REGISTRY",
+      "mutation": "Fork recovery silently selects one tip without preserving competitors and evidence",
+      "expected": "REJECT",
+      "assertion": "Reject recovery.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-REGISTRY-010",
+      "category": "REGISTRY",
+      "mutation": "Pre-establishment fork has competing constitutive claims with no unique cryptographic reconstruction",
+      "expected": "Require new Genesis claim or Model A; remain blocked.",
+      "assertion": "Require new Genesis claim or Model A; remain blocked.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-REGISTRY-011",
+      "category": "REGISTRY",
+      "mutation": "Post-establishment fork is resolved by a disputed current authority",
+      "expected": "Remain suspended; reject recovery.",
+      "assertion": "Remain suspended; reject recovery.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-REGISTRY-012",
+      "category": "REGISTRY",
+      "mutation": "Edit or delete a prior Registry event instead of appending a correction",
+      "expected": "REJECT",
+      "assertion": "Reject in-place mutation.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-BP20-001",
+      "category": "BP20",
+      "mutation": "BPR_PRE20 contains BP-20 or BP20_RESULT",
+      "expected": "REJECT",
+      "assertion": "Reject report range.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-BP20-002",
+      "category": "BP20",
+      "mutation": "BPR_PRE20 omits any of BP-01 through BP-19",
+      "expected": "REJECT",
+      "assertion": "Reject incomplete PRE20.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-BP20-003",
+      "category": "BP20",
+      "mutation": "Terminal Intent T omits BPR_PRE20 digest",
+      "expected": "REJECT",
+      "assertion": "Reject T.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-BP20-004",
+      "category": "BP20",
+      "mutation": "T references BPR_FINAL, BP20_RESULT or Final Anchor receipt",
+      "expected": "REJECT",
+      "assertion": "Reject forward/circular reference.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-BP20-005",
+      "category": "BP20",
+      "mutation": "T target_state differs from AUTHORITY_ESTABLISHED_MODEL_B_ASSUMPTION",
+      "expected": "REJECT",
+      "assertion": "Reject target state.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-BP20-006",
+      "category": "BP20",
+      "mutation": "T omits preallocated Final Anchor request ID",
+      "expected": "REJECT",
+      "assertion": "Reject incomplete T.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-BP20-007",
+      "category": "BP20",
+      "mutation": "BP20_RESULT contains a third direct dependency besides BPR_PRE20 and T",
+      "expected": "REJECT",
+      "assertion": "Reject input contract.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-BP20-008",
+      "category": "BP20",
+      "mutation": "BPR_FINAL omits BP20_RESULT or any BP-01 through BP-20",
+      "expected": "REJECT",
+      "assertion": "Reject incomplete final report.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-BP20-009",
+      "category": "BP20",
+      "mutation": "BPR_FINAL contains duplicate or mixed-claim predicate results",
+      "expected": "REJECT",
+      "assertion": "Reject aggregation.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-ANCHOR-001",
+      "category": "ANCHOR",
+      "mutation": "Initial Anchor payload contains its own receipt, timestamp or inclusion proof",
+      "expected": "REJECT",
+      "assertion": "Reject self-reference.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-ANCHOR-002",
+      "category": "ANCHOR",
+      "mutation": "Final Anchor payload contains its own receipt or State Recognition Event",
+      "expected": "REJECT",
+      "assertion": "Reject self-reference.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-ANCHOR-003",
+      "category": "ANCHOR",
+      "mutation": "Final Anchor receipt digest differs from expected payload digest",
+      "expected": "REJECT",
+      "assertion": "Reject receipt verification.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-ANCHOR-004",
+      "category": "ANCHOR",
+      "mutation": "State Recognition occurs before FA_RECEIPT_VERIFIED",
+      "expected": "REJECT",
+      "assertion": "Reject premature terminal state.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-ANCHOR-005",
+      "category": "ANCHOR",
+      "mutation": "State Recognition references different BPR_FINAL or T than the final payload",
+      "expected": "REJECT",
+      "assertion": "Reject cross-artifact mismatch.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-ANCHOR-006",
+      "category": "ANCHOR",
+      "mutation": "authority_effective_at differs from authenticated Final Anchor receipt timestamp",
+      "expected": "REJECT",
+      "assertion": "Reject effective time.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-ANCHOR-007",
+      "category": "ANCHOR",
+      "mutation": "recognized_at precedes receipt verification time",
+      "expected": "REJECT",
+      "assertion": "Reject time ordering.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-ANCHOR-008",
+      "category": "ANCHOR",
+      "mutation": "Final Anchor provider is controlled solely by the source repository administrator",
+      "expected": "REJECT",
+      "assertion": "Reject independent trust-domain requirement.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-016",
+      "category": "CHALLENGE_LIFECYCLE",
+      "mutation": "Include a mutable status property directly in the immutable Challenge record",
+      "expected": "REJECT",
+      "assertion": "Reject; lifecycle state must be derived from append-only events.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-017",
+      "category": "CHALLENGE_LIFECYCLE",
+      "mutation": "Omit nonce_generation_attestation_ref from the Challenge record",
+      "expected": "REJECT",
+      "assertion": "Reject; secure nonce-generation evidence is mandatory.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-018",
+      "category": "CHALLENGE_LIFECYCLE",
+      "mutation": "Create CHALLENGE_REISSUED without naming all invalidated challenges, replacement challenge and atomic operation ID",
+      "expected": "REJECT",
+      "assertion": "Reject; reissue must be atomic and fully linked.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-019",
+      "category": "CHALLENGE_LIFECYCLE",
+      "mutation": "Create CHALLENGE_CONSUMED without a verified authenticated GitHub event reference",
+      "expected": "REJECT",
+      "assertion": "Reject; consumption must be tied to the exact actor event.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-CHALLENGE-020",
+      "category": "CHALLENGE_LIFECYCLE",
+      "mutation": "Append a lifecycle event without event signature or previous-event digest continuity",
+      "expected": "REJECT",
+      "assertion": "Reject; append-only lifecycle stream integrity fails.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-BPR-001",
+      "category": "BPR",
+      "mutation": "BPR_PRE20 has aggregate_status PASS but one BP result FAIL",
+      "expected": "Reject",
+      "assertion": "Start from a Schema-valid BPR_PRE20 fixture, mutate one BP status to FAIL, require schema rejection.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-BPR-002",
+      "category": "BPR",
+      "mutation": "BPR_PRE20 has aggregate_status PASS but one BP result INCONCLUSIVE",
+      "expected": "Reject",
+      "assertion": "Start from a Schema-valid BPR_PRE20 fixture, mutate one BP status to INCONCLUSIVE, require schema rejection.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-BPR-003",
+      "category": "BPR",
+      "mutation": "BPR_FINAL has aggregate_status PASS but one BP result FAIL",
+      "expected": "Reject",
+      "assertion": "Start from a Schema-valid BPR_FINAL fixture, mutate one BP status to FAIL, require schema rejection.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-BPR-004",
+      "category": "BPR",
+      "mutation": "BPR_FINAL has aggregate_status PASS but one BP result INCONCLUSIVE",
+      "expected": "Reject",
+      "assertion": "Start from a Schema-valid BPR_FINAL fixture, mutate one BP status to INCONCLUSIVE, require schema rejection.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-BPR-005",
+      "category": "BPR",
+      "mutation": "One predicate claim_binding policy_digest differs from BPR root policy_digest",
+      "expected": "Reject",
+      "assertion": "Start from a Schema-valid BPR fixture, mutate one predicate result claim_binding, require aggregate verifier rejection.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-ANCHOR-009",
+      "category": "ANCHOR",
+      "mutation": "Anchor receipt verification omits independent_retrieval",
+      "expected": "Reject",
+      "assertion": "Start from a Schema-valid anchor receipt verification event; remove independent_retrieval and require schema rejection.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-ANCHOR-010",
+      "category": "ANCHOR",
+      "mutation": "Anchor receipt verification omits retrieval_channel_ref",
+      "expected": "Reject",
+      "assertion": "Start from a Schema-valid anchor receipt verification event; remove retrieval_channel_ref and require schema rejection.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-REGISTRY-013",
+      "category": "REGISTRY",
+      "mutation": "POLICY_ACTIVATED omits SIGNED_GENESIS_DECLARATION source reference",
+      "expected": "Reject",
+      "assertion": "Start from a Schema-valid POLICY_ACTIVATED event with all three required source types; remove only SIGNED_GENESIS_DECLARATION and require schema rejection.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-REGISTRY-014",
+      "category": "REGISTRY",
+      "mutation": "POLICY_ACTIVATED omits BPR_FINAL source reference",
+      "expected": "Reject",
+      "assertion": "Start from a Schema-valid POLICY_ACTIVATED event; remove only BPR_FINAL and require schema rejection.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-REGISTRY-015",
+      "category": "REGISTRY",
+      "mutation": "POLICY_ACTIVATED omits FINAL_ANCHOR_RECEIPT_VERIFICATION_EVENT source reference",
+      "expected": "Reject",
+      "assertion": "Start from a Schema-valid POLICY_ACTIVATED event; remove only Final Anchor receipt verification evidence and require schema rejection.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-REGISTRY-016",
+      "category": "REGISTRY",
+      "mutation": "POLICY_ADOPTION_RECORDED omits signed Genesis Declaration reference",
+      "expected": "Reject",
+      "assertion": "Start from a Schema-valid adoption event; remove signed Genesis Declaration source reference and require schema rejection.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-REGISTRY-017",
+      "category": "REGISTRY",
+      "mutation": "stream_sequence 2 has previous_event_digest null",
+      "expected": "Reject",
+      "assertion": "Start from a Schema-valid sequence-2 registry event with a non-null predecessor digest; mutate predecessor to null and require schema rejection.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-REGISTRY-018",
+      "category": "REGISTRY",
+      "mutation": "stream_sequence 1 has non-null previous_event_digest",
+      "expected": "Reject",
+      "assertion": "Start from a Schema-valid sequence-1 registry event with null predecessor; mutate predecessor to a digest and require schema rejection.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-REGISTRY-019",
+      "category": "REGISTRY",
+      "mutation": "POLICY_ACTIVATED source_instrument_refs contain only CANDIDATE_POLICY_FILE",
+      "expected": "Reject",
+      "assertion": "Start from a Schema-valid activation event; replace all required source types with a candidate-only reference and require schema rejection.",
+      "execution_status": "SPECIFIED_NOT_EXECUTED"
+    },
+    {
+      "test_id": "NEG-BP20-010",
+      "category": "BP20",
+      "mutation": "Terminal Intent omits required contains_placeholders assertion",
+      "expected": "REJECT",
+      "assertion": "Start from a Schema-valid positive Terminal Intent; remove only contains_placeholders and require Schema rejection.",
+      "execution_status": "EXECUTED_LOCALLY_PENDING_REPORT_REFRESH"
+    },
+    {
+      "test_id": "NEG-BP20-011",
+      "category": "BP20",
+      "mutation": "Terminal Intent sets contains_placeholders true",
+      "expected": "REJECT",
+      "assertion": "Start from a Schema-valid positive Terminal Intent; change only contains_placeholders to true and require Schema rejection.",
+      "execution_status": "EXECUTED_LOCALLY_PENDING_REPORT_REFRESH"
+    },
+    {
+      "test_id": "NEG-BP20-012",
+      "category": "BP20",
+      "mutation": "Terminal Intent contains an unresolved placeholder in an allowed reference value",
+      "expected": "REJECT",
+      "assertion": "Start from a Schema-valid and semantically valid Terminal Intent; change only one artifact_id to PENDING and require semantic validator rejection.",
+      "execution_status": "EXECUTED_LOCALLY_PENDING_REPORT_REFRESH"
+    },
+    {
+      "test_id": "NEG-BP20-013",
+      "category": "BP20",
+      "mutation": "Terminal Intent omits required prohibited_refs declaration",
+      "expected": "REJECT",
+      "assertion": "Start from a Schema-valid positive Terminal Intent; remove only prohibited_refs and require Schema rejection.",
+      "execution_status": "EXECUTED_LOCALLY_PENDING_REPORT_REFRESH"
+    },
+    {
+      "test_id": "NEG-BP20-014",
+      "category": "BP20",
+      "mutation": "Terminal Intent omits required scope_review_result_ref",
+      "expected": "REJECT",
+      "assertion": "Start from a Schema-valid positive Terminal Intent; remove only scope_review_result_ref and require Schema rejection.",
+      "execution_status": "EXECUTED_LOCALLY_PENDING_REPORT_REFRESH"
+    },
+    {
+      "test_id": "NEG-BP20-015",
+      "category": "BP20",
+      "mutation": "Terminal Intent omits required included_predicate_range",
+      "expected": "REJECT",
+      "assertion": "Start from a Schema-valid positive Terminal Intent; remove only included_predicate_range and require Schema rejection.",
+      "execution_status": "EXECUTED_LOCALLY_PENDING_REPORT_REFRESH"
+    },
+    {
+      "test_id": "NEG-BP20-016",
+      "category": "BP20",
+      "mutation": "Terminal Intent hides BPR_FINAL as an artifact reference under an otherwise permitted field",
+      "expected": "REJECT",
+      "assertion": "Start from a Schema-valid positive Terminal Intent; change only scope_review_result_ref.artifact_type to BPR_FINAL and require semantic validator rejection.",
+      "execution_status": "EXECUTED_LOCALLY_PENDING_REPORT_REFRESH"
+    },
+    {
+      "test_id": "NEG-REGISTRY-020",
+      "category": "REGISTRY",
+      "mutation": "Fork Recovery omits required no_silent_tip_selection",
+      "expected": "REJECT",
+      "assertion": "Start from a Schema-valid positive Fork Recovery record; remove only no_silent_tip_selection and require Schema rejection.",
+      "execution_status": "EXECUTED_LOCALLY_PENDING_REPORT_REFRESH"
+    },
+    {
+      "test_id": "NEG-REGISTRY-021",
+      "category": "REGISTRY",
+      "mutation": "Fork Recovery declares no_silent_tip_selection false",
+      "expected": "REJECT",
+      "assertion": "Start from a Schema-valid positive Fork Recovery record; change only no_silent_tip_selection to false and require Schema rejection.",
+      "execution_status": "EXECUTED_LOCALLY_PENDING_REPORT_REFRESH"
+    },
+    {
+      "test_id": "NEG-REGISTRY-022",
+      "category": "REGISTRY",
+      "mutation": "Fork Recovery omits required history_rewritten",
+      "expected": "REJECT",
+      "assertion": "Start from a Schema-valid positive Fork Recovery record; remove only history_rewritten and require Schema rejection.",
+      "execution_status": "EXECUTED_LOCALLY_PENDING_REPORT_REFRESH"
+    },
+    {
+      "test_id": "NEG-REGISTRY-023",
+      "category": "REGISTRY",
+      "mutation": "Fork Recovery declares history_rewritten true",
+      "expected": "REJECT",
+      "assertion": "Start from a Schema-valid positive Fork Recovery record; change only history_rewritten to true and require Schema rejection.",
+      "execution_status": "EXECUTED_LOCALLY_PENDING_REPORT_REFRESH"
+    },
+    {
+      "test_id": "NEG-REGISTRY-024",
+      "category": "REGISTRY",
+      "mutation": "Fork Recovery repeats a competing tip digest",
+      "expected": "REJECT",
+      "assertion": "Start from a Schema-valid positive Fork Recovery record; change only the second competing tip digest to the first and require semantic validator rejection.",
+      "execution_status": "EXECUTED_LOCALLY_PENDING_REPORT_REFRESH"
+    },
+    {
+      "test_id": "NEG-REGISTRY-025",
+      "category": "REGISTRY",
+      "mutation": "Registry Snapshot omits required authority_source false assertion",
+      "expected": "REJECT",
+      "assertion": "Start from a Schema-valid positive Registry Snapshot; remove only authority_source and require Schema rejection.",
+      "execution_status": "EXECUTED_LOCALLY_PENDING_REPORT_REFRESH"
+    },
+    {
+      "test_id": "NEG-REGISTRY-026",
+      "category": "REGISTRY",
+      "mutation": "Registry Snapshot claims authority_source true",
+      "expected": "REJECT",
+      "assertion": "Start from a Schema-valid positive Registry Snapshot; change only authority_source to true and require Schema rejection.",
+      "execution_status": "EXECUTED_LOCALLY_PENDING_REPORT_REFRESH"
+    }
+  ]
+}

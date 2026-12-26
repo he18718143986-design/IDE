@@ -1,0 +1,111 @@
+{
+  "archive": {
+    "zip_sha256": "d1aa5a6dc29876fbc741a30ecb2f4c129f173db54843cdd60521c495497d7343",
+    "sidecar_match": true,
+    "zip_integrity": "PASS",
+    "package_manifest_entries": 94,
+    "package_manifest_passed": 94,
+    "package_manifest_failures": 0
+  },
+  "policy": {
+    "version": "1.1.0",
+    "candidate": "R2.2",
+    "schema_pair": "2/2",
+    "canonical_bytes": 123569,
+    "canonical_file_sha256": "3dff35ed3d11d6a50ac848a4c29a2cd1a064260b73d5492de5b7a4d5e6f08951",
+    "domain": "STAGENT-R7-BOOTSTRAP-POLICY-V1.1.0",
+    "digest": "291e0354b759b9108590b3b97838aba84a2a6f195f0888984b7bd3e41140151c",
+    "formula_domain_aligned": true,
+    "canonical_exact_match": true
+  },
+  "dag": {
+    "nodes": 19,
+    "edges": 64,
+    "forbidden_edges": 3,
+    "policy_graph_crosswalk_equal": true,
+    "acyclic": true,
+    "topological_order": [
+      "P",
+      "IDV",
+      "S",
+      "KEYBIND",
+      "ACCTV",
+      "E0",
+      "D",
+      "SIG",
+      "WITNESS",
+      "E1",
+      "IA_PAYLOAD",
+      "IA_RECEIPT_VERIFIED",
+      "BPR_PRE20",
+      "T",
+      "BP20_RESULT",
+      "BPR_FINAL",
+      "FA_PAYLOAD",
+      "FA_RECEIPT_VERIFIED",
+      "STATE_RECOGNITION"
+    ]
+  },
+  "schemas": {
+    "draft2020_12_documents": 28,
+    "meta_validation": "PASS",
+    "local_refs": "PASS",
+    "unresolved_refs": 0
+  },
+  "crosswalk": {
+    "edges": 64,
+    "consumer_field_paths": 143,
+    "result": "PASS"
+  },
+  "targeted_probes": {
+    "bpr": [
+      {
+        "baseline": "PASS"
+      },
+      {
+        "child_FAIL": "REJECT"
+      },
+      {
+        "child_binding_mismatch": "REJECT"
+      },
+      {
+        "baseline": "PASS"
+      },
+      {
+        "child_FAIL": "REJECT"
+      },
+      {
+        "child_binding_mismatch": "REJECT"
+      }
+    ],
+    "anchor": {
+      "initial_and_final_positive": "PASS",
+      "same_admin_domain": "REJECT"
+    },
+    "registry": {
+      "activation_baseline": "PASS",
+      "missing_BPR_FINAL": "REJECT",
+      "sequence2_null_predecessor": "REJECT"
+    }
+  },
+  "negative_tests": {
+    "specified": 171,
+    "executed": 171,
+    "passed": 171,
+    "failed": 0,
+    "result": "PASS"
+  },
+  "unittest": {
+    "count": 767,
+    "result": "PASS"
+  },
+  "preservation": {
+    "r2_1_zip_sha256": "61218cdfd9f49dd1fa8b640da48d4a25d0925b1d255d2f060c2ceac5e023ff28",
+    "byte_preserved": true
+  },
+  "disposition": "INDEPENDENT_REEXTRACT_PASS_LOCAL_CANDIDATE_ONLY_NOT_FROZEN_NOT_AUTHORIZED",
+  "limitations": [
+    "Only synthetic local Schema and validator tests were exercised. No natural-person identity, GitHub account-control, signing credential custody, rights, Witness independence, live Registry, or external Anchor was verified.",
+    "This package is unsigned and unadopted. Local PASS is not GitHub CI, implementation authorization, merge approval or release authorization."
+  ]
+}

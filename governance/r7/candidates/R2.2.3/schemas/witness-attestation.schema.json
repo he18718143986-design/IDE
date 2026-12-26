@@ -1,0 +1,92 @@
+{
+  "title": "Witness Attestation Schema 2",
+  "type": "object",
+  "required": [
+    "record_type",
+    "document_schema_version",
+    "policy_version",
+    "claim_id",
+    "declaration_ref",
+    "signature_ref",
+    "witness_subject_ref",
+    "witness_credential_or_factual_basis_ref",
+    "observation_method",
+    "observed_at",
+    "observed_facts",
+    "limitations",
+    "independence_disclosure_ref",
+    "attestation_signature_ref",
+    "attestation_digest",
+    "observed_declaration_version",
+    "signature_verification_ref"
+  ],
+  "properties": {
+    "record_type": {
+      "const": "R7_BOOTSTRAP_WITNESS_ATTESTATION"
+    },
+    "document_schema_version": {
+      "const": "2"
+    },
+    "policy_version": {
+      "const": "1.1.0"
+    },
+    "claim_id": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "declaration_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "signature_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "witness_subject_ref": {
+      "$ref": "common.schema.json#/$defs/subject_ref"
+    },
+    "witness_credential_or_factual_basis_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "observation_method": {
+      "type": "string",
+      "enum": [
+        "IN_PERSON",
+        "LIVE_REMOTE_CEREMONY",
+        "INDEPENDENT_RECORD_REVIEW"
+      ]
+    },
+    "observed_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "observed_facts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "limitations": {
+      "type": "string"
+    },
+    "independence_disclosure_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "attestation_signature_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "attestation_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "witness_is_appointing_authority": {
+      "const": false
+    },
+    "observed_declaration_version": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "signature_verification_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.stagent.invalid/r7/1.1.0/witness-attestation.schema.json"
+}
