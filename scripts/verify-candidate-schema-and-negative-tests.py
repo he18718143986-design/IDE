@@ -17,6 +17,7 @@ SOURCE_SHA = "12f075be44200dba942164047848cbb2ecddda25"
 ROOT = pathlib.Path(os.environ["CANDIDATE_ARCHIVE_ROOT"]).resolve()
 AUDIT = pathlib.Path(os.environ.get("CANDIDATE_AUDIT_PATH", "candidate-archive-audit.json"))
 EXPECTED_SHA = "271f645fd3c40af13788554fb700fd121fe3fedcd2579b2c765d7f53098eaf8c"
+DIAGNOSTICS = {}
 
 
 class CandidateValidationError(Exception):
@@ -181,6 +182,29 @@ def main():
             }
             req(bool(schemas), "no JSON Schema documents in candidate archive")
             registry, bases, aliases = build_registry(schemas)
+
+            # Preserve a factual inventory before attempting any instance mapping.
+            # No filename/stem inference is used to establish schema relationships.
+            DIAGNOSTICS["json_documents"] = [
+                {
+                    "path": name,
+                    "root_type": type(obj).__name__,
+                    "root_keys": sorted(obj) if isinstance(obj, dict) else [],
+                    "root_schema": obj.get("$schema") if isinstance(obj, dict) else None,
+                    "root_id": obj.get("$id") if isinstance(obj, dict) else None,
+                    "refs": list(walkrefs(obj)),
+                }
+                for name, obj in sorted(documents.items())
+            ]
+            DIAGNOSTICS["schemas"] = [
+                {
+                    "path": name,
+                    "dialect": schema.get("$schema"),
+                    "id": schema.get("$id"),
+                    "refs": list(walkrefs(schema)),
+                }
+                for name, schema in sorted(schemas.items())
+            ]
 
             ref_count = 0
             for name, schema in schemas.items():
@@ -387,6 +411,7 @@ if __name__ == "__main__":
     except Exception as error:
         failure = {
             "audit_version": 2,
+            "candidate_structure": DIAGNOSTICS,
             "candidate_source": {
                 "repository": "he18718143986-design/IDE",
                 "commit": SOURCE_SHA,
