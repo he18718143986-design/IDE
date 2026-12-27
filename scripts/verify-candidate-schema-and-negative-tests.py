@@ -201,10 +201,50 @@ def main():
                     "path": name,
                     "dialect": schema.get("$schema"),
                     "id": schema.get("$id"),
+                    "title": schema.get("title"),
+                    "root_defs": sorted(schema.get("$defs", {}))
+                    if isinstance(schema.get("$defs"), dict)
+                    else [],
+                    "root_properties": sorted(schema.get("properties", {}))
+                    if isinstance(schema.get("properties"), dict)
+                    else [],
                     "refs": list(walkrefs(schema)),
                 }
                 for name, schema in sorted(schemas.items())
             ]
+            DIAGNOSTICS["document_metadata"] = [
+                {
+                    "path": name,
+                    **{
+                        key: obj[key]
+                        for key in (
+                            "document_type",
+                            "document_schema_version",
+                            "schema_version",
+                            "schema",
+                            "schema_pair",
+                            "record_type",
+                            "type",
+                            "policy_id",
+                            "policy_version",
+                            "predicate_schema_version",
+                        )
+                        if key in obj
+                    },
+                }
+                for name, obj in sorted(documents.items())
+                if isinstance(obj, dict)
+            ]
+            for name, obj in documents.items():
+                if name.endswith("/policy/Policy-v1.1.0-Candidate-R2.2.5.json"):
+                    DIAGNOSTICS["policy_record_schema_catalog"] = obj.get(
+                        "record_schema_catalog"
+                    )
+                    DIAGNOSTICS["policy_schema_version"] = obj.get("schema_version")
+                if name.endswith("/schemas/schema-version-matrix.json"):
+                    DIAGNOSTICS["schema_version_matrix"] = obj
+                if name.endswith("/tests/negative-test-specification.json"):
+                    DIAGNOSTICS["negative_test_specification"] = obj
 
             ref_count = 0
             for name, schema in schemas.items():
