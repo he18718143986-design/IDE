@@ -76,3 +76,18 @@ No path is selected here. A competent normative disposition must either retain R
 ## 8. WP-2 three-layer identity adjudication
 
 **Classification: C — UNRESOLVED.** Policy Identity is the same; Schema content changed under the same declared 2/2 pair; archive-byte identities are distinct and reproducible; the Policy matrix and required Genesis package still name Candidate R2.2.5 while the R2.2.6 Schema Version Matrix names R2.2.6. The evidence supports neither a pure evidence-only child classification nor an authorized distinct normative candidate under the unchanged Policy. P0-A remains BLOCKED. See the [full WP-2 adjudication](../WP-2-THREE-LAYER-IDENTITY-ADJUDICATION.md).
+
+
+## 9. Independent follow-up after WP-1 closure
+
+A fresh archive-to-archive comparison and package-local Draft 2020-12 validation check confirmed the P0-A disposition:
+
+- Raw Policy JSON is byte-identical across the selected R2.2.5 and R2.2.6 archives (156,754 bytes; SHA-256 `c57a333d5b69255f869edbefb0d09116d92669e3b402c5d4158e664dcaa32d22`). Canonical Policy bytes are also identical (129,991 bytes; SHA-256 `9e505779f93804141b291de43a70b4c8b7bb2b0bf808711a090d3fac5d0c41fb`), and the domain-separated Policy Digest recomputes to `7de7f1ee6731c199ed9b85b625e57f6f242414503abc771228ca219ddbb2e1c0`.
+- The Policy catalog's 29 Schema-directory entries exactly match the 29 actual files in both packages. Two catalogued files change; 27 remain byte-identical.
+- The Model B Schema adds required `decision_time_precision` while retaining Schema version 2. A package-local validator with local reference resolution confirms that the same record is accepted by one Schema and rejected by the other depending on presence of that field.
+- The Schema Version Matrix changes the candidate mapping for the unchanged `(1.1.0, 2, 2)` tuple from R2.2.5 to R2.2.6. The Policy version matrix, required Genesis package, and DAG P artifact declarations remain on R2.2.5.
+- The current R2.2.5 parent and R2.2.6 output archive bytes are independently identified; earlier same-label R2.2.5 archive variants remain historical unresolved leads.
+
+The pre-establishment correction rule is the applicable Policy path for this unadopted state: material correction requires a new package version, new signature, and new Initial Genesis Anchor. The post-establishment supersession-record rule is not imported into this pre-establishment finding. The absence of a Genesis signature/Anchor at draft stage is not itself treated as proof of candidate invalidity.
+
+**P0-A remains BLOCKED; R2.2.6 remains C — UNRESOLVED.** This is an identity adjudication only; it does not decide P0-D, authorize a candidate revision, or authorize Policy freeze, Genesis signing, Trust Root establishment, or implementation.
