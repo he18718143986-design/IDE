@@ -115,7 +115,7 @@ jobs:
     if: ${{ always() && needs.changes.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
     steps:
       - name: Checkout PR #808 verifier code
         uses: actions/checkout@v4
@@ -170,14 +170,18 @@ jobs:
         run: python -m pip install jsonschema==4.23.0 referencing==0.35.1
 
       - name: Verify rebuilt Candidate R2.2.6 archive, multipart bytes, ZIP and internal checksums
+        id: archive-validation
         working-directory: verifier
         env:
           CANDIDATE_ARCHIVE_ROOT: ../candidate-materialized/distribution
         run: node scripts/verify-candidate-archives.mjs
 
       - name: Independently validate real R2.2.6 Schema-bound record instances
+        id: record-conformance
         working-directory: verifier
-        run: python ../candidate-materialized/extracted/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.6/tools/validate_candidate_r2_2_6_record_instances.py
+        run: |
+          mkdir -p audit
+          python ../candidate-materialized/extracted/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.6/tools/validate_candidate_r2_2_6_record_instances.py | tee audit/record-instance-conformance.json
 
       - name: Validate Draft 2020-12 schemas, local refs, mapped instances and five negative tests
         id: schema-validation
@@ -194,20 +198,57 @@ jobs:
         run: |
           mkdir -p audit
           if [ ! -f audit/candidate-archive-audit.json ]; then
-            printf '%s\n' '{"audit_version":3,"candidate_revision":"R2.2.6","candidate_source":{"repository":"he18718143986-design/IDE","commit":"fa42515a798f4a6bf54b17364a293b09cc1e579f","ref_kind":"immutable_commit"},"result":"FAIL","error":"validation did not produce a completed audit"}' > audit/candidate-archive-audit.json
+            printf '%s\\n' '{"audit_version":4,"candidate_revision":"R2.2.6","candidate_source":{"repository":"he18718143986-design/IDE","commit":"fa42515a798f4a6bf54b17364a293b09cc1e579f","ref_kind":"immutable_commit"},"result":"FAIL","error":"validation did not produce a completed audit"}' > audit/candidate-archive-audit.json
           fi
 
-      - name: Upload R2.2.6 candidate archive and materialization evidence
+      - name: Publish generated R2.2.6 archive to its independent materialized branch
+        if: ${{ steps.archive-validation.outcome == 'success' && steps.record-conformance.outcome == 'success' && steps.schema-validation.outcome == 'success' }}
+        working-directory: candidate-revision
+        env:
+          TARGET_BRANCH: r7/candidate-r2.2.6-materialized
+        shell: bash
+        run: |
+          set -euo pipefail
+          destination="governance/r7/candidates/R2.2.6/distribution"
+          git fetch origin "refs/heads/$TARGET_BRANCH:refs/remotes/origin/$TARGET_BRANCH"
+          remote_ref="refs/remotes/origin/$TARGET_BRANCH"
+          remote_sha="$(git rev-parse "$remote_ref")"
+
+          if git cat-file -e "$remote_ref:$destination/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.6.zip" 2>/dev/null; then
+            temp_existing="$(mktemp -d)"
+            git archive "$remote_ref" "$destination" | tar -x -C "$temp_existing"
+            diff -qr "$temp_existing/$destination" ../candidate-materialized/distribution
+            echo "Materialized candidate branch already contains byte-identical distribution at $remote_sha"
+          else
+            if [ "$remote_sha" != "fa42515a798f4a6bf54b17364a293b09cc1e579f" ]; then
+              echo "::error::Target branch moved from the pinned candidate source before materialization."
+              exit 1
+            fi
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git switch -c "$TARGET_BRANCH"
+            mkdir -p "$destination"
+            cp -a ../candidate-materialized/distribution/. "$destination"/
+            audit_dir="governance/r7/candidates/R2.2.6/audits/materialization"
+            mkdir -p "$audit_dir"
+            cp ../verifier/audit/candidate-archive-audit.json "$audit_dir/R2.2.6-CANDIDATE-CONFORMANCE.json"
+            cp ../verifier/audit/record-instance-conformance.json "$audit_dir/R2.2.6-RECORD-INSTANCE-CONFORMANCE.json"
+            git add "$destination" "$audit_dir"
+            git commit -m "candidate(r7): publish R2.2.6 archive and conformance evidence"
+            git push origin "HEAD:refs/heads/$TARGET_BRANCH"
+            echo "Published materialized candidate branch at $(git rev-parse HEAD)"
+          fi
+
+      - name: Upload complete R2.2.6 distribution and materialization evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: candidate-r226-materialization
           path: |
-            candidate-materialized/distribution/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.6.zip
-            candidate-materialized/distribution/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.6.zip.sha256
-            candidate-materialized/distribution/ARCHIVE-PARTS.json
-            candidate-materialized/distribution/materialization-audit.json
-          if-no-files-found: ignore
+            candidate-materialized/distribution/
+            verifier/audit/candidate-archive-audit.json
+            verifier/audit/record-instance-conformance.json
+          if-no-files-found: error
           retention-days: 30
 
       - name: Upload machine-readable R2.2.6 conformance audit
