@@ -54,9 +54,32 @@ def main():
     if args.source_sha != os.environ.get("CANDIDATE_SOURCE_SHA", args.source_sha):
         raise ValueError("candidate source SHA environment binding mismatch")
 
-    parent_archive = (parent / manifest["parent_archive_filename"]).read_bytes()
-    if len(parent_archive) != PARENT_SIZE or len(parent_archive) != manifest["parent_archive_size_bytes"] or sha(parent_archive) != PARENT_SHA or sha(parent_archive) != manifest["parent_archive_sha256"]:
-        raise ValueError("immutable R2.2.5 parent archive size/SHA mismatch")
+    # The fixed parent commit stores the archive as 14 ordered Git blobs, not a prebuilt ZIP.
+    # Validate the archive-part manifest and each Git blob before concatenating.
+    parts_manifest_path = parent / "ARCHIVE-PARTS.json"
+    parts_manifest = strict_json(parts_manifest_path.read_bytes(), "R2.2.5 ARCHIVE-PARTS.json")
+    if (
+        parts_manifest.get("archive_filename") != manifest["parent_archive_filename"]
+        or parts_manifest.get("archive_size_bytes") != PARENT_SIZE
+        or parts_manifest.get("archive_sha256") != PARENT_SHA
+        or parts_manifest.get("package_payload_file_count") != 164
+        or parts_manifest.get("part_count") != 14
+        or len(parts_manifest.get("parts", [])) != 14
+    ):
+        raise ValueError("immutable R2.2.5 archive-part manifest identity/count mismatch")
+    parent_fragments = []
+    for index, part in enumerate(parts_manifest["parts"], 1):
+        rel = safe_path(part["filename"])
+        expected_suffix = f".part-{index:03d}"
+        if not PurePosixPath(rel).name.endswith(expected_suffix):
+            raise ValueError("immutable R2.2.5 archive part order mismatch")
+        part_bytes = (parent / rel).read_bytes()
+        if len(part_bytes) != part["size_bytes"] or git_blob_sha(part_bytes) != part["git_blob_sha"]:
+            raise ValueError(f"immutable R2.2.5 Git blob SHA-1/size mismatch: {rel}")
+        parent_fragments.append(part_bytes)
+    parent_archive = b"".join(parent_fragments)
+    if len(parent_archive) != PARENT_SIZE or len(parent_archive) != manifest["parent_archive_size_bytes"] or sha(parent_archive) != PARENT_SHA or sha(parent_archive) != manifest["parent_archive_sha256"] or sha(parent_archive) != parts_manifest["archive_sha256"]:
+        raise ValueError("immutable R2.2.5 reassembled archive size/SHA-256 mismatch")
     with zipfile.ZipFile(io.BytesIO(parent_archive)) as archive:
         if archive.testzip() is not None:
             raise ValueError("parent ZIP CRC failure")
