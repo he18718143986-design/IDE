@@ -325,10 +325,36 @@ def main():
                 rebuild(altered)
 
             def modify():
-                # Mutate one of the explicitly mapped, real candidate records in memory.
-                # This must be rejected by its Draft 2020-12 validator itself, not merely
-                # by the ZIP's package checksum manifest.
-                for source_name, source_obj, schema_path, schema, validator in instances:
+                # Read the exact instance-to-schema declarations from the real candidate ZIP.
+                # Do not depend on the later Policy catalog pass or on inferred filenames.
+                map_path = prefix + "records/record-schema-instance-map.json"
+                req(map_path in documents, "record-schema-instance-map.json is missing")
+                declarations = documents[map_path].get("actual_record_instances")
+                req(
+                    isinstance(declarations, list) and len(declarations) == 2,
+                    "expected exactly two explicitly mapped real candidate records",
+                )
+                mapped_instances = []
+                for declaration in declarations:
+                    instance_path = declaration["instance_path"]
+                    schema_path = declaration["schema_path"]
+                    source_name = prefix + instance_path
+                    schema_name = prefix + schema_path
+                    req(source_name in documents, "mapped record instance is absent: " + instance_path)
+                    req(schema_name in schemas, "mapped record Schema is absent: " + schema_path)
+                    source_obj = documents[source_name]
+                    schema = schemas[schema_name]
+                    req(
+                        source_obj.get("record_type") == declaration["record_type"],
+                        "mapped record_type differs from record-schema-instance-map: " + instance_path,
+                    )
+                    validator = Draft202012Validator(schema, registry=registry)
+                    validator.validate(source_obj)
+                    mapped_instances.append((source_name, source_obj, schema_path, schema, validator))
+
+                # Mutate a field on a positively validated real record and require the
+                # Draft202012Validator itself—not package checksum verification—to reject it.
+                for source_name, source_obj, schema_path, schema, validator in mapped_instances:
                     for field in schema.get("required", []):
                         if field in source_obj:
                             mutated = copy.deepcopy(source_obj)
@@ -337,7 +363,7 @@ def main():
                             if errors:
                                 DIAGNOSTICS["modified_json_field_negative"] = {
                                     "instance_path": source_name[len(prefix):],
-                                    "schema_path": schema_path[len(package_directory) + 1:],
+                                    "schema_path": schema_path,
                                     "field": field,
                                     "mutation": "remove_required_property",
                                     "rejected_by": "Draft202012Validator",
@@ -360,7 +386,7 @@ def main():
                             if errors:
                                 DIAGNOSTICS["modified_json_field_negative"] = {
                                     "instance_path": source_name[len(prefix):],
-                                    "schema_path": schema_path[len(package_directory) + 1:],
+                                    "schema_path": schema_path,
                                     "field": field,
                                     "mutation": "replace_with_schema-invalid_value",
                                     "rejected_by": "Draft202012Validator",
