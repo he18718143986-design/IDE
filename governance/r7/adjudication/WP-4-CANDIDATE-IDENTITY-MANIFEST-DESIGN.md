@@ -64,3 +64,44 @@ Policy Digest ≠ Schema Inventory Digest. Normative content digest ≠ Candidat
 The manifest envelope must declare its schema version. Legacy Genesis records lacking this manifest cannot be retroactively upgraded or represented as having bound data they did not bind. Existing Genesis history remains under its original contract; a new binding requirement applies prospectively through an authorized candidate/version and establishment path.
 
 **Recommendation:** adopt Option C for further normative design review. This does not select a formal candidate, authorize new mandatory Genesis fields, or authorize implementation.
+
+## 8. Corrected dependency and digest graph — authoritative design clarification
+
+The recommended Option C must not create self-reference between the Manifest and the distribution ZIP, or a cycle among Manifest, E0, Genesis and Anchor. This is a design proposal, not an existing normative contract.
+
+```mermaid
+flowchart TD
+  AUTH["Authorized artifact-classification source"]
+  FILES["Exact normative artifact bytes"]
+  INV["Closed Normative Inventory"]
+  M["Candidate Identity Manifest"]
+  NPD["Normative Payload Digest"]
+  E0["E0 Freeze Record"]
+  GEN["Genesis Declaration + signature"]
+  ANCH["Initial Anchor"]
+  ZIP["Distribution archive bytes"]
+  ATTEST["Separate Archive Attestation"]
+
+  AUTH --> INV
+  FILES --> INV
+  INV --> M
+  M --> NPD
+  NPD -->|"already-computed identity"| E0
+  NPD -->|"mandatory manifest reference"| GEN
+  E0 -->|"E0 reference"| GEN
+  GEN --> ANCH
+  NPD -->|"same identity commitment"| ANCH
+  FILES --> ZIP
+  ZIP --> ATTEST
+  ATTEST -->|"archive SHA-256 + length"| GEN
+```
+
+Rules implied by this acyclic proposal:
+- The Manifest commits to normative payload bytes and a closed inventory; it does not contain the digest of an archive that itself contains the Manifest.
+- Distribution archive SHA-256 is computed over exact archive bytes and recorded in a separate Archive Attestation. It is not interchangeable with the normative payload digest.
+- E0 references the already-computed Manifest identity. The Manifest does not reference E0, Genesis, signature, Anchor, Registry events or downstream records.
+- Genesis references the same Manifest identity and E0. Initial Anchor commits to that same identity through its declaration/manifest component contract.
+- E0, Genesis, signature, Anchor and Registry evidence are downstream of the Manifest and excluded from its normative payload inventory.
+- The authoritative source defining normative inventory must be external to, or prior to, the Manifest. The Manifest cannot certify its own completeness.
+
+This graph is a candidate design to test. It does not select final field names, algorithms, schema shape or authorization path.
