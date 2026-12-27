@@ -201,7 +201,7 @@ jobs:
         run: |
           mkdir -p audit
           if [ ! -f audit/candidate-archive-audit.json ]; then
-            printf '%s\\n' '{"audit_version":4,"candidate_revision":"R2.2.6","candidate_source":{"repository":"he18718143986-design/IDE","commit":"fa42515a798f4a6bf54b17364a293b09cc1e579f","ref_kind":"immutable_commit"},"result":"FAIL","error":"validation did not produce a completed audit"}' > audit/candidate-archive-audit.json
+            printf '%s\n' '{"audit_version":4,"candidate_revision":"R2.2.6","candidate_source":{"repository":"he18718143986-design/IDE","commit":"fa42515a798f4a6bf54b17364a293b09cc1e579f","ref_kind":"immutable_commit"},"result":"FAIL","error":"validation did not produce a completed audit"}' > audit/candidate-archive-audit.json
           fi
 
       - name: Publish generated R2.2.6 archive to its independent materialized branch
