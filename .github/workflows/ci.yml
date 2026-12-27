@@ -135,7 +135,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: he18718143986-design/IDE
-          ref: 7110828821d34e1f34a910bb38f0350ce890691f
+          ref: 3de66d33641a5389760ab70f4574f40ef3933e5d
           path: candidate-revision
           fetch-depth: 1
 
@@ -153,12 +153,12 @@ jobs:
           parent_actual="$(git -C candidate-parent rev-parse HEAD)"
           candidate_actual="$(git -C candidate-revision rev-parse HEAD)"
           test "$parent_actual" = "12f075be44200dba942164047848cbb2ecddda25"
-          test "$candidate_actual" = "7110828821d34e1f34a910bb38f0350ce890691f"
+          test "$candidate_actual" = "3de66d33641a5389760ab70f4574f40ef3933e5d"
 
       - name: Materialize independent R2.2.6 archive from fixed parent and overlay
         working-directory: verifier
         env:
-          CANDIDATE_SOURCE_SHA: 7110828821d34e1f34a910bb38f0350ce890691f
+          CANDIDATE_SOURCE_SHA: 3de66d33641a5389760ab70f4574f40ef3933e5d
         run: |
           python ../candidate-revision/governance/r7/candidate-tools/materialize_candidate_r2_2_6.py \
             --parent-distribution ../candidate-parent/governance/r7/candidates/R2.2.5/distribution \
@@ -194,7 +194,7 @@ jobs:
         run: |
           mkdir -p audit
           if [ ! -f audit/candidate-archive-audit.json ]; then
-            printf '%s\n' '{"audit_version":3,"candidate_revision":"R2.2.6","candidate_source":{"repository":"he18718143986-design/IDE","commit":"7110828821d34e1f34a910bb38f0350ce890691f","ref_kind":"immutable_commit"},"result":"FAIL","error":"validation did not produce a completed audit"}' > audit/candidate-archive-audit.json
+            printf '%s\n' '{"audit_version":3,"candidate_revision":"R2.2.6","candidate_source":{"repository":"he18718143986-design/IDE","commit":"3de66d33641a5389760ab70f4574f40ef3933e5d","ref_kind":"immutable_commit"},"result":"FAIL","error":"validation did not produce a completed audit"}' > audit/candidate-archive-audit.json
           fi
 
       - name: Upload R2.2.6 candidate archive and materialization evidence

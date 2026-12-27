@@ -13,7 +13,7 @@ from referencing import Registry, Resource
 from referencing.exceptions import Unresolvable
 from referencing.jsonschema import DRAFT202012
 
-SOURCE_SHA = "7110828821d34e1f34a910bb38f0350ce890691f"
+SOURCE_SHA = "3de66d33641a5389760ab70f4574f40ef3933e5d"
 ROOT = pathlib.Path(os.environ["CANDIDATE_ARCHIVE_ROOT"]).resolve()
 AUDIT = pathlib.Path(os.environ.get("CANDIDATE_AUDIT_PATH", "candidate-archive-audit.json"))
 EXPECTED_SHA = "1e88b135ad22a5e7819535056e90e95f4c1a5eb2247cc340113e0c56e91648a9"
