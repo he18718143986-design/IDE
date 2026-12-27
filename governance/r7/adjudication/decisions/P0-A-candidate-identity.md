@@ -70,7 +70,7 @@ The contradiction is directly present in the extracted candidate:
 
 No path is selected here. A competent normative disposition must either retain R2.2.5 as the sole normative candidate and justify/reclassify the Schema change, or publish a new immutable normative candidate with coherent Policy/Schema/Candidate identities and regenerated digests. Do not weaken the inventory assertion, rewrite R2.2.5/R2.2.6, or create R2.2.7 by inference.
 
-**Limit:** parent archive bytes were not independently re-extracted; no Genesis adoption or live Registry evidence exists.
+**Updated limit after WP-1:** the current R2.2.5 parent archive was independently reconstructed from all fourteen remote Git blobs and its SHA-256 recomputed; the digest matched the exact parent pinned by R2.2.6. The earlier local R2.2.5 archive variant `40ae2…` remains unavailable as bytes, and its 151-to-164 payload-count difference remains unresolved. No Genesis adoption or live Registry evidence exists. See [WP-1](../WP-1-IMMUTABLE-SOURCE-RECONSTRUCTION.md).
 
 
 ## 8. WP-2 three-layer identity adjudication
