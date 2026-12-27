@@ -13,10 +13,10 @@ from referencing import Registry, Resource
 from referencing.exceptions import Unresolvable
 from referencing.jsonschema import DRAFT202012
 
-SOURCE_SHA = "12f075be44200dba942164047848cbb2ecddda25"
+SOURCE_SHA = "7110828821d34e1f34a910bb38f0350ce890691f"
 ROOT = pathlib.Path(os.environ["CANDIDATE_ARCHIVE_ROOT"]).resolve()
 AUDIT = pathlib.Path(os.environ.get("CANDIDATE_AUDIT_PATH", "candidate-archive-audit.json"))
-EXPECTED_SHA = "271f645fd3c40af13788554fb700fd121fe3fedcd2579b2c765d7f53098eaf8c"
+EXPECTED_SHA = "1e88b135ad22a5e7819535056e90e95f4c1a5eb2247cc340113e0c56e91648a9"
 DIAGNOSTICS = {}
 
 
@@ -71,7 +71,7 @@ def rebuild(manifest):
         chunks.append(data)
     archive = b"".join(chunks)
     req(
-        len(archive) == 10746746 and sha(archive) == EXPECTED_SHA == manifest["archive_sha256"],
+        len(archive) == 13529025 and sha(archive) == EXPECTED_SHA == manifest["archive_sha256"],
         "archive size/SHA-256 mismatch",
     )
     return archive
@@ -124,7 +124,7 @@ def main():
     manifest = json.loads((ROOT / "ARCHIVE-PARTS.json").read_text())
     archive = rebuild(manifest)
     req(
-        manifest["package_payload_file_count"] == 164,
+        manifest["package_payload_file_count"] == 159,
         "payload count declaration mismatch",
     )
 
@@ -168,8 +168,8 @@ def main():
                 and name != checksum_name
             }
             req(
-                len(rows) == 164 and actual == set(rows),
-                "164-file inventory mismatch",
+                len(rows) == 159 and actual == set(rows),
+                "159-file inventory mismatch",
             )
             for relative_path, digest in rows.items():
                 req(
@@ -546,6 +546,25 @@ def main():
                 )
                 schemas_by_record_type[record_type] = (schema_path, schema)
 
+            # R2.2.6 binds the Policy's 25 record_type mappings to an explicit instance inventory.
+            instance_map_path = package_directory + "/records/record-schema-instance-map.json"
+            req(instance_map_path in documents, "R2.2.6 record-schema-instance-map.json is missing")
+            instance_map = documents[instance_map_path]
+            req(instance_map.get("candidate_revision") == "R2.2.6", "record instance map candidate revision mismatch")
+            req(instance_map.get("policy_version") == policy.get("policy_version") == "1.1.0", "record instance map Policy version mismatch")
+            req(instance_map.get("document_schema_version") == "2" and instance_map.get("predicate_schema_version") == "2", "record instance map Schema 2/2 mismatch")
+            req(instance_map.get("parent_source_commit") == "12f075be44200dba942164047848cbb2ecddda25", "record instance map parent source SHA mismatch")
+            declared_mappings = {}
+            for mapping in instance_map.get("schema_record_type_mappings", []):
+                record_type = mapping.get("record_type")
+                schema_rel = mapping.get("schema_path")
+                req(isinstance(record_type, str) and isinstance(schema_rel, str), "malformed record_type mapping entry")
+                req(record_type not in declared_mappings, "duplicate record_type in instance map")
+                declared_mappings[record_type] = schema_rel
+            actual_mappings = {record_type: schema_path[len(package_directory) + 1:] for record_type, (schema_path, _) in schemas_by_record_type.items()}
+            req(instance_map.get("schema_record_type_mapping_count") == 25, "instance map must list 25 Schema record_type mappings")
+            req(len(declared_mappings) == 25 and declared_mappings == actual_mappings, "instance map differs from Policy Schema catalog")
+
             version_matrix_documents = [
                 obj
                 for name, obj in documents.items()
@@ -619,14 +638,50 @@ def main():
             ]
 
 
-            req(
-                bool(instances),
-                "zero schema-bound instances; refusing candidate validation PASS",
-            )
+            actual_declarations = instance_map.get("actual_record_instances")
+            req(isinstance(actual_declarations, list) and len(actual_declarations) == 2, "R2.2.6 must declare exactly two actual Schema-bound instances")
+            declared_paths = set()
+            declared_types = set()
+            for declaration in actual_declarations:
+                relative_path = declaration.get("instance_path")
+                record_type = declaration.get("record_type")
+                schema_rel = declaration.get("schema_path")
+                req(isinstance(relative_path, str) and isinstance(record_type, str) and isinstance(schema_rel, str), "malformed actual record instance declaration")
+                req(relative_path not in declared_paths and record_type not in declared_types, "duplicate actual record instance path or type")
+                declared_paths.add(relative_path)
+                declared_types.add(record_type)
+                record_path = package_directory + "/" + relative_path
+                req(record_path in documents, "declared actual Schema-bound instance is absent: " + relative_path)
+                record_obj = documents[record_path]
+                req(isinstance(record_obj, dict) and record_obj.get("record_type") == record_type, "instance record_type does not match map: " + relative_path)
+                mapping_entry = schemas_by_record_type.get(record_type)
+                req(mapping_entry is not None, "actual record_type has no Policy Schema mapping: " + record_type)
+                actual_schema_path, actual_schema = mapping_entry
+                req(actual_schema_path[len(package_directory) + 1:] == schema_rel, "instance Schema path differs from Policy catalog: " + relative_path)
+                req(sha(package.read(record_path)) == declaration.get("instance_sha256"), "instance SHA-256 differs from record map: " + relative_path)
+                Draft202012Validator(actual_schema, registry=registry).validate(record_obj)
+            observed_instances = {name[len(package_directory) + 1:]: obj["record_type"] for name, obj, _, _, _ in instances}
+            declared_instance_set = {item["instance_path"]: item["record_type"] for item in actual_declarations}
+            req(len(instances) == 2 and observed_instances == declared_instance_set, "archive Schema-bound records differ from the exact instance map")
+            not_instantiated = instance_map.get("not_instantiated_record_types")
+            req(isinstance(not_instantiated, list) and len(not_instantiated) == 23, "R2.2.6 must explicitly account for 23 uninstantiated record types")
+            not_instantiated_types = {item.get("record_type") for item in not_instantiated}
+            req(len(not_instantiated_types) == 23 and not_instantiated_types == set(schemas_by_record_type) - declared_types, "uninstantiated record list does not exactly cover remaining Schema mappings")
+            historical = instance_map.get("historical_unmapped_records_excluded")
+            req(isinstance(historical, list) and len(historical) == 1 and all(item.get("record_type") not in schemas_by_record_type for item in historical), "historical unmapped lineage record must be explicitly excluded")
+            scope_record = documents[package_directory + "/records/project-governance-scope-manifest.json"]
+            req(scope_record.get("default") == "DENY" and scope_record.get("resources") == [], "scope manifest must remain DENY with zero included resources")
+            selection_record = documents[package_directory + "/records/model-b-selection-record.json"]
+            req(selection_record.get("selected_model") == "MODEL_B_FOUNDER_GOVERNED_GENESIS" and selection_record.get("identity_or_authority_claim") is False, "Model B record must not claim identity or authority")
+            req(selection_record.get("decision_time_precision") == "DATE_ONLY_NORMALIZED_TO_UTC_START_OF_DAY", "selection source time precision must remain date-only")
+            DIAGNOSTICS["record_schema_instance_map"] = {"path":instance_map_path,"schema_record_type_mapping_count":len(declared_mappings),"actual_schema_bound_instances":[{"record_type":item["record_type"],"instance_path":item["instance_path"],"schema_path":item["schema_path"],"instance_sha256":item["instance_sha256"]} for item in actual_declarations],"not_instantiated_record_types":len(not_instantiated),"historical_unmapped_records_excluded":historical,"result":"PASS"}
+
+            req(bool(instances), "zero schema-bound instances; refusing candidate validation PASS")
 
 
             audit = {
-                "audit_version": 2,
+                "audit_version": 3,
+                "candidate_revision": "R2.2.6",
                 "candidate_source": {
                     "repository": "he18718143986-design/IDE",
                     "commit": SOURCE_SHA,
@@ -645,6 +700,8 @@ def main():
                     "validator": "jsonschema==4.23.0 Draft202012Validator",
                     "schemas_checked": len(schemas),
                     "instances_validated": len(instances),
+                    "record_type_mappings": len(schemas_by_record_type),
+                    "record_schema_instance_map": DIAGNOSTICS["record_schema_instance_map"],
                     "local_refs_resolved": ref_count,
                 },
                 "negative_tests": negative_tests,
@@ -662,7 +719,8 @@ if __name__ == "__main__":
         main()
     except Exception as error:
         failure = {
-            "audit_version": 2,
+            "audit_version": 3,
+            "candidate_revision": "R2.2.6",
             "candidate_structure": DIAGNOSTICS,
             "candidate_source": {
                 "repository": "he18718143986-design/IDE",

@@ -123,12 +123,20 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           path: verifier
 
-      - name: Checkout immutable PR #806 candidate source
+      - name: Checkout immutable PR #806 R2.2.5 parent source
         uses: actions/checkout@v4
         with:
           repository: he18718143986-design/IDE
           ref: 12f075be44200dba942164047848cbb2ecddda25
-          path: candidate-source
+          path: candidate-parent
+          fetch-depth: 1
+
+      - name: Checkout immutable R2.2.6 candidate source
+        uses: actions/checkout@v4
+        with:
+          repository: he18718143986-design/IDE
+          ref: 7110828821d34e1f34a910bb38f0350ce890691f
+          path: candidate-revision
           fetch-depth: 1
 
       - uses: actions/setup-node@v4
@@ -139,43 +147,45 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Verify pinned source identity
+      - name: Verify immutable parent and candidate source identities
         shell: bash
         run: |
-          actual="$(git -C candidate-source rev-parse HEAD)"
-          expected="12f075be44200dba942164047848cbb2ecddda25"
-          test "$actual" = "$expected"
+          parent_actual="$(git -C candidate-parent rev-parse HEAD)"
+          candidate_actual="$(git -C candidate-revision rev-parse HEAD)"
+          test "$parent_actual" = "12f075be44200dba942164047848cbb2ecddda25"
+          test "$candidate_actual" = "7110828821d34e1f34a910bb38f0350ce890691f"
 
-      - name: Validate candidate JSON and multipart archive integrity
-        id: archive-validation
+      - name: Materialize independent R2.2.6 archive from fixed parent and overlay
         working-directory: verifier
         env:
-          CANDIDATE_ARCHIVE_ROOT: ../candidate-source/governance/r7/candidates/R2.2.5/distribution
-        run: node scripts/verify-candidate-archives.mjs
+          CANDIDATE_SOURCE_SHA: 7110828821d34e1f34a910bb38f0350ce890691f
+        run: |
+          python ../candidate-revision/governance/r7/candidate-tools/materialize_candidate_r2_2_6.py \
+            --parent-distribution ../candidate-parent/governance/r7/candidates/R2.2.5/distribution \
+            --candidate-source ../candidate-revision/governance/r7/candidates/R2.2.6 \
+            --output ../candidate-materialized/distribution \
+            --source-sha "$CANDIDATE_SOURCE_SHA"
 
       - name: Install pinned JSON Schema validator
         run: python -m pip install jsonschema==4.23.0 referencing==0.35.1
 
-      - name: Validate Draft 2020-12 schemas, local refs, instances, and negative cases
+      - name: Verify rebuilt Candidate R2.2.6 archive, multipart bytes, ZIP and internal checksums
+        working-directory: verifier
+        env:
+          CANDIDATE_ARCHIVE_ROOT: ../candidate-materialized/distribution
+        run: node scripts/verify-candidate-archives.mjs
+
+      - name: Independently validate real R2.2.6 Schema-bound record instances
+        working-directory: verifier
+        run: python ../candidate-materialized/extracted/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.6/tools/validate_candidate_r2_2_6_record_instances.py
+
+      - name: Validate Draft 2020-12 schemas, local refs, mapped instances and five negative tests
         id: schema-validation
         working-directory: verifier
         env:
-          CANDIDATE_ARCHIVE_ROOT: ../candidate-source/governance/r7/candidates/R2.2.5/distribution
+          CANDIDATE_ARCHIVE_ROOT: ../candidate-materialized/distribution
           CANDIDATE_AUDIT_PATH: audit/candidate-archive-audit.json
         run: python scripts/verify-candidate-schema-and-negative-tests.py
-      - name: Reconstruct immutable candidate archive for revision preparation
-        if: always()
-        working-directory: candidate-source/governance/r7/candidates/R2.2.5/distribution
-        run: ./reassemble.sh
-
-      - name: Upload immutable candidate archive source
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: immutable-candidate-source-r225
-          path: candidate-source/governance/r7/candidates/R2.2.5/distribution/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5.zip
-          if-no-files-found: ignore
-          retention-days: 7
 
       - name: Ensure machine-readable audit exists on failure
         if: always()
@@ -184,10 +194,23 @@ jobs:
         run: |
           mkdir -p audit
           if [ ! -f audit/candidate-archive-audit.json ]; then
-            printf '%s\\n' '{"audit_version":2,"candidate_source":{"repository":"he18718143986-design/IDE","commit":"12f075be44200dba942164047848cbb2ecddda25","ref_kind":"immutable_commit"},"result":"FAIL","error":"validation did not produce a completed audit"}' > audit/candidate-archive-audit.json
+            printf '%s\n' '{"audit_version":3,"candidate_revision":"R2.2.6","candidate_source":{"repository":"he18718143986-design/IDE","commit":"7110828821d34e1f34a910bb38f0350ce890691f","ref_kind":"immutable_commit"},"result":"FAIL","error":"validation did not produce a completed audit"}' > audit/candidate-archive-audit.json
           fi
 
-      - name: Upload machine-readable audit record
+      - name: Upload R2.2.6 candidate archive and materialization evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidate-r226-materialization
+          path: |
+            candidate-materialized/distribution/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.6.zip
+            candidate-materialized/distribution/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.6.zip.sha256
+            candidate-materialized/distribution/ARCHIVE-PARTS.json
+            candidate-materialized/distribution/materialization-audit.json
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Upload machine-readable R2.2.6 conformance audit
         if: always()
         uses: actions/upload-artifact@v4
         with:
