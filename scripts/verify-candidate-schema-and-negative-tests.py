@@ -478,7 +478,8 @@ def main():
                 isinstance(catalog_entries, list) and bool(catalog_entries),
                 "policy record_schema_catalog.schemas is missing or empty",
             )
-            schema_directory = policy_path.rsplit("/", 1)[0] + "/schemas/"
+            package_directory = policy_path.rsplit("/", 1)[0].rsplit("/", 1)[0]
+            schema_directory = package_directory + "/schemas/"
             catalog_schema_paths = []
             schemas_by_record_type = {}
             for catalog_entry in catalog_entries:
