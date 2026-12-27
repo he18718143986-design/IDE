@@ -42,12 +42,12 @@ Do not select either interpretation without source-grounded reasoning and the au
 
 ## 6. Decision record
 
-- Normative sources and exact refs: Pending
-- Interpretation: Pending
-- Counter-interpretation: Pending
-- Reproducible evidence: Pending
-- Findings: Pending
-- **Adjudication:** NOT VERIFIED
+- Normative sources and exact refs: Policy JSON `/registry_protocol/version_matrix/1`, `/required_genesis_package`, `/artifact_contracts/nodes/P`, `/artifact_contracts/records/P`, `/record_schema_catalog`, `/amendment_and_supersession/before_establishment`, `/predicate_schema/acceptance_conditions/BP-17_ALL_PACKAGE_DIGESTS_AND_VERSIONS_CONSISTENT`; R2.2.6 `CANDIDATE-SOURCE-MANIFEST.json`, `materialization-audit.json`, `CANDIDATE-REVISION.json`, `schemas/model-b-selection-record.schema.json`, and `schemas/schema-version-matrix.json`.
+- Interpretation: Policy Identity is unchanged; Schema content changes under the same declared 2/2 pair; archive bytes are distinct; the Policy and Schema Version Matrices conflict on the candidate represented by the tuple.
+- Counter-interpretation: R2.2.6 may be an evidence child, or may be intended as a distinct normative package revision; neither classification is supported as a complete authorized result under the current Policy.
+- Reproducible evidence: [WP-1 archive reconstruction](../WP-1-IMMUTABLE-SOURCE-RECONSTRUCTION.md) and [WP-2 three-layer identity adjudication](../WP-2-THREE-LAYER-IDENTITY-ADJUDICATION.md).
+- Findings: Policy Identity PASS; Schema Identity BLOCKED; Candidate archive-byte identity PASS; normative Candidate Identity BLOCKED.
+- **Adjudication:** C — UNRESOLVED
 - Downstream impact: P0-D and P0-E cannot pass until adopted identity is unambiguous.
 
  
