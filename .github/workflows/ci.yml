@@ -163,6 +163,19 @@ jobs:
           CANDIDATE_ARCHIVE_ROOT: ../candidate-source/governance/r7/candidates/R2.2.5/distribution
           CANDIDATE_AUDIT_PATH: audit/candidate-archive-audit.json
         run: python scripts/verify-candidate-schema-and-negative-tests.py
+      - name: Reconstruct immutable candidate archive for revision preparation
+        if: always()
+        working-directory: candidate-source/governance/r7/candidates/R2.2.5/distribution
+        run: ./reassemble.sh
+
+      - name: Upload immutable candidate archive source
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: immutable-candidate-source-r225
+          path: candidate-source/governance/r7/candidates/R2.2.5/distribution/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5.zip
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Ensure machine-readable audit exists on failure
         if: always()
