@@ -205,6 +205,16 @@ def main():
                     "record_type_constraint": schema.get("properties", {}).get("record_type", {}).get("const"),
                     "record_type_enum": schema.get("properties", {}).get("record_type", {}).get("enum"),
                     "document_schema_version_constraint": schema.get("properties", {}).get("document_schema_version", {}).get("const"),
+                    "required": schema.get("required", []),
+                    "property_contracts": {
+                        key: {
+                            field: value
+                            for field, value in property_schema.items()
+                            if field in ("type", "const", "enum", "pattern", "minLength", "maxLength", "minimum", "maximum", "format", "minItems", "maxItems", "items", "properties", "required", "allOf", "anyOf", "oneOf", "$ref")
+                        }
+                        for key, property_schema in schema.get("properties", {}).items()
+                        if isinstance(property_schema, dict)
+                    },
                     "root_defs": sorted(schema.get("$defs", {}))
                     if isinstance(schema.get("$defs"), dict)
                     else [],
