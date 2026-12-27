@@ -59,6 +59,8 @@ P0-B (E0 technical freeze semantics) and P0-C (Model B authority interpretation)
 
 **WP-1 status:** PASS for the current R2.2.5 parent and R2.2.6 output archive. Historical R2.2.5 archive variants and the unresolved 151-to-164 payload-count history are recorded in [WP-1 evidence](./WP-1-IMMUTABLE-SOURCE-RECONSTRUCTION.md); WP-2 must account for them without silently collapsing distinct byte identities.
 
+**WP-2 status:** P0-A three-layer identity adjudication recorded. Policy Identity PASS; Schema Identity BLOCKED; Candidate archive-byte identity PASS; normative Candidate Identity BLOCKED. R2.2.6 is classified **C — UNRESOLVED** because the Schema contract changed while the unchanged Policy still binds the 1.1.0/2/2 tuple to Candidate R2.2.5. See [WP-2 evidence](./WP-2-THREE-LAYER-IDENTITY-ADJUDICATION.md).
+
 ### WP-2 — Three-layer identity adjudication (P0-A)
 For each candidate, separately establish:
 
@@ -171,7 +173,7 @@ This task is complete only when all are satisfied:
 
 - [x] R2.2.5 and R2.2.6 source archives are independently reconstructible and integrity-verified. See [WP-1 Immutable Source Reconstruction Evidence](./WP-1-IMMUTABLE-SOURCE-RECONSTRUCTION.md).
 - [ ] Policy, Schema, and Candidate identities are separately defined and their mapping is unambiguous.
-- [ ] R2.2.6 receives an evidence-backed identity classification or is explicitly left unresolved.
+- [x] R2.2.6 receives an evidence-backed identity classification or is explicitly left unresolved. WP-2 selects **C — UNRESOLVED**; see [WP-2 Three-Layer Identity Adjudication](./WP-2-THREE-LAYER-IDENTITY-ADJUDICATION.md).
 - [ ] Genesis/E0/Initial Anchor field trace is complete.
 - [ ] A Candidate Identity Manifest design is selected for recommendation, with alternatives and trade-offs recorded.
 - [ ] The Genesis binding contract is precise, deterministic, and independently verifiable.
