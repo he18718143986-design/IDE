@@ -13,10 +13,10 @@ from referencing import Registry, Resource
 from referencing.exceptions import Unresolvable
 from referencing.jsonschema import DRAFT202012
 
-SOURCE_SHA = "3de66d33641a5389760ab70f4574f40ef3933e5d"
+SOURCE_SHA = "fa42515a798f4a6bf54b17364a293b09cc1e579f"
 ROOT = pathlib.Path(os.environ["CANDIDATE_ARCHIVE_ROOT"]).resolve()
 AUDIT = pathlib.Path(os.environ.get("CANDIDATE_AUDIT_PATH", "candidate-archive-audit.json"))
-EXPECTED_SHA = "1e88b135ad22a5e7819535056e90e95f4c1a5eb2247cc340113e0c56e91648a9"
+EXPECTED_SHA = "dedfdebfb8ddd51e58f780b81ef3384dd060f008c51126a1382455984efc759c"
 DIAGNOSTICS = {}
 
 
@@ -71,7 +71,7 @@ def rebuild(manifest):
         chunks.append(data)
     archive = b"".join(chunks)
     req(
-        len(archive) == 13529025 and sha(archive) == EXPECTED_SHA == manifest["archive_sha256"],
+        len(archive) == 13528825 and sha(archive) == EXPECTED_SHA == manifest["archive_sha256"],
         "archive size/SHA-256 mismatch",
     )
     return archive
@@ -578,7 +578,7 @@ def main():
             candidate_pairs = [
                 item
                 for item in version_matrix.get("supported_pairs", [])
-                if item.get("status") == "CANDIDATE_R2_2_5"
+                if item.get("status") == "CANDIDATE_R2_2_6"
             ]
             req(
                 len(candidate_pairs) == 1,
