@@ -296,35 +296,6 @@ def main():
                     registry.resolver(bases[name]).lookup(reference)
                     ref_count += 1
 
-            instances = []
-            for name, obj in documents.items():
-                if name in schemas or not isinstance(obj, dict):
-                    continue
-                declared = obj.get("$schema")
-                if not isinstance(declared, str):
-                    continue
-                target = urljoin("https://candidate.invalid/" + name, declared)
-                match = next(
-                    (
-                        (schema_name, schema)
-                        for schema_name, schema in schemas.items()
-                        if target in (
-                            bases[schema_name],
-                            "https://candidate.invalid/" + schema_name,
-                        )
-                    ),
-                    None,
-                )
-                if match is None:
-                    continue
-                schema_name, schema = match
-                validator = Draft202012Validator(schema, registry=registry)
-                validator.validate(obj)
-                instances.append((name, obj, schema, validator))
-            DIAGNOSTICS["schema_bound_instances"] = [
-                {"path": name, "schema_id": schema.get("$id")}
-                for name, _, schema, _ in instances
-            ]
 
             def tamper():
                 data = bytearray(
@@ -490,6 +461,36 @@ def main():
                     "negative tests did not all pass: "
                     + json.dumps(failed_negative_tests, sort_keys=True)
                 )
+
+            instances = []
+            for name, obj in documents.items():
+                if name in schemas or not isinstance(obj, dict):
+                    continue
+                declared = obj.get("$schema")
+                if not isinstance(declared, str):
+                    continue
+                target = urljoin("https://candidate.invalid/" + name, declared)
+                match = next(
+                    (
+                        (schema_name, schema)
+                        for schema_name, schema in schemas.items()
+                        if target in (
+                            bases[schema_name],
+                            "https://candidate.invalid/" + schema_name,
+                        )
+                    ),
+                    None,
+                )
+                if match is None:
+                    continue
+                schema_name, schema = match
+                validator = Draft202012Validator(schema, registry=registry)
+                validator.validate(obj)
+                instances.append((name, obj, schema, validator))
+            DIAGNOSTICS["schema_bound_instances"] = [
+                {"path": name, "schema_id": schema.get("$id")}
+                for name, _, schema, _ in instances
+            ]
 
             req(
                 bool(instances),
