@@ -46,3 +46,22 @@ Determine whether existing Policy text supports a complete and internally consis
 - Reproducible evidence: Pending
 - **Adjudication:** NOT VERIFIED
 - Genesis prerequisite impact: Pending
+
+
+## 7. Independent source adjudication — 2026-12-27
+
+**Normative result: PASS for technical Freeze semantics. Operational execution: NOT VERIFIED.**
+
+The Policy has more Freeze semantics than a reading limited to the `state_model` would reveal:
+
+- `/amendment_and_supersession/policy_v1_frozen_before_genesis_declaration_signature = true`.
+- `/artifact_contracts/records/E0` defines E0 as a pre-signing evidence manifest frozen after IDV, ACCTV and KEYBIND.
+- Crosswalk edge `R7E-005` requires E0 to carry Policy artifact ID/digest and the Policy/Document-Schema/Predicate-Schema version tuple. Its necessity clause says E0 freezes the exact governing Policy and tuple consumed by subsequent artifacts; its binding contract requires exact SHA-256 equality to the Policy's domain-separated canonical digest.
+- E0 Schema requires `policy_ref`, Policy/schema versions, `frozen_at` and `manifest_digest`.
+- The bootstrap DAG orders P/S/IDV/ACCTV/KEYBIND → E0 → D → SIG. The Genesis Declaration references P, S and E0.
+
+**Adjudication:** Freeze means a pre-signature technical artifact lock represented by E0. A separate governance Freeze decision is not specified or required: the Policy says no prior PO or governance authority is required, the Founder Claimant has no authority before establishment, and the first Genesis Declaration is the constitutive adoption instrument. The state model and Registry event vocabulary have no separate Policy-Frozen state/event, but this is not itself a defect under this reading. Do not invent a reviewer, PO, Registry writer, claimant authority, or AI authority.
+
+E0 freezes the exact Policy digest and schema-version tuple; it does not prove that every Schema file or the complete candidate archive is bound. That is P0-D.
+
+No real claimant-bound E0 with IDV/ACCTV/KEYBIND evidence has been supplied. Therefore the normative semantics PASS, but actual execution of the Freeze procedure remains NOT VERIFIED.
