@@ -122,6 +122,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           path: verifier
+          persist-credentials: false
 
       - name: Checkout immutable PR #806 R2.2.5 parent source
         uses: actions/checkout@v4
@@ -130,6 +131,7 @@ jobs:
           ref: 12f075be44200dba942164047848cbb2ecddda25
           path: candidate-parent
           fetch-depth: 1
+          persist-credentials: false
 
       - name: Checkout immutable R2.2.6 candidate source
         uses: actions/checkout@v4
@@ -138,6 +140,7 @@ jobs:
           ref: fa42515a798f4a6bf54b17364a293b09cc1e579f
           path: candidate-revision
           fetch-depth: 1
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
@@ -206,6 +209,7 @@ jobs:
         working-directory: candidate-revision
         env:
           TARGET_BRANCH: r7/candidate-r2.2.6-materialized
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
@@ -235,7 +239,8 @@ jobs:
             cp ../verifier/audit/record-instance-conformance.json "$audit_dir/R2.2.6-RECORD-INSTANCE-CONFORMANCE.json"
             git add "$destination" "$audit_dir"
             git commit -m "candidate(r7): publish R2.2.6 archive and conformance evidence"
-            git push origin "HEAD:refs/heads/$TARGET_BRANCH"
+            auth_header="$(printf x-access-token:%s "$GH_TOKEN" | base64 | tr -d "\\n")"
+            git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $auth_header" push origin "HEAD:refs/heads/$TARGET_BRANCH"
             echo "Published materialized candidate branch at $(git rev-parse HEAD)"
           fi
 
