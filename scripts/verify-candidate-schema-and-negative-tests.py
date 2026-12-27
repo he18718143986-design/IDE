@@ -100,15 +100,22 @@ def build_registry(schemas):
     return registry, bases, aliases
 
 
-def expect_rejection(label, function):
+def expect_rejection(label, function, expected_reason):
     try:
         function()
     except CandidateValidationError as error:
+        actual_reason = str(error)
+        if not expected_reason(actual_reason):
+            raise AssertionError(
+                f"negative test hit an unexpected rejection for {label}: "
+                f"{actual_reason}"
+            ) from error
         return {
             "name": label,
             "result": "PASS",
             "rejected_by": "candidate-integrity assertion",
-            "reason": str(error),
+            "reason": actual_reason,
+            "expected_rejection_matched": True,
         }
     raise AssertionError(f"negative test was accepted: {label}")
 
@@ -401,16 +408,42 @@ def main():
                 )
 
             negative_cases = [
-                ("tampered_part", tamper),
-                ("reordered_parts", reorder),
-                ("deleted_part", delete),
-                ("modified_json_field", modify),
-                ("broken_local_ref", broken_ref),
+                (
+                    "tampered_part",
+                    tamper,
+                    lambda reason: reason == "Git blob SHA-1 mismatch",
+                ),
+                (
+                    "reordered_parts",
+                    reorder,
+                    lambda reason: reason == "part order mismatch",
+                ),
+                (
+                    "deleted_part",
+                    delete,
+                    lambda reason: reason == "part count mismatch",
+                ),
+                (
+                    "modified_json_field",
+                    modify,
+                    lambda reason: reason.startswith(
+                        "package checksum rejected modified JSON field "
+                    ),
+                ),
+                (
+                    "broken_local_ref",
+                    broken_ref,
+                    lambda reason: reason.startswith(
+                        "referencing rejected broken local $ref:"
+                    ),
+                ),
             ]
             negative_tests = []
-            for label, test_function in negative_cases:
+            for label, test_function, expected_reason in negative_cases:
                 try:
-                    negative_tests.append(expect_rejection(label, test_function))
+                    negative_tests.append(
+                        expect_rejection(label, test_function, expected_reason)
+                    )
                 except Exception as error:
                     negative_tests.append(
                         {
