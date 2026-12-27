@@ -62,3 +62,18 @@ For each item, record:
 - Do not represent fixtures or static declarations as actual human, Witness, Anchor, signature, or Registry events.
 - A successful CI run proves only the checks actually executed against the commit actually tested.
 - Record absent or inaccessible sources as NOT VERIFIED, not as proof that a requirement does not exist.
+
+
+## 5. Direct source extraction and verification — 2026-12-27
+
+R2.2.6 GitHub Actions materialization artifact `17964317412` was downloaded and extracted. The inner candidate ZIP SHA-256 was recomputed as `dedfdebfb8ddd51e58f780b81ef3384dd060f008c51126a1382455984efc759c`; all 159 package payload checksum entries verified.
+
+- Policy canonical bytes: 129,991 bytes.
+- Policy canonical SHA-256: `9e505779f93804141b291de43a70b4c8b7bb2b0bf808711a090d3fac5d0c41fb`.
+- Recomputed domain-separated Policy digest: `7de7f1ee6731c199ed9b85b625e57f6f242414503abc771228ca219ddbb2e1c0`.
+- Schema version matrix SHA-256: `f023a43ea2b27b476011eb6b78e9f06d6264cefb4965fa91a68d8692398906e4`.
+- Model B Selection Record Schema SHA-256: `44b384f7dbd509637ce44978c877200ace8c6968e02edb232c8200ffb96f8c69`.
+
+Directly inspected package paths include Policy JSON, Schema matrix, Model B Schema, Founder Genesis Declaration Schema, E0/E1 Schemas, Initial/Final Anchor Schemas, Registry event/snapshot Schemas, Fork Recovery Schema, Crosswalk, DAG and upstream source lock. Policy JSON pointers include `/bootstrap`, `/constitution`, `/roles`, `/service_engagement`, `/witness_rules`, `/amendment_and_supersession`, `/effective_time`, `/registry_protocol`, `/state_model`, `/initial_genesis_anchor`, `/record_schema_catalog`, and `/artifact_contracts`.
+
+The parent R2.2.5 archive was not separately re-extracted for a fresh byte-for-byte comparison in this pass. Parent lineage and Policy identity were checked against the fixed parent commit/archive digest, R2.2.5 Policy-Identity record, and R2.2.6 inherited-source declarations. This evidence does not constitute Policy Freeze or Genesis adoption.
