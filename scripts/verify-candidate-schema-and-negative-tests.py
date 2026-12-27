@@ -462,35 +462,128 @@ def main():
                     + json.dumps(failed_negative_tests, sort_keys=True)
                 )
 
+            policy_documents = [
+                (name, obj)
+                for name, obj in documents.items()
+                if name.endswith("/policy/Policy-v1.1.0-Candidate-R2.2.5.json")
+            ]
+            req(
+                len(policy_documents) == 1,
+                "expected exactly one authoritative candidate policy document",
+            )
+            policy_path, policy = policy_documents[0]
+            catalog = policy.get("record_schema_catalog")
+            catalog_entries = catalog.get("schemas") if isinstance(catalog, dict) else None
+            req(
+                isinstance(catalog_entries, list) and bool(catalog_entries),
+                "policy record_schema_catalog.schemas is missing or empty",
+            )
+            schema_directory = policy_path.rsplit("/", 1)[0] + "/schemas/"
+            catalog_schema_paths = []
+            schemas_by_record_type = {}
+            for catalog_entry in catalog_entries:
+                req(
+                    isinstance(catalog_entry, str) and bool(catalog_entry),
+                    "record_schema_catalog contains a non-string schema entry",
+                )
+                schema_path = schema_directory + catalog_entry
+                req(
+                    schema_path in documents,
+                    "catalogued schema document is missing: " + schema_path,
+                )
+                catalog_schema_paths.append(schema_path)
+                if not catalog_entry.endswith(".schema.json"):
+                    continue
+                schema = schemas.get(schema_path)
+                req(
+                    isinstance(schema, dict),
+                    "catalogued JSON Schema is not a valid object: " + schema_path,
+                )
+                record_type = (
+                    schema.get("properties", {})
+                    .get("record_type", {})
+                    .get("const")
+                )
+                if not isinstance(record_type, str):
+                    continue
+                req(
+                    record_type not in schemas_by_record_type,
+                    "duplicate record_type across catalogued schemas: " + record_type,
+                )
+                schemas_by_record_type[record_type] = (schema_path, schema)
+
+            version_matrix_documents = [
+                obj
+                for name, obj in documents.items()
+                if name.endswith("/schemas/schema-version-matrix.json")
+            ]
+            req(
+                len(version_matrix_documents) == 1,
+                "expected exactly one schema-version-matrix document",
+            )
+            version_matrix = version_matrix_documents[0]
+            candidate_pairs = [
+                item
+                for item in version_matrix.get("supported_pairs", [])
+                if item.get("status") == "CANDIDATE_R2_2_5"
+            ]
+            req(
+                len(candidate_pairs) == 1,
+                "schema-version-matrix must declare exactly one R2.2.5 candidate pair",
+            )
+            candidate_pair = candidate_pairs[0]
+            req(
+                catalog.get("document_schema_version")
+                == candidate_pair.get("document_schema_version")
+                and catalog.get("predicate_schema_version")
+                == candidate_pair.get("predicate_schema_version"),
+                "policy schema catalog disagrees with candidate schema-version-matrix pair",
+            )
+            req(
+                candidate_pair.get("policy_version") == policy.get("policy_version"),
+                "policy version disagrees with candidate schema-version-matrix pair",
+            )
+
             instances = []
+            unmapped_record_types = []
             for name, obj in documents.items():
                 if name in schemas or not isinstance(obj, dict):
                     continue
-                declared = obj.get("$schema")
-                if not isinstance(declared, str):
+                record_type = obj.get("record_type")
+                if not isinstance(record_type, str):
                     continue
-                target = urljoin("https://candidate.invalid/" + name, declared)
-                match = next(
-                    (
-                        (schema_name, schema)
-                        for schema_name, schema in schemas.items()
-                        if target in (
-                            bases[schema_name],
-                            "https://candidate.invalid/" + schema_name,
-                        )
-                    ),
-                    None,
-                )
-                if match is None:
+                mapping_entry = schemas_by_record_type.get(record_type)
+                if mapping_entry is None:
+                    unmapped_record_types.append(
+                        {"path": name, "record_type": record_type}
+                    )
                     continue
-                schema_name, schema = match
+                schema_path, schema = mapping_entry
                 validator = Draft202012Validator(schema, registry=registry)
                 validator.validate(obj)
-                instances.append((name, obj, schema, validator))
+                instances.append((name, obj, schema_path, schema, validator))
+            DIAGNOSTICS["schema_catalog"] = {
+                "policy_path": policy_path,
+                "catalogued_schema_paths": catalog_schema_paths,
+                "record_type_mappings": {
+                    record_type: schema_path
+                    for record_type, (schema_path, _) in sorted(
+                        schemas_by_record_type.items()
+                    )
+                },
+                "candidate_schema_pair": candidate_pair,
+            }
+            DIAGNOSTICS["unmapped_record_types"] = unmapped_record_types
             DIAGNOSTICS["schema_bound_instances"] = [
-                {"path": name, "schema_id": schema.get("$id")}
-                for name, _, schema, _ in instances
+                {
+                    "path": name,
+                    "record_type": obj["record_type"],
+                    "schema_path": schema_path,
+                    "schema_id": schema.get("$id"),
+                }
+                for name, obj, schema_path, schema, _ in instances
             ]
+
 
             req(
                 bool(instances),
