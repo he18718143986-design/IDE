@@ -49,3 +49,44 @@ Proposed gap closure: add a deterministic manifest binding path. This is design-
 P0-D remains BLOCKED. A verifier can recover the Policy bytes but cannot prove, from mandatory Genesis-bound references, exactly which Schema bytes and complete candidate package were adopted. R2.2.6 demonstrates why this matters: its Model B Schema changes validation semantics while the Policy digest and declared Schema version remain unchanged.
 
 No Genesis was signed; no Initial Anchor or State Recognition event is asserted to exist.
+
+## 6. Corrected binding relationship graph — authoritative clarification
+
+The graph distinguishes the currently mandatory chain from the proposed future closure. Solid arrows are required references/commitments established by the inspected contract; dashed arrows are proposals only.
+
+```mermaid
+flowchart TD
+  P["Policy object / canonical digest"]
+  S["Scope Manifest"]
+  E["E0 technical Freeze record"]
+  D["Genesis Declaration"]
+  SIG["Declaration signature"]
+  A["Initial Anchor"]
+  SC["Schema files / complete inventory"]
+  C["Candidate normative package"]
+  M["Proposed Candidate Identity Manifest"]
+  ARC["Distribution archive bytes"]
+
+  P -->|"required exact Policy identity"| E
+  P -->|"required bootstrap_policy_ref"| D
+  S -->|"required scope_manifest_ref"| D
+  E -->|"required e0_ref"| D
+  D --> SIG
+  P -->|"named component commitment"| A
+  E -->|"named component commitment"| A
+  D -->|"declaration/signature commitment"| A
+  SC -.->|"not currently mandatory"| E
+  C -.->|"not currently mandatory"| D
+  ARC -.->|"not currently mandatory"| A
+  M -.->|"proposed closure root"| E
+  M -.->|"proposed mandatory reference"| D
+  M -.->|"proposed same-identity proof"| A
+```
+
+Interpretation:
+1. The existing mandatory chain proves the Policy identity and named E0/Scope/Declaration/Anchor objects.
+2. It does not make the complete Schema inventory, every Schema byte, or candidate archive mandatory members of the Genesis-bound closure.
+3. Optional E0 component-digest extensibility does not create a mandatory field requirement.
+4. The proposed Manifest path is prospective and requires authorization.
+
+This graph supersedes any earlier shorthand that could imply E0 or Initial Anchor already closes over the full candidate package.
