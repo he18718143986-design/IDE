@@ -159,3 +159,17 @@ No R2.2.5/R2.2.6 artifact was modified. No R2.2.7 was created. No Policy Freeze,
 
 - Initial framework created on r7/normative-adjudication-p0-a-e from 580aa56c75c6aeb6a9026bbba976424652720a19.
 - Initial contents establish review scope and decision records only; they do not amend R-7 Policy or candidate artifacts.
+
+
+## 11. WP-3 through WP-7 completion update — 2026-12-27
+
+The documentation/evidence design work packages are now recorded:
+- WP-3 Genesis/E0/Initial Anchor trace: [WP-3](./WP-3-GENESIS-E0-ANCHOR-TRACE.md) — BLOCKED on mandatory complete candidate/Schema/dependency closure.
+- WP-4 Candidate Identity Manifest design: [WP-4](./WP-4-CANDIDATE-IDENTITY-MANIFEST-DESIGN.md) — Option C hybrid recommended, DESIGN ONLY.
+- WP-5 normative authorization matrix: [WP-5](./WP-5-NORMATIVE-AUTHORIZATION-MATRIX.md) — proposed new mandatory fields and lifecycle instruments remain DESIGN ONLY absent an exact authorization basis.
+- WP-6 adversarial verification plan: [WP-6](./WP-6-ADVERSARIAL-VERIFICATION-PLAN.md) — T01–T20 specified; not executed against a production manifest verifier.
+- WP-7 independent evidence package and synthesis: [WP-7](./WP-7-INDEPENDENT-EVIDENCE-PACKAGE.md).
+
+**Documentation package status: COMPLETE. Overall R-7 lifecycle: BLOCKED / NOT COMPLETE.** P0-A and P0-D remain BLOCKED; P0-E remains BLOCKED; P0-B and P0-C remain PASS within their adjudicated normative scope, with operational evidence qualifications unchanged.
+
+No new normative candidate, Policy amendment, Policy Freeze, Genesis signature, Trust Root, implementation authorization, or release is created by these records. Historical candidates remain untouched.
