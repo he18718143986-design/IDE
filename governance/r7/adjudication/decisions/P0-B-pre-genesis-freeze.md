@@ -65,3 +65,15 @@ The Policy has more Freeze semantics than a reading limited to the `state_model`
 E0 freezes the exact Policy digest and schema-version tuple; it does not prove that every Schema file or the complete candidate archive is bound. That is P0-D.
 
 No real claimant-bound E0 with IDV/ACCTV/KEYBIND evidence has been supplied. Therefore the normative semantics PASS, but actual execution of the Freeze procedure remains NOT VERIFIED.
+
+## 8. Final dual-layer adjudication clarification — 2026-12-27
+
+**Normative semantics: PASS, narrowly. Operational execution: NOT VERIFIED.**
+
+The Policy requires Policy v1 to be frozen before Genesis Declaration signature. The inspected E0 record contract and Crosswalk R7E-005 define a pre-signing evidence manifest, frozen after IDV, ACCTV and KEYBIND, carrying the Policy artifact identity/digest and the Policy/Document-Schema/Predicate-Schema version tuple. The bootstrap DAG places E0 before the Declaration and signature. Read together, these provisions support the technical/artifact interpretation: E0 is the Policy-defined pre-signature technical Freeze mechanism. The existing text does not establish a separate prior Product Owner, general reviewer, or governance-approval gate; none is to be invented.
+
+This PASS is limited to the meaning and existence of the E0 technical-freeze mechanism in the contract. It does not establish that a real claimant-bound E0 has been produced; that IDV, ACCTV and KEYBIND have been completed for a real subject; that the complete Schema inventory, every Schema byte, or candidate archive is bound by E0; or that signed Genesis, Initial Anchor or Registry State Recognition exists.
+
+**Operational execution remains NOT VERIFIED.** The incomplete candidate/Schema binding is adjudicated separately under P0-D and remains BLOCKED. The absence of an actual E0 package cannot be converted into a PASS for execution.
+
+Any question about whether E0's exact artifact set and evidence fields are sufficient for a future Candidate Identity Manifest is a design question under TASK-R7-CANDIDATE-IDENTITY-CLOSURE-DESIGN; it does not authorize new mandatory fields.
