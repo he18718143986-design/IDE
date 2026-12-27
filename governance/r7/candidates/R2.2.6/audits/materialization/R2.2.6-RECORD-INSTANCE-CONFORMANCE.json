@@ -1,0 +1,23 @@
+{
+  "candidate_revision": "R2.2.6",
+  "schema_record_type_mappings": 25,
+  "actual_schema_bound_instances": 2,
+  "not_instantiated_record_types": 23,
+  "historical_unmapped_records_excluded": 1,
+  "package_files_sha256_verified": 159,
+  "instances": [
+    {
+      "record_type": "MODEL_B_SELECTION_RECORD",
+      "instance_path": "records/model-b-selection-record.json",
+      "schema_path": "schemas/model-b-selection-record.schema.json",
+      "sha256": "f7b47c8b2ba17193e3a1cded58c4e988a9c8d4ceb8c2f25fe2047685857e182d"
+    },
+    {
+      "record_type": "PROJECT_GOVERNANCE_SCOPE_MANIFEST",
+      "instance_path": "records/project-governance-scope-manifest.json",
+      "schema_path": "schemas/project-scope-manifest.schema.json",
+      "sha256": "a818077ef27b31e5a1bea26caad5320ef70298a1b5df32e003bd929c8ebc21db"
+    }
+  ],
+  "result": "PASS_RECORD_INSTANCE_CONFORMANCE"
+}
