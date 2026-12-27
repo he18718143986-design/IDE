@@ -1,7 +1,7 @@
 # P0-A — Candidate Identity
 
 **Initial status:** NOT VERIFIED  
-**Final adjudication:** Pending  
+**Final adjudication:** C — UNRESOLVED (P0-A BLOCKED)  
 **Dependencies:** P0-C (authority/source), P0-D (Genesis binding), P0-E (successive identity)
 
 ## 1. Controlling question
@@ -71,3 +71,8 @@ The contradiction is directly present in the extracted candidate:
 No path is selected here. A competent normative disposition must either retain R2.2.5 as the sole normative candidate and justify/reclassify the Schema change, or publish a new immutable normative candidate with coherent Policy/Schema/Candidate identities and regenerated digests. Do not weaken the inventory assertion, rewrite R2.2.5/R2.2.6, or create R2.2.7 by inference.
 
 **Limit:** parent archive bytes were not independently re-extracted; no Genesis adoption or live Registry evidence exists.
+
+
+## 8. WP-2 three-layer identity adjudication
+
+**Classification: C — UNRESOLVED.** Policy Identity is the same; Schema content changed under the same declared 2/2 pair; archive-byte identities are distinct and reproducible; the Policy matrix and required Genesis package still name Candidate R2.2.5 while the R2.2.6 Schema Version Matrix names R2.2.6. The evidence supports neither a pure evidence-only child classification nor an authorized distinct normative candidate under the unchanged Policy. P0-A remains BLOCKED. See the [full WP-2 adjudication](../WP-2-THREE-LAYER-IDENTITY-ADJUDICATION.md).
