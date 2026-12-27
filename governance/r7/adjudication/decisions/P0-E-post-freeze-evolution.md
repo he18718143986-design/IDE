@@ -49,3 +49,26 @@ Determine whether every post-freeze change has valid authority, immutable succes
 - Reproducible evidence: Pending
 - **Adjudication:** NOT VERIFIED
 - Historical integrity and current-effective-version conclusion: Pending
+
+
+## 7. Independent source adjudication — 2026-12-27
+
+**Final result: BLOCKED for complete normative/verifiable closure. Specified controls PASS in part; operational events NOT VERIFIED.**
+
+The Policy does define significant safeguards:
+- Before establishment, material correction requires a new package version, new signature and new Initial Genesis Anchor; prior attempts remain historical.
+- After establishment, changes require an explicit decision by the current established authority within scope, a new Policy version/digest, supersession record, independent verification and applicable external anchoring.
+- No in-place mutation or retroactive loosening of failed predicates.
+- Registry history is append-only, digest-chained, signed and externally checkpointed; the writer is a recorder, not governance authority.
+- Registry event Schema conditionals require typed references for suspension, revocation and supersession events.
+- Fork Recovery has three mode-specific paths: unique cryptographic reconstruction, new Genesis required, and authorized post-establishment supersession. Its Schema requires mode-specific evidence, authority phase, independent verifier signature, no silent tip selection, `history_rewritten: false`, and external checkpoint.
+
+Material gaps remain:
+1. No dedicated Schema is present for signed supersession, revocation or suspension instruments, or the revocation/succession plan referenced by Genesis. `revocation_succession_ref` is only a generic artifact reference. Registry event Schema checks artifact_type but not the referenced instrument's internal predecessor/successor Policy IDs, versions, digests, authority decision, scope, effective time or signature-verification structure.
+2. Current Registry event/snapshot Schemas enumerate Policy versions 1.0.0 and 1.1.0 and Schema versions 1 and 2. The amendment clause requires a new version/digest but does not define a cross-version migration/handoff contract for representing and verifying a successor Policy in the Registry.
+3. The bootstrap DAG covers the initial Genesis path but contains no amendment, revocation, suspension, supersession or post-establishment recovery lifecycle nodes/transitions. These exist in Registry prose/events and Fork Recovery, but are not integrated into a complete successor-lifecycle graph.
+4. No live Registry genesis chain, signed supersession instrument, external checkpoint receipt or actual recovery event has been produced.
+
+The strongest counter-reading is that generic typed references plus future successor Schemas are sufficient. The current candidate, however, does not define the referenced instrument structures or the required cross-version handoff. A named artifact_type alone does not make its content independently verifiable.
+
+The strong append-only, no-history-rewrite, authority-separation and mode-specific recovery controls must be preserved. This review does not create or authorize the missing contracts.
