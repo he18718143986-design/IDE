@@ -115,7 +115,7 @@ jobs:
     if: ${{ always() && needs.changes.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
     steps:
       - name: Checkout PR #808 verifier code
         uses: actions/checkout@v4
@@ -142,6 +142,15 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
+      - name: Checkout immutable published R2.2.6 archive and evidence
+        uses: actions/checkout@v4
+        with:
+          repository: he18718143986-design/IDE
+          ref: 89154c84e5c93578d24ac89adf65d6ff4167c27c
+          path: candidate-published
+          fetch-depth: 1
+          persist-credentials: false
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -155,8 +164,10 @@ jobs:
         run: |
           parent_actual="$(git -C candidate-parent rev-parse HEAD)"
           candidate_actual="$(git -C candidate-revision rev-parse HEAD)"
+          published_actual="$(git -C candidate-published rev-parse HEAD)"
           test "$parent_actual" = "12f075be44200dba942164047848cbb2ecddda25"
           test "$candidate_actual" = "fa42515a798f4a6bf54b17364a293b09cc1e579f"
+          test "$published_actual" = "89154c84e5c93578d24ac89adf65d6ff4167c27c"
 
       - name: Materialize independent R2.2.6 archive from fixed parent and overlay
         working-directory: verifier
@@ -169,6 +180,16 @@ jobs:
             --output ../candidate-materialized/distribution \
             --source-sha "$CANDIDATE_SOURCE_SHA"
 
+      - name: Compare deterministic rebuild with immutable published R2.2.6 distribution
+        working-directory: verifier
+        shell: bash
+        run: |
+          set -euo pipefail
+          diff -qr \
+            ../candidate-materialized/distribution \
+            ../candidate-published/governance/r7/candidates/R2.2.6/distribution
+          echo "Rebuilt R2.2.6 distribution is byte-identical to immutable published commit 89154c84e5c93578d24ac89adf65d6ff4167c27c"
+
       - name: Install pinned JSON Schema validator
         run: python -m pip install jsonschema==4.23.0 referencing==0.35.1
 
@@ -176,7 +197,7 @@ jobs:
         id: archive-validation
         working-directory: verifier
         env:
-          CANDIDATE_ARCHIVE_ROOT: ../candidate-materialized/distribution
+          CANDIDATE_ARCHIVE_ROOT: ../candidate-published/governance/r7/candidates/R2.2.6/distribution
         run: node scripts/verify-candidate-archives.mjs
 
       - name: Independently validate real R2.2.6 Schema-bound record instances
@@ -190,7 +211,8 @@ jobs:
         id: schema-validation
         working-directory: verifier
         env:
-          CANDIDATE_ARCHIVE_ROOT: ../candidate-materialized/distribution
+          CANDIDATE_ARCHIVE_ROOT: ../candidate-published/governance/r7/candidates/R2.2.6/distribution
+          CANDIDATE_ARCHIVE_COMMIT: 89154c84e5c93578d24ac89adf65d6ff4167c27c
           CANDIDATE_AUDIT_PATH: audit/candidate-archive-audit.json
         run: python scripts/verify-candidate-schema-and-negative-tests.py
 
@@ -204,53 +226,13 @@ jobs:
             printf '%s\n' '{"audit_version":4,"candidate_revision":"R2.2.6","candidate_source":{"repository":"he18718143986-design/IDE","commit":"fa42515a798f4a6bf54b17364a293b09cc1e579f","ref_kind":"immutable_commit"},"result":"FAIL","error":"validation did not produce a completed audit"}' > audit/candidate-archive-audit.json
           fi
 
-      - name: Publish generated R2.2.6 archive to its independent materialized branch
-        if: ${{ steps.archive-validation.outcome == 'success' && steps.record-conformance.outcome == 'success' && steps.schema-validation.outcome == 'success' }}
-        working-directory: candidate-revision
-        env:
-          TARGET_BRANCH: r7/candidate-r2.2.6-materialized
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          destination="governance/r7/candidates/R2.2.6/distribution"
-          git fetch origin "refs/heads/$TARGET_BRANCH:refs/remotes/origin/$TARGET_BRANCH"
-          remote_ref="refs/remotes/origin/$TARGET_BRANCH"
-          remote_sha="$(git rev-parse "$remote_ref")"
-
-          if git cat-file -e "$remote_ref:$destination/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.6.zip" 2>/dev/null; then
-            temp_existing="$(mktemp -d)"
-            git archive "$remote_ref" "$destination" | tar -x -C "$temp_existing"
-            diff -qr "$temp_existing/$destination" ../candidate-materialized/distribution
-            echo "Materialized candidate branch already contains byte-identical distribution at $remote_sha"
-          else
-            if [ "$remote_sha" != "fa42515a798f4a6bf54b17364a293b09cc1e579f" ]; then
-              echo "::error::Target branch moved from the pinned candidate source before materialization."
-              exit 1
-            fi
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git switch -c "$TARGET_BRANCH"
-            mkdir -p "$destination"
-            cp -a ../candidate-materialized/distribution/. "$destination"/
-            audit_dir="governance/r7/candidates/R2.2.6/audits/materialization"
-            mkdir -p "$audit_dir"
-            cp ../verifier/audit/candidate-archive-audit.json "$audit_dir/R2.2.6-CANDIDATE-CONFORMANCE.json"
-            cp ../verifier/audit/record-instance-conformance.json "$audit_dir/R2.2.6-RECORD-INSTANCE-CONFORMANCE.json"
-            git add "$destination" "$audit_dir"
-            git commit -m "candidate(r7): publish R2.2.6 archive and conformance evidence"
-            auth_header="$(printf x-access-token:%s "$GH_TOKEN" | base64 | tr -d "\\n")"
-            git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $auth_header" push origin "HEAD:refs/heads/$TARGET_BRANCH"
-            echo "Published materialized candidate branch at $(git rev-parse HEAD)"
-          fi
-
       - name: Upload complete R2.2.6 distribution and materialization evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: candidate-r226-materialization
           path: |
-            candidate-materialized/distribution/
+            candidate-published/governance/r7/candidates/R2.2.6/distribution/
             verifier/audit/candidate-archive-audit.json
             verifier/audit/record-instance-conformance.json
           if-no-files-found: error
