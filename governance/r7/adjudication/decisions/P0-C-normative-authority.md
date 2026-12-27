@@ -54,3 +54,18 @@ Produce an authority map with each authority, normative source, scope, precondit
 - Reproducible evidence: Pending
 - **Adjudication:** NOT VERIFIED
 - Unauthorized/inferred authority risks: Pending
+
+
+## 9. Independent source adjudication — 2026-12-27
+
+**Normative result: PASS for the internal Model B authority model. External/legal authority and actual establishment: NOT VERIFIED.**
+
+The Policy `/bootstrap` selects `MODEL_B_FOUNDER_GOVERNED_GENESIS` and `BOUNDED_FOUNDER_SELF_ESTABLISHMENT_ASSUMPTION`. The `/constitution` states that the Founder Claimant constitutes the initial bounded internal governance authority through the signed Founder Genesis Declaration, expressly as a self-establishment assumption rather than an externally proven appointment.
+
+The Policy explicitly says no prior Product Owner or prior governance authority is required, no external appointment is claimed, and the Founder Claimant has no authority before establishment. The first Genesis Declaration is constitutive; signature records adoption-pending only. Authority becomes effective only after BP-01..BP-20, Initial and Final Anchor receipt verification, and append-only State Recognition.
+
+The role map is explicit: identity/account/credential verifiers verify only their respective facts and cannot grant authority; Scope Reviewer cannot create rights; predicate verifier cannot appoint or waive; Witness has no appointment/approval authority; Anchor Provider attests digest/time/inclusion only; Registry writer is recorder, not governance authority. Evidence-service engagement is not a governance appointment. Repository admin/commit history is not proof of IP ownership or Founder status.
+
+After establishment, Policy changes require an explicit decision by the currently established authority within scope, a new Policy version/digest, supersession record, independent verification and applicable external anchoring. Draft candidate preparation does not itself adopt a candidate or confer authority; the Policy does not create a separate candidate-author approval gate.
+
+**Limit:** this is an internal normative bootstrap model, not proof of external appointment, legal title, IP ownership, or rights over third-party/employer/customer resources. The Policy requires separate control, rights and authority evidence for each included resource and preserves third-party/contributor rights. No real identity, account-control, key-binding, signed Genesis, completed predicates, anchor receipt or State Recognition evidence exists. No general Product Owner-designated candidate reviewer is required by the inspected clauses.
