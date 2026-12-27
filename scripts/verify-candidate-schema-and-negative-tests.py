@@ -202,6 +202,9 @@ def main():
                     "dialect": schema.get("$schema"),
                     "id": schema.get("$id"),
                     "title": schema.get("title"),
+                    "record_type_constraint": schema.get("properties", {}).get("record_type", {}).get("const"),
+                    "record_type_enum": schema.get("properties", {}).get("record_type", {}).get("enum"),
+                    "document_schema_version_constraint": schema.get("properties", {}).get("document_schema_version", {}).get("const"),
                     "root_defs": sorted(schema.get("$defs", {}))
                     if isinstance(schema.get("$defs"), dict)
                     else [],
@@ -212,6 +215,32 @@ def main():
                 }
                 for name, schema in sorted(schemas.items())
             ]
+
+            typed_records = []
+            def collect_typed_records(value, source_path, pointer=""):
+                if isinstance(value, dict):
+                    record_type = value.get("record_type")
+                    if isinstance(record_type, str):
+                        typed_records.append({
+                            "source_path": source_path,
+                            "json_pointer": pointer or "/",
+                            "record_type": record_type,
+                            "document_schema_version": value.get("document_schema_version"),
+                            "policy_version": value.get("policy_version"),
+                            "predicate_schema_version": value.get("predicate_schema_version"),
+                            "keys": sorted(value),
+                        })
+                    for key, child in value.items():
+                        escaped = str(key).replace("~", "~0").replace("/", "~1")
+                        collect_typed_records(child, source_path, pointer + "/" + escaped)
+                elif isinstance(value, list):
+                    for index, child in enumerate(value):
+                        collect_typed_records(child, source_path, pointer + "/" + str(index))
+
+            for source_path, document in sorted(documents.items()):
+                if source_path not in schemas:
+                    collect_typed_records(document, source_path)
+            DIAGNOSTICS["typed_record_instances"] = typed_records
             DIAGNOSTICS["document_metadata"] = [
                 {
                     "path": name,
