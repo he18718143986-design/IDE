@@ -1,0 +1,166 @@
+{
+  "manifest_type": "STAGENT_R7_CANDIDATE_SOURCE_MANIFEST",
+  "candidate_revision": "R2.2.6",
+  "repository": "he18718143986-design/IDE",
+  "candidate_source_branch": "r7/candidate-r2.2.6-real-record-instances",
+  "parent_candidate_revision": "R2.2.5",
+  "parent_source_commit": "12f075be44200dba942164047848cbb2ecddda25",
+  "parent_archive_path": "governance/r7/candidates/R2.2.5/distribution",
+  "parent_archive_filename": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5.zip",
+  "parent_archive_size_bytes": 10746746,
+  "parent_archive_sha256": "271f645fd3c40af13788554fb700fd121fe3fedcd2579b2c765d7f53098eaf8c",
+  "overlay_file_count": 11,
+  "excluded_transient_artifact_patterns": [
+    "**/__pycache__/**",
+    "**/*.pyc"
+  ],
+  "excluded_transient_artifact_count": 12,
+  "overlay_files": [
+    {
+      "path": "CANDIDATE-REVISION.json",
+      "sha256": "2601e3311d6a37f184743660d3720e506c96aa5c0dd56c9802fc0bcc0d1c7845"
+    },
+    {
+      "path": "README.md",
+      "sha256": "a72bce2efb716d6bb8a7484127fe7a1c091ca65189e510f9df6bf0817ed6b3c1"
+    },
+    {
+      "path": "audits/PACKAGE-STATUS.md",
+      "sha256": "4f8701c7a5b29d7f26258eb5856234d4a8acdb0aa568641f67b712ec4e242354"
+    },
+    {
+      "path": "audits/R2.2.6-REAL-RECORD-INSTANCE-REVIEW.md",
+      "sha256": "a023ca77396ecca438427a0a6d4558b52d3bceddad4060ea055ef4caad5ef36a"
+    },
+    {
+      "path": "audits/crosswalk-schema-contract-validation.json",
+      "sha256": "4e62a091188432b8780981c73eff1b9b9cbad9272c849a5b0ad6ae309e23b881"
+    },
+    {
+      "path": "records/model-b-selection-record.json",
+      "sha256": "f7b47c8b2ba17193e3a1cded58c4e988a9c8d4ceb8c2f25fe2047685857e182d"
+    },
+    {
+      "path": "records/model-b-selection-source.json",
+      "sha256": "95f17039c9eeda8a189cd8240c1d700df90a362eac1eed87047ac74829001531"
+    },
+    {
+      "path": "records/project-governance-scope-manifest.json",
+      "sha256": "a818077ef27b31e5a1bea26caad5320ef70298a1b5df32e003bd929c8ebc21db"
+    },
+    {
+      "path": "records/record-schema-instance-map.json",
+      "sha256": "6215dbff6414c98ee694f7c34fdcda3034534b676cb569977c3ddda9cb10f678"
+    },
+    {
+      "path": "schemas/model-b-selection-record.schema.json",
+      "sha256": "44b384f7dbd509637ce44978c877200ace8c6968e02edb232c8200ffb96f8c69"
+    },
+    {
+      "path": "tools/validate_candidate_r2_2_6_record_instances.py",
+      "sha256": "675d6ffeb07306ca2dce254f5f57dea8977e0cc4f42d38f26f8dcb3beb255af0"
+    }
+  ],
+  "output_archive_filename": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.6.zip",
+  "output_archive_size_bytes": 13528825,
+  "output_archive_sha256": "dedfdebfb8ddd51e58f780b81ef3384dd060f008c51126a1382455984efc759c",
+  "output_package_payload_file_count": 159,
+  "policy_id": "STAGENT-R7-BOOTSTRAP-POLICY",
+  "policy_version": "1.1.0",
+  "document_schema_version": "2",
+  "predicate_schema_version": "2",
+  "policy_digest": "7de7f1ee6731c199ed9b85b625e57f6f242414503abc771228ca219ddbb2e1c0",
+  "schema_record_type_mapping_count": 25,
+  "actual_schema_bound_record_instances": 2,
+  "not_instantiated_schema_record_types": 23,
+  "archive_profile": {
+    "format": "ZIP",
+    "compression": "STORED",
+    "entry_order": "LEXICOGRAPHICAL",
+    "entry_timestamp_utc": "2026-12-27T00:00:00Z",
+    "file_mode": "0100644"
+  },
+  "non_authorizations": [
+    "No identity verification",
+    "No GitHub account-control verification",
+    "No signing key or declaration signature",
+    "No Witness attestation",
+    "No Registry deployment or event",
+    "No external Anchor",
+    "No authority establishment",
+    "No implementation or merge authorization"
+  ],
+  "overlay_archive_encoding": "BASE64_CHUNK_CONCATENATION",
+  "overlay_archive_size_bytes": 15992,
+  "overlay_chunk_size_chars": 1800,
+  "overlay_chunks": [
+    {
+      "path": "overlay/chunks/overlay-001.b64",
+      "characters": 1800,
+      "sha256": "51d30f79dc24646987280d4bbd39b9670a4e80226592a066d910b70ff265312a"
+    },
+    {
+      "path": "overlay/chunks/overlay-002.b64",
+      "characters": 1800,
+      "sha256": "e5ea1b6a6b76f9c0b42340a213299cbb46e091301eda6bdb4cdce1cb3c4531d5"
+    },
+    {
+      "path": "overlay/chunks/overlay-003.b64",
+      "characters": 1800,
+      "sha256": "4b1d07d853b41631306e6c9b2f27ddfcdfa0acae94b087b613b074f5407fb284"
+    },
+    {
+      "path": "overlay/chunks/overlay-004.b64",
+      "characters": 1800,
+      "sha256": "e97e7326e04b821b36a15c5cfb65a27cdcfc04a74036493dcc64fa7924e8d1ca"
+    },
+    {
+      "path": "overlay/chunks/overlay-005.b64",
+      "characters": 1800,
+      "sha256": "03914593f209444f6a2fda21f147ba9d4ea575aef909077df4a45aa1a9a8e674"
+    },
+    {
+      "path": "overlay/chunks/overlay-006.b64",
+      "characters": 1800,
+      "sha256": "ff90c599be4ad4c8f6d31810dae9318486f275f9c393507140e349b539e57006"
+    },
+    {
+      "path": "overlay/chunks/overlay-007.b64",
+      "characters": 1800,
+      "sha256": "cd5afcc3d955e057649ceb671ba78082e630658c485f4d8601d125d4b93fde10"
+    },
+    {
+      "path": "overlay/chunks/overlay-008.b64",
+      "characters": 1800,
+      "sha256": "f34e9a40a65056d4a8036623ed740d78925f2e2b3937da70eedbca47f9b3b6ea"
+    },
+    {
+      "path": "overlay/chunks/overlay-009.b64",
+      "characters": 1800,
+      "sha256": "8b299c9fbf43d62e0cab280bd0ccbf181ec10d6e73f181fe0fa7f60ca75127b4"
+    },
+    {
+      "path": "overlay/chunks/overlay-010.b64",
+      "characters": 1800,
+      "sha256": "83e2f78abba16ea685a6e77f9e73fe18eaa938315c82af16cfe27d0d6b820e17"
+    },
+    {
+      "path": "overlay/chunks/overlay-011.b64",
+      "characters": 1800,
+      "sha256": "28dfc4f46e6b24d76af52527b9ebdac95415684f7213c333293fd238a3ab6831"
+    },
+    {
+      "path": "overlay/chunks/overlay-012.b64",
+      "characters": 1524,
+      "sha256": "7262eac5627998b70fa978f95c7dd80271d12215cbbac7350984127357fe277a"
+    }
+  ],
+  "overlay_archive_sha256": "73be98bc90262dc8869327d8322400b44c1d2764745cbddd34ed599a0ca237f1",
+  "post_overlay_files": [
+    {
+      "path": "schemas/schema-version-matrix.json",
+      "source_path": "post-overlay/schemas/schema-version-matrix.json",
+      "sha256": "f023a43ea2b27b476011eb6b78e9f06d6264cefb4965fa91a68d8692398906e4"
+    }
+  ]
+}

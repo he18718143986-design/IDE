@@ -1,0 +1,90 @@
+{
+  "archive": {
+    "parts": 14,
+    "payload_files": 159,
+    "payload_sha256_entries_verified": 159,
+    "sha256": "dedfdebfb8ddd51e58f780b81ef3384dd060f008c51126a1382455984efc759c",
+    "size_bytes": 13528825,
+    "zip_crc": "PASS"
+  },
+  "audit_version": 3,
+  "candidate_revision": "R2.2.6",
+  "candidate_source": {
+    "commit": "fa42515a798f4a6bf54b17364a293b09cc1e579f",
+    "ref_kind": "immutable_commit",
+    "repository": "he18718143986-design/IDE"
+  },
+  "json_schema": {
+    "dialect": "Draft 2020-12",
+    "instances_validated": 2,
+    "local_refs_resolved": 382,
+    "record_schema_instance_map": {
+      "actual_schema_bound_instances": [
+        {
+          "instance_path": "records/model-b-selection-record.json",
+          "instance_sha256": "f7b47c8b2ba17193e3a1cded58c4e988a9c8d4ceb8c2f25fe2047685857e182d",
+          "record_type": "MODEL_B_SELECTION_RECORD",
+          "schema_path": "schemas/model-b-selection-record.schema.json"
+        },
+        {
+          "instance_path": "records/project-governance-scope-manifest.json",
+          "instance_sha256": "a818077ef27b31e5a1bea26caad5320ef70298a1b5df32e003bd929c8ebc21db",
+          "record_type": "PROJECT_GOVERNANCE_SCOPE_MANIFEST",
+          "schema_path": "schemas/project-scope-manifest.schema.json"
+        }
+      ],
+      "historical_unmapped_records_excluded": [
+        {
+          "path": "audits/R2.2.4-PARENT-LINEAGE-RESOLUTION.json",
+          "reason": "Historical lineage audit record; intentionally not part of the current Policy 1.1.0 Schema record catalog and not counted as a current candidate instance.",
+          "record_type": "STAGENT_R7_R2_2_4_PARENT_LINEAGE_RESOLUTION"
+        }
+      ],
+      "not_instantiated_record_types": 23,
+      "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.6/records/record-schema-instance-map.json",
+      "result": "PASS",
+      "schema_record_type_mapping_count": 25
+    },
+    "record_type_mappings": 25,
+    "schemas_checked": 28,
+    "validator": "jsonschema==4.23.0 Draft202012Validator"
+  },
+  "negative_tests": [
+    {
+      "expected_rejection_matched": true,
+      "name": "tampered_part",
+      "reason": "Git blob SHA-1 mismatch",
+      "rejected_by": "candidate-integrity assertion",
+      "result": "PASS"
+    },
+    {
+      "expected_rejection_matched": true,
+      "name": "reordered_parts",
+      "reason": "part order mismatch",
+      "rejected_by": "candidate-integrity assertion",
+      "result": "PASS"
+    },
+    {
+      "expected_rejection_matched": true,
+      "name": "deleted_part",
+      "reason": "part count mismatch",
+      "rejected_by": "candidate-integrity assertion",
+      "result": "PASS"
+    },
+    {
+      "expected_rejection_matched": true,
+      "name": "modified_json_field",
+      "reason": "Draft 2020-12 validator rejected modified instance field 'record_type' in Stagent_R7_Policy_v1.1.0_Candidate_R2.2.6/records/model-b-selection-record.json: 'record_type' is a required property",
+      "rejected_by": "candidate-integrity assertion",
+      "result": "PASS"
+    },
+    {
+      "expected_rejection_matched": true,
+      "name": "broken_local_ref",
+      "reason": "referencing rejected broken local $ref: https://candidate.invalid/missing-candidate-schema.json#/definitions/nope",
+      "rejected_by": "candidate-integrity assertion",
+      "result": "PASS"
+    }
+  ],
+  "result": "PASS"
+}

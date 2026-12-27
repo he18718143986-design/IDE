@@ -1,0 +1,15 @@
+{
+  "candidate_revision": "R2.2.6",
+  "candidate_source_sha": "fa42515a798f4a6bf54b17364a293b09cc1e579f",
+  "parent_source_sha": "12f075be44200dba942164047848cbb2ecddda25",
+  "parent_archive_sha256": "271f645fd3c40af13788554fb700fd121fe3fedcd2579b2c765d7f53098eaf8c",
+  "overlay_sha256": "73be98bc90262dc8869327d8322400b44c1d2764745cbddd34ed599a0ca237f1",
+  "overlay_files_verified": 11,
+  "transient_bytecode_files_removed": 12,
+  "archive_filename": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.6.zip",
+  "archive_size_bytes": 13528825,
+  "archive_sha256": "dedfdebfb8ddd51e58f780b81ef3384dd060f008c51126a1382455984efc759c",
+  "archive_parts": 14,
+  "package_payload_file_count": 159,
+  "result": "PASS_R2_2_6_DETERMINISTIC_MATERIALIZATION"
+}

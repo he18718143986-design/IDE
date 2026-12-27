@@ -1,0 +1,21 @@
+{
+  "document_type": "STAGENT_R7_SCHEMA_VERSION_MATRIX",
+  "document_schema_version": "2",
+  "supported_pairs": [
+    {
+      "policy_version": "1.0.0",
+      "document_schema_version": "1",
+      "predicate_schema_version": "1",
+      "status": "HISTORICAL_ONLY"
+    },
+    {
+      "policy_version": "1.1.0",
+      "document_schema_version": "2",
+      "predicate_schema_version": "2",
+      "status": "CANDIDATE_R2_2_6",
+      "candidate_revision": "R2.2.6"
+    }
+  ],
+  "rejected_combinations": "Any unknown version or any mixed policy/document/predicate schema tuple is REJECT.",
+  "candidate_revision_note": "Candidate revision R2.2.6 is an independently versioned child of the immutable R2.2.5 archive. It adds two actual, Schema-validated records (MODEL_B_SELECTION_RECORD and a DENY-by-default, zero-resource PROJECT_GOVERNANCE_SCOPE_MANIFEST), and an explicit 25-mapping / 2-instance / 23-not-instantiated inventory. The historical R2.2.4 lineage record is explicitly excluded from the current Schema mapping. Policy version remains 1.1.0 and Document/Predicate Schema pair remains 2/2. The candidate remains unsigned, unadopted and not frozen."
+}
