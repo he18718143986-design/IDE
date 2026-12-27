@@ -144,7 +144,7 @@ The current R2.2.5 archive is now unambiguously identified as the R2.2.6 parent.
 | Option | Result | Reason |
 |---|---|---|
 | **A — evidence/materialization child only** | **Not supported** | The package contains evidence additions and transient-file normalization, but it also changes a catalogued Schema's required validation contract and changes the Schema Version Matrix. |
-| **B — distinct normative candidate** | **Not established under the existing Policy** | R2.2.6 declares itself a new candidate revision, but the unchanged Policy still names Candidate R2.2.5 in the version matrix, required Genesis package, and DAG P node/record. No coherent Policy/Schema/Candidate tuple or authorization instrument for the R2.2.6 schema delta is present. |
+| **B — distinct normative candidate** | **Not established under the existing Policy** | R2.2.6 declares itself a new candidate revision, but the unchanged Policy still names Candidate R2.2.5 in the version matrix, required Genesis package, and DAG P node/record. The candidate's self-declaration cannot override that conflict. The existing pre-establishment correction rule describes a new-package / new-signature / new-Initial-Anchor path, but no completed disposition maps this Schema delta coherently into that path. |
 | **C — unresolved** | **SELECTED** | The package is byte-distinct and contains a substantive Schema contract change, but existing normative identity declarations conflict and no authorized resolution reconciles them. |
 
 This is not a statement that the new Schema field is undesirable. It is a statement that its normative placement and authorization are unresolved.
@@ -159,7 +159,7 @@ Existing Policy text supplies a pre-establishment correction rule:
 - `/required_genesis_package`: exact Bootstrap Policy v1.1.0 Candidate R2.2.5.
 - `/predicate_schema/acceptance_conditions/BP-17_ALL_PACKAGE_DIGESTS_AND_VERSIONS_CONSISTENT`: all artifacts, versions, schemas and digests must form one internally consistent evidence graph.
 
-The correction rule explains how a material correction must be handled; it does not, by itself, establish that the R2.2.6 Schema change has been authorized or that the unchanged Policy 1.1.0 / Schema 2/2 tuple may be reassigned to R2.2.6. No Policy revision, signature, Initial Anchor, or authoritative supersession record for that reassignment is present.
+The pre-establishment rule is the applicable rule for this draft/unadopted state. It requires any material correction to be carried as a new package version, with a new signature and a new Initial Genesis Anchor; it does not state that a post-establishment supersession record is required before establishment. No signature or Initial Genesis Anchor exists yet, but their absence is not treated here as proof that the draft candidate is invalid. The unresolved issue is prior to signing: the unchanged Policy still identifies Candidate R2.2.5 for the 1.1.0/2/2 tuple, while R2.2.6's Schema Version Matrix assigns that same tuple to R2.2.6. Existing normative text does not itself reconcile this reassignment or state that a Schema 2 content change can retain the same Schema version. A future disposition must apply the pre-establishment correction rule and produce a coherent package/Schema identity. The post-establishment supersession rule is a separate lifecycle path and is not imported into this case.
 
 GitHub commits, PR state, Actions job success, the candidate's own revision labels, and AI review are evidence only. They do not create the missing normative authorization.
 
@@ -191,3 +191,58 @@ An authorized normative resolution must choose and document one coherent path:
 2. Treat the Schema change as a material normative correction and produce a coherent new package/Policy/Schema identity with the version matrix, required Genesis package, source lineage, and all relevant digests aligned under the existing pre-establishment correction rule.
 
 This review does not choose either path and does not authorize implementation or publication of a new formal candidate.
+
+
+## 11. Independent byte-comparison and schema-semantics follow-up — 2026-12-27
+
+This section records a fresh direct comparison of the extracted R2.2.5 parent archive and R2.2.6 output archive after WP-1 was independently closed.
+
+### 11.1 Exact Policy identity
+
+The R2.2.5 and R2.2.6 packages contain byte-identical files:
+
+- Policy JSON: 156,754 bytes; SHA-256 `c57a333d5b69255f869edbefb0d09116d92669e3b402c5d4158e664dcaa32d22`.
+- Canonical Policy bytes: 129,991 bytes; SHA-256 `9e505779f93804141b291de43a70b4c8b7bb2b0bf808711a090d3fac5d0c41fb`.
+- Policy Identity record and Policy digest sidecar are also byte-identical.
+- Recomputed domain-separated digest, using `SHA-256(UTF8("STAGENT-R7-BOOTSTRAP-POLICY-V1.1.0") || 0x00 || canonical_policy_bytes)`, is `7de7f1ee6731c199ed9b85b625e57f6f242414503abc771228ca219ddbb2e1c0`.
+
+This supports the same Policy Identity across the two selected archives; it does not imply the same Schema Identity.
+
+### 11.2 Exact Schema inventory and changed validation semantics
+
+The Policy `record_schema_catalog.schemas` list contains 29 filenames. In both extracted packages, the actual `schemas/` directory contains exactly those 29 files: 28 Draft 2020-12 JSON Schema documents plus `schema-version-matrix.json`; there are no missing or uncatalogued paths.
+
+Across those 29 files:
+- 27 are byte-identical.
+- `schemas/model-b-selection-record.schema.json` changes from SHA-256 `07cc3d2e4d078e09166525626c847445b29589e6f17b94a2a0e105ac0a4f1886` to `44b384f7dbd509637ce44978c877200ace8c6968e02edb232c8200ffb96f8c69`.
+- `schemas/schema-version-matrix.json` changes from SHA-256 `b4e00734c65341096c7f8e71b46e6c73a725826afe1ced7f4b3b51bbcf804301` to `f023a43ea2b27b476011eb6b78e9f06d6264cefb4965fa91a68d8692398906e4`.
+
+The Model B Schema retains `document_schema_version: "2"` in both packages. The R2.2.5 Schema does not list `decision_time_precision` as required; R2.2.6 adds it to the `required` array and defines its enum plus a conditional UTC-midnight pattern for date-only normalized values.
+
+A local Draft 2020-12 validation check was run with a registry populated from the package-local Schema files:
+- The actual R2.2.6 Model B record validates against the R2.2.6 Schema and fails against the R2.2.5 Schema because the new field is an additional property.
+- The same record with `decision_time_precision` removed validates against the R2.2.5 Schema and fails against the R2.2.6 Schema because the field is required.
+
+This is a direct compatibility/validation-semantic difference, not merely an added record instance. The Schema Version Matrix independently changes from `CANDIDATE_R2_2_5` to `CANDIDATE_R2_2_6` for the same `(1.1.0, 2, 2)` tuple.
+
+### 11.3 Package delta and dependency distinction
+
+The extracted package comparison found 153 common paths, seven R2.2.6-only paths, and twelve R2.2.5-only transient bytecode paths. Six common paths changed: the package checksum manifest, README, package-status audit, crosswalk-schema-contract-validation audit, Model B Schema, and Schema Version Matrix.
+
+The changed `audits/crosswalk-schema-contract-validation.json` is an audit artifact; it is not the normative Crosswalk. The normative Crosswalk and DAG files are byte-identical between the two selected archives. The actual Schema directory inventory remains complete at 29/29, but its content identity changes at two catalogued paths.
+
+### 11.4 Identity-record closure
+
+R2.2.6's child source commit is supplied by the materialization audit, not by `CANDIDATE-SOURCE-MANIFEST.json`; the in-package `CANDIDATE-REVISION.json` does not itself bind that child source commit, overlay digest, and final archive digest. The package checksum manifest identifies payload files, while the external source manifest, materialization audit, and archive-parts manifest identify derivation and distribution. These records are individually reproducible but are not yet one canonical Candidate Identity Manifest.
+
+### 11.5 Updated WP-2 conclusion
+
+The direct comparison strengthens, rather than changes, the existing disposition:
+
+- Policy Identity: **PASS** — Policy JSON and canonical Policy bytes are identical.
+- Schema Identity: **BLOCKED** — the catalog is complete by path, but two catalogued artifacts change under the unchanged declared 2/2 pair; one change alters accepted/rejected records.
+- Candidate archive-byte identity: **PASS** — exact ZIP bytes and remote part identities are independently reproducible.
+- Normative Candidate Identity: **BLOCKED** — Policy/Genesis/DAG declarations still name R2.2.5 while the R2.2.6 Schema Version Matrix assigns the same tuple to R2.2.6.
+- R2.2.6 classification: **C — UNRESOLVED**.
+
+No candidate content was changed. P0-D Genesis/E0/Initial Anchor binding remains for WP-3 and is not adjudicated by this addendum.
