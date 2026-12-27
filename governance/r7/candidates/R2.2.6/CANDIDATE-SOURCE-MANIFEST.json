@@ -1,0 +1,86 @@
+{
+  "manifest_type": "STAGENT_R7_CANDIDATE_SOURCE_MANIFEST",
+  "candidate_revision": "R2.2.6",
+  "repository": "he18718143986-design/IDE",
+  "candidate_source_branch": "r7/candidate-r2.2.6-real-record-instances",
+  "parent_candidate_revision": "R2.2.5",
+  "parent_source_commit": "12f075be44200dba942164047848cbb2ecddda25",
+  "parent_archive_path": "governance/r7/candidates/R2.2.5/distribution",
+  "parent_archive_filename": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5.zip",
+  "parent_archive_size_bytes": 10746746,
+  "parent_archive_sha256": "271f645fd3c40af13788554fb700fd121fe3fedcd2579b2c765d7f53098eaf8c",
+  "overlay_archive_filename": "overlay.tar.gz",
+  "overlay_archive_sha256": "92f9838b86b95179c6c2414be02b056af7baef81985201cc9c48ddac5ee3e3b1",
+  "overlay_file_count": 10,
+  "overlay_files": [
+    {
+      "path": "CANDIDATE-REVISION.json",
+      "sha256": "2601e3311d6a37f184743660d3720e506c96aa5c0dd56c9802fc0bcc0d1c7845"
+    },
+    {
+      "path": "README.md",
+      "sha256": "a72bce2efb716d6bb8a7484127fe7a1c091ca65189e510f9df6bf0817ed6b3c1"
+    },
+    {
+      "path": "audits/PACKAGE-STATUS.md",
+      "sha256": "4f8701c7a5b29d7f26258eb5856234d4a8acdb0aa568641f67b712ec4e242354"
+    },
+    {
+      "path": "audits/R2.2.6-REAL-RECORD-INSTANCE-REVIEW.md",
+      "sha256": "a023ca77396ecca438427a0a6d4558b52d3bceddad4060ea055ef4caad5ef36a"
+    },
+     {
+        "path": "records/model-b-selection-record.json",
+        "sha256": "f7b47c8b2ba17193e3a1cded58c4e988a9c8d4ceb8c2f25fe2047685857e182d"
+    },
+    {
+      "path": "records/model-b-selection-source.json",
+      "sha256": "95f17039c9eeda8a189cd8240c1d700df90a362eac1eed87047ac74829001531"
+    },
+    {
+      "path": "records/project-governance-scope-manifest.json",
+      "sha256": "a818077ef27b31e5a1bea26caad5320ef70298a1b5df32e003bd929c8ebc21db"
+    },
+   {
+      "path": "records/record-schema-instance-map.json",
+      "sha256": "6215dbff6414c98ee694f7c34fdcda3034534b676cb569977c3ddda9cb10f678"
+    },
+    {
+      "path": "schemas/model-b-selection-record.schema.json",
+      "sha256": "44b384f7dbd509637ce44978c877200ace8c6968e02edb232c8200ffb96f8c69"
+    },
+    {
+      "path": "tools/validate_candidate_r2_2_6_record_instances.py",
+      "sha256": "675d6ffeb07306ca2dce254f5f57dea8977e0cc4f42d38f26f8dcb3beb255af0"
+    }
+  ],
+  "output_archive_filename": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.6.zip",
+  "output_archive_size_bytes": 13529025,
+  "output_archive_sha256": "1e88b135ad22a5e7819535056e90e95f4c1a5eb2247cc340113e0c56e91648a9",
+  "output_package_payload_file_count": 159,
+  "policy_id": "STAGENT-R5-BOOTSTRAP-POLICY",
+  "policy_version": "1.1.0",
+  "document_schema_version": "2",
+  "predicate_schema_version": "2",
+  "policy_digest": "7de7f1ee6731c199ed9b85b625e57f6f242414503abc771228ca219ddbb2e1c0",
+  "schema_record_type_mapping_count": 25,
+  "actual_schema_bound_record_instances": 2,
+  "not_instantiated_schema_record_types": 23,
+  "archive_profile": {
+    "format": "ZIP",
+    "compression": "STORED",
+    "entry_order": "LEXICOGRAPHIC",
+    "entry_timestamp_utc": "2026-12-27T00:00:00Z",
+    "file_mode": "0100644"
+  },
+  "non_authorizations": [
+    "No identity verification",
+    "No GitHub account-control verification",
+    "No signing key or declaration signature",
+    "No Witness attestation",
+    "No Registry deployment or event",
+    "No external Anchor",
+    "No authority establishment",
+    "No implementation or merge authorization"
+  ]
+}
