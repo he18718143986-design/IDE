@@ -325,40 +325,54 @@ def main():
                 rebuild(altered)
 
             def modify():
-                source_name, source_obj = next(
-                    (
-                        (name, obj)
-                        for name, obj in sorted(documents.items())
-                        if name not in schemas
-                        and isinstance(obj, dict)
-                        and bool(obj)
-                        and name.startswith(prefix)
-                    ),
-                    (None, None),
-                )
-                req(
-                    source_name is not None,
-                    "no JSON payload document available for modify negative test",
-                )
-                relative_path = source_name[len(prefix):]
-                original_digest = rows.get(relative_path)
-                req(
-                    original_digest is not None,
-                    "modify negative test source is absent from package checksum manifest",
-                )
-                mutated = copy.deepcopy(source_obj)
-                field = sorted(mutated)[0]
-                mutated[field] = "__R7_NEGATIVE_TEST_MUTATION__"
-                mutated_bytes = (
-                    json.dumps(mutated, sort_keys=True, separators=(",", ":")) + "\n"
-                ).encode("utf-8")
-                if sha(mutated_bytes) == original_digest:
-                    raise AssertionError(
-                        "modified JSON field unexpectedly retained package digest"
-                    )
-                raise CandidateValidationError(
-                    "package checksum rejected modified JSON field "
-                    f"{field!r} in {source_name}"
+                # Mutate one of the explicitly mapped, real candidate records in memory.
+                # This must be rejected by its Draft 2020-12 validator itself, not merely
+                # by the ZIP's package checksum manifest.
+                for source_name, source_obj, schema_path, schema, validator in instances:
+                    for field in schema.get("required", []):
+                        if field in source_obj:
+                            mutated = copy.deepcopy(source_obj)
+                            del mutated[field]
+                            errors = list(validator.iter_errors(mutated))
+                            if errors:
+                                DIAGNOSTICS["modified_json_field_negative"] = {
+                                    "instance_path": source_name[len(prefix):],
+                                    "schema_path": schema_path[len(package_directory) + 1:],
+                                    "field": field,
+                                    "mutation": "remove_required_property",
+                                    "rejected_by": "Draft202012Validator",
+                                    "error": errors[0].message,
+                                }
+                                raise CandidateValidationError(
+                                    "Draft 2020-12 validator rejected modified instance "
+                                    f"field {field!r} in {source_name}: {errors[0].message}"
+                                )
+
+                    for field, property_schema in schema.get("properties", {}).items():
+                        if field not in source_obj or not isinstance(property_schema, dict):
+                            continue
+                        for bad_value in (None, {}, [], "__R7_NEGATIVE_TEST_MUTATION__", -987654321):
+                            if bad_value == source_obj[field]:
+                                continue
+                            mutated = copy.deepcopy(source_obj)
+                            mutated[field] = bad_value
+                            errors = list(validator.iter_errors(mutated))
+                            if errors:
+                                DIAGNOSTICS["modified_json_field_negative"] = {
+                                    "instance_path": source_name[len(prefix):],
+                                    "schema_path": schema_path[len(package_directory) + 1:],
+                                    "field": field,
+                                    "mutation": "replace_with_schema-invalid_value",
+                                    "rejected_by": "Draft202012Validator",
+                                    "error": errors[0].message,
+                                }
+                                raise CandidateValidationError(
+                                    "Draft 2020-12 validator rejected modified instance "
+                                    f"field {field!r} in {source_name}: {errors[0].message}"
+                                )
+
+                raise AssertionError(
+                    "could not produce a schema-invalid mutation from either mapped real record"
                 )
 
             def broken_ref():
@@ -427,7 +441,7 @@ def main():
                     "modified_json_field",
                     modify,
                     lambda reason: reason.startswith(
-                        "package checksum rejected modified JSON field "
+                        "Draft 2020-12 validator rejected modified instance field "
                     ),
                 ),
                 (
@@ -468,18 +482,8 @@ def main():
                     "path": "ARCHIVE-PARTS.json",
                 },
                 "modified_json_field": {
-                    "kind": "immutable_candidate_archive_payload_json",
-                    "path": next(
-                        item["reason"].split(" in ", 1)[-1]
-                        for item in negative_tests
-                        if item["name"] == "modified_json_field"
-                        and item["result"] == "PASS"
-                    ) if any(
-                        item["name"] == "modified_json_field"
-                        and item["result"] == "PASS"
-                        for item in negative_tests
-                    ) else None,
-                    "assertion": "mutated payload SHA-256 differs from declared checksum",
+                    "kind": "schema_bound_candidate_record_instance",
+                    **DIAGNOSTICS.get("modified_json_field_negative", {}),
                 },
                 "broken_local_ref": {
                     "kind": "copied_candidate_schema_with_deliberately_broken_ref",
