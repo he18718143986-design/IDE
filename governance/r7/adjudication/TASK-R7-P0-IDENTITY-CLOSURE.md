@@ -57,6 +57,8 @@ P0-B (E0 technical freeze semantics) and P0-C (Model B authority interpretation)
 
 **Exit evidence:** reproducible source inventory and archive verification record.
 
+**WP-1 status:** PASS for the current R2.2.5 parent and R2.2.6 output archive. Historical R2.2.5 archive variants and the unresolved 151-to-164 payload-count history are recorded in [WP-1 evidence](./WP-1-IMMUTABLE-SOURCE-RECONSTRUCTION.md); WP-2 must account for them without silently collapsing distinct byte identities.
+
 ### WP-2 — Three-layer identity adjudication (P0-A)
 For each candidate, separately establish:
 
@@ -167,7 +169,7 @@ Deliver:
 
 This task is complete only when all are satisfied:
 
-- [ ] R2.2.5 and R2.2.6 source archives are independently reconstructible and integrity-verified.
+- [x] R2.2.5 and R2.2.6 source archives are independently reconstructible and integrity-verified. See [WP-1 Immutable Source Reconstruction Evidence](./WP-1-IMMUTABLE-SOURCE-RECONSTRUCTION.md).
 - [ ] Policy, Schema, and Candidate identities are separately defined and their mapping is unambiguous.
 - [ ] R2.2.6 receives an evidence-backed identity classification or is explicitly left unresolved.
 - [ ] Genesis/E0/Initial Anchor field trace is complete.
