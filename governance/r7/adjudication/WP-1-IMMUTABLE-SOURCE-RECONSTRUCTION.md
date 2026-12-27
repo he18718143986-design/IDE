@@ -146,3 +146,45 @@ An archive digest, source commit, Git blob identity, Policy Digest, and CI artif
 - Historical R2.2.5 byte variants are disclosed rather than silently collapsed. The earlier `40ae2…` local ZIP bytes remain unavailable in this run, and the reason for the 151-to-164 payload count change remains open for WP-2.
 
 This PASS does not decide whether R2.2.6 is an evidence/materialization child or a distinct normative candidate. It does not decide Genesis binding, Policy freeze, Genesis signing, Trust Root establishment, adoption, or implementation authorization. No formal candidate was edited or reissued.
+
+
+## 7. Independent reconstruction follow-up — 2026-12-27
+
+This follow-up independently re-opened the published GitHub Actions artifacts and rechecked the candidate archive bytes against the immutable remote Git distribution objects. It supersedes the earlier limitation in `governance/r7/adjudication/evidence/source-inventory.md` that the R2.2.5 parent archive had not yet been separately re-extracted for byte comparison.
+
+### 7.1 R2.2.5 artifact-to-remote-parts verification
+
+- GitHub Actions artifact: `17961520682` (workflow run `52072386613`; artifact wrapper SHA-256 `d06bf8b0011f1e78c1ad31477e41e803a98ddb3523e27b8cc441bbee1cd08dbc`).
+- The wrapper contains the candidate ZIP, not a ZIP of the fourteen distribution parts.
+- Extracted candidate ZIP: 10,746,746 bytes; SHA-256 `271f645fd3c40af13788554fb700fd121fe3fedcd2579b2c765d7f53098eaf8c`.
+- ZIP CRC: PASS; 166 ZIP entries including the checksum manifest and directory entry; 164 payload checksum rows.
+- All 164 payload SHA-256 values verified; the checksum path set exactly equals the actual payload path set.
+- The candidate ZIP was split using the published 767,625-byte part size. All fourteen resulting chunks' Git Blob SHA-1 values matched the fourteen part entries in the recursive Git tree at R2.2.5 parent commit `12f075be44200dba942164047848cbb2ecddda25`: **14/14 matched**.
+- Therefore the extracted R2.2.5 candidate ZIP bytes are exactly the concatenation represented by the remote distribution part blobs at the pinned parent commit. This closes the earlier gap between the CI artifact ZIP and the repository's distributed part objects.
+
+### 7.2 R2.2.6 artifact-to-remote-parts verification
+
+Two independently downloaded Actions materialization artifacts were checked:
+
+| Artifact ID | Workflow run | Wrapper SHA-256 | Candidate ZIP SHA-256 |
+|---|---|---|---|
+| `17964317412` | `52080995565` | `d80fd1075fd86eb767d2caea4477448591b552e5280558b5efc863339f3f8341` | `dedfdebfb8ddd51e58f780b81ef3384dd060f008c51126a1382455984efc759c` |
+| `17968284287` | `52090728322` | `eff4706078cc58a87703b225c7993e377d8ada2f3626479b12442ded0ddc14ac` | `dedfdebfb8ddd51e58f780b81ef3384dd060f008c51126a1382455984efc759c` |
+
+For both artifacts:
+- Candidate ZIP size: 13,528,825 bytes.
+- ZIP CRC: PASS; 160 ZIP entries including checksum manifest and directory entry.
+- All 159 payload SHA-256 values verified; declared and actual payload inventories exactly match.
+- The fourteen embedded distribution parts concatenate byte-for-byte to the candidate ZIP.
+- Each part's size and Git Blob SHA-1 matched the remote Git tree at archive publication commit `4d4fbb783670587e10d373c2efc0598aa1e5f2f3`: **14/14 matched**.
+
+The candidate conformance job `161038519050` in run `52080995565` completed successfully. The overall workflow run was not wholly successful: Windows unit-test job `161038519169` failed. This record claims the candidate archive/conformance job only, not an all-green workflow.
+
+### 7.3 Source and historical boundaries
+
+- R2.2.6 immutable source commit: `fa42515a798f4a6bf54b17364a293b09cc1e579f`.
+- Its source manifest pins R2.2.5 parent source commit `12f075be44200dba942164047848cbb2ecddda25` and parent archive SHA-256 `271f645fd3c40af13788554fb700fd121fe3fedcd2579b2c765d7f53098eaf8c`.
+- R2.2.6 source overlay and post-overlay Schema Version Matrix remain separate inputs from the output ZIP and from Actions wrapper artifacts. The materialization report's input/output digests, the output ZIP digest, and the wrapper artifact digests identify different byte objects.
+- The earlier R2.2.5 archive variants `16d478…` and `40ae2…` remain historical leads reported by preserved audit records. Their original bytes were not available for fresh reconstruction in this follow-up; their historical identity and the 151-to-164 payload-count transition remain unresolved. The WP-1 PASS is deliberately scoped to the exact R2.2.5 archive pinned as the R2.2.6 parent and the R2.2.6 output archive, not to a claim that every earlier same-label archive variant has been reconstructed.
+
+**Follow-up result:** R2.2.5 pinned parent archive — independently reconstructed and linked to remote part blobs; R2.2.6 output archive — independently reconstructed and linked to remote part blobs. The scoped WP-1 exit remains **PASS**. Historical same-label archive variants remain disclosed and unresolved; this limitation must carry into WP-2 and must not be silently normalized away.
