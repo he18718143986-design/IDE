@@ -134,17 +134,26 @@ Issue #810 also reports a potential package/schema-inventory binding gap, an unr
 
 These are inherited project-reported findings pending direct inspection and independent adjudication. This Specification does not pre-judge whether any finding is a defect, ambiguity, evidence gap, or permissible interpretation.
 
-## 9. Current status
+## 9. Current adjudication status
 
-| Work package | Initial status | Final status |
-|---|---|---|
-| P0-A | NOT VERIFIED | Pending |
-| P0-B | NOT VERIFIED | Pending |
-| P0-C | NOT VERIFIED | Pending |
-| P0-D | NOT VERIFIED | Pending |
-| P0-E | NOT VERIFIED | Pending |
+| Work package | Normative design result | Operational evidence | Decision record |
+|---|---|---|---|
+| P0-A | BLOCKED — Policy/Schema/Candidate identity is not internally consistent | Package ZIP and 159/159 payload integrity verified | [P0-A](decisions/P0-A-candidate-identity.md) |
+| P0-B | PASS — Freeze is a pre-signature technical artifact lock represented by E0; no separate prior governance approval is required | Actual claimant-bound E0/IDV/ACCTV/KEYBIND not supplied; NOT VERIFIED | [P0-B](decisions/P0-B-pre-genesis-freeze.md) |
+| P0-C | PASS — Model B supplies a bounded internal constitutive authority model | External/legal authority and real establishment evidence NOT VERIFIED | [P0-C](decisions/P0-C-normative-authority.md) |
+| P0-D | BLOCKED — Genesis does not mandatorily bind the complete candidate and Schema content identity | No signed Genesis or anchor evidence | [P0-D](decisions/P0-D-genesis-binding.md) |
+| P0-E | BLOCKED — amendment/recovery principles exist, but successor instrument and cross-version lifecycle contracts are incomplete | No live Registry, supersession, anchor, or recovery events | [P0-E](decisions/P0-E-post-freeze-evolution.md) |
 
-**Overall lifecycle conclusion:** NOT VERIFIED — no final determination has been made by this Specification.
+**Overall lifecycle conclusion:** BLOCKED / NOT COMPLETE. The existing Policy contains a coherent bounded internal bootstrap authority model and a technical pre-signature Freeze mechanism. It does not yet establish one consistent normative candidate identity, Genesis binding of the complete Schema/package bytes, or a fully typed and verifiable post-freeze evolution path.
+
+### 9.1 Cross-package interpretation
+
+- P0-B corrects an overbroad earlier concern: the Policy does specify technical Freeze through E0. The lack of a separate pre-Genesis governance Freeze event is not itself a defect under Model B.
+- P0-C confirms that no prior Product Owner or general candidate-reviewer gate should be invented. The Founder self-establishment mechanism is an internal normative assumption, not external proof of legal ownership or third-party rights.
+- P0-A and P0-D remain material blockers: a package digest identifies R2.2.6 bytes, but the Policy/Schema matrices disagree on the normative candidate and Genesis does not require the package/Schema-inventory digest.
+- P0-E retains the strong append-only, no-in-place-mutation, authority-separation and mode-specific recovery rules, while identifying missing typed successor-instrument and cross-version transition contracts.
+
+No R2.2.5/R2.2.6 artifact was modified. No R2.2.7 was created. No Policy Freeze, Genesis signature, Trust Root, implementation authorization, or release is declared by these adjudications.
 
 ## 10. Change log
 
