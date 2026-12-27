@@ -153,7 +153,10 @@ function verifyArchive(manifestPath) {
         ...options,
       });
     } catch (error) {
-      throw new Error(`unzip ${args[0]} failed: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+      throw new Error(
+        `unzip ${args[0]} failed: ${error instanceof Error ? error.message : String(error)}`,
+        { cause: error },
+      );
     }
   };
   try {
@@ -190,10 +193,10 @@ function verifyArchive(manifestPath) {
       `Expected exactly one PACKAGE-SHA256SUMS.txt, found ${checksumFiles.length}`,
     );
 
-    const checksumText = unzip(
-      ["-p", zipPath, checksumFiles[0]],
-      { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
-    );
+    const checksumText = unzip(["-p", zipPath, checksumFiles[0]], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    });
     const prefix = checksumFiles[0].slice(
       0,
       checksumFiles[0].lastIndexOf("/") + 1,
