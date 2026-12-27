@@ -66,3 +66,24 @@ Material blockers:
 ## 6. Explicit non-claims
 
 This package does not declare Policy Freeze, Genesis adoption, Trust Root establishment, external/legal authority, R2.2.6 validity, or a new candidate. It does not authorize implementation, merge, release, or retroactive repair of historical Genesis records.
+
+## 7. Historical archive limitation and evidence boundary — explicit carry-forward
+
+WP-1's closure is limited to the selected, reconstructible R2.2.5 parent archive and the R2.2.6 output archive used in the independent comparison. The selected current R2.2.5 parent was reconstructed from fourteen remote Git blobs; its recomputed SHA-256 matched the exact parent archive digest pinned by R2.2.6.
+
+This does not resolve every historical archive lead:
+- The earlier local R2.2.5 archive variant identified by abbreviated digest 40ae2… has not been obtained as original bytes in this review.
+- Its reported payload-count difference from 151 to 164 remains unexplained.
+- No claim is made that the missing variant is byte-identical to the selected parent archive or that its provenance is closed.
+
+WP-1/WP-7 may claim reproducibility only for the explicitly selected archives and reconstructed source path. The unresolved 40ae2… variant remains a historical provenance limitation and must be retained in any later evidence index. It must not be silently discarded, normalized to the selected parent, or represented as a verified duplicate.
+
+## 8. P0-B dual-layer status correction
+
+| Layer | Final status | Meaning |
+|---|---|---|
+| Normative semantics | PASS — E0 is the technical pre-signature Freeze mechanism; no separate prior PO/general-review gate is inferred | Narrow interpretation of existing Policy/E0/Crosswalk/DAG contract |
+| Operational execution | NOT VERIFIED | No real claimant-bound E0 with IDV/ACCTV/KEYBIND evidence supplied |
+| Complete candidate/Schema closure | BLOCKED under P0-D | E0's current mandatory fields do not close over all Schema bytes or the complete candidate archive |
+
+The first row must never be presented as proof of the second or third. See the final clarification in P0-B.
