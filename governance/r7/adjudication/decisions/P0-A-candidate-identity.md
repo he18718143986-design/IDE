@@ -49,3 +49,25 @@ Do not select either interpretation without source-grounded reasoning and the au
 - Findings: Pending
 - **Adjudication:** NOT VERIFIED
 - Downstream impact: P0-D and P0-E cannot pass until adopted identity is unambiguous.
+
+ 
+## 7. Independent source adjudication — 2026-12-27
+
+**Final result: BLOCKED.** Sub-findings: Policy Identity value PASS; Schema Identity BLOCKED; normative Candidate Identity BLOCKED; archive-byte identity PASS.
+
+The R2.2.6 Actions materialization artifact `17964317412` was downloaded and extracted. Its inner ZIP SHA-256 was recomputed as `dedfdebfb8ddd51e58f780b81ef3384dd060f008c51126a1382455984efc759c`; all 159 entries in the package's `PACKAGE-SHA256SUMS.txt` verified. The source manifest at `governance/r7/candidates/R2.2.6/CANDIDATE-SOURCE-MANIFEST.json` identifies parent source commit `12f075be44200dba942164047848cbb2ecddda25`, parent archive SHA-256 `271f645fd3c40af13788554fb700fd121fe3fedcd2579b2c765d7f53098eaf8c`, and the R2.2.6 overlay. The R2.2.6 source-overlay commit is `fa42515a798f4a6bf54b17364a293b09cc1e579f`; materialization closeout commit is `89154c84e5c93578d24ac89adf65d6ff4167c27c`.
+
+The extracted Policy canonical bytes are 129,991 bytes, SHA-256 `9e505779f93804141b291de43a70b4c8b7bb2b0bf808711a090d3fac5d0c41fb`. Recomputing the declared domain-separated formula produces Policy digest `7de7f1ee6731c199ed9b85b625e57f6f242414503abc771228ca219ddbb2e1c0`. The R2.2.5 branch's `Policy-Identity.txt` reports the same canonical SHA and Policy digest. R2.2.6 README and source manifest say Policy JSON/canonical bytes/digest are inherited unchanged; the parent archive itself was not separately re-extracted for a fresh byte-for-byte comparison in this review.
+
+The contradiction is directly present in the extracted candidate:
+- Policy JSON `/registry_protocol/version_matrix/1/interpretation`: Candidate R2.2.5 only after explicit signed adoption and all activation gates.
+- Schema matrix `schemas/schema-version-matrix.json`: the same `(1.1.0, 2, 2)` tuple is `CANDIDATE_R2_2_6`, `candidate_revision: R2.2.6`.
+- Policy `/record_schema_catalog` lists Schema filenames and version pair but no per-Schema content digests.
+- Model B Schema SHA-256 is `44b384f7dbd509637ce44978c877200ace8c6968e02edb232c8200ffb96f8c69`; its `required` list adds `decision_time_precision` while retaining Schema 2.
+- Schema matrix SHA-256 is `f023a43ea2b27b476011eb6b78e9f06d6264cefb4965fa91a68d8692398906e4`.
+
+**Interpretation:** the R2.2.6 ZIP has a unique package identity, but the normative identity of the Policy/Schema tuple is inconsistent. Treating R2.2.6 as an evidence/package child is plausible, but the required Schema change affects validation semantics and the Schema matrix itself claims R2.2.6. Treating it as a new normative candidate is also plausible, but the Policy matrix and Policy digest were not revised.
+
+No path is selected here. A competent normative disposition must either retain R2.2.5 as the sole normative candidate and justify/reclassify the Schema change, or publish a new immutable normative candidate with coherent Policy/Schema/Candidate identities and regenerated digests. Do not weaken the inventory assertion, rewrite R2.2.5/R2.2.6, or create R2.2.7 by inference.
+
+**Limit:** parent archive bytes were not independently re-extracted; no Genesis adoption or live Registry evidence exists.
