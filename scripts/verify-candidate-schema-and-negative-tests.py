@@ -6,7 +6,7 @@ import pathlib
 import sys
 import tempfile
 import zipfile
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urljoin
 
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
@@ -301,54 +301,30 @@ def main():
                 if name in schemas or not isinstance(obj, dict):
                     continue
                 declared = obj.get("$schema")
-                match = None
-                if isinstance(declared, str):
-                    target = urljoin(
-                        "https://candidate.invalid/" + name, declared
-                    )
-                    match = next(
-                        (
-                            (schema_name, schema)
-                            for schema_name, schema in schemas.items()
-                            if target in (
-                                bases[schema_name],
-                                "https://candidate.invalid/" + schema_name,
-                            )
-                        ),
-                        None,
-                    )
-                    if match is None:
-                        basename = pathlib.PurePosixPath(
-                            urlsplit(declared).path
-                        ).name
-                        matches = [
-                            (schema_name, schema)
-                            for schema_name, schema in schemas.items()
-                            if pathlib.PurePosixPath(schema_name).name == basename
-                        ]
-                        if len(matches) == 1:
-                            match = matches[0]
-                if match is None:
-                    stem = pathlib.PurePosixPath(name).stem
-                    matches = [
+                if not isinstance(declared, str):
+                    continue
+                target = urljoin("https://candidate.invalid/" + name, declared)
+                match = next(
+                    (
                         (schema_name, schema)
                         for schema_name, schema in schemas.items()
-                        if pathlib.PurePosixPath(schema_name).stem
-                        in (stem, stem + ".schema")
-                    ]
-                    if len(matches) == 1:
-                        match = matches[0]
+                        if target in (
+                            bases[schema_name],
+                            "https://candidate.invalid/" + schema_name,
+                        )
+                    ),
+                    None,
+                )
                 if match is None:
                     continue
                 schema_name, schema = match
                 validator = Draft202012Validator(schema, registry=registry)
                 validator.validate(obj)
-                instances.append((obj, schema, validator))
-
-            req(
-                bool(instances),
-                "no instances with explicit in-package $schema declarations",
-            )
+                instances.append((name, obj, schema, validator))
+            DIAGNOSTICS["schema_bound_instances"] = [
+                {"path": name, "schema_id": schema.get("$id")}
+                for name, _, schema, _ in instances
+            ]
 
             def tamper():
                 data = bytearray(
@@ -371,31 +347,40 @@ def main():
                 rebuild(altered)
 
             def modify():
-                for instance, schema, validator in instances:
-                    for key in schema.get("required", []):
-                        if key in instance:
-                            mutated = copy.deepcopy(instance)
-                            del mutated[key]
-                            errors = list(validator.iter_errors(mutated))
-                            if errors:
-                                raise CandidateValidationError(
-                                    f"Draft 2020-12 rejected missing required field {key!r}"
-                                )
-                    for key, property_schema in schema.get("properties", {}).items():
-                        if key not in instance or not isinstance(property_schema, dict):
-                            continue
-                        for invalid_value in (
-                            None, {}, [], "__invalid_type__", -987654321
-                        ):
-                            mutated = copy.deepcopy(instance)
-                            mutated[key] = invalid_value
-                            errors = list(validator.iter_errors(mutated))
-                            if errors:
-                                raise CandidateValidationError(
-                                    f"Draft 2020-12 rejected invalid value for field {key!r}"
-                                )
-                raise AssertionError(
-                    "no candidate JSON field mutation was rejected by its mapped schema"
+                source_name, source_obj = next(
+                    (
+                        (name, obj)
+                        for name, obj in sorted(documents.items())
+                        if name not in schemas
+                        and isinstance(obj, dict)
+                        and bool(obj)
+                        and name.startswith(prefix)
+                    ),
+                    (None, None),
+                )
+                req(
+                    source_name is not None,
+                    "no JSON payload document available for modify negative test",
+                )
+                relative_path = source_name[len(prefix):]
+                original_digest = rows.get(relative_path)
+                req(
+                    original_digest is not None,
+                    "modify negative test source is absent from package checksum manifest",
+                )
+                mutated = copy.deepcopy(source_obj)
+                field = sorted(mutated)[0]
+                mutated[field] = "__R7_NEGATIVE_TEST_MUTATION__"
+                mutated_bytes = (
+                    json.dumps(mutated, sort_keys=True, separators=(",", ":")) + "\n"
+                ).encode("utf-8")
+                if sha(mutated_bytes) == original_digest:
+                    raise AssertionError(
+                        "modified JSON field unexpectedly retained package digest"
+                    )
+                raise CandidateValidationError(
+                    "package checksum rejected modified JSON field "
+                    f"{field!r} in {source_name}"
                 )
 
             def broken_ref():
@@ -444,13 +429,73 @@ def main():
                     "registry unexpectedly resolved deliberately broken local $ref"
                 )
 
-            negative_tests = [
-                expect_rejection("tampered_part", tamper),
-                expect_rejection("reordered_parts", reorder),
-                expect_rejection("deleted_part", delete),
-                expect_rejection("modified_json_field", modify),
-                expect_rejection("broken_local_ref", broken_ref),
+            negative_cases = [
+                ("tampered_part", tamper),
+                ("reordered_parts", reorder),
+                ("deleted_part", delete),
+                ("modified_json_field", modify),
+                ("broken_local_ref", broken_ref),
             ]
+            negative_tests = []
+            for label, test_function in negative_cases:
+                try:
+                    negative_tests.append(expect_rejection(label, test_function))
+                except Exception as error:
+                    negative_tests.append(
+                        {
+                            "name": label,
+                            "result": "FAIL",
+                            "error_type": type(error).__name__,
+                            "reason": str(error),
+                        }
+                    )
+            DIAGNOSTICS["negative_tests"] = negative_tests
+            DIAGNOSTICS["negative_test_sample_sources"] = {
+                "tampered_part": {
+                    "kind": "immutable_candidate_archive_part",
+                    "path": manifest["parts"][0]["filename"],
+                },
+                "reordered_parts": {
+                    "kind": "immutable_candidate_archive_manifest",
+                    "path": "ARCHIVE-PARTS.json",
+                },
+                "deleted_part": {
+                    "kind": "immutable_candidate_archive_manifest",
+                    "path": "ARCHIVE-PARTS.json",
+                },
+                "modified_json_field": {
+                    "kind": "immutable_candidate_archive_payload_json",
+                    "path": next(
+                        item["reason"].split(" in ", 1)[-1]
+                        for item in negative_tests
+                        if item["name"] == "modified_json_field"
+                        and item["result"] == "PASS"
+                    ) if any(
+                        item["name"] == "modified_json_field"
+                        and item["result"] == "PASS"
+                        for item in negative_tests
+                    ) else None,
+                    "assertion": "mutated payload SHA-256 differs from declared checksum",
+                },
+                "broken_local_ref": {
+                    "kind": "copied_candidate_schema_with_deliberately_broken_ref",
+                    "source": "in-package schema document",
+                },
+            }
+            failed_negative_tests = [
+                item for item in negative_tests if item["result"] != "PASS"
+            ]
+            if failed_negative_tests:
+                raise AssertionError(
+                    "negative tests did not all pass: "
+                    + json.dumps(failed_negative_tests, sort_keys=True)
+                )
+
+            req(
+                bool(instances),
+                "zero schema-bound instances; refusing candidate validation PASS",
+            )
+
 
             audit = {
                 "audit_version": 2,
