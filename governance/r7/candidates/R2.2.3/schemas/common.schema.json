@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.stagent.invalid/r7/1.1.0/common.schema.json",
+  "title": "Stagent R-7 common definitions",
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "identifier": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{3})?Z$"
+    },
+    "artifact_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_type",
+        "artifact_id",
+        "schema_version",
+        "digest"
+      ],
+      "properties": {
+        "artifact_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "artifact_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "schema_version": {
+          "type": "string",
+          "const": "2"
+        },
+        "digest": {
+          "$ref": "#/$defs/sha256"
+        },
+        "storage_uri": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "subject_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subject_id",
+        "issuer_id",
+        "attestation_digest"
+      ],
+      "properties": {
+        "subject_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "issuer_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "attestation_digest": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "signature_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "key_fingerprint",
+        "signature_digest",
+        "signed_bytes_digest",
+        "signer_subject_ref"
+      ],
+      "properties": {
+        "algorithm": {
+          "type": "string",
+          "enum": [
+            "Ed25519",
+            "ECDSA-P256-SHA256",
+            "RSA-PSS-SHA256"
+          ]
+        },
+        "key_fingerprint": {
+          "type": "string",
+          "pattern": "^[A-Fa-f0-9:]{32,128}$"
+        },
+        "signature_digest": {
+          "$ref": "#/$defs/sha256"
+        },
+        "signed_bytes_digest": {
+          "$ref": "#/$defs/sha256"
+        },
+        "signer_subject_ref": {
+          "$ref": "#/$defs/subject_ref"
+        }
+      }
+    }
+  }
+}

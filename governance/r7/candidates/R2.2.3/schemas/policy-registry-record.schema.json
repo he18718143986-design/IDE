@@ -1,0 +1,155 @@
+{
+  "title": "Policy Registry Stream Snapshot Schema 2",
+  "type": "object",
+  "required": [
+    "record_type",
+    "document_schema_version",
+    "policy_id",
+    "policy_version",
+    "document_schema_version_binding",
+    "predicate_schema_version_binding",
+    "project_id",
+    "governance_domain_id",
+    "stream_id",
+    "stream_key_digest",
+    "head_sequence",
+    "head_event_digest",
+    "derived_lifecycle_state",
+    "fork_state",
+    "last_checkpoint_ref",
+    "snapshot_digest",
+    "authority_source"
+  ],
+  "properties": {
+    "record_type": {
+      "const": "POLICY_REGISTRY_STREAM_SNAPSHOT"
+    },
+    "document_schema_version": {
+      "const": "2"
+    },
+    "policy_id": {
+      "const": "STAGENT-R7-BOOTSTRAP-POLICY"
+    },
+    "policy_version": {
+      "type": "string",
+      "enum": [
+        "1.0.0",
+        "1.1.0"
+      ]
+    },
+    "document_schema_version_binding": {
+      "type": "string",
+      "enum": [
+        "1",
+        "2"
+      ]
+    },
+    "predicate_schema_version_binding": {
+      "type": "string",
+      "enum": [
+        "1",
+        "2"
+      ]
+    },
+    "project_id": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "governance_domain_id": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "stream_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "stream_key_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "head_sequence": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "head_event_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "derived_lifecycle_state": {
+      "type": "string",
+      "enum": [
+        "CANDIDATE_RECORDED",
+        "ADOPTED_PENDING_ACTIVATION",
+        "ACTIVE",
+        "SUSPENDED",
+        "REVOKED",
+        "SUPERSEDED",
+        "FORKED"
+      ]
+    },
+    "fork_state": {
+      "type": "string",
+      "enum": [
+        "NONE",
+        "DETECTED",
+        "RECOVERY_PROPOSED",
+        "RESOLVED",
+        "UNRESOLVED"
+      ]
+    },
+    "last_checkpoint_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "snapshot_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "authority_source": {
+      "const": false
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.stagent.invalid/r7/1.1.0/policy-registry-record.schema.json",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "policy_version": {
+            "const": "1.0.0"
+          }
+        },
+        "required": [
+          "policy_version"
+        ]
+      },
+      "then": {
+        "properties": {
+          "document_schema_version_binding": {
+            "const": "1"
+          },
+          "predicate_schema_version_binding": {
+            "const": "1"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "policy_version": {
+            "const": "1.1.0"
+          }
+        },
+        "required": [
+          "policy_version"
+        ]
+      },
+      "then": {
+        "properties": {
+          "document_schema_version_binding": {
+            "const": "2"
+          },
+          "predicate_schema_version_binding": {
+            "const": "2"
+          }
+        }
+      }
+    }
+  ]
+}

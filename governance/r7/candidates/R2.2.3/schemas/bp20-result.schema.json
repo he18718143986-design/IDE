@@ -1,0 +1,100 @@
+{
+  "title": "BP20_RESULT Schema 2",
+  "type": "object",
+  "required": [
+    "record_type",
+    "document_schema_version",
+    "policy_version",
+    "claim_id",
+    "bpr_pre20_digest",
+    "terminal_intent_digest",
+    "checks",
+    "status",
+    "verified_at",
+    "verifier_subject_ref",
+    "result_digest",
+    "bp01_to_bp19_result_digest",
+    "target_state",
+    "final_anchor_request_id"
+  ],
+  "properties": {
+    "record_type": {
+      "const": "BP20_RESULT"
+    },
+    "document_schema_version": {
+      "const": "2"
+    },
+    "policy_version": {
+      "const": "1.1.0"
+    },
+    "claim_id": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "bpr_pre20_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "terminal_intent_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "checks": {
+      "type": "object",
+      "required": [
+        "pre20_contains_exactly_bp01_to_bp19",
+        "t_refs_pre20_and_upstream_only",
+        "t_has_target_state_and_preallocated_request_id",
+        "t_has_no_bpr_final_bp20_or_final_receipt",
+        "initial_anchor_receipt_is_verified",
+        "all_digest_bindings_match"
+      ],
+      "properties": {
+        "pre20_contains_exactly_bp01_to_bp19": {
+          "const": true
+        },
+        "t_refs_pre20_and_upstream_only": {
+          "const": true
+        },
+        "t_has_target_state_and_preallocated_request_id": {
+          "const": true
+        },
+        "t_has_no_bpr_final_bp20_or_final_receipt": {
+          "const": true
+        },
+        "initial_anchor_receipt_is_verified": {
+          "const": true
+        },
+        "all_digest_bindings_match": {
+          "const": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "PASS",
+        "FAIL"
+      ]
+    },
+    "verified_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "verifier_subject_ref": {
+      "$ref": "common.schema.json#/$defs/subject_ref"
+    },
+    "result_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "bp01_to_bp19_result_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "target_state": {
+      "const": "AUTHORITY_ESTABLISHED_MODEL_B_ASSUMPTION"
+    },
+    "final_anchor_request_id": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.stagent.invalid/r7/1.1.0/bp20-result.schema.json"
+}

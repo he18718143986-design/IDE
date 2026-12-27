@@ -1,0 +1,112 @@
+{
+  "title": "Witness Conflict-of-Interest Disclosure Schema 2",
+  "type": "object",
+  "required": [
+    "record_type",
+    "document_schema_version",
+    "policy_version",
+    "claim_id",
+    "witness_subject_ref",
+    "relationships",
+    "compensation",
+    "disclosure_statement",
+    "signed_at",
+    "signature_ref",
+    "disclosure_digest"
+  ],
+  "properties": {
+    "record_type": {
+      "const": "WITNESS_INDEPENDENCE_DISCLOSURE"
+    },
+    "document_schema_version": {
+      "const": "2"
+    },
+    "policy_version": {
+      "const": "1.1.0"
+    },
+    "claim_id": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "witness_subject_ref": {
+      "$ref": "common.schema.json#/$defs/subject_ref"
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "title": "Disclosed relationship",
+        "type": "object",
+        "required": [
+          "relationship_type",
+          "description",
+          "materiality"
+        ],
+        "properties": {
+          "relationship_type": {
+            "type": "string",
+            "enum": [
+              "FAMILY",
+              "EMPLOYMENT",
+              "FINANCIAL",
+              "OWNERSHIP",
+              "GOVERNANCE",
+              "SUPPLIER",
+              "LITIGATION",
+              "DEPENDENCY",
+              "OTHER"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "materiality": {
+            "type": "string",
+            "enum": [
+              "NONE",
+              "LOW",
+              "MATERIAL"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "compensation": {
+      "title": "Compensation disclosure",
+      "type": "object",
+      "required": [
+        "paid",
+        "basis",
+        "contingent_on_outcome"
+      ],
+      "properties": {
+        "paid": {
+          "type": "boolean"
+        },
+        "basis": {
+          "type": "string"
+        },
+        "contingent_on_outcome": {
+          "const": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "disclosure_statement": {
+      "type": "string",
+      "minLength": 1
+    },
+    "signed_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "signature_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "disclosure_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.stagent.invalid/r7/1.1.0/witness-conflict-disclosure.schema.json"
+}

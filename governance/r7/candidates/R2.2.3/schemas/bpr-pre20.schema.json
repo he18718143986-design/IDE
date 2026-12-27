@@ -1,0 +1,291 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.stagent.invalid/r7/1.1.0/bpr-pre20.schema.json",
+  "title": "BPR_PRE20 Schema 2",
+  "$defs": {
+    "predicate_result": {
+      "type": "object",
+      "required": [
+        "status",
+        "evidence_refs",
+        "verified_at",
+        "verifier_subject_ref",
+        "claim_binding"
+      ],
+      "properties": {
+        "status": {
+          "const": "PASS"
+        },
+        "evidence_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "common.schema.json#/$defs/artifact_ref"
+          }
+        },
+        "verified_at": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        },
+        "verifier_subject_ref": {
+          "$ref": "common.schema.json#/$defs/subject_ref"
+        },
+        "result_digest": {
+          "$ref": "common.schema.json#/$defs/sha256"
+        },
+        "claim_binding": {
+          "type": "object",
+          "required": [
+            "claim_id",
+            "declaration_version",
+            "policy_digest",
+            "scope_manifest_digest",
+            "e0_digest",
+            "e1_digest"
+          ],
+          "properties": {
+            "claim_id": {
+              "$ref": "common.schema.json#/$defs/identifier"
+            },
+            "declaration_version": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$"
+            },
+            "policy_digest": {
+              "$ref": "common.schema.json#/$defs/sha256"
+            },
+            "scope_manifest_digest": {
+              "$ref": "common.schema.json#/$defs/sha256"
+            },
+            "e0_digest": {
+              "$ref": "common.schema.json#/$defs/sha256"
+            },
+            "e1_digest": {
+              "$ref": "common.schema.json#/$defs/sha256"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "required": [
+    "record_type",
+    "document_schema_version",
+    "policy_version",
+    "predicate_schema_version",
+    "claim_id",
+    "declaration_version",
+    "policy_digest",
+    "scope_manifest_digest",
+    "e0_digest",
+    "e1_digest",
+    "initial_anchor_verification_ref",
+    "predicate_range",
+    "predicate_results",
+    "aggregate_status",
+    "created_at",
+    "report_digest",
+    "policy_ref",
+    "scope_manifest_ref",
+    "e0_ref",
+    "declaration_ref",
+    "signature_ref",
+    "e1_ref",
+    "graph_version",
+    "resource_disposition_digest",
+    "selection_record_ref",
+    "idv_ref",
+    "acctv_ref",
+    "keybind_ref",
+    "signature_verification_ref",
+    "witness_attestation_ref",
+    "witness_conflict_disclosure_ref",
+    "receipt_verification_result"
+  ],
+  "properties": {
+    "record_type": {
+      "const": "BPR_PRE20"
+    },
+    "document_schema_version": {
+      "const": "2"
+    },
+    "policy_version": {
+      "const": "1.1.0"
+    },
+    "predicate_schema_version": {
+      "const": "2"
+    },
+    "claim_id": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "declaration_version": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "policy_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "scope_manifest_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "e0_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "e1_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "initial_anchor_verification_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "predicate_range": {
+      "const": "BP-01..BP-19"
+    },
+    "predicate_results": {
+      "type": "object",
+      "properties": {
+        "BP-01_MODEL_B_SELECTION_RECORDED": {
+          "$ref": "#/$defs/predicate_result"
+        },
+        "BP-02_POLICY_V1_1_0_ADOPTED_BY_GENESIS_DECLARATION": {
+          "$ref": "#/$defs/predicate_result"
+        },
+        "BP-03_DECLARATION_COMPLETE_AND_CANONICAL": {
+          "$ref": "#/$defs/predicate_result"
+        },
+        "BP-04_CONSTITUTIVE_ASSUMPTION_AND_BOUNDS_EXPLICIT": {
+          "$ref": "#/$defs/predicate_result"
+        },
+        "BP-05_NATURAL_PERSON_IDENTITY_VERIFIED": {
+          "$ref": "#/$defs/predicate_result"
+        },
+        "BP-06_DECLARANT_SIGNER_IDENTITY_MATCH_VERIFIED": {
+          "$ref": "#/$defs/predicate_result"
+        },
+        "BP-07_GITHUB_NUMERIC_ACCOUNT_ID_MATCHED": {
+          "$ref": "#/$defs/predicate_result"
+        },
+        "BP-08_FRESH_GITHUB_ACCOUNT_CONTROL_VERIFIED": {
+          "$ref": "#/$defs/predicate_result"
+        },
+        "BP-09_SIGNING_CREDENTIAL_BOUND_TO_VERIFIED_PERSON": {
+          "$ref": "#/$defs/predicate_result"
+        },
+        "BP-10_DECLARATION_SIGNATURE_VALID": {
+          "$ref": "#/$defs/predicate_result"
+        },
+        "BP-11_WITNESS_IDENTITY_AND_CREDENTIAL_OR_FACTUAL_BASIS_VERIFIED": {
+          "$ref": "#/$defs/predicate_result"
+        },
+        "BP-12_WITNESS_INDEPENDENCE_AND_CONFLICTS_ASSESSED": {
+          "$ref": "#/$defs/predicate_result"
+        },
+        "BP-13_INITIAL_GENESIS_ANCHOR_VERIFIED": {
+          "$ref": "#/$defs/predicate_result"
+        },
+        "BP-14_SCOPE_MANIFEST_COMPLETE_AND_DIGEST_BOUND": {
+          "$ref": "#/$defs/predicate_result"
+        },
+        "BP-15_EACH_INCLUDED_RESOURCE_HAS_CONTROL_RIGHTS_AND_AUTHORITY_EVIDENCE": {
+          "$ref": "#/$defs/predicate_result"
+        },
+        "BP-16_THIRD_PARTY_CONTRIBUTOR_EMPLOYER_CUSTOMER_AND_ORG_RIGHTS_EXCLUDED_OR_PROVEN": {
+          "$ref": "#/$defs/predicate_result"
+        },
+        "BP-17_ALL_PACKAGE_DIGESTS_AND_VERSIONS_CONSISTENT": {
+          "$ref": "#/$defs/predicate_result"
+        },
+        "BP-18_NO_UNRESOLVED_ROOT_DISPUTE_REVOCATION_OR_COMPROMISE": {
+          "$ref": "#/$defs/predicate_result"
+        },
+        "BP-19_ROLE_MAPPING_EFFECTIVE_TIME_AND_NO_IMPLIED_AUTHORITY_VALIDATED": {
+          "$ref": "#/$defs/predicate_result"
+        }
+      },
+      "required": [
+        "BP-01_MODEL_B_SELECTION_RECORDED",
+        "BP-02_POLICY_V1_1_0_ADOPTED_BY_GENESIS_DECLARATION",
+        "BP-03_DECLARATION_COMPLETE_AND_CANONICAL",
+        "BP-04_CONSTITUTIVE_ASSUMPTION_AND_BOUNDS_EXPLICIT",
+        "BP-05_NATURAL_PERSON_IDENTITY_VERIFIED",
+        "BP-06_DECLARANT_SIGNER_IDENTITY_MATCH_VERIFIED",
+        "BP-07_GITHUB_NUMERIC_ACCOUNT_ID_MATCHED",
+        "BP-08_FRESH_GITHUB_ACCOUNT_CONTROL_VERIFIED",
+        "BP-09_SIGNING_CREDENTIAL_BOUND_TO_VERIFIED_PERSON",
+        "BP-10_DECLARATION_SIGNATURE_VALID",
+        "BP-11_WITNESS_IDENTITY_AND_CREDENTIAL_OR_FACTUAL_BASIS_VERIFIED",
+        "BP-12_WITNESS_INDEPENDENCE_AND_CONFLICTS_ASSESSED",
+        "BP-13_INITIAL_GENESIS_ANCHOR_VERIFIED",
+        "BP-14_SCOPE_MANIFEST_COMPLETE_AND_DIGEST_BOUND",
+        "BP-15_EACH_INCLUDED_RESOURCE_HAS_CONTROL_RIGHTS_AND_AUTHORITY_EVIDENCE",
+        "BP-16_THIRD_PARTY_CONTRIBUTOR_EMPLOYER_CUSTOMER_AND_ORG_RIGHTS_EXCLUDED_OR_PROVEN",
+        "BP-17_ALL_PACKAGE_DIGESTS_AND_VERSIONS_CONSISTENT",
+        "BP-18_NO_UNRESOLVED_ROOT_DISPUTE_REVOCATION_OR_COMPROMISE",
+        "BP-19_ROLE_MAPPING_EFFECTIVE_TIME_AND_NO_IMPLIED_AUTHORITY_VALIDATED"
+      ],
+      "additionalProperties": false
+    },
+    "aggregate_status": {
+      "const": "PASS"
+    },
+    "created_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "report_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "contains_bp20": {
+      "const": false
+    },
+    "policy_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "scope_manifest_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "e0_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "declaration_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "signature_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "e1_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "graph_version": {
+      "const": "2"
+    },
+    "resource_disposition_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "selection_record_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "idv_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "acctv_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "keybind_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "signature_verification_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "witness_attestation_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "witness_conflict_disclosure_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "receipt_verification_result": {
+      "const": "PASS"
+    }
+  },
+  "additionalProperties": false
+}

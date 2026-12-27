@@ -1,0 +1,79 @@
+{
+  "title": "Detached Declaration Signature Schema 2",
+  "type": "object",
+  "required": [
+    "record_type",
+    "document_schema_version",
+    "policy_version",
+    "claim_id",
+    "declaration_id",
+    "declaration_version",
+    "canonicalization_profile",
+    "signed_bytes_digest",
+    "signature_algorithm",
+    "public_key_fingerprint",
+    "signer_subject_ref",
+    "credential_binding_ref",
+    "signature_value",
+    "signed_at",
+    "signature_digest"
+  ],
+  "properties": {
+    "record_type": {
+      "const": "DETACHED_GENESIS_DECLARATION_SIGNATURE"
+    },
+    "document_schema_version": {
+      "const": "2"
+    },
+    "policy_version": {
+      "const": "1.1.0"
+    },
+    "claim_id": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "declaration_id": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "declaration_version": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "canonicalization_profile": {
+      "const": "RFC8785_JCS"
+    },
+    "signed_bytes_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "signature_algorithm": {
+      "type": "string",
+      "enum": [
+        "Ed25519",
+        "ECDSA-P256-SHA256",
+        "RSA-PSS-SHA256"
+      ]
+    },
+    "public_key_fingerprint": {
+      "type": "string",
+      "pattern": "^[A-Fa-f0-9:]{32,128}$"
+    },
+    "signer_subject_ref": {
+      "$ref": "common.schema.json#/$defs/subject_ref"
+    },
+    "credential_binding_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "signature_value": {
+      "type": "string",
+      "minLength": 1
+    },
+    "signed_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "signature_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.stagent.invalid/r7/1.1.0/detached-declaration-signature.schema.json"
+}

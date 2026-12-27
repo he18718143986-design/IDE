@@ -1,0 +1,34 @@
+{
+  "report_type": "STAGENT_R7_CANDIDATE_R2_2_3_NEGATIVE_TEST_EXECUTION_REPORT",
+  "policy_version": "1.1.0",
+  "candidate": "R2.2.3",
+  "document_schema_version": "2",
+  "predicate_schema_version": "2",
+  "test_spec_sha256": "d759b2848ee32c6a535ac2b4ba3aff49754bbddd014f5aaebc91ad54450b33d1",
+  "candidate_policy_digest": "6f334cafb1dabdebaee32d181eb8951c7a4738792eb7f684c55fd1b282152da6",
+  "total_specified_cases": 185,
+  "executed_cases": 185,
+  "passed_cases": 185,
+  "failed_cases": 0,
+  "result": "PASS",
+  "category_counts": {
+    "REQUIRED_EDGE_REMOVAL": 64,
+    "FORBIDDEN": 3,
+    "GRAPH": 6,
+    "VERSION": 4,
+    "POLICY": 4,
+    "CHALLENGE": 15,
+    "E0": 5,
+    "E1": 5,
+    "BP18": 17,
+    "REGISTRY": 26,
+    "BP20": 16,
+    "ANCHOR": 10,
+    "CHALLENGE_LIFECYCLE": 5,
+    "BPR": 5
+  },
+  "executed_at_utc": "2026-12-26T03:04:20Z",
+  "environment": {
+    "python": "3.13.5"
+  }
+}

@@ -1,0 +1,189 @@
+{
+  "title": "Founder Genesis Declaration Schema 2",
+  "type": "object",
+  "required": [
+    "record_type",
+    "document_schema_version",
+    "policy_version",
+    "predicate_schema_version",
+    "claim_id",
+    "declaration_id",
+    "declaration_version",
+    "project_id",
+    "selected_model",
+    "bootstrap_policy_ref",
+    "scope_manifest_ref",
+    "e0_ref",
+    "founder_claimant",
+    "constitutive_assumption",
+    "role_binding",
+    "rights_boundary",
+    "revocation_succession_ref",
+    "created_at",
+    "declaration_digest",
+    "scope_manifest_version",
+    "e0_manifest_version"
+  ],
+  "properties": {
+    "record_type": {
+      "const": "FOUNDER_GENESIS_DECLARATION"
+    },
+    "document_schema_version": {
+      "const": "2"
+    },
+    "policy_version": {
+      "const": "1.1.0"
+    },
+    "predicate_schema_version": {
+      "const": "2"
+    },
+    "claim_id": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "declaration_id": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "declaration_version": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "project_id": {
+      "const": "STAGENT-PROJECT"
+    },
+    "selected_model": {
+      "const": "MODEL_B_FOUNDER_GOVERNED_GENESIS"
+    },
+    "bootstrap_policy_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "scope_manifest_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "e0_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "founder_claimant": {
+      "title": "Founder Claimant",
+      "type": "object",
+      "required": [
+        "identity_subject_ref",
+        "github_numeric_user_id",
+        "signing_key_fingerprint"
+      ],
+      "properties": {
+        "identity_subject_ref": {
+          "$ref": "common.schema.json#/$defs/subject_ref"
+        },
+        "github_numeric_user_id": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+        },
+        "signing_key_fingerprint": {
+          "type": "string",
+          "pattern": "^[A-Fa-f0-9:]{32,128}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "constitutive_assumption": {
+      "title": "Bounded self-establishment assumption",
+      "type": "object",
+      "required": [
+        "accepted",
+        "external_appointment_claimed",
+        "prior_product_owner_required",
+        "no_authority_before_establishment",
+        "statement"
+      ],
+      "properties": {
+        "accepted": {
+          "const": true
+        },
+        "external_appointment_claimed": {
+          "const": false
+        },
+        "prior_product_owner_required": {
+          "const": false
+        },
+        "no_authority_before_establishment": {
+          "const": true
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "role_binding": {
+      "title": "Stagent project role binding",
+      "type": "object",
+      "required": [
+        "project_governance_principal_subject_ref",
+        "stagent_product_owner_subject_ref",
+        "runtime_user_authority_created"
+      ],
+      "properties": {
+        "project_governance_principal_subject_ref": {
+          "$ref": "common.schema.json#/$defs/subject_ref"
+        },
+        "stagent_product_owner_subject_ref": {
+          "$ref": "common.schema.json#/$defs/subject_ref"
+        },
+        "runtime_user_authority_created": {
+          "const": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "rights_boundary": {
+      "title": "Rights and authority exclusions",
+      "type": "object",
+      "required": [
+        "no_ip_ownership_created",
+        "third_party_rights_preserved",
+        "contributor_rights_preserved",
+        "unknown_resources_excluded",
+        "no_implementation_or_merge_authorized"
+      ],
+      "properties": {
+        "no_ip_ownership_created": {
+          "const": true
+        },
+        "third_party_rights_preserved": {
+          "const": true
+        },
+        "contributor_rights_preserved": {
+          "const": true
+        },
+        "unknown_resources_excluded": {
+          "const": true
+        },
+        "no_implementation_or_merge_authorized": {
+          "const": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "revocation_succession_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "created_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "declaration_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "scope_manifest_version": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "e0_manifest_version": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.stagent.invalid/r7/1.1.0/founder-genesis-declaration.schema.json"
+}

@@ -1,0 +1,387 @@
+test_neg_anchor_001 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_anchor_001)
+NEG-ANCHOR-001: Initial Anchor payload contains its own receipt, timestamp or inclusion proof ... /mnt/data/r2_2_working/work/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.3/tools/execute_negative_tests.py:117: DeprecationWarning: jsonschema.RefResolver is deprecated as of v4.18.0, in favor of the https://github.com/python-jsonschema/referencing library, which provides more compliant referencing behavior as well as more flexible APIs for customization. A future release will remove RefResolver. Please file a feature request (on referencing) if you are missing an API for the kind of customization you need.
+  from jsonschema import Draft202012Validator, FormatChecker, RefResolver
+ok
+test_neg_anchor_002 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_anchor_002)
+NEG-ANCHOR-002: Final Anchor payload contains its own receipt or State Recognition Event ... ok
+test_neg_anchor_003 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_anchor_003)
+NEG-ANCHOR-003: Final Anchor receipt digest differs from expected payload digest ... ok
+test_neg_anchor_004 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_anchor_004)
+NEG-ANCHOR-004: State Recognition occurs before FA_RECEIPT_VERIFIED ... ok
+test_neg_anchor_005 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_anchor_005)
+NEG-ANCHOR-005: State Recognition references different BPR_FINAL or T than the final payload ... ok
+test_neg_anchor_006 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_anchor_006)
+NEG-ANCHOR-006: authority_effective_at differs from authenticated Final Anchor receipt timestamp ... ok
+test_neg_anchor_007 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_anchor_007)
+NEG-ANCHOR-007: recognized_at precedes receipt verification time ... ok
+test_neg_anchor_008 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_anchor_008)
+NEG-ANCHOR-008: Final Anchor provider is controlled solely by the source repository administrator ... /mnt/data/r2_2_working/work/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.3/tests/test_crosswalk_schema_contracts.py:12: DeprecationWarning: jsonschema.RefResolver is deprecated as of v4.18.0, in favor of the https://github.com/python-jsonschema/referencing library, which provides more compliant referencing behavior as well as more flexible APIs for customization. A future release will remove RefResolver. Please file a feature request (on referencing) if you are missing an API for the kind of customization you need.
+  from jsonschema import Draft202012Validator, FormatChecker, RefResolver
+/mnt/data/r2_2_working/work/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.3/tools/validate_anchor_receipt.py:7: DeprecationWarning: jsonschema.RefResolver is deprecated as of v4.18.0, in favor of the https://github.com/python-jsonschema/referencing library, which provides more compliant referencing behavior as well as more flexible APIs for customization. A future release will remove RefResolver. Please file a feature request (on referencing) if you are missing an API for the kind of customization you need.
+  from jsonschema import Draft202012Validator, FormatChecker, RefResolver
+ok
+test_neg_anchor_009 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_anchor_009)
+NEG-ANCHOR-009: Anchor receipt verification omits independent_retrieval ... ok
+test_neg_anchor_010 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_anchor_010)
+NEG-ANCHOR-010: Anchor receipt verification omits retrieval_channel_ref ... ok
+test_neg_bp18_001 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bp18_001)
+NEG-BP18-001: Omit Policy Registry source class ... ok
+test_neg_bp18_002 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bp18_002)
+NEG-BP18-002: Omit identity/credential status source class ... ok
+test_neg_bp18_003 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bp18_003)
+NEG-BP18-003: Omit GitHub account security source class ... ok
+test_neg_bp18_004 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bp18_004)
+NEG-BP18-004: Omit anchor provider status source class ... ok
+test_neg_bp18_005 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bp18_005)
+NEG-BP18-005: Omit signed dispute/challenge channel source class ... ok
+test_neg_bp18_006 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bp18_006)
+NEG-BP18-006: Set freshness limit after receiving the source response ... ok
+test_neg_bp18_007 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bp18_007)
+NEG-BP18-007: Provide query_at but no source_as_of timestamp ... ok
+test_neg_bp18_008 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bp18_008)
+NEG-BP18-008: Provide source identity but no trust basis, query scope or coverage ... ok
+test_neg_bp18_009 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bp18_009)
+NEG-BP18-009: Provide unsigned response or no response digest/proof ... ok
+test_neg_bp18_010 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bp18_010)
+NEG-BP18-010: Policy Registry source is older than 15 minutes ... ok
+test_neg_bp18_011 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bp18_011)
+NEG-BP18-011: Identity/key status source is older than 15 minutes ... ok
+test_neg_bp18_012 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bp18_012)
+NEG-BP18-012: GitHub account/security source is older than 5 minutes ... ok
+test_neg_bp18_013 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bp18_013)
+NEG-BP18-013: Anchor provider status source is older than 15 minutes ... ok
+test_neg_bp18_014 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bp18_014)
+NEG-BP18-014: Signed dispute/challenge source is older than 15 minutes ... ok
+test_neg_bp18_015 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bp18_015)
+NEG-BP18-015: Source query scope does not cover the claim/project/credential in question ... ok
+test_neg_bp18_016 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bp18_016)
+NEG-BP18-016: A source reports a root-level dispute, revocation or compromise ... ok
+test_neg_bp18_017 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bp18_017)
+NEG-BP18-017: A source reports a localized resource rights dispute ... ok
+test_neg_bp20_001 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bp20_001)
+NEG-BP20-001: BPR_PRE20 contains BP-20 or BP20_RESULT ... /mnt/data/r2_2_working/work/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.3/tools/validate_bpr_aggregate.py:8: DeprecationWarning: jsonschema.RefResolver is deprecated as of v4.18.0, in favor of the https://github.com/python-jsonschema/referencing library, which provides more compliant referencing behavior as well as more flexible APIs for customization. A future release will remove RefResolver. Please file a feature request (on referencing) if you are missing an API for the kind of customization you need.
+  from jsonschema import Draft202012Validator, FormatChecker, RefResolver
+ok
+test_neg_bp20_002 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bp20_002)
+NEG-BP20-002: BPR_PRE20 omits any of BP-01 through BP-19 ... ok
+test_neg_bp20_003 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bp20_003)
+NEG-BP20-003: Terminal Intent T omits BPR_PRE20 digest ... ok
+test_neg_bp20_004 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bp20_004)
+NEG-BP20-004: T references BPR_FINAL, BP20_RESULT or Final Anchor receipt ... ok
+test_neg_bp20_005 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bp20_005)
+NEG-BP20-005: T target_state differs from AUTHORITY_ESTABLISHED_MODEL_B_ASSUMPTION ... ok
+test_neg_bp20_006 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bp20_006)
+NEG-BP20-006: T omits preallocated Final Anchor request ID ... ok
+test_neg_bp20_007 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bp20_007)
+NEG-BP20-007: BP20_RESULT contains a third direct dependency besides BPR_PRE20 and T ... ok
+test_neg_bp20_008 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bp20_008)
+NEG-BP20-008: BPR_FINAL omits BP20_RESULT or any BP-01 through BP-20 ... ok
+test_neg_bp20_009 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bp20_009)
+NEG-BP20-009: BPR_FINAL contains duplicate or mixed-claim predicate results ... ok
+test_neg_bp20_010 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bp20_010)
+NEG-BP20-010: Terminal Intent omits required contains_placeholders assertion ... ok
+test_neg_bp20_011 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bp20_011)
+NEG-BP20-011: Terminal Intent sets contains_placeholders true ... ok
+test_neg_bp20_012 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bp20_012)
+NEG-BP20-012: Terminal Intent contains an unresolved placeholder in an allowed reference value ... ok
+test_neg_bp20_013 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bp20_013)
+NEG-BP20-013: Terminal Intent omits required prohibited_refs declaration ... ok
+test_neg_bp20_014 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bp20_014)
+NEG-BP20-014: Terminal Intent omits required scope_review_result_ref ... ok
+test_neg_bp20_015 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bp20_015)
+NEG-BP20-015: Terminal Intent omits required included_predicate_range ... ok
+test_neg_bp20_016 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bp20_016)
+NEG-BP20-016: Terminal Intent hides BPR_FINAL as an artifact reference under an otherwise permitted field ... ok
+test_neg_bpr_001 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bpr_001)
+NEG-BPR-001: BPR_PRE20 has aggregate_status PASS but one BP result FAIL ... ok
+test_neg_bpr_002 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bpr_002)
+NEG-BPR-002: BPR_PRE20 has aggregate_status PASS but one BP result INCONCLUSIVE ... ok
+test_neg_bpr_003 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bpr_003)
+NEG-BPR-003: BPR_FINAL has aggregate_status PASS but one BP result FAIL ... ok
+test_neg_bpr_004 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bpr_004)
+NEG-BPR-004: BPR_FINAL has aggregate_status PASS but one BP result INCONCLUSIVE ... ok
+test_neg_bpr_005 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_bpr_005)
+NEG-BPR-005: One predicate claim_binding policy_digest differs from BPR root policy_digest ... ok
+test_neg_challenge_001 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_challenge_001)
+NEG-CHALLENGE-001: Use integer instead of string for github_numeric_user_id ... ok
+test_neg_challenge_002 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_challenge_002)
+NEG-CHALLENGE-002: Use leading zero, plus sign, whitespace or non-ASCII digit in github_numeric_user_id ... ok
+test_neg_challenge_003 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_challenge_003)
+NEG-CHALLENGE-003: Use uppercase or non-hex or 63/65-character policy_digest ... ok
+test_neg_challenge_004 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_challenge_004)
+NEG-CHALLENGE-004: Use uppercase or non-hex or 63/65-character scope_manifest_digest ... ok
+test_neg_challenge_005 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_challenge_005)
+NEG-CHALLENGE-005: Use nonce which is not unpadded base64url ... ok
+test_neg_challenge_006 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_challenge_006)
+NEG-CHALLENGE-006: Use nonce decoding to fewer or more than 32 bytes ... ok
+test_neg_challenge_007 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_challenge_007)
+NEG-CHALLENGE-007: Add a sixth field such as declaration_digest to challenge payload ... ok
+test_neg_challenge_008 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_challenge_008)
+NEG-CHALLENGE-008: Omit one required challenge payload field ... ok
+test_neg_challenge_009 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_challenge_009)
+NEG-CHALLENGE-009: Bind challenge to D_digest or E0_digest ... ok
+test_neg_challenge_010 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_challenge_010)
+NEG-CHALLENGE-010: Replay a CONSUMED challenge ... ok
+test_neg_challenge_011 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_challenge_011)
+NEG-CHALLENGE-011: Submit an expired challenge ... ok
+test_neg_challenge_012 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_challenge_012)
+NEG-CHALLENGE-012: Reissue challenge but leave previous challenge ISSUED ... ok
+test_neg_challenge_013 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_challenge_013)
+NEG-CHALLENGE-013: Reuse nonce or challenge_id after reissue ... ok
+test_neg_challenge_014 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_challenge_014)
+NEG-CHALLENGE-014: GitHub authenticated actor numeric ID differs from claimed numeric ID ... ok
+test_neg_challenge_015 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_challenge_015)
+NEG-CHALLENGE-015: Policy or Scope digest changes after challenge issuance ... ok
+test_neg_challenge_016 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_challenge_016)
+NEG-CHALLENGE-016: Include a mutable status property directly in the immutable Challenge record ... ok
+test_neg_challenge_017 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_challenge_017)
+NEG-CHALLENGE-017: Omit nonce_generation_attestation_ref from the Challenge record ... ok
+test_neg_challenge_018 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_challenge_018)
+NEG-CHALLENGE-018: Create CHALLENGE_REISSUED without naming all invalidated challenges, replacement challenge and atomic operation ID ... ok
+test_neg_challenge_019 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_challenge_019)
+NEG-CHALLENGE-019: Create CHALLENGE_CONSUMED without a verified authenticated GitHub event reference ... ok
+test_neg_challenge_020 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_challenge_020)
+NEG-CHALLENGE-020: Append a lifecycle event without event signature or previous-event digest continuity ... ok
+test_neg_e0_001 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_e0_001)
+NEG-E0-001: Create E0 before ACCTV result is available ... ok
+test_neg_e0_002 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_e0_002)
+NEG-E0-002: Create E0 before KEYBIND exists ... ok
+test_neg_e0_003 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_e0_003)
+NEG-E0-003: Add D, SIG or WITNESS to E0 ... ok
+test_neg_e0_004 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_e0_004)
+NEG-E0-004: Add Initial Anchor payload or receipt to E0 ... ok
+test_neg_e0_005 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_e0_005)
+NEG-E0-005: E0 contains a different claim_id or policy/scope digest than its components ... ok
+test_neg_e1_001 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_e1_001)
+NEG-E1-001: Add IA_PAYLOAD to E1 ... ok
+test_neg_e1_002 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_e1_002)
+NEG-E1-002: Add Initial Anchor receipt or receipt digest to E1 ... ok
+test_neg_e1_003 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_e1_003)
+NEG-E1-003: Add timestamp/inclusion proof/IA_RECEIPT_VERIFIED to E1 ... ok
+test_neg_e1_004 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_e1_004)
+NEG-E1-004: Freeze E1 before Witness attestation or conflict disclosure exists ... ok
+test_neg_e1_005 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_e1_005)
+NEG-E1-005: Freeze E1 after it has been anchored or mutate E1 after IA payload creation ... ok
+test_neg_edge_001 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_001)
+NEG-EDGE-001: Remove exactly edge P -> S from the DAG dependency map. ... ok
+test_neg_edge_002 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_002)
+NEG-EDGE-002: Remove exactly edge P -> ACCTV from the DAG dependency map. ... ok
+test_neg_edge_003 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_003)
+NEG-EDGE-003: Remove exactly edge S -> ACCTV from the DAG dependency map. ... ok
+test_neg_edge_004 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_004)
+NEG-EDGE-004: Remove exactly edge IDV -> KEYBIND from the DAG dependency map. ... ok
+test_neg_edge_005 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_005)
+NEG-EDGE-005: Remove exactly edge P -> E0 from the DAG dependency map. ... ok
+test_neg_edge_006 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_006)
+NEG-EDGE-006: Remove exactly edge S -> E0 from the DAG dependency map. ... ok
+test_neg_edge_007 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_007)
+NEG-EDGE-007: Remove exactly edge IDV -> E0 from the DAG dependency map. ... ok
+test_neg_edge_008 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_008)
+NEG-EDGE-008: Remove exactly edge ACCTV -> E0 from the DAG dependency map. ... ok
+test_neg_edge_009 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_009)
+NEG-EDGE-009: Remove exactly edge KEYBIND -> E0 from the DAG dependency map. ... ok
+test_neg_edge_010 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_010)
+NEG-EDGE-010: Remove exactly edge P -> D from the DAG dependency map. ... ok
+test_neg_edge_011 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_011)
+NEG-EDGE-011: Remove exactly edge S -> D from the DAG dependency map. ... ok
+test_neg_edge_012 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_012)
+NEG-EDGE-012: Remove exactly edge E0 -> D from the DAG dependency map. ... ok
+test_neg_edge_013 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_013)
+NEG-EDGE-013: Remove exactly edge D -> SIG from the DAG dependency map. ... ok
+test_neg_edge_014 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_014)
+NEG-EDGE-014: Remove exactly edge KEYBIND -> SIG from the DAG dependency map. ... ok
+test_neg_edge_015 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_015)
+NEG-EDGE-015: Remove exactly edge D -> WITNESS from the DAG dependency map. ... ok
+test_neg_edge_016 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_016)
+NEG-EDGE-016: Remove exactly edge SIG -> WITNESS from the DAG dependency map. ... ok
+test_neg_edge_017 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_017)
+NEG-EDGE-017: Remove exactly edge P -> E1 from the DAG dependency map. ... ok
+test_neg_edge_018 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_018)
+NEG-EDGE-018: Remove exactly edge S -> E1 from the DAG dependency map. ... ok
+test_neg_edge_019 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_019)
+NEG-EDGE-019: Remove exactly edge E0 -> E1 from the DAG dependency map. ... ok
+test_neg_edge_020 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_020)
+NEG-EDGE-020: Remove exactly edge D -> E1 from the DAG dependency map. ... ok
+test_neg_edge_021 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_021)
+NEG-EDGE-021: Remove exactly edge SIG -> E1 from the DAG dependency map. ... ok
+test_neg_edge_022 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_022)
+NEG-EDGE-022: Remove exactly edge WITNESS -> E1 from the DAG dependency map. ... ok
+test_neg_edge_023 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_023)
+NEG-EDGE-023: Remove exactly edge P -> IA_PAYLOAD from the DAG dependency map. ... ok
+test_neg_edge_024 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_024)
+NEG-EDGE-024: Remove exactly edge S -> IA_PAYLOAD from the DAG dependency map. ... ok
+test_neg_edge_025 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_025)
+NEG-EDGE-025: Remove exactly edge E0 -> IA_PAYLOAD from the DAG dependency map. ... ok
+test_neg_edge_026 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_026)
+NEG-EDGE-026: Remove exactly edge D -> IA_PAYLOAD from the DAG dependency map. ... ok
+test_neg_edge_027 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_027)
+NEG-EDGE-027: Remove exactly edge SIG -> IA_PAYLOAD from the DAG dependency map. ... ok
+test_neg_edge_028 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_028)
+NEG-EDGE-028: Remove exactly edge E1 -> IA_PAYLOAD from the DAG dependency map. ... ok
+test_neg_edge_029 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_029)
+NEG-EDGE-029: Remove exactly edge IA_PAYLOAD -> IA_RECEIPT_VERIFIED from the DAG dependency map. ... ok
+test_neg_edge_030 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_030)
+NEG-EDGE-030: Remove exactly edge P -> BPR_PRE20 from the DAG dependency map. ... ok
+test_neg_edge_031 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_031)
+NEG-EDGE-031: Remove exactly edge S -> BPR_PRE20 from the DAG dependency map. ... ok
+test_neg_edge_032 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_032)
+NEG-EDGE-032: Remove exactly edge E0 -> BPR_PRE20 from the DAG dependency map. ... ok
+test_neg_edge_033 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_033)
+NEG-EDGE-033: Remove exactly edge D -> BPR_PRE20 from the DAG dependency map. ... ok
+test_neg_edge_034 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_034)
+NEG-EDGE-034: Remove exactly edge SIG -> BPR_PRE20 from the DAG dependency map. ... ok
+test_neg_edge_035 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_035)
+NEG-EDGE-035: Remove exactly edge E1 -> BPR_PRE20 from the DAG dependency map. ... ok
+test_neg_edge_036 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_036)
+NEG-EDGE-036: Remove exactly edge IA_RECEIPT_VERIFIED -> BPR_PRE20 from the DAG dependency map. ... ok
+test_neg_edge_037 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_037)
+NEG-EDGE-037: Remove exactly edge P -> T from the DAG dependency map. ... ok
+test_neg_edge_038 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_038)
+NEG-EDGE-038: Remove exactly edge S -> T from the DAG dependency map. ... ok
+test_neg_edge_039 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_039)
+NEG-EDGE-039: Remove exactly edge E0 -> T from the DAG dependency map. ... ok
+test_neg_edge_040 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_040)
+NEG-EDGE-040: Remove exactly edge D -> T from the DAG dependency map. ... ok
+test_neg_edge_041 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_041)
+NEG-EDGE-041: Remove exactly edge SIG -> T from the DAG dependency map. ... ok
+test_neg_edge_042 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_042)
+NEG-EDGE-042: Remove exactly edge E1 -> T from the DAG dependency map. ... ok
+test_neg_edge_043 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_043)
+NEG-EDGE-043: Remove exactly edge IA_RECEIPT_VERIFIED -> T from the DAG dependency map. ... ok
+test_neg_edge_044 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_044)
+NEG-EDGE-044: Remove exactly edge BPR_PRE20 -> T from the DAG dependency map. ... ok
+test_neg_edge_045 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_045)
+NEG-EDGE-045: Remove exactly edge BPR_PRE20 -> BP20_RESULT from the DAG dependency map. ... ok
+test_neg_edge_046 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_046)
+NEG-EDGE-046: Remove exactly edge T -> BP20_RESULT from the DAG dependency map. ... ok
+test_neg_edge_047 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_047)
+NEG-EDGE-047: Remove exactly edge BPR_PRE20 -> BPR_FINAL from the DAG dependency map. ... ok
+test_neg_edge_048 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_048)
+NEG-EDGE-048: Remove exactly edge T -> BPR_FINAL from the DAG dependency map. ... ok
+test_neg_edge_049 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_049)
+NEG-EDGE-049: Remove exactly edge BP20_RESULT -> BPR_FINAL from the DAG dependency map. ... ok
+test_neg_edge_050 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_050)
+NEG-EDGE-050: Remove exactly edge P -> FA_PAYLOAD from the DAG dependency map. ... ok
+test_neg_edge_051 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_051)
+NEG-EDGE-051: Remove exactly edge S -> FA_PAYLOAD from the DAG dependency map. ... ok
+test_neg_edge_052 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_052)
+NEG-EDGE-052: Remove exactly edge E0 -> FA_PAYLOAD from the DAG dependency map. ... ok
+test_neg_edge_053 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_053)
+NEG-EDGE-053: Remove exactly edge D -> FA_PAYLOAD from the DAG dependency map. ... ok
+test_neg_edge_054 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_054)
+NEG-EDGE-054: Remove exactly edge SIG -> FA_PAYLOAD from the DAG dependency map. ... ok
+test_neg_edge_055 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_055)
+NEG-EDGE-055: Remove exactly edge E1 -> FA_PAYLOAD from the DAG dependency map. ... ok
+test_neg_edge_056 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_056)
+NEG-EDGE-056: Remove exactly edge IA_RECEIPT_VERIFIED -> FA_PAYLOAD from the DAG dependency map. ... ok
+test_neg_edge_057 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_057)
+NEG-EDGE-057: Remove exactly edge BPR_PRE20 -> FA_PAYLOAD from the DAG dependency map. ... ok
+test_neg_edge_058 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_058)
+NEG-EDGE-058: Remove exactly edge T -> FA_PAYLOAD from the DAG dependency map. ... ok
+test_neg_edge_059 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_059)
+NEG-EDGE-059: Remove exactly edge BP20_RESULT -> FA_PAYLOAD from the DAG dependency map. ... ok
+test_neg_edge_060 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_060)
+NEG-EDGE-060: Remove exactly edge BPR_FINAL -> FA_PAYLOAD from the DAG dependency map. ... ok
+test_neg_edge_061 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_061)
+NEG-EDGE-061: Remove exactly edge FA_PAYLOAD -> FA_RECEIPT_VERIFIED from the DAG dependency map. ... ok
+test_neg_edge_062 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_062)
+NEG-EDGE-062: Remove exactly edge FA_RECEIPT_VERIFIED -> STATE_RECOGNITION from the DAG dependency map. ... ok
+test_neg_edge_063 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_063)
+NEG-EDGE-063: Remove exactly edge BPR_FINAL -> STATE_RECOGNITION from the DAG dependency map. ... ok
+test_neg_edge_064 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_edge_064)
+NEG-EDGE-064: Remove exactly edge T -> STATE_RECOGNITION from the DAG dependency map. ... ok
+test_neg_forbidden_001 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_forbidden_001)
+NEG-FORBIDDEN-001: Insert forbidden edge BPR_FINAL -> T ... ok
+test_neg_forbidden_002 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_forbidden_002)
+NEG-FORBIDDEN-002: Insert forbidden edge FA_RECEIPT_VERIFIED -> FA_PAYLOAD ... ok
+test_neg_forbidden_003 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_forbidden_003)
+NEG-FORBIDDEN-003: Insert forbidden edge STATE_RECOGNITION -> FA_PAYLOAD ... ok
+test_neg_graph_001 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_graph_001)
+NEG-GRAPH-001: Remove one required node or add an unknown node ... ok
+test_neg_graph_002 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_graph_002)
+NEG-GRAPH-002: Add an unexpected direct edge ... ok
+test_neg_graph_003 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_graph_003)
+NEG-GRAPH-003: Reverse ACCTV -> E0 into E0 -> ACCTV ... ok
+test_neg_graph_004 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_graph_004)
+NEG-GRAPH-004: Duplicate a node or dependency ... ok
+test_neg_graph_005 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_graph_005)
+NEG-GRAPH-005: Insert self-edge or a directed cycle ... ok
+test_neg_graph_006 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_graph_006)
+NEG-GRAPH-006: Duplicate a JSON object key ... ok
+test_neg_policy_001 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_policy_001)
+NEG-POLICY-001: Add mutable policy_status into immutable Policy JSON ... ok
+test_neg_policy_002 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_policy_002)
+NEG-POLICY-002: Change one policy field without recomputing digest ... ok
+test_neg_policy_003 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_policy_003)
+NEG-POLICY-003: Change canonical JSON but leave readable JSON unchanged ... ok
+test_neg_policy_004 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_policy_004)
+NEG-POLICY-004: Replace preserved v1.0.0 source file in place ... ok
+test_neg_registry_001 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_registry_001)
+NEG-REGISTRY-001: Reuse a stream_id for another (project_id, governance_domain_id, policy_id) stream key ... ok
+test_neg_registry_002 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_registry_002)
+NEG-REGISTRY-002: Record sequence 3 after sequence 1 without sequence 2 ... ok
+test_neg_registry_003 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_registry_003)
+NEG-REGISTRY-003: Record two events with same event_id or sequence ... ok
+test_neg_registry_004 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_registry_004)
+NEG-REGISTRY-004: previous_event_digest does not match prior stream head ... ok
+test_neg_registry_005 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_registry_005)
+NEG-REGISTRY-005: Two events extend the same stream predecessor ... ok
+test_neg_registry_006 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_registry_006)
+NEG-REGISTRY-006: Registry writer omits identity, credential or write_authorization_ref ... ok
+test_neg_registry_007 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_registry_007)
+NEG-REGISTRY-007: Registry writer attempts to appoint founder, select model or waive predicate ... ok
+test_neg_registry_008 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_registry_008)
+NEG-REGISTRY-008: POLICY_ACTIVATED event lacks signed declaration, BPR_FINAL or Final Anchor verification refs ... ok
+test_neg_registry_009 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_registry_009)
+NEG-REGISTRY-009: Fork recovery silently selects one tip without preserving competitors and evidence ... ok
+test_neg_registry_010 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_registry_010)
+NEG-REGISTRY-010: Pre-establishment fork has competing constitutive claims with no unique cryptographic reconstruction ... ok
+test_neg_registry_011 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_registry_011)
+NEG-REGISTRY-011: Post-establishment fork is resolved by a disputed current authority ... ok
+test_neg_registry_012 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_registry_012)
+NEG-REGISTRY-012: Edit or delete a prior Registry event instead of appending a correction ... ok
+test_neg_registry_013 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_registry_013)
+NEG-REGISTRY-013: POLICY_ACTIVATED omits SIGNED_GENESIS_DECLARATION source reference ... ok
+test_neg_registry_014 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_registry_014)
+NEG-REGISTRY-014: POLICY_ACTIVATED omits BPR_FINAL source reference ... ok
+test_neg_registry_015 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_registry_015)
+NEG-REGISTRY-015: POLICY_ACTIVATED omits FINAL_ANCHOR_RECEIPT_VERIFICATION_EVENT source reference ... ok
+test_neg_registry_016 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_registry_016)
+NEG-REGISTRY-016: POLICY_ADOPTION_RECORDED omits signed Genesis Declaration reference ... ok
+test_neg_registry_017 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_registry_017)
+NEG-REGISTRY-017: stream_sequence 2 has previous_event_digest null ... ok
+test_neg_registry_018 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_registry_018)
+NEG-REGISTRY-018: stream_sequence 1 has non-null previous_event_digest ... ok
+test_neg_registry_019 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_registry_019)
+NEG-REGISTRY-019: POLICY_ACTIVATED source_instrument_refs contain only CANDIDATE_POLICY_FILE ... ok
+test_neg_registry_020 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_registry_020)
+NEG-REGISTRY-020: Fork Recovery omits required no_silent_tip_selection ... ok
+test_neg_registry_021 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_registry_021)
+NEG-REGISTRY-021: Fork Recovery declares no_silent_tip_selection false ... ok
+test_neg_registry_022 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_registry_022)
+NEG-REGISTRY-022: Fork Recovery omits required history_rewritten ... ok
+test_neg_registry_023 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_registry_023)
+NEG-REGISTRY-023: Fork Recovery declares history_rewritten true ... ok
+test_neg_registry_024 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_registry_024)
+NEG-REGISTRY-024: Fork Recovery repeats a competing tip digest ... ok
+test_neg_registry_025 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_registry_025)
+NEG-REGISTRY-025: Registry Snapshot omits required authority_source false assertion ... /mnt/data/r2_2_working/work/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.3/tests/test_crosswalk_schema_contracts.py:12: DeprecationWarning: jsonschema.RefResolver is deprecated as of v4.18.0, in favor of the https://github.com/python-jsonschema/referencing library, which provides more compliant referencing behavior as well as more flexible APIs for customization. A future release will remove RefResolver. Please file a feature request (on referencing) if you are missing an API for the kind of customization you need.
+  from jsonschema import Draft202012Validator, FormatChecker, RefResolver
+ok
+test_neg_registry_026 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_registry_026)
+NEG-REGISTRY-026: Registry Snapshot claims authority_source true ... /mnt/data/r2_2_working/work/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.3/tests/test_crosswalk_schema_contracts.py:12: DeprecationWarning: jsonschema.RefResolver is deprecated as of v4.18.0, in favor of the https://github.com/python-jsonschema/referencing library, which provides more compliant referencing behavior as well as more flexible APIs for customization. A future release will remove RefResolver. Please file a feature request (on referencing) if you are missing an API for the kind of customization you need.
+  from jsonschema import Draft202012Validator, FormatChecker, RefResolver
+ok
+test_neg_version_001 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_version_001)
+NEG-VERSION-001: Pair Policy 1.1.0 with Document Schema 1 / Predicate Schema 2 ... ok
+test_neg_version_002 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_version_002)
+NEG-VERSION-002: Pair Policy 1.1.0 with Document Schema 2 / Predicate Schema 1 ... ok
+test_neg_version_003 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_version_003)
+NEG-VERSION-003: Pair Policy 1.0.0 with Document Schema 2 / Predicate Schema 2 ... ok
+test_neg_version_004 (__main__.CandidateR2_2NegativeConformanceTests.test_neg_version_004)
+NEG-VERSION-004: Supply unknown policy or schema version ... ok
+
+----------------------------------------------------------------------
+Ran 185 tests in 0.421s
+
+OK

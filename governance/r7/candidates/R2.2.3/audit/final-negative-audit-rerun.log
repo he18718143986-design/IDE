@@ -1,0 +1,37 @@
+{
+  "audit_type": "STAGENT_R7_CANDIDATE_R2_2_3_NEGATIVE_TEST_RESULT_INDEPENDENT_REVIEW",
+  "result": "PASS",
+  "policy_version": "1.1.0",
+  "candidate": "R2.2.3",
+  "spec_case_count": 185,
+  "result_case_count": 185,
+  "unique_test_ids": 185,
+  "missing_ids": [],
+  "unexpected_ids": [],
+  "required_edge_tests": 64,
+  "forbidden_edge_tests": 3,
+  "schema_valid_baseline_mutation_cases": 15,
+  "bpr_schema_valid_baseline_and_reject_mutations": 5,
+  "anchor_retrieval_and_domain_separation_mutations": 3,
+  "registry_event_schema_valid_source_and_sequence_mutations": 7,
+  "results_all_pass": true,
+  "category_counts": {
+    "REQUIRED_EDGE_REMOVAL": 64,
+    "FORBIDDEN": 3,
+    "GRAPH": 6,
+    "VERSION": 4,
+    "POLICY": 4,
+    "CHALLENGE": 15,
+    "E0": 5,
+    "E1": 5,
+    "BP18": 17,
+    "REGISTRY": 26,
+    "BP20": 16,
+    "ANCHOR": 10,
+    "CHALLENGE_LIFECYCLE": 5,
+    "BPR": 5
+  },
+  "limitations": [
+    "These are deterministic local tests using synthetic fixtures validated against the Candidate R2.2.3 Schema 2 definitions. They do not verify real human identity, GitHub account control, signing key custody, legal rights, witness independence, external Registry hosting, or external anchor services."
+  ]
+}

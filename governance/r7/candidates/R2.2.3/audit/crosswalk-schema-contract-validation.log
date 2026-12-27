@@ -1,0 +1,9 @@
+{
+  "candidate_revision": "R2.2.3",
+  "crosswalk_edge_count": 64,
+  "consumer_field_assertion_count": 143,
+  "paths_present": 143,
+  "required_paths_pass": 143,
+  "type_contracts_pass": 143,
+  "result": "PASS"
+}

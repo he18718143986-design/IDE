@@ -1,0 +1,140 @@
+{
+  "title": "E0 Pre-Signing Evidence Manifest Schema 2",
+  "type": "object",
+  "required": [
+    "record_type",
+    "document_schema_version",
+    "policy_version",
+    "claim_id",
+    "manifest_id",
+    "manifest_version",
+    "policy_ref",
+    "scope_manifest_ref",
+    "model_b_selection_record_ref",
+    "identity_verification_ref",
+    "account_control_verification_ref",
+    "signing_key_binding_ref",
+    "frozen_at",
+    "manifest_digest",
+    "included_artifact_types",
+    "explicit_exclusions",
+    "predicate_schema_version",
+    "scope_manifest_version",
+    "identity_subject_ref",
+    "account_control_challenge_digest",
+    "observed_actor_numeric_id",
+    "account_control_verified_at",
+    "public_key_fingerprint",
+    "credential_status_ref"
+  ],
+  "properties": {
+    "record_type": {
+      "const": "E0_PRE_SIGNING_EVIDENCE_MANIFEST"
+    },
+    "document_schema_version": {
+      "const": "2"
+    },
+    "policy_version": {
+      "const": "1.1.0"
+    },
+    "claim_id": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "manifest_id": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "manifest_version": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "policy_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "scope_manifest_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "model_b_selection_record_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "identity_verification_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "account_control_verification_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "signing_key_binding_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "frozen_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "manifest_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "included_artifact_types": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      },
+      "const": [
+        "POLICY",
+        "SCOPE_MANIFEST",
+        "MODEL_B_SELECTION_RECORD",
+        "IDENTITY_VERIFICATION",
+        "ACCOUNT_CONTROL_VERIFICATION",
+        "SIGNING_KEY_BINDING"
+      ]
+    },
+    "explicit_exclusions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "const": [
+        "DECLARATION",
+        "DECLARATION_SIGNATURE",
+        "WITNESS_ATTESTATION",
+        "E1",
+        "INITIAL_ANCHOR_PAYLOAD",
+        "INITIAL_ANCHOR_RECEIPT",
+        "BPR_PRE20",
+        "TERMINAL_INTENT",
+        "FINAL_ANCHOR"
+      ]
+    },
+    "supersedes_e0_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "predicate_schema_version": {
+      "const": "2"
+    },
+    "scope_manifest_version": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "identity_subject_ref": {
+      "$ref": "common.schema.json#/$defs/subject_ref"
+    },
+    "account_control_challenge_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "observed_actor_numeric_id": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "account_control_verified_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "public_key_fingerprint": {
+      "type": "string",
+      "pattern": "^[A-Fa-f0-9:]{32,128}$"
+    },
+    "credential_status_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.stagent.invalid/r7/1.1.0/e0-pre-signing-evidence-manifest.schema.json"
+}

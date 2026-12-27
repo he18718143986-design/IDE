@@ -1,0 +1,17 @@
+{
+  "policy_id": "STAGENT-R7-BOOTSTRAP-POLICY",
+  "policy_version": "1.1.0",
+  "candidate": "R2.1",
+  "canonicalization_profile": "RFC 8785 JCS under constrained printable-ASCII/no-number policy profile",
+  "domain": "STAGENT-R7-BOOTSTRAP-POLICY-V1.1.0",
+  "formula": "SHA-256(UTF8(domain) || 0x00 || canonical_policy_bytes)",
+  "canonical_byte_length": 122077,
+  "canonical_file_sha256": "ac1e12e6e78d4a4778cbe46e7bc604d76d1ef68de75d362b99627f2934b5d8a6",
+  "domain_separated_policy_digest": "91cbf243e6215638be8601860662f2f22893bd49b7abcdd38e0f76a93193d585",
+  "python_implementation": "Python 3.13.5 json serializer with duplicate-key rejection",
+  "node_implementation": "Node.js v22.16.0 recursive duplicate-rejecting parser + ECMAScript JSON.stringify",
+  "python_node_canonical_bytes_identical": true,
+  "both_match_canonical_file": true,
+  "general_purpose_rfc8785_library_certification": "NOT_CLAIMED",
+  "qualification": "The policy value domain is constrained to printable ASCII keys/strings, no JSON numeric nodes, and supported booleans/null/arrays. Cross-implementation agreement applies to these exact frozen bytes, not arbitrary JSON numeric or Unicode edge cases."
+}

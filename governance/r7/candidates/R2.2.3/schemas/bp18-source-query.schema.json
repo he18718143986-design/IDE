@@ -1,0 +1,202 @@
+{
+  "title": "BP-18 Mandatory Source Query Record Schema 2",
+  "type": "object",
+  "required": [
+    "record_type",
+    "document_schema_version",
+    "source_class",
+    "source_id",
+    "source_identity",
+    "trust_basis",
+    "retrieval_reference",
+    "query_scope",
+    "query_at",
+    "source_as_of",
+    "freshness_limit",
+    "coverage",
+    "result_reference",
+    "verifier_subject_ref",
+    "response_digest",
+    "response_signature_or_proof",
+    "predicate_verified_at",
+    "freshness_result"
+  ],
+  "properties": {
+    "record_type": {
+      "const": "BP18_SOURCE_QUERY_RECORD"
+    },
+    "document_schema_version": {
+      "const": "2"
+    },
+    "source_class": {
+      "type": "string",
+      "enum": [
+        "POLICY_REGISTRY",
+        "IDENTITY_AND_CREDENTIAL_STATUS",
+        "GITHUB_ACCOUNT_SECURITY",
+        "ANCHOR_PROVIDER_STATUS",
+        "SIGNED_DISPUTE_CHANNEL"
+      ]
+    },
+    "source_id": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "source_identity": {
+      "type": "string",
+      "minLength": 1
+    },
+    "trust_basis": {
+      "type": "string",
+      "minLength": 1
+    },
+    "retrieval_reference": {
+      "type": "string",
+      "minLength": 1
+    },
+    "query_scope": {
+      "type": "string",
+      "minLength": 1
+    },
+    "query_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "source_as_of": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "freshness_limit": {
+      "type": "string",
+      "pattern": "^PT([0-9]+M|[0-9]+S)$"
+    },
+    "coverage": {
+      "type": "string",
+      "minLength": 1
+    },
+    "result_reference": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "verifier_subject_ref": {
+      "$ref": "common.schema.json#/$defs/subject_ref"
+    },
+    "response_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "response_signature_or_proof": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "predicate_verified_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "freshness_result": {
+      "type": "string",
+      "enum": [
+        "FRESH",
+        "STALE",
+        "UNKNOWN",
+        "INCOMPLETE"
+      ]
+    },
+    "query_limit_fixed_before_query": {
+      "const": true
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.stagent.invalid/r7/1.1.0/bp18-source-query.schema.json",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "source_class": {
+            "const": "POLICY_REGISTRY"
+          }
+        },
+        "required": [
+          "source_class"
+        ]
+      },
+      "then": {
+        "properties": {
+          "freshness_limit": {
+            "const": "PT15M"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "source_class": {
+            "const": "IDENTITY_AND_CREDENTIAL_STATUS"
+          }
+        },
+        "required": [
+          "source_class"
+        ]
+      },
+      "then": {
+        "properties": {
+          "freshness_limit": {
+            "const": "PT15M"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "source_class": {
+            "const": "GITHUB_ACCOUNT_SECURITY"
+          }
+        },
+        "required": [
+          "source_class"
+        ]
+      },
+      "then": {
+        "properties": {
+          "freshness_limit": {
+            "const": "PT5M"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "source_class": {
+            "const": "ANCHOR_PROVIDER_STATUS"
+          }
+        },
+        "required": [
+          "source_class"
+        ]
+      },
+      "then": {
+        "properties": {
+          "freshness_limit": {
+            "const": "PT15M"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "source_class": {
+            "const": "SIGNED_DISPUTE_CHANNEL"
+          }
+        },
+        "required": [
+          "source_class"
+        ]
+      },
+      "then": {
+        "properties": {
+          "freshness_limit": {
+            "const": "PT15M"
+          }
+        }
+      }
+    }
+  ]
+}

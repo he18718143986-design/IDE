@@ -1,0 +1,30 @@
+{
+  "artifact_type": "repository_snapshot_ingest_metadata_not_part_of_candidate",
+  "candidate": "R2.2.3",
+  "policy": "v1.1.0",
+  "source_archive_name": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.3.zip",
+  "source_archive_sha256": "b8a725971020f591087060c3d1e94acfb16c5178161b8271cccbe69b5bad50f3",
+  "source_archive_size_bytes": 1894950,
+  "zip_integrity": "PASS",
+  "archive_file_count": 117,
+  "package_sha256_manifest_entries": 116,
+  "package_sha256_manifest_result": "116/116 PASS",
+  "layout_mapping": {
+    "audits/": "audit/"
+  },
+  "status": {
+    "freeze": "BLOCKED / NOT FROZEN",
+    "signature": "UNSIGNED / UNADOPTED",
+    "implementation_authorization": "NONE",
+    "external_trust_root": "NOT ESTABLISHED"
+  },
+  "git_intent": {
+    "repository": "he18718143986-design/IDE",
+    "branch": "r7/candidate-r2.2.3-independent",
+    "parent_commit": "c51306868ce04f9d15413201c727c05c6ad40372",
+    "create_pr": false,
+    "merge": false,
+    "policy_freeze": false,
+    "policy_adoption": false
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "title": "Policy Registry Fork Recovery Record Schema 2",
+  "type": "object",
+  "required": [
+    "record_type",
+    "document_schema_version",
+    "stream_key_digest",
+    "original_stream_id",
+    "competing_tips",
+    "fork_detected_at",
+    "recovery_mode",
+    "source_evidence_refs",
+    "reconstruction_method",
+    "resolution_basis",
+    "independent_verifier_subject_ref",
+    "verifier_signature_ref",
+    "resulting_stream_id",
+    "external_checkpoint_ref",
+    "recovery_digest",
+    "no_silent_tip_selection",
+    "history_rewritten"
+  ],
+  "properties": {
+    "record_type": {
+      "const": "POLICY_REGISTRY_FORK_RECOVERY"
+    },
+    "document_schema_version": {
+      "const": "2"
+    },
+    "stream_key_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "original_stream_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "competing_tips": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "title": "Competing tip",
+        "type": "object",
+        "required": [
+          "stream_sequence",
+          "event_digest",
+          "event_ref"
+        ],
+        "properties": {
+          "stream_sequence": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "event_digest": {
+            "$ref": "common.schema.json#/$defs/sha256"
+          },
+          "event_ref": {
+            "$ref": "common.schema.json#/$defs/artifact_ref"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "fork_detected_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "recovery_mode": {
+      "type": "string",
+      "enum": [
+        "UNIQUE_CRYPTOGRAPHIC_RECONSTRUCTION",
+        "NEW_GENESIS_REQUIRED",
+        "AUTHORIZED_POST_ESTABLISHMENT_SUPERSESSION"
+      ]
+    },
+    "source_evidence_refs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/artifact_ref"
+      }
+    },
+    "reconstruction_method": {
+      "type": "string",
+      "minLength": 1
+    },
+    "resolution_basis": {
+      "type": "string",
+      "minLength": 1
+    },
+    "independent_verifier_subject_ref": {
+      "$ref": "common.schema.json#/$defs/subject_ref"
+    },
+    "verifier_signature_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "resulting_stream_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "external_checkpoint_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "recovery_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "no_silent_tip_selection": {
+      "const": true
+    },
+    "history_rewritten": {
+      "const": false
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.stagent.invalid/r7/1.1.0/fork-recovery.schema.json"
+}

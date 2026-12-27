@@ -1,0 +1,10 @@
+{
+  "repository": "he18718143986-design/IDE",
+  "pr_number": "804",
+  "pr_head_sha": "a0dfb46419c17d3a5e8646c22896c7282ba7b87a",
+  "source_path": "docs/governance/audit-registry/r7-policy-v1.1.0-bp20-dependency-fix/bp20-dag/r7-bootstrap-dependency-graph.json",
+  "source_blob_sha": "be70578bb7b89b965e867e96db664eda9f7e9631",
+  "local_export_is_semantically_equal_to_source": true,
+  "local_export_byte_identity_claimed": false,
+  "note": "This is a local human-readable export of the retrieved graph object; it does not claim to be the original Git blob bytes."
+}

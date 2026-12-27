@@ -1,0 +1,8 @@
+/mnt/data/r2_2_working/work/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.3/tests/test_bpr_aggregate_contract.py:24: ResourceWarning: unclosed file <_io.TextIOWrapper name='/mnt/data/r2_2_working/work/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.3/policy/Policy-v1.1.0-Candidate-R2.2.3.json' mode='r' encoding='utf-8'>
+  names = __import__("json").load(open(ROOT / "policy/Policy-v1.1.0-Candidate-R2.2.3.json"))["predicate_schema"]["predicates"]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.041s
+
+OK

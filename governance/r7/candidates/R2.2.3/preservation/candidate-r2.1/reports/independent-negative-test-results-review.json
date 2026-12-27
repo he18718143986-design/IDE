@@ -1,0 +1,36 @@
+{
+  "audit_type": "STAGENT_R7_CANDIDATE_R2_1_NEGATIVE_TEST_RESULT_INDEPENDENT_REVIEW",
+  "result": "PASS",
+  "policy_version": "1.1.0",
+  "candidate": "R2.1",
+  "spec_case_count": 157,
+  "result_case_count": 157,
+  "unique_test_ids": 157,
+  "missing_ids": [],
+  "unexpected_ids": [],
+  "required_edge_tests": 64,
+  "crosswalk_edge_ids_covered": 64,
+  "forbidden_edge_tests": 3,
+  "results_all_pass": true,
+  "bp18_disposition_semantics": "PASS",
+  "registry_fork_semantics": "PASS",
+  "category_counts": {
+    "REQUIRED_EDGE_REMOVAL": 64,
+    "FORBIDDEN": 3,
+    "GRAPH": 6,
+    "VERSION": 4,
+    "POLICY": 4,
+    "CHALLENGE": 15,
+    "E0": 5,
+    "E1": 5,
+    "BP18": 17,
+    "REGISTRY": 12,
+    "BP20": 9,
+    "ANCHOR": 8,
+    "CHALLENGE_LIFECYCLE": 5
+  },
+  "limitations": [
+    "This independent report audits execution-result completeness, uniqueness, traceability and expected BP-18/Registry disposition classes. It does not re-run the mutation harness or independently prove production-service behavior.",
+    "All negative tests use synthetic local fixtures and Candidate R2.1 schemas/policy; external identity, account control, signing, rights, witness and anchor evidence remain untested."
+  ]
+}

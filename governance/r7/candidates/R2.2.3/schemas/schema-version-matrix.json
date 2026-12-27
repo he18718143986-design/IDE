@@ -1,0 +1,20 @@
+{
+  "document_type": "STAGENT_R7_SCHEMA_VERSION_MATRIX",
+  "document_schema_version": "2",
+  "supported_pairs": [
+    {
+      "policy_version": "1.0.0",
+      "document_schema_version": "1",
+      "predicate_schema_version": "1",
+      "status": "HISTORICAL_ONLY"
+    },
+    {
+      "policy_version": "1.1.0",
+      "document_schema_version": "2",
+      "predicate_schema_version": "2",
+      "status": "CANDIDATE_R2_2_3"
+    }
+  ],
+  "rejected_combinations": "Any unknown version or any mixed policy/document/predicate schema tuple is REJECT.",
+  "candidate_revision_note": "Candidate revision R2.2.3 preserves Policy version 1.1.0 and Schema pair 2/2, corrects Terminal Intent required fields and placeholder semantics, makes Fork Recovery invariants required, and remains unsigned and unadopted."
+}

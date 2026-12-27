@@ -1,0 +1,7 @@
+/mnt/data/r2_2_working/work/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.3/tests/test_anchor_receipt_contract.py:8: DeprecationWarning: jsonschema.RefResolver is deprecated as of v4.18.0, in favor of the https://github.com/python-jsonschema/referencing library, which provides more compliant referencing behavior as well as more flexible APIs for customization. A future release will remove RefResolver. Please file a feature request (on referencing) if you are missing an API for the kind of customization you need.
+  from jsonschema import Draft202012Validator, FormatChecker, RefResolver
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.024s
+
+OK

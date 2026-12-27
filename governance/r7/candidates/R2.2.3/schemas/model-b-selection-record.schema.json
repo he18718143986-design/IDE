@@ -1,0 +1,50 @@
+{
+  "title": "Model B Selection Record Schema 2",
+  "type": "object",
+  "required": [
+    "record_type",
+    "document_schema_version",
+    "policy_version",
+    "claim_id",
+    "selection_id",
+    "selected_model",
+    "decision_source_ref",
+    "decision_at",
+    "record_digest"
+  ],
+  "properties": {
+    "record_type": {
+      "const": "MODEL_B_SELECTION_RECORD"
+    },
+    "document_schema_version": {
+      "const": "2"
+    },
+    "policy_version": {
+      "const": "1.1.0"
+    },
+    "claim_id": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "selection_id": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "selected_model": {
+      "const": "MODEL_B_FOUNDER_GOVERNED_GENESIS"
+    },
+    "decision_source_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "decision_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "record_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "identity_or_authority_claim": {
+      "const": false
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.stagent.invalid/r7/1.1.0/model-b-selection-record.schema.json"
+}

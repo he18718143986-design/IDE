@@ -1,0 +1,15 @@
+Candidate: R2.2.3
+Policy ID: STAGENT-R7-BOOTSTRAP-POLICY
+Policy Version: 1.1.0
+Document Schema Version: 2
+Predicate Schema Version: 2
+Canonicalization Profile: RFC 8785 JCS constrained printable-ASCII/no-number profile
+Encoding: UTF-8
+Canonical Bytes: 125030
+Canonical file SHA-256: 0624b9bce0c50a4299cdbd92a319d115ad9c302a02b7cfa1dc64bee31240b2a3
+Policy Digest Domain: STAGENT-R7-BOOTSTRAP-POLICY-V1.1.0
+Digest Formula: SHA-256(UTF8("STAGENT-R7-BOOTSTRAP-POLICY-V1.1.0") || 0x00 || canonical_policy_bytes)
+Domain-separated Policy digest: 6f334cafb1dabdebaee32d181eb8951c7a4738792eb7f684c55fd1b282152da6
+Status: CANDIDATE / UNSIGNED / UNADOPTED / NOT FROZEN
+
+Python 3.13.5 and Node.js v22.16.0 constrained-profile canonicalizers produced byte-identical canonical output. The object contains no JSON numeric values and all keys and strings are printable ASCII. This is a reproducibility cross-check for the declared constrained domain, not an external general-purpose RFC 8785 certification, human approval, signature, adoption, or freeze decision.

@@ -1,0 +1,74 @@
+{
+  "title": "State Recognition Event Schema 2",
+  "type": "object",
+  "required": [
+    "record_type",
+    "document_schema_version",
+    "policy_version",
+    "claim_id",
+    "target_state",
+    "final_anchor_verification_ref",
+    "bpr_final_ref",
+    "terminal_intent_ref",
+    "authority_effective_at",
+    "recognized_at",
+    "state_event_digest",
+    "final_receipt_digest",
+    "authenticated_anchor_timestamp",
+    "final_anchor_request_id",
+    "aggregate_status"
+  ],
+  "properties": {
+    "record_type": {
+      "const": "STATE_RECOGNITION_EVENT"
+    },
+    "document_schema_version": {
+      "const": "2"
+    },
+    "policy_version": {
+      "const": "1.1.0"
+    },
+    "claim_id": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "target_state": {
+      "const": "AUTHORITY_ESTABLISHED_MODEL_B_ASSUMPTION"
+    },
+    "final_anchor_verification_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "bpr_final_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "terminal_intent_ref": {
+      "$ref": "common.schema.json#/$defs/artifact_ref"
+    },
+    "authority_effective_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "recognized_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "state_event_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "time_rule": {
+      "const": "authority_effective_at equals the authenticated timestamp in the independently verified Final Anchor receipt; recognized_at is not earlier than receipt verification"
+    },
+    "final_receipt_digest": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "authenticated_anchor_timestamp": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "final_anchor_request_id": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "aggregate_status": {
+      "const": "PASS"
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.stagent.invalid/r7/1.1.0/state-recognition.schema.json"
+}

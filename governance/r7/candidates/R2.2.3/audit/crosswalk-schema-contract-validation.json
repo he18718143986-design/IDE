@@ -1,0 +1,3114 @@
+{
+  "audit_id": "STAGENT-R7-CANDIDATE-R2_2-CROSSWALK-SCHEMA-CONTRACT-VALIDATION",
+  "candidate_revision": "R2.2.3",
+  "policy_id": "STAGENT-R7-BOOTSTRAP-POLICY",
+  "policy_version": "1.1.0",
+  "document_schema_version": "2",
+  "predicate_schema_version": "2",
+  "crosswalk_edge_count": 64,
+  "consumer_field_assertion_count": 143,
+  "producer_binding_contract_count": 64,
+  "additional_producer_binding_count": 2,
+  "total_producer_digest_bindings": 66,
+  "producer_digest_source_counts": {
+    "POLICY_DOMAIN_SEPARATED_CANONICAL_BYTES": 9,
+    "SCHEMA_REQUIRED_DIGEST_FIELD": 54,
+    "CANONICAL_BYTES_SHA256": 3
+  },
+  "producer_digest_source_contracts_checked": true,
+  "policy_crosswalk_edge_records_identical": true,
+  "acctv_challenge_profile_matches_policy": true,
+  "paths_present": 143,
+  "required_paths_pass": 143,
+  "type_contracts_pass": 143,
+  "producer_schema_bindings": {
+    "P": [
+      "policy/Policy-v1.1.0-Candidate-R2.2.3.json"
+    ],
+    "S": [
+      "schemas/project-scope-manifest.schema.json"
+    ],
+    "IDV": [
+      "schemas/identity-verification-attestation.schema.json"
+    ],
+    "ACCTV": [
+      "schemas/account-control-verification-attestation.schema.json"
+    ],
+    "KEYBIND": [
+      "schemas/signing-key-binding-attestation.schema.json"
+    ],
+    "E0": [
+      "schemas/e0-pre-signing-evidence-manifest.schema.json"
+    ],
+    "D": [
+      "schemas/founder-genesis-declaration.schema.json"
+    ],
+    "SIG": [
+      "schemas/detached-declaration-signature.schema.json"
+    ],
+    "WITNESS": [
+      "schemas/witness-attestation.schema.json",
+      "schemas/witness-conflict-disclosure.schema.json"
+    ],
+    "E1": [
+      "schemas/e1-post-signing-evidence-manifest.schema.json"
+    ],
+    "IA_PAYLOAD": [
+      "schemas/initial-anchor-payload.schema.json"
+    ],
+    "IA_RECEIPT_VERIFIED": [
+      "schemas/anchor-receipt-verification.schema.json"
+    ],
+    "BPR_PRE20": [
+      "schemas/bpr-pre20.schema.json"
+    ],
+    "T": [
+      "schemas/terminal-transition-intent.schema.json"
+    ],
+    "BP20_RESULT": [
+      "schemas/bp20-result.schema.json"
+    ],
+    "BPR_FINAL": [
+      "schemas/bpr-final.schema.json"
+    ],
+    "FA_PAYLOAD": [
+      "schemas/final-anchor-payload.schema.json"
+    ],
+    "FA_RECEIPT_VERIFIED": [
+      "schemas/anchor-receipt-verification.schema.json"
+    ],
+    "STATE_RECOGNITION": [
+      "schemas/state-recognition.schema.json"
+    ]
+  },
+  "consumer_schema_bindings": {
+    "Canonical Project Governance Scope Manifest": "project-scope-manifest.schema.json",
+    "GitHub Account-Control Verification Attestation": "account-control-verification-attestation.schema.json",
+    "Signing-Credential-to-Identity Binding Attestation": "signing-key-binding-attestation.schema.json",
+    "Pre-Signing Evidence Manifest": "e0-pre-signing-evidence-manifest.schema.json",
+    "Founder Genesis Declaration": "founder-genesis-declaration.schema.json",
+    "Detached Genesis Declaration Signature": "detached-declaration-signature.schema.json",
+    "Independent Witness Attestation and Conflict Disclosure": "witness-attestation.schema.json",
+    "Post-Signing Evidence Manifest": "e1-post-signing-evidence-manifest.schema.json",
+    "Initial Genesis Anchor Payload": "initial-anchor-payload.schema.json",
+    "Initial Genesis Anchor Receipt Verification Event": "anchor-receipt-verification.schema.json",
+    "Bootstrap Predicate Report for BP-01 through BP-19": "bpr-pre20.schema.json",
+    "Terminal Transition Intent": "terminal-transition-intent.schema.json",
+    "BP-20 Predicate Result": "bp20-result.schema.json",
+    "Final Bootstrap Predicate Report for BP-01 through BP-20": "bpr-final.schema.json",
+    "Final Establishment Anchor Payload": "final-anchor-payload.schema.json",
+    "Final Establishment Anchor Receipt Verification Event": "anchor-receipt-verification.schema.json",
+    "Terminal State Recognition Event": "state-recognition.schema.json"
+  },
+  "errors": [],
+  "field_results": [
+    {
+      "edge_id": "R7E-001",
+      "from": "P",
+      "to": "S",
+      "consumer_schema": "project-scope-manifest.schema.json",
+      "field_path": "policy_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "policy_ref",
+          "required": true
+        },
+        {
+          "object_path": "policy_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-001",
+      "from": "P",
+      "to": "S",
+      "consumer_schema": "project-scope-manifest.schema.json",
+      "field_path": "policy_version",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "policy_version",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-001",
+      "from": "P",
+      "to": "S",
+      "consumer_schema": "project-scope-manifest.schema.json",
+      "field_path": "document_schema_version",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "document_schema_version",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-001",
+      "from": "P",
+      "to": "S",
+      "consumer_schema": "project-scope-manifest.schema.json",
+      "field_path": "predicate_schema_version",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "predicate_schema_version",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-002",
+      "from": "P",
+      "to": "ACCTV",
+      "consumer_schema": "account-control-verification-attestation.schema.json",
+      "field_path": "challenge.payload.policy_digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "challenge",
+          "required": true
+        },
+        {
+          "object_path": "challenge",
+          "property": "payload",
+          "required": true
+        },
+        {
+          "object_path": "challenge.payload",
+          "property": "policy_digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-002",
+      "from": "P",
+      "to": "ACCTV",
+      "consumer_schema": "account-control-verification-attestation.schema.json",
+      "field_path": "challenge_profile",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PRESENT",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "challenge_profile",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-002",
+      "from": "P",
+      "to": "ACCTV",
+      "consumer_schema": "account-control-verification-attestation.schema.json",
+      "field_path": "challenge_digest_domain",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PRESENT",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "challenge_digest_domain",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-003",
+      "from": "S",
+      "to": "ACCTV",
+      "consumer_schema": "account-control-verification-attestation.schema.json",
+      "field_path": "challenge.payload.scope_manifest_digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "challenge",
+          "required": true
+        },
+        {
+          "object_path": "challenge",
+          "property": "payload",
+          "required": true
+        },
+        {
+          "object_path": "challenge.payload",
+          "property": "scope_manifest_digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-004",
+      "from": "IDV",
+      "to": "KEYBIND",
+      "consumer_schema": "signing-key-binding-attestation.schema.json",
+      "field_path": "identity_subject_ref",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PRESENT",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "identity_subject_ref",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-004",
+      "from": "IDV",
+      "to": "KEYBIND",
+      "consumer_schema": "signing-key-binding-attestation.schema.json",
+      "field_path": "identity_attestation_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "identity_attestation_ref",
+          "required": true
+        },
+        {
+          "object_path": "identity_attestation_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-005",
+      "from": "P",
+      "to": "E0",
+      "consumer_schema": "e0-pre-signing-evidence-manifest.schema.json",
+      "field_path": "policy_ref.artifact_id",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PRESENT",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "policy_ref",
+          "required": true
+        },
+        {
+          "object_path": "policy_ref",
+          "property": "artifact_id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-005",
+      "from": "P",
+      "to": "E0",
+      "consumer_schema": "e0-pre-signing-evidence-manifest.schema.json",
+      "field_path": "policy_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "policy_ref",
+          "required": true
+        },
+        {
+          "object_path": "policy_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-005",
+      "from": "P",
+      "to": "E0",
+      "consumer_schema": "e0-pre-signing-evidence-manifest.schema.json",
+      "field_path": "policy_version",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "policy_version",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-005",
+      "from": "P",
+      "to": "E0",
+      "consumer_schema": "e0-pre-signing-evidence-manifest.schema.json",
+      "field_path": "document_schema_version",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "document_schema_version",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-005",
+      "from": "P",
+      "to": "E0",
+      "consumer_schema": "e0-pre-signing-evidence-manifest.schema.json",
+      "field_path": "predicate_schema_version",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "predicate_schema_version",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-006",
+      "from": "S",
+      "to": "E0",
+      "consumer_schema": "e0-pre-signing-evidence-manifest.schema.json",
+      "field_path": "scope_manifest_ref.artifact_id",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PRESENT",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "scope_manifest_ref",
+          "required": true
+        },
+        {
+          "object_path": "scope_manifest_ref",
+          "property": "artifact_id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-006",
+      "from": "S",
+      "to": "E0",
+      "consumer_schema": "e0-pre-signing-evidence-manifest.schema.json",
+      "field_path": "scope_manifest_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "scope_manifest_ref",
+          "required": true
+        },
+        {
+          "object_path": "scope_manifest_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-006",
+      "from": "S",
+      "to": "E0",
+      "consumer_schema": "e0-pre-signing-evidence-manifest.schema.json",
+      "field_path": "scope_manifest_version",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "scope_manifest_version",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-007",
+      "from": "IDV",
+      "to": "E0",
+      "consumer_schema": "e0-pre-signing-evidence-manifest.schema.json",
+      "field_path": "identity_verification_ref.artifact_id",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PRESENT",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "identity_verification_ref",
+          "required": true
+        },
+        {
+          "object_path": "identity_verification_ref",
+          "property": "artifact_id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-007",
+      "from": "IDV",
+      "to": "E0",
+      "consumer_schema": "e0-pre-signing-evidence-manifest.schema.json",
+      "field_path": "identity_verification_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "identity_verification_ref",
+          "required": true
+        },
+        {
+          "object_path": "identity_verification_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-007",
+      "from": "IDV",
+      "to": "E0",
+      "consumer_schema": "e0-pre-signing-evidence-manifest.schema.json",
+      "field_path": "identity_subject_ref",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PRESENT",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "identity_subject_ref",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-008",
+      "from": "ACCTV",
+      "to": "E0",
+      "consumer_schema": "e0-pre-signing-evidence-manifest.schema.json",
+      "field_path": "account_control_verification_ref.artifact_id",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PRESENT",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "account_control_verification_ref",
+          "required": true
+        },
+        {
+          "object_path": "account_control_verification_ref",
+          "property": "artifact_id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-008",
+      "from": "ACCTV",
+      "to": "E0",
+      "consumer_schema": "e0-pre-signing-evidence-manifest.schema.json",
+      "field_path": "account_control_verification_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "account_control_verification_ref",
+          "required": true
+        },
+        {
+          "object_path": "account_control_verification_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-008",
+      "from": "ACCTV",
+      "to": "E0",
+      "consumer_schema": "e0-pre-signing-evidence-manifest.schema.json",
+      "field_path": "account_control_challenge_digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "account_control_challenge_digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-008",
+      "from": "ACCTV",
+      "to": "E0",
+      "consumer_schema": "e0-pre-signing-evidence-manifest.schema.json",
+      "field_path": "observed_actor_numeric_id",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "observed_actor_numeric_id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-008",
+      "from": "ACCTV",
+      "to": "E0",
+      "consumer_schema": "e0-pre-signing-evidence-manifest.schema.json",
+      "field_path": "account_control_verified_at",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "account_control_verified_at",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-009",
+      "from": "KEYBIND",
+      "to": "E0",
+      "consumer_schema": "e0-pre-signing-evidence-manifest.schema.json",
+      "field_path": "signing_key_binding_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "signing_key_binding_ref",
+          "required": true
+        },
+        {
+          "object_path": "signing_key_binding_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-009",
+      "from": "KEYBIND",
+      "to": "E0",
+      "consumer_schema": "e0-pre-signing-evidence-manifest.schema.json",
+      "field_path": "public_key_fingerprint",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PRESENT",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "public_key_fingerprint",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-009",
+      "from": "KEYBIND",
+      "to": "E0",
+      "consumer_schema": "e0-pre-signing-evidence-manifest.schema.json",
+      "field_path": "credential_status_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "credential_status_ref",
+          "required": true
+        },
+        {
+          "object_path": "credential_status_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-010",
+      "from": "P",
+      "to": "D",
+      "consumer_schema": "founder-genesis-declaration.schema.json",
+      "field_path": "bootstrap_policy_ref.artifact_id",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PRESENT",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "bootstrap_policy_ref",
+          "required": true
+        },
+        {
+          "object_path": "bootstrap_policy_ref",
+          "property": "artifact_id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-010",
+      "from": "P",
+      "to": "D",
+      "consumer_schema": "founder-genesis-declaration.schema.json",
+      "field_path": "bootstrap_policy_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "bootstrap_policy_ref",
+          "required": true
+        },
+        {
+          "object_path": "bootstrap_policy_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-010",
+      "from": "P",
+      "to": "D",
+      "consumer_schema": "founder-genesis-declaration.schema.json",
+      "field_path": "policy_version",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "policy_version",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-010",
+      "from": "P",
+      "to": "D",
+      "consumer_schema": "founder-genesis-declaration.schema.json",
+      "field_path": "document_schema_version",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "document_schema_version",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-010",
+      "from": "P",
+      "to": "D",
+      "consumer_schema": "founder-genesis-declaration.schema.json",
+      "field_path": "predicate_schema_version",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "predicate_schema_version",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-011",
+      "from": "S",
+      "to": "D",
+      "consumer_schema": "founder-genesis-declaration.schema.json",
+      "field_path": "scope_manifest_ref.artifact_id",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PRESENT",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "scope_manifest_ref",
+          "required": true
+        },
+        {
+          "object_path": "scope_manifest_ref",
+          "property": "artifact_id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-011",
+      "from": "S",
+      "to": "D",
+      "consumer_schema": "founder-genesis-declaration.schema.json",
+      "field_path": "scope_manifest_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "scope_manifest_ref",
+          "required": true
+        },
+        {
+          "object_path": "scope_manifest_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-011",
+      "from": "S",
+      "to": "D",
+      "consumer_schema": "founder-genesis-declaration.schema.json",
+      "field_path": "scope_manifest_version",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "scope_manifest_version",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-012",
+      "from": "E0",
+      "to": "D",
+      "consumer_schema": "founder-genesis-declaration.schema.json",
+      "field_path": "e0_ref.artifact_id",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PRESENT",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "e0_ref",
+          "required": true
+        },
+        {
+          "object_path": "e0_ref",
+          "property": "artifact_id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-012",
+      "from": "E0",
+      "to": "D",
+      "consumer_schema": "founder-genesis-declaration.schema.json",
+      "field_path": "e0_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "e0_ref",
+          "required": true
+        },
+        {
+          "object_path": "e0_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-012",
+      "from": "E0",
+      "to": "D",
+      "consumer_schema": "founder-genesis-declaration.schema.json",
+      "field_path": "e0_manifest_version",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "e0_manifest_version",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-013",
+      "from": "D",
+      "to": "SIG",
+      "consumer_schema": "detached-declaration-signature.schema.json",
+      "field_path": "declaration_id",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PRESENT",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "declaration_id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-013",
+      "from": "D",
+      "to": "SIG",
+      "consumer_schema": "detached-declaration-signature.schema.json",
+      "field_path": "declaration_version",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "declaration_version",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-013",
+      "from": "D",
+      "to": "SIG",
+      "consumer_schema": "detached-declaration-signature.schema.json",
+      "field_path": "signed_bytes_digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "signed_bytes_digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-014",
+      "from": "KEYBIND",
+      "to": "SIG",
+      "consumer_schema": "detached-declaration-signature.schema.json",
+      "field_path": "public_key_fingerprint",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PRESENT",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "public_key_fingerprint",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-014",
+      "from": "KEYBIND",
+      "to": "SIG",
+      "consumer_schema": "detached-declaration-signature.schema.json",
+      "field_path": "signer_subject_ref",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PRESENT",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "signer_subject_ref",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-014",
+      "from": "KEYBIND",
+      "to": "SIG",
+      "consumer_schema": "detached-declaration-signature.schema.json",
+      "field_path": "credential_binding_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "credential_binding_ref",
+          "required": true
+        },
+        {
+          "object_path": "credential_binding_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-015",
+      "from": "D",
+      "to": "WITNESS",
+      "consumer_schema": "witness-attestation.schema.json",
+      "field_path": "declaration_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "declaration_ref",
+          "required": true
+        },
+        {
+          "object_path": "declaration_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-015",
+      "from": "D",
+      "to": "WITNESS",
+      "consumer_schema": "witness-attestation.schema.json",
+      "field_path": "claim_id",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PRESENT",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "claim_id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-015",
+      "from": "D",
+      "to": "WITNESS",
+      "consumer_schema": "witness-attestation.schema.json",
+      "field_path": "observed_declaration_version",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PRESENT",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "observed_declaration_version",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-016",
+      "from": "SIG",
+      "to": "WITNESS",
+      "consumer_schema": "witness-attestation.schema.json",
+      "field_path": "signature_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "signature_ref",
+          "required": true
+        },
+        {
+          "object_path": "signature_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-016",
+      "from": "SIG",
+      "to": "WITNESS",
+      "consumer_schema": "witness-attestation.schema.json",
+      "field_path": "signature_verification_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "signature_verification_ref",
+          "required": true
+        },
+        {
+          "object_path": "signature_verification_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-017",
+      "from": "P",
+      "to": "E1",
+      "consumer_schema": "e1-post-signing-evidence-manifest.schema.json",
+      "field_path": "policy_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "policy_ref",
+          "required": true
+        },
+        {
+          "object_path": "policy_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-017",
+      "from": "P",
+      "to": "E1",
+      "consumer_schema": "e1-post-signing-evidence-manifest.schema.json",
+      "field_path": "predicate_schema_version",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "predicate_schema_version",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-018",
+      "from": "S",
+      "to": "E1",
+      "consumer_schema": "e1-post-signing-evidence-manifest.schema.json",
+      "field_path": "scope_manifest_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "scope_manifest_ref",
+          "required": true
+        },
+        {
+          "object_path": "scope_manifest_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-019",
+      "from": "E0",
+      "to": "E1",
+      "consumer_schema": "e1-post-signing-evidence-manifest.schema.json",
+      "field_path": "e0_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "e0_ref",
+          "required": true
+        },
+        {
+          "object_path": "e0_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-020",
+      "from": "D",
+      "to": "E1",
+      "consumer_schema": "e1-post-signing-evidence-manifest.schema.json",
+      "field_path": "declaration_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "declaration_ref",
+          "required": true
+        },
+        {
+          "object_path": "declaration_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-021",
+      "from": "SIG",
+      "to": "E1",
+      "consumer_schema": "e1-post-signing-evidence-manifest.schema.json",
+      "field_path": "signature_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "signature_ref",
+          "required": true
+        },
+        {
+          "object_path": "signature_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-021",
+      "from": "SIG",
+      "to": "E1",
+      "consumer_schema": "e1-post-signing-evidence-manifest.schema.json",
+      "field_path": "signed_bytes_digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "signed_bytes_digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-021",
+      "from": "SIG",
+      "to": "E1",
+      "consumer_schema": "e1-post-signing-evidence-manifest.schema.json",
+      "field_path": "signature_digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "signature_digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-022",
+      "from": "WITNESS",
+      "to": "E1",
+      "consumer_schema": "e1-post-signing-evidence-manifest.schema.json",
+      "field_path": "witness_attestation_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "witness_attestation_ref",
+          "required": true
+        },
+        {
+          "object_path": "witness_attestation_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-022",
+      "from": "WITNESS",
+      "to": "E1",
+      "consumer_schema": "e1-post-signing-evidence-manifest.schema.json",
+      "field_path": "witness_conflict_disclosure_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "witness_conflict_disclosure_ref",
+          "required": true
+        },
+        {
+          "object_path": "witness_conflict_disclosure_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-023",
+      "from": "P",
+      "to": "IA_PAYLOAD",
+      "consumer_schema": "initial-anchor-payload.schema.json",
+      "field_path": "policy_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "policy_ref",
+          "required": true
+        },
+        {
+          "object_path": "policy_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-023",
+      "from": "P",
+      "to": "IA_PAYLOAD",
+      "consumer_schema": "initial-anchor-payload.schema.json",
+      "field_path": "policy_canonical_bytes_digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "policy_canonical_bytes_digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-024",
+      "from": "S",
+      "to": "IA_PAYLOAD",
+      "consumer_schema": "initial-anchor-payload.schema.json",
+      "field_path": "scope_manifest_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "scope_manifest_ref",
+          "required": true
+        },
+        {
+          "object_path": "scope_manifest_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-024",
+      "from": "S",
+      "to": "IA_PAYLOAD",
+      "consumer_schema": "initial-anchor-payload.schema.json",
+      "field_path": "scope_canonical_bytes_digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "scope_canonical_bytes_digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-025",
+      "from": "E0",
+      "to": "IA_PAYLOAD",
+      "consumer_schema": "initial-anchor-payload.schema.json",
+      "field_path": "e0_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "e0_ref",
+          "required": true
+        },
+        {
+          "object_path": "e0_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-025",
+      "from": "E0",
+      "to": "IA_PAYLOAD",
+      "consumer_schema": "initial-anchor-payload.schema.json",
+      "field_path": "e0_component_digest_set",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PRESENT",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "e0_component_digest_set",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-026",
+      "from": "D",
+      "to": "IA_PAYLOAD",
+      "consumer_schema": "initial-anchor-payload.schema.json",
+      "field_path": "declaration_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "declaration_ref",
+          "required": true
+        },
+        {
+          "object_path": "declaration_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-026",
+      "from": "D",
+      "to": "IA_PAYLOAD",
+      "consumer_schema": "initial-anchor-payload.schema.json",
+      "field_path": "declaration_bytes_digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "declaration_bytes_digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-027",
+      "from": "SIG",
+      "to": "IA_PAYLOAD",
+      "consumer_schema": "initial-anchor-payload.schema.json",
+      "field_path": "signature_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "signature_ref",
+          "required": true
+        },
+        {
+          "object_path": "signature_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-027",
+      "from": "SIG",
+      "to": "IA_PAYLOAD",
+      "consumer_schema": "initial-anchor-payload.schema.json",
+      "field_path": "signature_digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "signature_digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-027",
+      "from": "SIG",
+      "to": "IA_PAYLOAD",
+      "consumer_schema": "initial-anchor-payload.schema.json",
+      "field_path": "signed_bytes_digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "signed_bytes_digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-028",
+      "from": "E1",
+      "to": "IA_PAYLOAD",
+      "consumer_schema": "initial-anchor-payload.schema.json",
+      "field_path": "e1_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "e1_ref",
+          "required": true
+        },
+        {
+          "object_path": "e1_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-028",
+      "from": "E1",
+      "to": "IA_PAYLOAD",
+      "consumer_schema": "initial-anchor-payload.schema.json",
+      "field_path": "e1_component_digest_set",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PRESENT",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "e1_component_digest_set",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-029",
+      "from": "IA_PAYLOAD",
+      "to": "IA_RECEIPT_VERIFIED",
+      "consumer_schema": "anchor-receipt-verification.schema.json",
+      "field_path": "payload_digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "payload_digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-029",
+      "from": "IA_PAYLOAD",
+      "to": "IA_RECEIPT_VERIFIED",
+      "consumer_schema": "anchor-receipt-verification.schema.json",
+      "field_path": "request_id",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PRESENT",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "request_id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-029",
+      "from": "IA_PAYLOAD",
+      "to": "IA_RECEIPT_VERIFIED",
+      "consumer_schema": "anchor-receipt-verification.schema.json",
+      "field_path": "receipt_reference",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PRESENT",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "receipt_reference",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-030",
+      "from": "P",
+      "to": "BPR_PRE20",
+      "consumer_schema": "bpr-pre20.schema.json",
+      "field_path": "policy_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "policy_ref",
+          "required": true
+        },
+        {
+          "object_path": "policy_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-030",
+      "from": "P",
+      "to": "BPR_PRE20",
+      "consumer_schema": "bpr-pre20.schema.json",
+      "field_path": "predicate_schema_version",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "predicate_schema_version",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-030",
+      "from": "P",
+      "to": "BPR_PRE20",
+      "consumer_schema": "bpr-pre20.schema.json",
+      "field_path": "graph_version",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PRESENT",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "graph_version",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-031",
+      "from": "S",
+      "to": "BPR_PRE20",
+      "consumer_schema": "bpr-pre20.schema.json",
+      "field_path": "scope_manifest_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "scope_manifest_ref",
+          "required": true
+        },
+        {
+          "object_path": "scope_manifest_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-031",
+      "from": "S",
+      "to": "BPR_PRE20",
+      "consumer_schema": "bpr-pre20.schema.json",
+      "field_path": "resource_disposition_digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "resource_disposition_digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-032",
+      "from": "E0",
+      "to": "BPR_PRE20",
+      "consumer_schema": "bpr-pre20.schema.json",
+      "field_path": "e0_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "e0_ref",
+          "required": true
+        },
+        {
+          "object_path": "e0_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-032",
+      "from": "E0",
+      "to": "BPR_PRE20",
+      "consumer_schema": "bpr-pre20.schema.json",
+      "field_path": "selection_record_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "selection_record_ref",
+          "required": true
+        },
+        {
+          "object_path": "selection_record_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-032",
+      "from": "E0",
+      "to": "BPR_PRE20",
+      "consumer_schema": "bpr-pre20.schema.json",
+      "field_path": "idv_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "idv_ref",
+          "required": true
+        },
+        {
+          "object_path": "idv_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-032",
+      "from": "E0",
+      "to": "BPR_PRE20",
+      "consumer_schema": "bpr-pre20.schema.json",
+      "field_path": "acctv_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "acctv_ref",
+          "required": true
+        },
+        {
+          "object_path": "acctv_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-032",
+      "from": "E0",
+      "to": "BPR_PRE20",
+      "consumer_schema": "bpr-pre20.schema.json",
+      "field_path": "keybind_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "keybind_ref",
+          "required": true
+        },
+        {
+          "object_path": "keybind_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-033",
+      "from": "D",
+      "to": "BPR_PRE20",
+      "consumer_schema": "bpr-pre20.schema.json",
+      "field_path": "declaration_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "declaration_ref",
+          "required": true
+        },
+        {
+          "object_path": "declaration_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-033",
+      "from": "D",
+      "to": "BPR_PRE20",
+      "consumer_schema": "bpr-pre20.schema.json",
+      "field_path": "declaration_version",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "declaration_version",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-034",
+      "from": "SIG",
+      "to": "BPR_PRE20",
+      "consumer_schema": "bpr-pre20.schema.json",
+      "field_path": "signature_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "signature_ref",
+          "required": true
+        },
+        {
+          "object_path": "signature_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-034",
+      "from": "SIG",
+      "to": "BPR_PRE20",
+      "consumer_schema": "bpr-pre20.schema.json",
+      "field_path": "signature_verification_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "signature_verification_ref",
+          "required": true
+        },
+        {
+          "object_path": "signature_verification_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-035",
+      "from": "E1",
+      "to": "BPR_PRE20",
+      "consumer_schema": "bpr-pre20.schema.json",
+      "field_path": "e1_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "e1_ref",
+          "required": true
+        },
+        {
+          "object_path": "e1_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-035",
+      "from": "E1",
+      "to": "BPR_PRE20",
+      "consumer_schema": "bpr-pre20.schema.json",
+      "field_path": "witness_attestation_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "witness_attestation_ref",
+          "required": true
+        },
+        {
+          "object_path": "witness_attestation_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-035",
+      "from": "E1",
+      "to": "BPR_PRE20",
+      "consumer_schema": "bpr-pre20.schema.json",
+      "field_path": "witness_conflict_disclosure_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "witness_conflict_disclosure_ref",
+          "required": true
+        },
+        {
+          "object_path": "witness_conflict_disclosure_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-036",
+      "from": "IA_RECEIPT_VERIFIED",
+      "to": "BPR_PRE20",
+      "consumer_schema": "bpr-pre20.schema.json",
+      "field_path": "initial_anchor_verification_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "initial_anchor_verification_ref",
+          "required": true
+        },
+        {
+          "object_path": "initial_anchor_verification_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-036",
+      "from": "IA_RECEIPT_VERIFIED",
+      "to": "BPR_PRE20",
+      "consumer_schema": "bpr-pre20.schema.json",
+      "field_path": "receipt_verification_result",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PRESENT",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "receipt_verification_result",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-037",
+      "from": "P",
+      "to": "T",
+      "consumer_schema": "terminal-transition-intent.schema.json",
+      "field_path": "policy_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "policy_ref",
+          "required": true
+        },
+        {
+          "object_path": "policy_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-037",
+      "from": "P",
+      "to": "T",
+      "consumer_schema": "terminal-transition-intent.schema.json",
+      "field_path": "policy_version",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "policy_version",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-037",
+      "from": "P",
+      "to": "T",
+      "consumer_schema": "terminal-transition-intent.schema.json",
+      "field_path": "target_state",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PRESENT",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "target_state",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-038",
+      "from": "S",
+      "to": "T",
+      "consumer_schema": "terminal-transition-intent.schema.json",
+      "field_path": "scope_manifest_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "scope_manifest_ref",
+          "required": true
+        },
+        {
+          "object_path": "scope_manifest_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-038",
+      "from": "S",
+      "to": "T",
+      "consumer_schema": "terminal-transition-intent.schema.json",
+      "field_path": "scope_review_result_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "scope_review_result_ref",
+          "required": true
+        },
+        {
+          "object_path": "scope_review_result_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-039",
+      "from": "E0",
+      "to": "T",
+      "consumer_schema": "terminal-transition-intent.schema.json",
+      "field_path": "e0_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "e0_ref",
+          "required": true
+        },
+        {
+          "object_path": "e0_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-040",
+      "from": "D",
+      "to": "T",
+      "consumer_schema": "terminal-transition-intent.schema.json",
+      "field_path": "declaration_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "declaration_ref",
+          "required": true
+        },
+        {
+          "object_path": "declaration_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-041",
+      "from": "SIG",
+      "to": "T",
+      "consumer_schema": "terminal-transition-intent.schema.json",
+      "field_path": "signature_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "signature_ref",
+          "required": true
+        },
+        {
+          "object_path": "signature_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-042",
+      "from": "E1",
+      "to": "T",
+      "consumer_schema": "terminal-transition-intent.schema.json",
+      "field_path": "e1_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "e1_ref",
+          "required": true
+        },
+        {
+          "object_path": "e1_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-043",
+      "from": "IA_RECEIPT_VERIFIED",
+      "to": "T",
+      "consumer_schema": "terminal-transition-intent.schema.json",
+      "field_path": "initial_anchor_verification_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "initial_anchor_verification_ref",
+          "required": true
+        },
+        {
+          "object_path": "initial_anchor_verification_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-044",
+      "from": "BPR_PRE20",
+      "to": "T",
+      "consumer_schema": "terminal-transition-intent.schema.json",
+      "field_path": "bpr_pre20_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "bpr_pre20_ref",
+          "required": true
+        },
+        {
+          "object_path": "bpr_pre20_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-044",
+      "from": "BPR_PRE20",
+      "to": "T",
+      "consumer_schema": "terminal-transition-intent.schema.json",
+      "field_path": "included_predicate_range",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PRESENT",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "included_predicate_range",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-045",
+      "from": "BPR_PRE20",
+      "to": "BP20_RESULT",
+      "consumer_schema": "bp20-result.schema.json",
+      "field_path": "bpr_pre20_digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "bpr_pre20_digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-045",
+      "from": "BPR_PRE20",
+      "to": "BP20_RESULT",
+      "consumer_schema": "bp20-result.schema.json",
+      "field_path": "bp01_to_bp19_result_digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "bp01_to_bp19_result_digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-046",
+      "from": "T",
+      "to": "BP20_RESULT",
+      "consumer_schema": "bp20-result.schema.json",
+      "field_path": "terminal_intent_digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "terminal_intent_digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-046",
+      "from": "T",
+      "to": "BP20_RESULT",
+      "consumer_schema": "bp20-result.schema.json",
+      "field_path": "target_state",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PRESENT",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "target_state",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-046",
+      "from": "T",
+      "to": "BP20_RESULT",
+      "consumer_schema": "bp20-result.schema.json",
+      "field_path": "final_anchor_request_id",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PRESENT",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "final_anchor_request_id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-047",
+      "from": "BPR_PRE20",
+      "to": "BPR_FINAL",
+      "consumer_schema": "bpr-final.schema.json",
+      "field_path": "bpr_pre20_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "bpr_pre20_ref",
+          "required": true
+        },
+        {
+          "object_path": "bpr_pre20_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-047",
+      "from": "BPR_PRE20",
+      "to": "BPR_FINAL",
+      "consumer_schema": "bpr-final.schema.json",
+      "field_path": "bp01_to_bp19_results_digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "bp01_to_bp19_results_digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-048",
+      "from": "T",
+      "to": "BPR_FINAL",
+      "consumer_schema": "bpr-final.schema.json",
+      "field_path": "terminal_intent_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "terminal_intent_ref",
+          "required": true
+        },
+        {
+          "object_path": "terminal_intent_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-049",
+      "from": "BP20_RESULT",
+      "to": "BPR_FINAL",
+      "consumer_schema": "bpr-final.schema.json",
+      "field_path": "bp20_result_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "bp20_result_ref",
+          "required": true
+        },
+        {
+          "object_path": "bp20_result_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-049",
+      "from": "BP20_RESULT",
+      "to": "BPR_FINAL",
+      "consumer_schema": "bpr-final.schema.json",
+      "field_path": "bp20_status",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PRESENT",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "bp20_status",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-050",
+      "from": "P",
+      "to": "FA_PAYLOAD",
+      "consumer_schema": "final-anchor-payload.schema.json",
+      "field_path": "policy_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "policy_ref",
+          "required": true
+        },
+        {
+          "object_path": "policy_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-050",
+      "from": "P",
+      "to": "FA_PAYLOAD",
+      "consumer_schema": "final-anchor-payload.schema.json",
+      "field_path": "policy_canonical_bytes_digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "policy_canonical_bytes_digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-051",
+      "from": "S",
+      "to": "FA_PAYLOAD",
+      "consumer_schema": "final-anchor-payload.schema.json",
+      "field_path": "scope_manifest_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "scope_manifest_ref",
+          "required": true
+        },
+        {
+          "object_path": "scope_manifest_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-052",
+      "from": "E0",
+      "to": "FA_PAYLOAD",
+      "consumer_schema": "final-anchor-payload.schema.json",
+      "field_path": "e0_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "e0_ref",
+          "required": true
+        },
+        {
+          "object_path": "e0_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-053",
+      "from": "D",
+      "to": "FA_PAYLOAD",
+      "consumer_schema": "final-anchor-payload.schema.json",
+      "field_path": "declaration_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "declaration_ref",
+          "required": true
+        },
+        {
+          "object_path": "declaration_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-054",
+      "from": "SIG",
+      "to": "FA_PAYLOAD",
+      "consumer_schema": "final-anchor-payload.schema.json",
+      "field_path": "signature_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "signature_ref",
+          "required": true
+        },
+        {
+          "object_path": "signature_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-055",
+      "from": "E1",
+      "to": "FA_PAYLOAD",
+      "consumer_schema": "final-anchor-payload.schema.json",
+      "field_path": "e1_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "e1_ref",
+          "required": true
+        },
+        {
+          "object_path": "e1_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-056",
+      "from": "IA_RECEIPT_VERIFIED",
+      "to": "FA_PAYLOAD",
+      "consumer_schema": "final-anchor-payload.schema.json",
+      "field_path": "initial_anchor_verification_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "initial_anchor_verification_ref",
+          "required": true
+        },
+        {
+          "object_path": "initial_anchor_verification_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-056",
+      "from": "IA_RECEIPT_VERIFIED",
+      "to": "FA_PAYLOAD",
+      "consumer_schema": "final-anchor-payload.schema.json",
+      "field_path": "initial_anchor_receipt_digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "initial_anchor_receipt_digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-057",
+      "from": "BPR_PRE20",
+      "to": "FA_PAYLOAD",
+      "consumer_schema": "final-anchor-payload.schema.json",
+      "field_path": "bpr_pre20_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "bpr_pre20_ref",
+          "required": true
+        },
+        {
+          "object_path": "bpr_pre20_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-058",
+      "from": "T",
+      "to": "FA_PAYLOAD",
+      "consumer_schema": "final-anchor-payload.schema.json",
+      "field_path": "terminal_intent_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "terminal_intent_ref",
+          "required": true
+        },
+        {
+          "object_path": "terminal_intent_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-059",
+      "from": "BP20_RESULT",
+      "to": "FA_PAYLOAD",
+      "consumer_schema": "final-anchor-payload.schema.json",
+      "field_path": "bp20_result_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "bp20_result_ref",
+          "required": true
+        },
+        {
+          "object_path": "bp20_result_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-060",
+      "from": "BPR_FINAL",
+      "to": "FA_PAYLOAD",
+      "consumer_schema": "final-anchor-payload.schema.json",
+      "field_path": "bpr_final_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "bpr_final_ref",
+          "required": true
+        },
+        {
+          "object_path": "bpr_final_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-060",
+      "from": "BPR_FINAL",
+      "to": "FA_PAYLOAD",
+      "consumer_schema": "final-anchor-payload.schema.json",
+      "field_path": "bpr_final_digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "bpr_final_digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-061",
+      "from": "FA_PAYLOAD",
+      "to": "FA_RECEIPT_VERIFIED",
+      "consumer_schema": "anchor-receipt-verification.schema.json",
+      "field_path": "payload_digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "payload_digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-061",
+      "from": "FA_PAYLOAD",
+      "to": "FA_RECEIPT_VERIFIED",
+      "consumer_schema": "anchor-receipt-verification.schema.json",
+      "field_path": "request_id",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PRESENT",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "request_id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-061",
+      "from": "FA_PAYLOAD",
+      "to": "FA_RECEIPT_VERIFIED",
+      "consumer_schema": "anchor-receipt-verification.schema.json",
+      "field_path": "receipt_reference",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PRESENT",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "receipt_reference",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-062",
+      "from": "FA_RECEIPT_VERIFIED",
+      "to": "STATE_RECOGNITION",
+      "consumer_schema": "state-recognition.schema.json",
+      "field_path": "final_anchor_verification_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "final_anchor_verification_ref",
+          "required": true
+        },
+        {
+          "object_path": "final_anchor_verification_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-062",
+      "from": "FA_RECEIPT_VERIFIED",
+      "to": "STATE_RECOGNITION",
+      "consumer_schema": "state-recognition.schema.json",
+      "field_path": "final_receipt_digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "final_receipt_digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-062",
+      "from": "FA_RECEIPT_VERIFIED",
+      "to": "STATE_RECOGNITION",
+      "consumer_schema": "state-recognition.schema.json",
+      "field_path": "authenticated_anchor_timestamp",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "authenticated_anchor_timestamp",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-063",
+      "from": "BPR_FINAL",
+      "to": "STATE_RECOGNITION",
+      "consumer_schema": "state-recognition.schema.json",
+      "field_path": "bpr_final_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "bpr_final_ref",
+          "required": true
+        },
+        {
+          "object_path": "bpr_final_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-063",
+      "from": "BPR_FINAL",
+      "to": "STATE_RECOGNITION",
+      "consumer_schema": "state-recognition.schema.json",
+      "field_path": "aggregate_status",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PRESENT",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "aggregate_status",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-064",
+      "from": "T",
+      "to": "STATE_RECOGNITION",
+      "consumer_schema": "state-recognition.schema.json",
+      "field_path": "terminal_intent_ref.digest",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PASS",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "terminal_intent_ref",
+          "required": true
+        },
+        {
+          "object_path": "terminal_intent_ref",
+          "property": "digest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-064",
+      "from": "T",
+      "to": "STATE_RECOGNITION",
+      "consumer_schema": "state-recognition.schema.json",
+      "field_path": "target_state",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PRESENT",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "target_state",
+          "required": true
+        }
+      ]
+    },
+    {
+      "edge_id": "R7E-064",
+      "from": "T",
+      "to": "STATE_RECOGNITION",
+      "consumer_schema": "state-recognition.schema.json",
+      "field_path": "final_anchor_request_id",
+      "path_result": "PRESENT",
+      "required_result": "PASS",
+      "type_result": "PRESENT",
+      "resolution_error": null,
+      "steps": [
+        {
+          "object_path": "$",
+          "property": "final_anchor_request_id",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "source_digests": {
+    "policy_json_sha256": "02ad4b3c4637315c5907da8729bd4d6c0022930d12d6450b582c324462a7bd1e",
+    "crosswalk_json_sha256": "0ef5c0c794534d32204968d52390bf2a88d3694bc36efdc6a7b26089bb17bd9b",
+    "schema_file_sha256": {
+      "account-control-challenge-lifecycle-event.schema.json": "6c772592ca420b45a6031f9457666d6bd95726462374d8aba08d037a9ed1299c",
+      "account-control-challenge.schema.json": "345dac40a2ff8e4b548f4aa2ed9155e79d6c16325e5aacfda883cf396fa8f9bd",
+      "account-control-verification-attestation.schema.json": "a28be0826a33d84dce1f47b84909c1b59b1ab304588586e5cb358d2cca7bd0a4",
+      "anchor-receipt-verification.schema.json": "0a48a10fb9c210fb7b3ca4ac3c45edae79f732fcc8516f897aa658b34085c3e7",
+      "bp18-source-query.schema.json": "f5c9e752fde723b5135d0b8924d240966b59f0d679da5e2e3c787620f078ab92",
+      "bp20-result.schema.json": "a85b19bdb910aba51bf15ce66aa65dc346368bfcb6aa2b9b5cee8e82d2baa136",
+      "bpr-final.schema.json": "eead960b469fcad4420dc7aefef7af2a66f63a4e102f412d1d7e38179a0a81f8",
+      "bpr-pre20.schema.json": "f696e5362048501cde1cf104b9493449df44230c7dc3ed0202e48715e6f9097c",
+      "common.schema.json": "abb1c269ae7b4f21ec11cdef747929986f171fe707cea2341e769bf7ae4c0c0d",
+      "detached-declaration-signature.schema.json": "c5c721616c4c7461791b792b2ca21eb6463dab622691dfdbd62678c5ecc483e8",
+      "document-envelope.schema.json": "7e6100a0f342f8bf6a04215eef90512b64390eb2199c9a909153b86de42c6b5f",
+      "e0-pre-signing-evidence-manifest.schema.json": "6fd52a28d3a35e8c465f98bf860a3f997e152a32e19986761d34e82c0316635b",
+      "e1-post-signing-evidence-manifest.schema.json": "68d38f13be3f35255406224e11dc57ab2d760a96d4951f071ac08b2d7c33d31d",
+      "final-anchor-payload.schema.json": "ccafa55531df74b94e2d96e7c67c56e1b3f42e5594ff2c319a40723a44316041",
+      "fork-recovery.schema.json": "f3d4e5e66d5b045804e5de5e219d093e4d6d9b47976f5ec47222a53d717cf6e3",
+      "founder-genesis-declaration.schema.json": "1bac2d7a5d247e4015a4ff94a8c7792d9ed13f9c8120f5f2c82ed97ae4e968b4",
+      "identity-verification-attestation.schema.json": "2de628c4f3ecabb4be2610e25dc21d39adff8605510dcff75ba56b192dc15045",
+      "initial-anchor-payload.schema.json": "cf2fbb49dba0b085d7030e40d248a8648605932eeb497d6d56e8196e10901c10",
+      "model-b-selection-record.schema.json": "07cc3d2e4d078e09166525626c847445b29589e6f17b94a2a0e105ac0a4f1886",
+      "policy-registry-event.schema.json": "55fb0ea90cc00798815d0b1dd874174d402642634239cffcf3c12b671288751b",
+      "policy-registry-record.schema.json": "c3bb819236091ea712afab4bffa78faf84f3389b69521045fb55b122d1bff9b0",
+      "predicate-schema-2.schema.json": "c559c1015e1b3db95a4ff506a0c7180ddc4e4f53d15b621a61e8b8d8cc295abd",
+      "project-scope-manifest.schema.json": "ee0a81ea1b5de657bd46d2b07ab207192ef4bfe6a749762817b9ed5f2bddc42d",
+      "schema-version-matrix.json": "0bf46c332362e6cfc5eb6a1cdf67999f67be7dbeb045c961d0c5458d100a81b6",
+      "signing-key-binding-attestation.schema.json": "ae762aa4b5562b9d57f26a12316400d5032de21e98739ade6aee06a06dce11e6",
+      "state-recognition.schema.json": "f5ff3b329c7771f5b7e573f52e77d7623f36d5a2ba9465bf8f28cf7960bc489d",
+      "terminal-transition-intent.schema.json": "3c1c52f7a7e07f47023f4565bd7894b4c76714019133486c5c1d16d8c3e052a7",
+      "witness-attestation.schema.json": "3ee093fd5cc8fd4fb44f2feffd06d26dcfb3d046307fc53e752e0886b73e0617",
+      "witness-conflict-disclosure.schema.json": "a2289578940f623c440c2fe28c57bd0e5439177eb5e0d7099b75bce41cc373a0"
+    }
+  },
+  "result": "PASS",
+  "limitations": [
+    "Path/requiredness/type checking is static contract validation. Producer-consumer value equality is additionally tested by the new binding-instance test module; live upstream identities and external evidence remain outside this local package."
+  ]
+}
