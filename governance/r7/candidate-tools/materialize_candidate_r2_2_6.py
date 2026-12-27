@@ -6,8 +6,8 @@ from pathlib import Path, PurePosixPath
 
 PARENT_SHA = "271f645fd3c40af13788554fb700fd121fe3fedcd2579b2c765d7f53098eaf8c"
 PARENT_SIZE = 10746746
-OUTPUT_SHA = "1e88b135ad22a5e7819535056e90e95f4c1a5eb2247cc340113e0c56e91648a9"
-OUTPUT_SIZE = 13529025
+OUTPUT_SHA = "dedfdebfb8ddd51e58f780b81ef3384dd060f008c51126a1382455984efc759c"
+OUTPUT_SIZE = 13528825
 PARENT_COMMIT = "12f075be44200dba942164047848cbb2ecddda25"
 ZIP_TIME = (2026, 12, 27, 0, 0, 0)
 PART_BYTES = 1000000
@@ -144,6 +144,22 @@ def main():
             if len(data) != member.size or sha(data) != declared[member.name]:
                 raise ValueError(f"overlay file size/SHA mismatch: {member.name}")
             payload[member.name] = data
+
+    # Apply explicitly pinned post-overlay files outside the compressed overlay TAR.
+    # This keeps the base overlay byte-identical while allowing an immutable candidate
+    # artifact such as the Schema version matrix to be revised and audited separately.
+    post_overlay = manifest.get("post_overlay_files", [])
+    post_paths = set()
+    for item in post_overlay:
+        rel = safe_path(item["path"])
+        source_rel = safe_path(item["source_path"])
+        if rel in post_paths or rel in declared:
+            raise ValueError(f"duplicate post-overlay target path: {rel}")
+        post_paths.add(rel)
+        data = (source / source_rel).read_bytes()
+        if sha(data) != item["sha256"]:
+            raise ValueError(f"post-overlay file SHA-256 mismatch: {source_rel}")
+        payload[rel] = data
 
     if len(payload) != 159:
         raise ValueError(f"merged package payload count {len(payload)} != 159")
