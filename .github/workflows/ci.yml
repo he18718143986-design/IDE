@@ -23,14 +23,15 @@ concurrency:
 # 是刻意保留的：不抽 composite action，是为了不改动 runner 默认 shell 的
 # 行为（原配置在 Windows 上用 pwsh 已验证可用），避免引入平台差异。
 #
-# docs-only 豁免（工程修复，非 docs 流水）：
-# 一个前置 job `changes` 判断 PR 是否只改了 docs/ 下的文件。
-# - 仅 docs/** 改动 → code=false → lint/typecheck/test 三个矩阵 job 照常展开并成功结束，
+# 非活动源码变更豁免（工程修复，非 docs 流水）：
+# 一个前置 job `changes` 将 docs/** 与 governance/r7/candidates/** 历史候选归档
+# 识别为非活动源码；归档仍由归档自身的结构、校验和与来源追溯检查负责。
+# - 仅 docs/** 和/或候选归档改动 → code=false → lint/typecheck/test 矩阵 job 照常展开并成功结束，
 #   但每个 step 都由 `if: needs.changes.outputs.code == 'true'` 跳过。
 #   条件放在 step 级而非 job 级：job 级 if 会让矩阵在展开前被跳过，GitHub 报出字面名
 #   `Lint (${{ matrix.os }})`，required checks 的 `Lint (ubuntu-latest)` 等名字永远不出现。
 #   不用 paths-ignore，因为 workflow 不触发时 required check 永远 pending，PR 仍被 blocked。
-# - 其它任何文件（含 .github/workflows/*、package.json、根目录文件）或混合改动 → code=true → 全量跑。
+# - 任何其它文件（含 .github/workflows/*、package.json、根目录文件）或混入活动源码 → code=true → 全量跑。
 # - 非 pull_request 事件（push 到 main、workflow_dispatch）恒全量跑。
 # - `changes` 本身不带 if，必须恒跑，否则下游拿不到输出；矩阵 job 只保留 needs: changes。
 #
@@ -49,6 +50,7 @@ jobs:
       contents: read
     outputs:
       code: ${{ steps.classify.outputs.code }}
+      candidate_archive: ${{ steps.classify.outputs.candidate_archive }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -61,26 +63,7 @@ jobs:
           EVENT: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          set -u
-          emit() { echo "code=$1" >> "$GITHUB_OUTPUT"; echo "decision: code=$1 ($2)"; }
-          if [ "$EVENT" != "pull_request" ]; then
-            emit true "non-PR event, always full run"; exit 0
-          fi
-          # 三点语法 = 相对 merge-base 的 PR 改动；任何异常一律 fail-safe 为全量跑
-          if ! files=$(git diff --name-only "$BASE_SHA...$HEAD_SHA" 2>/dev/null); then
-            emit true "diff failed, fail-safe full run"; exit 0
-          fi
-          if [ -z "$files" ]; then
-            emit true "empty diff, fail-safe full run"; exit 0
-          fi
-          non_docs=$(printf '%s\n' "$files" | grep -v '^docs/' | grep -c . || true)
-          echo "changed files:"; printf '%s\n' "$files"
-          if [ "$non_docs" -gt 0 ]; then
-            emit true "$non_docs non-docs file(s)"
-          else
-            emit false "docs-only change"
-          fi
+        run: node scripts/classify-ci-changes.mjs
 
   docs:
     # 不挂 docs-only 豁免：纯文档 PR 正是最需要它的时候。
@@ -126,6 +109,142 @@ jobs:
       - name: Check knowledge base (docs/system)
         run: npm run check:knowledge
 
+  candidate-archive-integrity:
+    name: Candidate archive + Draft 2020-12 conformance
+    needs: [changes]
+    if: ${{ always() && needs.changes.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout PR #808 verifier code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          path: verifier
+          persist-credentials: false
+
+      - name: Checkout immutable PR #806 R2.2.5 parent source
+        uses: actions/checkout@v4
+        with:
+          repository: he18718143986-design/IDE
+          ref: 12f075be44200dba942164047848cbb2ecddda25
+          path: candidate-parent
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Checkout immutable R2.2.6 candidate source
+        uses: actions/checkout@v4
+        with:
+          repository: he18718143986-design/IDE
+          ref: fa42515a798f4a6bf54b17364a293b09cc1e579f
+          path: candidate-revision
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Checkout immutable published R2.2.6 archive and evidence
+        uses: actions/checkout@v4
+        with:
+          repository: he18718143986-design/IDE
+          ref: 89154c84e5c93578d24ac89adf65d6ff4167c27c
+          path: candidate-published
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify immutable parent and candidate source identities
+        shell: bash
+        run: |
+          parent_actual="$(git -C candidate-parent rev-parse HEAD)"
+          candidate_actual="$(git -C candidate-revision rev-parse HEAD)"
+          published_actual="$(git -C candidate-published rev-parse HEAD)"
+          test "$parent_actual" = "12f075be44200dba942164047848cbb2ecddda25"
+          test "$candidate_actual" = "fa42515a798f4a6bf54b17364a293b09cc1e579f"
+          test "$published_actual" = "89154c84e5c93578d24ac89adf65d6ff4167c27c"
+
+      - name: Materialize independent R2.2.6 archive from fixed parent and overlay
+        working-directory: verifier
+        env:
+          CANDIDATE_SOURCE_SHA: fa42515a798f4a6bf54b17364a293b09cc1e579f
+        run: |
+          python ../candidate-revision/governance/r7/candidate-tools/materialize_candidate_r2_2_6.py \
+            --parent-distribution ../candidate-parent/governance/r7/candidates/R2.2.5/distribution \
+            --candidate-source ../candidate-revision/governance/r7/candidates/R2.2.6 \
+            --output ../candidate-materialized/distribution \
+            --source-sha "$CANDIDATE_SOURCE_SHA"
+
+      - name: Compare deterministic rebuild with immutable published R2.2.6 distribution
+        working-directory: verifier
+        shell: bash
+        run: |
+          set -euo pipefail
+          diff -qr \
+            ../candidate-materialized/distribution \
+            ../candidate-published/governance/r7/candidates/R2.2.6/distribution
+          echo "Rebuilt R2.2.6 distribution is byte-identical to immutable published commit 89154c84e5c93578d24ac89adf65d6ff4167c27c"
+
+      - name: Install pinned JSON Schema validator
+        run: python -m pip install jsonschema==4.23.0 referencing==0.35.1
+
+      - name: Verify rebuilt Candidate R2.2.6 archive, multipart bytes, ZIP and internal checksums
+        id: archive-validation
+        working-directory: verifier
+        env:
+          CANDIDATE_ARCHIVE_ROOT: ../candidate-published/governance/r7/candidates/R2.2.6/distribution
+        run: node scripts/verify-candidate-archives.mjs
+
+      - name: Independently validate real R2.2.6 Schema-bound record instances
+        id: record-conformance
+        working-directory: verifier
+        run: |
+          mkdir -p audit
+          python ../candidate-materialized/extracted/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.6/tools/validate_candidate_r2_2_6_record_instances.py | tee audit/record-instance-conformance.json
+
+      - name: Validate Draft 2020-12 schemas, local refs, mapped instances and five negative tests
+        id: schema-validation
+        working-directory: verifier
+        env:
+          CANDIDATE_ARCHIVE_ROOT: ../candidate-published/governance/r7/candidates/R2.2.6/distribution
+          CANDIDATE_ARCHIVE_COMMIT: 89154c84e5c93578d24ac89adf65d6ff4167c27c
+          CANDIDATE_AUDIT_PATH: audit/candidate-archive-audit.json
+        run: python scripts/verify-candidate-schema-and-negative-tests.py
+
+      - name: Ensure machine-readable audit exists on failure
+        if: always()
+        working-directory: verifier
+        shell: bash
+        run: |
+          mkdir -p audit
+          if [ ! -f audit/candidate-archive-audit.json ]; then
+            printf '%s\n' '{"audit_version":4,"candidate_revision":"R2.2.6","candidate_source":{"repository":"he18718143986-design/IDE","commit":"fa42515a798f4a6bf54b17364a293b09cc1e579f","ref_kind":"immutable_commit"},"result":"FAIL","error":"validation did not produce a completed audit"}' > audit/candidate-archive-audit.json
+          fi
+
+      - name: Upload complete R2.2.6 distribution and materialization evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidate-r226-materialization
+          path: |
+            candidate-published/governance/r7/candidates/R2.2.6/distribution/
+            verifier/audit/candidate-archive-audit.json
+            verifier/audit/record-instance-conformance.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload machine-readable R2.2.6 conformance audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidate-archive-audit
+          path: verifier/audit/candidate-archive-audit.json
+          if-no-files-found: error
   perf-gate:
     # 性能阈值挂卡门禁（TASK-CI.2 配套）：确定性、零模型、不看人。
     # PR 触及 perf 测试里的阈值断言行（.toBeLessThan / OrEqual，含改数字）时，
@@ -190,9 +309,9 @@ jobs:
         if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'true' }}
         run: npm run lint
 
-      - name: Docs-only — code checks intentionally not applicable
+      - name: Non-code-only — active-code checks intentionally not applicable
         if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'false' }}
-        run: node -e "console.log('Docs-only change; required code-check job completed without running code checks.')"
+        run: node -e "console.log('No active source change; required code-check job completed without running code checks.')"
 
   typecheck:
     name: Typecheck (${{ matrix.os }})
@@ -231,9 +350,9 @@ jobs:
         if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'true' }}
         run: npm run typecheck
 
-      - name: Docs-only — code checks intentionally not applicable
+      - name: Non-code-only — active-code checks intentionally not applicable
         if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'false' }}
-        run: node -e "console.log('Docs-only change; required code-check job completed without running code checks.')"
+        run: node -e "console.log('No active source change; required code-check job completed without running code checks.')"
 
   test:
     name: Unit tests (${{ matrix.os }})
@@ -272,9 +391,9 @@ jobs:
         if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'true' }}
         run: npx vitest run --project node --project dom
 
-      - name: Docs-only — code checks intentionally not applicable
+      - name: Non-code-only — active-code checks intentionally not applicable
         if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'false' }}
-        run: node -e "console.log('Docs-only change; required code-check job completed without running code checks.')"
+        run: node -e "console.log('No active source change; required code-check job completed without running code checks.')"
 
   test-slow:
     name: Slow tests (${{ matrix.os }})
@@ -316,9 +435,9 @@ jobs:
           VITEST_SLOW: "1"
         run: npx vitest run tests/unit/task-c15b-rework-live-path.slow.test.ts --project node --maxWorkers 1 --testTimeout 600000 --hookTimeout 600000
 
-      - name: Docs-only — code checks intentionally not applicable
+      - name: Non-code-only — active-code checks intentionally not applicable
         if: ${{ needs.changes.result == 'success' && needs.changes.outputs.code == 'false' }}
-        run: node -e "console.log('Docs-only change; required code-check job completed without running code checks.')"
+        run: node -e "console.log('No active source change; required code-check job completed without running code checks.')"
 
 
   macos-validation:
