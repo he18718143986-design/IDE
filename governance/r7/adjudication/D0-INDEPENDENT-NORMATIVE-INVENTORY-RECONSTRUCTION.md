@@ -1,0 +1,272 @@
+# D0 — Independent Normative Inventory Reconstruction
+
+**Task:** TASK-R7-D0-SOURCE-RECONSTRUCTION-CLOSURE  
+**Status:** EXECUTION PARTIAL — D0 NOT PASSED — INDEPENDENT RE-ADJUDICATION NOT YET EARNED  
+**Review branch:** r7/task-p0-identity-closure  
+**Baseline D0 source-map commit:** 8b808af1c0bd206bee76a9bddc4821214efdc146  
+**Register:** D0-RAW-SOURCE-VERIFICATION-REGISTER.json  
+**Scope:** source reconstruction and inventory discovery only. No R2.2.5/R2.2.6 candidate mutation, no new normative authority rule, no Manifest adoption, no Freeze, Genesis, Anchor, implementation or release action.
+
+## 1. Executive result
+
+This task has produced the two requested records and established a reproducible distinction between (a) the Project Governance Scope Manifest and (b) a Candidate Normative Artifact Inventory.
+
+The work is **not complete enough to pass D0**. Two original v1.0.0 Policy files were materialized from the Library and their exact byte lengths and SHA-256 values were recomputed in this task. Four immutable GitHub objects were re-fetched from fixed commits and their Git Blob SHA-1 identifiers were confirmed against the returned object metadata. However, the complete R2.2.5 and R2.2.6 ZIP payloads were not reassembled and extracted in this task; therefore most per-file SHA-256 values remain either inherited from prior audit records or declared by source manifests. They are explicitly labelled as such in the register.
+
+Most importantly, the original Scope Manifest clauses do not, on the evidence currently extracted, authorize the Scope Manifest to define the exhaustive cross-domain set of normative Policy, Schema, Crosswalk, DAG, Registry, Fork Recovery, E0, Genesis, Anchor, provenance and lifecycle artifacts. That authority remains **NOT ESTABLISHED**.
+
+## 2. Evidence collection protocol
+
+The reconstruction separates four evidence classes:
+
+1. **Normative authority sources** — Policy text and exact clauses that create obligations or delegate authority.
+2. **Normative artifacts and dependencies** — Policy, Schema, Crosswalk contracts, DAG constraints, Registry/Fork Recovery contracts, and E0/Genesis/Anchor records or schemas where the source text makes them binding.
+3. **Provenance/distribution artifacts** — source locks, candidate manifests, archive-parts manifests, checksums, archive bytes, commit identities and overlay records.
+4. **Review/evidence artifacts** — audit reports, WP records, Issue #810, CI outputs and this adjudication record.
+
+A provenance document can prove where a file came from. A checksum can prove the identity of bytes. A review record can report a conclusion. None of these alone grants normative classification authority.
+
+### 2.1 Fixed-source rules
+
+- A branch name is a locator, not an immutable identity. Every source assertion must use a fixed commit SHA or exact Library file version.
+- Git Blob SHA-1 is recorded separately from raw-file SHA-256.
+- Raw-file SHA-256 is computed over exact bytes without newline conversion, JSON parsing/re-serialization or Unicode normalization.
+- Canonical JSON SHA-256 is computed over the exact canonical byte sequence and is not interchangeable with raw-file SHA-256.
+- Domain-separated Policy Digest is a separate identity value and must not be substituted for either file hash.
+- Archive SHA-256 identifies the complete ZIP byte stream, not the normative membership of its contents.
+- Any source that was not re-opened and hashed in this task is explicitly labelled prior evidence, declared value, or not verified.
+
+### 2.2 Recomputed original source bytes
+
+| Source | Exact bytes | SHA-256 | Result |
+|---|---:|---|---|
+| v1.0.0 readable Policy JSON | 21,904 | 1ad0b69204aa587d5a087848ba4d3da04d47633178e2bbea70cbe73cee464370 | PASS — recomputed |
+| v1.0.0 canonical Policy JSON | 20,411 | b147543a8dea0cfb86a524222643c6694341a43f296f9bfe6d238f0e0906e8c3 | PASS — recomputed |
+
+The readable and canonical files are separate objects. Their different byte lengths are expected; their hashes must not be conflated.
+
+### 2.3 Immutable GitHub objects re-fetched
+
+| Object | Fixed source | Git Blob SHA-1 | What was established |
+|---|---|---|---|
+| R2.2.5 TRACEABILITY-DELTA.json | 12f075be44200dba942164047848cbb2ecddda25 | 62a71a613a135a5d6f713cf822521ba2e58a1666 | Exact repository object and declared invariants re-fetched |
+| R2.2.5 ARCHIVE-PARTS.json | 12f075be44200dba942164047848cbb2ecddda25 | bb8ebc6c608d5820fdea2ef4ba4603c9ecad88c1 | Exact manifest and 14 part descriptors re-fetched |
+| R2.2.6 CANDIDATE-SOURCE-MANIFEST.json | fa42515a798f4a6bf54b17364a293b09cc1e579f | 1c8523054a0d9cf4e62c0a69512896c7d084455e | Exact source manifest and declared overlay/archive values re-fetched |
+| R2.2.6 schema-version-matrix.json | fa42515a798f4a6bf54b17364a293b09cc1e579f | 4b416e5cda5afc41d5607c879099f3985575bebc | Exact version matrix re-fetched |
+
+The register contains the complete locators and separates the Git object identity from any SHA-256 declared inside the content.
+
+## 3. Independent normative-file discovery
+
+The discovery procedure must not begin by reading the Candidate Identity Manifest and accepting its file list as complete.
+
+### Pass A — derive obligations from normative text
+
+1. Acquire each applicable Policy version from its original immutable source.
+2. Extract all normative clauses, including definitions, role/authority rules, artifact contracts, record/schema catalogs, state transitions, amendment/supersession, Registry, recovery, Freeze, Genesis, Anchor, retention and failure rules.
+3. For each clause, record exact JSON Pointer or section locator and classify its normative effect.
+4. Enumerate every artifact explicitly named or required by the clause.
+5. Follow normative references and required dependencies transitively. A reference target does not become authoritative merely because a non-normative README mentions it.
+
+### Pass B — discover actual files without Manifest guidance
+
+Discover files from independent physical and source roots:
+
+- immutable candidate archive member listing;
+- fixed Git source commit tree;
+- explicitly pinned upstream source commits;
+- preserved parent archives and their own internal package indexes;
+- normative Policy references and Schema $ref targets;
+- Crosswalk source/consumer references;
+- DAG node and edge references;
+- Registry event/snapshot and Fork Recovery record contracts;
+- E0, Genesis Declaration, signature and Anchor contracts;
+- amendment, supersession and recovery instruments.
+
+Each discovered file is recorded even if it is ultimately classified as non-normative. This prevents a candidate Manifest from hiding a file simply by omitting it.
+
+### Pass C — classify, do not infer
+
+Use the following audit classifications. These are **DESIGN CHOICE audit labels**, not a new Policy rule:
+
+| Class | Meaning | What can establish the class |
+|---|---|---|
+| NORMATIVE | Directly imposes a governance obligation or rule | Exact authorized Policy clause or valid delegated normative instrument |
+| NORMATIVE-DEPENDENCY | Exact bytes are required to interpret/validate a normative rule | Normative reference, contract, schema or binding requirement |
+| IMPLEMENTATION | Executable implementation of a normative rule | Repository/code provenance; not itself authority unless Policy says so |
+| EVIDENCE | Test, attestation, audit or verification result | Evidence contract and provenance |
+| PROVENANCE | Source lock, parent record, commit locator or lineage proof | Source/lineage contract |
+| DISTRIBUTION | ZIP, archive parts, checksum sidecar or packaging index | Distribution contract |
+| CONTEXTUAL | Explanation or rationale only | Contextual-source designation; never silently promoted to normative |
+| UNCLASSIFIED | No sufficient authority to decide | Must remain visible and block a completeness claim until resolved |
+
+The classification decision must record: source clause, path, exact source commit/archive, version, raw byte length, raw SHA-256, any canonical or domain digest, dependency edges, downstream consumers, and the reason for inclusion/exclusion.
+
+### Pass D — reconcile independent sets
+
+Construct three independently obtained sets:
+
+- **A — Authorized expected set:** artifact classes and dependencies derived from the normative authority sources.
+- **B — Discovered actual set:** every file discovered in candidate archives, fixed Git trees and pinned upstream sources.
+- **C — Candidate-declared set:** files and digests listed by the candidate's own Manifest/source locks.
+
+Then compare:
+
+- Missing normative files: A minus B must be empty.
+- Undeclared normative files: (A intersect B) minus C must be empty.
+- Unsupported declarations: C minus A must be classified and justified; it cannot become normative merely by declaration.
+- Unclassified files: all remain visible; no silent exclusion.
+- Dependency closure: every required reference from A/B resolves to a fixed source identity and exact bytes.
+- Candidate completeness: only after the above can the candidate declaration be checked for exact equality with the independently derived set.
+
+This is the central anti-circularity rule: **the Manifest is a comparison target, never the discovery oracle or the source of its own authority.**
+
+## 4. Scope Manifest authority boundary — source-level result
+
+The v1.0.0 original Policy was re-opened and its relevant JSON Pointers resolved. The source states:
+
+- /scope_rules/manifest_is_deny_by_default_allow_list = true
+- /scope_rules/manifest_expansion_requires_new_version_digest_review_and_anchor = true
+- BP-14 requires a complete, versioned Project Governance Scope Manifest whose digest is consistently referenced through the Genesis package.
+- BP-17 requires consistency among Policy, Declaration, Scope Manifest, pre-/post-signing evidence manifests, Signature, Witness and Initial Anchor digest/version references.
+- The constitution's bounded-scope rule limits governance to Stagent and resources/actions individually identified in a versioned Project Governance Scope Manifest, with separate operational-control, rights and authority evidence.
+- The required Genesis package includes a canonical Project Governance Scope Manifest and the Bootstrap Policy.
+
+These clauses prove that the Project Governance Scope Manifest is mandatory and that it is deny-by-default, resource-scoped and digest-bound.
+
+They do **not**, in the text re-extracted here, say that the Scope Manifest:
+1. enumerates all normative Policy documents and their versions;
+2. enumerates every Schema file and its exact content digest;
+3. enumerates Crosswalk and DAG normative dependencies;
+4. enumerates Registry and Fork Recovery contracts;
+5. enumerates all E0, Genesis, signature, Anchor and lifecycle schemas/instruments;
+6. defines the complete transitive normative dependency closure; or
+7. has delegated authority to classify the complete Candidate Normative Artifact Inventory.
+
+Therefore the Scope Manifest's authority is established for **project governance resource scope**, not for the **complete normative artifact universe**. The two objects may cross-reference each other, but they cannot be treated as identical absent an explicit authorized clause.
+
+## 5. Inventory reconstruction findings by source family
+
+| Family | Independent discovery source | Current classification | Completeness / digest state |
+|---|---|---|---|
+| Bootstrap Policy v1.0.0 | Original Library JSON + canonical JSON | NORMATIVE | Two raw/canonical byte digests recomputed |
+| Policy v1.1.0 | R2.2.5 archive and R2.2.6 parent lineage | NORMATIVE | Values recorded in prior audits; archive member not re-extracted in this task |
+| Candidate R2.2 Policy | Preserved parent archive, source lock references | NORMATIVE inherited contract | Exact archive member re-extraction outstanding |
+| Document/Predicate Schemas | Policy record_schema_catalog, candidate schemas, $ref graph | NORMATIVE-DEPENDENCY where referenced by contract | Full file-by-file raw SHA-256 not recomputed |
+| Schema Version Matrix | R2.2.6 fixed overlay commit | VERSION/PROVENANCE CONTROL | Fetched exact object; it declares tuple 1.1.0 / 2 / 2 |
+| Crosswalk | Policy references, Crosswalk edges, consumer field paths | TRACEABILITY; individual clauses may be normative dependencies | 64 edges and 143 consumer paths are prior recorded invariants; full raw digest outstanding |
+| DAG | Fixed upstream source commit and package copy | DEPENDENCY TOPOLOGY | 19 nodes / 64 edges / 3 forbidden edges are recorded; topology does not prove exhaustive node universe |
+| Registry | Policy /registry_protocol, artifact contracts and event schemas | NORMATIVE family + Schema dependencies | Exact per-file inventory and hashes outstanding |
+| Fork Recovery | Registry/recovery Policy provisions, Schema and validators | NORMATIVE family + Schema/validator dependencies | Exact per-file inventory and hashes outstanding |
+| E0 / Genesis / Signature / Anchor | Policy artifact contracts and initial-anchor requirements | NORMATIVE contracts and record-schema dependencies | Full field-by-field digest binding and per-file hash register outstanding |
+| Source locks / Candidate Source Manifest | Fixed Git objects and archive provenance | PROVENANCE | Exact manifests re-fetched; self-declared lists do not establish completeness |
+| Archive parts / ZIP / checksum files | Distribution manifest and binary parts | DISTRIBUTION | R2.2.5 manifest fetched; full binary reassembly not performed in this task |
+| Audits / WP / Issue #810 / CI | Review records | EVIDENCE | Cannot create normative authority |
+
+### 5.1 R2.2.5 distribution identity
+
+The fetched ARCHIVE-PARTS.json at commit 12f075be44200dba942164047848cbb2ecddda25 declares:
+
+- ZIP size: 10,746,746 bytes.
+- ZIP SHA-256: 271f645fd3c40af13788554fb700fd121fe3fedcd2579b2c765d7f53098eaf8c.
+- Payload count: 164.
+- Fourteen ordered parts with per-part sizes and Git Blob SHA-1 values.
+
+This task re-fetched the manifest but did not download and concatenate all 14 binary objects. Therefore the declared ZIP digest is **not** reported as recomputed here.
+
+Historical R2.2.5 audit and closeout materials also report other archive hashes and payload counts for distinct package states. These differences must be resolved against exact immutable commits and byte streams; no value is selected merely because it appears in a later report.
+
+### 5.2 R2.2.6 parent and overlay identity
+
+The re-fetched R2.2.6 Source Manifest at fixed overlay commit declares:
+
+- parent R2.2.5 commit: 12f075be44200dba942164047848cbb2ecddda25;
+- parent archive SHA-256: 271f645fd3c40af13788554fb700fd121fe3fedcd2579b2c765d7f53098eaf8c;
+- 11 overlay files;
+- overlay archive SHA-256: 73be98bc90262dc8869327d8322400b44c1d2764745cbddd34ed599a0ca237f1;
+- output archive size: 13,528,825 bytes;
+- output archive SHA-256: dedfdebfb8ddd51e58f780b81ef3384dd060f008c51126a1382455984efc759c;
+- payload count: 159;
+- Policy v1.1.0 and Schema tuple 2/2;
+- Policy Digest 7de7f1ee6731c199ed9b85b625e57f6f242414503abc771228ca219ddbb2e1c0.
+
+These values were fetched as declarations in the source manifest. The 159-file archive and overlay were not reconstructed and rehashed in this task.
+
+The same manifest lists the Model B Selection Schema SHA-256 as 44b384f7dbd509637ce44978c877200ace8c6968e02edb232c8200ffb96f8c69, while the matrix retains Schema version 2. The raw Schema bytes were not independently extracted here, so this register does not claim a fresh digest match. The version/content identity question remains P0-A.
+
+## 6. Dependency closure and omission-test design
+
+A complete reconstruction must check all of the following closures:
+
+1. Policy clause → artifact contract → exact schema or record type.
+2. Schema $ref → exact local target → target digest.
+3. Crosswalk edge → exact source clause → consumer field/path → consumer schema.
+4. DAG node/edge → exact artifact identity → Policy authority pointer.
+5. Registry event → event schema → stream/state transition contract.
+6. Fork Recovery mode → authority phase → typed evidence → stream identity effect.
+7. E0 field → Genesis field → Signature bytes → Initial Anchor payload and receipt.
+8. Amendment/Supersession instrument → current authority proof → Registry event → external anchor → successor effective state.
+9. Candidate source lock → fixed source commit → exact source bytes → archive member.
+10. Archive-parts manifest → ordered raw parts → reconstructed ZIP → internal checksum manifest → every payload byte.
+
+The following tests are mandatory for a later full execution. This task defines the independent test oracle; it does not claim these tests were executed against the complete candidate archives.
+
+| ID | Mutation / omission | Required outcome | Execution status |
+|---|---|---|---|
+| D0-OM-01 | Remove a Policy-required Schema from candidate archive | BLOCK | NOT RUN — archive unavailable |
+| D0-OM-02 | Add a normative file outside Manifest-listed paths | Discover independently; BLOCK if omitted from declaration | NOT RUN |
+| D0-OM-03 | Add a new $ref target not listed in source inventory | Discover and require exact identity | NOT RUN |
+| D0-OM-04 | Leave an orphaned Schema referenced by Policy but absent from Crosswalk | BLOCK / unresolved dependency | NOT RUN |
+| D0-OM-05 | Remove a Registry event or snapshot contract | BLOCK | NOT RUN |
+| D0-OM-06 | Remove a Fork Recovery mode/schema/evidence contract | BLOCK | NOT RUN |
+| D0-OM-07 | Omit E0/Genesis/Anchor schema from candidate commitment | BLOCK if contract requires it | NOT RUN |
+| D0-OM-08 | Manifest self-labels a required normative artifact as non-normative | Ignore unsupported self-classification; BLOCK | NOT RUN |
+| D0-OM-09 | Two files claim same path identity or case-collide | BLOCK | NOT RUN |
+| D0-OM-10 | Source lock points to wrong commit/blob | BLOCK | NOT RUN |
+| D0-OM-11 | Archive part is reordered, truncated or replaced | Reconstructed SHA-256 mismatch; BLOCK | NOT RUN |
+| D0-OM-12 | Candidate contains unclassified file with normative effect | BLOCK pending adjudication | NOT RUN |
+| D0-OM-13 | Dependency graph contains a cycle | BLOCK | NOT RUN |
+| D0-OM-14 | Candidate inventory omits a transitively referenced normative dependency | BLOCK | NOT RUN |
+
+## 7. Unresolved source and identity discrepancies
+
+These are explicit open findings, not normalized away:
+
+- **R2.2.4 lineage:** historical audits describe two materially different R2.2.4 archives: selected-parent SHA d02b70d75d0f280a5225b5f985e7e6ac40ba56e63e830ec7b694d57d35d6dda9 and alternate SHA 1b026ea782476d243537fe5c27134e5c53b7b45bc458a158590f1af53257cdea. Their Registry/Fork Recovery contracts differ. The parent selection record must be verified from exact source bytes and authority, not inferred from timestamps or test counts.
+- **R2.2.5 archive states:** current fetched archive-parts manifest declares 271f645f... / 10,746,746 bytes / 164 payloads. Prior audit snapshots record 16d478..., 40ae2e..., and 271f645f... in different remote/local or closeout states, with differing payload counts. Exact commit-to-archive correspondence must be resolved before any one archive is treated as the immutable candidate.
+- **Schema count:** R2.2.5 evidence contains both 28 Schema documents and a 29/29 catalog-path match. The counting universe and extra item must be reconciled.
+- **R2.2.6 schema identity:** Document Schema remains labelled 2 despite changed Model B required fields. A content digest, not the version label, is necessary to disambiguate the bytes; this task has not re-extracted the raw Schema.
+- **Source-lock path:** the R2.2.5 Traceability Delta names package member crosswalk/upstream-source-lock.json; that exact member was not found as a standalone repository path at the tested refs. It must be extracted from the candidate ZIP rather than guessed as a repository path.
+- **Crosswalk/DAG/Registry/Fork/E0/Genesis/Anchor digests:** several package member paths and exact raw SHA-256 values remain un-reopened in this task.
+
+## 8. D0 adjudication recommendation
+
+**D0 remains NOT PASSED.**
+
+The task establishes:
+
+- original v1.0.0 readable and canonical Policy bytes match their recorded SHA-256 values;
+- the Project Scope Manifest's deny-by-default, resource-scope and digest-binding requirements are real and exact;
+- the Scope Manifest is not proven to have authority to define the complete normative artifact universe;
+- the R2.2.5/R2.2.6 source declarations and selected Git objects can be identified, but complete candidate archive reconstruction and per-file hashing remain outstanding;
+- the independent discovery/classification method is now explicit and avoids using the Manifest as its own oracle.
+
+The task does **not** establish:
+
+- a complete exact list of every normative file in R2.2.5 or R2.2.6;
+- a complete set of per-file raw SHA-256 values for schemas, Crosswalk, DAG, Registry, Fork Recovery, E0, Genesis and Anchor;
+- a reconciled single R2.2.5 archive identity across the conflicting publication/audit records;
+- an existing Policy-authorized root for the complete normative inventory;
+- a passed omission/dependency-closure test suite.
+
+Therefore an independent reviewer should **not** re-adjudicate D0 to PASS based solely on these two deliverables. The correct independent disposition is **D0 NOT PASSED — PARTIAL SOURCE RECONSTRUCTION; AUTHORITY ROOT AND COMPLETE INVENTORY STILL UNPROVEN**.
+
+## 9. Preservation and authorization boundary
+
+- R2.2.5 and R2.2.6 historical candidate bytes were not modified.
+- No R2.2.7 candidate was created.
+- No Policy, Schema, Crosswalk, Registry, Fork Recovery, DAG, E0, Genesis or Anchor normative contract was changed.
+- No Policy Freeze, adoption, Genesis signature, Trust Root, Registry recognition, implementation, merge or release was performed or authorized by these documents.
+- This work records evidence and audit methodology only; it does not appoint a normative authority or confer governance powers.
+
+---
