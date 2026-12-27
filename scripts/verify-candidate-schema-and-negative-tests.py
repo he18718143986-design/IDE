@@ -716,6 +716,10 @@ def main():
                     "repository": "he18718143986-design/IDE",
                     "commit": SOURCE_SHA,
                     "ref_kind": "immutable_commit",
+                    "archive_distribution_commit": os.environ.get(
+                        "CANDIDATE_ARCHIVE_COMMIT"
+                    ),
+                    "archive_distribution_ref_kind": "immutable_commit",
                 },
                 "archive": {
                     "sha256": sha(archive),
@@ -756,6 +760,10 @@ if __name__ == "__main__":
                 "repository": "he18718143986-design/IDE",
                 "commit": SOURCE_SHA,
                 "ref_kind": "immutable_commit",
+                "archive_distribution_commit": os.environ.get(
+                    "CANDIDATE_ARCHIVE_COMMIT"
+                ),
+                "archive_distribution_ref_kind": "immutable_commit",
             },
             "result": "FAIL",
             "error": f"{type(error).__name__}: {error}",
