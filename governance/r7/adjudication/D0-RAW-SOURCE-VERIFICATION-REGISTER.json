@@ -1,0 +1,438 @@
+{
+  "document_type": "R7_D0_RAW_SOURCE_VERIFICATION_REGISTER",
+  "task": "TASK-R7-D0-SOURCE-RECONSTRUCTION-CLOSURE",
+  "version": "1.0.0",
+  "review_branch": "r7/task-p0-identity-closure",
+  "register_status": "PARTIAL_EXECUTION_BLOCKED_FOR_INDEPENDENT_REVIEW",
+  "generated_at": "2026-12-27",
+  "method": {
+    "raw_sha256": "SHA-256 over exact raw file bytes; no text normalization",
+    "git_blob_sha1": "Git object identifier computed as SHA-1('blob ' + decimal byte length + NUL + raw bytes); not interchangeable with SHA-256",
+    "canonical_sha256": "SHA-256 over exact canonical JSON bytes; not interchangeable with raw-file SHA-256 or domain-separated Policy Digest",
+    "archive_sha256": "SHA-256 over exact ZIP byte stream",
+    "evidence_labels": [
+      "RECOMPUTED_THIS_TASK",
+      "FETCHED_IMMUTABLE_GITHUB_OBJECT",
+      "PRIOR_AUDIT_RECORDED_NOT_RECOMPUTED",
+      "DECLARED_IN_SOURCE_MANIFEST_NOT_RECOMPUTED",
+      "NOT_AVAILABLE"
+    ]
+  },
+  "sources": [
+    {
+      "id": "D0-S02-RAW",
+      "source_class": "INHERITED_NORMATIVE_POLICY",
+      "path": "Library:/Stagent_R7_Bootstrap_Policy_v1_DRAFT.json",
+      "repository_path": null,
+      "source_commit": null,
+      "version": "1.0.0",
+      "byte_length": 21904,
+      "raw_sha256": "1ad0b69204aa587d5a087848ba4d3da04d47633178e2bbea70cbe73cee464370",
+      "canonical_sha256": null,
+      "policy_digest": null,
+      "git_blob_sha1": null,
+      "authority_pointers": [
+        "/scope_rules/manifest_is_deny_by_default_allow_list",
+        "/scope_rules/manifest_expansion_requires_new_version_digest_review_and_anchor",
+        "/predicate_schema/acceptance_conditions/BP-14_SCOPE_MANIFEST_COMPLETE_AND_DIGEST_BOUND",
+        "/predicate_schema/acceptance_conditions/BP-17_ALL_PACKAGE_DIGESTS_AND_VERSIONS_CONSISTENT"
+      ],
+      "coverage": "Project Governance Scope Manifest and bounded resource-scope requirements only, as evidenced by exact source text.",
+      "exclusions": "No demonstrated authority to define the exhaustive Candidate Normative Artifact Inventory.",
+      "verification_result": "RECOMPUTED_THIS_TASK; byte length and SHA-256 match the recorded original.",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "D0-S02-CANONICAL",
+      "source_class": "INHERITED_NORMATIVE_POLICY_CANONICAL",
+      "path": "Library:/Stagent_R7_Bootstrap_Policy_v1_DRAFT.canonical.json",
+      "repository_path": null,
+      "source_commit": null,
+      "version": "1.0.0",
+      "byte_length": 20411,
+      "raw_sha256": "b147543a8dea0cfb86a524222643c6694341a43f296f9bfe6d238f0e0906e8c3",
+      "canonical_sha256": "b147543a8dea0cfb86a524222643c6694341a43f296f9bfe6d238f0e0906e8c3",
+      "policy_digest": null,
+      "git_blob_sha1": null,
+      "authority_pointers": [
+        "/canonicalization_and_digests",
+        "/scope_rules",
+        "/predicate_schema/acceptance_conditions/BP-14_SCOPE_MANIFEST_COMPLETE_AND_DIGEST_BOUND",
+        "/predicate_schema/acceptance_conditions/BP-17_ALL_PACKAGE_DIGESTS_AND_VERSIONS_CONSISTENT"
+      ],
+      "coverage": "Canonical representation of the preserved v1.0.0 Policy.",
+      "exclusions": "Canonical bytes do not enlarge the semantic authority of the Policy.",
+      "verification_result": "RECOMPUTED_THIS_TASK; byte length and SHA-256 match the recorded original.",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "D0-S01-POLICY-1.1",
+      "source_class": "CANDIDATE_NORMATIVE_POLICY",
+      "path": "R2.2.5 archive member under policy/ (exact member path not recovered in this task)",
+      "repository_path": null,
+      "source_commit": "R2.2.5 candidate source ref 12f075be44200dba942164047848cbb2ecddda25",
+      "version": "1.1.0 / Candidate R2.2.5; also inherited by R2.2.6",
+      "byte_length": 156754,
+      "raw_sha256": "c57a333d5b69255f869edbefb0d09116d92669e3b402c5d4158e664dcaa32d22",
+      "canonical_byte_length": 129991,
+      "canonical_sha256": "9e505779f93804141b291de43a70b4c8b7bb2b0bf808711a090d3fac5d0c41fb",
+      "policy_digest": "7de7f1ee6731c199ed9b85b625e57f6f242414503abc771228ca219ddbb2e1c0",
+      "git_blob_sha1": null,
+      "authority_pointers": [
+        "/bootstrap",
+        "/constitution",
+        "/roles",
+        "/amendment_and_supersession",
+        "/registry_protocol",
+        "/state_model",
+        "/record_schema_catalog",
+        "/artifact_contracts",
+        "/initial_genesis_anchor"
+      ],
+      "coverage": "Policy v1.1.0 normative rules and referenced contracts.",
+      "exclusions": "No exact clause has been established that authorizes a complete cross-family normative inventory root.",
+      "verification_result": "PRIOR_AUDIT_RECORDED_NOT_RECOMPUTED; archive member bytes and member path must be re-extracted before treating these values as current-task recomputations.",
+      "confidence": "MEDIUM"
+    },
+    {
+      "id": "D0-S03-R2.2-POLICY",
+      "source_class": "INHERITED_NORMATIVE_CONTRACT",
+      "path": "R2.2.5 archive member preservation/candidate-r2.2/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.zip/.../policy/Policy-v1.1.0-Candidate-R2.2.md",
+      "repository_path": null,
+      "source_commit": "12f075be44200dba942164047848cbb2ecddda25",
+      "version": "Candidate R2.2 / Policy 1.1.0",
+      "byte_length": null,
+      "raw_sha256": "96087d4c66c292f3b1e077bb195946d95866a3b8e29ca7c64c22c68a16d9f745",
+      "archive_sha256": "d1aa5a6dc29876fbc741a30ecb2f4c129f173db54843cdd60521c495497d7343",
+      "git_blob_sha1": null,
+      "authority_pointers": [
+        "§2.1 Bounded scope",
+        "§6.2 Identity and signing credential",
+        "§6.3 E0 — Pre-Signing Evidence Manifest",
+        "§6.4 D and SIG"
+      ],
+      "coverage": "Inherited R2 scope, E0, declaration/signature contracts.",
+      "exclusions": "Not the full Policy v1.1.0 JSON, Schema inventory or cross-family normative inventory.",
+      "verification_result": "PRIOR_AUDIT_RECORDED_NOT_RECOMPUTED; exact archive member extraction remains outstanding.",
+      "confidence": "MEDIUM"
+    },
+    {
+      "id": "D0-S04-SCHEMA-CATALOG",
+      "source_class": "NORMATIVE_SCHEMA_CATALOG",
+      "path": "Policy JSON /record_schema_catalog; candidate package schemas/; R2.2.6 overlay post-overlay/schemas/schema-version-matrix.json",
+      "repository_path": "governance/r7/candidates/R2.2.6/post-overlay/schemas/schema-version-matrix.json",
+      "source_commit": "fa42515a798f4a6bf54b17364a293b09cc1e579f",
+      "version": "Policy 1.1.0; Document/Predicate Schema 2/2; Candidate R2.2.6",
+      "byte_length": null,
+      "raw_sha256": null,
+      "canonical_sha256": null,
+      "policy_digest": null,
+      "git_blob_sha1": "4b416e5cda5afc41d5607c879099f3985575bebc",
+      "declared_sha256": "f023a43ea2b27b476011eb6b78e9f06d6264cefb4965fa91a68d8692398906e4",
+      "authority_pointers": [
+        "Policy /record_schema_catalog",
+        "/artifact_contracts/records/*",
+        "/predicate_schema/acceptance_conditions/*"
+      ],
+      "coverage": "Schema paths, record types, version tuple and Schema-specific contracts.",
+      "exclusions": "Does not automatically enumerate Crosswalk, DAG, Registry protocol, Fork Recovery, source locks or all lifecycle instruments.",
+      "verification_result": "FETCHED_IMMUTABLE_GITHUB_OBJECT; Git Blob SHA-1 verified by GitHub response; SHA-256 is source-manifest declared, not recomputed in this task.",
+      "confidence": "MEDIUM"
+    },
+    {
+      "id": "D0-S05-CROSSWALK",
+      "source_class": "TRACEABILITY_MAP",
+      "path": "R2.2.5 package member crosswalk/DAG-to-Policy-Artifact-Contract-Crosswalk.json (exact package member not independently extracted)",
+      "repository_path": null,
+      "source_commit": "12f075be44200dba942164047848cbb2ecddda25",
+      "version": "R2.2.5",
+      "byte_length": null,
+      "raw_sha256": null,
+      "canonical_sha256": null,
+      "git_blob_sha1": null,
+      "declared_invariants": {
+        "crosswalk_edges": 64,
+        "consumer_field_paths": 143
+      },
+      "authority_pointers": [
+        "R7E-001",
+        "R7E-005",
+        "R7E-008",
+        "R7E-010..R7E-014"
+      ],
+      "coverage": "Source-to-contract, schema and consumer-field traceability.",
+      "exclusions": "No proven authority to define the exhaustive normative universe; 64 edges do not prove no missing edge/source.",
+      "verification_result": "PRIOR_AUDIT_RECORDED_NOT_RECOMPUTED; exact package member SHA-256 NOT VERIFIED.",
+      "confidence": "LOW"
+    },
+    {
+      "id": "D0-S06-DAG",
+      "source_class": "DEPENDENCY_TOPOLOGY",
+      "path": "R2.2.5 package crosswalk DAG; upstream docs/governance/audit-registry/r7-policy-v1.1.0-bp20-dependency-fix/bp20-dag/r7-bootstrap-dependency-graph.json",
+      "repository_path": null,
+      "source_commit": "a0dfb46419c17d3a5e8646c22896c7282ba7b87a",
+      "version": "DAG v2",
+      "byte_length": null,
+      "raw_sha256": null,
+      "git_blob_sha1": "be70578bb7b89b965e867e96db664eda9f7e9631",
+      "declared_invariants": {
+        "nodes": 19,
+        "required_edges": 64,
+        "forbidden_edges": 3
+      },
+      "authority_pointers": [
+        "Policy bootstrap/Freeze/Genesis/amendment provisions (edge-by-edge pointer closure outstanding)"
+      ],
+      "coverage": "Dependency topology and allowed/forbidden ordering.",
+      "exclusions": "Topology does not authorize artifact classes or prove complete node universe.",
+      "verification_result": "FETCHED_SOURCE_IDENTITY_FROM_PRIOR_LOCK; Git Blob SHA-1 recorded; raw SHA-256 and package member not recomputed.",
+      "confidence": "MEDIUM"
+    },
+    {
+      "id": "D0-S07-REGISTRY",
+      "source_class": "REGISTRY_PROTOCOL_AND_SCHEMAS",
+      "path": "Policy /registry_protocol; associated schemas/ and event/snapshot contracts in candidate archives",
+      "repository_path": null,
+      "source_commit": "R2.2.5/R2.2.6 candidate source commits; exact per-file source refs not yet fixed",
+      "version": "Policy 1.1.0; per-file schema versions unresolved",
+      "byte_length": null,
+      "raw_sha256": null,
+      "git_blob_sha1": null,
+      "authority_pointers": [
+        "/registry_protocol",
+        "/artifact_contracts",
+        "/state_model",
+        "BP-01..BP-20 as applicable"
+      ],
+      "coverage": "Registry event, stream identity, sequence, snapshot, writer and state recognition contracts.",
+      "exclusions": "Registry writer is recorder, not governance authority; Registry contracts do not define complete cross-domain inventory.",
+      "verification_result": "NOT_AVAILABLE; exact file list, fixed source refs and per-file SHA-256 missing.",
+      "confidence": "LOW"
+    },
+    {
+      "id": "D0-S08-FORK-RECOVERY",
+      "source_class": "FORK_RECOVERY_RULES_AND_SCHEMA",
+      "path": "Policy recovery/amendment provisions; candidate schemas/fork-recovery.schema.json and validator",
+      "repository_path": null,
+      "source_commit": "R2.2.4 selected parent lineage and R2.2.5 child; exact fixed file commit/member not re-opened",
+      "version": "R2.2.5 inherited selected-parent contract; exact Schema version unresolved",
+      "byte_length": null,
+      "raw_sha256": null,
+      "git_blob_sha1": null,
+      "authority_pointers": [
+        "/registry_protocol",
+        "/artifact_contracts",
+        "/amendment_and_supersession"
+      ],
+      "coverage": "Recovery modes, authority phase, mode-specific evidence, stream identity behavior and history preservation.",
+      "exclusions": "Does not define the entire normative inventory.",
+      "verification_result": "PRIOR_AUDIT_RECORDED_NOT_RECOMPUTED; per-file hashes and exact member paths outstanding.",
+      "confidence": "LOW"
+    },
+    {
+      "id": "D0-S09-E0-GENESIS-ANCHOR",
+      "source_class": "BOOTSTRAP_RECORD_CONTRACTS",
+      "path": "Policy /artifact_contracts/records/E0, Genesis Declaration, signature and /initial_genesis_anchor; associated schemas",
+      "repository_path": null,
+      "source_commit": "R2.2.5/R2.2.6 candidate sources; exact per-file immutable refs not fully re-opened",
+      "version": "Policy 1.1.0; declared schema pair 2/2",
+      "byte_length": null,
+      "raw_sha256": null,
+      "git_blob_sha1": null,
+      "authority_pointers": [
+        "/artifact_contracts/records/E0",
+        "/initial_genesis_anchor",
+        "/bootstrap",
+        "/amendment_and_supersession"
+      ],
+      "coverage": "Existing mandatory Policy/E0/Scope/Declaration/Signature/Anchor binding requirements.",
+      "exclusions": "Current evidence does not establish mandatory commitment to complete candidate Schema/dependency closure; optional digest-map entries do not prove mandatory binding.",
+      "verification_result": "PRIOR_AUDIT_RECORDED_NOT_RECOMPUTED; exact schemas and fields require re-extraction.",
+      "confidence": "LOW"
+    },
+    {
+      "id": "D0-S10-R2.2.5-TRACEABILITY-DELTA",
+      "source_class": "CANDIDATE_PROVENANCE_AND_TRACEABILITY",
+      "path": "governance/r7/candidates/R2.2.5/TRACEABILITY-DELTA.json",
+      "repository_path": "governance/r7/candidates/R2.2.5/TRACEABILITY-DELTA.json",
+      "source_commit": "12f075be44200dba942164047848cbb2ecddda25",
+      "version": "R2.2.5",
+      "byte_length": null,
+      "raw_sha256": null,
+      "git_blob_sha1": "62a71a613a135a5d6f713cf822521ba2e58a1666",
+      "declared_invariants": {
+        "dag_nodes": 19,
+        "dag_edges": 64,
+        "forbidden_edges": 3,
+        "crosswalk_edges": 64,
+        "consumer_field_paths": 143,
+        "schema_documents": 28,
+        "local_refs": 382,
+        "negative_tests": 197,
+        "unit_tests": 828
+      },
+      "authority_pointers": [
+        "source_ids SRC-PR804-README, SRC-R2.2-POLICY, SRC-V1.0.0-POLICY"
+      ],
+      "coverage": "Traceability delta, invariants and source-edge change records.",
+      "exclusions": "Evidence/provenance record, not normative classification authority.",
+      "verification_result": "FETCHED_IMMUTABLE_GITHUB_OBJECT; exact content returned; raw SHA-256 and byte length not recomputed.",
+      "confidence": "MEDIUM"
+    },
+    {
+      "id": "D0-S11-R2.2.5-ARCHIVE-PARTS",
+      "source_class": "DISTRIBUTION_PROVENANCE",
+      "path": "governance/r7/candidates/R2.2.5/distribution/ARCHIVE-PARTS.json",
+      "repository_path": "governance/r7/candidates/R2.2.5/distribution/ARCHIVE-PARTS.json",
+      "source_commit": "12f075be44200dba942164047848cbb2ecddda25",
+      "version": "R2.2.5 distribution",
+      "byte_length": null,
+      "raw_sha256": null,
+      "git_blob_sha1": "bb8ebc6c608d5820fdea2ef4ba4603c9ecad88c1",
+      "declared_archive": {
+        "filename": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5.zip",
+        "size_bytes": 10746746,
+        "sha256": "271f645fd3c40af13788554fb700fd121fe3fedcd2579b2c765d7f53098eaf8c",
+        "payload_file_count": 164,
+        "part_count": 14
+      },
+      "coverage": "Fourteen archive part names, sizes and Git Blob SHA-1 values; declared archive SHA-256 and payload count.",
+      "exclusions": "Describes package selected for distribution; does not prove normative completeness and archive SHA not recomputed here.",
+      "verification_result": "FETCHED_IMMUTABLE_GITHUB_OBJECT; Git Blob SHA-1 and manifest content retrieved; ZIP parts not downloaded/reassembled in this task.",
+      "confidence": "MEDIUM"
+    },
+    {
+      "id": "D0-S12-R2.2.6-SOURCE-MANIFEST",
+      "source_class": "CANDIDATE_PROVENANCE_AND_OVERLAY_MANIFEST",
+      "path": "governance/r7/candidates/R2.2.6/CANDIDATE-SOURCE-MANIFEST.json",
+      "repository_path": "governance/r7/candidates/R2.2.6/CANDIDATE-SOURCE-MANIFEST.json",
+      "source_commit": "fa42515a798f4a6bf54b17364a293b09cc1e579f",
+      "version": "R2.2.6",
+      "byte_length": null,
+      "raw_sha256": null,
+      "git_blob_sha1": "1c8523054a0d9cf4e62c0a69512896c7d084455e",
+      "declared_archive": {
+        "parent_revision": "R2.2.5",
+        "parent_commit": "12f075be44200dba942164047848cbb2ecddda25",
+        "parent_archive_sha256": "271f645fd3c40af13788554fb700fd121fe3fedcd2579b2c765d7f53098eaf8c",
+        "output_archive_size_bytes": 13528825,
+        "output_archive_sha256": "dedfdebfb8ddd51e58f780b81ef3384dd060f008c51126a1382455984efc759c",
+        "payload_file_count": 159,
+        "overlay_file_count": 11,
+        "overlay_archive_sha256": "73be98bc90262dc8869327d8322400b44c1d2764745cbddd34ed599a0ca237f1",
+        "policy_version": "1.1.0",
+        "document_schema_version": "2",
+        "predicate_schema_version": "2",
+        "policy_digest": "7de7f1ee6731c199ed9b85b625e57f6f242414503abc771228ca219ddbb2e1c0"
+      },
+      "coverage": "Parent/overlay derivation, 11 overlay file digests, archive output identity and schema mapping claims.",
+      "exclusions": "Manifest is a packaging/provenance declaration; its self-declared file list cannot prove the completeness of normative membership.",
+      "verification_result": "FETCHED_IMMUTABLE_GITHUB_OBJECT; manifest Git Blob SHA-1 verified by fetch; embedded SHA-256 values and output archive not recomputed.",
+      "confidence": "MEDIUM"
+    },
+    {
+      "id": "D0-S13-R2.2.6-SCHEMA-MATRIX",
+      "source_class": "SCHEMA_VERSION_MATRIX",
+      "path": "governance/r7/candidates/R2.2.6/post-overlay/schemas/schema-version-matrix.json",
+      "repository_path": "governance/r7/candidates/R2.2.6/post-overlay/schemas/schema-version-matrix.json",
+      "source_commit": "fa42515a798f4a6bf54b17364a293b09cc1e579f",
+      "version": "R2.2.6; Document Schema 2; Policy 1.1.0; Predicate Schema 2",
+      "byte_length": null,
+      "raw_sha256": null,
+      "git_blob_sha1": "4b416e5cda5afc41d5607c879099f3985575bebc",
+      "declared_sha256": "f023a43ea2b27b476011eb6b78e9f06d6264cefb4965fa91a68d8692398906e4",
+      "coverage": "Declares supported version tuple and labels R2.2.6 as candidate.",
+      "exclusions": "Version matrix cannot by itself prove actual Schema byte identity or complete normative inventory.",
+      "verification_result": "FETCHED_IMMUTABLE_GITHUB_OBJECT; Git Blob SHA-1 confirmed; SHA-256 declared, not recomputed.",
+      "confidence": "MEDIUM"
+    },
+    {
+      "id": "D0-S14-R2.2.6-MODEL-B-SCHEMA",
+      "source_class": "NORMATIVE_RECORD_SCHEMA",
+      "path": "R2.2.6 overlay package schemas/model-b-selection-record.schema.json",
+      "repository_path": "governance/r7/candidates/R2.2.6/overlay archive member schemas/model-b-selection-record.schema.json",
+      "source_commit": "fa42515a798f4a6bf54b17364a293b09cc1e579f",
+      "version": "Schema 2 (as declared)",
+      "byte_length": null,
+      "raw_sha256": null,
+      "git_blob_sha1": null,
+      "declared_sha256": "44b384f7dbd509637ce44978c877200ace8c6968e02edb232c8200ffb96f8c69",
+      "coverage": "Model B Selection Record structure.",
+      "exclusions": "Same declared version 2 with changed required fields is identity ambiguity; exact raw bytes not extracted here.",
+      "verification_result": "DECLARED_IN_SOURCE_MANIFEST_NOT_RECOMPUTED.",
+      "confidence": "LOW"
+    },
+    {
+      "id": "D0-S15-R2.2.6-ARCHIVE",
+      "source_class": "DISTRIBUTION_ARCHIVE",
+      "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.6.zip",
+      "repository_path": null,
+      "source_commit": "R2.2.6 materialization source; manifest at fa42515a798f4a6bf54b17364a293b09cc1e579f",
+      "version": "R2.2.6",
+      "byte_length": 13528825,
+      "raw_sha256": "dedfdebfb8ddd51e58f780b81ef3384dd060f008c51126a1382455984efc759c",
+      "coverage": "Exact ZIP distribution bytes if reproduced.",
+      "exclusions": "Archive hash alone does not establish normative membership or Genesis adoption.",
+      "verification_result": "DECLARED_IN_SOURCE_MANIFEST_NOT_RECOMPUTED; archive bytes unavailable for current-task reassembly.",
+      "confidence": "LOW"
+    },
+    {
+      "id": "D0-S16-DAG-UPSTREAM",
+      "source_class": "UPSTREAM_CONTEXTUAL_AND_TOPOLOGY_SOURCE",
+      "path": "docs/governance/audit-registry/r7-policy-v1.1.0-bp20-dependency-fix/bp20-dag/r7-bootstrap-dependency-graph.json",
+      "repository_path": "upstream source repository path",
+      "source_commit": "a0dfb46419c17d3a5e8646c22896c7282ba7b87a",
+      "version": "DAG v2",
+      "byte_length": null,
+      "raw_sha256": null,
+      "git_blob_sha1": "be70578bb7b89b965e867e96db664eda9f7e9631",
+      "coverage": "Upstream DAG topology.",
+      "exclusions": "DAG node universe not proven exhaustive without independent normative class authority.",
+      "verification_result": "PRIOR_AUDIT_RECORDED_NOT_RECOMPUTED.",
+      "confidence": "MEDIUM"
+    }
+  ],
+  "known_conflicts": [
+    {
+      "id": "D0-C01",
+      "issue": "R2.2.4 parent lineage has two materially different archives",
+      "values": [
+        {
+          "sha256": "d02b70d75d0f280a5225b5f985e7e6ac40ba56e63e830ec7b694d57d35d6dda9",
+          "disposition": "selected parent in regenerated R2.2.5 audit"
+        },
+        {
+          "sha256": "1b026ea782476d243537fe5c27134e5c53b7b45bc458a158590f1af53257cdea",
+          "disposition": "preserved alternate"
+        }
+      ],
+      "status": "HISTORICAL_LINEAGE_REQUIRES_AUTHORITY_RECORD"
+    },
+    {
+      "id": "D0-C02",
+      "issue": "R2.2.5 archive identity values differ across remote archive-parts record, audit snapshots and later local closeout records",
+      "status": "REQUIRES_RECONCILIATION; do not pick by latest timestamp"
+    },
+    {
+      "id": "D0-C03",
+      "issue": "R2.2.6 schema-version matrix says Document/Predicate Schema 2/2 while Model B schema declares version 2 and changed required fields; per-file identity must be content-bound",
+      "status": "OPEN_P0_A"
+    },
+    {
+      "id": "D0-C04",
+      "issue": "R2.2.5 schema count 28 vs 29 catalog/path-match record",
+      "status": "UNRESOLVED_SCOPE_OR_COUNT_DISCREPANCY"
+    }
+  ],
+  "summary": {
+    "source_records": 16,
+    "raw_or_canonical_files_recomputed_this_task": 2,
+    "immutable_github_objects_fetched": 4,
+    "prior_audit_or_manifest_values_not_recomputed": 10,
+    "exact_raw_sha256_missing_or_unrecomputed": "multiple",
+    "complete_candidate_zip_reconstruction": "NOT_PERFORMED",
+    "complete_per_file_schema_crosswalk_dag_registry_fork_genesis_anchor_digest_recomputation": "NOT_PERFORMED",
+    "normative_authority_for_exhaustive_inventory": "NOT_ESTABLISHED"
+  },
+  "decision": "D0 NOT PASSED. This register is an auditable partial source register, not proof of complete candidate inventory, not a freeze/adoption decision, and not authorization to create a new normative rule."
+}
