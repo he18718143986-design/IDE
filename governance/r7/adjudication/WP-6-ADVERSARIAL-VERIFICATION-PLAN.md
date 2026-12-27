@@ -57,3 +57,18 @@ These checks do not execute T01–T20 against a production Candidate Identity Ma
 Implement a manifest verifier only after the normative contract is authorized. Build positive baseline fixtures first, then mutate one field at a time. Every negative test must start from a schema-valid, semantically valid baseline. Preserve baseline bytes and exact expected error codes. Include property-based permutation tests for deterministic inventories and cross-language canonicalization tests.
 
 No implementation authorization is granted by this plan.
+
+## 6. Additional required adversarial cases — design amendment
+
+The original T01–T20 matrix remains intact. Add the following cases before approving any executable verifier suite. These cases are specified, not executed.
+
+| ID | Mutation / attack | Expected result | Reason |
+|---|---|---|---|
+| T21 | Manifest contains a digest of a distribution archive that includes that same Manifest, directly or through an embedded attestation | REJECT as self-reference/dependency cycle | Archive digest must not be a recursive input to Manifest digest |
+| T22 | Add a normative-semantics-changing file absent from the authoritative artifact classification/catalog, and place it in an evidence-only or unclassified area | REJECT or BLOCKED if inventory authority is unresolved; never silently accept | Manifest cannot define its own completeness |
+
+T22 requires a positive baseline that identifies the authoritative classification source and a controlled mutation that adds a semantically normative artifact outside the declared inventory. If no existing Policy clause or authorized contract defines the classification root, the oracle is BLOCKED / AUTHORITY NOT ESTABLISHED, not an invented allow-list.
+
+T21 must test direct self-reference and indirect cycles (Manifest → archive attestation → archive → Manifest). It must also verify that a separate archive attestation can bind exact distribution bytes without changing normative payload identity.
+
+All T01–T22 remain unexecuted against a production Manifest Verifier. No verifier implementation or normative field is authorized by this amendment.
