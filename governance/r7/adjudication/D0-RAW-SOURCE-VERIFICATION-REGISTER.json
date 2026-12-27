@@ -425,7 +425,7 @@
     }
   ],
   "summary": {
-    "source_records": 16,
+    "source_records": 17,
     "raw_or_canonical_files_recomputed_this_task": 2,
     "immutable_github_objects_fetched": 4,
     "prior_audit_or_manifest_values_not_recomputed": 10,
