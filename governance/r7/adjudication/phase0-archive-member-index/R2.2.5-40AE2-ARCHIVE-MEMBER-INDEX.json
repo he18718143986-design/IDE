@@ -155,9 +155,10 @@
       "Rev V",
       "Rev VI"
     ],
-    "text_members_scanned": 0,
+    "text_members_scanned": 145,
     "search_hits": [],
-    "method": "UTF-8 text search of all successfully extracted recognized text members; binary and failed-decompression members are not counted as searched"
+    "method": "UTF-8 text search of all successfully extracted recognized text members; binary and failed-decompression members are not counted as searched",
+    "search_hit_count": 0
   },
   "nested_archive_reconciliation": {
     "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2/Stagent_R7_Policy_v1.1.0_Candidate_R2.zip": {
@@ -196,7 +197,10 @@
     "members_not_decompressed": 2,
     "crc_failures": 0,
     "package_sha256_mismatches": 0,
-    "package_sha256_unverified": 3
+    "package_sha256_unverified": 3,
+    "binary_unsearched": 4,
+    "nested_archive_members_not_decompressed_in_this_pass": 2,
+    "checksum_file_not_searchable_claim": 1
   },
   "errors": [
     {
@@ -222,7 +226,8 @@
       "sha256_recomputed": "9b11be68ab50a8589f8a3a17de7502a0663f84e4dcc2518ca183990d5d7a63f9",
       "package_sha256_declared": null,
       "package_sha256_match": null,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "NOT_SEARCHED_PACKAGE_CHECKSUM_LIST"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/README.md",
@@ -235,7 +240,8 @@
       "sha256_recomputed": "e7b25d146b56c2252fd22d25e07f636be831aa846fb4eebeeca85a4cabbf63a3",
       "package_sha256_declared": "e7b25d146b56c2252fd22d25e07f636be831aa846fb4eebeeca85a4cabbf63a3",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/PACKAGE-STATUS.md",
@@ -248,7 +254,8 @@
       "sha256_recomputed": "827719e7be6b3ac229cc566c6e3df4c578631359e02a262db581aab3f69de54d",
       "package_sha256_declared": "827719e7be6b3ac229cc566c6e3df4c578631359e02a262db581aab3f69de54d",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/R2.2.4-PARENT-LINEAGE-RESOLUTION.json",
@@ -261,7 +268,8 @@
       "sha256_recomputed": "dd4b5fd2a5ec0802c79a19683352c35e8ced9a17a0ba08b6a17323eb562c43f6",
       "package_sha256_declared": "dd4b5fd2a5ec0802c79a19683352c35e8ced9a17a0ba08b6a17323eb562c43f6",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/R2.2.4-PARENT-LINEAGE-RESOLUTION.md",
@@ -274,7 +282,8 @@
       "sha256_recomputed": "196fe263a2209e9514a6d354dafc3de3304a8d733be47d9f800a75cd89b3bade",
       "package_sha256_declared": "196fe263a2209e9514a6d354dafc3de3304a8d733be47d9f800a75cd89b3bade",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/R2.2.5-Source-Traceability-Review.json",
@@ -287,7 +296,8 @@
       "sha256_recomputed": "16a45a872d25aa8c3882fd9bef0243b50066c66e2399a5b43699437e0e2653e2",
       "package_sha256_declared": "16a45a872d25aa8c3882fd9bef0243b50066c66e2399a5b43699437e0e2653e2",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/R2.2.5-Source-Traceability-Review.md",
@@ -300,7 +310,8 @@
       "sha256_recomputed": "f50280c42546ad18a0c858830f85919a46fc824fb989b226ac30b2c02ebcd2a3",
       "package_sha256_declared": "f50280c42546ad18a0c858830f85919a46fc824fb989b226ac30b2c02ebcd2a3",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/R2.2.5-candidate-structural-validation.log",
@@ -313,7 +324,8 @@
       "sha256_recomputed": "cf284f956ff84ba28e39de9709a6fbdf79b70aa7bce7a93fa54106071298b154",
       "package_sha256_declared": "cf284f956ff84ba28e39de9709a6fbdf79b70aa7bce7a93fa54106071298b154",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/R2.2.5-canonicalization-node.log",
@@ -326,7 +338,8 @@
       "sha256_recomputed": "0a1bdd921ca0e08cb457043858e6cc307a95885e53d05f25060b281e511721e1",
       "package_sha256_declared": "0a1bdd921ca0e08cb457043858e6cc307a95885e53d05f25060b281e511721e1",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/R2.2.5-canonicalization-python.log",
@@ -339,7 +352,8 @@
       "sha256_recomputed": "14800969721faaa000473db82e6256b8124006d09a3600c4337e20e994fc3761",
       "package_sha256_declared": "14800969721faaa000473db82e6256b8124006d09a3600c4337e20e994fc3761",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/R2.2.5-crosswalk-contract-validation.log",
@@ -352,7 +366,8 @@
       "sha256_recomputed": "c859d78f282f1100d7cfe9378e74b1e0e7116ced62f28e6b043e8332a837fe8c",
       "package_sha256_declared": "c859d78f282f1100d7cfe9378e74b1e0e7116ced62f28e6b043e8332a837fe8c",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/R2.2.5-full-unittest.log",
@@ -365,7 +380,8 @@
       "sha256_recomputed": "fe8aad51f2c053bfc87e3d7851e2253d26c655d2a299afcc9deae5ec9a8aea6b",
       "package_sha256_declared": "fe8aad51f2c053bfc87e3d7851e2253d26c655d2a299afcc9deae5ec9a8aea6b",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/R2.2.5-negative-test-execution.log",
@@ -378,7 +394,8 @@
       "sha256_recomputed": "562d909f65dba82c8c685d3fcc5f131329d43873677d4db717fd317a31fd77a8",
       "package_sha256_declared": "562d909f65dba82c8c685d3fcc5f131329d43873677d4db717fd317a31fd77a8",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/R2.2.5-negative-test-independent-review.log",
@@ -391,7 +408,8 @@
       "sha256_recomputed": "de30348fbea382981b3cf89d04c50eb15b89373ed80ca7818a9146f9e4415ab7",
       "package_sha256_declared": "de30348fbea382981b3cf89d04c50eb15b89373ed80ca7818a9146f9e4415ab7",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/R2.2.5-source-traceability-validation.log",
@@ -404,7 +422,8 @@
       "sha256_recomputed": "44155528a1d5094de90c35f0547acad8ff0c188c85325b85a0ee369911d72666",
       "package_sha256_declared": "44155528a1d5094de90c35f0547acad8ff0c188c85325b85a0ee369911d72666",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/TRACEABILITY-DELTA.json",
@@ -417,7 +436,8 @@
       "sha256_recomputed": "d77a4b10210197fde709226eb43581811dd62f9dac4b34f67a32c734545355f2",
       "package_sha256_declared": "d77a4b10210197fde709226eb43581811dd62f9dac4b34f67a32c734545355f2",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/crosswalk-schema-contract-validation.json",
@@ -430,7 +450,8 @@
       "sha256_recomputed": "3f354210655ceb6ec9337c0f4b11a1d7b9baa6ecdbf440076f7bccbbca61e2d3",
       "package_sha256_declared": "3f354210655ceb6ec9337c0f4b11a1d7b9baa6ecdbf440076f7bccbbca61e2d3",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/history-r2.2.4/Candidate-R2-to-R2.1-Field-Contract-Resolution.md",
@@ -443,7 +464,8 @@
       "sha256_recomputed": "9d18fea710425be00ea3a8d8b98a749822d3ae8a95a9326679e2aef3dede32dc",
       "package_sha256_declared": "9d18fea710425be00ea3a8d8b98a749822d3ae8a95a9326679e2aef3dede32dc",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/history-r2.2.4/Crosswalk-Producer-Consumer-Binding-Audit.md",
@@ -456,7 +478,8 @@
       "sha256_recomputed": "9a785e9bfc40564f3cbba943cdb874807490866356d85c643d4f1f9246577cd9",
       "package_sha256_declared": "9a785e9bfc40564f3cbba943cdb874807490866356d85c643d4f1f9246577cd9",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/history-r2.2.4/Historical-R2.2.3-Independent-Normative-and-Digest-Audit-SUPERSEDED.md",
@@ -469,7 +492,8 @@
       "sha256_recomputed": "457422c7085443a027bfc5128e11d67b610257b4ba447ac4529ee8ad3ccd1a6a",
       "package_sha256_declared": "457422c7085443a027bfc5128e11d67b610257b4ba447ac4529ee8ad3ccd1a6a",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/history-r2.2.4/Negative-Test-Execution-and-Review.md",
@@ -482,7 +506,8 @@
       "sha256_recomputed": "bcf500710f38244ae2b9db5ddaaee5f50939d0d1b8a2ae8a119ba6dc9c8628a8",
       "package_sha256_declared": "bcf500710f38244ae2b9db5ddaaee5f50939d0d1b8a2ae8a119ba6dc9c8628a8",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/history-r2.2.4/R2.2.4-Local-Verification-Report.md",
@@ -495,7 +520,8 @@
       "sha256_recomputed": "790ac0e34ec6fd0d269af81a14bf9496ca80da42aa3370ca9e449c368c43bfe3",
       "package_sha256_declared": "790ac0e34ec6fd0d269af81a14bf9496ca80da42aa3370ca9e449c368c43bfe3",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/history-r2.2.4/anchor-receipt-unittest.log",
@@ -508,7 +534,8 @@
       "sha256_recomputed": "f33e60e4832afe9ebff12bf9de56647d8ecb3784efed64275d60073334d4e8a2",
       "package_sha256_declared": "f33e60e4832afe9ebff12bf9de56647d8ecb3784efed64275d60073334d4e8a2",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/history-r2.2.4/bpr-aggregate-unittest.log",
@@ -521,7 +548,8 @@
       "sha256_recomputed": "bcc6367acf5dbe7bd1a328e09c533ba6321fb76bb5c4d441ceabdffe9ec753d3",
       "package_sha256_declared": "bcc6367acf5dbe7bd1a328e09c533ba6321fb76bb5c4d441ceabdffe9ec753d3",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/history-r2.2.4/canonicalization-node.log",
@@ -534,7 +562,8 @@
       "sha256_recomputed": "1bf416d30d0f7fcbe8dab91dfbd9194f52e0b6dfadba267e198f48b09d9462e4",
       "package_sha256_declared": "1bf416d30d0f7fcbe8dab91dfbd9194f52e0b6dfadba267e198f48b09d9462e4",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/history-r2.2.4/canonicalization-python.log",
@@ -547,7 +576,8 @@
       "sha256_recomputed": "7d26ab8aca6da0bdbe44c3af9da03d3abdbca95873b0db3c9f222caa8d1204d6",
       "package_sha256_declared": "7d26ab8aca6da0bdbe44c3af9da03d3abdbca95873b0db3c9f222caa8d1204d6",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/history-r2.2.4/canonicalization-results.json",
@@ -560,7 +590,8 @@
       "sha256_recomputed": "69e73b177534990803349ed94c37e95c84adaade240f12bf701c34f42d5c1170",
       "package_sha256_declared": "69e73b177534990803349ed94c37e95c84adaade240f12bf701c34f42d5c1170",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/history-r2.2.4/crosswalk-contract-unittest.log",
@@ -573,7 +604,8 @@
       "sha256_recomputed": "45d12598c93e973fdf1f7deea1e4f93ff1d670b7ab27a406dd8a2cc6d26a502a",
       "package_sha256_declared": "45d12598c93e973fdf1f7deea1e4f93ff1d670b7ab27a406dd8a2cc6d26a502a",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/history-r2.2.4/crosswalk-schema-contract-validation.json",
@@ -586,7 +618,8 @@
       "sha256_recomputed": "95f180866113d80fe879d1d342879a452b5447d24d0be6b5b2dfc068c03d5eaf",
       "package_sha256_declared": "95f180866113d80fe879d1d342879a452b5447d24d0be6b5b2dfc068c03d5eaf",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/history-r2.2.4/crosswalk-schema-contract-validation.log",
@@ -599,7 +632,8 @@
       "sha256_recomputed": "0b5ece4df03b1574063464f90e8f4d782cb5958aec960a02c59852b040fdc0ef",
       "package_sha256_declared": "0b5ece4df03b1574063464f90e8f4d782cb5958aec960a02c59852b040fdc0ef",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/history-r2.2.4/final-crosswalk-rerun.log",
@@ -612,7 +646,8 @@
       "sha256_recomputed": "8fbe34bf6abe680bddadff9356babd8ddd2274ea4862479f057cebc733e63c92",
       "package_sha256_declared": "8fbe34bf6abe680bddadff9356babd8ddd2274ea4862479f057cebc733e63c92",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/history-r2.2.4/final-local-validation-summary.json",
@@ -625,7 +660,8 @@
       "sha256_recomputed": "ddbc6b4ed86a8f181232b156f1ddc60552fa62b4e3b96444fe3185ea8035603f",
       "package_sha256_declared": "ddbc6b4ed86a8f181232b156f1ddc60552fa62b4e3b96444fe3185ea8035603f",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/history-r2.2.4/final-negative-audit-rerun.log",
@@ -638,7 +674,8 @@
       "sha256_recomputed": "f750ba29ccb6e41a1c43c6a1f8315d0a337dd2b13c2823d9fa4f61847f68adbb",
       "package_sha256_declared": "f750ba29ccb6e41a1c43c6a1f8315d0a337dd2b13c2823d9fa4f61847f68adbb",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/history-r2.2.4/final-negative-execution-rerun.log",
@@ -651,7 +688,8 @@
       "sha256_recomputed": "2f0662725aab935c6defb22ccc56536be40cafeeab6ff34df2dd9beeffbbec35",
       "package_sha256_declared": "2f0662725aab935c6defb22ccc56536be40cafeeab6ff34df2dd9beeffbbec35",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/history-r2.2.4/final-node-canonicalization-rerun.log",
@@ -664,7 +702,8 @@
       "sha256_recomputed": "1bf416d30d0f7fcbe8dab91dfbd9194f52e0b6dfadba267e198f48b09d9462e4",
       "package_sha256_declared": "1bf416d30d0f7fcbe8dab91dfbd9194f52e0b6dfadba267e198f48b09d9462e4",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/history-r2.2.4/final-python-canonicalization-rerun.log",
@@ -677,7 +716,8 @@
       "sha256_recomputed": "7d26ab8aca6da0bdbe44c3af9da03d3abdbca95873b0db3c9f222caa8d1204d6",
       "package_sha256_declared": "7d26ab8aca6da0bdbe44c3af9da03d3abdbca95873b0db3c9f222caa8d1204d6",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/history-r2.2.4/final-schema-inventory-rerun.json",
@@ -690,7 +730,8 @@
       "sha256_recomputed": "b834970b743afb71a1f9305000f319f55db2ffb21143190cb1c7aea24776b88a",
       "package_sha256_declared": "b834970b743afb71a1f9305000f319f55db2ffb21143190cb1c7aea24776b88a",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/history-r2.2.4/final-structural-validation-rerun.log",
@@ -703,7 +744,8 @@
       "sha256_recomputed": "7d96c9f8bff38072142fc5c027c57a384746141353533c9588f8b458fb8720b7",
       "package_sha256_declared": "7d96c9f8bff38072142fc5c027c57a384746141353533c9588f8b458fb8720b7",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/history-r2.2.4/final-unittest-rerun.log",
@@ -716,7 +758,8 @@
       "sha256_recomputed": "bf91f613c4e558d587e8aea3ec0b3ac9b43fcc7fb47def5ce171f9ad853d3288",
       "package_sha256_declared": "bf91f613c4e558d587e8aea3ec0b3ac9b43fcc7fb47def5ce171f9ad853d3288",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/history-r2.2.4/independent-negative-test-results-review.json",
@@ -729,7 +772,8 @@
       "sha256_recomputed": "f750ba29ccb6e41a1c43c6a1f8315d0a337dd2b13c2823d9fa4f61847f68adbb",
       "package_sha256_declared": "f750ba29ccb6e41a1c43c6a1f8315d0a337dd2b13c2823d9fa4f61847f68adbb",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/history-r2.2.4/local-unittest-results.log",
@@ -742,7 +786,8 @@
       "sha256_recomputed": "bf91f613c4e558d587e8aea3ec0b3ac9b43fcc7fb47def5ce171f9ad853d3288",
       "package_sha256_declared": "bf91f613c4e558d587e8aea3ec0b3ac9b43fcc7fb47def5ce171f9ad853d3288",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/history-r2.2.4/negative-test-conformance.log",
@@ -755,7 +800,8 @@
       "sha256_recomputed": "2f0662725aab935c6defb22ccc56536be40cafeeab6ff34df2dd9beeffbbec35",
       "package_sha256_declared": "2f0662725aab935c6defb22ccc56536be40cafeeab6ff34df2dd9beeffbbec35",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/history-r2.2.4/negative-test-execution-results.json",
@@ -768,7 +814,8 @@
       "sha256_recomputed": "52280b867753d867a8e440133d34fc10ee033eb888230e56b3586a35d2eadd87",
       "package_sha256_declared": "52280b867753d867a8e440133d34fc10ee033eb888230e56b3586a35d2eadd87",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/history-r2.2.4/policy-negative-unittest.log",
@@ -781,7 +828,8 @@
       "sha256_recomputed": "cc72dfd0c0ea6e0f592c1c6a9e34575c56471eeceebfdeebed2468b55e478fe4",
       "package_sha256_declared": "cc72dfd0c0ea6e0f592c1c6a9e34575c56471eeceebfdeebed2468b55e478fe4",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/history-r2.2.4/schema-inventory-and-reference-audit.json",
@@ -794,7 +842,8 @@
       "sha256_recomputed": "b834970b743afb71a1f9305000f319f55db2ffb21143190cb1c7aea24776b88a",
       "package_sha256_declared": "b834970b743afb71a1f9305000f319f55db2ffb21143190cb1c7aea24776b88a",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/history-r2.2.4/schema-inventory-and-reference-audit.log",
@@ -807,7 +856,8 @@
       "sha256_recomputed": "b834970b743afb71a1f9305000f319f55db2ffb21143190cb1c7aea24776b88a",
       "package_sha256_declared": "b834970b743afb71a1f9305000f319f55db2ffb21143190cb1c7aea24776b88a",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/history-r2.2.4/structural-validation-results.json",
@@ -820,7 +870,8 @@
       "sha256_recomputed": "7d96c9f8bff38072142fc5c027c57a384746141353533c9588f8b458fb8720b7",
       "package_sha256_declared": "7d96c9f8bff38072142fc5c027c57a384746141353533c9588f8b458fb8720b7",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/history-r2.2.4/terminal-fork-recovery-unittest.log",
@@ -833,7 +884,8 @@
       "sha256_recomputed": "1075b2f1a8d88ece87fb48ac83824a7c1c65d4d46f01a9aa6c8418b1594759e4",
       "package_sha256_declared": "1075b2f1a8d88ece87fb48ac83824a7c1c65d4d46f01a9aa6c8418b1594759e4",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/independent-negative-test-results-review.json",
@@ -846,7 +898,8 @@
       "sha256_recomputed": "de30348fbea382981b3cf89d04c50eb15b89373ed80ca7818a9146f9e4415ab7",
       "package_sha256_declared": "de30348fbea382981b3cf89d04c50eb15b89373ed80ca7818a9146f9e4415ab7",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/negative-test-execution-results.json",
@@ -859,7 +912,8 @@
       "sha256_recomputed": "1ed07beb6befa4ed152c895591137aef764d551e082ecf6c60524916462a8768",
       "package_sha256_declared": "1ed07beb6befa4ed152c895591137aef764d551e082ecf6c60524916462a8768",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/schema-inventory-and-reference-audit.json",
@@ -872,7 +926,8 @@
       "sha256_recomputed": "679046101137574d1dc0a5186cb44ddb58418b6ec0e77d37a16b878c5335e5ef",
       "package_sha256_declared": "679046101137574d1dc0a5186cb44ddb58418b6ec0e77d37a16b878c5335e5ef",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/audits/schema-inventory-and-reference-audit.log",
@@ -885,7 +940,8 @@
       "sha256_recomputed": "679046101137574d1dc0a5186cb44ddb58418b6ec0e77d37a16b878c5335e5ef",
       "package_sha256_declared": "679046101137574d1dc0a5186cb44ddb58418b6ec0e77d37a16b878c5335e5ef",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/crosswalk/DAG-to-Policy-Artifact-Contract-Crosswalk.json",
@@ -898,7 +954,8 @@
       "sha256_recomputed": "fdadb76a816eea054b94dd8bcfde36c6632086a74828aca95906a047fda27bac",
       "package_sha256_declared": "fdadb76a816eea054b94dd8bcfde36c6632086a74828aca95906a047fda27bac",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/crosswalk/DAG-to-Policy-Artifact-Contract-Crosswalk.md",
@@ -911,7 +968,8 @@
       "sha256_recomputed": "5e615f3b984f6aaca96e43f79661bf5dce77929bd32224996733ba19d65f6cd0",
       "package_sha256_declared": "5e615f3b984f6aaca96e43f79661bf5dce77929bd32224996733ba19d65f6cd0",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/crosswalk/r7-bootstrap-dependency-graph-v2.json",
@@ -924,7 +982,8 @@
       "sha256_recomputed": "5e1022fbc9595c61130b42a6e64c8afc46f2f8cc83f4d44dad0a429223a6ea2b",
       "package_sha256_declared": "5e1022fbc9595c61130b42a6e64c8afc46f2f8cc83f4d44dad0a429223a6ea2b",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/crosswalk/upstream-source-lock.json",
@@ -937,7 +996,8 @@
       "sha256_recomputed": "fe2343cbe0a8a6f68f9bd486836d6f320821dc743b1b217813ff404dbabe5376",
       "package_sha256_declared": "fe2343cbe0a8a6f68f9bd486836d6f320821dc743b1b217813ff404dbabe5376",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/policy/Policy-Identity.txt",
@@ -950,7 +1010,8 @@
       "sha256_recomputed": "e76ffa91207d87fb1838eb3414bc60e8056f740036c69514c6dc38f0c0e20de5",
       "package_sha256_declared": "e76ffa91207d87fb1838eb3414bc60e8056f740036c69514c6dc38f0c0e20de5",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/policy/Policy-v1.1.0-Candidate-R2.2.5.canonical.json",
@@ -963,7 +1024,8 @@
       "sha256_recomputed": "9e505779f93804141b291de43a70b4c8b7bb2b0bf808711a090d3fac5d0c41fb",
       "package_sha256_declared": "9e505779f93804141b291de43a70b4c8b7bb2b0bf808711a090d3fac5d0c41fb",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/policy/Policy-v1.1.0-Candidate-R2.2.5.digest.txt",
@@ -976,7 +1038,8 @@
       "sha256_recomputed": "6e2bc6bfcd321cd593bc326f34a63ba27149f7a2cdc906d88af05de5d1062bd2",
       "package_sha256_declared": "6e2bc6bfcd321cd593bc326f34a63ba27149f7a2cdc906d88af05de5d1062bd2",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/policy/Policy-v1.1.0-Candidate-R2.2.5.json",
@@ -989,7 +1052,8 @@
       "sha256_recomputed": "c57a333d5b69255f869edbefb0d09116d92669e3b402c5d4158e664dcaa32d22",
       "package_sha256_declared": "c57a333d5b69255f869edbefb0d09116d92669e3b402c5d4158e664dcaa32d22",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/policy/Policy-v1.1.0-Candidate-R2.2.5.md",
@@ -1002,7 +1066,8 @@
       "sha256_recomputed": "a6bacf2471698dc53bc61a2c65fb18e9cff28294e2f0167de1fe8891bc976fa9",
       "package_sha256_declared": "a6bacf2471698dc53bc61a2c65fb18e9cff28294e2f0167de1fe8891bc976fa9",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2/SHA256SUMS.txt",
@@ -1015,7 +1080,8 @@
       "sha256_recomputed": "44f6077712ec9b7af22f439fcc2f05894c4414bbb2fa21fe1bca3335122f08a8",
       "package_sha256_declared": "44f6077712ec9b7af22f439fcc2f05894c4414bbb2fa21fe1bca3335122f08a8",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2/Stagent_R7_Policy_v1.1.0_Candidate_R2.zip",
@@ -1026,7 +1092,7 @@
       "decompression_status": "PASS",
       "crc32_status": "PASS",
       "sha256_recomputed": "f366679cc12d74bb161944c6bc7c5fdb798143ed157dd7a08a291492e792a4ff",
-      "text_search_status": "NESTED_ARCHIVE",
+      "text_search_status": "BINARY_OR_NON_DOCUMENT_NOT_TEXT_SEARCHED",
       "package_sha256_declared": "f366679cc12d74bb161944c6bc7c5fdb798143ed157dd7a08a291492e792a4ff",
       "package_sha256_match": true,
       "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
@@ -1042,7 +1108,8 @@
       "sha256_recomputed": "60d0a3c49eea19e7904bd043087591292a27f2304214bec5b066fb2c19ecada5",
       "package_sha256_declared": "60d0a3c49eea19e7904bd043087591292a27f2304214bec5b066fb2c19ecada5",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2/reports/Candidate-R2-Crosswalk-Schema-Remediation-Plan.md",
@@ -1055,7 +1122,8 @@
       "sha256_recomputed": "aa17855aa951df73a3b83814e5af175ccd0aa345ce7ff989805270496534a08f",
       "package_sha256_declared": "aa17855aa951df73a3b83814e5af175ccd0aa345ce7ff989805270496534a08f",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2/reports/Crosswalk-Schema-Contract-Independent-Audit.md",
@@ -1068,7 +1136,8 @@
       "sha256_recomputed": "2343baed0d15a03ff5e348244c722f84dbd2d1364c557e8c2ed665d5e382bbb6",
       "package_sha256_declared": "2343baed0d15a03ff5e348244c722f84dbd2d1364c557e8c2ed665d5e382bbb6",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2/reports/crosswalk-schema-contract-audit.json",
@@ -1081,7 +1150,8 @@
       "sha256_recomputed": "c25000a05c964fe4c3db8e6a3dca8c5be19ad53c9899518d46f7142212339fc1",
       "package_sha256_declared": "c25000a05c964fe4c3db8e6a3dca8c5be19ad53c9899518d46f7142212339fc1",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2/tools/audit_crosswalk_schema_fields.py",
@@ -1094,7 +1164,8 @@
       "sha256_recomputed": "871ca635331df804e8b5d5bb06364051bbabefe1c4a1f531cdde3362b9d895a8",
       "package_sha256_declared": "871ca635331df804e8b5d5bb06364051bbabefe1c4a1f531cdde3362b9d895a8",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2/tools/validate_candidate_r2.py",
@@ -1107,7 +1178,8 @@
       "sha256_recomputed": "895e18cd7a8f5a74344cb4677108f12d9a88580fa7bbb48b3cc58a05c7947e0a",
       "package_sha256_declared": "895e18cd7a8f5a74344cb4677108f12d9a88580fa7bbb48b3cc58a05c7947e0a",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2.1/PRESERVATION-NOTICE.md",
@@ -1120,7 +1192,8 @@
       "sha256_recomputed": "1f392dababa91d6db757054565b3644fb2c583f8fb9ee61f7a953515ea911532",
       "package_sha256_declared": "1f392dababa91d6db757054565b3644fb2c583f8fb9ee61f7a953515ea911532",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2.1/SHA256SUMS.txt",
@@ -1133,7 +1206,8 @@
       "sha256_recomputed": "e3591e8cdca94a97bff44cfc39c8cf4c8fc3c4d71b00cbccb8ab42d76af34b20",
       "package_sha256_declared": "e3591e8cdca94a97bff44cfc39c8cf4c8fc3c4d71b00cbccb8ab42d76af34b20",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2.1/Stagent_R7_Policy_v1.1.0_Candidate_R2.1.zip",
@@ -1144,7 +1218,7 @@
       "decompression_status": "PASS",
       "crc32_status": "PASS",
       "sha256_recomputed": "61218cdfd9f49dd1fa8b640da48d4a25d0925b1d255d2f060c2ceac5e023ff28",
-      "text_search_status": "NESTED_ARCHIVE",
+      "text_search_status": "BINARY_OR_NON_DOCUMENT_NOT_TEXT_SEARCHED",
       "package_sha256_declared": "61218cdfd9f49dd1fa8b640da48d4a25d0925b1d255d2f060c2ceac5e023ff28",
       "package_sha256_match": true,
       "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
@@ -1160,7 +1234,8 @@
       "sha256_recomputed": "61361e49c1201c6675bd0447d6494055c422bf9df9b48353bf5c8b04654d68a2",
       "package_sha256_declared": "61361e49c1201c6675bd0447d6494055c422bf9df9b48353bf5c8b04654d68a2",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2.1/reports/Negative-Test-Execution-and-Review.md",
@@ -1173,7 +1248,8 @@
       "sha256_recomputed": "eef9878daf7fa286610fea841954751d06b2d250953d219a9e3952ebe951755b",
       "package_sha256_declared": "eef9878daf7fa286610fea841954751d06b2d250953d219a9e3952ebe951755b",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2.1/reports/PACKAGE-STATUS.md",
@@ -1186,7 +1262,8 @@
       "sha256_recomputed": "c81a92abca6bb57d9d2cbadc74b14163a60ad1ea971c33b9224da65a7b7d29bf",
       "package_sha256_declared": "c81a92abca6bb57d9d2cbadc74b14163a60ad1ea971c33b9224da65a7b7d29bf",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2.1/reports/canonicalization-results.json",
@@ -1199,7 +1276,8 @@
       "sha256_recomputed": "fd7e02bba39e06d1ab92be61efc8be36c4f2c5562a83ae1a323398a9e1b284c8",
       "package_sha256_declared": "fd7e02bba39e06d1ab92be61efc8be36c4f2c5562a83ae1a323398a9e1b284c8",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2.1/reports/crosswalk-schema-contract-validation.json",
@@ -1212,7 +1290,8 @@
       "sha256_recomputed": "e73219461f558d46c053559f28999cc55cda1ca01659a86076817e489af8620a",
       "package_sha256_declared": "e73219461f558d46c053559f28999cc55cda1ca01659a86076817e489af8620a",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2.1/reports/independent-negative-test-results-review.json",
@@ -1225,7 +1304,8 @@
       "sha256_recomputed": "b0707d92819a78d617bc43354612307f36b4bd3b5f575b058f0994bfa893dceb",
       "package_sha256_declared": "b0707d92819a78d617bc43354612307f36b4bd3b5f575b058f0994bfa893dceb",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2.1/reports/local-unittest-results.log",
@@ -1238,7 +1318,8 @@
       "sha256_recomputed": "a3fe78f4103a1bc38c778baf255768a90761decec0bb0c04972f17672744be05",
       "package_sha256_declared": "a3fe78f4103a1bc38c778baf255768a90761decec0bb0c04972f17672744be05",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2.1/reports/negative-test-execution-results.json",
@@ -1251,7 +1332,8 @@
       "sha256_recomputed": "337ad610e3604cde23e24e5ee8d3cafb44fd14397d433c500799543f500a7627",
       "package_sha256_declared": "337ad610e3604cde23e24e5ee8d3cafb44fd14397d433c500799543f500a7627",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2.1/reports/structural-validation-results.json",
@@ -1264,7 +1346,8 @@
       "sha256_recomputed": "8ef27c11a9256e58487e7fbcabdeb56121ce8812819a310b9d3c35d3b1e2b181",
       "package_sha256_declared": "8ef27c11a9256e58487e7fbcabdeb56121ce8812819a310b9d3c35d3b1e2b181",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2.2/Independent-Reextract-Audit-R2.2.json",
@@ -1277,7 +1360,8 @@
       "sha256_recomputed": "59dd8790001d4a2a449902a6103ac30c6304f6453e2f673f68d9fc9f68b4bdf2",
       "package_sha256_declared": "59dd8790001d4a2a449902a6103ac30c6304f6453e2f673f68d9fc9f68b4bdf2",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2.2/Independent-Reextract-Audit-R2.2.md",
@@ -1290,7 +1374,8 @@
       "sha256_recomputed": "e27a6c783e248ae66bf1ebf1e2565588d4031819e3b75bb4017aaa1f3dd89727",
       "package_sha256_declared": "e27a6c783e248ae66bf1ebf1e2565588d4031819e3b75bb4017aaa1f3dd89727",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2.2/PRESERVATION-NOTICE.md",
@@ -1303,7 +1388,8 @@
       "sha256_recomputed": "b515e2953630c362c847894eedb97837a7208f6f5cdaf620394a3559dc497c18",
       "package_sha256_declared": "b515e2953630c362c847894eedb97837a7208f6f5cdaf620394a3559dc497c18",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2.2/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.zip",
@@ -1314,7 +1400,7 @@
       "decompression_status": "PASS",
       "crc32_status": "PASS",
       "sha256_recomputed": "d1aa5a6dc29876fbc741a30ecb2f4c129f173db54843cdd60521c495497d7343",
-      "text_search_status": "NESTED_ARCHIVE",
+      "text_search_status": "BINARY_OR_NON_DOCUMENT_NOT_TEXT_SEARCHED",
       "package_sha256_declared": "d1aa5a6dc29876fbc741a30ecb2f4c129f173db54843cdd60521c495497d7343",
       "package_sha256_match": true,
       "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
@@ -1330,7 +1416,8 @@
       "sha256_recomputed": "ec299a287ea03fc3aad5d8b77c3649a74f6d292abb8b2086483b5131176fe5d7",
       "package_sha256_declared": "ec299a287ea03fc3aad5d8b77c3649a74f6d292abb8b2086483b5131176fe5d7",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2.2.3/PRESERVATION-NOTICE.md",
@@ -1343,7 +1430,8 @@
       "sha256_recomputed": "d60416e05bc7d301bf924cc30db72084bab38542a27bdda7ddea940dce8c005c",
       "package_sha256_declared": "d60416e05bc7d301bf924cc30db72084bab38542a27bdda7ddea940dce8c005c",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2.2.3/SHA256SUMS.txt",
@@ -1356,7 +1444,8 @@
       "sha256_recomputed": "56e57039949d3e05676c8d772fd5cc9516070c75eb72e5235de634cf41697d5e",
       "package_sha256_declared": "56e57039949d3e05676c8d772fd5cc9516070c75eb72e5235de634cf41697d5e",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2.2.3/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.3.zip",
@@ -1367,10 +1456,11 @@
       "decompression_status": "NOT_DECOMPRESSED",
       "crc32_status": "NOT_VERIFIED",
       "sha256_recomputed": null,
-      "text_search_status": "NOT_SEARCHED_DECOMPRESSION_FAILED",
+      "text_search_status": "NOT_DECOMPRESSED_THIS_PASS",
       "package_sha256_declared": "b8a725971020f591087060c3d1e94acfb16c5178161b8271cccbe69b5bad50f3",
       "sha256_evidence": "PACKAGE_SHA256_DECLARED_NOT_RECOMPUTED",
-      "package_sha256_match": null
+      "package_sha256_match": null,
+      "identity_reconciliation": "PACKAGE_DECLARED_SHA256_MATCHES_PREVIOUSLY_SCANNED_FIXED_ARCHIVE_SHA256"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2.2.4/PACKAGE-STATUS.md",
@@ -1383,7 +1473,8 @@
       "sha256_recomputed": "248f8e05a03decf76d09eb106f4d48b6d2b05e6a132cbef964d15696b8d3d7f8",
       "package_sha256_declared": "248f8e05a03decf76d09eb106f4d48b6d2b05e6a132cbef964d15696b8d3d7f8",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2.2.4/PRESERVATION-NOTICE.md",
@@ -1396,7 +1487,8 @@
       "sha256_recomputed": "0be9186810f610c8bb76fcf96c55a71e91d2060d3d4637c46fabc8a58ed0148f",
       "package_sha256_declared": "0be9186810f610c8bb76fcf96c55a71e91d2060d3d4637c46fabc8a58ed0148f",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2.2.4/SHA256SUMS.txt",
@@ -1409,7 +1501,8 @@
       "sha256_recomputed": "dc1e59b605ef94efc29a5f96dbe462c55673c91011e172629adcecba28ad7273",
       "package_sha256_declared": "dc1e59b605ef94efc29a5f96dbe462c55673c91011e172629adcecba28ad7273",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2.2.4/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.4.zip",
@@ -1420,7 +1513,7 @@
       "decompression_status": "PASS",
       "crc32_status": "PASS",
       "sha256_recomputed": "d02b70d75d0f280a5225b5f985e7e6ac40ba56e63e830ec7b694d57d35d6dda9",
-      "text_search_status": "NESTED_ARCHIVE",
+      "text_search_status": "BINARY_OR_NON_DOCUMENT_NOT_TEXT_SEARCHED",
       "package_sha256_declared": "d02b70d75d0f280a5225b5f985e7e6ac40ba56e63e830ec7b694d57d35d6dda9",
       "package_sha256_match": true,
       "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
@@ -1436,7 +1529,8 @@
       "sha256_recomputed": "fab7aaeecfe222d7270d33e93257d5bf363a04f83143a5d1d1fe9c5a3aaf9dd8",
       "package_sha256_declared": "fab7aaeecfe222d7270d33e93257d5bf363a04f83143a5d1d1fe9c5a3aaf9dd8",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2.2.4/independent-freeze-audit-r2.2.4.md",
@@ -1449,7 +1543,8 @@
       "sha256_recomputed": "db56611e20a317600e27e639a84cdfaedf4fb2f90b09f1533d1ab17613c2bc6c",
       "package_sha256_declared": "db56611e20a317600e27e639a84cdfaedf4fb2f90b09f1533d1ab17613c2bc6c",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2.2.4-alternate/PRESERVATION-NOTICE.md",
@@ -1462,7 +1557,8 @@
       "sha256_recomputed": "be488894ba89fe523412ab701b328ee4270df72feb2938ae553b6433a88a885b",
       "package_sha256_declared": "be488894ba89fe523412ab701b328ee4270df72feb2938ae553b6433a88a885b",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2.2.4-alternate/SHA256SUMS.txt",
@@ -1475,7 +1571,8 @@
       "sha256_recomputed": "7e8d18148f76461e1694cd0f6bf668243d077c524d73f8859def7693702357a8",
       "package_sha256_declared": "7e8d18148f76461e1694cd0f6bf668243d077c524d73f8859def7693702357a8",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2.2.4-alternate/SUPERSESSION-NOTICE.md",
@@ -1488,7 +1585,8 @@
       "sha256_recomputed": "897a98c1b8db5541e46c3ffb1dd9f037f14b3bcabcce9b3d0f848848221400f1",
       "package_sha256_declared": "897a98c1b8db5541e46c3ffb1dd9f037f14b3bcabcce9b3d0f848848221400f1",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2.2.4-alternate/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.4.zip",
@@ -1499,10 +1597,11 @@
       "decompression_status": "NOT_DECOMPRESSED",
       "crc32_status": "NOT_VERIFIED",
       "sha256_recomputed": null,
-      "text_search_status": "NOT_SEARCHED_DECOMPRESSION_FAILED",
+      "text_search_status": "NOT_DECOMPRESSED_THIS_PASS",
       "package_sha256_declared": "1b026ea782476d243537fe5c27134e5c53b7b45bc458a158590f1af53257cdea",
       "sha256_evidence": "PACKAGE_SHA256_DECLARED_NOT_RECOMPUTED",
-      "package_sha256_match": null
+      "package_sha256_match": null,
+      "identity_reconciliation": "PACKAGE_DECLARED_SHA256_MATCHES_PREVIOUSLY_SCANNED_FIXED_ARCHIVE_SHA256"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/v1.0.0/PRESERVATION-NOTICE.md",
@@ -1515,7 +1614,8 @@
       "sha256_recomputed": "6fe46ddcbbed8e0a788320a861a788160f48b473734ea38e406b22d338646dd0",
       "package_sha256_declared": "6fe46ddcbbed8e0a788320a861a788160f48b473734ea38e406b22d338646dd0",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/v1.0.0/Stagent_R7_Bootstrap_Policy_v1_DRAFT.canonical.json",
@@ -1528,7 +1628,8 @@
       "sha256_recomputed": "b147543a8dea0cfb86a524222643c6694341a43f296f9bfe6d238f0e0906e8c3",
       "package_sha256_declared": "b147543a8dea0cfb86a524222643c6694341a43f296f9bfe6d238f0e0906e8c3",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/v1.0.0/Stagent_R7_Bootstrap_Policy_v1_DRAFT.json",
@@ -1541,7 +1642,8 @@
       "sha256_recomputed": "1ad0b69204aa587d5a087848ba4d3da04d47633178e2bbea70cbe73cee464370",
       "package_sha256_declared": "1ad0b69204aa587d5a087848ba4d3da04d47633178e2bbea70cbe73cee464370",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/v1.0.0/policy-and-dag-validation.log",
@@ -1554,7 +1656,8 @@
       "sha256_recomputed": "7850025acf651696bf55e6192ec5461ec9d4947d90305349cf45188d60e2c7a5",
       "package_sha256_declared": "7850025acf651696bf55e6192ec5461ec9d4947d90305349cf45188d60e2c7a5",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/schemas/account-control-challenge-lifecycle-event.schema.json",
@@ -1567,7 +1670,8 @@
       "sha256_recomputed": "6c772592ca420b45a6031f9457666d6bd95726462374d8aba08d037a9ed1299c",
       "package_sha256_declared": "6c772592ca420b45a6031f9457666d6bd95726462374d8aba08d037a9ed1299c",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/schemas/account-control-challenge.schema.json",
@@ -1580,7 +1684,8 @@
       "sha256_recomputed": "345dac40a2ff8e4b548f4aa2ed9155e79d6c16325e5aacfda883cf396fa8f9bd",
       "package_sha256_declared": "345dac40a2ff8e4b548f4aa2ed9155e79d6c16325e5aacfda883cf396fa8f9bd",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/schemas/account-control-verification-attestation.schema.json",
@@ -1593,7 +1698,8 @@
       "sha256_recomputed": "a28be0826a33d84dce1f47b84909c1b59b1ab304588586e5cb358d2cca7bd0a4",
       "package_sha256_declared": "a28be0826a33d84dce1f47b84909c1b59b1ab304588586e5cb358d2cca7bd0a4",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/schemas/anchor-receipt-verification.schema.json",
@@ -1606,7 +1712,8 @@
       "sha256_recomputed": "0a48a10fb9c210fb7b3ca4ac3c45edae79f732fcc8516f897aa658b34085c3e7",
       "package_sha256_declared": "0a48a10fb9c210fb7b3ca4ac3c45edae79f732fcc8516f897aa658b34085c3e7",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/schemas/bp18-source-query.schema.json",
@@ -1619,7 +1726,8 @@
       "sha256_recomputed": "f5c9e752fde723b5135d0b8924d240966b59f0d679da5e2e3c787620f078ab92",
       "package_sha256_declared": "f5c9e752fde723b5135d0b8924d240966b59f0d679da5e2e3c787620f078ab92",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/schemas/bp20-result.schema.json",
@@ -1632,7 +1740,8 @@
       "sha256_recomputed": "a85b19bdb910aba51bf15ce66aa65dc346368bfcb6aa2b9b5cee8e82d2baa136",
       "package_sha256_declared": "a85b19bdb910aba51bf15ce66aa65dc346368bfcb6aa2b9b5cee8e82d2baa136",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/schemas/bpr-final.schema.json",
@@ -1645,7 +1754,8 @@
       "sha256_recomputed": "eead960b469fcad4420dc7aefef7af2a66f63a4e102f412d1d7e38179a0a81f8",
       "package_sha256_declared": "eead960b469fcad4420dc7aefef7af2a66f63a4e102f412d1d7e38179a0a81f8",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/schemas/bpr-pre20.schema.json",
@@ -1658,7 +1768,8 @@
       "sha256_recomputed": "f696e5362048501cde1cf104b9493449df44230c7dc3ed0202e48715e6f9097c",
       "package_sha256_declared": "f696e5362048501cde1cf104b9493449df44230c7dc3ed0202e48715e6f9097c",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/schemas/common.schema.json",
@@ -1671,7 +1782,8 @@
       "sha256_recomputed": "abb1c269ae7b4f21ec11cdef747929986f171fe707cea2341e769bf7ae4c0c0d",
       "package_sha256_declared": "abb1c269ae7b4f21ec11cdef747929986f171fe707cea2341e769bf7ae4c0c0d",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/schemas/detached-declaration-signature.schema.json",
@@ -1684,7 +1796,8 @@
       "sha256_recomputed": "c5c721616c4c7461791b792b2ca21eb6463dab622691dfdbd62678c5ecc483e8",
       "package_sha256_declared": "c5c721616c4c7461791b792b2ca21eb6463dab622691dfdbd62678c5ecc483e8",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/schemas/document-envelope.schema.json",
@@ -1697,7 +1810,8 @@
       "sha256_recomputed": "7e6100a0f342f8bf6a04215eef90512b64390eb2199c9a909153b86de42c6b5f",
       "package_sha256_declared": "7e6100a0f342f8bf6a04215eef90512b64390eb2199c9a909153b86de42c6b5f",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/schemas/e0-pre-signing-evidence-manifest.schema.json",
@@ -1710,7 +1824,8 @@
       "sha256_recomputed": "6fd52a28d3a35e8c465f98bf860a3f997e152a32e19986761d34e82c0316635b",
       "package_sha256_declared": "6fd52a28d3a35e8c465f98bf860a3f997e152a32e19986761d34e82c0316635b",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/schemas/e1-post-signing-evidence-manifest.schema.json",
@@ -1723,7 +1838,8 @@
       "sha256_recomputed": "68d38f13be3f35255406224e11dc57ab2d760a96d4951f071ac08b2d7c33d31d",
       "package_sha256_declared": "68d38f13be3f35255406224e11dc57ab2d760a96d4951f071ac08b2d7c33d31d",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/schemas/final-anchor-payload.schema.json",
@@ -1736,7 +1852,8 @@
       "sha256_recomputed": "ccafa55531df74b94e2d96e7c67c56e1b3f42e5594ff2c319a40723a44316041",
       "package_sha256_declared": "ccafa55531df74b94e2d96e7c67c56e1b3f42e5594ff2c319a40723a44316041",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/schemas/fork-recovery.schema.json",
@@ -1749,7 +1866,8 @@
       "sha256_recomputed": "4844105d02be3a43909c65e0ca0b3a4064e866f34ca3ae8d9ad6cd4c0d19fe0c",
       "package_sha256_declared": "4844105d02be3a43909c65e0ca0b3a4064e866f34ca3ae8d9ad6cd4c0d19fe0c",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/schemas/founder-genesis-declaration.schema.json",
@@ -1762,7 +1880,8 @@
       "sha256_recomputed": "1bac2d7a5d247e4015a4ff94a8c7792d9ed13f9c8120f5f2c82ed97ae4e968b4",
       "package_sha256_declared": "1bac2d7a5d247e4015a4ff94a8c7792d9ed13f9c8120f5f2c82ed97ae4e968b4",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/schemas/identity-verification-attestation.schema.json",
@@ -1775,7 +1894,8 @@
       "sha256_recomputed": "2de628c4f3ecabb4be2610e25dc21d39adff8605510dcff75ba56b192dc15045",
       "package_sha256_declared": "2de628c4f3ecabb4be2610e25dc21d39adff8605510dcff75ba56b192dc15045",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/schemas/initial-anchor-payload.schema.json",
@@ -1788,7 +1908,8 @@
       "sha256_recomputed": "cf2fbb49dba0b085d7030e40d248a8648605932eeb497d6d56e8196e10901c10",
       "package_sha256_declared": "cf2fbb49dba0b085d7030e40d248a8648605932eeb497d6d56e8196e10901c10",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/schemas/model-b-selection-record.schema.json",
@@ -1801,7 +1922,8 @@
       "sha256_recomputed": "07cc3d2e4d078e09166525626c847445b29589e6f17b94a2a0e105ac0a4f1886",
       "package_sha256_declared": "07cc3d2e4d078e09166525626c847445b29589e6f17b94a2a0e105ac0a4f1886",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/schemas/policy-registry-event.schema.json",
@@ -1814,7 +1936,8 @@
       "sha256_recomputed": "55fb0ea90cc00798815d0b1dd874174d402642634239cffcf3c12b671288751b",
       "package_sha256_declared": "55fb0ea90cc00798815d0b1dd874174d402642634239cffcf3c12b671288751b",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/schemas/policy-registry-record.schema.json",
@@ -1827,7 +1950,8 @@
       "sha256_recomputed": "c3bb819236091ea712afab4bffa78faf84f3389b69521045fb55b122d1bff9b0",
       "package_sha256_declared": "c3bb819236091ea712afab4bffa78faf84f3389b69521045fb55b122d1bff9b0",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/schemas/predicate-schema-2.schema.json",
@@ -1840,7 +1964,8 @@
       "sha256_recomputed": "c559c1015e1b3db95a4ff506a0c7180ddc4e4f53d15b621a61e8b8d8cc295abd",
       "package_sha256_declared": "c559c1015e1b3db95a4ff506a0c7180ddc4e4f53d15b621a61e8b8d8cc295abd",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/schemas/project-scope-manifest.schema.json",
@@ -1853,7 +1978,8 @@
       "sha256_recomputed": "ee0a81ea1b5de657bd46d2b07ab207192ef4bfe6a749762817b9ed5f2bddc42d",
       "package_sha256_declared": "ee0a81ea1b5de657bd46d2b07ab207192ef4bfe6a749762817b9ed5f2bddc42d",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/schemas/schema-version-matrix.json",
@@ -1866,7 +1992,8 @@
       "sha256_recomputed": "b4e00734c65341096c7f8e71b46e6c73a725826afe1ced7f4b3b51bbcf804301",
       "package_sha256_declared": "b4e00734c65341096c7f8e71b46e6c73a725826afe1ced7f4b3b51bbcf804301",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/schemas/signing-key-binding-attestation.schema.json",
@@ -1879,7 +2006,8 @@
       "sha256_recomputed": "ae762aa4b5562b9d57f26a12316400d5032de21e98739ade6aee06a06dce11e6",
       "package_sha256_declared": "ae762aa4b5562b9d57f26a12316400d5032de21e98739ade6aee06a06dce11e6",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/schemas/state-recognition.schema.json",
@@ -1892,7 +2020,8 @@
       "sha256_recomputed": "f5ff3b329c7771f5b7e573f52e77d7623f36d5a2ba9465bf8f28cf7960bc489d",
       "package_sha256_declared": "f5ff3b329c7771f5b7e573f52e77d7623f36d5a2ba9465bf8f28cf7960bc489d",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/schemas/terminal-transition-intent.schema.json",
@@ -1905,7 +2034,8 @@
       "sha256_recomputed": "3c1c52f7a7e07f47023f4565bd7894b4c76714019133486c5c1d16d8c3e052a7",
       "package_sha256_declared": "3c1c52f7a7e07f47023f4565bd7894b4c76714019133486c5c1d16d8c3e052a7",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/schemas/witness-attestation.schema.json",
@@ -1918,7 +2048,8 @@
       "sha256_recomputed": "3ee093fd5cc8fd4fb44f2feffd06d26dcfb3d046307fc53e752e0886b73e0617",
       "package_sha256_declared": "3ee093fd5cc8fd4fb44f2feffd06d26dcfb3d046307fc53e752e0886b73e0617",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/schemas/witness-conflict-disclosure.schema.json",
@@ -1931,7 +2062,8 @@
       "sha256_recomputed": "a2289578940f623c440c2fe28c57bd0e5439177eb5e0d7099b75bce41cc373a0",
       "package_sha256_declared": "a2289578940f623c440c2fe28c57bd0e5439177eb5e0d7099b75bce41cc373a0",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/tests/negative-test-specification.json",
@@ -1944,7 +2076,8 @@
       "sha256_recomputed": "353d60ae9c5a6781ab43fbd45d852723cdd527024b9bd3b8eef0c5dd1a4c8b76",
       "package_sha256_declared": "353d60ae9c5a6781ab43fbd45d852723cdd527024b9bd3b8eef0c5dd1a4c8b76",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/tests/negative-test-specification.md",
@@ -1957,7 +2090,8 @@
       "sha256_recomputed": "2cc34455f188199abcc98fddc08a2b6be0ad70b1f54ea0ec234eb50f190e89c8",
       "package_sha256_declared": "2cc34455f188199abcc98fddc08a2b6be0ad70b1f54ea0ec234eb50f190e89c8",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/tests/test_anchor_receipt_contract.py",
@@ -1970,7 +2104,8 @@
       "sha256_recomputed": "8c4500ea8ad054442d98ee1aa177a61dcb37670f9c5bafe1c9c0996e4afee570",
       "package_sha256_declared": "8c4500ea8ad054442d98ee1aa177a61dcb37670f9c5bafe1c9c0996e4afee570",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/tests/test_bpr_aggregate_contract.py",
@@ -1983,7 +2118,8 @@
       "sha256_recomputed": "a13144edd3f6e3476e5532355dd1246477fc4fe808f3dc3419c72f38c964deb1",
       "package_sha256_declared": "a13144edd3f6e3476e5532355dd1246477fc4fe808f3dc3419c72f38c964deb1",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/tests/test_candidate_r2_structure.py",
@@ -1996,7 +2132,8 @@
       "sha256_recomputed": "38bf0e107159679d5e267dcbe2de75a5c8c531e16358ad2eacd4e0aa181e42de",
       "package_sha256_declared": "38bf0e107159679d5e267dcbe2de75a5c8c531e16358ad2eacd4e0aa181e42de",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/tests/test_crosswalk_schema_contracts.py",
@@ -2009,7 +2146,8 @@
       "sha256_recomputed": "96f1f5b1e26b22f529c64b18697f81d8cd5d5cd8b9ecb244917b32dd28ad9b26",
       "package_sha256_declared": "96f1f5b1e26b22f529c64b18697f81d8cd5d5cd8b9ecb244917b32dd28ad9b26",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/tests/test_policy_negative_conformance.py",
@@ -2022,7 +2160,8 @@
       "sha256_recomputed": "b9b3ab1680b97a03e002143452408bb4867e5ba0fc914978906f6e387614beb8",
       "package_sha256_declared": "b9b3ab1680b97a03e002143452408bb4867e5ba0fc914978906f6e387614beb8",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/tests/test_terminal_fork_recovery_contracts.py",
@@ -2035,7 +2174,8 @@
       "sha256_recomputed": "3610a73531c2ba01cddb355a7e764f331d4eee76a43f305878df07678b015697",
       "package_sha256_declared": "3610a73531c2ba01cddb355a7e764f331d4eee76a43f305878df07678b015697",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/tools/audit_negative_test_results.py",
@@ -2048,7 +2188,8 @@
       "sha256_recomputed": "0336cb360ebae89a0605225bc03107add18f04c1adef234cb4ac59f014bd8772",
       "package_sha256_declared": "0336cb360ebae89a0605225bc03107add18f04c1adef234cb4ac59f014bd8772",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/tools/audit_schema_inventory.py",
@@ -2061,7 +2202,8 @@
       "sha256_recomputed": "01b948d126ea28961ca59fbeb8864bccd7b2a27fe7a830e4ee33488148ed59bd",
       "package_sha256_declared": "01b948d126ea28961ca59fbeb8864bccd7b2a27fe7a830e4ee33488148ed59bd",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/tools/canonicalize_policy.mjs",
@@ -2074,7 +2216,8 @@
       "sha256_recomputed": "c8a25229d022ba605e72c87ed305aa6dedaf3f79548fd6284540855fe84b7590",
       "package_sha256_declared": "c8a25229d022ba605e72c87ed305aa6dedaf3f79548fd6284540855fe84b7590",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/tools/canonicalize_policy.py",
@@ -2087,7 +2230,8 @@
       "sha256_recomputed": "42e378dd8faf40a094a4f112c4efad3c3747cf305c0e447afc47393080c978c2",
       "package_sha256_declared": "42e378dd8faf40a094a4f112c4efad3c3747cf305c0e447afc47393080c978c2",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/tools/execute_negative_tests.py",
@@ -2100,7 +2244,8 @@
       "sha256_recomputed": "713e5ee5213b959a6dac2279bec739330a108f52c15128654548234ab6df36ef",
       "package_sha256_declared": "713e5ee5213b959a6dac2279bec739330a108f52c15128654548234ab6df36ef",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/tools/validate_anchor_receipt.py",
@@ -2113,7 +2258,8 @@
       "sha256_recomputed": "9826930f57ec4294ef422532fc10994940f694625c4dd78cc479d5f5fe1bf604",
       "package_sha256_declared": "9826930f57ec4294ef422532fc10994940f694625c4dd78cc479d5f5fe1bf604",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/tools/validate_bpr_aggregate.py",
@@ -2126,7 +2272,8 @@
       "sha256_recomputed": "ff0160fd9370ed85915e47da5f32d584b3a9784f8454b2d53c6e83813fc9308a",
       "package_sha256_declared": "ff0160fd9370ed85915e47da5f32d584b3a9784f8454b2d53c6e83813fc9308a",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/tools/validate_candidate_r2_2_5.py",
@@ -2139,7 +2286,8 @@
       "sha256_recomputed": "bcd022c6f54a8465d974328d895aa11b4b0195e759a6129c901081a2dab90177",
       "package_sha256_declared": "bcd022c6f54a8465d974328d895aa11b4b0195e759a6129c901081a2dab90177",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/tools/validate_crosswalk_schema_contracts.py",
@@ -2152,7 +2300,8 @@
       "sha256_recomputed": "2f01a7ade11d867a1532d2f7e4dfc17a985e0bee42dd85ea684d2985a48f05c9",
       "package_sha256_declared": "2f01a7ade11d867a1532d2f7e4dfc17a985e0bee42dd85ea684d2985a48f05c9",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/tools/validate_fork_recovery.py",
@@ -2165,7 +2314,8 @@
       "sha256_recomputed": "fdcf2055f0de2333d0beedb1e7e3fed37084276afffc73855eb010fb90d83938",
       "package_sha256_declared": "fdcf2055f0de2333d0beedb1e7e3fed37084276afffc73855eb010fb90d83938",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/tools/validate_source_traceability.py",
@@ -2178,7 +2328,8 @@
       "sha256_recomputed": "3055d6aec54ee3df16c41875c4bfacfa24e711cb04ce08c9217cbcbd96785d43",
       "package_sha256_declared": "3055d6aec54ee3df16c41875c4bfacfa24e711cb04ce08c9217cbcbd96785d43",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     },
     {
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/tools/validate_terminal_transition_intent.py",
@@ -2191,12 +2342,14 @@
       "sha256_recomputed": "125c0126055d719d6ef11769331fa1a9a96bf3fb38461862910893716e7db03a",
       "package_sha256_declared": "125c0126055d719d6ef11769331fa1a9a96bf3fb38461862910893716e7db03a",
       "package_sha256_match": true,
-      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER"
+      "sha256_evidence": "RECOMPUTED_FROM_EXTRACTED_MEMBER",
+      "text_search_status": "SEARCHED_UTF8_NO_MATCH"
     }
   ],
   "limitations": [
     "Two nested ZIP members could not be expanded by the local DEFLATE parser in this run; their uncompressed length and SHA-256 are recorded from PACKAGE-SHA256SUMS.txt, not freshly recomputed here.",
     "Those two nested archive digests are mapped to the same SHA-256 identities in other fixed archive copies already independently scanned; this links their identity but does not substitute for a fresh decompression of these exact 40ae2 members.",
-    "The index is a source-discovery and technical integrity record only; it does not prove normative status or acceptance."
+    "The index is a source-discovery and technical integrity record only; it does not prove normative status or acceptance.",
+    "The root PACKAGE-SHA256SUMS.txt member itself was not separately keyword-searched in this pass; it is a checksum index rather than a normative source document. Its content is used only to compare member hashes."
   ]
 }
