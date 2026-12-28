@@ -16,12 +16,15 @@
     "repository": "he18718143986-design/IDE",
     "branch": "r7/task-p0-identity-closure",
     "historical_first_pass_report_commit": "3c1322c1c5783bc416dbdcd5e6abc6e3599c770d",
-    "branch_head_before_this_matrix": "7e7bc4cdb1eed576d98e55233a9f448709d5d367",
-    "branch_head_note": "Matrix updated after independently retrieving all 14 initial-ingest archive part blobs from fixed commit 6c2c1dcd and verifying the reconstructed byte stream SHA256. The update is based on latest observed branch HEAD.",
+    "branch_head_before_this_matrix": "be2923b71d50e34c2ed749b9d8b84166ca9f317b",
+    "branch_head_note": "Matrix updated after read-back and structural parsing of the two committed member indexes and the supplement report at the current task-branch HEAD. The member-level counts and exclusions below are recorded from those fixed index objects; this matrix update does not independently re-run ZIP decompression.",
     "addendum_path": "governance/r7/adjudication/R4-R5-R6-ARCHIVE-MEMBER-SEARCH-ADDENDUM-2026-12-28.md",
     "addendum_blob_sha": "d44082f797a58b8509ddf4089af55d395b1b1567",
     "40ae2_member_index_path": "governance/r7/adjudication/phase0-archive-member-index/R2.2.5-40AE2-ARCHIVE-MEMBER-INDEX.json",
-    "40ae2_member_index_blob_sha": "a83fa07130fb38fef901ce0d29c9235f2067e2ff"
+    "40ae2_member_index_blob_sha": "a83fa07130fb38fef901ce0d29c9235f2067e2ff",
+    "latest_member_search_supplement_path": "governance/r7/adjudication/R4-R5-R6-ARCHIVE-MEMBER-SEARCH-SUPPLEMENT-2-2026-12-28.md",
+    "latest_member_search_supplement_commit": "be2923b71d50e34c2ed749b9d8b84166ca9f317b",
+    "latest_member_search_supplement_blob_sha": "e07b39fb0accf22a71e28ead6e24a687a260772e"
   },
   "artifact_inventory": {
     "actions_artifacts_total_reported": 165,
@@ -195,6 +198,36 @@
       "crc_status": "PASS",
       "package_sha256_status": "121/121 PASS",
       "member_search_status": "SEARCHED — 0 HITS"
+    },
+    {
+      "archive_label": "R2.2.5 initial ingest (16d478)",
+      "archive_sha256": "16d478faf1f2bdcaccecf66e3e08d086ce9e27529d6cee0135ef70b2aeafa82a",
+      "bytes": 7148994,
+      "zip_entries": 152,
+      "regular_members": null,
+      "text_members_searched": 362,
+      "nested_zip_members": 6,
+      "crc_status": "INDEX REPORTS MEMBER CRC VERIFIED FOR SUCCESSFULLY EXTRACTED MEMBERS; 2 NESTED ZIP MEMBERS NOT PARSED",
+      "package_sha256_status": "PART BLOBS 14/14 AND RECONSTRUCTED ARCHIVE SHA256 PASS; MEMBER PACKAGE CHECKSUM INVENTORY NOT CLAIMED",
+      "member_search_status": "PARTIAL — 362 UTF-8 TEXT MEMBERS SEARCHED; 0 HITS; 2 NESTED ZIP MEMBERS UNPARSED; 13 PYC MEMBERS NOT TEXT-SEARCHED",
+      "source_commit": "6c2c1dcd1c87c602696ee9cb54ff2fe39282cd14",
+      "member_index_path": "governance/r7/adjudication/phase0-archive-member-index/R2.2.5-16D478-ARCHIVE-MEMBER-INDEX.json",
+      "member_index_blob_sha": "549071a2ff9437d70b25a53b3f5bf48c557b2b25"
+    },
+    {
+      "archive_label": "R2.2.5 regenerated pre-publication (40ae2)",
+      "archive_sha256": "40ae2ec3c7fa7e281b05d7c65b160c960d909abefe00cc2d3f72a4c6c9fa1812",
+      "bytes": 10643009,
+      "zip_entries": 153,
+      "regular_members": null,
+      "text_members_searched": 625,
+      "nested_zip_members": 14,
+      "crc_status": "INDEX REPORTS MEMBER CRC VERIFIED FOR SUCCESSFULLY EXTRACTED MEMBERS; 2 NESTED ZIP MEMBERS NOT PARSED",
+      "package_sha256_status": "PART BLOBS 14/14 AND RECONSTRUCTED ARCHIVE SHA256 PASS; THREE PACKAGE CHECKSUM ROWS FROM PRIOR INDEX NOT RE-VERIFIED HERE",
+      "member_search_status": "PARTIAL — 625 UTF-8 TEXT MEMBERS SEARCHED; 0 HITS; 2 NESTED ZIP MEMBERS UNPARSED",
+      "source_commit": "adcc45ec20253444be61c93415ffd4f04e09d054",
+      "member_index_path": "governance/r7/adjudication/phase0-archive-member-index/R2.2.5-40AE2-ARCHIVE-MEMBER-INDEX-V2.json",
+      "member_index_blob_sha": "361cf17d1f9e451bbec0ca941b710789ea6d13d4"
     }
   ],
   "historical_archive_gaps": [
@@ -206,21 +239,10 @@
       "archive_sha256": "16d478faf1f2bdcaccecf66e3e08d086ce9e27529d6cee0135ef70b2aeafa82a",
       "parts": 14,
       "archive_identity_status": "RECONSTRUCTED FROM 14/14 FIXED-COMMIT BLOBS; CONCATENATED STREAM SHA256 VERIFIED",
-      "member_search_status": "NOT YET SEARCHED — BYTE-IDENTICAL ARCHIVE RECONSTRUCTED IN MEMORY; ZIP EXPANSION AND MEMBER SEARCH PENDING",
-      "reconstruction_evidence": {
-        "fixed_source_commit": "6c2c1dcd1c87c602696ee9cb54ff2fe39282cd14",
-        "manifest_path": "governance/r7/candidates/R2.2.5/distribution/ARCHIVE-PARTS.json",
-        "manifest_blob_sha1": "efc02cd08b2551a99dfc1148bcb0b00563e5f426",
-        "part_blobs_retrieved": 14,
-        "part_blob_sha_matches": "14/14",
-        "part_byte_lengths_match": "14/14",
-        "reconstructed_bytes": 7148994,
-        "expected_archive_sha256": "16d478faf1f2bdcaccecf66e3e08d086ce9e27529d6cee0135ef70b2aeafa82a",
-        "reconstructed_stream_sha256": "16d478faf1f2bdcaccecf66e3e08d086ce9e27529d6cee0135ef70b2aeafa82a",
-        "sha256_match": true,
-        "reconstruction_mode": "Base64-decoded binary blobs concatenated in memory in lexical part order",
-        "zip_test": "NOT RUN — no filesystem ZIP extraction/test performed in this pass"
-      }
+      "member_search_status": "PARTIAL — 362 UTF-8 TEXT MEMBERS SEARCHED; 0 HITS; 2 NESTED ZIP MEMBERS NOT DECOMPRESSED; 13 PYC MEMBERS NOT TEXT-SEARCHED",
+      "member_index_path": "governance/r7/adjudication/phase0-archive-member-index/R2.2.5-16D478-ARCHIVE-MEMBER-INDEX.json",
+      "member_index_blob_sha": "549071a2ff9437d70b25a53b3f5bf48c557b2b25",
+      "source_commit": "6c2c1dcd1c87c602696ee9cb54ff2fe39282cd14"
     },
     {
       "archive_label": "R2.2.5 regenerated pre-publication (40ae2)",
@@ -229,11 +251,10 @@
       "bytes": 10643009,
       "archive_sha256": "40ae2ec3c7fa7e281b05d7c65b160c960d909abefe00cc2d3f72a4c6c9fa1812",
       "parts": 14,
-      "archive_identity_status": "FIXED; ARCHIVE SHA256 RECONSTRUCTED IN COMMITTED MEMBER INDEX",
-      "member_search_status": "PARTIAL — 145 TEXT MEMBERS SEARCHED; 2 NESTED ZIP MEMBERS NOT DECOMPRESSED; 4 BINARY MEMBERS NOT SEARCHED",
-      "member_index_path": "governance/r7/adjudication/phase0-archive-member-index/R2.2.5-40AE2-ARCHIVE-MEMBER-INDEX.json",
-      "member_index_blob_sha": "a83fa07130fb38fef901ce0d29c9235f2067e2ff",
-      "nested_archive_caveat": "The two nested ZIP members failed decompression in that pass. Their package-declared SHA256 values match archive content identities independently scanned in other fixed copies, but the exact 40ae2 nested member bytes were not freshly rehashed."
+      "archive_identity_status": "FIXED; 14/14 PART BLOBS AND RECONSTRUCTED ARCHIVE SHA256 RECORDED IN V2 MEMBER INDEX",
+      "member_search_status": "PARTIAL — 625 UTF-8 TEXT MEMBERS SEARCHED; 0 HITS; 2 NESTED ZIP MEMBERS NOT DECOMPRESSED",
+      "member_index_path": "governance/r7/adjudication/phase0-archive-member-index/R2.2.5-40AE2-ARCHIVE-MEMBER-INDEX-V2.json",
+      "member_index_blob_sha": "361cf17d1f9e451bbec0ca941b710789ea6d13d4"
     }
   ],
   "nested_archive_coverage": {
@@ -262,6 +283,32 @@
       {
         "label": "R2.2.4 alternate",
         "sha256": "1b026ea782476d243537fe5c27134e5c53b7b45bc458a158590f1af53257cdea"
+      }
+    ],
+    "unexpanded_member_occurrences": [
+      {
+        "outer_archive": "16d478",
+        "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2.2.3/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.3.zip",
+        "status": "NOT_DECOMPRESSED_OR_PARSED",
+        "reported_error": "Error: bad Huffman"
+      },
+      {
+        "outer_archive": "16d478",
+        "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2.2.4/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.4.zip",
+        "status": "NOT_DECOMPRESSED_OR_PARSED",
+        "reported_error": "Error: bad Huffman"
+      },
+      {
+        "outer_archive": "40ae2",
+        "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2.2.3/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.3.zip",
+        "status": "NOT_DECOMPRESSED_OR_PARSED",
+        "reported_error": "Error: bad Huffman"
+      },
+      {
+        "outer_archive": "40ae2",
+        "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5/preservation/candidate-r2.2.4-alternate/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.4.zip",
+        "status": "NOT_DECOMPRESSED_OR_PARSED",
+        "reported_error": "Error: bad Huffman"
       }
     ]
   },
@@ -365,8 +412,10 @@
     ],
     "case_insensitive": true,
     "text_search_hit_count": 0,
-    "text_member_occurrence_count_scanned": 1197,
-    "interpretation": "Zero matches in the searched text members of the scanned/indexed archive objects. This is not proof that R4/R5/R6 never existed."
+    "text_member_occurrence_count_scanned": 2039,
+    "interpretation": "Zero matches in the searched text members of the scanned/indexed archive objects. This is not proof that R4/R5/R6 never existed.",
+    "archive_content_identity_count": 11,
+    "count_update_note": "Updated from prior matrix count 1,197 by replacing the prior 40ae2 V1 index contribution (145 text members) with V2 (625) and adding 16d478 (362): 1,197 - 145 + 625 + 362 = 2,039. Counts are member occurrences across archive contexts, not globally unique files. The latest supplement separately reports 898 prior-archive occurrences plus 987 new occurrences; do not combine those totals with this matrix count without reconciling differing archive/index scopes."
   },
   "member_identity_manifest": {
     "file_name": "D0-ARCHIVE-MEMBER-IDENTITY-MANIFEST-2026-12-28.json",
@@ -380,15 +429,16 @@
     "scope_note": "Contains member identities for the nine archive content identities materialized and scanned in this execution; the 40ae2 archive is represented by its separate committed index."
   },
   "limitations": [
-    "R2.2.5 initial ingest archive 16d478 has now been reconstructed byte-for-byte and its full SHA256 verified; its ZIP expansion and member-level search remain pending.",
-    "R2.2.5 regenerated archive 40ae2 has a committed member index, but two nested ZIP members were not decompressed, four binary members were not searched, and three package checksum entries remain unverified.",
-    "The member identity companion file is delivered separately and is not committed by this matrix write.",
+    "16d478 index records two nested ZIP members as NOT_DECOMPRESSED_OR_PARSED and 13 .pyc members as BINARY_NON_DOCUMENT_NOT_TEXT_SEARCHED; its 362 UTF-8 text members are reported searched with zero hits.",
+    "40ae2 V2 index records two nested ZIP members as NOT_DECOMPRESSED_OR_PARSED; its 625 UTF-8 text members are reported searched with zero hits. Three package checksum rows noted in the prior index remain unverified unless separately revalidated.",
+    "This matrix update reads and structurally parses the committed indexes and supplement report; it does not independently reproduce their ZIP decompression or member extraction.",
     "External repositories, original Library objects, offline media, attachments and signed acceptance records are not covered unless their exact sources are supplied.",
     "A zero-hit text search does not prove historical nonexistence or lack of acceptance."
   ],
   "next_required_evidence": [
-    "Expand the reconstructed 16d478 ZIP, validate ZIP/member integrity and perform complete member-level text/binary inspection; record search coverage.",
-    "Re-run or independently reproduce the 40ae2 index's two nested ZIP decompressions and four binary-member inspections; verify the three unverified payload checksum rows.",
-    "Continue discovery for off-repository originals and original acceptance instruments."
+    "Use an independent ZIP/DEFLATE implementation against the exact four nested ZIP member byte streams recorded in nested_archive_coverage.unexpanded_member_occurrences; verify each extracted member SHA-256 and CRC-32 before recursive search.",
+    "Decide and document whether the 13 16d478 .pyc members require bytecode constant inspection; if inspected, record interpreter/version, decoding errors and search scope. Do not count them as searched until then.",
+    "Re-verify the three package checksum rows retained as unverified in the prior 40ae2 index, against exact member bytes.",
+    "Continue discovery for off-repository originals, original Library objects, offline media and original acceptance instruments."
   ]
 }
