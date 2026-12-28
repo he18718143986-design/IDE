@@ -108,3 +108,23 @@ The 16d478 initial ingest contains a different Policy canonical identity (128,74
 The 40ae2-to-271f645 archive transition changes payload count from 151 to 164 while the Policy bytes remain identical. The thirteen additional payload entries have not yet all been classified as normative or non-normative. This is not a basis to infer that they are harmless packaging additions.
 
 **Disposition boundary:** historical archive byte provenance is now established for these three fixed GitHub states. This does not select a normative candidate, confer adoption or freeze, or resolve P0-A/P0-D/P0-E. D0-OM-01..14 remain NOT RUN and R-01 remains NOT DECIDED until the applicable review authority records its disposition.
+
+
+---
+
+## 10. Superseding D0-OM-10 / OM-11 and Crosswalk mapping findings — 2026-12-28
+
+The following addendum supersedes earlier WP-7 / D0 statements that OM-10 and OM-11 were not run and that all nine direct-path Schema misses remained unreconciled.
+
+- **OM-10 PASS:** all four R2.2.5 Source Lock records verified. Both PR #804 sources match fixed-commit Git Blob SHA-1 values; the preserved R2.2.4 ZIP and its locked Policy Markdown member match SHA-256 and CRC; preserved v1.0.0 raw and canonical Policy files match their exact SHA-256 values.
+- **OM-11 PASS:** all 14 baseline archive parts match their manifest Git Blob SHA-1 and byte lengths. In-memory part reorder (001/002), truncation (part 014) and byte-flip (part 001) mutations are all rejected by the part identity/size checks.
+- **OM-04 PARTIAL:** two Account-Control Schema roles are explicitly described in the Crosswalk Markdown ACCTV boundary (challenge input consumed by ACCTV; append-only lifecycle events for consume/invalidate/expire/reissue). Seven other Policy-catalog Schemas have identifiable Policy-defined consumers but no direct Crosswalk JSON file-path mapping. One definite omitted mapping is MODEL_B_SELECTION_RECORD -> E0; E0 requires model_b_selection_record_ref and Policy defines the immutable Model B selection record. See the detailed seven-file matrix in the D0 OM review report.
+- **D0-OM totals:** 10 PASS; OM-04 PARTIAL/GAP; OM-02/08/12 BLOCKED; 0 NOT RUN.
+
+### Policy inventory authority
+
+No current Policy clause authorizes an exhaustive cross-family normative artifact inventory root. The record_schema_catalog covers Schema paths; required_genesis_package enumerates Genesis instruments; E0 binds named evidence artifacts but does not require every candidate file path and digest; Scope Manifest governs project resources, not normative package files; BP-17 binds the named Genesis/evidence chain; and upstream-source-lock pins only four sources.
+
+OM-02/08/12 remain BLOCKED. The existing correction route is preserved: pre-establishment material correction requires a new package version, new signature and new Initial Genesis Anchor; after establishment, a change requires an explicit decision by the currently established authority, new Policy version/digest, supersession, independent verification and applicable external anchoring. This review does not itself have authority to introduce an inventory root or classify files.
+
+**Disposition:** D0 remains NOT PASSED; P0-A/P0-D/P0-E remain BLOCKED; R-01 through R-10 are unchanged. No candidate Policy, Schema or Crosswalk files were altered.
