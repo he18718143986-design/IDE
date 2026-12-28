@@ -597,7 +597,18 @@
     {
       "id": "D0-C04",
       "issue": "R2.2.5 schema count 28 vs 29 catalog/path-match record",
-      "status": "UNRESOLVED_SCOPE_OR_COUNT_DISCREPANCY"
+      "status": "RESOLVED_COUNTING_SCOPE",
+      "resolution": "The Policy record_schema_catalog.schemas contains 29 paths: 28 *.schema.json documents plus schema-version-matrix.json. The final reconstructed R2.2.5 archive contains all 29 paths. This resolves the 28-vs-29 counting discrepancy; it does not establish exhaustive normative inventory authority.",
+      "evidence": {
+        "fixed_commit": "12f075be44200dba942164047848cbb2ecddda25",
+        "archive_sha256": "271f645fd3c40af13788554fb700fd121fe3fedcd2579b2c765d7f53098eaf8c",
+        "catalog_entries": 29,
+        "schema_documents": 28,
+        "non_schema_catalog_entries": [
+          "schema-version-matrix.json"
+        ],
+        "missing_catalog_paths": []
+      }
     }
   ],
   "summary": {
@@ -623,7 +634,93 @@
     "r225_policy_digest_identities": [
       "a73d3486fda4b0f7d31b8d864c3737757a0ecab303cf41c6e167ab27b8b62e1e",
       "7de7f1ee6731c199ed9b85b625e57f6f242414503abc771228ca219ddbb2e1c0"
-    ]
+    ],
+    "r225_policy_schema_catalog_entries": 29,
+    "r225_schema_documents": 28,
+    "r225_schema_catalog_explanation": "29 catalog paths = 28 *.schema.json + schema-version-matrix.json; all 29 catalog paths exist in the reconstructed final archive.",
+    "r225_schema_local_ref_occurrences": 382,
+    "r225_schema_local_ref_unresolved": 0,
+    "r225_policy_dag_nodes": 19,
+    "r225_policy_dag_dependency_edges": 64,
+    "r225_policy_and_dag_exact_match": true,
+    "r225_policy_dag_cycles": 0,
+    "r225_crosswalk_edges": 64,
+    "r225_crosswalk_direct_schema_path_gaps": 9,
+    "d0_omission_test_counts": {
+      "pass_synthetic_detector": 8,
+      "partial_gap": 1,
+      "not_run": 2,
+      "blocked": 3
+    }
   },
-  "decision": "D0 NOT PASSED. R2.2.5 archive history is now mapped to three exact fixed GitHub commits and complete byte streams: 16d478 (151/151), 40ae2 (151/151), and final distribution 271f645 (164/164). All fourteen part Git Blob SHA-1 values per state, archive SHA-256, CRC-32 and per-payload SHA-256 checks have been independently verified. The earlier statement that 40ae2 original bytes were unavailable is superseded. This resolves the known archive-byte provenance leads but does not select a normative candidate: the initial ingest contains a different Policy canonical identity, the regenerated and final archives share current Policy bytes, and the thirteen-payload delta is not yet classified file-by-file. D0-OM-01 through D0-OM-14 remain NOT RUN; exhaustive normative inventory authority root remains NOT ESTABLISHED; Schema 28/29 catalog/path discrepancy remains open. No R-01–R-10 disposition or governance authority decision is made."
+  "decision": "D0 NOT PASSED. R2.2.5 archive history and payload integrity are verified. Baseline checks: 29/29 catalog paths exist (28 Schema JSON documents plus schema-version-matrix.json), 382/382 local refs resolve, Policy/DAG have an exact 19-node/64-edge match, zero baseline cycles and zero forbidden edges. Synthetic negative detector tests: 8 PASS; Crosswalk direct file-path coverage: PARTIAL_GAP (9 Schema paths not directly mapped in consumer_schema_file/producer_schema_files pending full record-type mapping review); OM-10 and OM-11 NOT_RUN; OM-02/08/12 BLOCKED due absent Policy-authorized exhaustive normative inventory/classification root. D0 remains NOT PASSED; P0-A/P0-D/P0-E remain BLOCKED; no R-01–R-10 disposition is made.",
+  "d0_omission_test_results": {
+    "review_commit": "12f075be44200dba942164047848cbb2ecddda25",
+    "archive_sha256": "271f645fd3c40af13788554fb700fd121fe3fedcd2579b2c765d7f53098eaf8c",
+    "results": {
+      "D0-OM-01": {
+        "status": "PASS_SYNTHETIC_DETECTOR",
+        "method": "In-memory package file set omits schemas/e0-pre-signing-evidence-manifest.schema.json; Policy catalog checker reports missing path."
+      },
+      "D0-OM-02": {
+        "status": "BLOCKED",
+        "reason": "No Policy-authorized exhaustive normative inventory root."
+      },
+      "D0-OM-03": {
+        "status": "PASS_SYNTHETIC_DETECTOR",
+        "method": "Inject an in-memory relative $ref to D0-OM03-MISSING.schema.json; local ref path checker reports missing target."
+      },
+      "D0-OM-04": {
+        "status": "PARTIAL_GAP",
+        "finding": "Nine Policy-catalog Schema paths are not directly named by Crosswalk consumer_schema_file / producer_schema_files; additional edge-field / record-type mapping review is pending."
+      },
+      "D0-OM-05": {
+        "status": "PASS_SYNTHETIC_DETECTOR",
+        "method": "In-memory omission of Registry event and Registry record Schemas is detected by catalog-vs-file-set checker."
+      },
+      "D0-OM-06": {
+        "status": "PASS_SYNTHETIC_DETECTOR",
+        "method": "In-memory omission of fork-recovery.schema.json is detected."
+      },
+      "D0-OM-07": {
+        "status": "PASS_SYNTHETIC_DETECTOR",
+        "method": "In-memory omission of E0, Founder Genesis Declaration and Initial Anchor Schemas is detected."
+      },
+      "D0-OM-08": {
+        "status": "BLOCKED",
+        "reason": "No adopted normative artifact classification / Manifest contract."
+      },
+      "D0-OM-09": {
+        "status": "PASS_SYNTHETIC_DETECTOR",
+        "method": "Baseline path set has no case-fold collision; adding schemas/Common.schema.json beside schemas/common.schema.json is detected."
+      },
+      "D0-OM-10": {
+        "status": "NOT_RUN",
+        "reason": "Pinned upstream-source-lock target was not freshly re-fetched in this pass."
+      },
+      "D0-OM-11": {
+        "status": "NOT_RUN",
+        "reason": "Archive part reorder / truncate / byte-flip mutations were not executed against the manifest verifier in this pass."
+      },
+      "D0-OM-12": {
+        "status": "BLOCKED",
+        "reason": "No authoritative exhaustive file classification root to decide normative effect of unlisted files."
+      },
+      "D0-OM-13": {
+        "status": "PASS_SYNTHETIC_DETECTOR",
+        "method": "Baseline DAG has zero cycles; a synthetic P -> STATE_RECOGNITION dependency produces a detectable cycle."
+      },
+      "D0-OM-14": {
+        "status": "PASS_SYNTHETIC_DETECTOR",
+        "method": "Removing KEYBIND from in-memory node set while retaining references produces detectable dangling dependencies."
+      }
+    },
+    "counts": {
+      "pass_synthetic_detector": 8,
+      "partial_gap": 1,
+      "not_run": 2,
+      "blocked": 3
+    },
+    "note": "PASS means synthetic detector behavior only, not that the untouched candidate is free of omission. Blocked means the required normative completeness oracle is not authorized or does not exist. NOT_RUN means no actual execution evidence was produced."
+  }
 }
