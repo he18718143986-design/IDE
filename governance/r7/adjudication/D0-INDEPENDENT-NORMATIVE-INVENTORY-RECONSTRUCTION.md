@@ -270,3 +270,55 @@ Therefore an independent reviewer should **not** re-adjudicate D0 to PASS based 
 - This work records evidence and audit methodology only; it does not appoint a normative authority or confer governance powers.
 
 ---
+
+
+---
+
+## 10. Superseding archive reconstruction update — 2026-12-28
+
+This section supersedes the earlier statements in Sections 1, 5.1, 5.2 and 8 that the R2.2.5 / R2.2.6 distribution archives had not yet been reconstructed. Those statements accurately described the earlier 2026-12-27 pass; the following work was performed later against fixed immutable commits.
+
+### 10.1 R2.2.5 fixed-commit reconstruction
+
+At `12f075be44200dba942164047848cbb2ecddda25`, all fourteen archive parts were fetched from the paths in `governance/r7/candidates/R2.2.5/distribution/ARCHIVE-PARTS.json`.
+
+- 14/14 returned Git Blob SHA-1 values and byte sizes match the manifest.
+- The ordered concatenation is exactly 10,746,746 bytes.
+- Recomputed SHA-256 is `271f645fd3c40af13788554fb700fd121fe3fedcd2579b2c765d7f53098eaf8c`, matching the manifest.
+- ZIP EOCD was found and all 166 central-directory entries (23,021 central-directory bytes) were parsed.
+- ZIP members use DEFLATE. This pass did not decompress the members or recompute the internal per-payload checksum file.
+
+This confirms the distribution archive identity at that fixed commit. It does not reconcile the other historical R2.2.5 archive hash leads mentioned in Section 7.
+
+### 10.2 R2.2.6 fixed-commit reconstruction and payload verification
+
+At materialization commit `89154c84e5c93578d24ac89adf65d6ff4167c27c`, all fourteen archive parts were fetched and checked against the candidate's own distribution manifest.
+
+- 14/14 part Git Blob SHA-1 values and byte sizes match.
+- The ordered concatenation is exactly 13,528,825 bytes.
+- Recomputed SHA-256 is `dedfdebfb8ddd51e58f780b81ef3384dd060f008c51126a1382455984efc759c`, matching the manifest.
+- All 160 ZIP central-directory entries were parsed; all entries use stored method 0.
+- Every local-header name matches its central-directory name; CRC-32 mismatch count is zero.
+- The package contains 160 regular files, including `PACKAGE-SHA256SUMS.txt`; all 159 listed payload SHA-256 values were recomputed and match, with no missing or extra checksum rows.
+- 28 Schema documents are present.
+
+Fresh raw SHA-256 and byte lengths for the Crosswalk, DAG, source lock, Policy JSON/canonical bytes, Schema matrix, Model B Schema, Registry event/record Schemas, Fork Recovery Schema and E0 / Genesis / Initial Anchor Schemas are recorded in the companion [D0 archive reconstruction report](D0-ARCHIVE-RECONSTRUCTION-2026-12-28.md) and the updated raw-source register.
+
+### 10.3 Directly confirmed candidate identity discrepancy
+
+From the reconstructed R2.2.6 archive, the Policy JSON's version-matrix entry for `(Policy 1.1.0, Document Schema 2, Predicate Schema 2)` still interprets the tuple as **Candidate R2.2.5 only after explicit signed adoption and all activation gates**. The same package's `schemas/schema-version-matrix.json` labels that identical tuple `CANDIDATE_R2_2_6` with `candidate_revision: R2.2.6`.
+
+The actual `schemas/model-b-selection-record.schema.json` bytes have `decision_time_precision` in the `required` array. Therefore the candidate's Schema 2 content/compatibility delta and Policy-vs-Schema candidate identity discrepancy are directly confirmed from package bytes. They remain P0-A blockers; this is not an adjudication of which interpretation should prevail.
+
+### 10.4 What remains open
+
+The archive reconstruction does not establish the completeness or normative authority of the candidate's own inventory declaration. Specifically:
+
+- No existing Policy-authorized root for the exhaustive normative artifact inventory has been established.
+- R2.2.5's DEFLATE payload members still need a fresh decompression/per-file checksum pass.
+- The older R2.2.5 archive-variant evidence and the two R2.2.4 parent-lineage variants remain unresolved.
+- The D0-OM-01 through D0-OM-14 adversarial omission/dependency tests remain **NOT RUN**.
+- R2.2.5's 28-versus-29 Schema catalog/path count discrepancy remains unresolved.
+- File hashes of R2.2.6 are integrity evidence only; they do not decide normative authority, role appointment, freeze, adoption, Witness status, Genesis, Anchor, Registry State Recognition, Trust Root or implementation authorization.
+
+**D0 remains NOT PASSED. P0-A, P0-D and P0-E remain BLOCKED.** Issue #811 R-01 through R-10 remain formally NOT DECIDED. No candidate, Policy, Schema, Genesis, Trust Root or implementation artifact was changed by this evidence update.
