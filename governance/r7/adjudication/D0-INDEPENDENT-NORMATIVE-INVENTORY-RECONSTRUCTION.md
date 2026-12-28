@@ -322,3 +322,44 @@ The archive reconstruction does not establish the completeness or normative auth
 - File hashes of R2.2.6 are integrity evidence only; they do not decide normative authority, role appointment, freeze, adoption, Witness status, Genesis, Anchor, Registry State Recognition, Trust Root or implementation authorization.
 
 **D0 remains NOT PASSED. P0-A, P0-D and P0-E remain BLOCKED.** Issue #811 R-01 through R-10 remain formally NOT DECIDED. No candidate, Policy, Schema, Genesis, Trust Root or implementation artifact was changed by this evidence update.
+
+
+---
+
+## 11. Superseding R2.2.5 historical archive reconstruction and full payload verification — 2026-12-28
+
+This section supersedes earlier statements in Sections 5.1, 7 and 10.1 that R2.2.5 DEFLATE members had not received a fresh per-file verification and that the historical `40ae2…` original bytes had not been obtained. Those statements accurately described earlier review passes; this later pass fetched and reconstructed all three exact immutable GitHub archive states.
+
+See the full independently reproducible record: [D0-R2.2.5-HISTORICAL-ARCHIVE-VERIFICATION-2026-12-28.md](D0-R2.2.5-HISTORICAL-ARCHIVE-VERIFICATION-2026-12-28.md).
+
+### 11.1 Three historical archive states, each independently reconstructed
+
+| State | Fixed commit | Archive SHA-256 | Size | Payload members | Payload SHA-256 | CRC |
+|---|---|---|---:|---:|---|---|
+| Initial ingest | `6c2c1dcd1c87c602696ee9cb54ff2fe39282cd14` | `16d478faf1f2bdcaccecf66e3e08d086ce9e27529d6cee0135ef70b2aeafa82a` | 7,148,994 | 151 | 151/151 PASS | all regular members PASS |
+| Regenerated / publication pending | `adcc45ec20253444be61c93415ffd4f04e09d054` | `40ae2ec3c7fa7e281b05d7c65b160c960d909abefe00cc2d3f72a4c6c9fa1812` | 10,643,009 | 151 | 151/151 PASS | all regular members PASS |
+| Final published distribution | `b0cb1082578b0c8c210a53e602d5541f0c896c06` / fixed candidate ref `12f075be44200dba942164047848cbb2ecddda25` | `271f645fd3c40af13788554fb700fd121fe3fedcd2579b2c765d7f53098eaf8c` | 10,746,746 | 164 | 164/164 PASS | all regular members PASS |
+
+For each state, 14/14 part Git Blob SHA-1 values and declared byte sizes matched the same commit's `ARCHIVE-PARTS.json`; reassembled archive SHA-256 matched; all ZIP members were decompressed or read; CRC-32 matched; and every payload SHA-256 matched the embedded `PACKAGE-SHA256SUMS.txt` with no missing or extra entries.
+
+### 11.2 Corrected interpretation of the historic 40ae2 lead
+
+The `40ae2…` archive is no longer an unavailable local-byte lead. Its complete fourteen part objects are present in immutable GitHub history at `adcc45ec20253444be61c93415ffd4f04e09d054`; the reconstructed bytes and all 151 payload checks have passed.
+
+The three digests correspond to distinct package states, not one ZIP that was accidentally described by three hashes:
+
+- `16d478…` initial ingest: Policy canonical 128,743 bytes / SHA-256 `b9538c41d4fa741c07b7487f4a1943e76171d012ceb37c7a5ba2fc077bd06df8`; domain-separated Policy Digest `a73d3486fda4b0f7d31b8d864c3737757a0ecab303cf41c6e167ab27b8b62e1e`; its preserved R2.2.4 archive member is the alternate `1b026…`.
+- `40ae2…` regenerated pre-publication state: Policy canonical 129,991 bytes / SHA-256 `9e505779f93804141b291de43a70b4c8b7bb2b0bf808711a090d3fac5d0c41fb`; domain-separated Policy Digest `7de7f1ee6731c199ed9b85b625e57f6f242414047848cbb2ecddda25` (see the companion report for the exact digest); selected R2.2.4 parent `d02b70…` and preserved alternate `1b026…` both appear as separately checksummed archive members.
+- `271f645…` final published distribution: it carries the same Policy raw and canonical bytes/Digest as the `40ae2…` regenerated state, with 164 rather than 151 payload files. The archive-byte and checksum changes are real and reproducible.
+
+The difference from 151 to 164 payload entries is therefore attributable to different immutable package states. This pass does **not** classify all thirteen additional payload entries as normative or non-normative; that file-level content delta remains a separate source-classification task. Same Policy bytes do not, by themselves, prove that every other normative package member is unchanged.
+
+### 11.3 D0 / R-7 consequences
+
+- The known archive digest leads `16d478…`, `40ae2…` and `271f645…` are mapped to fixed commits and verified bytes. The earlier “40ae2 original bytes unavailable” statement is superseded.
+- Historical archive-byte reconciliation has materially improved; this does not select an adopted or authoritative normative candidate. R-01 remains formally `NOT DECIDED`.
+- P0-A remains BLOCKED: the initial ingest has a different Policy canonical identity under the same R2.2.5 candidate label; the thirteen-payload delta between `40ae2…` and `271f645…` has not been fully classified; and the R2.2.6 Policy/Schema candidate identity conflict remains.
+- P0-D remains BLOCKED because no Policy-authorized exhaustive normative inventory root and mandatory full Schema/dependency closure have been established.
+- The R2.2.5 28-versus-29 Schema catalog/path-count discrepancy remains unresolved.
+- D0-OM-01 through D0-OM-14 remain **NOT RUN**. Full archive reconstruction, decompression and internal checksum validation are not adversarial omission tests and do not prove the inventory is exhaustive.
+- D0 remains **NOT PASSED**; P0-A, P0-D and P0-E remain BLOCKED. No formal R-01–R-10 disposition is changed.
