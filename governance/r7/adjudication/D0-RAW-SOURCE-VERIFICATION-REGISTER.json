@@ -626,7 +626,7 @@
     "r226_selected_normative_family_members_rehashed": 14,
     "complete_normative_inventory": "NOT_ESTABLISHED",
     "normative_authority_for_exhaustive_inventory": "NOT_ESTABLISHED",
-    "d0_omission_tests": "14/14 NOT RUN",
+    "d0_omission_tests": "10 PASS; OM-04 PARTIAL/GAP; OM-02/08/12 BLOCKED; 0 NOT RUN",
     "d0_disposition": "NOT PASSED",
     "r225_crc32_verified": "all regular ZIP members in all three states",
     "r225_historical_archive_variants": "three fixed GitHub states mapped to immutable commits; 40ae2 original bytes recovered and verified",
@@ -647,13 +647,23 @@
     "r225_crosswalk_edges": 64,
     "r225_crosswalk_direct_schema_path_gaps": 9,
     "d0_omission_test_counts": {
-      "pass_synthetic_detector": 8,
+      "pass": 10,
       "partial_gap": 1,
-      "not_run": 2,
+      "not_run": 0,
       "blocked": 3
-    }
+    },
+    "r225_crosswalk_direct_schema_path_gaps_initial": 9,
+    "r225_crosswalk_account_control_narrative_mappings": 2,
+    "r225_crosswalk_remaining_direct_file_mapping_gaps": 7,
+    "r225_crosswalk_definite_missing_edge": "MODEL_B_SELECTION_RECORD -> E0",
+    "r225_crosswalk_remaining_gaps": "7 Policy-catalog Schema files have identifiable Policy-defined consumers but are not directly file-path mapped by the Crosswalk JSON; two additional Account-Control Schemas are described in the Crosswalk Markdown ACCTV boundary.",
+    "source_lock_verified": "4/4 Source Lock records re-fetched/rehashed or archive-member extracted and verified",
+    "om11_archive_part_mutations": "3/3 in-memory reorder/truncate/byteflip mutations rejected by declared positional Git Blob SHA-1 and size checks; baseline part identities 14/14 match",
+    "policy_inventory_authority_review": "No existing Policy provision authorizes an exhaustive cross-family normative artifact inventory root; /record_schema_catalog is Schema-only, required_genesis_package enumerates Genesis instruments, E0 included_artifact_types/explicit_exclusions do not declare complete candidate file closure, Scope Manifest covers governance resources, BP-17 binds named package records, upstream-source-lock pins four sources only.",
+    "existing_policy_correction_route": "Pre-establishment material correction requires new package version, new signature and new Initial Genesis Anchor; first Founder Genesis Declaration adopts exact Policy ID/version/digest. Post-establishment correction requires explicit currently established authority decision, new Policy version/digest, supersession record, independent verification and applicable external anchoring.",
+    "normative_inventory_root": "NOT_AUTHORIZED_BY_CURRENT_POLICY"
   },
-  "decision": "D0 NOT PASSED. R2.2.5 archive history and payload integrity are verified. Baseline checks: 29/29 catalog paths exist (28 Schema JSON documents plus schema-version-matrix.json), 382/382 local refs resolve, Policy/DAG have an exact 19-node/64-edge match, zero baseline cycles and zero forbidden edges. Synthetic negative detector tests: 8 PASS; Crosswalk direct file-path coverage: PARTIAL_GAP (9 Schema paths not directly mapped in consumer_schema_file/producer_schema_files pending full record-type mapping review); OM-10 and OM-11 NOT_RUN; OM-02/08/12 BLOCKED due absent Policy-authorized exhaustive normative inventory/classification root. D0 remains NOT PASSED; P0-A/P0-D/P0-E remain BLOCKED; no R-01–R-10 disposition is made.",
+  "decision": "D0 NOT PASSED. OM-10 PASS (4/4 Source Lock sources verified); OM-11 PASS (14/14 baseline part identities and 3/3 in-memory reorder/truncate/byteflip mutations rejected); OM-04 remains PARTIAL after full reconciliation (2 Account-Control schemas are mapped in Crosswalk Markdown; 7 schemas have Policy-defined consumers but lack direct Crosswalk JSON file-path mapping, including definite missing MODEL_B_SELECTION_RECORD -> E0). Existing Policy provides no authority for an exhaustive cross-family normative inventory root: Schema Catalog is Schema-only, required_genesis_package enumerates Genesis instruments, E0 does not inventory all candidate files, Scope Manifest covers resources, and Source Lock pins four sources only. Thus OM-02/08/12 remain BLOCKED until the authorized Policy correction/adoption route supplies that authority. Pre-establishment material corrections require a new package version, new signature and Initial Genesis Anchor; post-establishment changes require current established authority decision, supersession, independent verification and anchoring. No ordinary audit list is authoritative. D0 remains NOT PASSED; P0-A/P0-D/P0-E remain BLOCKED; no R-01–R-10 disposition changed.",
   "d0_omission_test_results": {
     "review_commit": "12f075be44200dba942164047848cbb2ecddda25",
     "archive_sha256": "271f645fd3c40af13788554fb700fd121fe3fedcd2579b2c765d7f53098eaf8c",
@@ -671,8 +681,57 @@
         "method": "Inject an in-memory relative $ref to D0-OM03-MISSING.schema.json; local ref path checker reports missing target."
       },
       "D0-OM-04": {
-        "status": "PARTIAL_GAP",
-        "finding": "Nine Policy-catalog Schema paths are not directly named by Crosswalk consumer_schema_file / producer_schema_files; additional edge-field / record-type mapping review is pending."
+        "status": "PARTIAL_GAP_AFTER_FULL_CROSSWALK_RECONCILIATION",
+        "narrative_mapped": [
+          {
+            "schema": "account-control-challenge.schema.json",
+            "consumer": "ACCTV immutable challenge-input validator",
+            "evidence": "Crosswalk Markdown ACCTV artifact-boundary clause"
+          },
+          {
+            "schema": "account-control-challenge-lifecycle-event.schema.json",
+            "consumer": "Append-only challenge lifecycle handler/store for consume, invalidate, expire and reissue",
+            "evidence": "Crosswalk Markdown ACCTV artifact-boundary clause"
+          }
+        ],
+        "remaining_direct_mapping_gaps": [
+          {
+            "schema": "bp18-source-query.schema.json",
+            "consumer": "BP-18 source-query evaluator; BPR_PRE20/BPR_FINAL",
+            "basis": "BP-18 Schema and Policy predicate semantics; no Crosswalk edge names file"
+          },
+          {
+            "schema": "document-envelope.schema.json",
+            "consumer": "Generic Document Schema 2 envelope validator",
+            "basis": "Schema required envelope fields and version bindings; no Crosswalk edge names file"
+          },
+          {
+            "schema": "fork-recovery.schema.json",
+            "consumer": "Registry fork-recovery validator/workflow",
+            "basis": "Policy registry_protocol.fork_recovery; no Crosswalk edge names file; recovery is outside current bootstrap DAG nodes"
+          },
+          {
+            "schema": "model-b-selection-record.schema.json",
+            "consumer": "E0 pre-signing evidence manifest",
+            "basis": "E0 requires model_b_selection_record_ref and Policy defines MODEL_B_SELECTION_RECORD; missing direct edge MODEL_B_SELECTION_RECORD -> E0"
+          },
+          {
+            "schema": "policy-registry-event.schema.json",
+            "consumer": "Registry append writer, event validator and lifecycle projector",
+            "basis": "Policy registry_protocol.event_types/event_integrity/writer_authority; no Crosswalk edge names file"
+          },
+          {
+            "schema": "policy-registry-record.schema.json",
+            "consumer": "Registry stream snapshot/derived-state projection and fork-state consumer",
+            "basis": "Policy registry_protocol.stream_identity/registry_snapshot_contract/fork_recovery; no Crosswalk edge names file"
+          },
+          {
+            "schema": "predicate-schema-2.schema.json",
+            "consumer": "Predicate result validator consumed by BPR_PRE20, BP20_RESULT and BPR_FINAL",
+            "basis": "Policy record_schema_catalog fixes Document 2/Predicate 2 pair; Crosswalk edges bind predicate_schema_version but do not name Schema file"
+          }
+        ],
+        "status_explanation": "The initial nine exact file-path misses are reconciled as 2 narrative mappings plus 7 remaining file-level mapping gaps. One definite missing edge (MODEL_B_SELECTION_RECORD -> E0); remaining six are policy-described, implicit/generic, or out-of-DAG consumers without explicit file-level Crosswalk mappings. common.schema.json is separately $ref-reachable support schema."
       },
       "D0-OM-05": {
         "status": "PASS_SYNTHETIC_DETECTOR",
@@ -695,12 +754,66 @@
         "method": "Baseline path set has no case-fold collision; adding schemas/Common.schema.json beside schemas/common.schema.json is detected."
       },
       "D0-OM-10": {
-        "status": "NOT_RUN",
-        "reason": "Pinned upstream-source-lock target was not freshly re-fetched in this pass."
+        "status": "PASS",
+        "verified_source_lock_records": "4/4",
+        "evidence": [
+          {
+            "source_id": "SRC-PR804-DAG",
+            "fixed_commit": "a0dfb46419c17d3a5e8646c22896c7282ba7b87a",
+            "expected_git_blob": "be70578bb7b89b965e867e96db664eda9f7e9631",
+            "actual_git_blob": "be70578bb7b89b965e867e96db664eda9f7e9631",
+            "match": true
+          },
+          {
+            "source_id": "SRC-PR804-README",
+            "fixed_commit": "a0dfb46419c17d3a5e8646c22896c7282ba7b87a",
+            "expected_git_blob": "6eb1d4433dae5870667ab5dfdbb1eb0906fb9269",
+            "actual_git_blob": "6eb1d4433dae5870667ab5dfdbb1eb0906fb9269",
+            "match": true
+          },
+          {
+            "source_id": "SRC-R2.2-POLICY",
+            "nested_archive_path": "governance/r7/candidates/R2.2.3/preservation/candidate-r2.2/Stagent_R7_Policy_v1.1.0_Candidate_R2.2.zip",
+            "archive_sha256": "d1aa5a6dc29876fbc741a30ecb2f4c129f173db54843cdd60521c495497d7343",
+            "member_path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2/policy/Policy-v1.1.0-Candidate-R2.2.md",
+            "member_sha256": "96087d4c66c292f3b1e077bb195946d95866a3b8e29ca7c64c22c68a16d9f745",
+            "member_bytes": 31868,
+            "crc32_expected_actual": "0e54e919",
+            "match": true
+          },
+          {
+            "source_id": "SRC-V1.0.0-POLICY",
+            "raw_sha256": "1ad0b69204aa587d5a087848ba4d3da04d47633178e2bbea70cbe73cee464370",
+            "canonical_sha256": "b147543a8dea0cfb86a524222643c6694341a43f296f9bfe6d238f0e0906e8c3",
+            "both_match": true
+          }
+        ],
+        "sha256_abc_test": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        "sha1_abc_test": "a9993e364706816aba3e25717850c26c9cd0d89d"
       },
       "D0-OM-11": {
-        "status": "NOT_RUN",
-        "reason": "Archive part reorder / truncate / byte-flip mutations were not executed against the manifest verifier in this pass."
+        "status": "PASS",
+        "baseline_parts": "14/14 Git Blob SHA-1 and byte sizes match ARCHIVE-PARTS.json",
+        "mutations": [
+          {
+            "mutation": "swap part-001 and part-002",
+            "detector": "positional Git Blob SHA-1 mismatches for both chunks; ZIP initial signature changes",
+            "rejected": true
+          },
+          {
+            "mutation": "truncate part-014 by one byte",
+            "detector": "size 767620 versus declared 767621; mutated Git Blob SHA-1 mismatch",
+            "rejected": true
+          },
+          {
+            "mutation": "flip byte offset 137 in part-001",
+            "detector": "same size but mutated Git Blob SHA-1 mismatch",
+            "rejected": true
+          }
+        ],
+        "mutations_rejected": "3/3",
+        "all_mutations_in_memory": true,
+        "candidate_files_modified": false
       },
       "D0-OM-12": {
         "status": "BLOCKED",
@@ -716,11 +829,11 @@
       }
     },
     "counts": {
-      "pass_synthetic_detector": 8,
+      "pass": 10,
       "partial_gap": 1,
-      "not_run": 2,
+      "not_run": 0,
       "blocked": 3
     },
-    "note": "PASS means synthetic detector behavior only, not that the untouched candidate is free of omission. Blocked means the required normative completeness oracle is not authorized or does not exist. NOT_RUN means no actual execution evidence was produced."
+    "note": "PASS means the specified synthetic detector or fixed-source integrity check succeeded; it does not prove that the untouched candidate contains the exhaustive normative inventory. BLOCKED means the normative completeness oracle is not authorized or does not exist."
   }
 }
