@@ -121,3 +121,22 @@ The D0-OM-01 through D0-OM-14 test definitions remain **NOT RUN**. They mutate o
 - No Policy, Schema, Crosswalk, Registry, Fork Recovery, DAG, E0, Genesis, Anchor or historical candidate bytes were changed. No candidate was generated, no version assigned, and no Freeze, Adoption, Genesis signature, Trust Root, implementation authorization, merge or release was performed.
 
 This record is a byte-level evidence update only. It must not be used as a normative decision or as evidence of governance authority.
+
+
+---
+
+## 8. Superseding R2.2.5 historical and payload-level verification — 2026-12-28
+
+Section 2's statement that the current R2.2.5 DEFLATE payloads had not been decompressed is superseded by a later full verification pass. The complete three-state comparison and method are recorded in [D0-R2.2.5-HISTORICAL-ARCHIVE-VERIFICATION-2026-12-28.md](D0-R2.2.5-HISTORICAL-ARCHIVE-VERIFICATION-2026-12-28.md).
+
+| R2.2.5 state | Commit | Archive SHA-256 match | Parts | ZIP members decompressed | Payload SHA-256 | CRC-32 |
+|---|---|---|---|---:|---|---|
+| Initial ingest `16d478…` | `6c2c1dcd1c87c602696ee9cb54ff2fe39282cd14` | PASS | 14/14 | 152 regular files | 151/151 PASS | all PASS |
+| Regenerated `40ae2…` | `adcc45ec20253444be61c93415ffd4f04e09d054` | PASS | 14/14 | 152 regular files | 151/151 PASS | all PASS |
+| Final published `271f645…` | `b0cb1082578b0c8c210a53e602d5541f0c896c06` / `12f075be44200dba942164047848cbb2ecddda25` | PASS | 14/14 | 165 regular files | 164/164 PASS | all PASS |
+
+For each state, every part's Git Blob SHA-1 and declared size matched; reassembled ZIP SHA-256 matched its fixed-commit manifest; all regular members were decompressed or read, and each archive's internal checksum manifest was completely verified. The previously reported unavailable `40ae2…` original bytes are present in Git history at the regenerated pre-publication commit and have now been reconstructed.
+
+The initial `16d478…` package has a different Policy canonical identity and digest from the later states. The regenerated `40ae2…` and final `271f645…` packages contain identical Policy JSON and canonical bytes but differ by thirteen payload entries. This establishes three historical archive states; it does not by itself classify every payload or adjudicate which package state is normative. P0-A remains BLOCKED pending authorized identity disposition.
+
+No Policy-authorized exhaustive normative inventory root is established; D0-OM-01 through D0-OM-14 remain NOT RUN; P0-D and P0-E remain BLOCKED. D0 remains NOT PASSED.
