@@ -16,8 +16,8 @@
     "repository": "he18718143986-design/IDE",
     "branch": "r7/task-p0-identity-closure",
     "historical_first_pass_report_commit": "3c1322c1c5783bc416dbdcd5e6abc6e3599c770d",
-    "branch_head_before_this_matrix": "578e6c2f0dd197738676de2ad4bb10c2ee094573",
-    "branch_head_note": "The branch advanced by three commits after the first-pass report. This matrix is based on the latest observed HEAD and preserves those intervening archive-search addendum/index commits.",
+    "branch_head_before_this_matrix": "7e7bc4cdb1eed576d98e55233a9f448709d5d367",
+    "branch_head_note": "Matrix updated after independently retrieving all 14 initial-ingest archive part blobs from fixed commit 6c2c1dcd and verifying the reconstructed byte stream SHA256. The update is based on latest observed branch HEAD.",
     "addendum_path": "governance/r7/adjudication/R4-R5-R6-ARCHIVE-MEMBER-SEARCH-ADDENDUM-2026-12-28.md",
     "addendum_blob_sha": "d44082f797a58b8509ddf4089af55d395b1b1567",
     "40ae2_member_index_path": "governance/r7/adjudication/phase0-archive-member-index/R2.2.5-40AE2-ARCHIVE-MEMBER-INDEX.json",
@@ -27,27 +27,175 @@
     "actions_artifacts_total_reported": 165,
     "archive_bearing_artifacts_downloaded_and_inspected": 7,
     "artifact_occurrences": [
-      {"artifact_id": 17961520682, "workflow_run_id": 52072386613, "name": "immutable-candidate-source-r225", "outer_zip_bytes": 10703253, "outer_zip_sha256": "d06bf8b0011f1e78c1ad31477e41e803a98ddb3523e27b8cc441bbee1cd08dbc", "candidate_archive_sha256": "271f645fd3c40af13788554fb700fd121fe3fedcd2579b2c765d7f53098eaf8c"},
-      {"artifact_id": 17962762400, "workflow_run_id": 52076554614, "name": "candidate-r226-materialization", "outer_zip_bytes": 10577569, "outer_zip_sha256": "95f482279d9b26035ef889eef5180897b36dab5b85e7d0f7f71cfee5d42607a6", "candidate_archive_sha256": "1e88b135ad22a5e7819535056e90e95f4c1a5eb2247cc340113e0c56e91648a9"},
-      {"artifact_id": 17963646785, "workflow_run_id": 52077288933, "name": "candidate-r226-materialization", "outer_zip_bytes": 10577380, "outer_zip_sha256": "db452fa8553049654ceb417432003b1b8405dc104ce0a157f3fb259a5e1f97cd", "candidate_archive_sha256": "dedfdebfb8ddd51e58f780b81ef3384dd060f008c51126a1382455984efc759c"},
-      {"artifact_id": 17964372848, "workflow_run_id": 52080564913, "name": "candidate-r226-materialization", "outer_zip_bytes": 10577380, "outer_zip_sha256": "b76527e084ad5dbf0b508b2771c9bfd7465de35a3f8b829943d497a71e03345e", "candidate_archive_sha256": "dedfdebfb8ddd51e58f780b81ef3384dd060f008c51126a1382455984efc759c"},
-      {"artifact_id": 17964317412, "workflow_run_id": 52080995565, "name": "candidate-r226-materialization", "outer_zip_bytes": 21164073, "outer_zip_sha256": "d80fd1075fd86eb767d2caea4477448591b552e5280558b5efc863339f3f8341", "candidate_archive_sha256": "dedfdebfb8ddd51e58f780b81ef3384dd060f008c51126a1382455984efc759c"},
-      {"artifact_id": 17964742364, "workflow_run_id": 52081836626, "name": "candidate-r226-materialization", "outer_zip_bytes": 21165165, "outer_zip_sha256": "7c86dbcce25cc2411729560623edd7b7de1cab5d20b9bbf5bdcced8c803200a8", "candidate_archive_sha256": "dedfdebfb8ddd51e58f780b81ef3384dd060f008c51126a1382455984efc759c"},
-      {"artifact_id": 17968284287, "workflow_run_id": 52090728322, "name": "candidate-r226-materialization", "outer_zip_bytes": 21165165, "outer_zip_sha256": "eff4706078cc58a87703b225c7993e377d8ada2f3626479b12442ded0ddc14ac", "candidate_archive_sha256": "dedfdebfb8ddd51e58f780b81ef3384dd060f008c51126a1382455984efc759c"}
+      {
+        "artifact_id": 17961520682,
+        "workflow_run_id": 52072386613,
+        "name": "immutable-candidate-source-r225",
+        "outer_zip_bytes": 10703253,
+        "outer_zip_sha256": "d06bf8b0011f1e78c1ad31477e41e803a98ddb3523e27b8cc441bbee1cd08dbc",
+        "candidate_archive_sha256": "271f645fd3c40af13788554fb700fd121fe3fedcd2579b2c765d7f53098eaf8c"
+      },
+      {
+        "artifact_id": 17962762400,
+        "workflow_run_id": 52076554614,
+        "name": "candidate-r226-materialization",
+        "outer_zip_bytes": 10577569,
+        "outer_zip_sha256": "95f482279d9b26035ef889eef5180897b36dab5b85e7d0f7f71cfee5d42607a6",
+        "candidate_archive_sha256": "1e88b135ad22a5e7819535056e90e95f4c1a5eb2247cc340113e0c56e91648a9"
+      },
+      {
+        "artifact_id": 17963646785,
+        "workflow_run_id": 52077288933,
+        "name": "candidate-r226-materialization",
+        "outer_zip_bytes": 10577380,
+        "outer_zip_sha256": "db452fa8553049654ceb417432003b1b8405dc104ce0a157f3fb259a5e1f97cd",
+        "candidate_archive_sha256": "dedfdebfb8ddd51e58f780b81ef3384dd060f008c51126a1382455984efc759c"
+      },
+      {
+        "artifact_id": 17964372848,
+        "workflow_run_id": 52080564913,
+        "name": "candidate-r226-materialization",
+        "outer_zip_bytes": 10577380,
+        "outer_zip_sha256": "b76527e084ad5dbf0b508b2771c9bfd7465de35a3f8b829943d497a71e03345e",
+        "candidate_archive_sha256": "dedfdebfb8ddd51e58f780b81ef3384dd060f008c51126a1382455984efc759c"
+      },
+      {
+        "artifact_id": 17964317412,
+        "workflow_run_id": 52080995565,
+        "name": "candidate-r226-materialization",
+        "outer_zip_bytes": 21164073,
+        "outer_zip_sha256": "d80fd1075fd86eb767d2caea4477448591b552e5280558b5efc863339f3f8341",
+        "candidate_archive_sha256": "dedfdebfb8ddd51e58f780b81ef3384dd060f008c51126a1382455984efc759c"
+      },
+      {
+        "artifact_id": 17964742364,
+        "workflow_run_id": 52081836626,
+        "name": "candidate-r226-materialization",
+        "outer_zip_bytes": 21165165,
+        "outer_zip_sha256": "7c86dbcce25cc2411729560623edd7b7de1cab5d20b9bbf5bdcced8c803200a8",
+        "candidate_archive_sha256": "dedfdebfb8ddd51e58f780b81ef3384dd060f008c51126a1382455984efc759c"
+      },
+      {
+        "artifact_id": 17968284287,
+        "workflow_run_id": 52090728322,
+        "name": "candidate-r226-materialization",
+        "outer_zip_bytes": 21165165,
+        "outer_zip_sha256": "eff4706078cc58a87703b225c7993e377d8ada2f3626479b12442ded0ddc14ac",
+        "candidate_archive_sha256": "dedfdebfb8ddd51e58f780b81ef3384dd060f008c51126a1382455984efc759c"
+      }
     ],
     "distinct_candidate_archive_content_identities_in_downloaded_artifacts": 3,
     "note": "Five artifact occurrences contain the same R2.2.6 final ZIP bytes (dedf...); one earlier R2.2.6 artifact contains a distinct ZIP identity (1e88...). The outer Actions artifact ZIP identities are recorded separately from the candidate ZIP identities."
   },
   "archive_content_coverage": [
-    {"archive_label": "R2.2.5 final", "archive_sha256": "271f645fd3c40af13788554fb700fd121fe3fedcd2579b2c765d7f53098eaf8c", "bytes": 10746746, "zip_entries": 166, "regular_members": 165, "text_members_searched": 147, "nested_zip_members": 6, "crc_status": "PASS", "package_sha256_status": "164/164 PASS", "member_search_status": "SEARCHED — 0 HITS"},
-    {"archive_label": "R2.2.6 early artifact variant", "archive_sha256": "1e88b135ad22a5e7819535056e90e95f4c1a5eb2247cc340113e0c56e91648a9", "bytes": 13529025, "zip_entries": 160, "regular_members": 160, "text_members_searched": 154, "nested_zip_members": 6, "crc_status": "PASS", "package_sha256_status": "159/159 PASS", "member_search_status": "SEARCHED — 0 HITS"},
-    {"archive_label": "R2.2.6 final", "archive_sha256": "dedfdebfb8ddd51e58f780b81ef3384dd060f008c51126a1382455984efc759c", "bytes": 13528825, "zip_entries": 160, "regular_members": 160, "text_members_searched": 154, "nested_zip_members": 6, "crc_status": "PASS", "package_sha256_status": "159/159 PASS", "member_search_status": "SEARCHED — 0 HITS"},
-    {"archive_label": "Preserved R2", "archive_sha256": "f366679cc12d74bb161944c6bc7c5fdb798143ed157dd7a08a291492e792a4ff", "bytes": 201625, "zip_entries": 72, "regular_members": 63, "text_members_searched": 63, "nested_zip_members": 0, "crc_status": "PASS", "package_sha256_status": "62/62 PASS", "member_search_status": "SEARCHED — 0 HITS"},
-    {"archive_label": "Preserved R2.1", "archive_sha256": "61218cdfd9f49dd1fa8b640da48d4a25d0925b1d255d2f060c2ceac5e023ff28", "bytes": 437220, "zip_entries": 86, "regular_members": 73, "text_members_searched": 72, "nested_zip_members": 1, "crc_status": "PASS", "package_sha256_status": "72/72 PASS", "member_search_status": "SEARCHED — 0 HITS"},
-    {"archive_label": "Preserved R2.2", "archive_sha256": "d1aa5a6dc29876fbc741a30ecb2f4c129f173db54843cdd60521c495497d7343", "bytes": 922758, "zip_entries": 110, "regular_members": 95, "text_members_searched": 93, "nested_zip_members": 2, "crc_status": "PASS", "package_sha256_status": "94/94 PASS", "member_search_status": "SEARCHED — 0 HITS"},
-    {"archive_label": "Preserved R2.2.3", "archive_sha256": "b8a725971020f591087060c3d1e94acfb16c5178161b8271cccbe69b5bad50f3", "bytes": 1894950, "zip_entries": 133, "regular_members": 117, "text_members_searched": 114, "nested_zip_members": 3, "crc_status": "PASS", "package_sha256_status": "116/116 PASS", "member_search_status": "SEARCHED — 0 HITS"},
-    {"archive_label": "R2.2.4 selected", "archive_sha256": "d02b70d75d0f280a5225b5f985e7e6ac40ba56e63e830ec7b694d57d35d6dda9", "bytes": 3879175, "zip_entries": 160, "regular_members": 141, "text_members_searched": 137, "nested_zip_members": 4, "crc_status": "PASS", "package_sha256_status": "121/121 PASS", "member_search_status": "SEARCHED — 0 HITS"},
-    {"archive_label": "R2.2.4 alternate", "archive_sha256": "1b026ea782476d243537fe5c27134e5c53b7b45bc458a158590f1af53257cdea", "bytes": 3804599, "zip_entries": 139, "regular_members": 122, "text_members_searched": 118, "nested_zip_members": 4, "crc_status": "PASS", "package_sha256_status": "121/121 PASS", "member_search_status": "SEARCHED — 0 HITS"}
+    {
+      "archive_label": "R2.2.5 final",
+      "archive_sha256": "271f645fd3c40af13788554fb700fd121fe3fedcd2579b2c765d7f53098eaf8c",
+      "bytes": 10746746,
+      "zip_entries": 166,
+      "regular_members": 165,
+      "text_members_searched": 147,
+      "nested_zip_members": 6,
+      "crc_status": "PASS",
+      "package_sha256_status": "164/164 PASS",
+      "member_search_status": "SEARCHED — 0 HITS"
+    },
+    {
+      "archive_label": "R2.2.6 early artifact variant",
+      "archive_sha256": "1e88b135ad22a5e7819535056e90e95f4c1a5eb2247cc340113e0c56e91648a9",
+      "bytes": 13529025,
+      "zip_entries": 160,
+      "regular_members": 160,
+      "text_members_searched": 154,
+      "nested_zip_members": 6,
+      "crc_status": "PASS",
+      "package_sha256_status": "159/159 PASS",
+      "member_search_status": "SEARCHED — 0 HITS"
+    },
+    {
+      "archive_label": "R2.2.6 final",
+      "archive_sha256": "dedfdebfb8ddd51e58f780b81ef3384dd060f008c51126a1382455984efc759c",
+      "bytes": 13528825,
+      "zip_entries": 160,
+      "regular_members": 160,
+      "text_members_searched": 154,
+      "nested_zip_members": 6,
+      "crc_status": "PASS",
+      "package_sha256_status": "159/159 PASS",
+      "member_search_status": "SEARCHED — 0 HITS"
+    },
+    {
+      "archive_label": "Preserved R2",
+      "archive_sha256": "f366679cc12d74bb161944c6bc7c5fdb798143ed157dd7a08a291492e792a4ff",
+      "bytes": 201625,
+      "zip_entries": 72,
+      "regular_members": 63,
+      "text_members_searched": 63,
+      "nested_zip_members": 0,
+      "crc_status": "PASS",
+      "package_sha256_status": "62/62 PASS",
+      "member_search_status": "SEARCHED — 0 HITS"
+    },
+    {
+      "archive_label": "Preserved R2.1",
+      "archive_sha256": "61218cdfd9f49dd1fa8b640da48d4a25d0925b1d255d2f060c2ceac5e023ff28",
+      "bytes": 437220,
+      "zip_entries": 86,
+      "regular_members": 73,
+      "text_members_searched": 72,
+      "nested_zip_members": 1,
+      "crc_status": "PASS",
+      "package_sha256_status": "72/72 PASS",
+      "member_search_status": "SEARCHED — 0 HITS"
+    },
+    {
+      "archive_label": "Preserved R2.2",
+      "archive_sha256": "d1aa5a6dc29876fbc741a30ecb2f4c129f173db54843cdd60521c495497d7343",
+      "bytes": 922758,
+      "zip_entries": 110,
+      "regular_members": 95,
+      "text_members_searched": 93,
+      "nested_zip_members": 2,
+      "crc_status": "PASS",
+      "package_sha256_status": "94/94 PASS",
+      "member_search_status": "SEARCHED — 0 HITS"
+    },
+    {
+      "archive_label": "Preserved R2.2.3",
+      "archive_sha256": "b8a725971020f591087060c3d1e94acfb16c5178161b8271cccbe69b5bad50f3",
+      "bytes": 1894950,
+      "zip_entries": 133,
+      "regular_members": 117,
+      "text_members_searched": 114,
+      "nested_zip_members": 3,
+      "crc_status": "PASS",
+      "package_sha256_status": "116/116 PASS",
+      "member_search_status": "SEARCHED — 0 HITS"
+    },
+    {
+      "archive_label": "R2.2.4 selected",
+      "archive_sha256": "d02b70d75d0f280a5225b5f985e7e6ac40ba56e63e830ec7b694d57d35d6dda9",
+      "bytes": 3879175,
+      "zip_entries": 160,
+      "regular_members": 141,
+      "text_members_searched": 137,
+      "nested_zip_members": 4,
+      "crc_status": "PASS",
+      "package_sha256_status": "121/121 PASS",
+      "member_search_status": "SEARCHED — 0 HITS"
+    },
+    {
+      "archive_label": "R2.2.4 alternate",
+      "archive_sha256": "1b026ea782476d243537fe5c27134e5c53b7b45bc458a158590f1af53257cdea",
+      "bytes": 3804599,
+      "zip_entries": 139,
+      "regular_members": 122,
+      "text_members_searched": 118,
+      "nested_zip_members": 4,
+      "crc_status": "PASS",
+      "package_sha256_status": "121/121 PASS",
+      "member_search_status": "SEARCHED — 0 HITS"
+    }
   ],
   "historical_archive_gaps": [
     {
@@ -57,8 +205,22 @@
       "bytes": 7148994,
       "archive_sha256": "16d478faf1f2bdcaccecf66e3e08d086ce9e27529d6cee0135ef70b2aeafa82a",
       "parts": 14,
-      "archive_identity_status": "FIXED BY HISTORICAL REPORT AND COMMIT MANIFEST",
-      "member_search_status": "NOT SEARCHED — BINARY PARTS NOT MATERIALIZED IN THIS EXECUTION"
+      "archive_identity_status": "RECONSTRUCTED FROM 14/14 FIXED-COMMIT BLOBS; CONCATENATED STREAM SHA256 VERIFIED",
+      "member_search_status": "NOT YET SEARCHED — BYTE-IDENTICAL ARCHIVE RECONSTRUCTED IN MEMORY; ZIP EXPANSION AND MEMBER SEARCH PENDING",
+      "reconstruction_evidence": {
+        "fixed_source_commit": "6c2c1dcd1c87c602696ee9cb54ff2fe39282cd14",
+        "manifest_path": "governance/r7/candidates/R2.2.5/distribution/ARCHIVE-PARTS.json",
+        "manifest_blob_sha1": "efc02cd08b2551a99dfc1148bcb0b00563e5f426",
+        "part_blobs_retrieved": 14,
+        "part_blob_sha_matches": "14/14",
+        "part_byte_lengths_match": "14/14",
+        "reconstructed_bytes": 7148994,
+        "expected_archive_sha256": "16d478faf1f2bdcaccecf66e3e08d086ce9e27529d6cee0135ef70b2aeafa82a",
+        "reconstructed_stream_sha256": "16d478faf1f2bdcaccecf66e3e08d086ce9e27529d6cee0135ef70b2aeafa82a",
+        "sha256_match": true,
+        "reconstruction_mode": "Base64-decoded binary blobs concatenated in memory in lexical part order",
+        "zip_test": "NOT RUN — no filesystem ZIP extraction/test performed in this pass"
+      }
     },
     {
       "archive_label": "R2.2.5 regenerated pre-publication (40ae2)",
@@ -77,12 +239,30 @@
   "nested_archive_coverage": {
     "distinct_nested_archive_content_identities_found_in_R2.2.5_final_and_R2.2.6": 6,
     "identities": [
-      {"label": "R2", "sha256": "f366679cc12d74bb161944c6bc7c5fdb798143ed157dd7a08a291492e792a4ff"},
-      {"label": "R2.1", "sha256": "61218cdfd9f49dd1fa8b640da48d4a25d0925b1d255d2f060c2ceac5e023ff28"},
-      {"label": "R2.2", "sha256": "d1aa5a6dc29876fbc741a30ecb2f4c129f173db54843cdd60521c495497d7343"},
-      {"label": "R2.2.3", "sha256": "b8a725971020f591087060c3d1e94acfb16c5178161b8271cccbe69b5bad50f3"},
-      {"label": "R2.2.4 selected", "sha256": "d02b70d75d0f280a5225b5f985e7e6ac40ba56e63e830ec7b694d57d35d6dda9"},
-      {"label": "R2.2.4 alternate", "sha256": "1b026ea782476d243537fe5c27134e5c53b7b45bc458a158590f1af53257cdea"}
+      {
+        "label": "R2",
+        "sha256": "f366679cc12d74bb161944c6bc7c5fdb798143ed157dd7a08a291492e792a4ff"
+      },
+      {
+        "label": "R2.1",
+        "sha256": "61218cdfd9f49dd1fa8b640da48d4a25d0925b1d255d2f060c2ceac5e023ff28"
+      },
+      {
+        "label": "R2.2",
+        "sha256": "d1aa5a6dc29876fbc741a30ecb2f4c129f173db54843cdd60521c495497d7343"
+      },
+      {
+        "label": "R2.2.3",
+        "sha256": "b8a725971020f591087060c3d1e94acfb16c5178161b8271cccbe69b5bad50f3"
+      },
+      {
+        "label": "R2.2.4 selected",
+        "sha256": "d02b70d75d0f280a5225b5f985e7e6ac40ba56e63e830ec7b694d57d35d6dda9"
+      },
+      {
+        "label": "R2.2.4 alternate",
+        "sha256": "1b026ea782476d243537fe5c27134e5c53b7b45bc458a158590f1af53257cdea"
+      }
     ]
   },
   "source_discovery_coverage": [
@@ -92,9 +272,17 @@
       "fixed_identity": "Artifact IDs, workflow run IDs, outer artifact ZIP SHA256, inner candidate archive SHA256",
       "method": "Download artifacts; enumerate outer members; extract candidate ZIP; compute archive SHA256; recursively expand nested ZIPs; compute member length/SHA256/CRC; search text members",
       "coverage_boundary": "Covers the seven downloaded artifact occurrences and three distinct candidate archive byte identities, not every historical Git commit archive",
-      "shared_dependencies": ["GitHub Actions artifact inventory", "artifact upload outputs", "candidate archive bytes"],
+      "shared_dependencies": [
+        "GitHub Actions artifact inventory",
+        "artifact upload outputs",
+        "candidate archive bytes"
+      ],
       "independence_level": "Direct byte inspection after artifact download; artifact provenance still depends on GitHub Actions artifact records",
-      "known_blind_spots": ["R2.2.5 initial ingest 16d478 not searched", "R2.2.5 40ae2 handled by separate committed index with nested/binary gaps", "external originals and acceptance records not covered"]
+      "known_blind_spots": [
+        "R2.2.5 initial ingest 16d478 not searched",
+        "R2.2.5 40ae2 handled by separate committed index with nested/binary gaps",
+        "external originals and acceptance records not covered"
+      ]
     },
     {
       "source_family": "Preserved nested historical candidate archives",
@@ -102,9 +290,15 @@
       "fixed_identity": "Exact nested ZIP SHA256 and byte length; per-member identity manifest",
       "method": "Recursive ZIP signature traversal; exact uncompressed member bytes; per-member SHA256 and CRC; UTF-8/UTF-16 text search",
       "coverage_boundary": "Six distinct nested archive content identities, with repeated occurrences retained by parent archive path",
-      "shared_dependencies": ["R2.2.5/R2.2.6 outer candidate package contents", "package preservation manifests"],
+      "shared_dependencies": [
+        "R2.2.5/R2.2.6 outer candidate package contents",
+        "package preservation manifests"
+      ],
       "independence_level": "Direct byte extraction; nested archive identity tied to exact SHA256",
-      "known_blind_spots": ["40ae2 nested archive copies not freshly rehashed", "16d478 not searched"]
+      "known_blind_spots": [
+        "40ae2 nested archive copies not freshly rehashed",
+        "16d478 not searched"
+      ]
     },
     {
       "source_family": "R2.2.5 regenerated pre-publication archive 40ae2",
@@ -112,19 +306,32 @@
       "fixed_identity": "Commit SHA, manifest Blob SHA1, archive SHA256, 14 part Blob SHA1/size entries, member index Blob SHA",
       "method": "Committed archive reconstruction and member index; 145 UTF-8 text members searched",
       "coverage_boundary": "Two nested ZIP members not decompressed, four binary members unsearched, three payload checksum entries unverified",
-      "shared_dependencies": ["Fixed Git tree", "ARCHIVE-PARTS manifest", "member-index generation tool"],
+      "shared_dependencies": [
+        "Fixed Git tree",
+        "ARCHIVE-PARTS manifest",
+        "member-index generation tool"
+      ],
       "independence_level": "Separate committed member index; not independently re-executed in this pass",
-      "known_blind_spots": ["Nested ZIP exact bytes not freshly verified in this index", "binary members not searched"]
+      "known_blind_spots": [
+        "Nested ZIP exact bytes not freshly verified in this index",
+        "binary members not searched"
+      ]
     },
     {
       "source_family": "R2.2.5 initial ingest archive 16d478",
       "discovery_entrypoint": "Fixed commit 6c2c1dcd and ARCHIVE-PARTS manifest",
-      "fixed_identity": "Commit SHA, manifest Blob SHA1, archive SHA256, 14 part identities per historical verification report",
-      "method": "Historical byte reconstruction is documented; no member-level search in this review",
-      "coverage_boundary": "Archive identity fixed; contents not searched",
-      "shared_dependencies": ["Fixed Git tree", "ARCHIVE-PARTS manifest", "historical reconstruction report"],
-      "independence_level": "Historical identity evidence only",
-      "known_blind_spots": ["All members remain unsearched"]
+      "fixed_identity": "Commit SHA, manifest Blob SHA1, archive SHA256, all 14 part Blob SHA1/size entries, independently reconstructed stream SHA256",
+      "method": "Retrieve all 14 binary blobs at fixed commit; verify each Git Blob SHA and byte length against manifest; concatenate in lexical order in memory; compute SHA256 of complete byte stream",
+      "coverage_boundary": "Archive byte identity independently reconstructed and verified; ZIP expansion and member-level search remain pending",
+      "shared_dependencies": [
+        "Fixed Git tree",
+        "ARCHIVE-PARTS manifest",
+        "historical reconstruction report"
+      ],
+      "independence_level": "Direct binary retrieval and byte-level reassembly in this pass; Git object identities and manifest are fixed to commit 6c2c1dcd",
+      "known_blind_spots": [
+        "Archive members have not yet been expanded or searched in this pass"
+      ]
     },
     {
       "source_family": "Off-repository / Library / offline source records",
@@ -134,11 +341,28 @@
       "coverage_boundary": "Not covered",
       "shared_dependencies": [],
       "independence_level": "None",
-      "known_blind_spots": ["Original R4/R5/R6 documents may exist outside the inspected GitHub/archive set", "Original acceptance instruments remain unverified"]
+      "known_blind_spots": [
+        "Original R4/R5/R6 documents may exist outside the inspected GitHub/archive set",
+        "Original acceptance instruments remain unverified"
+      ]
     }
   ],
   "search": {
-    "terms": ["R4", "R5", "R6", "Revision 4", "Revision 5", "Revision 6", "Stagent Revision 4", "Stagent Revision 5", "Stagent Revision 6", "R6-AC-10", "Rev IV", "Rev V", "Rev VI"],
+    "terms": [
+      "R4",
+      "R5",
+      "R6",
+      "Revision 4",
+      "Revision 5",
+      "Revision 6",
+      "Stagent Revision 4",
+      "Stagent Revision 5",
+      "Stagent Revision 6",
+      "R6-AC-10",
+      "Rev IV",
+      "Rev V",
+      "Rev VI"
+    ],
     "case_insensitive": true,
     "text_search_hit_count": 0,
     "text_member_occurrence_count_scanned": 1197,
@@ -156,14 +380,14 @@
     "scope_note": "Contains member identities for the nine archive content identities materialized and scanned in this execution; the 40ae2 archive is represented by its separate committed index."
   },
   "limitations": [
-    "R2.2.5 initial ingest archive 16d478 remains unsearched at member level.",
+    "R2.2.5 initial ingest archive 16d478 has now been reconstructed byte-for-byte and its full SHA256 verified; its ZIP expansion and member-level search remain pending.",
     "R2.2.5 regenerated archive 40ae2 has a committed member index, but two nested ZIP members were not decompressed, four binary members were not searched, and three package checksum entries remain unverified.",
     "The member identity companion file is delivered separately and is not committed by this matrix write.",
     "External repositories, original Library objects, offline media, attachments and signed acceptance records are not covered unless their exact sources are supplied.",
     "A zero-hit text search does not prove historical nonexistence or lack of acceptance."
   ],
   "next_required_evidence": [
-    "Obtain and materialize the 14 binary part blobs for R2.2.5 initial ingest 16d478, reconstruct the exact ZIP, verify archive SHA256, expand all members and perform member-level text search.",
+    "Expand the reconstructed 16d478 ZIP, validate ZIP/member integrity and perform complete member-level text/binary inspection; record search coverage.",
     "Re-run or independently reproduce the 40ae2 index's two nested ZIP decompressions and four binary-member inspections; verify the three unverified payload checksum rows.",
     "Continue discovery for off-repository originals and original acceptance instruments."
   ]
