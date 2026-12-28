@@ -87,3 +87,24 @@ WP-1/WP-7 may claim reproducibility only for the explicitly selected archives an
 | Complete candidate/Schema closure | BLOCKED under P0-D | E0's current mandatory fields do not close over all Schema bytes or the complete candidate archive |
 
 The first row must never be presented as proof of the second or third. See the final clarification in P0-B.
+
+
+## 9. Superseding historical R2.2.5 archive evidence — 2026-12-28
+
+This section supersedes the earlier statements in Section 7 that the `40ae2…` archive had not been obtained as original bytes and that its relationship to the 151/164 payload-count change was wholly unresolved. The earlier statement accurately described the then-available review evidence; exact source bytes have since been reconstructed from GitHub history.
+
+The following immutable GitHub commits each contain their own fourteen-part R2.2.5 archive and matching `ARCHIVE-PARTS.json`:
+
+| State | Commit | Archive SHA-256 | Payload checks |
+|---|---|---|---|
+| Initial ingest | `6c2c1dcd1c87c602696ee9cb54ff2fe39282cd14` | `16d478faf1f2bdcaccecf66e3e08d086ce9e27529d6cee0135ef70b2aeafa82a` | 151/151 PASS |
+| Regenerated / publication pending | `adcc45ec20253444be61c93415ffd4f04e09d054` | `40ae2ec3c7fa7e281b05d7c65b160c960d909abefe00cc2d3f72a4c6c9fa1812` | 151/151 PASS |
+| Final published distribution | `b0cb1082578b0c8c210a53e602d5541f0c896c06` | `271f645fd3c40af13788554fb700fd121fe3fedcd2579b2c765d7f53098eaf8c` | 164/164 PASS |
+
+For all three states, all fourteen part Git Blob SHA-1 values and sizes match their fixed-commit manifests; reconstructed archive SHA-256 matches; every member decompresses; all CRC-32 checks pass; and every payload SHA-256 matches the archive's embedded package checksum list. The full verification report is [D0-R2.2.5-HISTORICAL-ARCHIVE-VERIFICATION-2026-12-28.md](D0-R2.2.5-HISTORICAL-ARCHIVE-VERIFICATION-2026-12-28.md).
+
+The 16d478 initial ingest contains a different Policy canonical identity (128,743 bytes; SHA-256 `b9538c41d4fa741c07b7487f4a1943e76171d012ceb37c7a5ba2fc077bd06df8`; domain-separated Policy Digest `a73d3486fda4b0f7d31b8d864c3737757a0ecab303cf41c6e167ab27b8b62e1e`). The regenerated 40ae2 and final 271f645 states contain the same Policy canonical identity (129,991 bytes; SHA-256 `9e505779f93804141b291de43a70b4c8b7bb2b0bf808711a090d3fac5d0c41fb`; domain-separated Policy Digest `7de7f1ee6731c199ed9b85b625e57f6f242414503abc771228ca219ddbb2e1c0`). These historical states therefore show actual identity evolution under the same R2.2.5 candidate label; they must not be normalized into one archive identity.
+
+The 40ae2-to-271f645 archive transition changes payload count from 151 to 164 while the Policy bytes remain identical. The thirteen additional payload entries have not yet all been classified as normative or non-normative. This is not a basis to infer that they are harmless packaging additions.
+
+**Disposition boundary:** historical archive byte provenance is now established for these three fixed GitHub states. This does not select a normative candidate, confer adoption or freeze, or resolve P0-A/P0-D/P0-E. D0-OM-01..14 remain NOT RUN and R-01 remains NOT DECIDED until the applicable review authority records its disposition.
