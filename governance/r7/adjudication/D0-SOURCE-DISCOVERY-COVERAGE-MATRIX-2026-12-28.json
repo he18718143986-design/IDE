@@ -24,7 +24,12 @@
     "40ae2_member_index_blob_sha": "a83fa07130fb38fef901ce0d29c9235f2067e2ff",
     "latest_member_search_supplement_path": "governance/r7/adjudication/R4-R5-R6-ARCHIVE-MEMBER-SEARCH-SUPPLEMENT-2-2026-12-28.md",
     "latest_member_search_supplement_commit": "be2923b71d50e34c2ed749b9d8b84166ca9f317b",
-    "latest_member_search_supplement_blob_sha": "e07b39fb0accf22a71e28ead6e24a687a260772e"
+    "latest_member_search_supplement_blob_sha": "e07b39fb0accf22a71e28ead6e24a687a260772e",
+    "followup_decision_2026_12_28": {
+      "pyc_inspection_decision": "INCLUDE — inspect all 13 CPython 3.13 .pyc members for recursively decoded code-object string constants using a Python 3.13-compatible marshal/bytecode reader; record interpreter/runtime version, magic/version compatibility, member SHA256/CRC32, decode failures, and keyword scope. Until bytecode payloads are actually retrieved and inspected, retain BINARY_NON_DOCUMENT_NOT_TEXT_SEARCHED.",
+      "nested_zip_execution_status": "NOT EXECUTED IN THIS PASS — exact nested member bytes were not made available to the local independent ZIP/DEFLATE runtime. The two prior parser errors per outer archive are not evidence of corrupt archives; independent parser and exact-byte validation remain required.",
+      "package_checksum_reconciliation": "The 40ae2 V1 index summary's package_sha256_unverified=3 counts three member records, not three unresolved package checksum rows: the root PACKAGE-SHA256SUMS.txt (whose own SHA256 was recomputed and CRC passed, but which is not expected to checksum itself) plus the two nested ZIP members whose declared package SHA256 values were not recomputed from the exact 40ae2 member bytes. Thus two package-declared archive digests remain unverified against exact member bytes."
+    }
   },
   "artifact_inventory": {
     "actions_artifacts_total_reported": 165,
@@ -433,12 +438,15 @@
     "40ae2 V2 index records two nested ZIP members as NOT_DECOMPRESSED_OR_PARSED; its 625 UTF-8 text members are reported searched with zero hits. Three package checksum rows noted in the prior index remain unverified unless separately revalidated.",
     "This matrix update reads and structurally parses the committed indexes and supplement report; it does not independently reproduce their ZIP decompression or member extraction.",
     "External repositories, original Library objects, offline media, attachments and signed acceptance records are not covered unless their exact sources are supplied.",
-    "A zero-hit text search does not prove historical nonexistence or lack of acceptance."
+    "A zero-hit text search does not prove historical nonexistence or lack of acceptance.",
+    "The 40ae2 V1 summary value package_sha256_unverified=3 is a count of three member records, not three unresolved package checksum rows. The checksum-list file itself has a recomputed SHA256 and passing CRC but no self-declared package checksum; the two nested ZIP member digests remain unverified against their exact 40ae2 bytes.",
+    "The 13 .pyc members in 16d478 are now designated IN SCOPE for bytecode constant inspection; they remain unsearched until their exact payloads are inspected with a compatible Python 3.13 runtime.",
+    "No independent decompression, member SHA256/CRC32 verification, recursive search, or .pyc semantic inspection was performed in this execution because the exact archive/member bytes could not be transferred into the local binary-analysis runtime."
   ],
   "next_required_evidence": [
-    "Use an independent ZIP/DEFLATE implementation against the exact four nested ZIP member byte streams recorded in nested_archive_coverage.unexpanded_member_occurrences; verify each extracted member SHA-256 and CRC-32 before recursive search.",
-    "Decide and document whether the 13 16d478 .pyc members require bytecode constant inspection; if inspected, record interpreter/version, decoding errors and search scope. Do not count them as searched until then.",
-    "Re-verify the three package checksum rows retained as unverified in the prior 40ae2 index, against exact member bytes.",
+    "Obtain exact compressed byte ranges for the four nested ZIP member occurrences from their respective fixed outer archive byte streams; process them with an independent ZIP/DEFLATE implementation, then verify uncompressed lengths, CRC-32, and SHA-256 against package-declared digests before recursive member search.",
+    "Retrieve all 13 exact 16d478 .pyc payloads and inspect CPython 3.13 code-object string constants; record magic number, Python runtime version, marshal/bytecode compatibility, SHA256, decode errors and search scope.",
+    "For 40ae2, recompute SHA256 and CRC32 from the exact two nested ZIP member payloads; compare to their package-declared values. Do not label the root PACKAGE-SHA256SUMS.txt itself as an unverified package checksum row.",
     "Continue discovery for off-repository originals, original Library objects, offline media and original acceptance instruments."
   ]
 }
