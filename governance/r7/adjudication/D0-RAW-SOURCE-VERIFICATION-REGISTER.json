@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "review_branch": "r7/task-p0-identity-closure",
   "register_status": "PARTIAL_EXECUTION_BLOCKED_FOR_INDEPENDENT_REVIEW",
-  "generated_at": "2026-12-27",
+  "generated_at": "2026-12-28",
   "method": {
     "raw_sha256": "SHA-256 over exact raw file bytes; no text normalization",
     "git_blob_sha1": "Git object identifier computed as SHA-1('blob ' + decimal byte length + NUL + raw bytes); not interchangeable with SHA-256",
@@ -91,7 +91,7 @@
       ],
       "coverage": "Policy v1.1.0 normative rules and referenced contracts.",
       "exclusions": "No exact clause has been established that authorizes a complete cross-family normative inventory root.",
-      "verification_result": "PRIOR_AUDIT_RECORDED_NOT_RECOMPUTED; archive member bytes and member path must be re-extracted before treating these values as current-task recomputations.",
+      "verification_result": "RECOMPUTED_THIS_TASK from the R2.2.6 reconstructed ZIP member policy/Policy-v1.1.0-Candidate-R2.2.5.json: 156754 bytes, raw SHA-256 c57a333d5b69255f869edbefb0d09116d92669e3b402c5d4158e664dcaa32d22. This confirms the Policy bytes carried by R2.2.6; R2.2.5 DEFLATE member was not separately decompressed in this pass.",
       "confidence": "MEDIUM"
     },
     {
@@ -123,8 +123,8 @@
       "repository_path": "governance/r7/candidates/R2.2.6/post-overlay/schemas/schema-version-matrix.json",
       "source_commit": "fa42515a798f4a6bf54b17364a293b09cc1e579f",
       "version": "Policy 1.1.0; Document/Predicate Schema 2/2; Candidate R2.2.6",
-      "byte_length": null,
-      "raw_sha256": null,
+      "byte_length": 1157,
+      "raw_sha256": "f023a43ea2b27b476011eb6b78e9f06d6264cefb4965fa91a68d8692398906e4",
       "canonical_sha256": null,
       "policy_digest": null,
       "git_blob_sha1": "4b416e5cda5afc41d5607c879099f3985575bebc",
@@ -136,7 +136,7 @@
       ],
       "coverage": "Schema paths, record types, version tuple and Schema-specific contracts.",
       "exclusions": "Does not automatically enumerate Crosswalk, DAG, Registry protocol, Fork Recovery, source locks or all lifecycle instruments.",
-      "verification_result": "FETCHED_IMMUTABLE_GITHUB_OBJECT; Git Blob SHA-1 verified by GitHub response; SHA-256 is source-manifest declared, not recomputed in this task.",
+      "verification_result": "RECOMPUTED_THIS_TASK from exact R2.2.6 reconstructed ZIP member; 1157 bytes and SHA-256 match the overlay source manifest's declared SHA-256 and the fixed overlay Git object.",
       "confidence": "MEDIUM"
     },
     {
@@ -163,7 +163,24 @@
       "coverage": "Source-to-contract, schema and consumer-field traceability.",
       "exclusions": "No proven authority to define the exhaustive normative universe; 64 edges do not prove no missing edge/source.",
       "verification_result": "PRIOR_AUDIT_RECORDED_NOT_RECOMPUTED; exact package member SHA-256 NOT VERIFIED.",
-      "confidence": "LOW"
+      "confidence": "LOW",
+      "independent_reextraction_2026_12_28": {
+        "candidate": "R2.2.6",
+        "archive_commit": "89154c84e5c93578d24ac89adf65d6ff4167c27c",
+        "members": [
+          {
+            "path": "crosswalk/DAG-to-Policy-Artifact-Contract-Crosswalk.json",
+            "byte_length": 103625,
+            "raw_sha256": "fdadb76a816eea054b94dd8bcfde36c6632086a74828aca95906a047fda27bac"
+          },
+          {
+            "path": "crosswalk/DAG-to-Policy-Artifact-Contract-Crosswalk.md",
+            "byte_length": 76245,
+            "raw_sha256": "5e615f3b984f6aaca96e43f79661bf5dce77929bd32224996733ba19d65f6cd0"
+          }
+        ],
+        "note": "R2.2.6 archive members recomputed; R2.2.5 members not separately decompressed in this pass. Hashes establish bytes, not authority or completeness."
+      }
     },
     {
       "id": "D0-S06-DAG",
@@ -186,7 +203,17 @@
       "coverage": "Dependency topology and allowed/forbidden ordering.",
       "exclusions": "Topology does not authorize artifact classes or prove complete node universe.",
       "verification_result": "FETCHED_SOURCE_IDENTITY_FROM_PRIOR_LOCK; Git Blob SHA-1 recorded; raw SHA-256 and package member not recomputed.",
-      "confidence": "MEDIUM"
+      "confidence": "MEDIUM",
+      "independent_reextraction_2026_12_28": {
+        "candidate": "R2.2.6",
+        "archive_commit": "89154c84e5c93578d24ac89adf65d6ff4167c27c",
+        "member": {
+          "path": "crosswalk/r7-bootstrap-dependency-graph-v2.json",
+          "byte_length": 1977,
+          "raw_sha256": "5e1022fbc9595c61130b42a6e64c8afc46f2f8cc83f4d44dad0a429223a6ea2b"
+        },
+        "note": "This is the R2.2.6 package copy; the upstream immutable source object remains separately registered as D0-S16."
+      }
     },
     {
       "id": "D0-S07-REGISTRY",
@@ -207,7 +234,24 @@
       "coverage": "Registry event, stream identity, sequence, snapshot, writer and state recognition contracts.",
       "exclusions": "Registry writer is recorder, not governance authority; Registry contracts do not define complete cross-domain inventory.",
       "verification_result": "NOT_AVAILABLE; exact file list, fixed source refs and per-file SHA-256 missing.",
-      "confidence": "LOW"
+      "confidence": "LOW",
+      "independent_reextraction_2026_12_28": {
+        "candidate": "R2.2.6",
+        "archive_commit": "89154c84e5c93578d24ac89adf65d6ff4167c27c",
+        "members": [
+          {
+            "path": "schemas/policy-registry-event.schema.json",
+            "byte_length": 13980,
+            "raw_sha256": "55fb0ea90cc00798815d0b1dd874174d402642634239cffcf3c12b671288751b"
+          },
+          {
+            "path": "schemas/policy-registry-record.schema.json",
+            "byte_length": 3320,
+            "raw_sha256": "c3bb819236091ea712afab4bffa78faf84f3389b69521045fb55b122d1bff9b0"
+          }
+        ],
+        "note": "Exact R2.2.6 schema bytes verified. Does not establish live Registry operation or exhaustive Registry artifact inventory; R2.2.5 member hashes remain separately outstanding."
+      }
     },
     {
       "id": "D0-S08-FORK-RECOVERY",
@@ -227,7 +271,17 @@
       "coverage": "Recovery modes, authority phase, mode-specific evidence, stream identity behavior and history preservation.",
       "exclusions": "Does not define the entire normative inventory.",
       "verification_result": "PRIOR_AUDIT_RECORDED_NOT_RECOMPUTED; per-file hashes and exact member paths outstanding.",
-      "confidence": "LOW"
+      "confidence": "LOW",
+      "independent_reextraction_2026_12_28": {
+        "candidate": "R2.2.6",
+        "archive_commit": "89154c84e5c93578d24ac89adf65d6ff4167c27c",
+        "member": {
+          "path": "schemas/fork-recovery.schema.json",
+          "byte_length": 10934,
+          "raw_sha256": "4844105d02be3a43909c65e0ca0b3a4064e866f34ca3ae8d9ad6cd4c0d19fe0c"
+        },
+        "note": "R2.2.6 schema member extracted and hashed. Historical R2.2.4 variants and full lifecycle/fork semantics are not adjudicated by this file hash."
+      }
     },
     {
       "id": "D0-S09-E0-GENESIS-ANCHOR",
@@ -248,7 +302,29 @@
       "coverage": "Existing mandatory Policy/E0/Scope/Declaration/Signature/Anchor binding requirements.",
       "exclusions": "Current evidence does not establish mandatory commitment to complete candidate Schema/dependency closure; optional digest-map entries do not prove mandatory binding.",
       "verification_result": "PRIOR_AUDIT_RECORDED_NOT_RECOMPUTED; exact schemas and fields require re-extraction.",
-      "confidence": "LOW"
+      "confidence": "LOW",
+      "independent_reextraction_2026_12_28": {
+        "candidate": "R2.2.6",
+        "archive_commit": "89154c84e5c93578d24ac89adf65d6ff4167c27c",
+        "members": [
+          {
+            "path": "schemas/e0-pre-signing-evidence-manifest.schema.json",
+            "byte_length": 3705,
+            "raw_sha256": "6fd52a28d3a35e8c465f98bf860a3f997e152a32e19986761d34e82c0316635b"
+          },
+          {
+            "path": "schemas/founder-genesis-declaration.schema.json",
+            "byte_length": 4994,
+            "raw_sha256": "1bac2d7a5d247e4015a4ff94a8c7792d9ed13f9c8120f5f2c82ed97ae4e968b4"
+          },
+          {
+            "path": "schemas/initial-anchor-payload.schema.json",
+            "byte_length": 2954,
+            "raw_sha256": "cf2fbb49dba0b085d7030e40d248a8648605932eeb497d6d56e8196e10901c10"
+          }
+        ],
+        "note": "Only schema file bytes were extracted and hashed. No real E0, signed Genesis Declaration, Initial Anchor receipt, witness or founder-bound evidence was produced."
+      }
     },
     {
       "id": "D0-S10-R2.2.5-TRACEABILITY-DELTA",
@@ -286,8 +362,8 @@
       "repository_path": "governance/r7/candidates/R2.2.5/distribution/ARCHIVE-PARTS.json",
       "source_commit": "12f075be44200dba942164047848cbb2ecddda25",
       "version": "R2.2.5 distribution",
-      "byte_length": null,
-      "raw_sha256": null,
+      "byte_length": 10746746,
+      "raw_sha256": "271f645fd3c40af13788554fb700fd121fe3fedcd2579b2c765d7f53098eaf8c",
       "git_blob_sha1": "bb8ebc6c608d5820fdea2ef4ba4603c9ecad88c1",
       "declared_archive": {
         "filename": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.5.zip",
@@ -298,7 +374,7 @@
       },
       "coverage": "Fourteen archive part names, sizes and Git Blob SHA-1 values; declared archive SHA-256 and payload count.",
       "exclusions": "Describes package selected for distribution; does not prove normative completeness and archive SHA not recomputed here.",
-      "verification_result": "FETCHED_IMMUTABLE_GITHUB_OBJECT; Git Blob SHA-1 and manifest content retrieved; ZIP parts not downloaded/reassembled in this task.",
+      "verification_result": "RECOMPUTED_THIS_TASK: fetched all 14 fixed Git blobs; all 14 sizes and Git Blob SHA-1 values match ARCHIVE-PARTS.json; reassembled 10746746 bytes; archive SHA-256 matches 271f645fd3c40af13788554fb700fd121fe3fedcd2579b2c765d7f53098eaf8c; ZIP EOCD and 166/166 central-directory entries parsed. DEFLATE member decompression and internal payload checksum recomputation were not performed.",
       "confidence": "MEDIUM"
     },
     {
@@ -327,7 +403,7 @@
       },
       "coverage": "Parent/overlay derivation, 11 overlay file digests, archive output identity and schema mapping claims.",
       "exclusions": "Manifest is a packaging/provenance declaration; its self-declared file list cannot prove the completeness of normative membership.",
-      "verification_result": "FETCHED_IMMUTABLE_GITHUB_OBJECT; manifest Git Blob SHA-1 verified by fetch; embedded SHA-256 values and output archive not recomputed.",
+      "verification_result": "Manifest Git Blob SHA-1 re-fetched. Its archive declarations are now independently tested against the R2.2.6 distribution parts at materialization commit 89154c84e5c93578d24ac89adf65d6ff4167c27c; see D0-ARCHIVE-RECONSTRUCTION-2026-12-28.md.",
       "confidence": "MEDIUM"
     },
     {
@@ -337,29 +413,29 @@
       "repository_path": "governance/r7/candidates/R2.2.6/post-overlay/schemas/schema-version-matrix.json",
       "source_commit": "fa42515a798f4a6bf54b17364a293b09cc1e579f",
       "version": "R2.2.6; Document Schema 2; Policy 1.1.0; Predicate Schema 2",
-      "byte_length": null,
-      "raw_sha256": null,
+      "byte_length": 1157,
+      "raw_sha256": "f023a43ea2b27b476011eb6b78e9f06d6264cefb4965fa91a68d8692398906e4",
       "git_blob_sha1": "4b416e5cda5afc41d5607c879099f3985575bebc",
       "declared_sha256": "f023a43ea2b27b476011eb6b78e9f06d6264cefb4965fa91a68d8692398906e4",
       "coverage": "Declares supported version tuple and labels R2.2.6 as candidate.",
       "exclusions": "Version matrix cannot by itself prove actual Schema byte identity or complete normative inventory.",
-      "verification_result": "FETCHED_IMMUTABLE_GITHUB_OBJECT; Git Blob SHA-1 confirmed; SHA-256 declared, not recomputed.",
+      "verification_result": "RECOMPUTED_THIS_TASK from exact reconstructed R2.2.6 ZIP member: 1157 bytes, SHA-256 f023a43ea2b27b476011eb6b78e9f06d6264cefb4965fa91a68d8692398906e4; matches fixed overlay object's declared SHA-256.",
       "confidence": "MEDIUM"
     },
     {
       "id": "D0-S14-R2.2.6-MODEL-B-SCHEMA",
       "source_class": "NORMATIVE_RECORD_SCHEMA",
       "path": "R2.2.6 overlay package schemas/model-b-selection-record.schema.json",
-      "repository_path": "governance/r7/candidates/R2.2.6/overlay archive member schemas/model-b-selection-record.schema.json",
-      "source_commit": "fa42515a798f4a6bf54b17364a293b09cc1e579f",
+      "repository_path": "R2.2.6 ZIP member schemas/model-b-selection-record.schema.json",
+      "source_commit": "89154c84e5c93578d24ac89adf65d6ff4167c27c",
       "version": "Schema 2 (as declared)",
-      "byte_length": null,
-      "raw_sha256": null,
+      "byte_length": 1866,
+      "raw_sha256": "44b384f7dbd509637ce44978c877200ace8c6968e02edb232c8200ffb96f8c69",
       "git_blob_sha1": null,
       "declared_sha256": "44b384f7dbd509637ce44978c877200ace8c6968e02edb232c8200ffb96f8c69",
       "coverage": "Model B Selection Record structure.",
       "exclusions": "Same declared version 2 with changed required fields is identity ambiguity; exact raw bytes not extracted here.",
-      "verification_result": "DECLARED_IN_SOURCE_MANIFEST_NOT_RECOMPUTED.",
+      "verification_result": "RECOMPUTED_THIS_TASK from exact R2.2.6 reconstructed ZIP member: 1866 bytes and SHA-256 match the source manifest declared value. The required array contains decision_time_precision; this verifies the schema byte content, not its normative compatibility.",
       "confidence": "LOW"
     },
     {
@@ -367,13 +443,13 @@
       "source_class": "DISTRIBUTION_ARCHIVE",
       "path": "Stagent_R7_Policy_v1.1.0_Candidate_R2.2.6.zip",
       "repository_path": null,
-      "source_commit": "R2.2.6 materialization source; manifest at fa42515a798f4a6bf54b17364a293b09cc1e579f",
+      "source_commit": "89154c84e5c93578d24ac89adf65d6ff4167c27c",
       "version": "R2.2.6",
       "byte_length": 13528825,
       "raw_sha256": "dedfdebfb8ddd51e58f780b81ef3384dd060f008c51126a1382455984efc759c",
       "coverage": "Exact ZIP distribution bytes if reproduced.",
       "exclusions": "Archive hash alone does not establish normative membership or Genesis adoption.",
-      "verification_result": "DECLARED_IN_SOURCE_MANIFEST_NOT_RECOMPUTED; archive bytes unavailable for current-task reassembly.",
+      "verification_result": "RECOMPUTED_THIS_TASK: 14/14 ordered part Git Blob SHA-1 and byte sizes match manifest; reconstructed ZIP is 13528825 bytes and SHA-256 matches; 160/160 central-directory records and local headers agree; CRC-32 mismatches 0; 159/159 payload SHA-256 entries match PACKAGE-SHA256SUMS.txt.",
       "confidence": "LOW"
     },
     {
@@ -426,13 +502,21 @@
   ],
   "summary": {
     "source_records": 17,
-    "raw_or_canonical_files_recomputed_this_task": 2,
-    "immutable_github_objects_fetched": 4,
-    "prior_audit_or_manifest_values_not_recomputed": 10,
-    "exact_raw_sha256_missing_or_unrecomputed": "multiple",
-    "complete_candidate_zip_reconstruction": "NOT_PERFORMED",
-    "complete_per_file_schema_crosswalk_dag_registry_fork_genesis_anchor_digest_recomputation": "NOT_PERFORMED",
-    "normative_authority_for_exhaustive_inventory": "NOT_ESTABLISHED"
+    "original_v1_policy_files_recomputed": 2,
+    "fixed_immutable_archive_reconstructions": 2,
+    "r225_archive_parts_verified": "14/14",
+    "r225_archive_sha256_verified": true,
+    "r225_zip_central_directory_entries": 166,
+    "r225_payload_members_decompressed_and_rehashed": false,
+    "r226_archive_parts_verified": "14/14",
+    "r226_archive_sha256_verified": true,
+    "r226_payload_hashes_verified": "159/159",
+    "r226_schema_documents": 28,
+    "r226_selected_normative_family_members_rehashed": 14,
+    "complete_normative_inventory": "NOT_ESTABLISHED",
+    "normative_authority_for_exhaustive_inventory": "NOT_ESTABLISHED",
+    "d0_omission_tests": "14/14 NOT RUN",
+    "d0_disposition": "NOT PASSED"
   },
-  "decision": "D0 NOT PASSED. This register is an auditable partial source register, not proof of complete candidate inventory, not a freeze/adoption decision, and not authorization to create a new normative rule."
+  "decision": "D0 NOT PASSED. This register now records independent fixed-ref archive reconstruction for R2.2.5 and R2.2.6 and fresh R2.2.6 payload/member hashes. These results establish distribution-byte identity and integrity only. The exhaustive normative inventory authority root remains NOT ESTABLISHED; D0-OM-01 through D0-OM-14 remain NOT RUN; R2.2.5 DEFLATE members have not received a fresh per-payload extraction/hash pass; historical variants remain unresolved. No R-01–R-10 disposition or governance authority decision is made."
 }
