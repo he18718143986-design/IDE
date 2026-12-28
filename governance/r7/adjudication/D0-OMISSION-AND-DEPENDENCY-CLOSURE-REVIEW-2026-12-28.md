@@ -127,3 +127,93 @@ The following Catalog Schema filenames were not found in the Crosswalk's explici
 - **Issue #811 R-01–R-10:** no formal disposition is changed by this report; all remain pending their applicable review authority.
 
 No candidate, Policy, Schema, Crosswalk, DAG, Registry, Fork Recovery, Genesis, Anchor or historical archive was modified. All synthetic mutations were in-memory only.
+
+
+---
+
+## 7. Superseding OM-10 / OM-11, Crosswalk consumer reconciliation and Policy authority review — 2026-12-28
+
+This section supersedes the earlier NOT RUN results for OM-10 and OM-11 and the initial direct-path-only interpretation of OM-04.
+
+### 7.1 OM-10 — Source Lock fixed-source verification
+
+The R2.2.5 Source Lock is governance/r7/candidates/R2.2.5/upstream-source-lock.json (Git Blob SHA-1 9bdff4b484e45895885985ab661eb177ef8d0f08). All four source records have now been independently checked:
+
+| Source ID | Verification | Expected identity | Actual identity | Result |
+|---|---|---|---|---|
+| SRC-PR804-DAG | Fetch exact file at commit a0dfb46419c17d3a5e8646c22896c7282ba7b87a | Git Blob SHA-1 be70578bb7b89b965e867e96db664eda9f7e9631 | Exact match | PASS |
+| SRC-PR804-README | Fetch exact file at same fixed commit | Git Blob SHA-1 6eb1d4433dae5870667ab5dfdbb1eb0906fb9269 | Exact match | PASS |
+| SRC-R2.2-POLICY | Fetch preserved R2.2.4 ZIP at governance/r7/candidates/R2.2.3/preservation/candidate-r2.2/; rehash ZIP and extract the locked Markdown member | ZIP SHA-256 d1aa5a6dc29876fbc741a30ecb2f4c129f173db54843cdd60521c495497d7343; member SHA-256 96087d4c66c292f3b1e077bb195946d95866a3b8e29ca7c64c22c68a16d9f745 | ZIP and member hashes match; member 31,868 bytes; CRC-32 expected/actual 0e54e919 | PASS |
+| SRC-V1.0.0-POLICY | Fetch preserved raw and canonical Policy files; recompute SHA-256 over exact bytes | Raw 1ad0b69204aa587d5a087848ba4d3da04d47633178e2bbea70cbe73cee464370; canonical b147543a8dea0cfb86a524222643c6694341a43f296f9bfe6d238f0e0906e8c3 | Both exact matches | PASS |
+
+Both SHA-256 and Git Blob SHA-1 implementations passed their standard abc test vectors. OM-10 is PASS, 4/4 Source Lock sources verified.
+
+### 7.2 OM-11 — part mutation rejection
+
+For the final R2.2.5 archive at fixed commit 12f075be44200dba942164047848cbb2ecddda25, all 14 decoded parts matched their manifest-declared byte sizes and Git Blob SHA-1 values (14/14). Three mutations were applied to in-memory copies only:
+
+| Mutation | Detector evidence | Result |
+|---|---|---|
+| Swap part-001 and part-002 | Both positional Git Blob SHA-1 values mismatch their manifest entries; the first four ZIP bytes change from 50 4b 03 04 to 93 86 20 9f | REJECTED |
+| Remove the final byte of part-014 | Size 767,620 instead of 767,621; computed Git Blob SHA-1 differs from declared 6829bca47e429325ff316bbc91ec9bc0c28fb6f | REJECTED |
+| Flip byte offset 137 in part-001 | Size unchanged, but computed Git Blob SHA-1 differs from declared f13fd0bea2bbe06dd3532ecdc811bcf6f7106531 | REJECTED |
+
+The manifest's positional part-identity and byte-size checks reject all three mutations. No candidate ZIP or part was written or modified. OM-11 is PASS, 3/3 mutations rejected, baseline 14/14 part identities match.
+
+### 7.3 Crosswalk reconciliation of the nine direct-path findings
+
+The initial nine-file comparison used only the Crosswalk JSON fields consumer_schema_file and producer_schema_files. A review of the full 64-edge JSON and the Crosswalk Markdown ACCTV artifact-boundary clause resolves two entries at narrative-contract level. Seven remain absent from direct Crosswalk JSON file-path mappings.
+
+| Schema file | Policy-defined or documented consumer | Crosswalk evidence | Reconciled result |
+|---|---|---|---|
+| account-control-challenge.schema.json | ACCTV challenge-input validator | Crosswalk Markdown says ACCTV consumes an immutable Account-Control Challenge record of this Schema | NARRATIVE MAPPED; no JSON edge |
+| account-control-challenge-lifecycle-event.schema.json | Append-only challenge lifecycle handler/store for consume, invalidate, expire and reissue | Same Markdown boundary identifies separate append-only lifecycle events under this Schema | NARRATIVE MAPPED; no JSON edge |
+| bp18-source-query.schema.json | BP-18 source-query evaluator; result feeds the BP-18 determination in BPR_PRE20/BPR_FINAL | Schema defines source-query evidence and Policy has BP-18; no Crosswalk edge names the Schema or record type | DIRECT MAPPING GAP; consumer inferred from Policy/schema purpose |
+| document-envelope.schema.json | Generic Document Schema 2 envelope validator | Required fields bind record type, Document Schema version, Policy version and Policy digest; Crosswalk edges carry Document Schema version, but no edge names this generic envelope Schema | IMPLICIT GENERIC CONSUMER; file-level map missing |
+| fork-recovery.schema.json | Policy Registry fork-recovery validator/workflow | Policy /registry_protocol/fork_recovery defines phases, three mutually exclusive modes, evidence, stream-ID behavior and fail-closed recovery; no Crosswalk edge names this Schema | POLICY CONTRACT FOUND; Crosswalk map missing; outside current bootstrap DAG nodes |
+| model-b-selection-record.schema.json | E0 pre-signing evidence manifest | Policy artifact_contracts.records.MODEL_B_SELECTION_RECORD defines the immutable choice record; E0 Schema requires model_b_selection_record_ref; required Genesis package says E0 contains Model B selection evidence; no edge binds it to E0 | DEFINITE MISSING EDGE: MODEL_B_SELECTION_RECORD -> E0 |
+| policy-registry-event.schema.json | Registry append writer, event validator and lifecycle projector | Policy /registry_protocol/event_types, event_integrity and writer_authority define append-only events and writer requirements; no Crosswalk edge names this Schema | POLICY CONTRACT FOUND; Crosswalk map missing; Registry is outside current bootstrap DAG nodes |
+| policy-registry-record.schema.json | Registry stream snapshot / derived-state projection and fork-state consumer | Policy /registry_protocol/stream_identity, registry_snapshot_contract and fork_recovery define snapshot and stream-head semantics; no Crosswalk edge names this Schema | POLICY CONTRACT FOUND; Crosswalk map missing; Registry is outside current bootstrap DAG nodes |
+| predicate-schema-2.schema.json | Predicate result validator consumed by BPR_PRE20, BP20_RESULT and BPR_FINAL | Policy record_schema_catalog fixes Document Schema 2 + Predicate Schema 2; Crosswalk edges bind predicate_schema_version on R7E-001, 005, 010, 017 and 030, but no edge names the Predicate Schema file or individual predicate-result contract | VERSION-BOUND, FILE-LEVEL MAP MISSING |
+
+common.schema.json is a separate support Schema reached through local $ref; it is not one of the nine files above.
+
+Definitive OM-04 interpretation: the nine initial direct-path misses are 2 narrative mappings plus 7 file-level mapping gaps. Among the seven, MODEL_B_SELECTION_RECORD -> E0 is a definite missing edge. Document Envelope and Predicate Schema have implicit/generic or version-level relationships but incomplete file-level traceability. BP-18 and Registry/Fork Recovery have Policy-described consumers that are not represented in the Crosswalk mapping set. This does not mean all seven should become bootstrap DAG nodes: Registry/Fork Recovery may be a separate lifecycle subgraph, but the applicable contract/consumer must still be explicitly traceable. OM-04 remains PARTIAL / GAP, not PASS. No Crosswalk or Schema file was changed.
+
+### 7.4 Existing Policy provisions and the completeness-authority boundary
+
+The R2.2.5 Policy was inspected at the exact reconstructed archive member. Existing provisions provide bounded authority for specific Schema/record contracts, but none establishes an exhaustive cross-family normative-artifact inventory root.
+
+| Existing Policy element | Existing scope | Why it is not the complete normative inventory |
+|---|---|---|
+| /record_schema_catalog/schemas | 29 Schema catalog paths: 28 *.schema.json documents plus schema-version-matrix.json; Document Schema 2 / Predicate Schema 2 pairing; explicit challenge-schema roles | Enumerates Schema paths only, not Crosswalk, DAG, Registry/Fork, source records and every normative file |
+| /required_genesis_package | Named Genesis/evidence/anchor instruments including Policy, Scope, E0/E1, identity, account-control, key-binding, Witness, BPR, transition intent and anchors | Enumerates Genesis instruments, not the full normative source universe or every candidate package file |
+| E0 Schema and E0 Policy contract | Required references for Policy, Scope, Model B selection, IDV, ACCTV and KEYBIND; includes included_artifact_types and explicit_exclusions | No complete candidate file-path inventory, per-file raw/canonical digest map, normative classification or dependency-closure root is required. E0 manifest_digest is the E0 digest, not a full Candidate Normative Inventory digest |
+| /scope_rules and inherited v1.0.0 Scope Manifest rules | Deny-by-default Project Governance Scope Manifest for resources/actions, with control, rights and authority checks | Governs bounded project resources and permitted actions, not normative files in the candidate archive |
+| BP-14 / BP-17 | Complete and digest-bound Scope Manifest; consistency of named Policy/Genesis/evidence package digests and versions | Does not add an unstated requirement to inventory every Policy, Schema, Crosswalk, DAG, Registry/Fork or source-lock file |
+| /upstream-source-lock.json | Four pinned sources: two PR #804 GitHub files, one preserved R2.2 Policy ZIP/member and preserved v1.0.0 Policy/canonical files | Locks those named sources only; it is not the exhaustive candidate package list |
+| /artifact_contracts/records and Registry protocol | Defines record roles and Registry/Fork protocol semantics; Registry is an evidence projection, not authority | Record descriptions do not establish that all normative package file classes have been enumerated |
+
+Therefore OM-02 cannot determine whether an extra file is a normative file omitted from the declared inventory; OM-08 cannot determine whether an artifact was incorrectly classified/excluded as non-normative; and OM-12 cannot decide the normative effect of an unclassified file. These are missing-authority/oracle blockers, not failures of a technical detector. A reviewer must not turn an ordinary file list into an authoritative inventory.
+
+### 7.5 Existing Policy correction/adoption route
+
+The existing /amendment_and_supersession clauses distinguish two phases:
+
+1. Before establishment: a material correction requires a new package version, a new signature and a new Initial Genesis Anchor; prior attempts remain historical and cannot be silently overwritten. The first Founder Genesis Declaration adopts the exact Policy ID, version and digest as part of the same signed constitutive package.
+2. After establishment: a Policy change requires an explicit decision by the currently established authority within scope, a new Policy version and digest, a supersession record, independent verification and applicable external anchoring before the new version becomes effective.
+
+This is the existing controlled route for a future material Policy correction that would introduce exhaustive-inventory authority. It does not mean this review has authority to make that correction. R2.2.5 remains unsigned, unadopted and not frozen; no established authority is demonstrated in this evidence set. An issue comment, audit report, branch, ordinary file manifest or reviewer recommendation cannot substitute for the Policy's constitutive adoption / authorized-change path.
+
+If an authorized process later decides to introduce an exhaustive Candidate Normative Artifact Inventory, the normative correction would need to define the authority source, inclusion/exclusion classes, path and identity rules, raw/canonical digest commitments, dependency closure semantics, update/supersession rules and exact Genesis/E0/Anchor bindings. This is a list of issues for the authorized Policy process, not a new effective requirement enacted by this report.
+
+OM-02, OM-08 and OM-12 remain BLOCKED. No exhaustive inventory root is created or inferred here.
+
+### 7.6 Updated execution totals
+
+- PASS: 10 (OM-01, OM-03, OM-05, OM-06, OM-07, OM-09, OM-10, OM-11, OM-13 and OM-14).
+- PARTIAL / GAP: 1 (OM-04).
+- BLOCKED: 3 (OM-02, OM-08 and OM-12).
+- NOT RUN: 0.
+
+A PASS indicates successful detector or fixed-source integrity verification, not proof of complete normative inventory.
