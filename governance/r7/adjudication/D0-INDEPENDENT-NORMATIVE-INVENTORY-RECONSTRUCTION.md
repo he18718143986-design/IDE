@@ -363,3 +363,58 @@ The difference from 151 to 164 payload entries is therefore attributable to diff
 - The R2.2.5 28-versus-29 Schema catalog/path-count discrepancy remains unresolved.
 - D0-OM-01 through D0-OM-14 remain **NOT RUN**. Full archive reconstruction, decompression and internal checksum validation are not adversarial omission tests and do not prove the inventory is exhaustive.
 - D0 remains **NOT PASSED**; P0-A, P0-D and P0-E remain BLOCKED. No formal R-01–R-10 disposition is changed.
+
+
+---
+
+## 12. D0 omission tests and normative dependency closure review — 2026-12-28
+
+The test plan has now been exercised to the extent possible without an authoritative complete normative inventory root. See the full record: [D0-OMISSION-AND-DEPENDENCY-CLOSURE-REVIEW-2026-12-28.md](D0-OMISSION-AND-DEPENDENCY-CLOSURE-REVIEW-2026-12-28.md).
+
+### 12.1 Baseline checks
+
+| Baseline check | Result |
+|---|---|
+| Policy `record_schema_catalog.schemas` | 29 paths, all present in final R2.2.5 archive |
+| Actual JSON Schema documents | 28 `*.schema.json` documents |
+| Additional non-Schema catalog path | `schema-version-matrix.json` |
+| Local Schema `$ref` occurrences | 382; unresolved local target/pointer count 0 |
+| Crosswalk edges | 64 |
+| Policy artifact-contract DAG / dependency graph | 19 nodes and 64 dependency edges; exact node/edge equality |
+| Baseline graph cycles | 0 |
+| Policy forbidden dependency pairs | 3 declared; 0 present in actual graph |
+| Crosswalk direct Schema path coverage | Nine catalog Schema filenames do not appear in explicit `consumer_schema_file` / `producer_schema_files` fields; see §12.2 |
+
+The 28-vs-29 count issue is resolved as a counting distinction, not a missing Schema: the 29th catalog path is the Schema version matrix JSON. All 29 catalog paths exist in the final archive. This does not prove the catalog is an exhaustive normative package inventory.
+
+### 12.2 Crosswalk direct mapping coverage finding
+
+The following nine Schema paths are in the Policy catalog but not directly named in Crosswalk `consumer_schema_file` / `producer_schema_files` fields:
+
+- `account-control-challenge-lifecycle-event.schema.json`
+- `account-control-challenge.schema.json`
+- `bp18-source-query.schema.json`
+- `document-envelope.schema.json`
+- `fork-recovery.schema.json`
+- `model-b-selection-record.schema.json`
+- `policy-registry-event.schema.json`
+- `policy-registry-record.schema.json`
+- `predicate-schema-2.schema.json`
+
+`common.schema.json` is not directly named in those two fields but is reached by local `$ref` from other Schema files. The nine-path result is a potential mapping coverage gap. The Crosswalk's other artifact/record-type fields must be examined before asserting that any specific file has no consumer at all. Current status is PARTIAL, not PASS and not a final claim that each of the nine is normatively required to be a direct consumer.
+
+### 12.3 Negative test execution summary
+
+- **Synthetic detector PASS (8):** D0-OM-01, OM-03, OM-05, OM-06, OM-07, OM-09, OM-13, OM-14. Each PASS means the specified in-memory mutation was detected by the corresponding catalog, reference, path, or DAG check. It does not certify the unmodified archive's full normative completeness.
+- **PARTIAL / GAP (1):** D0-OM-04 Crosswalk direct Schema path coverage, as described above.
+- **NOT RUN (2):** D0-OM-10 source-lock pinned target re-fetch/blob comparison; D0-OM-11 archive part reorder/truncate/byte-flip mutation against the archive manifest verifier.
+- **BLOCKED (3):** D0-OM-02, OM-08 and OM-12 require a Policy-authorized exhaustive normative inventory root/classification rule, which is not established.
+
+### 12.4 Resulting disposition
+
+- The catalog count discrepancy is resolved.
+- Local Schema reference integrity and Policy/DAG internal dependency consistency are verified for the fixed R2.2.5 archive.
+- Crosswalk coverage remains PARTIAL because nine catalog Schema paths are not directly listed in the explicit Schema producer/consumer path fields and require record-type/contract mapping review.
+- D0-OM-10 and D0-OM-11 remain NOT RUN.
+- D0-OM-02/08/12 remain BLOCKED until an authorized completeness oracle exists.
+- **D0 remains NOT PASSED. P0-A, P0-D and P0-E remain BLOCKED.** No R-01–R-10 formal disposition is changed.
