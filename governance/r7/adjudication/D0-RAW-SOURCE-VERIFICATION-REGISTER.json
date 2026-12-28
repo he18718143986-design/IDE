@@ -373,9 +373,9 @@
         "part_count": 14
       },
       "coverage": "Fourteen archive part names, sizes and Git Blob SHA-1 values; declared archive SHA-256 and payload count.",
-      "exclusions": "Describes package selected for distribution; does not prove normative completeness and archive SHA not recomputed here.",
+      "exclusions": "Describes distribution package identity and integrity; it does not by itself prove normative completeness, policy adoption or authority.",
       "verification_result": "RECOMPUTED_THIS_TASK: final published archive at fixed commit 12f075be44200dba942164047848cbb2ecddda25 (publication commit b0cb1082578b0c8c210a53e602d5541f0c896c06). Fetched 14/14 raw part Git blobs; every Git Blob SHA-1 and size matches ARCHIVE-PARTS.json; reconstructed 10,746,746-byte ZIP SHA-256 matches 271f645fd3c40af13788554fb700fd121fe3fedcd2579b2c765d7f53098eaf8c; 166/166 central-directory entries parse; 165/165 regular members decompress / stored bytes read; all CRC-32 pass; 164/164 payload SHA-256 values match PACKAGE-SHA256SUMS.txt; no extra/missing checksum rows.",
-      "confidence": "MEDIUM",
+      "confidence": "HIGH for archive-byte identity; not an authority or completeness claim.",
       "decompressed_regular_file_count": 165,
       "payload_hashes_verified": "164/164",
       "crc32_verified": "165/165",
@@ -411,7 +411,7 @@
           "crc32": "all regular files PASS",
           "policy_canonical_bytes": 129991,
           "policy_canonical_sha256": "9e505779f93804141b291de43a70b4c8b7bb2b0bf808711a090d3fac5d0c41fb",
-          "policy_digest": "7de7f1ee6731c199ed9b85b625e57f6f242"
+          "policy_digest": "7de7f1ee6731c199ed9b85b625e57f6f242414503abc771228ca219ddbb2e1c0"
         }
       ]
     },
@@ -577,13 +577,15 @@
           "commit": "adcc45ec20253444be61c93415ffd4f04e09d054",
           "archive_sha256": "40ae2ec3c7fa7e281b05d7c65b160c960d909abefe00cc2d3f72a4c6c9fa1812",
           "payload_count": 151,
-          "policy_canonical_sha256": "9e505779f93804141b291de43a70b4c8b7bb2b0bf808711a090d3fac5d0c41fb"
+          "policy_canonical_sha256": "9e505779f93804141b291de43a70b4c8b7bb2b0bf808711a090d3fac5d0c41fb",
+          "policy_digest": "7de7f1ee6731c199ed9b85b625e57f6f242414503abc771228ca219ddbb2e1c0"
         },
         {
           "commit": "b0cb1082578b0c8c210a53e602d5541f0c896c06",
           "archive_sha256": "271f645fd3c40af13788554fb700fd121fe3fedcd2579b2c765d7f53098eaf8c",
           "payload_count": 164,
-          "policy_canonical_sha256": "9e505779f93804141b291de43a70b4c8b7bb2b0bf808711a090d3fac5d0c41fb"
+          "policy_canonical_sha256": "9e505779f93804141b291de43a70b4c8b7bb2b0bf808711a090d3fac5d0c41fb",
+          "policy_digest": "7de7f1ee6731c199ed9b85b625e57f6f242414503abc771228ca219ddbb2e1c0"
         }
       ]
     },
@@ -601,9 +603,9 @@
   "summary": {
     "source_records": 19,
     "original_v1_policy_files_recomputed": 2,
-    "fixed_immutable_archive_reconstructions": 2,
+    "fixed_immutable_archive_reconstructions": 4,
     "r225_archive_parts_verified": "14/14 for each of three historical states",
-    "r225_archive_sha256_verified": "all three fixed-ref archive SHA-256 values independently recomputed and matched",
+    "r225_archive_sha256_verified": true,
     "r225_zip_central_directory_entries": 166,
     "r225_payload_members_decompressed_and_rehashed": "16d478:151/151; 40ae2:151/151; 271f645:164/164",
     "r226_archive_parts_verified": "14/14",
@@ -616,7 +618,12 @@
     "d0_omission_tests": "14/14 NOT RUN",
     "d0_disposition": "NOT PASSED",
     "r225_crc32_verified": "all regular ZIP members in all three states",
-    "r225_historical_archive_variants": "three fixed GitHub states mapped to immutable commits; 40ae2 original bytes recovered and verified"
+    "r225_historical_archive_variants": "three fixed GitHub states mapped to immutable commits; 40ae2 original bytes recovered and verified",
+    "r225_historical_archive_sha256_verified": "3/3",
+    "r225_policy_digest_identities": [
+      "a73d3486fda4b0f7d31b8d864c3737757a0ecab303cf41c6e167ab27b8b62e1e",
+      "7de7f1ee6731c199ed9b85b625e57f6f242414503abc771228ca219ddbb2e1c0"
+    ]
   },
   "decision": "D0 NOT PASSED. R2.2.5 archive history is now mapped to three exact fixed GitHub commits and complete byte streams: 16d478 (151/151), 40ae2 (151/151), and final distribution 271f645 (164/164). All fourteen part Git Blob SHA-1 values per state, archive SHA-256, CRC-32 and per-payload SHA-256 checks have been independently verified. The earlier statement that 40ae2 original bytes were unavailable is superseded. This resolves the known archive-byte provenance leads but does not select a normative candidate: the initial ingest contains a different Policy canonical identity, the regenerated and final archives share current Policy bytes, and the thirteen-payload delta is not yet classified file-by-file. D0-OM-01 through D0-OM-14 remain NOT RUN; exhaustive normative inventory authority root remains NOT ESTABLISHED; Schema 28/29 catalog/path discrepancy remains open. No R-01–R-10 disposition or governance authority decision is made."
 }
