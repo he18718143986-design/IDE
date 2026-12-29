@@ -98,6 +98,60 @@ describe("TASK-P0.3b-1: 容器文件系统 Scope 挂载规格纯函数与合法�
       ]);
     });
 
+    it("拒绝 writable source 叶子 symlink（包括指向 Worktree 内部与外部）", () => {
+      const worktreeRoot = path.join(tmpDir, "worktree");
+      const insideTarget = path.join(worktreeRoot, "real-deps");
+      const outsideTarget = path.join(tmpDir, "outside-deps");
+      fs.mkdirSync(insideTarget, { recursive: true });
+      fs.mkdirSync(outsideTarget, { recursive: true });
+      fs.symlinkSync(insideTarget, path.join(worktreeRoot, "inside-link"), "dir");
+      fs.symlinkSync(outsideTarget, path.join(worktreeRoot, "outside-link"), "dir");
+
+      for (const rel of ["inside-link", "outside-link"]) {
+        expect(() => resolveScopedMounts(worktreeRoot, [rel])).toThrowError(
+          expect.objectContaining({
+            name: "SandboxRejectedError",
+            code: "MOUNT_SCOPE_INVALID",
+          }),
+        );
+      }
+    });
+
+    it("拒绝缺失 writable leaf 下最近已存在祖先中的 symlink", () => {
+      const worktreeRoot = path.join(tmpDir, "worktree");
+      const target = path.join(tmpDir, "placeholder-target");
+      fs.mkdirSync(worktreeRoot, { recursive: true });
+      fs.mkdirSync(target, { recursive: true });
+      fs.symlinkSync(target, path.join(worktreeRoot, "linked-parent"), "dir");
+
+      expect(() =>
+        resolveScopedMounts(worktreeRoot, ["linked-parent/new/deep/file.txt"]),
+      ).toThrowError(
+        expect.objectContaining({
+          name: "SandboxRejectedError",
+          code: "MOUNT_SCOPE_INVALID",
+        }),
+      );
+    });
+
+    it("允许真实目录 writable source，并保留缺失路径占位行为", () => {
+      const worktreeRoot = path.join(tmpDir, "worktree");
+      fs.mkdirSync(path.join(worktreeRoot, "real-dir"), { recursive: true });
+
+      const spec = resolveScopedMounts(worktreeRoot, [
+        "real-dir",
+        "new/deep/file.txt",
+      ]);
+
+      expect(spec.entries.some(
+        (entry) =>
+          entry.type === "bind" &&
+          entry.source === path.join(worktreeRoot, "real-dir") &&
+          entry.readonly === false,
+      )).toBe(true);
+      expect(spec.placeholderPaths).toEqual(["new/deep/file.txt"]);
+    });
+
     it("支持自定义 containerWorkRoot（如 /workspace）", () => {
       const worktreeRoot = path.join(tmpDir, "worktree");
       fs.mkdirSync(worktreeRoot, { recursive: true });

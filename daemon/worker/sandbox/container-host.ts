@@ -1090,6 +1090,52 @@ export function resolveScopedMounts(
 
   for (const rel of normalizedWritables) {
     const hostSource = path.resolve(normalizedRoot, rel);
+
+    // Reject symlinks in every existing component of the writable source.
+    // This also covers placeholder paths: when the leaf is absent, the
+    // deepest existing ancestor is still checked before Docker sees the bind.
+    const sourceRel = path.relative(normalizedRoot, hostSource);
+    let checkedSource = normalizedRoot;
+    for (const segment of sourceRel.split(path.sep).filter(Boolean)) {
+      checkedSource = path.join(checkedSource, segment);
+      let stat: fs.Stats;
+      try {
+        stat = fs.lstatSync(checkedSource);
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === "ENOENT") break;
+        throw new SandboxRejectedError(
+          "MOUNT_SCOPE_INVALID",
+          `Unable to inspect writable mount source: ${rel}`,
+        );
+      }
+      if (stat.isSymbolicLink()) {
+        throw new SandboxRejectedError(
+          "MOUNT_SCOPE_INVALID",
+          `Writable mount source must not contain a symlink: ${rel}`,
+        );
+      }
+      let real: string;
+      try {
+        real = fs.realpathSync(checkedSource);
+      } catch {
+        throw new SandboxRejectedError(
+          "MOUNT_SCOPE_INVALID",
+          `Unable to resolve writable mount source: ${rel}`,
+        );
+      }
+      const realRel = path.relative(realWorktreeRoot, real);
+      if (
+        realRel === ".." ||
+        realRel.startsWith(`..${path.sep}`) ||
+        path.isAbsolute(realRel)
+      ) {
+        throw new SandboxRejectedError(
+          "MOUNT_SCOPE_INVALID",
+          `Writable mount source resolves outside Worktree: ${rel}`,
+        );
+      }
+    }
+
     const containerTarget = path.posix.join(containerWorkRoot, rel);
 
     // Defense-in-depth for writable bind sources only: reject a symlink leaf
