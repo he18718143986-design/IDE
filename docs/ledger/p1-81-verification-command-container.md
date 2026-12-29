@@ -222,3 +222,116 @@ Next work is evidence-first and must use the actual supported contract submissio
 5. Reconcile the collected artifacts against the existing DoD before changing task status. Keep T1 / T3 and DB-GOV-01 outside this task's closure decision.
 
 Evidence handling: preserve sanitized terminal transcripts, request/response metadata, Daemon/container lifecycle identifiers, and immutable image digest. Never record tokens, secret values, or `.stagent/` contents. Classify each result as GitHub CI, local test, user-reported field evidence, or independently reproduced runtime evidence; do not merge these evidence classes.
+
+## 13. Read-only audit: historical P1.81 acceptance JSON is not an executable contract (2026-12-19)
+
+### 13.1 Audited record and explicit conclusion
+
+The local read-only inspection reported one contract-directory JSON matching the P1.81 acceptance record:
+
+- File: `.stagent/contracts/p181-acceptance-20261213-225147-7b09cd93.json`
+- Record ID: `p181-acceptance-20261213-225147-7b09cd93`
+- `created_at`: `2026-12-13T14:51:47.000Z`
+- Top-level `enforcement`: `SANDBOX_ENFORCED`
+- `baseline_ref`: `d24944d615f7fc62c25c73677813c48280c4f6c2`
+- Metadata identifies the purpose as P1.81 acceptance and records the pinned verification-image digest used by the earlier field setup.
+
+**Disposition: this historical acceptance JSON is not an authoritative SoftwareContract and must not be used as the execution basis for P1.81.** Its filename, metadata, image digest and top-level `enforcement` value do not confer contract validity, approval, or execution authority.
+
+### 13.2 Why ContractStore does not treat it as a formal contract
+
+The inspected JSON has no `schema_version`, `contract_revision`, `creator`, `worker_spec`, `lifecycle_state`, `intent`, `authorization`, `verification_spec`, or `approval` in the required SoftwareContract structure.
+
+The current loader behavior is decisive:
+
+1. `ContractStore.list()` scans `.stagent/contracts/*.json`, but includes only entries that `get()` can load.
+2. `needsV13Migration(raw)` returns true only for a JSON object whose `schema_version` is exactly `1.2.0`.
+3. The acceptance JSON has no `schema_version`, so it does not enter the v1.2.0 → v1.3.0 migration path. Calling that migration on this record would reject the unsupported/missing version; it is not a general-purpose field synthesizer.
+4. The non-migration path parses the record against `softwareContractSchema`; the missing required fields prevent it from becoming a formal contract. `get()` returns null for the parse failure, so `list()` omits it.
+
+This explains why the earlier authenticated Daemon contract-list query returned an empty list without proving that the contracts directory contained no JSON files.
+
+### 13.3 Authorization, binding and scope findings
+
+- The record's top-level `enforcement` is not `worker_spec.control_mode`. The latter is the authoritative required Worker field and must be one of `GATEWAY_ENFORCED`, `SANDBOX_ENFORCED`, or `UNCONTROLLED_EXTERNAL`.
+- The record has no formal `approval`, `lifecycle_state`, or `scheme_binding`; therefore no current approval or frozen-scheme binding is established by this JSON.
+- Its `baseline_ref` equals the #748 implementation merge commit SHA. It is not a `scheme_binding.snapshot_digest` or `scheme_binding.plan_digest`, and must not be interpreted as either.
+- The recorded writable path `tests/fixtures/p181-acceptance-test.txt` is nested under the recorded read-only path `tests/`. This is a scope conflict requiring resolution before any future test contract can be considered. *Evidence limit:* this overlap is a historical finding from the local inspection; the raw contract JSON was not re-read in the 2026-12-20 independent review, so it is not independently confirmed (see §13.4, E-03).
+- **Evidence source / reproducibility limit:** these two archive status summaries came from the local read-only baseline-archive inventory performed for this audit on 2026-12-19. The PR audit record did not preserve the archives' exact filenames/paths or attach their raw contents, so the two records cannot be independently re-opened or reproduced from this PR alone. Treat the statuses below as locally observed audit evidence, not as independently verified repository artifacts. No archive was modified.
+- In that local inventory, both inspected baseline archives were reported as `pending_review`, with `accepted_at: null` and `grants_construction: false`. The later archive's `phase: done` describes completion of the inventory, not acceptance or construction authorization. Its macOS sandbox probe is not Linux ARM64 contract-execution evidence.
+- The local inventory did not establish a matching current frozen scheme snapshot and binding for this record.
+
+No contract was created, migrated, approved, signed, or executed during this audit. No Daemon restart or token access was performed.
+
+### 13.4 Evidence limits recorded by the 2026-12-20 independent review
+
+A later independent read-only review of this PR assessed the items below as **INCONCLUSIVE**. They remain locally observed audit records; this PR does not upgrade them to independently verified facts, and no historical material was regenerated or modified to fill the gap.
+
+- **E-01 — historical acceptance JSON (INCONCLUSIVE):** the independent review did not obtain the raw content of `.stagent/contracts/p181-acceptance-20261213-225147-7b09cd93.json`. The field observations in §13.1–§13.3 are from the earlier local inspection only. Regardless, the record must not be used as the execution basis for a current formal contract.
+- **E-02 — baseline archives (INCONCLUSIVE):** the identity and raw content of the two baseline archives were not independently re-checked. Their status summaries in §13.3 are local observations or historical audit records supplied by the implementer, not reproducible repository artifacts.
+- **E-03 — historical scope overlap (INCONCLUSIVE):** the writable `tests/fixtures/p181-acceptance-test.txt` versus read-only `tests/` overlap was not confirmed by an independent read of the raw contract. It remains a historical audit finding.
+
+The source-code conclusions in §13.2 and §14 (schema version, loader behavior, migration trigger, binding and side-effect semantics) were checked against repository source and are not affected by these limits.
+
+## 14. Read-only review: prerequisites and hazards for a future P1.81 test contract
+
+This section is a design review only. It is not an instruction to call the contract API, create a contract, or begin execution.
+
+### 14.1 Current SoftwareContract shape
+
+The current source declares `SOFTWARE_CONTRACT_SCHEMA_VERSION = 1.3.2`. A new candidate must be designed against the current `softwareContractSchema`, not the historical acceptance JSON. Top-level structure the schema validates (see the required/defaulted distinction below):
+
+- Identity/version: `contract_id`, `schema_version`, `contract_revision`, `created_at`, `creator`.
+- Worker: `worker_spec.adapter_id`, `runtime_kind`, `control_mode`, and `adapter_version`. For this test objective, the intended control mode must be explicitly `SANDBOX_ENFORCED` here—not in a top-level custom field.
+- Lifecycle and intent: `lifecycle_state`; `intent.title`, `description`, non-empty `acceptance_criteria`, and evidence-based `risk_level`.
+- Authorization: `authorization.git`; `file_system_scope.writable_paths` (required, non-empty); `cost_limits` (required, no schema default); and the schema-defaulted fields listed below.
+- Verification: `verification_spec.commands` (or the schema's explicitly permitted manual-confirmation alternative).
+- Approval: `approval`, with lifecycle/approval combinations validated together by the state machine.
+
+**Schema-required versus schema-defaulted authorization fields.** The schema provides defaults for some authorization fields, so they need not be present in the input JSON (`src/lib/contract.schema.ts`, `softwareContractSchema` → `authorization`):
+
+- `file_system_scope.readonly_paths` and `file_system_scope.strictly_forbidden_paths` default to empty arrays (`.default([])`).
+- `budget_limits` defaults to the schema-defined object `{ max_file_modifications: 10, max_total_diff_lines: 2000, max_duration_seconds: 1800, max_verification_retries: 3 }`.
+- `execution_permissions` defaults to the schema-defined object `{ allowed_commands: [], allowed_environment_variable_names: [], network_policy: "DENY", dependency_changes_allowed: false }`.
+
+For audit readability, a future test contract may state these fields explicitly. That is an audit convention for test contracts, not a schema requirement, and it does not change the schema's input requirements.
+
+For schema 1.3.2, `authorization.git.allowed_operations`, `forbidden_flags`, and `enforce_clean_base` must be explicit; `forbidden_flags` must include all five mandatory flags (`--force`, `-f`, `--hard`, `--amend`, `--no-verify`). Do not rely on defaults to satisfy the v1.3.x explicit-authorization invariant.
+
+A normal pending candidate uses the legal pair `PENDING_APPROVAL / PENDING_REVIEW`; a draft uses `DRAFT / DRAFT`. An execution-capable lifecycle requires `approval.status = APPROVED`. Do not manufacture an `APPROVED` status or legacy approver identity.
+
+### 14.2 Frozen-scheme binding requirements
+
+The bound path requires an actual frozen snapshot identified by its `confirmation_id`. The snapshot reader accepts supported versions, but the dispatch-binding gate requires the current schema 1.2 snapshot with both a `scope_plan` and the graveyard authority data. A merely readable 1.0/1.1 snapshot is insufficient for that dispatch gate.
+
+The service-generated `scheme_binding` consists of:
+
+- `confirmation_id`
+- `snapshot_digest` copied from the frozen snapshot's `digest`
+- `plan_digest` copied from `snapshot.scope_plan.plan_digest`
+
+The binding is written by the confirmation-based creation path and is immutable after it is stored. Dispatch subsequently re-reads the snapshot and checks both digests and the contract projection against the ScopePlan, including writable paths, strictly-forbidden paths, verification commands and budget limits. A `baseline_ref` or Git commit SHA cannot substitute for this binding.
+
+Before any future signing/creation attempt, a read-only preflight must identify the exact current `confirmation_id`, verify snapshot status/version/digests, and compare the complete ScopePlan projection. This audit has not yet established such a candidate snapshot for the P1.81 test.
+
+### 14.3 Approval is coupled to execution: critical API side effect
+
+The current `POST /api/contracts` route parses and saves the contract, sets `creation_mode` server-side, and—when the submitted lifecycle is `PENDING_APPROVAL`—immediately calls `orchestrator.admit()`.
+
+For a `SEALED_SPEC` contract, admission may automatically approve when the writable scope has no protected-file intersection, or when all intersecting files have been approved in the current round **and** no current-round denial record exists. Any current-round denial takes precedence over approvals and cannot be masked by files that are already approved. This is existing source behavior, not something added by this PR: `daemon/pipeline/orchestrator.ts` computes `deniedThisRound`, `allApproved`, and `wouldAutoApprove = verdict.files.length === 0 || (allApproved && deniedThisRound.length === 0)`, and a non-empty `deniedThisRound` blocks auto-approval (admission returns `NEEDS_APPROVAL` without opening a new approval card). That auto-approval path calls `approve()`. The approval path transitions the contract to `PREPARING / APPROVED`, creates the task Worktree, prepares dependencies, transitions to `EXECUTING`, prepares the dispatch gate, and issues the execution token. Thus, creating a pending sealed contract can cause construction to begin as part of the same request. The create route also performs contract-stub terminal bookkeeping (`signed`) when a stub is associated, and adds the contract to the Daemon's active-contract list; this is another reason it is not a dry-run or draft-validation endpoint.
+
+If admission requires human review, the explicit approve route rechecks the supplied confirmation snapshot and Demo gate, then calls the same `orchestrator.approve()` path. Approval is therefore not a metadata-only action: it starts preparation and may advance into execution.
+
+**Safety consequence:** do not use `POST /api/contracts` as a supposedly harmless draft-validation endpoint, and do not call either creation or approval routes under the current read-only authorization. A future live contract requires a separate, explicit authorization that acknowledges this create/admit/approve side effect and defines exactly which execution may begin.
+
+### 14.4 Conditions to satisfy before proposing a live test
+
+1. Identify a genuinely current P1.81 test task and establish its approved scope and risk from the authoritative task record. Do not lower the risk rating merely to qualify for a Fast Path; the parent TASK-P1.81 has been recorded as MEDIUM in the prior task audit.
+2. Resolve the `tests/` read-only versus `tests/fixtures/` writable overlap. The final writable, read-only and strictly-forbidden scopes must be internally consistent and exactly match the frozen ScopePlan.
+3. Locate and independently inspect the current schema-1.2 FROZEN snapshot, its `confirmation_id`, `digest`, `scope_plan.plan_digest`, and graveyard data. If no qualifying snapshot exists, stop; do not reuse an unrelated historical snapshot.
+4. Prepare a candidate SoftwareContract 1.3.2 with explicit `worker_spec.control_mode = SANDBOX_ENFORCED`, complete authorization, narrow verification commands, budgets, and a legal pending state. Validate it offline/read-only against the source schema and snapshot projection; do not persist it.
+5. Review the protected-file admission result and the create-time automatic-admission behavior before authorizing any API operation. Ensure the user explicitly understands that the request may proceed into Worktree preparation and execution.
+6. Only after a separate explicit execution authorization may a real contract be created and approved through the supported path. Capture the contract identity, returned lifecycle/approval pair, binding, and sanitized admission result. Then execute only the approved test steps and preserve the runtime evidence required by §12.3.
+7. Reconcile all artifacts against the existing P1.81 DoD. Keep TASK-P1.81 `IN_PROGRESS` until the real contract-path T/I run, exact I-phase read-only remount, and live no-image Daemon BLOCKED case are evidenced.
+
+**Current disposition:** no qualifying live test contract has been established. The historical acceptance JSON is excluded as an execution basis. The next permissible activity is continued read-only identification of a real frozen snapshot and a task whose risk/scope can support the test—not contract creation or execution.
